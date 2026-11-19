@@ -1,0 +1,67 @@
+{
+ "label": "DIAG-R22-7890-FOCUS-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+ ],
+ "started_utc": "2026-11-19T12:13:29.570781+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 250896,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 87.6,
+   "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}",
+   "files": 2597,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 31.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "kind": "failed",
+      "fingerprint": "9321379d8cc8ec836f79cfa0126dc78729501c395018a4d128b9a2539608449d",
+      "lines": [
+       "E       assert [<code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>, <code object bind_native_protection at 0x?, file \"/work/src/trader/sys/service/paper_runtime.py\", line N>, <code object construct at 0x?, file \"/work/src/trader/risk/native_paper.py\", line N>, <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>, <code object _servi",
+       "E",
+       "E         At index 3 diff: <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N> != <code object _service_quote_inputs at 0x?, file \"/work/src/trader/sys/service/paper_service.py\", line N>",
+       "E         Left contains 3 more items, first extra item: <code object _service_quote_inputs at 0x?, file \"/work/src/trader/sys/service/paper_service.py\", line N>",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,",
+       "E               <code object bind_native_protection at 0x?, file \"/work/src/trader/sys/service/paper_runtime.py\", line N>,",
+       "E               <code object construct at 0x?, file \"/work/src/trader/risk/native_paper.py\", line N>,",
+       "E         +     <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,",
+       "E               <code object _service_quote_inputs at 0x?, file \"/work/src/trader/sys/service/paper_service.py\", line N>,",
+       "E         +     <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,",
+       "E         +     <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,",
+       "E           ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

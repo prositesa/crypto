@@ -1,0 +1,52 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/marketdata/test_diag_clkreal_case.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_diag_case_rest_timeline _________________________
+
+    def test_diag_case_rest_timeline() -> None:
+        case = load_case("btcusdt_straddle")
+        recording = case_recording(case)
+        speed = int(case.stream.rsplit("@", 1)[1].removesuffix("ms"))
+        replay = Replay(
+            recording,
+            settings_overrides={
+                "book_snapshot_limit": case.requested_limit,
+                "book_min_levels": 3,
+                "depth_speed_ms": speed,
+            },
+            policy_overrides={"verify_interval_s": 10},
+        )
+        result = replay.run()
+        rest = replay.rest
+        origin = replay.rig.clock
+        del origin
+        calls = [(c.name, repr(c.argument)[:48], c.at_mono_ns // 1_000_000) for c in rest.calls]
+        inner = replay.rig.owned_clock.metered._inner  # noqa: SLF001 - diagnostic read only
+        diagnostics = getattr(inner, "diagnostics", None)
+        faults = None if diagnostics is None else repr(diagnostics())[:1500]
+        record = {
+            "inner": type(inner).__name__,
+            "books": sorted(result.books),
+            "captured_served": rest.captured_served,
+            "derived_served": rest.derived_served[:20],
+            "calls_total": len(calls),
+            "calls": calls[:120],
+            "client": faults,
+            "watched": list(replay.rig.hub.watched),
+            "requested_limit": case.requested_limit,
+        }
+>       raise AssertionError("CLKREAL-DIAG " + json.dumps(record, default=str))
+E       AssertionError: CLKREAL-DIAG {"inner": "BinanceMarketClient", "books": [], "captured_served": [], "derived_served": [], "calls_total": 16, "calls": [["listing", "<ContractVenue.USD_M: 'USD_M'>", 10000000], ["time", "None", 10000000], ["schedule", "None", 10000000], ["listing", "<ContractVenue.COIN_M: 'COIN_M'>", 10000200], ["time", "None", 10000200], ["time", "None", 10000400], ["time", "None", 10000600], ["time", "None", 10000800], ["book_tickers", "<ContractVenue.USD_M: 'USD_M'>", 10001000], ["time", "None", 10001000], ["time", "None", 10001200], ["time", "None", 10001400], ["mark_prices", "<ContractVenue.USD_M: 'USD_M'>", 10004000], ["listing", "<ContractVenue.COIN_M: 'COIN_M'>", 10006000], ["time", "None", 10011600], ["book_tickers", "<ContractVenue.USD_M: 'USD_M'>", 10012000]], "client": "MarketReadDiagnostics(unreadable_answers=2, rejected_rows=0, faults=mappingproxy({<MarketRestFault.UNREADABLE: 'UNREADABLE'>: 2}), samples=('coin_m_exchange_info: UNREADABLE (parse:symbols:none_parsed)', 'coin_m_exchange_info: UNREADABLE (parse:symbols:none_parsed)'))", "watched": ["BTCUSDT"], "requested_limit": 1000}
+
+tests/integration/marketdata/test_diag_clkreal_case.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/marketdata/test_diag_clkreal_case.py::test_diag_case_rest_timeline
+1 failed in 3.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T12:21:55.431417+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 163152, "steps": {"snapshot": {"exit": 0, "seconds": 72.6, "tail": "{\"files\": 2598, \"directories\": 203, \"skipped\": 0}", "files": 2598, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 5.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/integration/marketdata/test_diag_clkreal_case.py::test_diag_case_rest_timeline", "kind": "failed", "fingerprint": "2b4f4bb0036b20c6eb7e515c177e54c9839320d0894d03dfb09c62eebf389aec", "lines": ["E       AssertionError: CLKREAL-DIAG {\"inner\": \"BinanceMarketClient\", \"books\": [], \"captured_served\": [], \"derived_served\": [], \"calls_total\": 16, \"calls\": [[\"listing\", \"<ContractVenue.USD_M: 'USD_M'>\", 10000000], [\"time\", \"None\", 10000000], [\"schedule\", \"None\", 10000000], [\"listing\", \"<ContractVenue.COIN_M: 'COIN_M'>\", 10000200], [\"time\", \"None\", 10000200], [\"time\", \"None\", 10000400], [\"time\", \"N"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/marketdata/test_diag_clkreal_case.py::test_diag_case_rest_timeline
+RED DIAG-CLKREAL-19e1-case: pytest-A: 3 finding(s)

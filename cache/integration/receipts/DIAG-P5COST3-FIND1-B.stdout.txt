@@ -1,0 +1,522 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/ctl/test_market_watch.py tests/unit/ctl/test_native_guard_policy_binding.py tests/unit/ctl/test_native_quality_operation_binding.py
+FFFFFFFFFFFFFFFFFFFFFFFFFF...F.......................................... [ 52%]
+.................................................................        [100%]
+=================================== FAILURES ===================================
+___ test_a_block_is_printed_every_interval_and_none_at_the_end_of_the_window ___
+tests/unit/ctl/test_market_watch.py:91: in test_a_block_is_printed_every_interval_and_none_at_the_end_of_the_window
+    result = run_market_ctl(WATCH, make_wiring(sessions=True))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+___ test_each_block_has_the_states_the_worst_symbols_the_feed_and_the_pipes ____
+tests/unit/ctl/test_market_watch.py:97: in test_each_block_has_the_states_the_worst_symbols_the_feed_and_the_pipes
+    result = run_market_ctl(WATCH, make_wiring(sessions=True))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+___________ test_the_output_is_ascii_append_only_and_fits_the_width ____________
+tests/unit/ctl/test_market_watch.py:117: in test_the_output_is_ascii_append_only_and_fits_the_width
+    result = run_market_ctl(WATCH, make_wiring(sessions=True))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_______ test_the_header_names_the_window_the_interval_and_the_watch_set ________
+tests/unit/ctl/test_market_watch.py:126: in test_the_header_names_the_window_the_interval_and_the_watch_set
+    result = run_market_ctl(WATCH, make_wiring(sessions=True))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+___ test_an_interval_longer_than_the_window_prints_no_block_only_the_verdict ___
+tests/unit/ctl/test_market_watch.py:135: in test_an_interval_longer_than_the_window_prints_no_block_only_the_verdict
+    make_wiring(sessions=True),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_ test_an_interval_that_divides_the_window_prints_one_block_less_than_the_division _
+tests/unit/ctl/test_market_watch.py:145: in test_an_interval_that_divides_the_window_prints_one_block_less_than_the_division
+    make_wiring(sessions=True),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+__________________ test_a_watch_of_a_family_names_its_symbols __________________
+tests/unit/ctl/test_market_watch.py:153: in test_a_watch_of_a_family_names_its_symbols
+    make_wiring(sessions=True),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_______________ test_the_default_watch_set_is_the_reference_set ________________
+tests/unit/ctl/test_market_watch.py:160: in test_the_default_watch_set_is_the_reference_set
+    ["market", "watch", "--seconds", "8", "--interval-s", "4"], make_wiring(sessions=True)
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+__ test_the_plan_line_is_printed_before_the_first_request_and_says_the_window __
+tests/unit/ctl/test_market_watch.py:171: in test_the_plan_line_is_printed_before_the_first_request_and_says_the_window
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+___ test_the_final_verdict_is_the_report_of_the_market_check_over_the_window ___
+tests/unit/ctl/test_market_watch.py:185: in test_the_final_verdict_is_the_report_of_the_market_check_over_the_window
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+____ test_the_hub_is_started_and_stopped_by_the_command_and_nothing_is_left ____
+tests/unit/ctl/test_market_watch.py:198: in test_the_hub_is_started_and_stopped_by_the_command_and_nothing_is_left
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_________ test_the_exit_code_is_that_of_the_final_report[statuses0-0] __________
+tests/unit/ctl/test_market_watch.py:224: in test_the_exit_code_is_that_of_the_final_report
+    result = run_market_ctl(WATCH, make_wiring(sessions=True))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_________ test_the_exit_code_is_that_of_the_final_report[statuses1-0] __________
+tests/unit/ctl/test_market_watch.py:224: in test_the_exit_code_is_that_of_the_final_report
+    result = run_market_ctl(WATCH, make_wiring(sessions=True))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_________ test_the_exit_code_is_that_of_the_final_report[statuses2-1] __________
+tests/unit/ctl/test_market_watch.py:224: in test_the_exit_code_is_that_of_the_final_report
+    result = run_market_ctl(WATCH, make_wiring(sessions=True))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_________ test_the_exit_code_is_that_of_the_final_report[statuses3-3] __________
+tests/unit/ctl/test_market_watch.py:224: in test_the_exit_code_is_that_of_the_final_report
+    result = run_market_ctl(WATCH, make_wiring(sessions=True))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_________ test_the_exit_code_is_that_of_the_final_report[statuses4-1] __________
+tests/unit/ctl/test_market_watch.py:224: in test_the_exit_code_is_that_of_the_final_report
+    result = run_market_ctl(WATCH, make_wiring(sessions=True))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+____ test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error[12] ____
+tests/unit/ctl/test_market_watch.py:239: in test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+____ test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error[18] ____
+tests/unit/ctl/test_market_watch.py:239: in test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_________________ test_ctrl_c_closes_the_hub_and_every_session _________________
+tests/unit/ctl/test_market_watch.py:257: in test_ctrl_c_closes_the_hub_and_every_session
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_______ test_after_ctrl_c_the_exit_code_follows_the_final_state[FAIL-1] ________
+tests/unit/ctl/test_market_watch.py:278: in test_after_ctrl_c_the_exit_code_follows_the_final_state
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+______ test_after_ctrl_c_the_exit_code_follows_the_final_state[UNKNOWN-3] ______
+tests/unit/ctl/test_market_watch.py:278: in test_after_ctrl_c_the_exit_code_follows_the_final_state
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+__ test_ctrl_c_before_the_first_observation_is_not_verified_and_not_an_error ___
+tests/unit/ctl/test_market_watch.py:288: in test_ctrl_c_before_the_first_observation_is_not_verified_and_not_an_error
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_____ test_a_second_ctrl_c_is_the_interrupt_of_asyncio_run_and_exits_four ______
+tests/unit/ctl/test_market_watch.py:302: in test_a_second_ctrl_c_is_the_interrupt_of_asyncio_run_and_exits_four
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_ test_a_run_that_cannot_start_exits_four_and_shows_only_the_type_of_the_error _
+tests/unit/ctl/test_market_watch.py:311: in test_a_run_that_cannot_start_exits_four_and_shows_only_the_type_of_the_error
+    wiring = make_wiring(sessions=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_____ test_the_sample_names_the_worst_symbols_first_and_counts_every_state _____
+tests/unit/ctl/test_market_watch.py:323: in test_the_sample_names_the_worst_symbols_first_and_counts_every_state
+    rig = make_hub()
+          ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_____________ test_the_sample_of_a_healthy_hub_has_no_worst_symbol _____________
+tests/unit/ctl/test_market_watch.py:362: in test_the_sample_of_a_healthy_hub_has_no_worst_symbol
+    rig = make_hub()
+          ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+_ test_all_lists_every_scored_symbol_in_the_final_verdict_and_the_default_does_not _
+tests/unit/ctl/test_market_watch.py:477: in test_all_lists_every_scored_symbol_in_the_final_verdict_and_the_default_does_not
+    plain = run_market_ctl(WATCH, make_wiring(sessions=True))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/market_support.py:131: in make_wiring
+    rig = make_hub(
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1268: in checked_callbacks
+    raise error("clock provider original delegated owner required")
+E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_market_watch.py::test_a_block_is_printed_every_interval_and_none_at_the_end_of_the_window
+FAILED tests/unit/ctl/test_market_watch.py::test_each_block_has_the_states_the_worst_symbols_the_feed_and_the_pipes
+FAILED tests/unit/ctl/test_market_watch.py::test_the_output_is_ascii_append_only_and_fits_the_width
+FAILED tests/unit/ctl/test_market_watch.py::test_the_header_names_the_window_the_interval_and_the_watch_set
+FAILED tests/unit/ctl/test_market_watch.py::test_an_interval_longer_than_the_window_prints_no_block_only_the_verdict
+FAILED tests/unit/ctl/test_market_watch.py::test_an_interval_that_divides_the_window_prints_one_block_less_than_the_division
+FAILED tests/unit/ctl/test_market_watch.py::test_a_watch_of_a_family_names_its_symbols
+FAILED tests/unit/ctl/test_market_watch.py::test_the_default_watch_set_is_the_reference_set
+FAILED tests/unit/ctl/test_market_watch.py::test_the_plan_line_is_printed_before_the_first_request_and_says_the_window
+FAILED tests/unit/ctl/test_market_watch.py::test_the_final_verdict_is_the_report_of_the_market_check_over_the_window
+FAILED tests/unit/ctl/test_market_watch.py::test_the_hub_is_started_and_stopped_by_the_command_and_nothing_is_left
+FAILED tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses0-0]
+FAILED tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses1-0]
+FAILED tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses2-1]
+FAILED tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses3-3]
+FAILED tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses4-1]
+FAILED tests/unit/ctl/test_market_watch.py::test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error[12]
+FAILED tests/unit/ctl/test_market_watch.py::test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error[18]
+FAILED tests/unit/ctl/test_market_watch.py::test_ctrl_c_closes_the_hub_and_every_session
+FAILED tests/unit/ctl/test_market_watch.py::test_after_ctrl_c_the_exit_code_follows_the_final_state[FAIL-1]
+FAILED tests/unit/ctl/test_market_watch.py::test_after_ctrl_c_the_exit_code_follows_the_final_state[UNKNOWN-3]
+FAILED tests/unit/ctl/test_market_watch.py::test_ctrl_c_before_the_first_observation_is_not_verified_and_not_an_error
+FAILED tests/unit/ctl/test_market_watch.py::test_a_second_ctrl_c_is_the_interrupt_of_asyncio_run_and_exits_four
+FAILED tests/unit/ctl/test_market_watch.py::test_a_run_that_cannot_start_exits_four_and_shows_only_the_type_of_the_error
+FAILED tests/unit/ctl/test_market_watch.py::test_the_sample_names_the_worst_symbols_first_and_counts_every_state
+FAILED tests/unit/ctl/test_market_watch.py::test_the_sample_of_a_healthy_hub_has_no_worst_symbol
+FAILED tests/unit/ctl/test_market_watch.py::test_all_lists_every_scored_symbol_in_the_final_verdict_and_the_default_does_not
+27 failed, 110 passed in 499.74s (0:08:19)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T11:55:57.504757+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 190476, "steps": {"snapshot": {"exit": 0, "seconds": 71.8, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 502.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 27, "passed": 110}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_market_watch.py::test_a_block_is_printed_every_interval_and_none_at_the_end_of_the_window", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_each_block_has_the_states_the_worst_symbols_the_feed_and_the_pipes", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_output_is_ascii_append_only_and_fits_the_width", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_header_names_the_window_the_interval_and_the_watch_set", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_an_interval_longer_than_the_window_prints_no_block_only_the_verdict", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_an_interval_that_divides_the_window_prints_one_block_less_than_the_division", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_a_watch_of_a_family_names_its_symbols", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_default_watch_set_is_the_reference_set", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_plan_line_is_printed_before_the_first_request_and_says_the_window", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_final_verdict_is_the_report_of_the_market_check_over_the_window", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_hub_is_started_and_stopped_by_the_command_and_nothing_is_left", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses0-0]", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses1-0]", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses2-1]", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses3-3]", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses4-1]", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error[12]", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error[18]", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_ctrl_c_closes_the_hub_and_every_session", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_after_ctrl_c_the_exit_code_follows_the_final_state[FAIL-1]", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_after_ctrl_c_the_exit_code_follows_the_final_state[UNKNOWN-3]", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_ctrl_c_before_the_first_observation_is_not_verified_and_not_an_error", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_a_second_ctrl_c_is_the_interrupt_of_asyncio_run_and_exits_four", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_a_run_that_cannot_start_exits_four_and_shows_only_the_type_of_the_error", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_sample_names_the_worst_symbols_first_and_counts_every_state", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_the_sample_of_a_healthy_hub_has_no_worst_symbol", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/ctl/test_market_watch.py::test_all_lists_every_scored_symbol_in_the_final_verdict_and_the_default_does_not", "kind": "failed", "fingerprint": "14bcf7723da9e9986517ffb0920401084d81229f8ef8408029d05bcbc98aef34", "lines": ["E   trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/ctl/test_market_watch.py::test_a_block_is_printed_every_interval_and_none_at_the_end_of_the_window
+  - failed: tests/unit/ctl/test_market_watch.py::test_each_block_has_the_states_the_worst_symbols_the_feed_and_the_pipes
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_output_is_ascii_append_only_and_fits_the_width
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_header_names_the_window_the_interval_and_the_watch_set
+  - failed: tests/unit/ctl/test_market_watch.py::test_an_interval_longer_than_the_window_prints_no_block_only_the_verdict
+  - failed: tests/unit/ctl/test_market_watch.py::test_an_interval_that_divides_the_window_prints_one_block_less_than_the_division
+  - failed: tests/unit/ctl/test_market_watch.py::test_a_watch_of_a_family_names_its_symbols
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_default_watch_set_is_the_reference_set
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_plan_line_is_printed_before_the_first_request_and_says_the_window
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_final_verdict_is_the_report_of_the_market_check_over_the_window
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_hub_is_started_and_stopped_by_the_command_and_nothing_is_left
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses0-0]
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses1-0]
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses2-1]
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses3-3]
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_exit_code_is_that_of_the_final_report[statuses4-1]
+  - failed: tests/unit/ctl/test_market_watch.py::test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error[12]
+  - failed: tests/unit/ctl/test_market_watch.py::test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error[18]
+  - failed: tests/unit/ctl/test_market_watch.py::test_ctrl_c_closes_the_hub_and_every_session
+  - failed: tests/unit/ctl/test_market_watch.py::test_after_ctrl_c_the_exit_code_follows_the_final_state[FAIL-1]
+  - failed: tests/unit/ctl/test_market_watch.py::test_after_ctrl_c_the_exit_code_follows_the_final_state[UNKNOWN-3]
+  - failed: tests/unit/ctl/test_market_watch.py::test_ctrl_c_before_the_first_observation_is_not_verified_and_not_an_error
+  - failed: tests/unit/ctl/test_market_watch.py::test_a_second_ctrl_c_is_the_interrupt_of_asyncio_run_and_exits_four
+  - failed: tests/unit/ctl/test_market_watch.py::test_a_run_that_cannot_start_exits_four_and_shows_only_the_type_of_the_error
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_sample_names_the_worst_symbols_first_and_counts_every_state
+  - failed: tests/unit/ctl/test_market_watch.py::test_the_sample_of_a_healthy_hub_has_no_worst_symbol
+  - failed: tests/unit/ctl/test_market_watch.py::test_all_lists_every_scored_symbol_in_the_final_verdict_and_the_default_does_not
+RED DIAG-P5COST3-FIND1-B: pytest-B: 28 finding(s)

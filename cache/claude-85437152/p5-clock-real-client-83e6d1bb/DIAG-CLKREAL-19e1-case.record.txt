@@ -1,0 +1,13 @@
+DIAG-CLKREAL-19e1-case (leg A, --diagnostic, receipt PROVEN_CLEAN_AND_UNCHANGED 19e184b22, 2026-11-19 ~15:22 +03)
+Test: tests/integration/marketdata/test_diag_clkreal_case.py::test_diag_case_rest_timeline (case btcusdt_straddle)
+Record (from the failing assertion):
+inner: BinanceMarketClient
+books: []
+captured_served: []   derived_served: []
+calls_total: 16: listing USD_M, time, schedule, listing COIN_M, time x4, book_tickers USD_M, time x3,
+  mark_prices USD_M, listing COIN_M, time, book_tickers USD_M (no depth read)
+client: MarketReadDiagnostics(unreadable_answers=2, faults={UNREADABLE: 2},
+  samples=('coin_m_exchange_info: UNREADABLE (parse:symbols:none_parsed)' x2))
+watched: ['BTCUSDT']   requested_limit: 1000
+Cause: case_recording restricted the universe to {ETHUSDT, BTCUSDT}: the scripted COIN-M listing is
+empty, the original parse_listing refuses an empty symbols array, the hub universe never completes.

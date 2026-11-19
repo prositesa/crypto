@@ -1,0 +1,319 @@
+{
+ "label": "DIAG-R22-7890-B2",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+  "error: tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_service_ingress_refuses_owner_helper_donation_before_any_callback[settings]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_actual_market_return_refuses_changed_owner_helper_before_donor",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_actual_subscription_swap_refuses_before_donated_closed_property",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_post_quiesce_cleanup_donation_refuses_before_original_actor_release",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[pending]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[current]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[done]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task"
+ ],
+ "started_utc": "2026-11-19T11:56:39.447177+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 663280,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 75.5,
+   "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}",
+   "files": 2597,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1191.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "error": 1,
+     "failed": 21,
+     "passed": 36
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+      "kind": "error",
+      "fingerprint": "7b753f72bf6dcfaaafa1e927c8a2c12b99d41906fe1f3a780c27ac34914a1089",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "  |     result: TResult | None = func()",
+       "  |                              ~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "  |     lambda: runtest_hook(item=item, **kwds),",
+       "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     raise exception",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown",
+       "  |     yield",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     res = hook_impl.function(*args)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown",
+       "  |     collect_unraisable(item.config)",
+       "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+       "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=43 read=idle write=<idle, bufsize=0>>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/src/trader_domain/market_quality.py\", line N, in <genexpr>",
+       "    |     if not all(_is_member(reason, Reason) for reason in self.reasons):",
+       "    |",
+       "    | ResourceWarning: unclosed <socket.socket fd=43, family=2, type=1, proto=6, laddr=('127.0.0.1', 59932), raddr=('127.0.0.1', 40779)>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=43, family=2, type=1, proto=6, laddr=('127.0.0.1', 59932), raddr=('127.0.0.1', 40779)>: None",
+       "    |",
+       "    +------------------------------------"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_service_ingress_refuses_owner_helper_donation_before_any_callback[settings]",
+      "kind": "failed",
+      "fingerprint": "f7b4aaac5b4893acacfb23206bd8a72e70ae474eecfac39808db5b06935270cb",
+      "lines": [
+       "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_market_return_refuses_changed_owner_helper_before_donor",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_subscription_swap_refuses_before_donated_closed_property",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+      "kind": "failed",
+      "fingerprint": "29f79ffd0bb1e89fc4556e26ba8967f0d601f94e3cec9069f699f16c1c9c4f00",
+      "lines": [
+       "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_post_quiesce_cleanup_donation_refuses_before_original_actor_release",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[pending]",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[current]",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[done]",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

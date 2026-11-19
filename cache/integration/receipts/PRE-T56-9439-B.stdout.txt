@@ -1,0 +1,2293 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_gate_precondition.py tests/unit/scaffold/test_linux_gate_retire.py tests/unit/scaffold/test_linux_gate_router.py
+..............F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s1_is_untouched_and_s2_s3_sit_before_their_effects", "kind": "failed", "fingerprint": "5536b47ff674529106b1e691b706035e4231e27887efe8e673d393dd9ad01ca4", "lines": ["E       AssertionError: assert {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4', 'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096', 'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d', 'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c', 'check_target': '3043c", "E", "E         Common items:", "E         {'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d'}", "E         Differing items:", "E         {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4'} != {'_router_run': 'b7113ca5a3951a7e2e4ddcfd5edbb94a3be3e618a5375960d9cd25863a44923c'}", "E         {'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096'} != {'router_main': '496c5d1053d8c8bc74d15f130350716ea182e3d9ba428124f7ca6cdbbccba72e'}", "E         {'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09'} != {'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2'}", "E         {'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c'} != {'target_answer_problems': 'a70b7ee62dc2bb1c5031013418696d1d9074e10b4304e587c6075e3c7e834ebe'}", "E", "E         Full diff:", "E           {", "E         -     '_router_run': 'b7113ca5a3951a7e2e4ddcfd5edbb94a3be3e618a5375960d9cd25863a44923c',", "E         -     'router_main': '496c5d1053d8c8bc74d15f130350716ea182e3d9ba428124f7ca6cdbbccba72e',", "E         +     '_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',", "E         +     'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096',", "E               'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d',", "E         -     'target_answer_problems': 'a70b7ee62dc2bb1c5031013418696d1d9074e10b4304e587c6075e3c7e834ebe',", "E         -     'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2',", "E         +     'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',", "E         +     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E           }"]}
+......................................................... [ 10%]
+...................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_infra_without_any_record_keeps_todays_summary", "kind": "failed", "fingerprint": "61cca6a9cd51fa0c361eb60b6c599cf7d20689b74186163f465bc21232e731d7", "lines": ["E       AssertionError: assert {'verdict': 'INFRA', 'qualification': 'UNQUALIFIED', 'error_class': 'InfraError', 'native_case': 'sbox-installed-role', 'pytest_leg_accepted': False, 'phase_accepted': False, 'head': 'unknown', 'target': {'name': 'test', 'hostname': 'trader-test', 'host': 'root@172.31.0.3', 'lock': 'root@172.31.0.3:<tmp>'}} == {'verdict': 'INFRA', 'qualification': 'UNQUALIFIED', 'err", "E", "E         Common items:", "E         {'error_class': 'InfraError',", "E          'native_case': 'sbox-installed-role',", "E          'phase_accepted': False,", "E          'pytest_leg_accepted': False,", "E          'qualification': 'UNQUALIFIED',", "E          'verdict': 'INFRA'}", "E         Left contains 2 more items:", "E         {'head': 'unknown',", "E          'target': {'host': 'root@172.31.0.3',", "E                     'hostname': 'trader-test',", "E                     'lock': 'root@172.31.0.3:<tmp>',", "E                     'name': 'test'}}", "E", "E         Full diff:", "E           {", "E               'verdict': 'INFRA',", "E               'qualification': 'UNQUALIFIED',", "E               'error_class': 'InfraError',", "E               'native_case': 'sbox-installed-role',", "E               'pytest_leg_accepted': False,", "E               'phase_accepted': False,", "E         +     'head': 'unknown',", "E         +     'target': {", "E         +         'name': 'test',", "E         +         'hostname': 'trader-test',", "E         +         'host': 'root@172.31.0.3',", "E         +         'lock': 'root@172.31.0.3:<tmp>',", "E         +     },", "E           }"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_positive_control_runs_the_census_before_the_fence", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-refused-words0]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-eloop-words1]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-missing-words2]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-uid-live-words3]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-metadata-uid-esrch-words4]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-uid-live-words5]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-production-present-words6]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-production-eacces-words7]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-declaration-words8]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-close-words9]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-unexpected-words10]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-role-shipped]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-metadata-shipped]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-adv12-shipped]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-role-no-prefix-parents]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-role-uids_role]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-metadata-uids_role]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-adv12-uids_adv12]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_binding_reads_each_source_through_one_owned_descriptor", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_gate.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_si9_root_control.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_gate.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_si9_root_control.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_gate.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_si9_root_control.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_gate.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_si9_root_control.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[early-proc]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[status-proc]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[uid-proc]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[final]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[namespace]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_census_program_words_are_recorded_only", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_census_program_timer_is_recorded_only", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}
+................. [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+........................................................................ [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 70%]
+........................................................................ [ 80%]
+........................................................................ [ 90%]
+.................................................................        [100%]
+=================================== FAILURES ===================================
+___________ test_s1_is_untouched_and_s2_s3_sit_before_their_effects ____________
+
+    def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
+        # Root Q8: the ordinary router run (S1) is not part of this lease; its code at 8e96edfe4.
+>       assert {
+            name: _segment(name)
+            for name in (
+                "_router_run",
+                "router_main",
+                "target_command",
+                "target_answer_problems",
+                "check_target",
+            )
+        } == {
+            "_router_run": "b7113ca5a3951a7e2e4ddcfd5edbb94a3be3e618a5375960d9cd25863a44923c",
+            "router_main": "496c5d1053d8c8bc74d15f130350716ea182e3d9ba428124f7ca6cdbbccba72e",
+            "target_command": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
+            "target_answer_problems": (
+                "a70b7ee62dc2bb1c5031013418696d1d9074e10b4304e587c6075e3c7e834ebe"
+            ),
+            "check_target": "e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2",
+        }
+E       AssertionError: assert {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4', 'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096', 'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d', 'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c', 'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09'} == {'_router_run': 'b7113ca5a3951a7e2e4ddcfd5edbb94a3be3e618a5375960d9cd25863a44923c', 'router_main': '496c5d1053d8c8bc74d15f130350716ea182e3d9ba428124f7ca6cdbbccba72e', 'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d', 'target_answer_problems': 'a70b7ee62dc2bb1c5031013418696d1d9074e10b4304e587c6075e3c7e834ebe', 'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2'}
+E         
+E         Common items:
+E         {'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d'}
+E         Differing items:
+E         {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4'} != {'_router_run': 'b7113ca5a3951a7e2e4ddcfd5edbb94a3be3e618a5375960d9cd25863a44923c'}
+E         {'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096'} != {'router_main': '496c5d1053d8c8bc74d15f130350716ea182e3d9ba428124f7ca6cdbbccba72e'}
+E         {'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09'} != {'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2'}
+E         {'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c'} != {'target_answer_problems': 'a70b7ee62dc2bb1c5031013418696d1d9074e10b4304e587c6075e3c7e834ebe'}
+E         
+E         Full diff:
+E           {
+E         -     '_router_run': 'b7113ca5a3951a7e2e4ddcfd5edbb94a3be3e618a5375960d9cd25863a44923c',
+E         -     'router_main': '496c5d1053d8c8bc74d15f130350716ea182e3d9ba428124f7ca6cdbbccba72e',
+E         +     '_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',
+E         +     'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096',
+E               'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d',
+E         -     'target_answer_problems': 'a70b7ee62dc2bb1c5031013418696d1d9074e10b4304e587c6075e3c7e834ebe',
+E         -     'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2',
+E         +     'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',
+E         +     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+E           }
+
+tests/unit/scaffold/test_linux_gate_precondition.py:729: AssertionError
+______________ test_infra_without_any_record_keeps_todays_summary ______________
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x71d53b59cfd0>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x71d53b59cfd0>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71d53ab8b070>
+
+    def test_infra_without_any_record_keeps_todays_summary(
+        s2: _S2, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        def refused(*_args: object) -> None:
+            raise gate.InfraError("DATA target refused")
+    
+        monkeypatch.setattr(gate, "check_target", refused)
+        code, summary = _main(s2)
+        assert code == EXIT_INFRA
+>       assert summary == {
+            "verdict": "INFRA",
+            "qualification": "UNQUALIFIED",
+            "error_class": "InfraError",
+            "native_case": control.ROLE_CASE,
+            "pytest_leg_accepted": False,
+            "phase_accepted": False,
+        }
+E       AssertionError: assert {'verdict': 'INFRA', 'qualification': 'UNQUALIFIED', 'error_class': 'InfraError', 'native_case': 'sbox-installed-role', 'pytest_leg_accepted': False, 'phase_accepted': False, 'head': 'unknown', 'target': {'name': 'test', 'hostname': 'trader-test', 'host': 'root@172.31.0.3', 'lock': 'root@172.31.0.3:/data/test-runs/.runner.lock'}} == {'verdict': 'INFRA', 'qualification': 'UNQUALIFIED', 'error_class': 'InfraError', 'native_case': 'sbox-installed-role', 'pytest_leg_accepted': False, 'phase_accepted': False}
+E         
+E         Common items:
+E         {'error_class': 'InfraError',
+E          'native_case': 'sbox-installed-role',
+E          'phase_accepted': False,
+E          'pytest_leg_accepted': False,
+E          'qualification': 'UNQUALIFIED',
+E          'verdict': 'INFRA'}
+E         Left contains 2 more items:
+E         {'head': 'unknown',
+E          'target': {'host': 'root@172.31.0.3',
+E                     'hostname': 'trader-test',
+E                     'lock': 'root@172.31.0.3:/data/test-runs/.runner.lock',
+E                     'name': 'test'}}
+E         
+E         Full diff:
+E           {
+E               'verdict': 'INFRA',
+E               'qualification': 'UNQUALIFIED',
+E               'error_class': 'InfraError',
+E               'native_case': 'sbox-installed-role',
+E               'pytest_leg_accepted': False,
+E               'phase_accepted': False,
+E         +     'head': 'unknown',
+E         +     'target': {
+E         +         'name': 'test',
+E         +         'hostname': 'trader-test',
+E         +         'host': 'root@172.31.0.3',
+E         +         'lock': 'root@172.31.0.3:/data/test-runs/.runner.lock',
+E         +     },
+E           }
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1514: AssertionError
+__________ test_s3_positive_control_runs_the_census_before_the_fence ___________
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a8ef690>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a6ef0e0>
+
+    def test_s3_positive_control_runs_the_census_before_the_fence(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        env = s3_env(control.ADV12_CASE, _module())
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1639: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-refused-words0] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a8ed7a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a746c10>
+case = 'sbox-installed-role', override = 'parent-refused'
+words = ['ANCESTOR:prefix_parents']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-eloop-words1] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ab69f30>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a746fd0>
+case = 'sbox-installed-role', override = 'parent-eloop'
+words = ['UNMEASURED:prefix_parents']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-missing-words2] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ab95b10>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53ab60510>
+case = 'sbox-installed-role', override = 'parent-missing'
+words = ['ANCESTOR:prefix_parents']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-uid-live-words3] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ac12610>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53ab61a70>
+case = 'sbox-installed-role', override = 'uid-live'
+words = ['UID_LIVE:uids_role']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-metadata-uid-esrch-words4] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a8fbc10>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a68bbf0>
+case = 'sbox-installed-metadata', override = 'uid-esrch'
+words = ['UNMEASURED:uids_role']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-uid-live-words5] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53bfdfb60>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53abd0490>
+case = 'sbox-installed-adv12', override = 'uid-live'
+words = ['UID_LIVE:uids_adv12']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-production-present-words6] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a798b40>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53b8eacf0>
+case = 'sbox-installed-adv12', override = 'production-present'
+words = ['DATA_METADATA:adv12_production']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-production-eacces-words7] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53bbb33d0>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53aa39950>
+case = 'sbox-installed-adv12', override = 'production-eacces'
+words = ['UNMEASURED:adv12_production']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-declaration-words8] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a8fb740>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53aa38c50>
+case = 'sbox-installed-adv12', override = 'declaration', words = ['DECLARATION']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-close-words9] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ab83270>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a8946e0>
+case = 'sbox-installed-role', override = 'parent-close'
+words = ['FD_RETIREMENT']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-unexpected-words10] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ac13740>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a727b60>
+case = 'sbox-installed-adv12', override = 'unexpected', words = ['REFUSED']
+
+    @pytest.mark.parametrize(
+        ("case", "override", "words"),
+        [
+            (control.ROLE_CASE, "parent-refused", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "parent-eloop", ["UNMEASURED:prefix_parents"]),
+            (control.ROLE_CASE, "parent-missing", ["ANCESTOR:prefix_parents"]),
+            (control.ROLE_CASE, "uid-live", ["UID_LIVE:uids_role"]),
+            (control.METADATA_CASE, "uid-esrch", ["UNMEASURED:uids_role"]),
+            (control.ADV12_CASE, "uid-live", ["UID_LIVE:uids_adv12"]),
+            (control.ADV12_CASE, "production-present", ["DATA_METADATA:adv12_production"]),
+            (control.ADV12_CASE, "production-eacces", ["UNMEASURED:adv12_production"]),
+            (control.ADV12_CASE, "declaration", ["DECLARATION"]),
+            (control.ROLE_CASE, "parent-close", ["FD_RETIREMENT"]),
+            (control.ADV12_CASE, "unexpected", ["REFUSED"]),
+        ],
+    )
+    def test_s3_mandatory_refusals_happen_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        case: str,
+        override: str,
+        words: list[str],
+    ) -> None:
+        def raises(error: BaseException) -> Callable[..., Any]:
+            def call(*_args: object) -> Any:
+                raise error
+    
+            return call
+    
+        refused = control.ControlError("SI9_ROOT_CONTROL_REFUSED")
+        table: dict[str, dict[str, Any]] = {
+            "parent-refused": {"_role_parent": raises(refused)},
+            "parent-eloop": {"_role_parent": raises(OSError(errno.ELOOP, "/usr"))},
+            "parent-missing": {"_role_parent": raises(FileNotFoundError(errno.ENOENT, "/opt"))},
+            "uid-live": {"_role_uid_preabsence": raises(refused)},
+            "uid-esrch": {"_role_uid_preabsence": raises(ProcessLookupError(errno.ESRCH, "1"))},
+            "production-present": {"_adv12_production_words": lambda: ["ABSENT", "PRESENT", "ABSENT"]},
+            "production-eacces": {"_adv12_production_words": lambda: ["EACCES", "ABSENT", "ABSENT"]},
+            "declaration": {"ROLE_PRECONDITIONS": {control.ADV12_CASE: (("caps_drop", ("LOTS",)),)}},
+            "parent-close": {
+                "_role_close": raises(control.ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED"))
+            },
+            "unexpected": {"_adv12_production_words": raises(RuntimeError("DATA reader bug"))},
+        }
+        env = s3_env(case, _module(**table[override]))
+>       record, _error = _refused_before_the_fence(env, capsys, words)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1705: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+__ test_s3_reads_only_the_declared_native_fields[sbox-installed-role-shipped] __
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ab97740>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a9092b0>
+case = 'sbox-installed-role', table = 'shipped'
+
+    @pytest.mark.parametrize(
+        ("case", "table"),
+        [(case, "shipped") for case in CASES] + [(control.ROLE_CASE, "no-prefix-parents")],
+    )
+    def test_s3_reads_only_the_declared_native_fields(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, table: str
+    ) -> None:
+        """Only a declared field can refuse, so an undeclared reader is never called: its word is
+        UNSAMPLED (never ABSENT), and the readers of undeclared fields here would raise a close
+        OSError if they were called (and adv12_production's would refuse the run as REFUSED)."""
+        rows = dict(control.ROLE_PRECONDITIONS)
+        if table == "no-prefix-parents":
+            rows[case] = tuple(row for row in rows[case] if row[0] != "prefix_parents")
+        declared = frozenset(dict(rows[case])) & gate._PRECONDITION_NATIVE_FIELDS
+        undeclared = gate._PRECONDITION_NATIVE_FIELDS - declared
+        assert declared
+        assert undeclared
+        module, calls = _native_spies(undeclared, ROLE_PRECONDITIONS=rows)
+        env = s3_env(case, module)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1764: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_reads_only_the_declared_native_fields[sbox-installed-metadata-shipped] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a8ed380>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a9090f0>
+case = 'sbox-installed-metadata', table = 'shipped'
+
+    @pytest.mark.parametrize(
+        ("case", "table"),
+        [(case, "shipped") for case in CASES] + [(control.ROLE_CASE, "no-prefix-parents")],
+    )
+    def test_s3_reads_only_the_declared_native_fields(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, table: str
+    ) -> None:
+        """Only a declared field can refuse, so an undeclared reader is never called: its word is
+        UNSAMPLED (never ABSENT), and the readers of undeclared fields here would raise a close
+        OSError if they were called (and adv12_production's would refuse the run as REFUSED)."""
+        rows = dict(control.ROLE_PRECONDITIONS)
+        if table == "no-prefix-parents":
+            rows[case] = tuple(row for row in rows[case] if row[0] != "prefix_parents")
+        declared = frozenset(dict(rows[case])) & gate._PRECONDITION_NATIVE_FIELDS
+        undeclared = gate._PRECONDITION_NATIVE_FIELDS - declared
+        assert declared
+        assert undeclared
+        module, calls = _native_spies(undeclared, ROLE_PRECONDITIONS=rows)
+        env = s3_env(case, module)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1764: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_reads_only_the_declared_native_fields[sbox-installed-adv12-shipped] __
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a8edb10>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a714e20>
+case = 'sbox-installed-adv12', table = 'shipped'
+
+    @pytest.mark.parametrize(
+        ("case", "table"),
+        [(case, "shipped") for case in CASES] + [(control.ROLE_CASE, "no-prefix-parents")],
+    )
+    def test_s3_reads_only_the_declared_native_fields(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, table: str
+    ) -> None:
+        """Only a declared field can refuse, so an undeclared reader is never called: its word is
+        UNSAMPLED (never ABSENT), and the readers of undeclared fields here would raise a close
+        OSError if they were called (and adv12_production's would refuse the run as REFUSED)."""
+        rows = dict(control.ROLE_PRECONDITIONS)
+        if table == "no-prefix-parents":
+            rows[case] = tuple(row for row in rows[case] if row[0] != "prefix_parents")
+        declared = frozenset(dict(rows[case])) & gate._PRECONDITION_NATIVE_FIELDS
+        undeclared = gate._PRECONDITION_NATIVE_FIELDS - declared
+        assert declared
+        assert undeclared
+        module, calls = _native_spies(undeclared, ROLE_PRECONDITIONS=rows)
+        env = s3_env(case, module)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1764: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_reads_only_the_declared_native_fields[sbox-installed-role-no-prefix-parents] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ab97320>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a94bd10>
+case = 'sbox-installed-role', table = 'no-prefix-parents'
+
+    @pytest.mark.parametrize(
+        ("case", "table"),
+        [(case, "shipped") for case in CASES] + [(control.ROLE_CASE, "no-prefix-parents")],
+    )
+    def test_s3_reads_only_the_declared_native_fields(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, table: str
+    ) -> None:
+        """Only a declared field can refuse, so an undeclared reader is never called: its word is
+        UNSAMPLED (never ABSENT), and the readers of undeclared fields here would raise a close
+        OSError if they were called (and adv12_production's would refuse the run as REFUSED)."""
+        rows = dict(control.ROLE_PRECONDITIONS)
+        if table == "no-prefix-parents":
+            rows[case] = tuple(row for row in rows[case] if row[0] != "prefix_parents")
+        declared = frozenset(dict(rows[case])) & gate._PRECONDITION_NATIVE_FIELDS
+        undeclared = gate._PRECONDITION_NATIVE_FIELDS - declared
+        assert declared
+        assert undeclared
+        module, calls = _native_spies(undeclared, ROLE_PRECONDITIONS=rows)
+        env = s3_env(case, module)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1764: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-role-uids_role] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ab978a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a948d10>
+case = 'sbox-installed-role', name = 'uids_role'
+
+    @pytest.mark.parametrize(
+        ("case", "name"),
+        [
+            (control.ROLE_CASE, "uids_role"),
+            (control.METADATA_CASE, "uids_role"),
+            (control.ADV12_CASE, "uids_adv12"),
+        ],
+    )
+    def test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, name: str
+    ) -> None:
+        """A declared uid reader's OSError (a pathlib close failure included) is UNMEASURED and
+        refuses before the fence, in RECORD_ONLY too."""
+        module, calls = _native_spies(frozenset({name}))
+        env = s3_env(case, module)
+>       record, _error = _refused_before_the_fence(env, capsys, [f"UNMEASURED:{name}"])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-metadata-uids_role] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a8fa560>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a8f8890>
+case = 'sbox-installed-metadata', name = 'uids_role'
+
+    @pytest.mark.parametrize(
+        ("case", "name"),
+        [
+            (control.ROLE_CASE, "uids_role"),
+            (control.METADATA_CASE, "uids_role"),
+            (control.ADV12_CASE, "uids_adv12"),
+        ],
+    )
+    def test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, name: str
+    ) -> None:
+        """A declared uid reader's OSError (a pathlib close failure included) is UNMEASURED and
+        refuses before the fence, in RECORD_ONLY too."""
+        module, calls = _native_spies(frozenset({name}))
+        env = s3_env(case, module)
+>       record, _error = _refused_before_the_fence(env, capsys, [f"UNMEASURED:{name}"])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-adv12-uids_adv12] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53bfdd850>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53bfde830>
+case = 'sbox-installed-adv12', name = 'uids_adv12'
+
+    @pytest.mark.parametrize(
+        ("case", "name"),
+        [
+            (control.ROLE_CASE, "uids_role"),
+            (control.METADATA_CASE, "uids_role"),
+            (control.ADV12_CASE, "uids_adv12"),
+        ],
+    )
+    def test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str, name: str
+    ) -> None:
+        """A declared uid reader's OSError (a pathlib close failure included) is UNMEASURED and
+        refuses before the fence, in RECORD_ONLY too."""
+        module, calls = _native_spies(frozenset({name}))
+        env = s3_env(case, module)
+>       record, _error = _refused_before_the_fence(env, capsys, [f"UNMEASURED:{name}"])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+________ test_s3_binding_reads_each_source_through_one_owned_descriptor ________
+
+s3_env = <function s3_env.<locals>.build at 0x71d53bc30670>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53abb84b0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71d53bbf1b00>
+
+    def test_s3_binding_reads_each_source_through_one_owned_descriptor(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Positive control of the seam: no fault, both sources hashed through gate.os, each
+        descriptor closed once, the digests equal to the exact bytes."""
+        env = s3_env(control.ROLE_CASE, _module())
+        binding = _BindingOs(PACKED[0], "none")
+        monkeypatch.setattr(gate, "os", binding)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1858: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_gate.py] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53bc31bc0>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a8ffa70>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71d53bbce270>
+source = 'scripts/linux_gate.py', fault = 'close'
+
+    @pytest.mark.parametrize("source", PACKED)
+    @pytest.mark.parametrize("fault", ["close", "read-close"])
+    def test_r1_s3_binding_close_failure_refuses_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+        source: str,
+        fault: str,
+    ) -> None:
+        """A failed close of the binding read is FD_RETIREMENT, never the record-only BINDING: it
+        refuses before the fence in RECORD_ONLY, the descriptor is not closed again, the close error
+        is the cause and a read error that came first stays its context."""
+        env = s3_env(control.ROLE_CASE, _module())
+        binding = _BindingOs(source, fault)
+        monkeypatch.setattr(gate, "os", binding)
+>       record, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1883: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_si9_root_control.py] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53c02fab0>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53c064050>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71d53bc67700>
+source = 'scripts/linux_si9_root_control.py', fault = 'close'
+
+    @pytest.mark.parametrize("source", PACKED)
+    @pytest.mark.parametrize("fault", ["close", "read-close"])
+    def test_r1_s3_binding_close_failure_refuses_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+        source: str,
+        fault: str,
+    ) -> None:
+        """A failed close of the binding read is FD_RETIREMENT, never the record-only BINDING: it
+        refuses before the fence in RECORD_ONLY, the descriptor is not closed again, the close error
+        is the cause and a read error that came first stays its context."""
+        env = s3_env(control.ROLE_CASE, _module())
+        binding = _BindingOs(source, fault)
+        monkeypatch.setattr(gate, "os", binding)
+>       record, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1883: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_gate.py] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a799c70>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a585450>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71d53bbf2270>
+source = 'scripts/linux_gate.py', fault = 'read-close'
+
+    @pytest.mark.parametrize("source", PACKED)
+    @pytest.mark.parametrize("fault", ["close", "read-close"])
+    def test_r1_s3_binding_close_failure_refuses_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+        source: str,
+        fault: str,
+    ) -> None:
+        """A failed close of the binding read is FD_RETIREMENT, never the record-only BINDING: it
+        refuses before the fence in RECORD_ONLY, the descriptor is not closed again, the close error
+        is the cause and a read error that came first stays its context."""
+        env = s3_env(control.ROLE_CASE, _module())
+        binding = _BindingOs(source, fault)
+        monkeypatch.setattr(gate, "os", binding)
+>       record, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1883: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_si9_root_control.py] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ac26820>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53b68d350>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71d53bbcdb70>
+source = 'scripts/linux_si9_root_control.py', fault = 'read-close'
+
+    @pytest.mark.parametrize("source", PACKED)
+    @pytest.mark.parametrize("fault", ["close", "read-close"])
+    def test_r1_s3_binding_close_failure_refuses_before_the_fence(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+        source: str,
+        fault: str,
+    ) -> None:
+        """A failed close of the binding read is FD_RETIREMENT, never the record-only BINDING: it
+        refuses before the fence in RECORD_ONLY, the descriptor is not closed again, the close error
+        is the cause and a read error that came first stays its context."""
+        env = s3_env(control.ROLE_CASE, _module())
+        binding = _BindingOs(source, fault)
+        monkeypatch.setattr(gate, "os", binding)
+>       record, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1883: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_gate.py] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53bfddb10>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53cd6db50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71d53bbe06e0>
+source = 'scripts/linux_gate.py', fault = 'open'
+
+    @pytest.mark.parametrize("source", PACKED)
+    @pytest.mark.parametrize("fault", ["open", "read"])
+    def test_r2_s3_binding_open_or_read_failure_stays_record_only(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+        source: str,
+        fault: str,
+    ) -> None:
+        """An open or read failure of the binding (no close failure) is the record-only BINDING:
+        ADMITTED, the fence and the role run proceed, every opened descriptor closed once."""
+        env = s3_env(control.ROLE_CASE, _module())
+        binding = _BindingOs(source, fault)
+        monkeypatch.setattr(gate, "os", binding)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1913: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_si9_root_control.py] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a8f8670>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53af5f250>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71d53c2a6660>
+source = 'scripts/linux_si9_root_control.py', fault = 'open'
+
+    @pytest.mark.parametrize("source", PACKED)
+    @pytest.mark.parametrize("fault", ["open", "read"])
+    def test_r2_s3_binding_open_or_read_failure_stays_record_only(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+        source: str,
+        fault: str,
+    ) -> None:
+        """An open or read failure of the binding (no close failure) is the record-only BINDING:
+        ADMITTED, the fence and the role run proceed, every opened descriptor closed once."""
+        env = s3_env(control.ROLE_CASE, _module())
+        binding = _BindingOs(source, fault)
+        monkeypatch.setattr(gate, "os", binding)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1913: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_gate.py] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ab83b60>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53b5c9e50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71d53ab7b930>
+source = 'scripts/linux_gate.py', fault = 'read'
+
+    @pytest.mark.parametrize("source", PACKED)
+    @pytest.mark.parametrize("fault", ["open", "read"])
+    def test_r2_s3_binding_open_or_read_failure_stays_record_only(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+        source: str,
+        fault: str,
+    ) -> None:
+        """An open or read failure of the binding (no close failure) is the record-only BINDING:
+        ADMITTED, the fence and the role run proceed, every opened descriptor closed once."""
+        env = s3_env(control.ROLE_CASE, _module())
+        binding = _BindingOs(source, fault)
+        monkeypatch.setattr(gate, "os", binding)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1913: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_si9_root_control.py] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53bbb0040>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53af5d250>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71d53c32d2b0>
+source = 'scripts/linux_si9_root_control.py', fault = 'read'
+
+    @pytest.mark.parametrize("source", PACKED)
+    @pytest.mark.parametrize("fault", ["open", "read"])
+    def test_r2_s3_binding_open_or_read_failure_stays_record_only(
+        s3_env: Callable[..., _S3],
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+        source: str,
+        fault: str,
+    ) -> None:
+        """An open or read failure of the binding (no close failure) is the record-only BINDING:
+        ADMITTED, the fence and the role run proceed, every opened descriptor closed once."""
+        env = s3_env(control.ROLE_CASE, _module())
+        binding = _BindingOs(source, fault)
+        monkeypatch.setattr(gate, "os", binding)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1913: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[early-proc] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a79ae50>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53cd7fc50>
+case = 'early-proc'
+
+    @pytest.mark.parametrize("case", ["early-proc", "status-proc", "uid-proc", "final", "namespace"])
+    def test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str
+    ) -> None:
+        env = s3_env(control.ADV12_CASE, _module(), _r1_linux(case))
+>       _, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1933: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[status-proc] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ab981a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53b5c8250>
+case = 'status-proc'
+
+    @pytest.mark.parametrize("case", ["early-proc", "status-proc", "uid-proc", "final", "namespace"])
+    def test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str
+    ) -> None:
+        env = s3_env(control.ADV12_CASE, _module(), _r1_linux(case))
+>       _, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1933: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[uid-proc] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53bfdfcc0>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53baa37d0>
+case = 'uid-proc'
+
+    @pytest.mark.parametrize("case", ["early-proc", "status-proc", "uid-proc", "final", "namespace"])
+    def test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str
+    ) -> None:
+        env = s3_env(control.ADV12_CASE, _module(), _r1_linux(case))
+>       _, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1933: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+__ test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[final] ___
+
+s3_env = <function s3_env.<locals>.build at 0x71d53ab954e0>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53baa1bd0>
+case = 'final'
+
+    @pytest.mark.parametrize("case", ["early-proc", "status-proc", "uid-proc", "final", "namespace"])
+    def test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str
+    ) -> None:
+        env = s3_env(control.ADV12_CASE, _module(), _r1_linux(case))
+>       _, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1933: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+_ test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[namespace] _
+
+s3_env = <function s3_env.<locals>.build at 0x71d53bfdd010>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53baa3050>
+case = 'namespace'
+
+    @pytest.mark.parametrize("case", ["early-proc", "status-proc", "uid-proc", "final", "namespace"])
+    def test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str], case: str
+    ) -> None:
+        env = s3_env(control.ADV12_CASE, _module(), _r1_linux(case))
+>       _, error = _refused_before_the_fence(env, capsys, ["FD_RETIREMENT"])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1933: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1624: in _refused_before_the_fence
+    gate.router_role_inner_main(env.run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+________________ test_s3_census_program_words_are_recorded_only ________________
+
+s3_env = <function s3_env.<locals>.build at 0x71d53c02d170>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53cd6d250>
+
+    def test_s3_census_program_words_are_recorded_only(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """R2: a census-program refusal word in S3 is recorded; the original run proceeds."""
+        linux = FakeLinux()
+        linux.node("/data").mode = 0o751  # capped Root could search /data: GRANTED, not DENIED
+        linux.node("/proc/self/status").data = _status(0, FULL_CAPS & ~(1 << 5))
+        env = s3_env(control.ADV12_CASE, _module(), linux)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1950: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+________________ test_s3_census_program_timer_is_recorded_only _________________
+
+s3_env = <function s3_env.<locals>.build at 0x71d53a798720>
+capsys = <_pytest.capture.CaptureFixture object at 0x71d53a6f7650>
+
+    def test_s3_census_program_timer_is_recorded_only(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        linux = FakeLinux()
+        linux.expired = True
+        env = s3_env(control.ROLE_CASE, _module(), linux)
+>       assert gate.router_role_inner_main(env.run) == EXIT_GREEN
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1966: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = 'L1--role-dddddddddddddddddddddddddddddddd'
+
+    def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+        """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+        run = validate_root_role_run(run)
+        base = Path(ROOT_ROLE_RUNS) / run
+        if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+            raise InfraError("installed-role initial source custody refused")
+        job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+        if (
+            job.root_control
+            not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+            or job.mode != "pytest"
+            or job.args
+        ):
+            raise InfraError("installed-role closed job refused")
+        if problems := this_target_problems(target_hostname(job.target)):
+>           raise InfraError("installed-role target refused: " + "; ".join(problems))
+E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t
+
+scripts/linux_gate.py:7869: InfraError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s1_is_untouched_and_s2_s3_sit_before_their_effects
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_infra_without_any_record_keeps_todays_summary
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_positive_control_runs_the_census_before_the_fence
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-refused-words0]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-eloop-words1]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-missing-words2]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-uid-live-words3]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-metadata-uid-esrch-words4]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-uid-live-words5]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-production-present-words6]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-production-eacces-words7]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-declaration-words8]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-close-words9]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-unexpected-words10]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-role-shipped]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-metadata-shipped]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-adv12-shipped]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-role-no-prefix-parents]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-role-uids_role]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-metadata-uids_role]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-adv12-uids_adv12]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_binding_reads_each_source_through_one_owned_descriptor
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_gate.py]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_si9_root_control.py]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_gate.py]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_si9_root_control.py]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_gate.py]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_si9_root_control.py]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_gate.py]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_si9_root_control.py]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[early-proc]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[status-proc]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[uid-proc]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[final]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[namespace]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_census_program_words_are_recorded_only
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_census_program_timer_is_recorded_only
+37 failed, 676 passed in 23.43s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T12:07:05.099453+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 114472, "steps": {"snapshot": {"exit": 0, "seconds": 66.4, "tail": "{\"files\": 2526, \"directories\": 207, \"skipped\": 0}", "files": 2526, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 37, "passed": 676}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s1_is_untouched_and_s2_s3_sit_before_their_effects", "kind": "failed", "fingerprint": "5536b47ff674529106b1e691b706035e4231e27887efe8e673d393dd9ad01ca4", "lines": ["E       AssertionError: assert {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4', 'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096', 'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d', 'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c', 'check_target': '3043c", "E", "E         Common items:", "E         {'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d'}", "E         Differing items:", "E         {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4'} != {'_router_run': 'b7113ca5a3951a7e2e4ddcfd5edbb94a3be3e618a5375960d9cd25863a44923c'}", "E         {'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096'} != {'router_main': '496c5d1053d8c8bc74d15f130350716ea182e3d9ba428124f7ca6cdbbccba72e'}", "E         {'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09'} != {'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2'}", "E         {'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c'} != {'target_answer_problems': 'a70b7ee62dc2bb1c5031013418696d1d9074e10b4304e587c6075e3c7e834ebe'}", "E", "E         Full diff:", "E           {", "E         -     '_router_run': 'b7113ca5a3951a7e2e4ddcfd5edbb94a3be3e618a5375960d9cd25863a44923c',", "E         -     'router_main': '496c5d1053d8c8bc74d15f130350716ea182e3d9ba428124f7ca6cdbbccba72e',", "E         +     '_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',", "E         +     'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096',", "E               'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d',", "E         -     'target_answer_problems': 'a70b7ee62dc2bb1c5031013418696d1d9074e10b4304e587c6075e3c7e834ebe',", "E         -     'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2',", "E         +     'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',", "E         +     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E           }"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_infra_without_any_record_keeps_todays_summary", "kind": "failed", "fingerprint": "61cca6a9cd51fa0c361eb60b6c599cf7d20689b74186163f465bc21232e731d7", "lines": ["E       AssertionError: assert {'verdict': 'INFRA', 'qualification': 'UNQUALIFIED', 'error_class': 'InfraError', 'native_case': 'sbox-installed-role', 'pytest_leg_accepted': False, 'phase_accepted': False, 'head': 'unknown', 'target': {'name': 'test', 'hostname': 'trader-test', 'host': 'root@172.31.0.3', 'lock': 'root@172.31.0.3:<tmp>'}} == {'verdict': 'INFRA', 'qualification': 'UNQUALIFIED', 'err", "E", "E         Common items:", "E         {'error_class': 'InfraError',", "E          'native_case': 'sbox-installed-role',", "E          'phase_accepted': False,", "E          'pytest_leg_accepted': False,", "E          'qualification': 'UNQUALIFIED',", "E          'verdict': 'INFRA'}", "E         Left contains 2 more items:", "E         {'head': 'unknown',", "E          'target': {'host': 'root@172.31.0.3',", "E                     'hostname': 'trader-test',", "E                     'lock': 'root@172.31.0.3:<tmp>',", "E                     'name': 'test'}}", "E", "E         Full diff:", "E           {", "E               'verdict': 'INFRA',", "E               'qualification': 'UNQUALIFIED',", "E               'error_class': 'InfraError',", "E               'native_case': 'sbox-installed-role',", "E               'pytest_leg_accepted': False,", "E               'phase_accepted': False,", "E         +     'head': 'unknown',", "E         +     'target': {", "E         +         'name': 'test',", "E         +         'hostname': 'trader-test',", "E         +         'host': 'root@172.31.0.3',", "E         +         'lock': 'root@172.31.0.3:<tmp>',", "E         +     },", "E           }"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_positive_control_runs_the_census_before_the_fence", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-refused-words0]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-eloop-words1]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-missing-words2]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-uid-live-words3]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-metadata-uid-esrch-words4]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-uid-live-words5]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-production-present-words6]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-production-eacces-words7]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-declaration-words8]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-close-words9]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-unexpected-words10]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-role-shipped]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-metadata-shipped]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-adv12-shipped]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-role-no-prefix-parents]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-role-uids_role]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-metadata-uids_role]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-adv12-uids_adv12]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_binding_reads_each_source_through_one_owned_descriptor", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_gate.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_si9_root_control.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_gate.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_si9_root_control.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_gate.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_si9_root_control.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_gate.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_si9_root_control.py]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[early-proc]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[status-proc]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[uid-proc]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[final]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[namespace]", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_census_program_words_are_recorded_only", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_census_program_timer_is_recorded_only", "kind": "failed", "fingerprint": "c6f688e0b5704e7e846335c1545de249ed911dc4d5050594ac531214ab839e90", "lines": ["E           scripts.linux_gate.InfraError: installed-role target refused: t; r; a; d; e; r; -; t; e; s; t"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s1_is_untouched_and_s2_s3_sit_before_their_effects
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_infra_without_any_record_keeps_todays_summary
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_positive_control_runs_the_census_before_the_fence
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-refused-words0]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-eloop-words1]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-missing-words2]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-uid-live-words3]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-metadata-uid-esrch-words4]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-uid-live-words5]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-production-present-words6]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-production-eacces-words7]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-declaration-words8]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-role-parent-close-words9]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_mandatory_refusals_happen_before_the_fence[sbox-installed-adv12-unexpected-words10]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-role-shipped]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-metadata-shipped]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-adv12-shipped]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_reads_only_the_declared_native_fields[sbox-installed-role-no-prefix-parents]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-role-uids_role]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-metadata-uids_role]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_a_declared_uid_reader_oserror_refuses_before_the_fence[sbox-installed-adv12-uids_adv12]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_binding_reads_each_source_through_one_owned_descriptor
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_gate.py]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[close-scripts/linux_si9_root_control.py]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_gate.py]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_binding_close_failure_refuses_before_the_fence[read-close-scripts/linux_si9_root_control.py]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_gate.py]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_si9_root_control.py]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_gate.py]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_si9_root_control.py]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[early-proc]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[status-proc]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[uid-proc]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[final]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[namespace]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_census_program_words_are_recorded_only
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_census_program_timer_is_recorded_only
+RED PRE-T56-9439-B: pytest-B: 38 finding(s)

@@ -1,0 +1,206 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph _
+
+tmp_path = PosixPath('/scratch/basetemp/test_genuine_fresh_core_opens_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x783d50df6360>
+
+    def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph(  # noqa: PLR0915 -- One fresh Core/public/actual native startup, persisted GENESIS/S9/config and physical retirement lifecycle.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+            assert type(rig.clock) is SystemClock
+            with actual_core(tmp_path, rig.clock) as (settings, store, core):
+                before = core_census(core)
+                home = settings.bootstrap.data_path()
+                assert not (home / "paper.db").exists()
+                assert vars(store)["_paper"] is None
+                calls = _Calls()
+                retirement = _Calls()
+    
+                async def scenario() -> None:  # noqa: PLR0915 -- Keep startup result and unconditional original retirement together.
+                    async with _public(rig, streams, monkeypatch) as (source, parts, wiring):
+                        transport = source._bundle._transport
+                        service = NativePaperService(
+                            settings,
+                            store,
+                            public_source=source,
+                            public_parts=parts,
+                            wiring=wiring,
+                            keys=(BTC,),
+                        )
+                        initial_runtime, initial_clock = service.runtime, service.clock_bundle
+                        assert initial_runtime is None
+                        assert initial_clock is None
+                        assert vars(store)["_paper"] is None
+                        try:
+                            with (
+                                _original_starts(calls),
+                                _quote_construction_returns() as quote_returns,
+                            ):
+                                with (
+                                    _note_original_funding_pair_failure(),
+                                    observe_original_setup_failure(),
+                                ):
+                                    runtime = await service.start()
+                                assert type(runtime) is NativePaperRuntime
+                                assert await service.start() is runtime
+                            assert service.runtime is runtime
+                            repository = runtime.require_started_repository()
+                            assert type(repository) is NativePaperRiskRepository
+                            paper = runtime._paper
+                            assert type(paper) is PaperRepository
+                            assert paper.owner is store._paper
+                            history = await paper.native_flat_history()
+                            assert len(history.latest) == 1
+                            saved = history.latest[0]
+                            assert saved is not None
+                            assert saved.transition.operation == "GENESIS"
+                            assert saved.revision == 1
+                            snapshot = repository.read(RiskBook.PAPER)
+                            assert snapshot is not None
+                            assert all(
+                                state.status is StateStatus.RESTORED for state in snapshot.states
+                            )
+                            current_read = await repository.capture_source_async(snapshot.stamp)
+                            assert current_read.reservation_ledger == snapshot.ledger
+                            configuration = repository.paper_configuration(RiskBook.PAPER)
+                            assert type(configuration) is NativePaperConfigurationOwner
+                            assert (
+                                configuration.capture().availability is PaperConfigAvailability.ACTIVE
+                            )
+                            clock = service.clock_bundle
+                            assert clock is not None
+                            assert clock.repository is repository
+                            values = native_paper_market_bundle_values(clock)
+                            assert values["_clock"] is rig.clock
+                            assert values["_transport"] is transport
+                            market = service.market_runtime
+                            assert market is not None
+                            assert market.clock is rig.clock
+                            quotes = service.quote_inputs
+                            assert quotes is not None
+                            assert type(quotes) is NativeMarketQuotes
+                            assert quotes._source is market.native_source
+                            assert quotes._hub is market.hub
+                            assert quotes._repository is repository
+                            assert quotes._clock is rig.clock
+                            assert quotes._cache == {}
+                            preview = service.preview_inputs
+                            assert type(preview) is NativePaperInputs
+                            assert preview.parts.runtime is runtime
+                            assert preview.parts.quotes is quotes
+                            assert preview.parts.market is market.native_source
+                            assert preview.parts.settings is settings
+                            assert preview.parts.clock is rig.clock
+                            assert preview.parts.keys == (BTC,)
+                            assert preview.risk._repository is repository
+                            assert preview.risk._source is preview
+                            assert preview.collector._repository is repository
+                            assert service.preview_inputs is preview
+                            _assert_quote_construction_returns(
+                                quote_returns, service, runtime, repository
+                            )
+                            # DATA construction grants no market read, account or readiness.
+                            assert quotes.quote(BTC) is None
+                            assert quotes._cache == {}
+                            # Consumer must perform its original listing/watch order.
+                            assert not market.hub.running
+                            census = await paper.owner.run(
+                                lambda writer: (
+                                    AuditLog(writer, rig.clock).verify(),
+                                    writer.query("SELECT kind FROM event_outbox ORDER BY seq"),
+                                    writer.query("SELECT * FROM paper_order"),
+                                    writer.query("SELECT * FROM paper_fill"),
+                                )
+                            )
+                            assert census[1].count(("PAPER_TRANSITION_V1",)) == 1
+                            assert not census[2]
+                            assert not census[3]
+                        finally:
+                            with _original_starts(retirement, closing=True):
+                                await service.close()
+                        assert runtime._job.physical_reaped
+                        assert quotes._closed
+                        assert preview._closed
+                        assert preview._pending == {}
+                        assert quotes._cache == {}
+                        # Borrowed graph remains in its original owner's lifetime.
+                        assert _original_paper_funding_transport_state(transport) == (rig.clock, False)
+                        assert source._hub is not None
+                        assert source._hub.running
+                        with pytest.raises(
+                            NativePaperServiceUnavailableError,
+                            match=r"^PAPER_SERVICE_LIFETIME_CHANGED$",
+                        ):
+                            await service.start()
+    
+>               run_async(scenario())
+
+tests/unit/service/test_native_paper_service.py:433: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_service.py:396: in scenario
+    _assert_quote_construction_returns(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [(<code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902>, <trader.admin.ctl...ader/store/runtime.py", line 902>, <trader.admin.ctl.market_source.BinanceMarketSource object at 0x783d4a5910f0>), ...]
+service = <trader.sys.service.paper_service.NativePaperService object at 0x783d49b1e350>
+runtime = <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x783d497b3cb0>
+repository = <trader.risk.native_paper.NativePaperRiskRepository object at 0x783d497b0d70>
+
+    def _assert_quote_construction_returns(
+        rows: list[tuple[CodeType, object]],
+        service: NativePaperService,
+        runtime: NativePaperRuntime,
+        repository: NativePaperRiskRepository,
+    ) -> None:
+        getter = paper_service._source_operation("_native_quote_operation")
+        constructor = getter("_native_market_quotes")
+        helper = vars(paper_service)["_service_quote_inputs"]
+        _store, _parts, wiring = paper_service._providers()
+>       assert [code for code, _value in rows] == [
+            wiring.operations["native_source"].__code__,
+            NativePaperRuntime.bind_native_protection.__code__,
+            constructor.__code__,
+            helper.__code__,
+        ]
+E       assert [<code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902>, <code object bind_native_protection at 0x783d4b2adf10, file "/work/src/trader/sys/service/paper_runtime.py", line 518>, <code object construct at 0x783d4d3c4f30, file "/work/src/trader/risk/native_paper.py", line 6430>, <code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902>, <code object _service_quote_inputs at 0x630b5865ae30, file "/work/src/trader/sys/service/paper_service.py", line 915>, <code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902>, <code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902>] == [<code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902>, <code object bind_native_protection at 0x783d4b2adf10, file "/work/src/trader/sys/service/paper_runtime.py", line 518>, <code object construct at 0x783d4d3c4f30, file "/work/src/trader/risk/native_paper.py", line 6430>, <code object _service_quote_inputs at 0x630b5865ae30, file "/work/src/trader/sys/service/paper_service.py", line 915>]
+E         
+E         At index 3 diff: <code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902> != <code object _service_quote_inputs at 0x630b5865ae30, file "/work/src/trader/sys/service/paper_service.py", line 915>
+E         Left contains 3 more items, first extra item: <code object _service_quote_inputs at 0x630b5865ae30, file "/work/src/trader/sys/service/paper_service.py", line 915>
+E         
+E         Full diff:
+E           [
+E               <code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902>,
+E               <code object bind_native_protection at 0x783d4b2adf10, file "/work/src/trader/sys/service/paper_runtime.py", line 518>,
+E               <code object construct at 0x783d4d3c4f30, file "/work/src/trader/risk/native_paper.py", line 6430>,
+E         +     <code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902>,
+E               <code object _service_quote_inputs at 0x630b5865ae30, file "/work/src/trader/sys/service/paper_service.py", line 915>,
+E         +     <code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902>,
+E         +     <code object native_source at 0x630b579b7d10, file "/work/src/trader/store/runtime.py", line 902>,
+E           ]
+
+tests/unit/service/test_native_paper_service.py:283: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph
+1 failed, 2 passed in 28.86s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T12:13:29.570781+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 250896, "steps": {"snapshot": {"exit": 0, "seconds": 87.6, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 31.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph", "kind": "failed", "fingerprint": "9321379d8cc8ec836f79cfa0126dc78729501c395018a4d128b9a2539608449d", "lines": ["E       assert [<code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>, <code object bind_native_protection at 0x?, file \"/work/src/trader/sys/service/paper_runtime.py\", line N>, <code object construct at 0x?, file \"/work/src/trader/risk/native_paper.py\", line N>, <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>, <code object _servi", "E", "E         At index 3 diff: <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N> != <code object _service_quote_inputs at 0x?, file \"/work/src/trader/sys/service/paper_service.py\", line N>", "E         Left contains 3 more items, first extra item: <code object _service_quote_inputs at 0x?, file \"/work/src/trader/sys/service/paper_service.py\", line N>", "E", "E         Full diff:", "E           [", "E               <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,", "E               <code object bind_native_protection at 0x?, file \"/work/src/trader/sys/service/paper_runtime.py\", line N>,", "E               <code object construct at 0x?, file \"/work/src/trader/risk/native_paper.py\", line N>,", "E         +     <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,", "E               <code object _service_quote_inputs at 0x?, file \"/work/src/trader/sys/service/paper_service.py\", line N>,", "E         +     <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,", "E         +     <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,", "E           ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph
+RED DIAG-R22-7890-FOCUS-A: pytest-A: 2 finding(s)

@@ -1,0 +1,1435 @@
+{
+ "label": "DIAG-R22-7890-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_foreign_execution_inputs_refuse_before_donated_getter_and_restore[preview]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "error: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_actual_market_return_refuses_changed_owner_helper_before_donor",
+  "error: tests/unit/service/test_default_paper_execution.py::test_actual_market_return_refuses_changed_owner_helper_before_donor",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_actual_subscription_swap_refuses_before_donated_closed_property",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_post_quiesce_cleanup_donation_refuses_before_original_actor_release",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_market_projection_refuses_donation_before_service_start[alias]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[pending]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[current]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[done]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+  "failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+  "failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[store_open-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[store_open-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[parts_property-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[parts_property-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[wiring_wrapper-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[wiring_wrapper-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[generator_code-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[generator_code-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-bound]",
+  "failed: tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[startup_cancel]",
+  "failed: tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+  "failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+  "failed: tests/unit/service/test_default_paper_full_path.py::test_original_child_selector_refuses_foreign_slot_without_adopting_it",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_scope_drains_before_caller_lifetime_ends",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_cancelled_observer_retains_collection_until_original_read_returns",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_capture_return_reauthenticates_before_original_callbacks[_require]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_capture_return_reauthenticates_before_original_callbacks[classify_effect]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_core_operation_alias_refuses_before_scope_or_callback",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_rejects_replaced_parts_before_their_runtime_getter",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_rejects_changed_owner_lookup_before_original_body_self_reads",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_duplicate_construction_never_calls_donated_funding_constructor",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_uses_original_source_funding_instead_of_donated_owner_map",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_issued_scope_after_preview_field_replacement",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_sys]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_type]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_getter]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_lookup]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_source]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_repository]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_hash]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_unissued_provider_row_refuses_before_donated_closure_values_length",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[store_canonical]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+  "failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes",
+  "failed: tests/unit/service/test_native_paper_protection.py::test_actual_store_rejects_protection_helper_donation_before_callback[code]",
+  "failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan",
+  "failed: tests/unit/service/test_native_paper_protection.py::test_actual_store_fences_imported_health_callback_before_invocation[code]",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_original_hub_snapshot_reaches_native_cache_and_original_collector_without_publication",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_cross_hub_construction_refuses_and_unsupported_key_does_not_refresh",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_keeps_actual_stale_and_future_exchange_asof_without_restamp",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[view-PAPER_HUB_ORIGINAL_READS_REQUIRED]",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "error: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_native_quote_guard_refuses_coherent_late_domain_pair_before_getter_and_restores",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores",
+  "error: tests/unit/service/test_runtime_inputs.py::test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores",
+  "failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+ ],
+ "started_utc": "2026-11-19T10:28:33.661507+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 812788,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 39.2,
+   "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}",
+   "files": 2597,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 2262.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "error": 4,
+     "failed": 88,
+     "passed": 439
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_foreign_execution_inputs_refuse_before_donated_getter_and_restore[preview]",
+      "kind": "failed",
+      "fingerprint": "f7b4aaac5b4893acacfb23206bd8a72e70ae474eecfac39808db5b06935270cb",
+      "lines": [
+       "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+      "kind": "error",
+      "fingerprint": "ff1b7266c035be07ae3d2c56df474f6978ef490e638828f0361beac27b025e2d",
+      "lines": [
+       "E           ResourceWarning: unclosed transport <_SelectorSocketTransport fd=38 read=idle write=<idle, bufsize=0>>",
+       "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_market_return_refuses_changed_owner_helper_before_donor",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_market_return_refuses_changed_owner_helper_before_donor",
+      "kind": "error",
+      "fingerprint": "ef7bd614488dd1d80ae1d08c42614a48c11e30d5ee45989f3104094068bcc14a",
+      "lines": [
+       "E   ResourceWarning: unclosed <socket.socket fd=38, family=2, type=1, proto=6, laddr=('127.0.0.1', 56146), raddr=('127.0.0.1', 42545)>",
+       "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=38, family=2, type=1, proto=6, laddr=('127.0.0.1', 56146), raddr=('127.0.0.1', 42545)>: None"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_subscription_swap_refuses_before_donated_closed_property",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+      "kind": "failed",
+      "fingerprint": "29f79ffd0bb1e89fc4556e26ba8967f0d601f94e3cec9069f699f16c1c9c4f00",
+      "lines": [
+       "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_post_quiesce_cleanup_donation_refuses_before_original_actor_release",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_market_projection_refuses_donation_before_service_start[alias]",
+      "kind": "failed",
+      "fingerprint": "f7b4aaac5b4893acacfb23206bd8a72e70ae474eecfac39808db5b06935270cb",
+      "lines": [
+       "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[pending]",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[current]",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution[done]",
+      "kind": "failed",
+      "fingerprint": "faecc2e446dbbe75c0876a221b5a983626ec8a6304281cd2e46ef70783ea67ae",
+      "lines": [
+       "E               trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "kind": "failed",
+      "fingerprint": "9321379d8cc8ec836f79cfa0126dc78729501c395018a4d128b9a2539608449d",
+      "lines": [
+       "E       assert [<code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>, <code object bind_native_protection at 0x?, file \"/work/src/trader/sys/service/paper_runtime.py\", line N>, <code object construct at 0x?, file \"/work/src/trader/risk/native_paper.py\", line N>, <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>, <code object _servi",
+       "E",
+       "E         At index 3 diff: <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N> != <code object _service_quote_inputs at 0x?, file \"/work/src/trader/sys/service/paper_service.py\", line N>",
+       "E         Left contains 3 more items, first extra item: <code object _service_quote_inputs at 0x?, file \"/work/src/trader/sys/service/paper_service.py\", line N>",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,",
+       "E               <code object bind_native_protection at 0x?, file \"/work/src/trader/sys/service/paper_runtime.py\", line N>,",
+       "E               <code object construct at 0x?, file \"/work/src/trader/risk/native_paper.py\", line N>,",
+       "E         +     <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,",
+       "E               <code object _service_quote_inputs at 0x?, file \"/work/src/trader/sys/service/paper_service.py\", line N>,",
+       "E         +     <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,",
+       "E         +     <code object native_source at 0x?, file \"/work/src/trader/store/runtime.py\", line N>,",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+      "kind": "failed",
+      "fingerprint": "6b32a03c616b2f3268d23da14b19ac1d6fcd94281cf6258926e7b22511872ac4",
+      "lines": [
+       "E       Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.STATE_NOT_RESTORED; order_state=None; boundary_calls=0"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[store_open-cold]",
+      "kind": "failed",
+      "fingerprint": "f60a82f985e78945951275b3a1e801eeb01c423d23716a3babc529146adc6d77",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[store_open-bound]",
+      "kind": "failed",
+      "fingerprint": "d02e7082e3958dd730f456441806bffd8b0519db4e8e337903c0f03626bfca1c",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[parts_property-cold]",
+      "kind": "failed",
+      "fingerprint": "2cfc0604e2bb30b6a132f2e21cf86f0dd1cf39623c9de709c7fa516f09ec1043",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[parts_property-bound]",
+      "kind": "failed",
+      "fingerprint": "058fd5431e72cb7049c687e2c58b0dc35225ab9de5c420389c79268f69c2e10c",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[wiring_wrapper-cold]",
+      "kind": "failed",
+      "fingerprint": "f8711cbcb3b03be77567f90525e12f42cb2f64fcc56da25f8b7ac69f8875676b",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[wiring_wrapper-bound]",
+      "kind": "failed",
+      "fingerprint": "250dd721d2e038070e2e2036893b0b5fbec24e3942d131d3cb680ee86b69d314",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[generator_code-cold]",
+      "kind": "failed",
+      "fingerprint": "fdf24bfd15fe1e69372df7f35bf6adfe0c479fb25dc3ffc1e002fbbcf0fd542e",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[generator_code-bound]",
+      "kind": "failed",
+      "fingerprint": "b93ffd1bbdde1ac119f2d4a83fb21f8bee1089e9e217e3652507fc7b7638fe4b",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-cold]",
+      "kind": "failed",
+      "fingerprint": "4de43f01cd38e0f9783eaa1d2278686253aed8a98e3ea8e2369c32810763f7de",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-bound]",
+      "kind": "failed",
+      "fingerprint": "6799afd50523aa98f4d533227a10afc4823b9ad1a0f29157e66d8cf28217bda0",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-cold]",
+      "kind": "failed",
+      "fingerprint": "022b6667447b5462a76b3655beb2212a6c20c53d647ac397d7fb9f1880e00e9d",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound]",
+      "kind": "failed",
+      "fingerprint": "0e0cde29c3c26156358f87913aa05c64930006257adbc5b73efc0b01362691ab",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-cold]",
+      "kind": "failed",
+      "fingerprint": "6dc8938c8d399e11a7f0926d8a1aedea8ce4f534309faf29f2d2409d1ad17d86",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound]",
+      "kind": "failed",
+      "fingerprint": "240df51bc1b76132d6ec742a988d8ac09bf353f250180c9cc8420515a041ecf4",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-cold]",
+      "kind": "failed",
+      "fingerprint": "17a0fb5ef9e257cce02fc0f0e2654a5b558931b6860a8675c93a9b6d437f42de",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound]",
+      "kind": "failed",
+      "fingerprint": "54132b500c03caaf5daf0e4e0b3efaaad1d19838b9973b85a2f0a2bbd8c45bab",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-cold]",
+      "kind": "failed",
+      "fingerprint": "4ab48d0f6c0b1306cd921e920608f1fffa54e173880ec8f744acec7205aa0ec6",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]",
+      "kind": "failed",
+      "fingerprint": "4d03db25cae40fa3b31367a7724101ba036cba07bdfe7288d7fd46be21e5adbd",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-cold]",
+      "kind": "failed",
+      "fingerprint": "37d5d10759f7a85281d5c6d6592ebc4076f28e0d2ab329570a6655dad128304b",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-bound]",
+      "kind": "failed",
+      "fingerprint": "3a03db1da5aa1a15829d5b4798e505500e6cc80a5b2175a192412ec0e0f5d8c1",
+      "lines": [
+       "E       AssertionError: ('', 'Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert \\'trader.sys.service.paper_service\\' not in sys.modules",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         AssertionError",
+       "E         ')",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-X', 'utf8', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nfrom pathlib import Path\\nimport sys\\nsys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / \\'src\\')]\\nfrom tests.unit.service.test_native_paper_financial_source import (\\n    actual_core, actual_unstarted_public_source)\\nfrom trader.admin.ctl import clo"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[startup_cancel]",
+      "kind": "failed",
+      "fingerprint": "87f0ff200e2ae0b4f37b2c0b98e0ccd153abe0d6152083b1ef63c2e3e1282730",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "  |     result: TResult | None = func()",
+       "  |                              ~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "  |     lambda: runtest_hook(item=item, **kwds),",
+       "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     raise exception",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call",
+       "  |     yield",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+       "  |     return result.get_result()",
+       "  |            ~~~~~~~~~~~~~~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result",
+       "  |     raise exc.with_traceback(tb)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+       "  |     res = yield",
+       "  |           ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     res = hook_impl.function(*args)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call",
+       "  |     collect_unraisable(item.config)",
+       "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+       "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=26>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/tests/unit/marketdata/support.py\", line N, in run_async",
+       "    |     gc.collect()",
+       "    |     ~~~~~~~~~~^^",
+       "    | ResourceWarning: unclosed <socket.socket fd=26, family=2, type=1, proto=6, laddr=('127.0.0.1', 39612), raddr=('127.0.0.1', 34879)>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=26, family=2, type=1, proto=6, laddr=('127.0.0.1', 39612), raddr=('127.0.0.1', 34879)>: None"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+      "kind": "failed",
+      "fingerprint": "4c76c9d9a4ce6317b531f3d57b3916bc9d586ef00fc6093fa231ef2d891a417d",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "  |     result: TResult | None = func()",
+       "  |                              ~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "  |     lambda: runtest_hook(item=item, **kwds),",
+       "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     raise exception",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call",
+       "  |     yield",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+       "  |     return result.get_result()",
+       "  |            ~~~~~~~~~~~~~~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result",
+       "  |     raise exc.with_traceback(tb)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+       "  |     res = yield",
+       "  |           ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     res = hook_impl.function(*args)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call",
+       "  |     collect_unraisable(item.config)",
+       "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+       "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=26>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/tests/unit/marketdata/support.py\", line N, in run_async",
+       "    |     gc.collect()",
+       "    |     ~~~~~~~~~~^^",
+       "    | ResourceWarning: unclosed <socket.socket fd=26, family=2, type=1, proto=6, laddr=('127.0.0.1', 57078), raddr=('127.0.0.1', 38287)>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=26, family=2, type=1, proto=6, laddr=('127.0.0.1', 57078), raddr=('127.0.0.1', 38287)>: None"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "kind": "failed",
+      "fingerprint": "f7b4aaac5b4893acacfb23206bd8a72e70ae474eecfac39808db5b06935270cb",
+      "lines": [
+       "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_full_path.py::test_original_child_selector_refuses_foreign_slot_without_adopting_it",
+      "kind": "failed",
+      "fingerprint": "f9b303e8d969eabfe87c4e6a37a6bbbe2ff0800a8e54f37c2624a2150a888a97",
+      "lines": [
+       "E                   TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_scope_drains_before_caller_lifetime_ends",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_cancelled_observer_retains_collection_until_original_read_returns",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_capture_return_reauthenticates_before_original_callbacks[_require]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_capture_return_reauthenticates_before_original_callbacks[classify_effect]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_core_operation_alias_refuses_before_scope_or_callback",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_rejects_replaced_parts_before_their_runtime_getter",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_rejects_changed_owner_lookup_before_original_body_self_reads",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_duplicate_construction_never_calls_donated_funding_constructor",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_uses_original_source_funding_instead_of_donated_owner_map",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_issued_scope_after_preview_field_replacement",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_sys]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_type]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_getter]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_lookup]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_source]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_repository]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_hash]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_unissued_provider_row_refuses_before_donated_closure_values_length",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[store_canonical]",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+      "kind": "failed",
+      "fingerprint": "5442a8d08e3ff74d50d8b65854d825985bb0e416c787f39ca3459d36c68d16c1",
+      "lines": [
+       "E               TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes",
+      "kind": "failed",
+      "fingerprint": "c0fe3d3bc8f19368681189b8f6fa1dccf0b1d079341a23ef71d4d6eaf16582bc",
+      "lines": [
+       "E           trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_protection.py::test_actual_store_rejects_protection_helper_donation_before_callback[code]",
+      "kind": "failed",
+      "fingerprint": "c9e720d0bba0940e3df098bbf7cbb1b7ef6ee5c3911d3fb50e6f77992655743e",
+      "lines": [
+       "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE",
+       "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":6405643218,\"events\":[[\"DRAIN\",\"START\",139210133062528,762944],[\"BOOTSTRAP\",\"START\",139210133062528,777632019],[\"FUNDING_REFRESH\",\"START\",139210133062528,804935499],[\"OWNED_POINT\",\"START\",139210133062528,806126280],[\"OWNED_POINT\",\"RETURN\",139210133062528,808819086],[\"HISTORY_IO\",\"ST"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan",
+      "kind": "failed",
+      "fingerprint": "c0fe3d3bc8f19368681189b8f6fa1dccf0b1d079341a23ef71d4d6eaf16582bc",
+      "lines": [
+       "E           trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_protection.py::test_actual_store_fences_imported_health_callback_before_invocation[code]",
+      "kind": "failed",
+      "fingerprint": "a4d5fb7ab27901dae25e8ae4411a6b1458deb48a9998b95949f3729c0c1c2bde",
+      "lines": [
+       "E           trader_domain.market_ports.MarketRestError: usdm_funding_history: TIMEOUT (transport:after_write:deadline_expired)",
+       "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1797355649,\"events\":[[\"DRAIN\",\"START\",139210133062528,769752],[\"BOOTSTRAP\",\"START\",139210133062528,715736576],[\"FUNDING_REFRESH\",\"START\",139210133062528,745989230],[\"OWNED_POINT\",\"START\",139210133062528,746993831],[\"OWNED_POINT\",\"RETURN\",139210133062528,748801967],[\"HISTORY_IO\",\"ST"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_original_hub_snapshot_reaches_native_cache_and_original_collector_without_publication",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_cross_hub_construction_refuses_and_unsupported_key_does_not_refresh",
+      "kind": "failed",
+      "fingerprint": "be0e3e0158ba1617f952937101d907fe931a8943d14363aa60f7a5ae648c5274",
+      "lines": [
+       "E           trader_domain.market_ports.MarketRestError: usdm_funding_history: TIMEOUT (transport:connect:deadline_expired)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_keeps_actual_stale_and_future_exchange_asof_without_restamp",
+      "kind": "failed",
+      "fingerprint": "5e2e15fd23a025efe970fea1a01d52b1f31583c92a2aa272acd81dd0e6337b87",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "  |     result: TResult | None = func()",
+       "  |                              ~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "  |     lambda: runtest_hook(item=item, **kwds),",
+       "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     raise exception",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call",
+       "  |     yield",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+       "  |     return result.get_result()",
+       "  |            ~~~~~~~~~~~~~~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result",
+       "  |     raise exc.with_traceback(tb)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+       "  |     res = yield",
+       "  |           ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     res = hook_impl.function(*args)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call",
+       "  |     collect_unraisable(item.config)",
+       "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+       "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=37>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/src/trader_domain/candles.py\", line N, in <genexpr>",
+       "    |     or any(not char.isprintable() or char.isspace() for char in value)",
+       "    |",
+       "    | ResourceWarning: unclosed <socket.socket fd=37, family=2, type=1, proto=6, laddr=('127.0.0.1', 59976), raddr=('127.0.0.1', 34337)>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=37, family=2, type=1, proto=6, laddr=('127.0.0.1', 59976), raddr=('127.0.0.1', 34337)>: None"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[view-PAPER_HUB_ORIGINAL_READS_REQUIRED]",
+      "kind": "failed",
+      "fingerprint": "cd6db8ebe675e8f631331980f0152d9559ff4b1b6658ba676ecfba4c1821c9b0",
+      "lines": [
+       "E               trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+      "kind": "failed",
+      "fingerprint": "e11761106e154a25298e08298c6a7475f1bf5597a7396c37c1c9bf41fddf2ce7",
+      "lines": [
+       "E       AssertionError: donated view callback must not run"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+      "kind": "failed",
+      "fingerprint": "e11761106e154a25298e08298c6a7475f1bf5597a7396c37c1c9bf41fddf2ce7",
+      "lines": [
+       "E       AssertionError: donated view callback must not run"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+      "kind": "error",
+      "fingerprint": "4d6b29bfc16d90f3492823660ec3cba5b169778558fa59c693ab8edc97e9ba9b",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "  |     result: TResult | None = func()",
+       "  |                              ~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "  |     lambda: runtest_hook(item=item, **kwds),",
+       "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     raise exception",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown",
+       "  |     yield",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     res = hook_impl.function(*args)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown",
+       "  |     collect_unraisable(item.config)",
+       "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+       "  | ExceptionGroup: multiple unraisable exception warnings (4 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=38>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=36>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 3 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/src/trader_domain/quality_publication.py\", line N, in <genexpr>",
+       "    |     return tuple(copy(item) for item in values)",
+       "    |",
+       "    | ResourceWarning: unclosed <socket.socket fd=38, family=2, type=1, proto=6, laddr=('127.0.0.1', 52828), raddr=('127.0.0.1', 34853)>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=38, family=2, type=1, proto=6, laddr=('127.0.0.1', 52828), raddr=('127.0.0.1', 34853)>: None",
+       "    |",
+       "    +---------------- 4 ----------------"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_native_quote_guard_refuses_coherent_late_domain_pair_before_getter_and_restores",
+      "kind": "failed",
+      "fingerprint": "4ac82fb3308f31d583f95fad2a559e4e1e39dcdc744d48fa9d07aeb9eedeed20",
+      "lines": [
+       "E           trader_domain.market_ports.MarketRestError: the depth snapshot could not be read"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores",
+      "kind": "error",
+      "fingerprint": "96f4d6b4758cc50bdb92a29646b40f4f8596cbefcc92eb281af43e1119b95b94",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "  |     result: TResult | None = func()",
+       "  |                              ~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "  |     lambda: runtest_hook(item=item, **kwds),",
+       "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     raise exception",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown",
+       "  |     yield",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     res = hook_impl.function(*args)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown",
+       "  |     collect_unraisable(item.config)",
+       "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+       "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=36>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/src/trader_domain/candles.py\", line N, in <genexpr>",
+       "    |     or any(not char.isprintable() or char.isspace() for char in value)",
+       "    |",
+       "    | ResourceWarning: unclosed <socket.socket fd=36, family=2, type=1, proto=6, laddr=('127.0.0.1', 55704), raddr=('127.0.0.1', 33223)>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=36, family=2, type=1, proto=6, laddr=('127.0.0.1', 55704), raddr=('127.0.0.1', 33223)>: None",
+       "    |",
+       "    +------------------------------------"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "fingerprint": "bb03e63aa1d283110d6e2d40cd55a555d9b6497ca3011482a3c37478da549a18",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/sys/service/paper_financial_source.py:N [VEN-1] unguarded branch in NativePaperFinancialSource._check_flat_market_source'] == []",
+       "E",
+       "E         Left contains one more item: 'src/trader/sys/service/paper_financial_source.py:N [VEN-1] unguarded branch in NativePaperFinancialSource._check_flat_market_source'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/sys/service/paper_financial_source.py:N [VEN-1] unguarded '",
+       "E         +     'branch in NativePaperFinancialSource._check_flat_market_source',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

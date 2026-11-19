@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wdiag1",
+ "label": "DIAG-CLKREAL-19e1-case",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CLKREAL-19e1-case",
+  "--",
+  "tests/integration/marketdata/test_diag_clkreal_case.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T12:21:50Z",
+  "head": "19e184b22e23ad78562f6521e00fdf82fa4c6815",
+  "tree": "21d1c5a94074be4f9d5625c74cd8859043f652ce",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "89d4891e76830c2ef7b8df918899a184502275c2ce8b3d8668826e46088182be"
+ },
+ "after": {
+  "utc": "2026-11-19T12:23:17Z",
+  "head": "19e184b22e23ad78562f6521e00fdf82fa4c6815",
+  "tree": "21d1c5a94074be4f9d5625c74cd8859043f652ce",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "89d4891e76830c2ef7b8df918899a184502275c2ce8b3d8668826e46088182be"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/integration/marketdata/test_diag_clkreal_case.py::test_diag_case_rest_timeline",
+  "RED DIAG-CLKREAL-19e1-case: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

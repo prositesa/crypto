@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_84be7ae1-b49-2/.cache/runs/r22w2",
+ "label": "DIAG-R22-7890-FOCUS-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-R22-7890-FOCUS-A",
+  "--",
+  "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+  "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+ ],
+ "before": {
+  "utc": "2026-11-19T12:13:16Z",
+  "head": "7890b73b94586915c66b95fce1e780235edcebe3",
+  "tree": "6574c1303f5d40f4d158c3cdc5bf55cdf1eaae18",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "b7509c6e627bdc041c8ad1f86d81bebeccf6e6283ba1106ec31c4ba43c6e41ce"
+ },
+ "after": {
+  "utc": "2026-11-19T12:15:33Z",
+  "head": "7890b73b94586915c66b95fce1e780235edcebe3",
+  "tree": "6574c1303f5d40f4d158c3cdc5bf55cdf1eaae18",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "b7509c6e627bdc041c8ad1f86d81bebeccf6e6283ba1106ec31c4ba43c6e41ce"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+  "RED DIAG-R22-7890-FOCUS-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "already locked"
+}

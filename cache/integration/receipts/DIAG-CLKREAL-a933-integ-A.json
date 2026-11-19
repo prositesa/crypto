@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wa933",
+ "label": "DIAG-CLKREAL-a933-integ-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CLKREAL-a933-integ-A",
+  "--",
+  "tests/integration/marketdata"
+ ],
+ "before": {
+  "utc": "2026-11-19T12:26:30Z",
+  "head": "a9334ef8575eb4b16b51b5c40d87e5d6ef8543b8",
+  "tree": "45c1f6a12a36a83567d0f4cff83b51a280f3e6db",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "405985dc6e832e09220ea92ddc56405aa89f430bb197f69a752243b07440d0df"
+ },
+ "after": {
+  "utc": "2026-11-19T12:29:16Z",
+  "head": "a9334ef8575eb4b16b51b5c40d87e5d6ef8543b8",
+  "tree": "45c1f6a12a36a83567d0f4cff83b51a280f3e6db",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "405985dc6e832e09220ea92ddc56405aa89f430bb197f69a752243b07440d0df"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-CLKREAL-a933-integ-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

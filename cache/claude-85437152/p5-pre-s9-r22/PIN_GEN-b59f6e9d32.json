@@ -1,0 +1,126 @@
+{
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_84be7ae1-b49-2",
+  "head": "b59f6e9d3251290857744e218e258d0ba3134be6",
+  "base": "origin/main",
+  "merge_base": "3283c60561edc092c552e0882e00fbf5f9a6cbc0",
+  "guard_sha256": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+  "source": "--from C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pg_r22_only.txt",
+  "mode": "write",
+  "summary": {
+    "findings": 4,
+    "constants": 4,
+    "RESOLVED": 4,
+    "UNRESOLVED": 0,
+    "UNSATISFIED": 0,
+    "proved": true
+  },
+  "findings": [
+    {
+      "finding": "tests/unit/service/test_default_paper_execution.py:1364: unpinned subject constant trader.store.repos.paper_risk.PAPER_RISK_EVENT_KIND in fixture/row/oracle",
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "line": 1364,
+      "constant": "trader.store.repos.paper_risk.PAPER_RISK_EVENT_KIND",
+      "status": "RESOLVED",
+      "kind": "constant",
+      "literal": "'PAPER_RISK_PUBLICATION_V2'",
+      "value": "PAPER_RISK_PUBLICATION_V2",
+      "how": "literal",
+      "origin": "src/trader/store/repos/paper_risk.py:104",
+      "source_expr": "'PAPER_RISK_PUBLICATION_V2'",
+      "spelling": "PAPER_RISK_EVENT_KIND",
+      "form": "direct",
+      "assert": "PAPER_RISK_EVENT_KIND == 'PAPER_RISK_PUBLICATION_V2'"
+    },
+    {
+      "finding": "tests/unit/service/test_default_paper_execution.py:1644: unpinned subject constant trader_domain.exec_machine.OrderState.CREATED in fixture/row/oracle",
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "line": 1644,
+      "constant": "trader_domain.exec_machine.OrderState.CREATED",
+      "status": "RESOLVED",
+      "kind": "enum member",
+      "literal": "'CREATED'",
+      "value": "CREATED",
+      "how": "enum member",
+      "origin": "src/trader_domain/exec_machine.py:76",
+      "enum": {
+        "enum": "OrderState",
+        "base": "enum.StrEnum",
+        "mixin": null,
+        "canonical": "CREATED",
+        "member_equals_value": true
+      },
+      "spelling": "OrderState.CREATED",
+      "form": "value",
+      "assert": "OrderState.CREATED.value == 'CREATED'"
+    },
+    {
+      "finding": "tests/unit/service/test_default_paper_execution.py:1644: unpinned subject constant trader_domain.exec_machine.OrderState.SENT in fixture/row/oracle",
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "line": 1644,
+      "constant": "trader_domain.exec_machine.OrderState.SENT",
+      "status": "RESOLVED",
+      "kind": "enum member",
+      "literal": "'SENT'",
+      "value": "SENT",
+      "how": "enum member",
+      "origin": "src/trader_domain/exec_machine.py:77",
+      "enum": {
+        "enum": "OrderState",
+        "base": "enum.StrEnum",
+        "mixin": null,
+        "canonical": "SENT",
+        "member_equals_value": true
+      },
+      "spelling": "OrderState.SENT",
+      "form": "value",
+      "assert": "OrderState.SENT.value == 'SENT'"
+    },
+    {
+      "finding": "tests/unit/service/test_default_paper_execution.py:854: unpinned subject constant trader_domain.venue_write_binding.WriteOperation.LEVERAGE in fixture/row/oracle",
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "line": 854,
+      "constant": "trader_domain.venue_write_binding.WriteOperation.LEVERAGE",
+      "status": "RESOLVED",
+      "kind": "enum member",
+      "literal": "'LEVERAGE'",
+      "value": "LEVERAGE",
+      "how": "enum member",
+      "origin": "src/trader_domain/venue_write_binding.py:19",
+      "enum": {
+        "enum": "WriteOperation",
+        "base": "enum.StrEnum",
+        "mixin": null,
+        "canonical": "LEVERAGE",
+        "member_equals_value": true
+      },
+      "spelling": "WriteOperation.LEVERAGE",
+      "form": "value",
+      "assert": "WriteOperation.LEVERAGE.value == 'LEVERAGE'"
+    }
+  ],
+  "not_handled": [],
+  "files": {
+    "tests/unit/service/test_default_paper_execution.py": {
+      "replay_before": [
+        "tests/unit/service/test_default_paper_execution.py:1364: unpinned subject constant trader.store.repos.paper_risk.PAPER_RISK_EVENT_KIND in fixture/row/oracle",
+        "tests/unit/service/test_default_paper_execution.py:1644: unpinned subject constant trader_domain.exec_machine.OrderState.CREATED in fixture/row/oracle",
+        "tests/unit/service/test_default_paper_execution.py:1644: unpinned subject constant trader_domain.exec_machine.OrderState.SENT in fixture/row/oracle",
+        "tests/unit/service/test_default_paper_execution.py:854: unpinned subject constant trader_domain.venue_write_binding.WriteOperation.LEVERAGE in fixture/row/oracle"
+      ],
+      "replay_other_before": [],
+      "function_name": "test_default_paper_execution_pins_its_subject_constants",
+      "function": "def test_default_paper_execution_pins_its_subject_constants() -> None:\n    assert OrderState.CREATED.value == \"CREATED\"\n    assert OrderState.SENT.value == \"SENT\"\n    assert PAPER_RISK_EVENT_KIND == \"PAPER_RISK_PUBLICATION_V2\"\n    assert WriteOperation.LEVERAGE.value == \"LEVERAGE\"\n",
+      "new_imports": [],
+      "replay_after": [],
+      "introduced": [],
+      "ruff check": "pass",
+      "ruff format": "pass",
+      "pin_warnings": [],
+      "written": true,
+      "replay_on_disk": [],
+      "ruff check on disk": "pass",
+      "ruff format on disk": "pass",
+      "mypy --strict": "pass"
+    }
+  }
+}

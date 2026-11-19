@@ -15,6 +15,8 @@ WRAPPERS = {"bytes", "bytearray", "range"}
 CONTAINERS = {"set", "frozenset", "tuple", "list", "sorted", "dict"}
 PURE_BUILTINS = CONTAINERS | {"len", "bytes", "bytearray"}
 SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+# pathlib constructors are pure: equal literal str segments give equal values on one platform.
+PATH_TYPES = {"pathlib.Path", "pathlib.PurePath", "pathlib.PurePosixPath", "pathlib.PosixPath"}
 
 
 
@@ -300,8 +302,15 @@ def findings(source, path, added=None, read_module=None):
         supplied = [*fields[:len(node.args)], *(k.arg for k in node.keywords)]
         return len(node.args) <= len(fields) and len(supplied) == len(fields) and set(supplied) == set(fields)
 
+    def path_literal(node):
+        # Path("/literal", "segments") only: no keywords, no starred or computed segment.
+        return (isinstance(node, ast.Call) and reference(node.func) in PATH_TYPES and not node.keywords
+                and bool(node.args) and all(isinstance(a, ast.Constant) and isinstance(a.value, str) for a in node.args))
+
     def independent(node, seen=frozenset()):
         if isinstance(node, ast.Constant):
+            return True
+        if path_literal(node):
             return True
         if isinstance(node, ast.Name):
             row = binding(node.id, scope_of.get(node, tree))
@@ -647,6 +656,13 @@ def selfcheck():
         "shadowed_definition": (prefix + "EXPECTED=subject.LIMIT\ndef unrelated():\n    EXPECTED=3\nassert subject.LIMIT == EXPECTED\n", True),
         "shadowed_builtin": (prefix + "def list(x):\n    return subject.LIMIT\nassert subject.LIMIT == list([3])\n", True),
         "if_expected_disguise": (prefix + "def expected():\n    if subject.LIMIT == 3:\n        return 3\n    return 4\n", True),
+        "path_literal_pin": ("from pathlib import Path\n" + prefix + "assert subject.LIB == Path('/usr/lib/x')\nrows=[subject.LIB]\n", False),
+        "path_literal_join_pin": ("import pathlib\n" + prefix + "assert subject.LIB == pathlib.PurePosixPath('/usr') / 'lib'\nrows=[subject.LIB]\n", False),
+        "path_computed_segment": ("from pathlib import Path\n" + prefix + "assert subject.LIB == Path(base)\nrows=[subject.LIB]\n", True),
+        "path_subject_segment": ("from pathlib import Path\n" + prefix + "assert subject.LIB == Path(subject.ROOT)\nrows=[subject.LIB]\n", True),
+        "path_keyword": ("from pathlib import Path\n" + prefix + "assert subject.LIB == Path('/x', strict=True)\nrows=[subject.LIB]\n", True),
+        "path_unbound_name": ("" + prefix + "assert subject.LIB == Path('/usr/lib/x')\nrows=[subject.LIB]\n", True),
+        "path_shadowed": ("from pathlib import Path\nPath = fake\n" + prefix + "assert subject.LIB == Path('/x')\nrows=[subject.LIB]\n", True),
         "if_result_disguise": (prefix + "def test_a():\n    if subject.LIMIT == actual:\n        result = True\n    else:\n        result = False\n    assert result\n", True),
     }
     for name, (source, expected) in checks.items():

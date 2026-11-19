@@ -1,0 +1,50 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_84be7ae1-b49-1/.cache/t56/legB2",
+ "label": "PRE-T56-9439-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-T56-9439-B",
+  "--",
+  "tests/unit/scaffold/test_linux_gate_precondition.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_router.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T12:06:50Z",
+  "head": "9439bd49724ff785c689011d75770a782a0551cf",
+  "tree": "c64b173713e255e817280658d93f44309b9a22ab",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "21f4319cef3bfa4e34b1c8411cea955385f529006fde389475a9ee7f8b3f7d07"
+ },
+ "after": {
+  "utc": "2026-11-19T12:08:41Z",
+  "head": "9439bd49724ff785c689011d75770a782a0551cf",
+  "tree": "c64b173713e255e817280658d93f44309b9a22ab",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "21f4319cef3bfa4e34b1c8411cea955385f529006fde389475a9ee7f8b3f7d07"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_gate.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[open-scripts/linux_si9_root_control.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_gate.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_s3_binding_open_or_read_failure_stays_record_only[read-scripts/linux_si9_root_control.py]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[early-proc]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[status-proc]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[uid-proc]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[final]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s3_fd_retirement_refuses_before_the_fence_even_record_only[namespace]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_census_program_words_are_recorded_only",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_census_program_timer_is_recorded_only",
+  "RED PRE-T56-9439-B: pytest-B: 38 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

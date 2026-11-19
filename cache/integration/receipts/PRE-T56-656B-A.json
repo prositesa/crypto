@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_84be7ae1-b49-1/.cache/t56/legA3",
+ "label": "PRE-T56-656B-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-T56-656B-A",
+  "--",
+  "tests/unit/scaffold/test_linux_gate_precondition.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T12:13:55Z",
+  "head": "656b55342db2bbe74e35d7a96ce2a5a806371c17",
+  "tree": "b1bb27ad5bafac4fd84a2477ad57c3e65bec8677",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "a32a90f29aedbca542710e465476cba251358611908a41e48473d023c4307a52"
+ },
+ "after": {
+  "utc": "2026-11-19T12:15:40Z",
+  "head": "656b55342db2bbe74e35d7a96ce2a5a806371c17",
+  "tree": "b1bb27ad5bafac4fd84a2477ad57c3e65bec8677",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "a32a90f29aedbca542710e465476cba251358611908a41e48473d023c4307a52"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-T56-656B-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

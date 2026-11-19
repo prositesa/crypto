@@ -1,0 +1,55 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_84be7ae1-b49-2/.cache/runs/r22w2",
+ "label": "DIAG-R22-7890-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-R22-7890-A",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_native_paper_service.py",
+  "tests/unit/service/test_default_paper_bootstrap.py",
+  "tests/unit/service/test_default_paper_full_path.py",
+  "tests/unit/service/test_native_paper_inputs.py",
+  "tests/unit/service/test_native_paper_protection.py",
+  "tests/unit/service/test_runtime_inputs.py",
+  "tests/architecture/test_venue_static.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T10:28:15Z",
+  "head": "7890b73b94586915c66b95fce1e780235edcebe3",
+  "tree": "6574c1303f5d40f4d158c3cdc5bf55cdf1eaae18",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "b7509c6e627bdc041c8ad1f86d81bebeccf6e6283ba1106ec31c4ba43c6e41ce"
+ },
+ "after": {
+  "utc": "2026-11-19T11:06:59Z",
+  "head": "7890b73b94586915c66b95fce1e780235edcebe3",
+  "tree": "6574c1303f5d40f4d158c3cdc5bf55cdf1eaae18",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "b7509c6e627bdc041c8ad1f86d81bebeccf6e6283ba1106ec31c4ba43c6e41ce"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_original_hub_snapshot_reaches_native_cache_and_original_collector_without_publication",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_cross_hub_construction_refuses_and_unsupported_key_does_not_refresh",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_keeps_actual_stale_and_future_exchange_asof_without_restamp",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[view-PAPER_HUB_ORIGINAL_READS_REQUIRED]",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "  - error: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_quote_guard_refuses_coherent_late_domain_pair_before_getter_and_restores",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores",
+  "  - error: tests/unit/service/test_runtime_inputs.py::test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores",
+  "  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "RED DIAG-R22-7890-A: pytest-A: 93 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1535,3 +1535,7 @@ def _release_assert_actual_test_close(close: Callable[[int], None], descriptor: 
     with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as retired:
         os.fstat(descriptor)
     assert retired.value.errno == errno.EBADF
+
+
+def test_image_supervisor_pins_its_subject_constants_2() -> None:
+    assert image.DEPLOY_UID == 1003

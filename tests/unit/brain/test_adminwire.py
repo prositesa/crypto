@@ -457,3 +457,7 @@ def test_private_projection_envelope_cap_refuses_instead_of_truncating_rows() ->
         aw.encode_reply(message)
     assert message.view.accounts == rows
     assert len(message.view.accounts) == 128
+
+
+def test_adminwire_pins_its_subject_constants() -> None:
+    assert MAX_FRAME_BYTES == 262144

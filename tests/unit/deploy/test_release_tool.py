@@ -951,3 +951,7 @@ def test_receiver_checks_retained_native_instance_fence_before_any_fact_port_dis
     assert commands.calls == []
     assert root.names() == before
     release._native_source_check()
+
+
+def test_release_tool_pins_its_subject_constants() -> None:
+    assert Path("/data/releases") == release.RELEASES

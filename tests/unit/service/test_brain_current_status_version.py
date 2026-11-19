@@ -589,3 +589,9 @@ def test_actual_consumption_io_failure_never_admits_and_keeps_uncertain_outcome_
         _assert_uncertain_cleanup(service, data.journal, history)
 
     asyncio.run(run())
+
+
+def test_brain_current_status_version_pins_its_subject_constants() -> None:
+    assert FRAME_HEADER_BYTES == 4
+    assert LinkVerb.ACCOUNT_CHECK.value == "account.check"
+    assert LinkVerb.HELLO.value == "hello"

@@ -550,3 +550,8 @@ def test_dispatch_record_encodes_only_metadata_not_prompt_or_account_email() -> 
 
 def test_records_pins_its_subject_constants() -> None:
     assert RecordKind.CANARY_VERDICT.value == "CANARY_VERDICT"
+
+
+def test_records_pins_its_subject_constants_2() -> None:
+    assert RecordKind.INSTALLATION_OBSERVATION.value == "INSTALLATION_OBSERVATION"
+    assert RecordKind.VERSION_STATUS_CONSUMPTION.value == "VERSION_STATUS_CONSUMPTION"

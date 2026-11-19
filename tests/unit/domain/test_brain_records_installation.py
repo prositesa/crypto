@@ -341,3 +341,7 @@ def test_retained_old_cli_version_is_syntax_data_not_current_compiled_pin_approv
     facts = installation_source_data(record.source_json, ProviderId.CODEX_CLI)
     assert facts.cli_version == "retained.prior.native"
     assert "ready" not in record.body()
+
+
+def test_brain_records_installation_pins_its_subject_constants() -> None:
+    assert RecordKind.INSTALLATION_OBSERVATION.value == "INSTALLATION_OBSERVATION"

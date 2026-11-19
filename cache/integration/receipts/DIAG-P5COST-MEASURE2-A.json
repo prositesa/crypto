@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-p5cost-measure2",
+ "label": "DIAG-P5COST-MEASURE2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5COST-MEASURE2-A",
+  "--",
+  "tests/unit/risk/test_market_source_event_cost_measure.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T07:20:50Z",
+  "head": "1000fd6c6c5d861b12fc4167d7252d783839362a",
+  "tree": "970c6b670a18b07b9dec427f08495a6715342c47",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "56ed8228676f17233ec58ed27d3d2ec554931c30b871164f2624980dd12b17fb"
+ },
+ "after": {
+  "utc": "2026-11-19T07:22:51Z",
+  "head": "1000fd6c6c5d861b12fc4167d7252d783839362a",
+  "tree": "970c6b670a18b07b9dec427f08495a6715342c47",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "56ed8228676f17233ec58ed27d3d2ec554931c30b871164f2624980dd12b17fb"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/risk/test_market_source_event_cost_measure.py::test_measure_per_part_event_costs",
+  "RED DIAG-P5COST-MEASURE2-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

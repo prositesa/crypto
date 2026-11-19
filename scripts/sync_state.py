@@ -52,6 +52,7 @@ Exit codes: 0 completed (conflicts and skips are reported, not failures), 1 a st
 
 import argparse
 import contextlib
+import ctypes
 import dataclasses
 import errno
 import fnmatch
@@ -954,6 +955,36 @@ def io_path(path: Path, *, windows: bool) -> Path:
     if windows and len(text) >= LONG_PATH_CHARS and not text.startswith("\\\\"):
         return Path("\\\\?\\" + text)
     return path
+
+
+def process_cwd(path: Path, *, windows: bool) -> Path:
+    """Use an existing same-directory short name for Windows' bounded process cwd.
+
+    Extended paths work for file IO, but CreateProcess still rejects a deep cwd.
+    No alias is created and no filesystem or Windows setting is changed. A volume
+    without a usable short name is refused before launching the process.
+    """
+    if not windows or len(str(path)) < LONG_PATH_CHARS:
+        return path
+    if sys.platform == "win32":
+        original = io_path(path, windows=True)
+        query = ctypes.WinDLL("kernel32", use_last_error=True).GetShortPathNameW
+        query.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint32]
+        query.restype = ctypes.c_uint32
+        buffer = ctypes.create_unicode_buffer(32768)
+        count = query(str(original), buffer, len(buffer))
+        if not 0 < count < len(buffer):
+            raise SyncError("Windows process directory has no usable short name")
+        text = buffer.value
+        text = (
+            "\\\\" + text[8:] if text.startswith("\\\\?\\UNC\\") else text.removeprefix("\\\\?\\")
+        )
+        short = Path(text)
+        if len(text) >= LONG_PATH_CHARS or not short.is_absolute() or not short.samefile(original):
+            raise SyncError("Windows process directory short name is unusable or changed")
+        return short
+    else:  # noqa: RET505 -- Keep native platform branches explicit for both type-check targets.
+        raise SyncError("Windows process directory query requires Windows")
 
 
 def state_name(name: str) -> str:
@@ -3312,7 +3343,8 @@ def router_inventory(ctx: Context, manifest: Manifest, *, write: bool) -> Router
     drift = sum(
         1
         for entry in manifest.entries
-        if local_sha256(src_path(ctx.repo, entry.src)) != files.get(entry.dst)
+        if local_sha256(io_path(src_path(ctx.repo, entry.src), windows=ctx.windows))
+        != files.get(entry.dst)
     )
     partial = "" if done.ok else f", partial (exit {done.code})"
     return RouterStatus(reachable=True, detail=f"{len(files)} files{partial}", drift=drift)
@@ -3355,7 +3387,7 @@ def run_tests(ctx: Context, entries: Sequence[Entry]) -> dict[TestSpec, str]:
     specs = [entry.test for entry in entries if entry.test is not None]
     for spec in dict.fromkeys(specs):
         argv = [sys.executable if item == PYTHON_PLACEHOLDER else item for item in spec.argv]
-        cwd = src_path(ctx.repo, spec.cwd)
+        cwd = process_cwd(src_path(ctx.repo, spec.cwd), windows=ctx.windows)
         done = ctx.runner(argv, cwd=cwd, env=ctx.env, timeout=TEST_TIMEOUT_S)
         if not done.ok:
             failed[spec] = f"test failed: {done.detail()}"
@@ -3371,7 +3403,7 @@ def deploy_plan(ctx: Context, manifest: Manifest, only: Sequence[str]) -> Deploy
     ]
     local: dict[str, str] = {}
     for entry in wanted:
-        digest = local_sha256(src_path(ctx.repo, entry.src))
+        digest = local_sha256(io_path(src_path(ctx.repo, entry.src), windows=ctx.windows))
         if digest is None:
             plan.refused.append(f"{entry.name}: src {entry.src} cannot be read")
         else:
@@ -3403,12 +3435,12 @@ def rollback_command(entry: Entry) -> str:
 
 def deploy_entry(ctx: Context, manifest: Manifest, entry: Entry) -> tuple[bool, str]:
     """Copy, install, check (``after``, with rollback on failure), restart; ok and a line."""
-    source = src_path(ctx.repo, entry.src)
+    source = io_path(src_path(ctx.repo, entry.src), windows=ctx.windows)
     copy = ctx.runner(
         scp_argv(
             manifest, ctx.home, source.name, entry.dst + ".sync-new", openssh_tool(ctx, "scp")
         ),
-        cwd=source.parent,
+        cwd=process_cwd(source.parent, windows=ctx.windows),
         env=ctx.env,
         timeout=SSH_TIMEOUT_S,
     )

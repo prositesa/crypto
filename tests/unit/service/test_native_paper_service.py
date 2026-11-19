@@ -280,17 +280,27 @@ def _assert_quote_construction_returns(
     constructor = getter("_native_market_quotes")
     helper = vars(paper_service)["_service_quote_inputs"]
     _store, _parts, wiring = paper_service._providers()
+    native_source = wiring.operations["native_source"].__code__
+    # R22: the helper re-reads the staged market's native source before the
+    # execution is built (paper_service _service_quote_inputs), and each
+    # staged-inputs read re-checks it again (_staged_service_inputs).
     assert [code for code, _value in rows] == [
-        wiring.operations["native_source"].__code__,
+        native_source,
         NativePaperRuntime.bind_native_protection.__code__,
         constructor.__code__,
+        native_source,
         helper.__code__,
+        native_source,
+        native_source,
     ]
     market = service.market_runtime
     assert market is not None
     assert rows[0][1] is market.native_source
     assert rows[2][1] is service.quote_inputs
-    assert rows[3][1] is runtime
+    assert rows[3][1] is market.native_source
+    assert rows[4][1] is runtime
+    assert rows[5][1] is market.native_source
+    assert rows[6][1] is market.native_source
     # Wrong runtime is rejected before another constructor; no nominated
     # adapter/expected metadata pair can make the helper return another owner.
     with pytest.raises(

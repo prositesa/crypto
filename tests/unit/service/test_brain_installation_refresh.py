@@ -28,6 +28,7 @@ from tests.unit.service import brain_status_fixture as status_data
 from tests.unit.service import test_brain_installation as projection_data
 from tests.unit.service import test_brain_installation_factory as factory_data
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Explicit opt-in fixture for current account lineage.
+from tests.unit.service.test_brain_account_context import IdentityData
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public fixture re-export for IR18.
 from tests.unit.service.test_brain_account_status import (
     status_files as account_context_files,  # noqa: F401 -- Complete STATUS category in the same DATA ownership profile.
@@ -41,6 +42,7 @@ from trader.sys.service import brain
 from trader.sys.service import brain_account_context as account_context
 from trader.sys.service import brain_installation as reader
 from trader.sys.service import server as native
+from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import AdminVerb, AiDispatchRecord, BrainAdminRecord, SwitchReason
@@ -188,6 +190,13 @@ async def _client_close(writer: asyncio.StreamWriter) -> None:
         await writer.wait_closed()
 
 
+async def _close_clients(*writers: asyncio.StreamWriter | None) -> None:
+    """Lesson 71: every opened client socket closes on every path, a failed body included."""
+    for writer in writers:
+        if writer is not None:
+            await _client_close(writer)
+
+
 def test_snapshot_retains_and_decodes_one_exact_copy_under_aba(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -235,6 +244,7 @@ def test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection
         settings = factory_data._settings(tmp_path, monkeypatch)
         _peer_data(monkeypatch)
         service = brain.production_brain(settings, clock, factory_data.Log())
+        writer: asyncio.StreamWriter | None = None
         try:
             await service.start()
             assert service.runtime.available is True
@@ -272,7 +282,10 @@ def test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection
             assert service.runtime._canaries == set()
             await _client_close(writer)
         finally:
-            await service.close()
+            try:
+                await _close_clients(writer)
+            finally:
+                await service.close()
         assert _owner(service)._closed is True
         assert _owner(service)._task is None
         assert _owner(service)._operation is None
@@ -291,6 +304,8 @@ def test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello(
         settings = factory_data._settings(tmp_path, monkeypatch)
         _peer_data(monkeypatch)
         service = brain.production_brain(settings, clock, factory_data.Log())
+        writer: asyncio.StreamWriter | None = None
+        writer2: asyncio.StreamWriter | None = None
         try:
             await service.start()
             stream, writer = await _connect(service, _hello())
@@ -321,7 +336,10 @@ def test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello(
             assert service.runtime._canaries == set()
             await _client_close(writer2)
         finally:
-            await service.close()
+            try:
+                await _close_clients(writer, writer2)
+            finally:
+                await service.close()
 
     asyncio.run(run())
 
@@ -360,6 +378,7 @@ def test_source_change_during_actual_session_retirement_never_commits_old_candid
             committed.append(specs[_P].tree_sha256)
             commit(owner, specs, providers)
 
+        writer: asyncio.StreamWriter | None = None
         try:
             await service.start()
             stream, writer = await _connect(service, _hello())
@@ -383,7 +402,10 @@ def test_source_change_during_actual_session_retirement_never_commits_old_candid
             await _client_close(writer)
         finally:
             release.set()
-            await service.close()
+            try:
+                await _close_clients(writer)
+            finally:
+                await service.close()
 
     asyncio.run(run())
 
@@ -418,6 +440,17 @@ def _runtime_service(
         factory_data.Log(),
     )
     service._bind_installation()
+    # PR196: installation admission needs the actual recovered account-operation owner
+    # (_InstallationOwner._provider_idle) and the original factory's empty-registry baseline;
+    # bind both on the same journal and clock, as production_brain does.
+    operations = AccountOperationOwner(
+        runtime, account_context.AccountContextPublisher(journal, clock, IdentityData())
+    )
+    operations.recover()
+    runtime.bind_account_operation_retirement(operations)
+    installation = service._installation
+    assert installation is not None
+    installation.initialize()
     return service
 
 
@@ -604,6 +637,8 @@ def test_foreign_and_stale_session_cannot_close_the_current_owned_socket(
         settings = factory_data._settings(tmp_path, monkeypatch)
         _peer_data(monkeypatch)
         service = brain.production_brain(settings, clock, factory_data.Log())
+        writer: asyncio.StreamWriter | None = None
+        writer2: asyncio.StreamWriter | None = None
         try:
             await service.start()
             stream, writer = await _connect(service, _hello())
@@ -632,7 +667,10 @@ def test_foreign_and_stale_session_cannot_close_the_current_owned_socket(
             assert service.server._connections[1131][2].done() is False
             await _client_close(writer2)
         finally:
-            await service.close()
+            try:
+                await _close_clients(writer, writer2)
+            finally:
+                await service.close()
 
     asyncio.run(run())
 

@@ -360,9 +360,18 @@ def test_actual_clock_successor_does_not_hide_a_foreign_configuration_epoch(
     run_async(scenario())
 
 
-def test_actual_state_publication_keeps_the_original_full_root_guard(
+def test_actual_state_publication_keeps_its_financial_root_guard_not_a_clock_pointer(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The STATE Work is judged by financial content (SIMPLIFY-SELF-TAMPER-FENCES-20261119,
+    PRICE-MOVES-LIMIT-ORDERS-20261119): a changed financial Root refuses it, a new clock
+    publication (invalidated, then calibrated again) while its FULL is queued does not, and the
+    original FULL then commits once without revoking the runtime.
+
+    Mutant: restore the Root pointer refusal and the clock rows turn RED; drop a financial
+    field from the comparison and the financial row turns RED.
+    """
+
     async def scenario() -> None:
         async with actual_initial_case(initial_inputs, monkeypatch) as case:
             await fresh_public_peer_then_quiet(case)
@@ -373,15 +382,31 @@ def test_actual_state_publication_keeps_the_original_full_root_guard(
                     await _stage(case, entered, task)
                     (work,) = case.owner._works
                     assert work._kind is NativePaperWorkKind.STATE
+                    before = case.owner._capture_root()
+                    with monkeypatch.context() as patch:
+                        patch.setattr(
+                            case.owner,
+                            "_root",
+                            replace(before, books=MappingProxyType(dict(before.books))),
+                        )
+                        with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
+                            work.check(caller=False)
                     case.clock.service.invalidate()
+                    assert case.owner._capture_root().clock is not before.clock
+                    work.check(caller=False)
+                    calibrated = await case.clock.service.calibrate_adapter()
+                    assert calibrated.usable_for_signing
+                    work.check(caller=False)
                     release.set()
-                    with pytest.raises(InvalidCommit, match="lifetime/root/task changed") as caught:
-                        await task
-                    case.close_error = caught.value
+                    states = await task
                 finally:
                     release.set()
                     if not task.done():
                         await task
-            assert await physical_census(case) == census
+            assert states
+            assert work._physical_commit is not None
+            assert work._accounted_root is not None
+            assert not case.owner._closed
+            assert await physical_census(case) != census
 
     run_async(scenario())

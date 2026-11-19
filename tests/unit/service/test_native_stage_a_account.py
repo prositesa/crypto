@@ -2,6 +2,7 @@
 
 import asyncio
 from dataclasses import replace
+from types import MappingProxyType
 
 import pytest
 
@@ -69,8 +70,13 @@ def test_native_stage_a_uses_actual_read_and_keeps_task_root_epoch_and_deadline_
                     configured.read_account_keys(root)
 
             await asyncio.create_task(foreign_task())
+            # Financial content, never Root identity: an equal-content copy is the same root,
+            # a changed financial field is not (mutant: pointer comparison, or a dropped field).
+            assert configured.read_account_keys(replace(root)) == ()
             with pytest.raises(PaperConfigurationUnavailable, match="same-task source read"):
-                configured.read_account_keys(replace(root))
+                configured.read_account_keys(
+                    replace(root, books=MappingProxyType(dict(root.books)))
+                )
             for changed in (
                 replace(observed, epoch=object()),
                 replace(observed, deadline_ns=case.paper.owner.clock.monotonic_ns() - 1),
@@ -85,9 +91,17 @@ def test_native_stage_a_uses_actual_read_and_keeps_task_root_epoch_and_deadline_
                 assert configured._observations[task] is observed
                 assert configured.read_account_keys(root) == ()
             assert await physical_census(case) == before
+            # A clock publication keeps the same financial content: the Task's actual READ
+            # still serves its inventory (the commit judges the clock by content).
             case.clock.service.invalidate()
-            with pytest.raises(PaperConfigurationUnavailable, match="same-task source read"):
-                configured.read_account_keys(root)
+            assert case.owner._capture_root() is not root
+            assert configured.read_account_keys(root) == ()
+            with monkeypatch.context() as patch:
+                patch.setattr(
+                    case.owner, "_root", replace(root, records=(*root.records, b"unissued"))
+                )
+                with pytest.raises(PaperConfigurationUnavailable, match="same-task source read"):
+                    configured.read_account_keys(root)
 
     run_async(scenario())
 

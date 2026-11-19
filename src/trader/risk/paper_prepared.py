@@ -21,12 +21,14 @@ from typing import TYPE_CHECKING, cast
 
 from pydantic import TypeAdapter
 
+from trader.risk.commit_admission import commit_moment, current_restriction, same_financial_root
 from trader.risk.memory_store import (
     DecisionReceipt,
     EvaluationRequest,
     InvalidCommit,
     RecheckRequest,
     _model,
+    _Root,
     _spec,
 )
 from trader.risk.native_paper import NativePaperPublisher, NativePaperRiskRepository
@@ -37,6 +39,7 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import content_hash
+from trader_domain.risk_replay import DecisionContextV3, decode_decision_context
 from trader_domain.risk_reservations import OrderBinding, ReservationEvent, ReservationEventKind
 from trader_domain.risk_verdict import ApprovedOrderIntent
 
@@ -1626,6 +1629,8 @@ class _Capture:
     task: weakref.ReferenceType[asyncio.Task[object]]
     thread: int
     deadline: int
+    coordinate: object
+    context: DecisionContextV3 | None
 
     def check(self, *, current: bool = False) -> None:
         _ENGINE_METADATA_CHECK(self.engine_metadata, self.engine)
@@ -1666,11 +1671,44 @@ class _Capture:
         repository._store.check_metadata()
         if _fingerprint(self.known) != self.fingerprint or self.known.request.intent != self.intent:
             raise InvalidCommit("PAPER_PREPARATION_RETAINED_RECEIPT_CHANGED")
-        if current and (
-            repository._capture_root() is not self.root
+        if current:
+            self._check_current(repository)
+
+    def _check_current(self, repository: NativePaperRiskRepository) -> None:
+        """Content, never pointer identity (PRICE-MOVES-LIMIT-ORDERS-20261119): the same
+        financial Root content and durable coordinate, the deadline, a clock that was not
+        invalidated, and for an approval nothing that NOW forbids its PRIMARY dispatch."""
+        latest = repository._capture_root()
+        if (
+            not _same_root(latest, self.root)
+            or repository._financial_coordinate() != self.coordinate
             or self.clock.monotonic_ns() >= self.deadline
+            or latest.clock.snapshot.invalidated
         ):
             raise InvalidCommit("PAPER_PREPARATION_CURRENT_ROOT_OR_DEADLINE_CHANGED")
+        if self.known.answer.approval is None:
+            return
+        if self.context is None or current_restriction(
+            self.context, self.known.answer, latest, commit_moment(latest, self.clock)
+        ):
+            raise InvalidCommit("PAPER_PREPARATION_CURRENT_RESTRICTION")
+
+
+def _same_root(left: object, right: object) -> bool:
+    """Financial-content equality of two Roots (both exact Roots)."""
+    return type(left) is _Root and type(right) is _Root and same_financial_root(left, right)
+
+
+def _retained_context(known: DecisionReceipt) -> DecisionContextV3 | None:
+    """An approval's own retained v3 context, read once per lease (None: no approval or not
+    v3; an approval without one then refuses its dispatch)."""
+    binding = known.context
+    if binding is None or known.answer.approval is None:
+        return None
+    context = decode_decision_context(
+        binding.context_bytes, expected_context_hash=binding.context_hash
+    )
+    return context if type(context) is DecisionContextV3 else None
 
 
 # Values contain no prepared-object or strong Task reference. A Task's frame may
@@ -3253,6 +3291,8 @@ def _build_prepared_observation(
                     weakref.ref(task),
                     get_ident(),
                     deadline,
+                    repository._financial_coordinate(),
+                    _retained_context(known),
                 )
                 capture.check(current=True)
                 entry = object.__new__(NativePaperPreparedEntry)
@@ -3744,7 +3784,7 @@ def _build_entry_claim(
             or data.repository is not capture.repository
             or data.risk is not capture.engine
             or data.runtime is not capture.runtime
-            or data.root is not capture.root
+            or not _same_root(data.root, capture.root)
             or data.task() is not capture.task()
             or capture.known.answer.approval is None
             or data.approval_json != _entry_approval_json(capture.known)
@@ -4105,7 +4145,7 @@ def _build_entry_check(
             or repository._store._clock is not capture.clock
             or repository._configuration is not capture.configuration
             or repository._clock_controller is not capture.controller
-            or (current and repository._capture_root() is not capture.root)
+            or (current and not _same_root(repository._capture_root(), capture.root))
             or capture.clock.monotonic_ns() >= loan.deadline_ns
             or _fingerprint(capture.known) != capture.fingerprint
             or capture.known.request.intent != capture.intent

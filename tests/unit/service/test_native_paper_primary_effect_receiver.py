@@ -3111,6 +3111,7 @@ def _actual_manual_top_gate_failure(
         ]
     except Exception as error:  # noqa: BLE001 -- DIAG only.
         detail["peer_trace"] = f"unknown {type(error).__name__}"
+    detail["stalls"] = list(DIAG_STALLS[:3])  # DIAG (revert)
     return "no fresh actual manual top and open gate: " + json.dumps(detail, sort_keys=True)
 
 
@@ -3178,6 +3179,52 @@ def _diag_start(case: InitialCase, reads: actor_cases._NativeHubReads, key: Inst
     DIAG_TASKS.append(asyncio.ensure_future(_diag_root_sampler(case, reads, key, DIAG_QUIET_NS[0])))
 
 
+DIAG_STALLS: list[str] = []
+DIAG_STALL_STOP: list[threading.Event] = []
+
+
+def _diag_stall_watch(clock: domain_clock.SystemClock) -> None:
+    """DIAG (revert): dump the loop thread stack when its heartbeat is older than 1.5 s."""
+    loop = asyncio.get_running_loop()
+    stop = threading.Event()
+    DIAG_STALL_STOP.append(stop)
+    owner = threading.get_ident()
+    beat = [clock.monotonic_ns()]
+
+    def tick() -> None:
+        beat[0] = clock.monotonic_ns()
+        if not stop.is_set():
+            loop.call_later(0.1, tick)
+
+    def run() -> None:
+        import traceback  # noqa: PLC0415 -- DIAG only
+
+        reported = 0
+        while not stop.wait(0.25) and len(DIAG_STALLS) < 6:
+            age = clock.monotonic_ns() - beat[0]
+            if age > 1_500_000_000 and reported != beat[0]:
+                reported = beat[0]
+                frames = sys._current_frames()
+                main = frames.get(owner)
+                text = "".join(traceback.format_stack(main, limit=30)) if main else "none"
+                others = []
+                for ident, frame in frames.items():
+                    if ident not in {owner, threading.get_ident()}:
+                        top = traceback.extract_stack(frame, limit=2)
+                        others.append(
+                            "; ".join(
+                                f"{row.filename[-48:]}:{row.lineno} {row.name}" for row in top
+                            )
+                        )
+                DIAG_STALLS.append(
+                    f"STALL age_ms={age // 1_000_000}\n{text[-5000:]}\nOTHERS "
+                    + " | ".join(others[:12])[:1500]
+                )
+
+    loop.call_soon(tick)
+    threading.Thread(target=run, name="diag-stall", daemon=True).start()
+
+
 def diag_root_note() -> str:
     """DIAG (revert): bounded Root-change trace since the fixture quieted the peer."""
     return "DIAG-ROOT " + json.dumps(
@@ -3186,6 +3233,7 @@ def diag_root_note() -> str:
             if DIAG_CLOCK
             else None,
             "trace": DIAG_ROOT_TRACE[:24],
+            "stalls": DIAG_STALLS[:3],
         },
         sort_keys=True,
         default=str,
@@ -3218,6 +3266,8 @@ async def _fresh_actual_manual_funding(
     assert case.peer_emitting[0] is False
     before = bootstrap_cases._actual_native_mark(source)[1]
     clock = case.paper.owner.clock
+    DIAG_STALLS.clear()  # DIAG (revert)
+    _diag_stall_watch(clock)
     deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
     last: funding_source.PaperFundingUnavailableError | None = None
     try:

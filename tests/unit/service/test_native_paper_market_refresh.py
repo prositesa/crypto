@@ -778,6 +778,8 @@ async def _actual_never_primary_flat(
                 error.add_note(diagnostics.diag_root_note())
                 raise
         finally:
+            for stop in diagnostics.DIAG_STALL_STOP:  # DIAG (revert)
+                stop.set()
             await active.case.financial.quiesce_economic()
 
 

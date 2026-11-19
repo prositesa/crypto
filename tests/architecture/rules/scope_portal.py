@@ -108,3 +108,25 @@ PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
         "bounded existing framing, correlation, EOF, peer rechecks and owned cleanup.",
     ),
 )
+
+
+# L12/B11 ASGI composition only. These imports open no listener or Core verb.
+# Exact import, factory, owner/root mount and occurrence guards live in test_tripwires.
+PORTAL_APP_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader_dash/app.py",
+        "SCOPE-NET",
+        "imports fastapi",
+        EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
+        "Only the original FastAPI binding for one closed ASGI owner/root mount, debug and "
+        "documentation disabled; no TCP listener, process, provider or write authority.",
+    ),
+    Grant(
+        "src/trader_dash/app.py",
+        "SCOPE-NET",
+        "imports starlette",
+        EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
+        "Only TYPE_CHECKING starlette.types Message/Receive/Scope/Send annotations in that "
+        "same ASGI composition; no runtime import target or additional network capability.",
+    ),
+)

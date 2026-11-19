@@ -69,6 +69,7 @@ from tests.architecture.rules.scope_portal import (
     EARLY_PORTAL_PACKAGES,
     EARLY_PORTAL_PLANS,
     PINNED_PORTAL_HTTP_STREAM,
+    PORTAL_APP_GRANTS,
     PORTAL_CORE_GRANTS,
     PORTAL_HTTP_GRANTS,
     pinned_portal_http_stream_grants,
@@ -158,6 +159,7 @@ CODE_PACKAGES |= EARLY_PORTAL_PACKAGES
 ALL_GRANTS += EARLY_PORTAL_GRANTS
 ALL_GRANTS += PORTAL_HTTP_GRANTS
 ALL_GRANTS += PORTAL_CORE_GRANTS
+ALL_GRANTS += PORTAL_APP_GRANTS
 # L6: one separately pinned Linux file-vault credential import, no generic rule change.
 ALL_GRANTS += LINUX_PORT_GRANTS
 # L8: exact local Unix networking only; no signer, private stream or process grant.
@@ -4547,3 +4549,274 @@ def test_portal_core_import_grant_cannot_admit_a_changed_native_context(fault: s
     assert apply_grants(findings, PORTAL_CORE_GRANTS) == []
     with pytest.raises(AssertionError):
         _assert_portal_core_network_context(changed)
+
+
+def _assert_portal_app_import_context(tree: ast.Module) -> None:
+    framework = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "fastapi"
+    ]
+    assert len(framework) == 1
+    assert framework[0] in tree.body
+    assert ast.dump(framework[0]) == ast.dump(ast.parse("from fastapi import FastAPI").body[0])
+    types = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "starlette.types"
+    ]
+    assert len(types) == 1
+    assert ast.dump(types[0]) == ast.dump(
+        ast.parse("from starlette.types import Message, Receive, Scope, Send").body[0]
+    )
+    checking = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.If)
+        and ast.dump(node.test) == ast.dump(ast.Name("TYPE_CHECKING", ast.Load()))
+    ]
+    assert len(checking) == 1
+    assert not checking[0].orelse
+    assert types[0] in checking[0].body
+    _assert_portal_app_unshadowed_imports(tree, framework, types)
+
+
+def _assert_portal_app_unshadowed_imports(
+    tree: ast.Module, framework: list[ast.ImportFrom], types: list[ast.ImportFrom]
+) -> None:
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                name = alias.asname or alias.name.split(".")[0]
+                if alias.name.split(".")[0] in {"fastapi", "starlette"}:
+                    assert node in framework + types
+                if name == "FastAPI":
+                    assert node is framework[0]
+                if name == "TYPE_CHECKING":
+                    assert isinstance(node, ast.ImportFrom)
+                    assert node in tree.body
+                    assert node.module == "typing"
+                    assert alias.asname is None
+        if isinstance(node, ast.Name) and node.id in {"FastAPI", "TYPE_CHECKING"}:
+            assert isinstance(node.ctx, ast.Load)
+        if isinstance(node, ast.arg):
+            assert node.arg not in {"FastAPI", "TYPE_CHECKING"}
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            assert node.name not in {"FastAPI", "TYPE_CHECKING"}
+
+
+def _assert_portal_app_factory_context(tree: ast.Module) -> None:
+    expected = ast.parse(
+        """
+def _framework(owner: _HTTP | _Runtime) -> FastAPI:
+    _sources(owner)
+    _held(condition=type(owner) in (_HTTP, _Runtime))
+    application = FastAPI(
+        debug=False, docs_url=None, redoc_url=None, openapi_url=None,
+        redirect_slashes=False,
+        lifespan=owner.lifespan if type(owner) is _Runtime else None,
+    )
+    application.mount("/", owner)
+    return application
+
+def compose_http_app(security: PortalSecurity, client: PortalCoreClient) -> FastAPI:
+    _sources(security, client)
+    return _framework(_HTTP(security, client))
+
+def create_app(core_path: Path) -> FastAPI:
+    _sources()
+    _held(
+        condition=type(core_path) is type(Path("/"))
+        and core_path.is_absolute() and core_path.name == "core.sock"
+    )
+    return _framework(_Runtime(core_path))
+"""
+    )
+    for template in expected.body:
+        assert isinstance(template, ast.FunctionDef)
+        actual = _portal_core_function(tree, template.name)
+        assert isinstance(actual, ast.FunctionDef)
+        assert ast.dump(actual.args) == ast.dump(template.args)
+        assert actual.returns is not None
+        assert template.returns is not None
+        assert ast.dump(actual.returns) == ast.dump(template.returns)
+        body = actual.body
+        if (
+            isinstance(body[0], ast.Expr)
+            and isinstance(body[0].value, ast.Constant)
+            and isinstance(body[0].value.value, str)
+        ):
+            body = body[1:]
+        assert [ast.dump(node) for node in body] == [ast.dump(node) for node in template.body]
+
+
+def _assert_portal_app_network_context(source: str) -> None:
+    tree = ast.parse(source)
+    _assert_portal_app_import_context(tree)
+    _assert_portal_app_factory_context(tree)
+    constructors = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "FastAPI"
+    ]
+    assert len(constructors) == 1
+    mounts = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "mount"
+    ]
+    assert len(mounts) == 1
+    parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and node.id == "FastAPI":
+            parent = parents[node]
+            assert (
+                (parent is constructors[0] and constructors[0].func is node)
+                or (isinstance(parent, ast.FunctionDef) and parent.returns is node)
+                or (isinstance(parent, ast.arg) and parent.annotation is node)
+            )
+
+
+def _assert_portal_app_grant_identity(rows: tuple[Grant, ...], grants: tuple[Grant, ...]) -> None:
+    assert len(rows) == len(PORTAL_APP_GRANTS) == 2
+    assert all(row is owned for row, owned in zip(rows, PORTAL_APP_GRANTS, strict=True))
+    assert all(sum(row is grant for grant in grants) == 1 for row in rows)
+
+
+def test_portal_app_framework_grants_are_exact_live_and_context_bounded() -> None:
+    source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+    _assert_portal_app_network_context(source)
+    _assert_portal_app_network_context(ast.unparse(ast.parse(source)))
+    findings = scan_scope_law(ast.parse(source), "src/trader_dash/app.py")
+    assert [(row.path, row.rule, row.detail) for row in PORTAL_APP_GRANTS] == [
+        ("src/trader_dash/app.py", "SCOPE-NET", "imports fastapi"),
+        ("src/trader_dash/app.py", "SCOPE-NET", "imports starlette"),
+    ]
+    assert len(findings) == 2
+    assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_APP_GRANTS] == [
+        1,
+        1,
+    ]
+    assert apply_grants(findings, PORTAL_APP_GRANTS) == []
+    assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, PORTAL_APP_GRANTS) == []
+    _assert_portal_app_grant_identity(PORTAL_APP_GRANTS, ALL_GRANTS)
+    assert all(
+        all(plan in row.document for plan in EARLY_PORTAL_PLANS) and row.reason
+        for row in PORTAL_APP_GRANTS
+    )
+    assert all(
+        all(row is not old for old in PORTAL_HTTP_GRANTS + EARLY_PORTAL_GRANTS + PORTAL_CORE_GRANTS)
+        for row in PORTAL_APP_GRANTS
+    )
+
+
+@pytest.mark.parametrize("fault", ["copied_rows", "duplicate_wiring", "missing_wiring"])
+def test_portal_app_framework_rows_require_original_identity_and_one_wiring(fault: str) -> None:
+    rows, grants = PORTAL_APP_GRANTS, ALL_GRANTS
+    if fault == "copied_rows":
+        rows = tuple(
+            Grant(row.path, row.rule, row.detail, row.document, row.reason)
+            for row in PORTAL_APP_GRANTS
+        )
+    elif fault == "duplicate_wiring":
+        grants += PORTAL_APP_GRANTS[:1]
+    else:
+        assert fault == "missing_wiring"
+        grants = tuple(row for row in ALL_GRANTS if row is not PORTAL_APP_GRANTS[0])
+    with pytest.raises(AssertionError):
+        _assert_portal_app_grant_identity(rows, grants)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "framework_target",
+        "runtime_types",
+        "debug",
+        "docs",
+        "lifespan",
+        "root_mount",
+        "foreign_mount_owner",
+        "extra_constructor",
+        "rebind_application",
+        "default_path",
+        "caller_auth_flag",
+        "caller_callback",
+        "framework_rebind",
+    ],
+)
+def test_portal_app_framework_imports_cannot_admit_a_changed_context(fault: str) -> None:
+    source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+    replacements = {
+        "framework_target": (
+            "from fastapi import FastAPI",
+            "from fastapi import APIRouter as FastAPI",
+        ),
+        "runtime_types": ("if TYPE_CHECKING:", "if True:"),
+        "debug": ("debug=False", "debug=True"),
+        "docs": ("docs_url=None", 'docs_url="/docs"'),
+        "lifespan": (
+            "lifespan=owner.lifespan if type(owner) is _Runtime else None",
+            "lifespan=None",
+        ),
+        "root_mount": ('application.mount("/", owner)', 'application.mount("/other", owner)'),
+        "foreign_mount_owner": (
+            'application.mount("/", owner)',
+            'application.mount("/", object())',
+        ),
+        "extra_constructor": (
+            "def _framework(owner:",
+            "foreign = FastAPI()\n\ndef _framework(owner:",
+        ),
+        "rebind_application": (
+            '    application.mount("/", owner)',
+            '    application = object()\n    application.mount("/", owner)',
+        ),
+        "default_path": (
+            "def create_app(core_path: Path)",
+            'def create_app(core_path: Path = Path("/run/foreign/core.sock"))',
+        ),
+        "caller_auth_flag": (
+            "def create_app(core_path: Path)",
+            "def create_app(core_path: Path, *, authenticated: bool = False)",
+        ),
+        "caller_callback": (
+            "def create_app(core_path: Path)",
+            "def create_app(core_path: Path, callback: object)",
+        ),
+        "framework_rebind": (
+            "def _framework(owner:",
+            "FastAPI = object\n\ndef _framework(owner:",
+        ),
+    }
+    before, after = replacements[fault]
+    assert source.count(before) == 1
+    changed = source.replace(before, after, 1)
+    assert changed != source
+    findings = scan_scope_law(ast.parse(changed), "src/trader_dash/app.py")
+    # Identical raw import findings alone cannot qualify their consumed framework context.
+    assert len(findings) == 2
+    assert apply_grants(findings, PORTAL_APP_GRANTS) == []
+    with pytest.raises(AssertionError):
+        _assert_portal_app_network_context(changed)
+
+
+@pytest.mark.parametrize("fault", ["listener", "provider", "credentials", "process", "write"])
+def test_portal_app_import_rows_do_not_grant_unrelated_capabilities(fault: str) -> None:
+    source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+    additions = {
+        "listener": ("\nimport socket\nforeign = socket.socket(socket.AF_INET)\n", "SCOPE-NET"),
+        "provider": ('\nforeign = "https://api.openai.com/v1/responses"\n', "SCOPE-URL"),
+        "credentials": ("\nimport cryptography\n", "SCOPE-CRED"),
+        "process": ("\nimport subprocess\n", "SCOPE-PROC"),
+        "write": ('\nclient.post("/foreign")\n', "SCOPE-STREAM"),
+    }
+    addition, rule = additions[fault]
+    findings = scan_scope_law(ast.parse(source + addition), "src/trader_dash/app.py")
+    remaining = apply_grants(findings, PORTAL_APP_GRANTS)
+    assert remaining
+    assert rule in {finding.rule for finding in remaining}

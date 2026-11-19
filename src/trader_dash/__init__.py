@@ -1,8 +1,10 @@
-"""Linux portal satellite: L12 device custody; the HTTP service is not composed yet.
+"""Linux early portal custody, native pairing, protected Core reads and ASGI.
 
-Owner documents: .cache/linux-design/PLAN.md L12 and .cache/brain-design/PLAN.md B11.
-The native custody factory requires actual portal uid1002 and separate device
-state under /data/portal. Pair-socket/operator authentication, HTTPS/request/Core
-adapters and full Phase17 frontend remain unimplemented. No SafeBox or trading
-authority is imported here.
+The actual HTTP factory opens existing device custody as portal uid1002 and
+shares it with security and the pairing endpoint. It starts no TCP listener.
+TLS/default launcher/provision, the real1002/1003 cohort, browser assets and SSE
+remain separate acceptance dependencies; this package grants no trading,
+SafeBox, provider credential or sign-in authority.
+
+Owned by .cache/linux-design/PLAN.md L12 and .cache/brain-design/PLAN.md B11.
 """

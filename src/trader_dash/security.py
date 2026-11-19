@@ -15,7 +15,7 @@ import inspect
 import json
 from collections import deque
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from enum import StrEnum
 from types import CodeType, FunctionType, MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, NoReturn, cast
@@ -359,6 +359,63 @@ class PortalSecurity:
         except _EXPECTED_SOURCE:
             self._refuse(AdmissionReason.OWNER_HELD)
 
+    def _read_current(self, facts: retained.RequestFacts, cookie: object) -> None:
+        self._check()
+        for owner, name, function, code, bindings in _READ_SOURCES:
+            if (
+                inspect.getattr_static(owner, name, _ABSENT) is not function
+                or function.__code__ is not code
+                or any(
+                    function.__globals__.get(key, _ABSENT) is not value for key, value in bindings
+                )
+                or (
+                    owner is PortalSecurity
+                    and inspect.getattr_static(self, name, _ABSENT) is not function
+                )
+            ):
+                raise _SourceHeldError
+        if type(facts) is not _FACTS or facts.kind is not retained.RequestKind.READ:
+            self._refuse(retained.RequestRefusal.MALFORMED)
+        try:
+            native = _FACTS(**{item.name: getattr(facts, item.name) for item in fields(_FACTS)})
+        except (TypeError, ValueError):
+            self._refuse(retained.RequestRefusal.MALFORMED)
+        decision = retained.check_request(native, self._policy, None)
+        if decision.reason is not None:
+            self._refuse(decision.reason)
+        if native.method != "GET":
+            self._refuse(retained.RequestRefusal.METHOD)
+        if native.sec_fetch_site is not None and native.sec_fetch_site != retained.SAME_ORIGIN:
+            self._refuse(retained.RequestRefusal.SEC_FETCH_SITE)
+        self._cookie(cookie)
+
+    @contextmanager
+    def paired_read(self, facts: retained.RequestFacts, cookie: object) -> Iterator[None]:
+        """Current read/send scope; no CSRF, activity write or reusable grant."""
+        try:
+            self._read_current(facts, cookie)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+        try:
+            yield None
+        except AdmissionRefusedError:
+            raise
+        except BaseException as primary:
+            try:
+                self._read_current(facts, cookie)
+            except AdmissionRefusedError:
+                BaseException.add_note(primary, "PORTAL_READ_POSTCHECK_REFUSED")
+            except _EXPECTED_SOURCE:
+                try:
+                    self._refuse(AdmissionReason.OWNER_HELD)
+                except AdmissionRefusedError:
+                    BaseException.add_note(primary, "PORTAL_READ_POSTCHECK_HELD")
+            raise
+        try:
+            self._read_current(facts, cookie)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+
     def _initial_metadata(self, facts: retained.RequestFacts, path: str, expected: str) -> None:
         self._metadata(facts, WriteMethod.POST)
         if type(path) is not str or path != expected:
@@ -454,3 +511,79 @@ class PortalSecurity:
             except _EXPECTED_SOURCE:
                 self._refuse(AdmissionReason.OWNER_HELD)
         return changed
+
+
+# Original READ operations are declared here, not adopted from a later binding.
+# Excluding this capsule's own name avoids a self-reference during initialization.
+_READ_SOURCES: Final = tuple(
+    (
+        owner,
+        name,
+        function,
+        function.__code__,
+        tuple(
+            (key, function.__globals__.get(key, _ABSENT))
+            for key in function.__code__.co_names
+            if key != "_READ_SOURCES"
+        ),
+    )
+    for owner, name in (
+        (PortalSecurity, "_read_current"),
+        (PortalSecurity, "paired_read"),
+        (PortalSecurity.paired_read, "__wrapped__"),
+    )
+    for function in (cast("FunctionType", inspect.getattr_static(owner, name)),)
+)
+
+
+# Finite directly consumed HTTP parser/delegate origins. Old WRITE/bootstrap
+# methods stay byte-exact; the native adapter checks these before consuming them.
+_HTTP_METHOD_SOURCES: Final = tuple(
+    _Definition.of(PortalSecurity, name) for name in ("_check", "_metadata", "_read_body")
+)
+_HTTP_JSON_SOURCES: Final = tuple(
+    (
+        name,
+        function,
+        function.__code__,
+        tuple((key, function.__globals__.get(key, _ABSENT)) for key in function.__code__.co_names),
+    )
+    for name, source in (("_body", _body), ("_pairs", _pairs), ("_constant", _constant))
+    for function in (cast("FunctionType", source),)
+)
+_HTTP_JSON_LOADS: Final = _Definition.of(json, "loads")
+_HTTP_HEADERS: Final = _Definition.of(retained, "response_headers")
+
+
+def http_source_declarations() -> None:
+    """Reject changed finite metadata/body sources; this grants no admission."""
+    try:
+        for definition in _HTTP_METHOD_SOURCES:
+            definition.check()
+        for name, function, code, bindings in _HTTP_JSON_SOURCES:
+            if (
+                function.__globals__.get(name, _ABSENT) is not function
+                or function.__code__ is not code
+                or any(
+                    function.__globals__.get(key, _ABSENT) is not value for key, value in bindings
+                )
+            ):
+                raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
+        _HTTP_JSON_LOADS.check()
+        _HTTP_HEADERS.check()
+    except _SourceHeldError:
+        raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD") from None
+
+
+def http_source_check(security: PortalSecurity) -> None:
+    """Same actual owner/delegates, not a cached paired or metadata verdict."""
+    http_source_declarations()
+    if type(security) is not PortalSecurity or any(
+        inspect.getattr_static(security, definition.name, _ABSENT) is not definition.function
+        for definition in _HTTP_METHOD_SOURCES
+    ):
+        raise CustodyHeldError("PORTAL_HTTP_DELEGATE_HELD")
+    try:
+        _HTTP_METHOD_SOURCES[0].function(security)
+    except _SourceHeldError:
+        raise CustodyHeldError("PORTAL_HTTP_OWNER_HELD") from None

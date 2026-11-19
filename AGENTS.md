@@ -186,6 +186,17 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Before any worktree status/add/read-tree or integration path access, screen its current raw
+  HEAD/tree/index NAME and OID metadata without blob sizes. A protected alias, unsupported
+  entry or failed inventory is UNQUALIFIED, never an empty/clean tree. Discover untracked
+  files with a name-first walker and the existing Git ignore policy; never let bulk Git
+  status touch a forbidden basename before filtering. Apply windows_name_problem to metadata
+  and names before any physical query so trailing-dot/space aliases cannot bypass that boundary;
+  accept Git tree/index/ignore records only with complete NUL framing and no empty or
+  duplicate records; check-ignore exit status must also agree with its output.
+  Preserve refused WIP/refs, continue
+  only eligible public work, and report PARTIAL/nonzero while any continuity debt remains.
+
 - HANDOFF is part of every completed step (user, 2026-10-24): after each meaningful repair, terminal
   check result, review disposition or merge, update the existing `docs/HANDOFF.md` current Now,
   corresponding work-board row and current summary in the SAME commit as the work/result it describes;
@@ -990,3 +1001,9 @@ Windows process working directories retain a MAX_PATH constraint even when file 
 - When a test file doubles as an isolated -I child script, parent-only test helpers must not introduce tests/package imports into that child before its native subject. Keep the original child route standalone, reuse the existing bounded runner only in its actual parent context, and verify the complete module inverse and dependency edge before a native dispatch. Static checks are not import/runtime evidence.
 
 - A preserved original subprocess call is still part of current gate scope. When it captures pipes, subprocess.run(timeout=...) can hang on a surviving grandchild even if start_new_session=True; use the existing run_bounded own-session runner with the original argv, explicit inherited cwd/env, timeout and UTF-8/result/assertion contract. Record that call as an explicit old-body inverse rather than claiming the complete old function remains literal. A source-only or static pass never replaces the failed current pregate.
+
+
+- Before a Windows run, count UTF-16 units of EVERY final output leaf, pending copy,
+  journal, log and archive path, not only its parent directory. Keep ordinary paths
+  below the measured host limit; use a short unique run label before launch. Preserve
+  an actual overlong-path failure and revalidate unfinished dynamic input fences on retry.

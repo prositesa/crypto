@@ -580,3 +580,72 @@ This repair emits each original bounded row immediately with flush to the origin
 ### 2026-11-12: native image library needs an original governed transport
 
 The new metadata-only image library had no case in the original closed Root control. A pytest fixture, private SSH command or Windows builder would not supply the original native source, custody, deadline and cleanup contract. The user cancelled the Windows/UAC prerequisite; Root released one separate native operation and accepted its fixed input, fresh sibling output and original physical timer. The completed source adds that explicit DATA transport without changing the existing RouteB acceptance/oracle. All four source files pass strict Mypy, Ruff and format at static-r2; new39 controls and Root-qualified execution remain UNRUN. No image has been generated. Original static-r1 bytes/results retain long-line/constant/style findings and two test-only typing defects (hostile None ignore syntax and incidental os export); corrected imports/typing/format preserve old function ASTs. Bounded descriptor-based directory enumeration refuses a third entry immediately, checks the same timer, and never substitutes an unheld Path walk. The child disables bytecode writes before importing the exact builder so held source directories stay unchanged. The original failed selector counter tried literal_eval on parameter payloads containing stat expressions; corrected AST counting uses only literal List/Tuple length, consistent with the existing rule, with no import or runtime. Descriptor nofollow/nonblocking admission, source/hash joins and same-timer post-reap validation become source requirements in the same-fix AGENTS rule.
+
+
+### 2026-11-17 — Worktree status preceded the protected-name/OID screen
+
+The retained actual preflight e973610f identified an old registered worktree whose metadata
+names the protected historical object under a public-looking alias. The current synchronizer
+called `git status --untracked-files=all` before WIP filtering; Git could inspect a protected
+physical input before the later name filter. No actual sync/status was executed in this repair,
+no protected body was read, and the original refusal remains evidence rather than a lock result.
+PR173/171 were inspected through metadata and only individually screened public source blobs;
+their local-copy name filter did not cover this pre-status boundary.
+
+The bounded correction screens raw HEAD/tree/index metadata first (no blob size query),
+uses a name-first public discovery walk with Git's ignore decision and tracked-only status,
+and refuses links, unsupported entries and failed reads explicitly. Integration targets and
+outgoing known protected objects are fenced before physical access/push; eligible public WIP
+and prior refs remain preserved. Refused worktrees carry unknown dirty state and make the round
+PARTIAL/UNQUALIFIED with nonzero exit. The guard does not claim to discover unknown physical
+aliases by reading or hashing them. New finite inert controls cover these boundaries; runtime
+qualification, independent review and actual sync release are separate pending steps.
+
+Actual fetch/read_remote and historical Git delta handling remain outside this bounded
+qualification; no real sync is released. Known protected merge ancestry is refused through
+object-ID metadata before Git can read a historical merge base.
+
+The first frozen INERT32 on 7ccce8b8 retained 30 passes, one decoder failure and one
+Windows Git fixture setup error (NtCreateDirectoryObject denial). A non-ASCII metadata
+line raised UnicodeDecodeError outside the explicit refusal type. The narrow fix replaces
+invalid ASCII before the unchanged strict object-ID validator rejects it; only that failed
+control is rerun. The public-WIP control remains unexecuted for unchanged Linux qualification,
+not a pass or a reason to weaken its fixture/assertions. Original results stay preserved.
+
+The exact formerly failing non-ASCII control passed once on fresh frozen66e66c9a70
+(0.25s), with HEAD/index/four input hashes and module origins unchanged. The original
+30 passes were reused; no fresh32/full-gate result or Windows setup-error correction is claimed.
+
+
+Root independent review of 7cc+66e found two additional source defects before C0: Windows
+trailing-dot/space spellings could alias the protected basename, and incomplete or contradictory
+check-ignore output could silently drop public work. Reuse windows_name_problem in raw metadata,
+name-first discovery and the cache filter before any entry query. Ignore output now requires
+NUL-complete, nonempty exit0 records, empty exit1 output, no empty/duplicate records and only
+queried names. Twelve new inert controls cover these exact findings; all earlier outcomes remain
+unchanged and the new controls are UNRUN until their own frozen receipt.
+
+The twelve exact independent-review controls passed on fresh frozen75adaa1d45
+(0.30s) with HEAD/index/four input bytes and actual module origins held. The original
+30+decoder1 observations were retained; the public-WIP setup error is still unqualified.
+
+The final source audit extended that framing rule to raw tree/index records: split_z
+intentionally drops empty fields for other callers and was too permissive for a privacy fence.
+The fence now parses complete records itself and rejects empty/duplicate entries. Empty
+metadata remains valid only as the wholly empty byte string. Eight new inert controls are
+authored for this exact boundary, pending a separate frozen run.
+
+The final eight framing controls passed on frozen c2a3e78c6 (0.34s), with source/index,
+four input hashes and module origins held. This adds to retained prior bounded observations;
+it is not a fresh combined run, authoritative Linux acceptance or a real-sync release.
+
+
+### 2026-11-17 — Complete output path exceeded the Windows host limit
+
+Current PR207 input capture stopped at the unstarted editable-cache journal: its parent
+was 209 characters but the final leaf was 263. FileNotFoundError was a path refusal,
+not absent data. A new public inert probe reproduced normal-path failure and extended-path
+success. The original c84d result and 956a completed-tail checkpoint remain retained.
+The unchanged reviewed helper/wrapper/contract succeeded with label r2 after checking
+every leaf (maximum236 UTF-16 units), reusing static61 and revalidating dynamic current
+input fences; result5bdd and inputa82c. Validate every final filename before launch.

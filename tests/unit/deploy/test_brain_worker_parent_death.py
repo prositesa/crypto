@@ -362,7 +362,7 @@ def _scenario(  # noqa: C901, PLR0912, PLR0915 -- One owned-process lifecycle.
                     if lost_birth:
                         _missing_children_list()
                     children = Path(f"/proc/self/task/{os.getpid()}/children").read_text(
-                        encoding="ascii"
+                        encoding="utf-8"
                     )
                 except FileNotFoundError:
                     children = None

@@ -726,6 +726,9 @@ def _call_order(function: str) -> list[str]:
 
 def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
     # Root Q8: the ordinary router run (S1) is not part of this lease; its code at 8e96edfe4.
+    # Train56 integration: S1 is now main's closed-target-selector code (PR206) byte for byte
+    # (_router_run, target_answer_problems, check_target), and router_main is main's with this
+    # lease's one sbox-installed-adv12 dispatch name, as before.
     assert {
         name: _segment(name)
         for name in (
@@ -736,13 +739,13 @@ def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
             "check_target",
         )
     } == {
-        "_router_run": "b7113ca5a3951a7e2e4ddcfd5edbb94a3be3e618a5375960d9cd25863a44923c",
-        "router_main": "496c5d1053d8c8bc74d15f130350716ea182e3d9ba428124f7ca6cdbbccba72e",
+        "_router_run": "4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4",
+        "router_main": "634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096",
         "target_command": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
         "target_answer_problems": (
-            "a70b7ee62dc2bb1c5031013418696d1d9074e10b4304e587c6075e3c7e834ebe"
+            "4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c"
         ),
-        "check_target": "e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2",
+        "check_target": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
     }
     s2 = _call_order("_router_role_run")
     order = [
@@ -1518,6 +1521,9 @@ def test_infra_without_any_record_keeps_todays_summary(
         "native_case": control.ROLE_CASE,
         "pytest_leg_accepted": False,
         "phase_accepted": False,
+        # Train56: since the closed selector (PR206) an INFRA result names its source and container.
+        "head": gate.git_head(),
+        "target": gate.target_record(TARGET),
     }
 
 
@@ -1529,6 +1535,13 @@ class _S3:
     events: list[str]
     module: SimpleNamespace
     run: str
+
+
+def _default_target_machine(expected: str) -> list[str]:
+    """Train56: since the closed selector (PR206) the router-side target check names the job
+    target's host name; the default target's container answers it with no problem."""
+    assert expected == "trader-test"
+    return []
 
 
 @pytest.fixture
@@ -1573,7 +1586,8 @@ def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3
         for flag in ("O_NOFOLLOW", "O_CLOEXEC"):
             if not hasattr(os, flag):
                 monkeypatch.setattr(os, flag, 0, raising=False)
-        monkeypatch.setattr(gate, "this_target_problems", list)
+
+        monkeypatch.setattr(gate, "this_target_problems", _default_target_machine)
         monkeypatch.setattr(
             gate, "load_job", lambda _path: (RouterJob("pytest", "A", (), case), 2, KEY)
         )

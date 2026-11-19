@@ -15,8 +15,10 @@ import os
 import re
 import subprocess
 import sys
+import tarfile
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import AbstractContextManager
 from dataclasses import replace
 from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
@@ -255,9 +257,33 @@ def test_the_runner_dockerfile_installs_both_locks_with_hashes_and_checks_them()
 
 
 def test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest() -> None:
+    """FROM pins and actual resolver runtime targets have different identities.
+
+    The approved x86 R3 resolved in the derived runner b04; the native report
+    identifies the installed router configuration. Neither is a registry FROM.
+    """
     manifest = json.loads((PROJECT_ROOT / "deps" / "lock-manifest.json").read_text("utf-8"))
-    assert manifest["targets"]["x86_64"]["image"] == BASE_DIGESTS["amd64"]
-    assert manifest["targets"]["aarch64"]["image"] == BASE_DIGESTS["arm64"]
+    assert BASE_DIGESTS == {
+        "amd64": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+        "arm64": "sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604",
+    }
+    assert manifest["targets"] == {
+        "x86_64": {
+            "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+            "python": "3.14.8",
+            "pip": "26.2.1",
+            "glibc": "2.41",
+        },
+        "aarch64": {
+            "image": (
+                "routeros-config-sha256:"
+                "f4a9c3f03d727dd705729aacfafead02af33b4f8fa852d17be0f933a43974d47"
+            ),
+            "python": "3.14.8",
+            "pip": "26.2.1",
+            "glibc": "2.41",
+        },
+    }
 
 
 def test_the_arm64_spot_tests_exist() -> None:
@@ -1330,3 +1356,123 @@ def test_the_arm64_target_oracles_pin_their_subject_constants() -> None:
     """Independent literal pins for the exit codes the arm64 target test compares with."""
     assert EXIT_GREEN == 0
     assert EXIT_USAGE == 2
+
+
+@pytest.mark.parametrize(
+    "relative",
+    ["deploy/router/bootstrap.toml", "deploy/router/BOOTSTRAP.TOML", ".env", "config/local.pem"],
+)
+def test_local_snapshot_refuses_names_before_file_join_stat_or_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: str
+) -> None:
+    source, target = tmp_path / "source", tmp_path / "target"
+    source.mkdir()
+    protected = source / relative
+    protected.parent.mkdir(parents=True, exist_ok=True)
+    protected.write_bytes(b"synthetic-name-only fixture\n")
+    (source / "public.txt").write_bytes(b"public\n")
+    protected_parts = protected.parts
+    parent_parts, leaf = protected.parent.parts, protected.name
+    original_join, original_stat = Path.__truediv__, Path.stat
+    original_lstat, original_read = Path.lstat, Path.read_bytes
+
+    def joined(path: Path, name: str | os.PathLike[str]) -> Path:
+        if path.parts == parent_parts and os.fspath(name) == leaf:
+            pytest.fail("refused file name reached Path construction")
+        return original_join(path, name)
+
+    def checked_stat(path: Path, *, follow_symlinks: bool = True) -> os.stat_result:
+        if path.parts == protected_parts:
+            pytest.fail("refused file name reached stat")
+        return original_stat(path, follow_symlinks=follow_symlinks)
+
+    def checked_lstat(path: Path) -> os.stat_result:
+        if path.parts == protected_parts:
+            pytest.fail("refused file name reached lstat")
+        return original_lstat(path)
+
+    def checked_read(path: Path) -> bytes:
+        if path.parts == protected_parts:
+            pytest.fail("refused file name reached read")
+        return original_read(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "__truediv__", joined)
+        patch.setattr(Path, "stat", checked_stat)
+        patch.setattr(Path, "lstat", checked_lstat)
+        patch.setattr(Path, "read_bytes", checked_read)
+        counts = snapshot(source, target)
+    assert counts["files"] == counts["skipped"] == 1
+    assert not (target / relative).exists()
+    assert (target / "public.txt").read_bytes() == b"public\n"
+
+
+@pytest.mark.parametrize("directory", ["secret", "SeCrEtS"])
+def test_local_snapshot_prunes_secret_directories_before_scandir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, directory: str
+) -> None:
+    source, target = tmp_path / "source", tmp_path / "target"
+    hidden = source / "pkg" / directory
+    (hidden / "nested").mkdir(parents=True)
+    (hidden / "nested" / "ordinary.txt").write_bytes(b"synthetic fixture\n")
+    (source / "pkg" / "public.py").write_bytes(b"PUBLIC = 1\n")
+    hidden_parts = hidden.parts
+    original_scandir = os.scandir
+
+    def scanned(
+        path: str | os.PathLike[str] = ".",
+    ) -> AbstractContextManager[Iterator[os.DirEntry[str]]]:
+        if Path(path).parts[: len(hidden_parts)] == hidden_parts:
+            pytest.fail("secret directory reached scandir before pruning")
+        return original_scandir(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "scandir", scanned)
+        counts = snapshot(source, target)
+    assert counts == {"files": 1, "directories": 2, "skipped": 0}
+    assert not (target / "pkg" / directory).exists()
+    assert (target / "pkg" / "public.py").read_bytes() == b"PUBLIC = 1\n"
+
+
+def test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification_times(
+    tmp_path: Path,
+) -> None:
+    source, target = tmp_path / "source", tmp_path / "target"
+    names = {
+        "src/public.py": b"PUBLIC = 1\n",
+        "tests/test_secret.py": b"def test_public(): pass\n",
+        "deploy/router/bootstrap.toml": b"synthetic fixture\n",
+        "config/.env.local": b"synthetic fixture\n",
+        "config/local.pem": b"synthetic fixture\n",
+        "SeCrEtS/ordinary.txt": b"synthetic fixture\n",
+    }
+    mtime = 1_234_567_890_000_000_000
+    for name, data in names.items():
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        path.chmod(0o777)
+        os.utime(path, ns=(mtime, mtime))
+    counts = snapshot(source, target)
+    pack = tmp_path / "snapshot.tar.gz"
+    packed = gate.write_pack(source, tuple(names), pack, {"schema": gate.ROUTER_JOB_SCHEMA})
+    public = {"src/public.py", "tests/test_secret.py"}
+    assert counts["files"] == packed["files"] == len(public)
+    assert counts["skipped"] == 3  # The secret directory is pruned, never descended into.
+    copied = {p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()}
+    assert copied == public
+    with tarfile.open(pack) as archive:
+        regular = {m.name.removeprefix("work/"): m for m in archive if m.isfile()}
+        assert set(regular) == public | {"job.json"}
+        for name in public:
+            copied_file = target / name
+            assert copied_file.read_bytes() == names[name]
+            assert copied_file.stat().st_mode & 0o777 == gate.FILE_MODE
+            assert copied_file.stat().st_mtime_ns == mtime
+            assert copied_file.parent.stat().st_mode & 0o777 == gate.DIRECTORY_MODE
+            member = regular[name]
+            assert member.mode == gate.FILE_MODE
+            assert member.mtime == mtime // gate.NS_PER_S
+            stream = archive.extractfile(member)
+            assert stream is not None
+            assert stream.read() == names[name]

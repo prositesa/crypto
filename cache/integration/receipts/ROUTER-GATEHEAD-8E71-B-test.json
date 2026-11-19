@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-gatehead-8e71-b",
+ "label": "ROUTER-GATEHEAD-8E71-B-test",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--target",
+  "test",
+  "--label",
+  "ROUTER-GATEHEAD-8E71-B-test",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T01:14:42Z",
+  "head": "8e71858993ef6f31cc573b02cc512ce8da5ba0b7",
+  "tree": "f8b845df5ef12822fc7cee70dd6ff6377369cf0d",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "0d27ea9d543a1bf2e8d34293193690b3fb9699626fdc312dbd8ba86a7f7645d9"
+ },
+ "after": {
+  "utc": "2026-11-19T01:39:29Z",
+  "head": "8e71858993ef6f31cc573b02cc512ce8da5ba0b7",
+  "tree": "f8b845df5ef12822fc7cee70dd6ff6377369cf0d",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "0d27ea9d543a1bf2e8d34293193690b3fb9699626fdc312dbd8ba86a7f7645d9"
+ },
+ "scope": null,
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROUTER-GATEHEAD-8E71-B-test: router pytest-B: strict checks passed; pytest-B {'passed': 1984}; .cache/linux-gate/ROUTER-GATEHEAD-8E71-B-test/run-0001; target test (trader-test at root@172.31.0.3)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

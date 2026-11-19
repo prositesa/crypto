@@ -1,6 +1,5 @@
 {
  "backup_refs": [
-  "sync-backup/win-naji/claude/p5-cost-repair-4",
   "sync-backup/win-naji/claude/p5-fix-ctl-bridge-diag",
   "sync-backup/win-naji/claude/p5-fix-ctl-bridge-mutant",
   "sync-backup/win-naji/claude/p5-timing-target",
@@ -4348,6 +4347,21 @@
   {
    "bytes": 10045,
    "path": "cache/claude-85437152/p5-diag-cost4-profile/DIAG-P5-COST4-PROF-A/run-0001/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 89573,
+   "path": "cache/claude-85437152/p5-diag-cost4-t3/DIAG-P5-COST4-T3-A/run-0001/router-pytest-A.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 8736,
+   "path": "cache/claude-85437152/p5-diag-cost4-t3/DIAG-P5-COST4-T3-A/run-0001/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9833,
+   "path": "cache/claude-85437152/p5-diag-cost4-t3/DIAG-P5-COST4-T3-A/run-0001/summary.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -59941,6 +59955,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 91201,
+   "path": "cache/integration/receipts/DIAG-P5-COST4-T3-A.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 23611,
    "path": "cache/integration/receipts/DIAG-P5-COST5-ATTR-A.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -61413,6 +61432,11 @@
   {
    "bytes": 0,
    "path": "cache/mypy-boundary/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/mypy-c85-cost4-fresh2/",
    "reason": "excluded directory"
   },
   {
@@ -223717,6 +223741,8 @@
   }
  ],
  "wip_refs": [
+  "sync-wip/win-naji/c85-base-measure",
+  "sync-wip/win-naji/claude/p5-cost-repair-4",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
   "sync-wip/win-naji/p07r6a-src",
   "sync-wip/win-naji/p5-stdlib3148-typing-input-b2"
@@ -223727,6 +223753,18 @@
    "commit": "2608f4501582585041921068a6c56bb35c50bcbf",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
+  },
+  {
+   "branch": "",
+   "commit": "c0025ed99b06384deaf5658d26d92537566daf8c",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\c85-base-measure"
+  },
+  {
+   "branch": "claude/p5-cost-repair-4",
+   "commit": "e45c13280d465fd28116b55442ffb565e662d90f",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\c85-p5-cost4"
   },
   {
    "branch": "",
@@ -223777,12 +223815,6 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-p5-clock-owner"
   },
   {
-   "branch": "claude/p5-cost-repair-4",
-   "commit": "c0025ed99b06384deaf5658d26d92537566daf8c",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-p5-cost4"
-  },
-  {
    "branch": "",
    "commit": "6c33815067e278424bf0e67a07502681d90a022e",
    "dirty": false,
@@ -223793,12 +223825,6 @@
    "commit": "07681a1ce89a893f81c28ca1b52fc721790993cc",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-p6trial"
-  },
-  {
-   "branch": "",
-   "commit": "fcfb71b540e27e756bee1c4f5eeafaed9d03c5bb",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\dv-run-fcfb"
   },
   {
    "branch": "kimi/p6-brain-health",
@@ -223910,7 +223936,7 @@
   },
   {
    "branch": "claude/p5-fix-decision-volatile",
-   "commit": "fcfb71b540e27e756bee1c4f5eeafaed9d03c5bb",
+   "commit": "1e04e1246f672e59de1cb3898b6682b571e65f66",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-decision-volatile"
   },
@@ -225281,6 +225307,18 @@
    "commit": "f2133e4995df47019023ade387dca560b602e3f6",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-old11-pg-f21320261114"
+  },
+  {
+   "branch": "",
+   "commit": "7eaa134d0b33e033fea5f6afde9abbfa0a24136a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6v-7eaa134d"
+  },
+  {
+   "branch": "",
+   "commit": "7eaa134d0b33e033fea5f6afde9abbfa0a24136a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6v-legA-7eaa134d"
   },
   {
    "branch": "",
@@ -227528,7 +227566,7 @@
   },
   {
    "branch": "claude/p6-version",
-   "commit": "94cba4a23213477873e08167530806cfb06c238b",
+   "commit": "7eaa134d0b33e033fea5f6afde9abbfa0a24136a",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_627fbda6-04c-6"
   },

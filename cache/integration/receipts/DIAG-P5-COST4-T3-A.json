@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-diag-cost4-t3-run",
+ "label": "DIAG-P5-COST4-T3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-COST4-T3-A",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+ ],
+ "before": {
+  "utc": "2026-11-19T17:26:04Z",
+  "head": "b64422c981c3205cdc13422f66c5544c7f1e887a",
+  "tree": "d126fd97fee7553fb2c830b1016679e0fefba510",
+  "status_porcelain": [],
+  "tracked_files": 2598,
+  "tracked_index_sha256": "764856074957852e169c70ea910badc8de262a46e7df828fd2fc55358a3f0880"
+ },
+ "after": {
+  "utc": "2026-11-19T17:28:44Z",
+  "head": "b64422c981c3205cdc13422f66c5544c7f1e887a",
+  "tree": "d126fd97fee7553fb2c830b1016679e0fefba510",
+  "status_porcelain": [],
+  "tracked_files": 2598,
+  "tracked_index_sha256": "764856074957852e169c70ea910badc8de262a46e7df828fd2fc55358a3f0880"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "RED DIAG-P5-COST4-T3-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-P5-COST4-T3-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

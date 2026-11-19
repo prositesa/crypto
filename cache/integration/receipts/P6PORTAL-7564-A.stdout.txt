@@ -1,0 +1,310 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/hardening tests/safebox/frozen tests/unit/brain/test_adminwire.py tests/unit/dash
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+..............................................F..F..F................... [ 24%]
+...............F........................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+...........................................................F............ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...................................................                      [100%]
+=================================== FAILURES ===================================
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       assert ["tests/unit/dash/test_assets.py:1290 [ENC-3] .read_text(): encoding 'ascii'"] == []
+E         
+E         Left contains one more item: "tests/unit/dash/test_assets.py:1290 [ENC-3] .read_text(): encoding 'ascii'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tests/unit/dash/test_assets.py:1290 [ENC-3] .read_text(): encoding '
+E         +     "'ascii'",
+E         + ]
+
+tests/architecture/test_tripwires.py:338: AssertionError
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        _assert_e2_journal_denylist_context(_e2_journal_source())
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader_dash/assets.py:188 [SCOPE-TRADE] defines _close_all', 'src/trader_dash/assets.py:286 [SCOPE-TRADE] calls _close_all', 'src/trader_dash/assets.py:321 [SCOPE-TRADE] calls close_all', 'src/trader_dash/assets.py:342 [SCOPE-TRADE] calls _close_all', 'src/trader_dash/assets.py:366 [SCOPE-TRADE] calls close_all'] == []
+E         
+E         Left contains 5 more items, first extra item: 'src/trader_dash/assets.py:188 [SCOPE-TRADE] defines _close_all'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_dash/assets.py:188 [SCOPE-TRADE] defines _close_all',
+E         +     'src/trader_dash/assets.py:286 [SCOPE-TRADE] calls _close_all',
+E         +     'src/trader_dash/assets.py:321 [SCOPE-TRADE] calls close_all',
+E         +     'src/trader_dash/assets.py:342 [SCOPE-TRADE] calls _close_all',
+E         +     'src/trader_dash/assets.py:366 [SCOPE-TRADE] calls close_all',
+E         + ]
+
+tests/architecture/test_tripwires.py:368: AssertionError
+_ test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it _
+
+    def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it() -> None:
+        """SCOPE-STREAM (Phase 3): no listenKey, user-data stream, private path or HTTP write verb.
+    
+        Checked on the raw findings, before any ordinary grant is applied, so that no row of
+        ALL_GRANTS can hide one. The probe sentences of the Phase 2 preflight report that say
+        "listenKey" are prose (whitespace) and docstrings; they are not findings. Exceptions are
+        the exact Phase5 expiry-notification type contexts guarded below and the pinned,
+        identity-checked Kraken table (KR AMENDMENT 2026-10-23,
+        tests/architecture/rules/scope_kr.py): a finding that a row of ``KR_GRANTS`` names exactly AND
+        that ``PINNED_KR_STREAM`` pins (task KR4: the two challenge fields the scrubber redacts).
+        SI4 additionally owns exactly nine identity-pinned signing vocabulary rows at twelve
+        fixed occurrences; the independent literal/count checks below reject any expansion. SI5 owns
+        the identity-pinned gate I/O rows of sbox's own listenKey and private sessions (ATK-21),
+        each at its pinned occurrence count in the gate files only. SI6 owns the identity-pinned
+        guard read paths of guard/shell.py (4.5 U20, 4.4 rule 5 (ii)), each at its pinned count.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+        stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
+        _assert_si4_signing_vocabulary_occurrences(stream)
+        _assert_si5_gate_stream_occurrences(stream)
+        _assert_si7_local_sql_context(
+            (SRC_ROOT / "trader_safebox/ledger.py").read_text(encoding="utf-8")
+        )
+        _assert_si6_guard_stream_occurrences(stream)
+        _assert_si8_page_stream_occurrences(stream)
+        _assert_l12_http_policy_data_context(
+            (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8"),
+            (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8"),
+        )
+        allowed = (
+            pinned_kraken_stream_grants()
+            + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+            + pinned_safe_box_signing_stream_grants()
+            + pinned_safe_box_gate_stream_grants()
+            + pinned_safe_box_consent_stream_grants()
+            + pinned_safe_box_guard_stream_grants()
+            + pinned_safe_box_page_stream_grants()
+            + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
+            + pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
+        )
+>       assert _render(apply_grants(stream, allowed)) == []
+E       AssertionError: assert ['src/trader_dash/app.py:538 [SCOPE-STREAM] identifier POST', 'src/trader_dash/app.py:591 [SCOPE-STREAM] identifier POST', 'src/trader_dash/app.py:620 [SCOPE-STREAM] identifier POST', 'src/trader_dash/core.py:360 [SCOPE-STREAM] identifier POST'] == []
+E         
+E         Left contains 4 more items, first extra item: 'src/trader_dash/app.py:538 [SCOPE-STREAM] identifier POST'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_dash/app.py:538 [SCOPE-STREAM] identifier POST',
+E         +     'src/trader_dash/app.py:591 [SCOPE-STREAM] identifier POST',
+E         +     'src/trader_dash/app.py:620 [SCOPE-STREAM] identifier POST',
+E         +     'src/trader_dash/core.py:360 [SCOPE-STREAM] identifier POST',
+E         + ]
+
+tests/architecture/test_tripwires.py:428: AssertionError
+________ test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant _________
+
+    def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
+        """Retain Kraken identity; Phase5 type rows and exact SI4 signing rows are additional."""
+        exempt = pinned_kraken_stream_grants()
+        phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+        assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/algoOrder'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/leverage'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/marginType'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/order'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/algoOrder'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/leverage'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/marginType'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/order'",
+            ),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
+            ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
+            ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+            ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+            ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+            ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+            ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        )
+        _assert_e2_journal_denylist_context(_e2_journal_source())
+        _assert_e1_expiry_notification_context(_e1_expiry_source())
+        _assert_e3_expiry_consumer_context(
+            (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+        )
+        _assert_e10_sim_expiry_data_context(
+            (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8"),
+            (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
+        )
+        safe_box = (
+            pinned_safe_box_signing_stream_grants()
+            + pinned_safe_box_gate_stream_grants()
+            + pinned_safe_box_consent_stream_grants()
+        )
+        safe_box += pinned_safe_box_guard_stream_grants()
+        safe_box += pinned_safe_box_page_stream_grants()
+        safe_box += pinned_mv_stream_grants()  # MV17/MV18: identity-pinned write-table rows
+        safe_box += pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
+        all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
+        rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
+>       assert len(rows) == len(exempt)
+E       assert 4 == 2
+E        +  where 4 = len([Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'original_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it'), Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'signed_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it'), Grant(path='src/trader_dash/app.py', rule='SCOPE-STREAM', detail='identifier POST', document='.cache/linux-design/PLAN.md L12; .cache/brain-design/PLAN.md B11', reason='Only the closed provider.disable browser-method argument in the four pinned owner/method contexts; original same-custody current cookie/hash-CSRF at actual bytes and private sends. Exact occurrence/auth/frame guards required; no stream, listener, provider call or other write authority.'), Grant(path='src/trader_dash/core.py', rule='SCOPE-STREAM', detail='identifier POST', document='.cache/linux-design/PLAN.md L12; .cache/brain-design/PLAN.md B11', reason='Only the closed provider.disable browser-method argument in the four pinned owner/method contexts; original same-custody current cookie/hash-CSRF at actual bytes and private sends. Exact occurrence/auth/frame guards required; no stream, listener, provider call or other write authority.')])
+E        +  and   2 = len((Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'original_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it'), Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'signed_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it')))
+
+tests/architecture/test_tripwires.py:1212: AssertionError
+_____ test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd8baef46e0>
+
+    def test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        rogue = (
+            ROGUE_TRADE_GRANT,
+            replace(ROGUE_TRADE_GRANT, detail="calls submit_order"),
+        )
+        _rewrite(monkeypatch, {"src/trader/recon/recon.py": lambda text: text + TRADE_CALL})
+        monkeypatch.setattr(tt, "PHASE_5_GRANTS", (*PHASE_5_GRANTS, *rogue))
+        monkeypatch.setattr(tt, "ALL_GRANTS", (*tt.ALL_GRANTS, *rogue))
+>       tt.test_step_1b_scope_law_holds_in_src()  # the attacker's grant hides the finding
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/hardening/h3/test_tripwire_mutations.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        _assert_e2_journal_denylist_context(_e2_journal_source())
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader_dash/assets.py:188 [SCOPE-TRADE] defines _close_all', 'src/trader_dash/assets.py:286 [SCOPE-TRADE] calls _close_all', 'src/trader_dash/assets.py:321 [SCOPE-TRADE] calls close_all', 'src/trader_dash/assets.py:342 [SCOPE-TRADE] calls _close_all', 'src/trader_dash/assets.py:366 [SCOPE-TRADE] calls close_all'] == []
+E         
+E         Left contains 5 more items, first extra item: 'src/trader_dash/assets.py:188 [SCOPE-TRADE] defines _close_all'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_dash/assets.py:188 [SCOPE-TRADE] defines _close_all',
+E         +     'src/trader_dash/assets.py:286 [SCOPE-TRADE] calls _close_all',
+E         +     'src/trader_dash/assets.py:321 [SCOPE-TRADE] calls close_all',
+E         +     'src/trader_dash/assets.py:342 [SCOPE-TRADE] calls _close_all',
+E         +     'src/trader_dash/assets.py:366 [SCOPE-TRADE] calls close_all',
+E         + ]
+
+tests/architecture/test_tripwires.py:368: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant
+FAILED tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+5 failed, 3790 passed in 3538.74s (0:58:58)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T16:20:45.711720+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 472048, "steps": {"snapshot": {"exit": 0, "seconds": 37.3, "tail": "{\"files\": 2559, \"directories\": 207, \"skipped\": 0}", "files": 2559, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3542.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 3790}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "11b2c863e7a83dfd4ab1d5a574361dba830ef02dcbdc09daddc2ad21d7186a45", "lines": ["E       assert [\"tests/unit/dash/test_assets.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []", "E", "E         Left contains one more item: \"tests/unit/dash/test_assets.py:N [ENC-3] .read_text(): encoding 'ascii'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/unit/dash/test_assets.py:N [ENC-3] .read_text(): encoding '", "E         +     \"'ascii'\",", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "ec0a4813ea82fb332a36a97fb3027fa649336768470c2b5c6612b8cd95595dc0", "lines": ["E       AssertionError: assert ['src/trader_dash/assets.py:N [SCOPE-TRADE] defines _close_all', 'src/trader_dash/assets.py:N [SCOPE-TRADE] calls _close_all', 'src/trader_dash/assets.py:N [SCOPE-TRADE] calls close_all', 'src/trader_dash/assets.py:N [SCOPE-TRADE] calls _close_all', 'src/trader_dash/assets.py:N [SCOPE-TRADE] calls close_all'] == []", "E", "E         Left contains 5 more items, first extra item: 'src/trader_dash/assets.py:N [SCOPE-TRADE] defines _close_all'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_dash/assets.py:N [SCOPE-TRADE] defines _close_all',", "E         +     'src/trader_dash/assets.py:N [SCOPE-TRADE] calls _close_all',", "E         +     'src/trader_dash/assets.py:N [SCOPE-TRADE] calls close_all',", "E         +     'src/trader_dash/assets.py:N [SCOPE-TRADE] calls _close_all',", "E         +     'src/trader_dash/assets.py:N [SCOPE-TRADE] calls close_all',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it", "kind": "failed", "fingerprint": "8389631d336c6030f4e6f66cb2791bdbaaccab1380cb534c88c2f600fb15e57c", "lines": ["E       AssertionError: assert ['src/trader_dash/app.py:N [SCOPE-STREAM] identifier POST', 'src/trader_dash/app.py:N [SCOPE-STREAM] identifier POST', 'src/trader_dash/app.py:N [SCOPE-STREAM] identifier POST', 'src/trader_dash/core.py:N [SCOPE-STREAM] identifier POST'] == []", "E", "E         Left contains 4 more items, first extra item: 'src/trader_dash/app.py:N [SCOPE-STREAM] identifier POST'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_dash/app.py:N [SCOPE-STREAM] identifier POST',", "E         +     'src/trader_dash/app.py:N [SCOPE-STREAM] identifier POST',", "E         +     'src/trader_dash/app.py:N [SCOPE-STREAM] identifier POST',", "E         +     'src/trader_dash/core.py:N [SCOPE-STREAM] identifier POST',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant", "kind": "failed", "fingerprint": "5ebfc68c855a02ba1d4e16007fa218d9509e630b2b9f9a5056ad9b668b08e3f3", "lines": ["E       assert 4 == 2", "E        +  where 4 = len([Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail=\"literal 'original_challenge'\", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault tex", "E        +  and   2 = len((Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail=\"literal 'original_challenge'\", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault tex"]}, {"id": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin", "kind": "failed", "fingerprint": "ec0a4813ea82fb332a36a97fb3027fa649336768470c2b5c6612b8cd95595dc0", "lines": ["E       AssertionError: assert ['src/trader_dash/assets.py:N [SCOPE-TRADE] defines _close_all', 'src/trader_dash/assets.py:N [SCOPE-TRADE] calls _close_all', 'src/trader_dash/assets.py:N [SCOPE-TRADE] calls close_all', 'src/trader_dash/assets.py:N [SCOPE-TRADE] calls _close_all', 'src/trader_dash/assets.py:N [SCOPE-TRADE] calls close_all'] == []", "E", "E         Left contains 5 more items, first extra item: 'src/trader_dash/assets.py:N [SCOPE-TRADE] defines _close_all'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_dash/assets.py:N [SCOPE-TRADE] defines _close_all',", "E         +     'src/trader_dash/assets.py:N [SCOPE-TRADE] calls _close_all',", "E         +     'src/trader_dash/assets.py:N [SCOPE-TRADE] calls close_all',", "E         +     'src/trader_dash/assets.py:N [SCOPE-TRADE] calls _close_all',", "E         +     'src/trader_dash/assets.py:N [SCOPE-TRADE] calls close_all',", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - failed: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+  - failed: tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant
+  - failed: tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+RED P6PORTAL-7564-A: pytest-A: 6 finding(s)

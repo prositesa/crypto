@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-p5cost-rerun-71df1753",
+ "label": "DIAG-P5COST-71df1753-S9-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5COST-71df1753-S9-A",
+  "--",
+  "tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market"
+ ],
+ "before": {
+  "utc": "2026-11-19T09:47:42Z",
+  "head": "71df17530972209c2d7a3b6c53dffa389cc2622c",
+  "tree": "650f8dc874ee04c263294eac6bea4b5da0cdfa6b",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "28f68de9a508bb72c3e80db152fef244b0a469d8a5e1ad5daf5580293ade4c38"
+ },
+ "after": {
+  "utc": "2026-11-19T09:49:23Z",
+  "head": "71df17530972209c2d7a3b6c53dffa389cc2622c",
+  "tree": "650f8dc874ee04c263294eac6bea4b5da0cdfa6b",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "28f68de9a508bb72c3e80db152fef244b0a469d8a5e1ad5daf5580293ade4c38"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+  "RED DIAG-P5COST-71df1753-S9-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

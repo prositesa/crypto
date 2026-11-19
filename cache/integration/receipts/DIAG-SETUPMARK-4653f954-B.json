@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/c85-setupmarker-4653f954",
+ "label": "DIAG-SETUPMARK-4653f954-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-SETUPMARK-4653f954-B",
+  "--",
+  "tests/unit/ctl/test_clock_service.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T09:48:16Z",
+  "head": "4653f9548d8c9f2eec0ebeb024b04089c37626c5",
+  "tree": "c1e98d1f49766be43df8c2c99ae456b993e0ea96",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "d2c9c2e9606727fee5c80a018bf71fc0a4109cc0dac379c2b5548b45a19133e1"
+ },
+ "after": {
+  "utc": "2026-11-19T09:49:20Z",
+  "head": "4653f9548d8c9f2eec0ebeb024b04089c37626c5",
+  "tree": "c1e98d1f49766be43df8c2c99ae456b993e0ea96",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "d2c9c2e9606727fee5c80a018bf71fc0a4109cc0dac379c2b5548b45a19133e1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[warmup]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[measured]",
+  "RED DIAG-SETUPMARK-4653f954-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

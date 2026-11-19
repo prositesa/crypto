@@ -1,0 +1,848 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_clock_service.py
+.........................................................FFFFFFFF....... [ 74%]
+.........................                                                [100%]
+=================================== FAILURES ===================================
+_ test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[once-once] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72e614763690>
+outer = 'once', nested = 'once'
+
+    @pytest.mark.parametrize("outer", ["once", "calibration"])
+    @pytest.mark.parametrize("nested", ["once", "round", "calibration", "direct"])
+    def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock(
+        monkeypatch: pytest.MonkeyPatch, outer: str, nested: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        checked = False
+    
+        def check() -> None:
+            nonlocal checked
+            checked = True
+            assert asyncio.current_task() is not None
+            before = len(parts.transport.requests)
+            _immediate_refusal(_operation(bundle, nested))
+            assert len(parts.transport.requests) == before
+    
+        if outer == "once":
+            activate = service._provider.activate
+    
+            def guarded_activate(probe: Any = None) -> None:
+                check()
+                activate(probe)
+    
+            monkeypatch.setattr(service._provider, "activate", guarded_activate)
+        else:
+            open_session = service._open_session
+    
+            def guarded_open() -> HttpSession | None:
+                check()
+                return open_session()
+    
+            monkeypatch.setattr(service, "_open_session", guarded_open)
+>       result = _run(_operation(bundle, outer))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_clock_service.py:767: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:154: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:307: in refresh_once
+    self._provider.reject_reentry()
+src/trader/admin/ctl/clock_service.py:1633: in reject
+    issued(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+provider_value = <trader.admin.ctl.clock_service._Provider object at 0x72e614716ad0>
+
+    def issued(provider_value: object) -> tuple[Any, Any, Any, Any]:
+        provider: Any = provider_value
+        if raw_type(provider) is not provider_type:
+            raise error("clock provider original instance required")
+        own = raw_get(provider, "__dict__")
+        if (
+            raw_type(own) is not raw_dict
+            or raw_any(raw_type(name) is not raw_str for name in own)
+            or raw_set(own) != required_fields
+        ):
+>           raise error("clock provider original storage required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original storage required
+
+src/trader/admin/ctl/clock_service.py:1241: InvalidCommit
+_ test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[once-calibration] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72e6147627b0>
+outer = 'calibration', nested = 'once'
+
+    @pytest.mark.parametrize("outer", ["once", "calibration"])
+    @pytest.mark.parametrize("nested", ["once", "round", "calibration", "direct"])
+    def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock(
+        monkeypatch: pytest.MonkeyPatch, outer: str, nested: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        checked = False
+    
+        def check() -> None:
+            nonlocal checked
+            checked = True
+            assert asyncio.current_task() is not None
+            before = len(parts.transport.requests)
+            _immediate_refusal(_operation(bundle, nested))
+            assert len(parts.transport.requests) == before
+    
+        if outer == "once":
+            activate = service._provider.activate
+    
+            def guarded_activate(probe: Any = None) -> None:
+                check()
+                activate(probe)
+    
+            monkeypatch.setattr(service._provider, "activate", guarded_activate)
+        else:
+            open_session = service._open_session
+    
+            def guarded_open() -> HttpSession | None:
+                check()
+                return open_session()
+    
+            monkeypatch.setattr(service, "_open_session", guarded_open)
+>       result = _run(_operation(bundle, outer))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_clock_service.py:767: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:154: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1895: in calibrate
+    provider, callback = service_origin(self)
+                         ^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1396: in service_origin
+    require_callbacks(callback_snapshot)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+snapshot = (<trader.admin.ctl.clock_service._BinanceClockService object at 0x72e61516be30>, <class 'trader.admin.ctl.clock_servic...interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100)), ...}, ...)
+
+    def _require_owned_clock_callbacks(snapshot: tuple[Any, ...]) -> None:
+        """Read callback metadata only; no getter is invoked before its definition fence."""
+        value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
+        if (
+            type(value) is not kind
+            or type.__getattribute__(kind, "__mro__") is not mro[0]
+            or (mro[1] is not None and type.__getattribute__(value, "__mro__") is not mro[1])
+            or any(
+                (name in scope) is not present or scope.get(name) is not original
+                for base, entries in roots
+                for scope in (type.__getattribute__(base, "__dict__"),)
+                for name, present, original in entries
+            )
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(closure or (), cells, strict=True)
+                )
+                for fn, code, namespace, closure, cells, defaults, keywords in roles
+            )
+            or any(
+                (name in namespace) is not present
+                or (
+                    namespace.get(name) is not original
+                    if present
+                    else builtin.get(name) is not original
+                )
+                for namespace, builtin, name, present, original in operands
+            )
+            or any(
+                type(module) is not expected
+                or vars(module) is not namespace
+                or any(
+                    (name in namespace) is not present or namespace.get(name) is not original
+                    for name, present, original in entries
+                )
+                for module, expected, namespace, entries in modules
+            )
+        ):
+            raise InvalidCommit("owned Clock original supplier callbacks required")
+        current = None if descriptor is None else descriptor.__get__(value, kind)
+        if type(current) is not type(storage) or (type(storage) is dict and current is not storage):
+            raise InvalidCommit("owned Clock original supplier storage changed")
+        storage = current
+        if (
+            (storage is not None and any(type(key) is not str for key in storage))
+            or any(
+                (storage is not None and name in storage) is not present
+                or (storage is not None and storage.get(name) is not original)
+                for name, present, original in own
+            )
+            or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
+        ):
+>           raise InvalidCommit("owned Clock original supplier operation shadowed")
+E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed
+
+src/trader/risk/memory_store.py:2508: InvalidCommit
+_ test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[round-once] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72e60f20b450>
+outer = 'once', nested = 'round'
+
+    @pytest.mark.parametrize("outer", ["once", "calibration"])
+    @pytest.mark.parametrize("nested", ["once", "round", "calibration", "direct"])
+    def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock(
+        monkeypatch: pytest.MonkeyPatch, outer: str, nested: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        checked = False
+    
+        def check() -> None:
+            nonlocal checked
+            checked = True
+            assert asyncio.current_task() is not None
+            before = len(parts.transport.requests)
+            _immediate_refusal(_operation(bundle, nested))
+            assert len(parts.transport.requests) == before
+    
+        if outer == "once":
+            activate = service._provider.activate
+    
+            def guarded_activate(probe: Any = None) -> None:
+                check()
+                activate(probe)
+    
+            monkeypatch.setattr(service._provider, "activate", guarded_activate)
+        else:
+            open_session = service._open_session
+    
+            def guarded_open() -> HttpSession | None:
+                check()
+                return open_session()
+    
+            monkeypatch.setattr(service, "_open_session", guarded_open)
+>       result = _run(_operation(bundle, outer))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_clock_service.py:767: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:154: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:307: in refresh_once
+    self._provider.reject_reentry()
+src/trader/admin/ctl/clock_service.py:1633: in reject
+    issued(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+provider_value = <trader.admin.ctl.clock_service._Provider object at 0x72e614360450>
+
+    def issued(provider_value: object) -> tuple[Any, Any, Any, Any]:
+        provider: Any = provider_value
+        if raw_type(provider) is not provider_type:
+            raise error("clock provider original instance required")
+        own = raw_get(provider, "__dict__")
+        if (
+            raw_type(own) is not raw_dict
+            or raw_any(raw_type(name) is not raw_str for name in own)
+            or raw_set(own) != required_fields
+        ):
+>           raise error("clock provider original storage required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original storage required
+
+src/trader/admin/ctl/clock_service.py:1241: InvalidCommit
+_ test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[round-calibration] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72e61532b410>
+outer = 'calibration', nested = 'round'
+
+    @pytest.mark.parametrize("outer", ["once", "calibration"])
+    @pytest.mark.parametrize("nested", ["once", "round", "calibration", "direct"])
+    def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock(
+        monkeypatch: pytest.MonkeyPatch, outer: str, nested: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        checked = False
+    
+        def check() -> None:
+            nonlocal checked
+            checked = True
+            assert asyncio.current_task() is not None
+            before = len(parts.transport.requests)
+            _immediate_refusal(_operation(bundle, nested))
+            assert len(parts.transport.requests) == before
+    
+        if outer == "once":
+            activate = service._provider.activate
+    
+            def guarded_activate(probe: Any = None) -> None:
+                check()
+                activate(probe)
+    
+            monkeypatch.setattr(service._provider, "activate", guarded_activate)
+        else:
+            open_session = service._open_session
+    
+            def guarded_open() -> HttpSession | None:
+                check()
+                return open_session()
+    
+            monkeypatch.setattr(service, "_open_session", guarded_open)
+>       result = _run(_operation(bundle, outer))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_clock_service.py:767: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:154: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1895: in calibrate
+    provider, callback = service_origin(self)
+                         ^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1396: in service_origin
+    require_callbacks(callback_snapshot)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+snapshot = (<trader.admin.ctl.clock_service._BinanceClockService object at 0x72e61516b250>, <class 'trader.admin.ctl.clock_servic...interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100)), ...}, ...)
+
+    def _require_owned_clock_callbacks(snapshot: tuple[Any, ...]) -> None:
+        """Read callback metadata only; no getter is invoked before its definition fence."""
+        value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
+        if (
+            type(value) is not kind
+            or type.__getattribute__(kind, "__mro__") is not mro[0]
+            or (mro[1] is not None and type.__getattribute__(value, "__mro__") is not mro[1])
+            or any(
+                (name in scope) is not present or scope.get(name) is not original
+                for base, entries in roots
+                for scope in (type.__getattribute__(base, "__dict__"),)
+                for name, present, original in entries
+            )
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(closure or (), cells, strict=True)
+                )
+                for fn, code, namespace, closure, cells, defaults, keywords in roles
+            )
+            or any(
+                (name in namespace) is not present
+                or (
+                    namespace.get(name) is not original
+                    if present
+                    else builtin.get(name) is not original
+                )
+                for namespace, builtin, name, present, original in operands
+            )
+            or any(
+                type(module) is not expected
+                or vars(module) is not namespace
+                or any(
+                    (name in namespace) is not present or namespace.get(name) is not original
+                    for name, present, original in entries
+                )
+                for module, expected, namespace, entries in modules
+            )
+        ):
+            raise InvalidCommit("owned Clock original supplier callbacks required")
+        current = None if descriptor is None else descriptor.__get__(value, kind)
+        if type(current) is not type(storage) or (type(storage) is dict and current is not storage):
+            raise InvalidCommit("owned Clock original supplier storage changed")
+        storage = current
+        if (
+            (storage is not None and any(type(key) is not str for key in storage))
+            or any(
+                (storage is not None and name in storage) is not present
+                or (storage is not None and storage.get(name) is not original)
+                for name, present, original in own
+            )
+            or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
+        ):
+>           raise InvalidCommit("owned Clock original supplier operation shadowed")
+E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed
+
+src/trader/risk/memory_store.py:2508: InvalidCommit
+_ test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[calibration-once] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72e615181610>
+outer = 'once', nested = 'calibration'
+
+    @pytest.mark.parametrize("outer", ["once", "calibration"])
+    @pytest.mark.parametrize("nested", ["once", "round", "calibration", "direct"])
+    def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock(
+        monkeypatch: pytest.MonkeyPatch, outer: str, nested: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        checked = False
+    
+        def check() -> None:
+            nonlocal checked
+            checked = True
+            assert asyncio.current_task() is not None
+            before = len(parts.transport.requests)
+            _immediate_refusal(_operation(bundle, nested))
+            assert len(parts.transport.requests) == before
+    
+        if outer == "once":
+            activate = service._provider.activate
+    
+            def guarded_activate(probe: Any = None) -> None:
+                check()
+                activate(probe)
+    
+            monkeypatch.setattr(service._provider, "activate", guarded_activate)
+        else:
+            open_session = service._open_session
+    
+            def guarded_open() -> HttpSession | None:
+                check()
+                return open_session()
+    
+            monkeypatch.setattr(service, "_open_session", guarded_open)
+>       result = _run(_operation(bundle, outer))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_clock_service.py:767: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:154: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:307: in refresh_once
+    self._provider.reject_reentry()
+src/trader/admin/ctl/clock_service.py:1633: in reject
+    issued(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+provider_value = <trader.admin.ctl.clock_service._Provider object at 0x72e6145066d0>
+
+    def issued(provider_value: object) -> tuple[Any, Any, Any, Any]:
+        provider: Any = provider_value
+        if raw_type(provider) is not provider_type:
+            raise error("clock provider original instance required")
+        own = raw_get(provider, "__dict__")
+        if (
+            raw_type(own) is not raw_dict
+            or raw_any(raw_type(name) is not raw_str for name in own)
+            or raw_set(own) != required_fields
+        ):
+>           raise error("clock provider original storage required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original storage required
+
+src/trader/admin/ctl/clock_service.py:1241: InvalidCommit
+_ test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[calibration-calibration] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72e6147015a0>
+outer = 'calibration', nested = 'calibration'
+
+    @pytest.mark.parametrize("outer", ["once", "calibration"])
+    @pytest.mark.parametrize("nested", ["once", "round", "calibration", "direct"])
+    def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock(
+        monkeypatch: pytest.MonkeyPatch, outer: str, nested: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        checked = False
+    
+        def check() -> None:
+            nonlocal checked
+            checked = True
+            assert asyncio.current_task() is not None
+            before = len(parts.transport.requests)
+            _immediate_refusal(_operation(bundle, nested))
+            assert len(parts.transport.requests) == before
+    
+        if outer == "once":
+            activate = service._provider.activate
+    
+            def guarded_activate(probe: Any = None) -> None:
+                check()
+                activate(probe)
+    
+            monkeypatch.setattr(service._provider, "activate", guarded_activate)
+        else:
+            open_session = service._open_session
+    
+            def guarded_open() -> HttpSession | None:
+                check()
+                return open_session()
+    
+            monkeypatch.setattr(service, "_open_session", guarded_open)
+>       result = _run(_operation(bundle, outer))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_clock_service.py:767: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:154: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1895: in calibrate
+    provider, callback = service_origin(self)
+                         ^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1396: in service_origin
+    require_callbacks(callback_snapshot)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+snapshot = (<trader.admin.ctl.clock_service._BinanceClockService object at 0x72e6146c05f0>, <class 'trader.admin.ctl.clock_servic...interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100)), ...}, ...)
+
+    def _require_owned_clock_callbacks(snapshot: tuple[Any, ...]) -> None:
+        """Read callback metadata only; no getter is invoked before its definition fence."""
+        value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
+        if (
+            type(value) is not kind
+            or type.__getattribute__(kind, "__mro__") is not mro[0]
+            or (mro[1] is not None and type.__getattribute__(value, "__mro__") is not mro[1])
+            or any(
+                (name in scope) is not present or scope.get(name) is not original
+                for base, entries in roots
+                for scope in (type.__getattribute__(base, "__dict__"),)
+                for name, present, original in entries
+            )
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(closure or (), cells, strict=True)
+                )
+                for fn, code, namespace, closure, cells, defaults, keywords in roles
+            )
+            or any(
+                (name in namespace) is not present
+                or (
+                    namespace.get(name) is not original
+                    if present
+                    else builtin.get(name) is not original
+                )
+                for namespace, builtin, name, present, original in operands
+            )
+            or any(
+                type(module) is not expected
+                or vars(module) is not namespace
+                or any(
+                    (name in namespace) is not present or namespace.get(name) is not original
+                    for name, present, original in entries
+                )
+                for module, expected, namespace, entries in modules
+            )
+        ):
+            raise InvalidCommit("owned Clock original supplier callbacks required")
+        current = None if descriptor is None else descriptor.__get__(value, kind)
+        if type(current) is not type(storage) or (type(storage) is dict and current is not storage):
+            raise InvalidCommit("owned Clock original supplier storage changed")
+        storage = current
+        if (
+            (storage is not None and any(type(key) is not str for key in storage))
+            or any(
+                (storage is not None and name in storage) is not present
+                or (storage is not None and storage.get(name) is not original)
+                for name, present, original in own
+            )
+            or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
+        ):
+>           raise InvalidCommit("owned Clock original supplier operation shadowed")
+E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed
+
+src/trader/risk/memory_store.py:2508: InvalidCommit
+_ test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[direct-once] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72e614702360>
+outer = 'once', nested = 'direct'
+
+    @pytest.mark.parametrize("outer", ["once", "calibration"])
+    @pytest.mark.parametrize("nested", ["once", "round", "calibration", "direct"])
+    def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock(
+        monkeypatch: pytest.MonkeyPatch, outer: str, nested: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        checked = False
+    
+        def check() -> None:
+            nonlocal checked
+            checked = True
+            assert asyncio.current_task() is not None
+            before = len(parts.transport.requests)
+            _immediate_refusal(_operation(bundle, nested))
+            assert len(parts.transport.requests) == before
+    
+        if outer == "once":
+            activate = service._provider.activate
+    
+            def guarded_activate(probe: Any = None) -> None:
+                check()
+                activate(probe)
+    
+            monkeypatch.setattr(service._provider, "activate", guarded_activate)
+        else:
+            open_session = service._open_session
+    
+            def guarded_open() -> HttpSession | None:
+                check()
+                return open_session()
+    
+            monkeypatch.setattr(service, "_open_session", guarded_open)
+>       result = _run(_operation(bundle, outer))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_clock_service.py:767: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:154: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:307: in refresh_once
+    self._provider.reject_reentry()
+src/trader/admin/ctl/clock_service.py:1633: in reject
+    issued(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+provider_value = <trader.admin.ctl.clock_service._Provider object at 0x72e61475bed0>
+
+    def issued(provider_value: object) -> tuple[Any, Any, Any, Any]:
+        provider: Any = provider_value
+        if raw_type(provider) is not provider_type:
+            raise error("clock provider original instance required")
+        own = raw_get(provider, "__dict__")
+        if (
+            raw_type(own) is not raw_dict
+            or raw_any(raw_type(name) is not raw_str for name in own)
+            or raw_set(own) != required_fields
+        ):
+>           raise error("clock provider original storage required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original storage required
+
+src/trader/admin/ctl/clock_service.py:1241: InvalidCommit
+_ test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[direct-calibration] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72e61524a2b0>
+outer = 'calibration', nested = 'direct'
+
+    @pytest.mark.parametrize("outer", ["once", "calibration"])
+    @pytest.mark.parametrize("nested", ["once", "round", "calibration", "direct"])
+    def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock(
+        monkeypatch: pytest.MonkeyPatch, outer: str, nested: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        checked = False
+    
+        def check() -> None:
+            nonlocal checked
+            checked = True
+            assert asyncio.current_task() is not None
+            before = len(parts.transport.requests)
+            _immediate_refusal(_operation(bundle, nested))
+            assert len(parts.transport.requests) == before
+    
+        if outer == "once":
+            activate = service._provider.activate
+    
+            def guarded_activate(probe: Any = None) -> None:
+                check()
+                activate(probe)
+    
+            monkeypatch.setattr(service._provider, "activate", guarded_activate)
+        else:
+            open_session = service._open_session
+    
+            def guarded_open() -> HttpSession | None:
+                check()
+                return open_session()
+    
+            monkeypatch.setattr(service, "_open_session", guarded_open)
+>       result = _run(_operation(bundle, outer))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_clock_service.py:767: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:154: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1895: in calibrate
+    provider, callback = service_origin(self)
+                         ^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1396: in service_origin
+    require_callbacks(callback_snapshot)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+snapshot = (<trader.admin.ctl.clock_service._BinanceClockService object at 0x72e61516a2b0>, <class 'trader.admin.ctl.clock_servic...interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100)), ...}, ...)
+
+    def _require_owned_clock_callbacks(snapshot: tuple[Any, ...]) -> None:
+        """Read callback metadata only; no getter is invoked before its definition fence."""
+        value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
+        if (
+            type(value) is not kind
+            or type.__getattribute__(kind, "__mro__") is not mro[0]
+            or (mro[1] is not None and type.__getattribute__(value, "__mro__") is not mro[1])
+            or any(
+                (name in scope) is not present or scope.get(name) is not original
+                for base, entries in roots
+                for scope in (type.__getattribute__(base, "__dict__"),)
+                for name, present, original in entries
+            )
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(closure or (), cells, strict=True)
+                )
+                for fn, code, namespace, closure, cells, defaults, keywords in roles
+            )
+            or any(
+                (name in namespace) is not present
+                or (
+                    namespace.get(name) is not original
+                    if present
+                    else builtin.get(name) is not original
+                )
+                for namespace, builtin, name, present, original in operands
+            )
+            or any(
+                type(module) is not expected
+                or vars(module) is not namespace
+                or any(
+                    (name in namespace) is not present or namespace.get(name) is not original
+                    for name, present, original in entries
+                )
+                for module, expected, namespace, entries in modules
+            )
+        ):
+            raise InvalidCommit("owned Clock original supplier callbacks required")
+        current = None if descriptor is None else descriptor.__get__(value, kind)
+        if type(current) is not type(storage) or (type(storage) is dict and current is not storage):
+            raise InvalidCommit("owned Clock original supplier storage changed")
+        storage = current
+        if (
+            (storage is not None and any(type(key) is not str for key in storage))
+            or any(
+                (storage is not None and name in storage) is not present
+                or (storage is not None and storage.get(name) is not original)
+                for name, present, original in own
+            )
+            or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
+        ):
+>           raise InvalidCommit("owned Clock original supplier operation shadowed")
+E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed
+
+src/trader/risk/memory_store.py:2508: InvalidCommit
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[once-once]
+FAILED tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[once-calibration]
+FAILED tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[round-once]
+FAILED tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[round-calibration]
+FAILED tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[calibration-once]
+FAILED tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[calibration-calibration]
+FAILED tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[direct-once]
+FAILED tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[direct-calibration]
+8 failed, 89 passed in 8.13s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T09:47:09.759477+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 193804, "steps": {"snapshot": {"exit": 0, "seconds": 75.3, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 10.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 89}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[once-once]", "kind": "failed", "fingerprint": "1ffed9608e9b0960b64b4b0a0a409a3814ef28e36c555362405765f079771167", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original storage required"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[once-calibration]", "kind": "failed", "fingerprint": "b48245ebf4513ca9fc5311d33b862a57167bde0cd7b60d49ebf7a78cb76e5513", "lines": ["E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[round-once]", "kind": "failed", "fingerprint": "1ffed9608e9b0960b64b4b0a0a409a3814ef28e36c555362405765f079771167", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original storage required"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[round-calibration]", "kind": "failed", "fingerprint": "b48245ebf4513ca9fc5311d33b862a57167bde0cd7b60d49ebf7a78cb76e5513", "lines": ["E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[calibration-once]", "kind": "failed", "fingerprint": "1ffed9608e9b0960b64b4b0a0a409a3814ef28e36c555362405765f079771167", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original storage required"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[calibration-calibration]", "kind": "failed", "fingerprint": "b48245ebf4513ca9fc5311d33b862a57167bde0cd7b60d49ebf7a78cb76e5513", "lines": ["E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[direct-once]", "kind": "failed", "fingerprint": "1ffed9608e9b0960b64b4b0a0a409a3814ef28e36c555362405765f079771167", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original storage required"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[direct-calibration]", "kind": "failed", "fingerprint": "b48245ebf4513ca9fc5311d33b862a57167bde0cd7b60d49ebf7a78cb76e5513", "lines": ["E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[once-once]
+  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[once-calibration]
+  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[round-once]
+  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[round-calibration]
+  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[calibration-once]
+  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[calibration-calibration]
+  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[direct-once]
+  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[direct-calibration]
+RED DIAG-WARMUP-738663ba-A: pytest-A: 9 finding(s)

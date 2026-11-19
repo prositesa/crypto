@@ -1,0 +1,46 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-warmup-fix-738663ba",
+ "label": "DIAG-WARMUP-738663ba-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-WARMUP-738663ba-A",
+  "--",
+  "tests/unit/ctl/test_clock_service.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T09:47:05Z",
+  "head": "738663ba6b60185db3cd42b05b82d3ddb39ce7c8",
+  "tree": "1490f0eda82d9cc445d0768cdf51ea5ee14fdc49",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "95ea690398ad14aa9816e63836b707ff2cb573fc9d7328be51006afae98ab4f3"
+ },
+ "after": {
+  "utc": "2026-11-19T09:48:39Z",
+  "head": "738663ba6b60185db3cd42b05b82d3ddb39ce7c8",
+  "tree": "1490f0eda82d9cc445d0768cdf51ea5ee14fdc49",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "95ea690398ad14aa9816e63836b707ff2cb573fc9d7328be51006afae98ab4f3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[once-once]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[once-calibration]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[round-once]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[round-calibration]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[calibration-once]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[calibration-calibration]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[direct-once]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock[direct-calibration]",
+  "RED DIAG-WARMUP-738663ba-A: pytest-A: 9 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

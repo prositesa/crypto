@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-warmup-diag1",
+ "label": "DIAG-WARMUP-a952239d-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-WARMUP-a952239d-A",
+  "--",
+  "tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers"
+ ],
+ "before": {
+  "utc": "2026-11-19T09:43:41Z",
+  "head": "a952239d9b9e4318bc233f95be88ccd4f1ce1695",
+  "tree": "1e00674a835e59b4634b54d1fb540f96ed54ef78",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "ab75c18393531b59e1cf1469778eb7ee48a306605e593bdb218dd11043aa33eb"
+ },
+ "after": {
+  "utc": "2026-11-19T09:45:20Z",
+  "head": "a952239d9b9e4318bc233f95be88ccd4f1ce1695",
+  "tree": "1e00674a835e59b4634b54d1fb540f96ed54ef78",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "ab75c18393531b59e1cf1469778eb7ee48a306605e593bdb218dd11043aa33eb"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[warmup]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[measured]",
+  "RED DIAG-WARMUP-a952239d-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,308 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[warmup] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76df769e2190>
+phase = 'warmup'
+
+    @pytest.mark.parametrize("phase", ["warmup", "measured"])
+    def test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers(
+        monkeypatch: pytest.MonkeyPatch, phase: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+    
+        async def scenario() -> None:
+            blocked = asyncio.Event()
+            send = parts.transport.send
+            calls = 0
+            target = 1 if phase == "warmup" else 2
+    
+            async def gated_send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+                nonlocal calls
+                calls += 1
+                if calls == target:
+                    parts.transport.hold = asyncio.Event()
+                    blocked.set()
+                return await send(request, deadlines)
+    
+            monkeypatch.setattr(parts.transport, "send", gated_send)
+            pending = asyncio.create_task(bundle.service.calibrate_adapter())
+            arrival = asyncio.create_task(blocked.wait())
+            try:
+                await asyncio.wait(
+                    (pending, arrival), timeout=BOUND, return_when=asyncio.FIRST_COMPLETED
+                )
+                if pending.done():
+                    # Surface the actual calibration outcome instead of a bare arrival timeout.
+                    pending.result()
+                assert arrival.done(), "the target request never reached the transport"
+                assert len(parts.transport.requests) == target
+                pending.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await pending
+                assert isinstance(parts.transport, ScriptedSessionTransport)
+                assert parts.transport.sessions[0].closed
+                assert bundle.repository.clock_source().capture().snapshot.samples == ()
+                parts.transport.hold = None
+                assert (
+                    await asyncio.wait_for(bundle.service.refresh_once(), BOUND)
+                    is ClockRefreshResult.INSTALLED
+                )
+            finally:
+                for task in (pending, arrival):
+                    if not task.done():
+                        task.cancel()
+                await asyncio.gather(pending, arrival, return_exceptions=True)
+    
+>       _run(scenario())
+
+tests/unit/ctl/test_clock_service.py:971: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:147: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/ctl/test_clock_service.py:951: in scenario
+    pending.result()
+src/trader/admin/ctl/clock_service.py:1950: in calibrate
+    probe = make_probe()
+            ^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1910: in make_probe
+    bound(provider)
+src/trader/admin/ctl/clock_service.py:1323: in bound
+    require_callbacks(snapshot)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+snapshot = (ScriptedSessionTransport(clock=<tests.unit.ctl.test_clock_service.CountedClock object at 0x76df7ac09160>, uplink_ns=1...untedClock object at 0x76df7ac09160>, 'uplink_ns': 10000000, 'downlink_ns': 10000000, 'server_offset_ns': 0, ...}, ...)
+
+    def _require_owned_clock_callbacks(snapshot: tuple[Any, ...]) -> None:
+        """Read callback metadata only; no getter is invoked before its definition fence."""
+        value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
+        if (
+            type(value) is not kind
+            or type.__getattribute__(kind, "__mro__") is not mro[0]
+            or (mro[1] is not None and type.__getattribute__(value, "__mro__") is not mro[1])
+            or any(
+                (name in scope) is not present or scope.get(name) is not original
+                for base, entries in roots
+                for scope in (type.__getattribute__(base, "__dict__"),)
+                for name, present, original in entries
+            )
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(closure or (), cells, strict=True)
+                )
+                for fn, code, namespace, closure, cells, defaults, keywords in roles
+            )
+            or any(
+                (name in namespace) is not present
+                or (
+                    namespace.get(name) is not original
+                    if present
+                    else builtin.get(name) is not original
+                )
+                for namespace, builtin, name, present, original in operands
+            )
+            or any(
+                type(module) is not expected
+                or vars(module) is not namespace
+                or any(
+                    (name in namespace) is not present or namespace.get(name) is not original
+                    for name, present, original in entries
+                )
+                for module, expected, namespace, entries in modules
+            )
+        ):
+            raise InvalidCommit("owned Clock original supplier callbacks required")
+        current = None if descriptor is None else descriptor.__get__(value, kind)
+        if type(current) is not type(storage) or (type(storage) is dict and current is not storage):
+            raise InvalidCommit("owned Clock original supplier storage changed")
+        storage = current
+        if (
+            (storage is not None and any(type(key) is not str for key in storage))
+            or any(
+                (storage is not None and name in storage) is not present
+                or (storage is not None and storage.get(name) is not original)
+                for name, present, original in own
+            )
+            or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
+        ):
+>           raise InvalidCommit("owned Clock original supplier operation shadowed")
+E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed
+
+src/trader/risk/memory_store.py:2508: InvalidCommit
+_ test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[measured] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76df769e0050>
+phase = 'measured'
+
+    @pytest.mark.parametrize("phase", ["warmup", "measured"])
+    def test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers(
+        monkeypatch: pytest.MonkeyPatch, phase: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+    
+        async def scenario() -> None:
+            blocked = asyncio.Event()
+            send = parts.transport.send
+            calls = 0
+            target = 1 if phase == "warmup" else 2
+    
+            async def gated_send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+                nonlocal calls
+                calls += 1
+                if calls == target:
+                    parts.transport.hold = asyncio.Event()
+                    blocked.set()
+                return await send(request, deadlines)
+    
+            monkeypatch.setattr(parts.transport, "send", gated_send)
+            pending = asyncio.create_task(bundle.service.calibrate_adapter())
+            arrival = asyncio.create_task(blocked.wait())
+            try:
+                await asyncio.wait(
+                    (pending, arrival), timeout=BOUND, return_when=asyncio.FIRST_COMPLETED
+                )
+                if pending.done():
+                    # Surface the actual calibration outcome instead of a bare arrival timeout.
+                    pending.result()
+                assert arrival.done(), "the target request never reached the transport"
+                assert len(parts.transport.requests) == target
+                pending.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await pending
+                assert isinstance(parts.transport, ScriptedSessionTransport)
+                assert parts.transport.sessions[0].closed
+                assert bundle.repository.clock_source().capture().snapshot.samples == ()
+                parts.transport.hold = None
+                assert (
+                    await asyncio.wait_for(bundle.service.refresh_once(), BOUND)
+                    is ClockRefreshResult.INSTALLED
+                )
+            finally:
+                for task in (pending, arrival):
+                    if not task.done():
+                        task.cancel()
+                await asyncio.gather(pending, arrival, return_exceptions=True)
+    
+>       _run(scenario())
+
+tests/unit/ctl/test_clock_service.py:971: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:147: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/ctl/test_clock_service.py:951: in scenario
+    pending.result()
+src/trader/admin/ctl/clock_service.py:1950: in calibrate
+    probe = make_probe()
+            ^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1910: in make_probe
+    bound(provider)
+src/trader/admin/ctl/clock_service.py:1323: in bound
+    require_callbacks(snapshot)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+snapshot = (ScriptedSessionTransport(clock=<tests.unit.ctl.test_clock_service.CountedClock object at 0x76df7691c550>, uplink_ns=1...untedClock object at 0x76df7691c550>, 'uplink_ns': 10000000, 'downlink_ns': 10000000, 'server_offset_ns': 0, ...}, ...)
+
+    def _require_owned_clock_callbacks(snapshot: tuple[Any, ...]) -> None:
+        """Read callback metadata only; no getter is invoked before its definition fence."""
+        value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
+        if (
+            type(value) is not kind
+            or type.__getattribute__(kind, "__mro__") is not mro[0]
+            or (mro[1] is not None and type.__getattribute__(value, "__mro__") is not mro[1])
+            or any(
+                (name in scope) is not present or scope.get(name) is not original
+                for base, entries in roots
+                for scope in (type.__getattribute__(base, "__dict__"),)
+                for name, present, original in entries
+            )
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(closure or (), cells, strict=True)
+                )
+                for fn, code, namespace, closure, cells, defaults, keywords in roles
+            )
+            or any(
+                (name in namespace) is not present
+                or (
+                    namespace.get(name) is not original
+                    if present
+                    else builtin.get(name) is not original
+                )
+                for namespace, builtin, name, present, original in operands
+            )
+            or any(
+                type(module) is not expected
+                or vars(module) is not namespace
+                or any(
+                    (name in namespace) is not present or namespace.get(name) is not original
+                    for name, present, original in entries
+                )
+                for module, expected, namespace, entries in modules
+            )
+        ):
+            raise InvalidCommit("owned Clock original supplier callbacks required")
+        current = None if descriptor is None else descriptor.__get__(value, kind)
+        if type(current) is not type(storage) or (type(storage) is dict and current is not storage):
+            raise InvalidCommit("owned Clock original supplier storage changed")
+        storage = current
+        if (
+            (storage is not None and any(type(key) is not str for key in storage))
+            or any(
+                (storage is not None and name in storage) is not present
+                or (storage is not None and storage.get(name) is not original)
+                for name, present, original in own
+            )
+            or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
+        ):
+>           raise InvalidCommit("owned Clock original supplier operation shadowed")
+E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed
+
+src/trader/risk/memory_store.py:2508: InvalidCommit
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[warmup]
+FAILED tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[measured]
+2 failed in 5.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T09:43:48.164175+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 183348, "steps": {"snapshot": {"exit": 0, "seconds": 82.1, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 7.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[warmup]", "kind": "failed", "fingerprint": "b48245ebf4513ca9fc5311d33b862a57167bde0cd7b60d49ebf7a78cb76e5513", "lines": ["E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[measured]", "kind": "failed", "fingerprint": "b48245ebf4513ca9fc5311d33b862a57167bde0cd7b60d49ebf7a78cb76e5513", "lines": ["E           trader.risk.memory_store.InvalidCommit: owned Clock original supplier operation shadowed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[warmup]
+  - failed: tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[measured]
+RED DIAG-WARMUP-a952239d-A: pytest-A: 4 finding(s)

@@ -1,0 +1,362 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_clock_service.py
+.......................................................................F [ 74%]
+F........................                                                [100%]
+=================================== FAILURES ===================================
+_ test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[warmup] _
+
+fut = <coroutine object Event.wait at 0x7264ee4e3220>, timeout = 10
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <asyncio.locks.Event object at 0x7264ee223950 [unset]>
+
+    async def wait(self):
+        """Block until the internal flag is true.
+    
+        If the internal flag is true on entry, return True
+        immediately.  Otherwise, block until another task calls
+        set() to set the flag to true, then return True.
+        """
+        if self._value:
+            return True
+    
+        fut = self._get_loop().create_future()
+        self._waiters.append(fut)
+        try:
+>           await fut
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/locks.py:213: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7264ef924b90>
+phase = 'warmup'
+
+    @pytest.mark.parametrize("phase", ["warmup", "measured"])
+    def test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers(
+        monkeypatch: pytest.MonkeyPatch, phase: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+    
+        async def scenario() -> None:
+            blocked = asyncio.Event()
+            send = parts.transport.send
+            calls = 0
+            target = 1 if phase == "warmup" else 2
+    
+            async def gated_send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+                nonlocal calls
+                calls += 1
+                if calls == target:
+                    parts.transport.hold = asyncio.Event()
+                    blocked.set()
+                return await send(request, deadlines)
+    
+            monkeypatch.setattr(parts.transport, "send", gated_send)
+            pending = asyncio.create_task(bundle.service.calibrate_adapter())
+            try:
+                await asyncio.wait_for(blocked.wait(), BOUND)
+                assert len(parts.transport.requests) == target
+                pending.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await pending
+                assert isinstance(parts.transport, ScriptedSessionTransport)
+                assert parts.transport.sessions[0].closed
+                assert bundle.repository.clock_source().capture().snapshot.samples == ()
+                parts.transport.hold = None
+                assert (
+                    await asyncio.wait_for(bundle.service.refresh_once(), BOUND)
+                    is ClockRefreshResult.INSTALLED
+                )
+            finally:
+                if not pending.done():
+                    pending.cancel()
+                await asyncio.gather(pending, return_exceptions=True)
+    
+>       _run(scenario())
+
+tests/unit/ctl/test_clock_service.py:971: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:148: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/ctl/test_clock_service.py:953: in scenario
+    await asyncio.wait_for(blocked.wait(), BOUND)
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7264ee3c8180>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+_ test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[measured] _
+
+fut = <coroutine object Event.wait at 0x7264ee4e35a0>, timeout = 10
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <asyncio.locks.Event object at 0x7264ee0b7cb0 [unset]>
+
+    async def wait(self):
+        """Block until the internal flag is true.
+    
+        If the internal flag is true on entry, return True
+        immediately.  Otherwise, block until another task calls
+        set() to set the flag to true, then return True.
+        """
+        if self._value:
+            return True
+    
+        fut = self._get_loop().create_future()
+        self._waiters.append(fut)
+        try:
+>           await fut
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/locks.py:213: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7264ee3ac520>
+phase = 'measured'
+
+    @pytest.mark.parametrize("phase", ["warmup", "measured"])
+    def test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers(
+        monkeypatch: pytest.MonkeyPatch, phase: str
+    ) -> None:
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+    
+        async def scenario() -> None:
+            blocked = asyncio.Event()
+            send = parts.transport.send
+            calls = 0
+            target = 1 if phase == "warmup" else 2
+    
+            async def gated_send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+                nonlocal calls
+                calls += 1
+                if calls == target:
+                    parts.transport.hold = asyncio.Event()
+                    blocked.set()
+                return await send(request, deadlines)
+    
+            monkeypatch.setattr(parts.transport, "send", gated_send)
+            pending = asyncio.create_task(bundle.service.calibrate_adapter())
+            try:
+                await asyncio.wait_for(blocked.wait(), BOUND)
+                assert len(parts.transport.requests) == target
+                pending.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await pending
+                assert isinstance(parts.transport, ScriptedSessionTransport)
+                assert parts.transport.sessions[0].closed
+                assert bundle.repository.clock_source().capture().snapshot.samples == ()
+                parts.transport.hold = None
+                assert (
+                    await asyncio.wait_for(bundle.service.refresh_once(), BOUND)
+                    is ClockRefreshResult.INSTALLED
+                )
+            finally:
+                if not pending.done():
+                    pending.cancel()
+                await asyncio.gather(pending, return_exceptions=True)
+    
+>       _run(scenario())
+
+tests/unit/ctl/test_clock_service.py:971: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:148: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/ctl/test_clock_service.py:953: in scenario
+    await asyncio.wait_for(blocked.wait(), BOUND)
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7264edc9f200>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[warmup]
+FAILED tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[measured]
+2 failed, 95 passed in 27.15s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T09:48:22.143895+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 186976, "steps": {"snapshot": {"exit": 0, "seconds": 26.4, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 29.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 95}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[warmup]", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[measured]", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[warmup]
+  - failed: tests/unit/ctl/test_clock_service.py::test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers[measured]
+RED DIAG-SETUPMARK-4653f954-B: pytest-B: 3 finding(s)

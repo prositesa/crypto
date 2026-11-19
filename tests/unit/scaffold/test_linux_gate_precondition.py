@@ -807,12 +807,16 @@ def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
     }
     assert "remote_precondition_census" not in guarded  # A refusal has no CLEAN or guard row.
     s3 = _call_order("router_role_inner_main")
+    # PR201: the installed-role run moved into _root_role_case (one dispatch per closed case),
+    # so that call holds the run's position after the fence.
+    assert "module.run_installed_role" in _call_order("_root_role_case")
+    assert "module.run_installed_role" not in s3
     order = [
         "RouterLock.acquire",
         "_root_role_module",
         "_root_role_precondition_census",
         "_RootRoleFence",
-        "module.run_installed_role",
+        "_root_role_case",
     ]
     assert [s3.index(name) for name in order] == sorted(s3.index(name) for name in order)
     assert s3.count("_root_role_precondition_census") == 1

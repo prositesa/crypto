@@ -3974,3 +3974,8 @@ def _original_funding_pair_facts(
     if timeline is not None:
         timeline.point("original_forecast_point", point.mono_ns)
     return facts
+
+
+def test_native_paper_primary_effect_receiver_pins_its_subject_constants() -> None:
+    assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"
+    assert domain_clock.NS_PER_MS == 1000000

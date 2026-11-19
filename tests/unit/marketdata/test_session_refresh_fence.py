@@ -52,3 +52,8 @@ def test_a_later_push_of_the_same_session_never_closes_the_session_scope() -> No
     assert moved is not None
     assert moved != changed
     assert moved.closed is False
+
+
+def test_session_refresh_fence_pins_its_subject_constants() -> None:
+    assert SessionGroup.EQUITY.value == "EQUITY"
+    assert _SourceFamily.SESSION.value == "SESSION"

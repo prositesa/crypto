@@ -331,3 +331,7 @@ def test_volatile_predicate_accepts_genuine_refresh_and_each_clause_bites(  # no
             assert not case.owner._works
 
     asyncio.run(scenario())
+
+
+def test_native_paper_volatile_successor_pins_its_subject_constants() -> None:
+    assert NS_PER_MS == 1000000

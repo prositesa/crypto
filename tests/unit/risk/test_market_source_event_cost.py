@@ -784,6 +784,9 @@ SERIES_FRAME = Timeframe.H1
 SERIES_HELD = (100, 400)
 SERIES_PASS_REFUSAL = "the defining series pass copy is required"
 SERIES_CHECK_REFUSAL = "the defining series pass copy function is required"
+# Code starts of one producer unpack of one held bar: candle_at, unpack_candle and the
+# validating Candle constructor (measured, DIAG-P5COST3-T1-A).
+UNPACK_STARTS_PER_BAR = 30
 
 
 def _bar(opened: int) -> Candle:
@@ -874,7 +877,12 @@ def test_one_series_bar_copies_only_its_new_bar_and_unpacks_the_history_once() -
         middle = _series_row(world)
         second = _counted_bar(world, opened + 2 * length)
         after = _series_row(world)
-        assert first == second
+        # The only work that grows with the held history is the one producer unpack.
+        grown = _series_summary(first)
+        grown["candle_constructors"] += 1
+        grown["unpacked_bars"] += 1
+        assert _series_summary(second) == grown
+        assert sum(second.values()) - sum(first.values()) == UNPACK_STARTS_PER_BAR
         store = world.hub._candle_store
         assert store is not None
         current = store.closed(BTC, SERIES_FRAME)
@@ -887,30 +895,34 @@ def test_one_series_bar_copies_only_its_new_bar_and_unpacks_the_history_once() -
         assert all(bar is not after.closed[-1] for bar in current)
         measured[held] = (_series_summary(first), sum(first.values()))
         assert world.finance() == finance
+    # One terminal copy with its before/after plan checks; 42 strict copies (the scalar fields,
+    # the key and the one new bar with its 16 fields); no hint resolution and no OwnedSeries
+    # constructor; one unpack of every held bar plus the copy of the new bar. The totals
+    # differ by exactly the 300 extra unpacked bars.
     assert measured == {
         100: (
             {
                 "series_copies": 1,
                 "plan_checks": 2,
-                "typed": 0,
+                "typed": 42,
                 "type_hints": 0,
                 "owned_series_constructors": 0,
-                "candle_constructors": 0,
-                "unpacked_bars": 0,
+                "candle_constructors": 103,
+                "unpacked_bars": 102,
             },
-            0,
+            19117,
         ),
         400: (
             {
                 "series_copies": 1,
                 "plan_checks": 2,
-                "typed": 0,
+                "typed": 42,
                 "type_hints": 0,
                 "owned_series_constructors": 0,
-                "candle_constructors": 0,
-                "unpacked_bars": 0,
+                "candle_constructors": 403,
+                "unpacked_bars": 402,
             },
-            0,
+            19117 + 300 * UNPACK_STARTS_PER_BAR,
         ),
     }
 

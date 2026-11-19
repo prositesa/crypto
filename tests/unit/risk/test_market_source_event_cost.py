@@ -1155,3 +1155,7 @@ def test_series_copy_alias_code_or_binding_replacement_is_refused_before_donor(
     assert vars(owned_source)["_SERIES_PASS_COPY"] is copy
     _assert_series_recovers(world, finance, held, opened + 2 * length)
     assert calls == []
+
+
+def test_market_source_event_cost_pins_its_subject_constants() -> None:
+    assert Timeframe.H1.value == "1h"

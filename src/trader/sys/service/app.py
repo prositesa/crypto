@@ -597,10 +597,6 @@ async def _start_brain(
             core.bind_brain_admin(brain.admin)
     except (OSError, ValueError, RuntimeError):
         # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
-        import sys as diag_sys  # noqa: PLC0415 -- DIAGNOSTIC, reverted before qualification.
-        import traceback as diag_tb  # noqa: PLC0415
-
-        diag_sys.stderr.write("DIAG-START-BRAIN " + diag_tb.format_exc(limit=-30)[-9000:] + "\n")
         ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
 
 

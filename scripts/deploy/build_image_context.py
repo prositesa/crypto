@@ -44,6 +44,8 @@ SAFEBOX_REQUIREMENTS: Final = (
 ROUTER_FILES: Final = (
     ".dockerignore",
     "Dockerfile",
+    "adv12_keyowner.py",
+    "adv12_pins.py",
     "bootstrap.example.toml",
     "brain_account_homes.py",
     "brain_account_operations.py",
@@ -59,6 +61,7 @@ ROUTER_FILES: Final = (
     "profile.sh",
     "release_manifest.py",
     "safebox_state.py",
+    "sbox_health.py",
     "sshd_config",
     "supervisor.py",
     "supervisor_image.py",

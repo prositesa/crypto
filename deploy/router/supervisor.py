@@ -71,6 +71,13 @@ PORTAL_UID: Final = 1002
 DEPLOY_UID: Final = 1003
 KEY_FD: Final = 3
 HELPER_READY_FD: Final = 4
+SBOX_METADATA_FDS: Final = (4, 5, 6)
+"""SI9 ordinary sbox start (supplement 1c5aa56b C3): read-only Root metadata slots INIT_INTENT,
+pins.json and INIT_BASIS beside the sole key FD3; never a key, never with a readiness pipe."""
+PRIVATE_READ_FD: Final = 7
+"""SI9 ADV-12 private read (ROOT_SI9_KEY_OWNER_ABI_ACK Q3): one caller-held O_RDONLY regular
+file without any write permission bit, kept ALONE on slot 7 of a fixed IMAGE child (the bench
+DERIVE); never beside the key FD3, a readiness pipe or the metadata slots 4/5/6."""
 HELPER_READY_MARKER: Final = b"brain-helper-ready-v1\n"
 _HELPER_ENDPOINT: Final = Path("/run/brain/helper.sock")
 _HELPER_CLEANUP_MAX_MS: Final = 300_000
@@ -123,6 +130,8 @@ _UIDS: Final = {
     "sshd": 0,
     "core": CORE_UID,
     "sbox": 1010,
+    "sbgk": 1011,
+    "bench": 1210,
     "portal": PORTAL_UID,
     "brain-helper": 0,
     "attestd": ATTESTD_UID,
@@ -249,7 +258,7 @@ class ServiceSpec:
     nproc: int = 512
     listener_fd: int | None = None
 
-    def __post_init__(self) -> None:
+    def __post_init__(self) -> None:  # noqa: C901 -- One closed declaration table; each service keeps its fixed refusal.
         if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():
             raise SupervisorError("service declaration refused")
         if not self.cwd.is_absolute() or any(
@@ -264,6 +273,10 @@ class ServiceSpec:
             raise SupervisorError("service groups refused")
         if self.name == "sbox" and self.supplementary_groups:
             raise SupervisorError("sbox groups refused")
+        if self.name == "sbgk" and self.supplementary_groups:
+            raise SupervisorError("sbgk groups refused")
+        if self.name == "bench" and self.supplementary_groups:
+            raise SupervisorError("bench groups refused")
         if self.name == "sshd" and self.supplementary_groups:
             raise SupervisorError("sshd groups refused")
         if self.name == "brain-helper" and self.supplementary_groups:
@@ -280,7 +293,7 @@ class ServiceSpec:
     def environment(self) -> dict[str, str]:
         if self.name in _RUNNER_UIDS:
             home = "/home/brn/" + self.name.partition("@")[2].removesuffix("_cli")
-        elif self.name in {"sshd", "brain-helper", "sbox"}:
+        elif self.name in {"sshd", "brain-helper", "sbox", "sbgk", "bench"}:
             home = "/"
         else:
             home = f"/home/{self.name}"
@@ -883,10 +896,24 @@ class InstallationOwner(Protocol):
 
 
 def _child_exec(
-    argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], fds: tuple[int, ...]
+    argv: tuple[str, ...],
+    cwd: Path,
+    env: Mapping[str, str],
+    fds: tuple[int, ...],
+    metadata: tuple[int, ...] = (),
+    private: int = -1,
 ) -> None:
     incoming, outgoing, null = fds[:3]
     readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
+    kept = (
+        frozenset(SBOX_METADATA_FDS)
+        if metadata
+        else frozenset({HELPER_READY_FD})
+        if readiness >= 0
+        else frozenset({PRIVATE_READ_FD})
+        if private >= 0
+        else frozenset()
+    )
     try:
         os.setsid()
         os.umask(0o077)
@@ -902,12 +929,17 @@ def _child_exec(
                 os.close(KEY_FD)
         if readiness >= 0:
             os.dup2(readiness, HELPER_READY_FD, inheritable=True)
+        elif metadata:
+            for held, slot in zip(metadata, SBOX_METADATA_FDS, strict=True):
+                os.dup2(held, slot, inheritable=True)
         else:
             with suppress(OSError):
                 os.close(HELPER_READY_FD)
+        if private >= 0:
+            os.dup2(private, PRIVATE_READ_FD, inheritable=True)
         for entry in Path("/proc/self/fd").iterdir():
             descriptor = int(entry.name)
-            if descriptor > KEY_FD and not (readiness >= 0 and descriptor == HELPER_READY_FD):
+            if descriptor > KEY_FD and descriptor not in kept:
                 with suppress(OSError):
                     os.close(descriptor)
         os.execve(argv[0], argv, env)  # noqa: S606 -- Explicit trusted IMAGE declaration.
@@ -1709,7 +1741,46 @@ def _rollback_spawn(pid: int | None, group: _HelperGroup | None) -> None:
     os.waitpid(pid, 0)
 
 
-def _fork_exec(
+_WRITE_BITS: Final = stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH
+
+
+def _private_read(
+    private_read: int | None,
+    incoming: int | None,
+    ready_fd: int | None,
+    metadata: tuple[int, ...],
+) -> None:
+    """Slot 7 (ACK Q3): one held O_RDONLY regular file without write bits, alone, else refuse.
+
+    Checked before any pipe or fork. Never with the key FD3, a readiness pipe or the metadata
+    slots 4/5/6; a writable, write-opened, O_PATH, directory or other non-regular descriptor
+    is refused. The descriptor stays the caller's; the child gets only its own slot-7 copy.
+    """
+    if private_read is None:
+        return
+    if (
+        type(private_read) is not int
+        or private_read < 0
+        or incoming is not None
+        or ready_fd is not None
+        or metadata
+    ):
+        raise SupervisorError("private read descriptor refused")
+    try:
+        info = os.fstat(private_read)
+        flags = fcntl.fcntl(private_read, fcntl.F_GETFL)
+    except OSError:
+        raise SupervisorError("private read descriptor refused") from None
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_mode & _WRITE_BITS
+        or flags & os.O_ACCMODE != os.O_RDONLY
+        or flags & os.O_PATH
+    ):
+        raise SupervisorError("private read descriptor refused")
+
+
+def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox metadata slots and the private read slot are its only additions.
     argv: tuple[str, ...],
     cwd: Path,
     env: Mapping[str, str],
@@ -1718,10 +1789,19 @@ def _fork_exec(
     ready_fd: int | None = None,
     track_pidfd: bool = False,
     helper_group: _HelperGroup | None = None,
+    metadata: tuple[int, ...] = (),
+    private_read: int | None = None,
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
         raise SupervisorError("helper readiness descriptor refused")
+    if metadata and (
+        ready_fd is not None
+        or type(metadata) is not tuple
+        or len(metadata) != len(SBOX_METADATA_FDS)
+    ):
+        raise SupervisorError("sbox metadata descriptors refused")
+    _private_read(private_read, incoming, ready_fd, metadata)
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
     ready_reader: int | None = None
@@ -1742,10 +1822,21 @@ def _fork_exec(
             safe.append(duplicate)
             if duplicate >= 0:
                 opened.append(duplicate)
+        held: list[int] = []
+        for descriptor in metadata:
+            duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+            held.append(duplicate)
+            opened.append(duplicate)
+        private = (
+            -1
+            if private_read is None
+            else fcntl.fcntl(private_read, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+        )
+        opened.extend(() if private < 0 else (private,))
         _require_helper_waiter(helper_group)
         pid = os.fork()
         if pid == 0:
-            _child_exec(argv, cwd, env, tuple(safe))
+            _child_exec(argv, cwd, env, tuple(safe), tuple(held), private)
             os._exit(_CHILD_FAILURE)
         _record_helper_birth(helper_group, pid)
         os.set_blocking(reader, False)
@@ -4084,6 +4175,81 @@ def sbox_mount_observation() -> bool:
         view.close()
 
 
+_WORKSHOP_MOUNTS: Final = (b"/data/si", b"/data/si-out")
+_WORKSHOP_DATA: Final = (b"data",)
+
+
+def _mount_components(path: bytes) -> tuple[bytes, ...]:
+    """The components of one decoded absolute mountinfo path (``/`` is none), never a prefix."""
+    if path == b"/":
+        return ()
+    parts = path.split(b"/")
+    if len(parts) < 2 or parts[0] or any(part in {b"", b".", b".."} for part in parts[1:]):  # noqa: PLR2004 -- "/" plus at least one component.
+        raise SupervisorError("workshop mount path refused")
+    return tuple(parts[1:])
+
+
+def _mount_within(outer: tuple[bytes, ...], inner: tuple[bytes, ...]) -> bool:
+    """``inner`` is ``outer`` itself or lies below it, by whole components."""
+    return inner[: len(outer)] == outer
+
+
+def workshop_mount_observation() -> bool:
+    """ROLE=workshop: exactly one rw /data/si and one rw /data/si-out, SEPARATE, nothing else.
+
+    Actual guarded procfs census and literal paths only (ROOT_BENCH_LEAF_ACK Q-B9, tightened by
+    ROOT_BENCH_REVIEW_ACK c00d7001 decision2), never a caller flag or a filesystem scan. No
+    other mount may lie at or below /data: /data itself (a foreign private source mounted
+    there, or a mount stacked over the leaves that hides them), the known foreign private paths
+    (/data/sb, /data/state, /data/vault), a nested alias under /data/si or /data/si-out, or any
+    other one. Provenance is the kernel's mount IDs, never line order: exactly one visible
+    container root mount (decoded mount point ``/``), and each leaf's parent mount ID (field 2)
+    is exactly that root's mount ID (field 1). Separate: when both are one filesystem
+    (mountinfo field 3, major:minor), neither root (field 4, decoded, compared by whole
+    components in EITHER direction) may equal or contain the other, else bench.key (root 0400
+    under /data/si) would show through the si-out transport that trader-sbox and later
+    trader-vps mount, or si-out would lie inside the private mount. Sibling roots on one device
+    stay valid. Refused, never repaired.
+    """
+    if os.geteuid() != 0:
+        raise SupervisorError("workshop mount observer root required")
+    view = _ProcCensus()
+    try:
+        found: dict[bytes, list[list[bytes]]] = {name: [] for name in _WORKSHOP_MOUNTS}
+        roots: list[list[bytes]] = []
+        foreign = False
+        for line in view.mounts.splitlines():
+            fields = line.split()
+            if len(fields) < _PROC_MOUNT_FIELDS:
+                continue
+            path = _proc_mount_path(fields[4])
+            if path in found:
+                found[path].append(fields)
+                continue
+            components = _mount_components(path)
+            if not components:
+                roots.append(fields)  # a container root mount (stacked roots are all listed)
+            elif _mount_within(_WORKSHOP_DATA, components):
+                foreign = True  # /data itself or below it: foreign, stacked or a nested alias
+        view.check()
+        if foreign or len(roots) != 1 or any(len(rows) != 1 for rows in found.values()):
+            return False
+        si, si_out = (found[name][0] for name in _WORKSHOP_MOUNTS)
+        if si[1] != roots[0][0] or si_out[1] != roots[0][0]:
+            return False  # each leaf sits directly on the one container root mount (mount IDs)
+        if si[2] == si_out[2]:  # one filesystem: the two roots must be disjoint
+            si_root = _mount_components(_proc_mount_path(si[3]))
+            out_root = _mount_components(_proc_mount_path(si_out[3]))
+            if _mount_within(si_root, out_root) or _mount_within(out_root, si_root):
+                return False
+        return all(
+            b"rw" in found[name][0][5].split(b",") and not os.statvfs(name).f_flag & os.ST_RDONLY
+            for name in _WORKSHOP_MOUNTS
+        )
+    finally:
+        view.close()
+
+
 def _sbox_now(previous: int) -> int:
     current = NativeClock.mono_ns()
     if current < previous:
@@ -4135,8 +4301,41 @@ class _SboxStop:
         return self.requested
 
 
-def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915 -- One native child/group/key owner with explicit cleanup paths.
-    """Actual IMAGE-only child owner; no Core runtime, slot or initialization authority."""
+_SBOX_METADATA_MODE: Final = 0o400
+
+
+def _sbox_metadata(metadata: tuple[int, ...] | None) -> tuple[int, ...]:
+    """Root-held read-only regular files for slots 4/5/6, or none (the no-binding start)."""
+    if metadata is None:
+        return ()
+    if (
+        type(metadata) is not tuple
+        or len(metadata) != len(SBOX_METADATA_FDS)
+        or len(set(metadata)) != len(metadata)
+        or any(type(fd) is not int or fd <= KEY_FD for fd in metadata)
+    ):
+        raise SupervisorError("sbox metadata descriptors refused")
+    for descriptor in metadata:
+        info = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid, info.st_nlink) != (0, 0, 1)
+            or stat.S_IMODE(info.st_mode) != _SBOX_METADATA_MODE
+            or fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY
+        ):
+            raise SupervisorError("sbox metadata descriptors refused")
+    return metadata
+
+
+def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One native child/group/key owner with explicit cleanup paths.
+    keys: KeyPayload, metadata: tuple[int, ...] | None = None
+) -> int:
+    """Actual IMAGE-only child owner; no Core runtime, slot or initialization authority.
+
+    ``metadata`` (SI9 C3): the caller-owned Root-held INIT_INTENT, pins.json and INIT_BASIS
+    read-only descriptors handed to the uid1010 child as 4/5/6 beside the sole key FD3. They
+    stay the caller's; the child only proves an existing binding with them, never READY.
+    """
     if os.geteuid() != 0:
         raise SupervisorError("sbox supervisor root required")
     spec = ServiceSpec(
@@ -4155,6 +4354,7 @@ def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915
         stopping.requested = True
 
     try:
+        held = _sbox_metadata(metadata)  # Before any signal, key pipe or child.
         for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             previous[signum] = signal.signal(signum, stop)
         if stopping.is_requested():
@@ -4164,7 +4364,12 @@ def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915
             if stopping.is_requested():
                 return EXIT_CONFIG
             child = _fork_exec(
-                spec.command(), spec.cwd, spec.environment(), incoming, helper_group=group
+                spec.command(),
+                spec.cwd,
+                spec.environment(),
+                incoming,
+                helper_group=group,
+                metadata=held,
             )
         finally:
             os.close(incoming)

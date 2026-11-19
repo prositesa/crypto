@@ -1,0 +1,175 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/integration/marketdata tests/support tests/unit/brain/test_account_operation_current_rpc.py tests/unit/brain/test_account_operation_journal.py tests/unit/brain/test_admin.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_cycle_runtime.py tests/unit/brain/test_pack_builder.py tests/unit/brain/test_status_cancel_cleanup_lifetime.py tests/unit/ctl tests/unit/domain/test_checked_market_copy.py tests/unit/domain/test_held_row_reuse.py tests/unit/domain/test_typed_fast_paths.py tests/unit/marketcheck tests/unit/marketdata tests/unit/risk/test_market_source.py tests/unit/risk/test_market_source_event_cost.py tests/unit/risk/test_market_source_quality_copy.py tests/unit/service/test_app.py tests/unit/service/test_binance_capabilities.py tests/unit/service/test_brain_account_production.py tests/unit/service/test_brain_account_status.py tests/unit/service/test_brain_account_status_transport.py tests/unit/service/test_brain_context_startup_recovery.py tests/unit/service/test_brain_installation_refresh.py tests/unit/service/test_current_safety_owner_integration.py tests/unit/service/test_default_paper_bootstrap.py tests/unit/service/test_default_paper_execution.py tests/unit/service/test_default_paper_full_path.py tests/unit/service/test_entry_admission.py tests/unit/service/test_native_operating_composition.py tests/unit/service/test_native_paper_contract_prices.py tests/unit/service/test_native_paper_economic_operation.py tests/unit/service/test_native_paper_financial_source.py tests/unit/service/test_native_paper_fresh_bootstrap.py tests/unit/service/test_native_paper_initial_state.py tests/unit/service/test_native_paper_inputs.py tests/unit/service/test_native_paper_market_clock.py tests/unit/service/test_native_paper_market_refresh.py tests/unit/service/test_native_paper_operating_recovery.py tests/unit/service/test_native_paper_order_records.py tests/unit/service/test_native_paper_peer_cadence.py tests/unit/service/test_native_paper_plans.py tests/unit/service/test_native_paper_primary_effect_receiver.py tests/unit/service/test_native_paper_primary_observed.py tests/unit/service/test_native_paper_protection.py tests/unit/service/test_native_paper_query_journal.py tests/unit/service/test_native_paper_query_lifecycle.py tests/unit/service/test_native_paper_receiver_reads.py tests/unit/service/test_native_paper_service.py tests/unit/service/test_native_paper_system_journal.py tests/unit/service/test_native_paper_system_settings.py tests/unit/service/test_native_stage_a_account.py tests/unit/service/test_native_store_operating.py tests/unit/service/test_paper_funding.py tests/unit/service/test_paper_funding_cut_currentness.py tests/unit/service/test_paper_profiles.py tests/unit/service/test_paper_runtime.py tests/unit/service/test_runtime_inputs.py tests/unit/service/test_server.py tests/unit/service/test_server_admin.py tests/unit/store/test_native_paper_flat_root.py tests/unit/store/test_paper_primary_effect_completion_v2_full.py
+..................................F..................................... [  0%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+...F.................................................................... [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+......................F................................................. [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+..................................F.............................F.F...F. [ 20%]
+FFFF...F.F.......F...FF....F..FF..F...FFF....F.......................... [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+................................F..............F......F................F [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+..........................................................FFF........... [ 89%]
+............................F........F.................................. [ 90%]
+........................................................................ [ 91%]
+F...............................F.....F..FFFFF........FFF.......FFFFFF.. [ 92%]
+...FF...F.FFFF..Timeout (0:02:00)!
+Thread 0x000073ca1c22b380 [python] (most recent call first):
+  File "<string>", line 6 in __repr__
+  File "/usr/local/lib/python3.14/reprlib.py", line 21 in wrapper
+  File "<string>", line 15 in __repr__
+  File "/usr/local/lib/python3.14/reprlib.py", line 21 in wrapper
+  File "<string>", line 4 in __repr__
+  File "/usr/local/lib/python3.14/reprlib.py", line 21 in wrapper
+  File "<string>", line 19 in __repr__
+  File "/usr/local/lib/python3.14/reprlib.py", line 21 in wrapper
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_io/saferepr.py", line 74 in repr_instance
+  File "/usr/local/lib/python3.14/reprlib.py", line 91 in repr1
+  File "/usr/local/lib/python3.14/reprlib.py", line 71 in repr
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_io/saferepr.py", line 63 in repr
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_io/saferepr.py", line 136 in saferepr
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_code/code.py", line 926 in repr_args
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_code/code.py", line 1091 in repr_traceback_entry
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_code/code.py", line 1150 in repr_traceback
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_code/code.py", line 1224 in repr_excinfo
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_code/code.py", line 774 in getrepr
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/nodes.py", line 448 in _repr_failure_py
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1749 in repr_failure
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/reports.py", line 263 in _format_failed_longrepr
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/reports.py", line 438 in from_item_and_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 385 in pytest_runtest_makereport
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 254 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T17:25:01.968936+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 4199896, "steps": {"snapshot": {"exit": 0, "seconds": 27.4, "tail": "{\"files\": 2599, \"directories\": 203, \"skipped\": 0}", "files": 2599, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-A": {"exit": -9, "seconds": 5915.8, "tail": "no report was written", "report": null}}}
+  - step pytest-A failed with exit -9
+  - step pytest-A wrote no pytest report (exit -9): its tests were not judged
+RED PRE-P5COST4-f5f7b207-A: pytest-A: 2 finding(s)

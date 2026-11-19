@@ -1,0 +1,682 @@
+"""Narrow AST guard for direct self-derived fixture/oracle values in added test lines.
+
+Only source is parsed: no product imports or execution. Names use lexical bindings;
+independent pins come from literal assertions in the same scope or collected tests.
+Dynamic aliases, dynamic factories and arbitrary helper proof are not inferred.
+"""
+import ast
+import hashlib
+import re
+from pathlib import Path
+
+PROJECT_ROOTS = {"scripts", "deploy", "trader", "trader_domain", "trader_harness", "trader_safebox"}
+UPPER = re.compile(r"^[A-Z][A-Z0-9_]*$")
+WRAPPERS = {"bytes", "bytearray", "range"}
+CONTAINERS = {"set", "frozenset", "tuple", "list", "sorted", "dict"}
+PURE_BUILTINS = CONTAINERS | {"len", "bytes", "bytearray"}
+SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+# pathlib constructors are pure: equal literal str segments give equal values on one platform.
+PATH_TYPES = {"pathlib.Path", "pathlib.PurePath", "pathlib.PurePosixPath", "pathlib.PosixPath"}
+
+
+
+# One finite, independently reviewed input-producer proof. These are AST identities,
+# not path-only waivers. Any branch/value/assertion/import-binding change loses this proof.
+CONTROLFLOW_PATH = "tests/unit/brain/test_fakecli.py"
+CONTROLFLOW_FUNCTIONS = {
+    "_stdin_of": "6146841e97539910247278ea80c787625676927a9f6d9202ad817cfbf17c0f2b",
+    "test_codex_reads_its_prompt_on_stdin_as_its_spec_says": "6434256d4ff92924cc23662c32e95bc0b4018078b5a9c8bd74319f29210b6518",
+    "test_a_fake_replays_its_fixture_bytes_and_ending": "4e6f6b0d866bc779849973fe620ea7f58cb466c9bef8715d7b34e3070e5e6ef4",
+}
+CONTROLFLOW_COMPARE = "f67ac5238557993d57d956e328399c4beaadb03ada330909d4095708ed0357c9"
+CONTROLFLOW_REFERENCE = "trader_domain.brain_specs.SPECS"
+
+def findings(source, path, added=None, read_module=None):
+    tree = ast.parse(source)
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+    scope_of, outer, bindings = {}, {tree: None}, {tree: {}}
+    module_cache = {}
+
+    def bind(scope, name, kind, value, node):
+        bindings[scope].setdefault(name, []).append((kind, value, node))
+
+    def names(target):
+        return [n.id for n in ast.walk(target) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)]
+
+    def index(node, scope):
+        scope_of[node] = scope
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bind(scope, node.name, "other", None, node)
+        if isinstance(node, SCOPES):
+            outer[node], bindings[node] = scope, {}
+            for decorator in getattr(node, "decorator_list", []):
+                index(decorator, scope)
+            if isinstance(node, ast.ClassDef):
+                for base in node.bases:
+                    index(base, scope)
+            else:
+                args = node.args
+                for arg in [*args.posonlyargs, *args.args, *args.kwonlyargs]:
+                    bind(node, arg.arg, "other", None, arg)
+                for arg in (args.vararg, args.kwarg):
+                    if arg is not None:
+                        bind(node, arg.arg, "other", None, arg)
+                for default in [*args.defaults, *args.kw_defaults]:
+                    if default is not None:
+                        index(default, scope)
+            body = node.body if not isinstance(node, ast.Lambda) else [node.body]
+            for child in body:
+                index(child, node)
+            return
+        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.NamedExpr)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for target in targets:
+                for name in names(target):
+                    bind(scope, name, "value", node.value, node)
+        elif isinstance(node, (ast.AugAssign, ast.For, ast.AsyncFor)):
+            for name in names(node.target):
+                bind(scope, name, "other", None, node)
+        elif isinstance(node, ast.Import):
+            for item in node.names:
+                name = item.asname or item.name.split(".")[0]
+                ref = item.name if item.asname else item.name.split(".")[0]
+                bind(scope, name, "import", ref, node)
+        elif isinstance(node, ast.ImportFrom):
+            for item in node.names:
+                ref = f"{node.module}.{item.name}" if node.module and not node.level else None
+                bind(scope, item.asname or item.name, "import" if ref else "other", ref, node)
+        for child in ast.iter_child_nodes(node):
+            index(child, scope)
+
+    index(tree, tree)
+
+    def binding(name, scope):
+        while scope is not None:
+            if name in bindings[scope]:
+                rows = bindings[scope][name]
+                return rows[0] if len(rows) == 1 else ("other", None, rows[0][2])
+            scope = outer[scope]
+        return None
+
+    def reference(node, seen=frozenset()):
+        if isinstance(node, ast.Attribute):
+            prefix = reference(node.value, seen)
+            return f"{prefix}.{node.attr}" if prefix else None
+        if not isinstance(node, ast.Name):
+            return None
+        row = binding(node.id, scope_of.get(node, tree))
+        if row is None:
+            return None
+        kind, value, assigned = row
+        if kind == "import":
+            return value
+        if kind == "value" and value is not None and assigned not in seen:
+            # An assignment is not available before it executes in this scope.
+            if assigned.lineno > node.lineno and scope_of.get(assigned) is scope_of.get(node):
+                return None
+            return reference(value, seen | {assigned})
+        return None
+
+    def parsed_module(module):
+        if module not in module_cache:
+            text = read_module(module) if read_module else None
+            module_cache[module] = ast.parse(text) if text else None
+        return module_cache[module]
+
+    def declaration(ref):
+        if not ref or "." not in ref:
+            return None
+        module, name = ref.rsplit(".", 1)
+        parsed = parsed_module(module)
+        if parsed is None:
+            return None
+        return next((node for node in parsed.body if isinstance(node, ast.ClassDef) and node.name == name), None)
+
+    def enum_ref(node):
+        ref = reference(node)
+        if not ref or "." not in ref:
+            return None
+        owner, member = ref.rsplit(".", 1)
+        cls = declaration(owner)
+        if cls is None or cls.decorator_list or len(cls.bases) != 1:
+            return None
+        module = parsed_module(owner.rsplit(".", 1)[0])
+        imports = {}
+        assigned = set()
+        for entry in module.body:
+            if isinstance(entry, ast.ImportFrom) and entry.module == "enum" and not entry.level:
+                imports.update((i.asname or i.name, "enum." + i.name) for i in entry.names)
+            elif isinstance(entry, ast.Import):
+                imports.update((i.asname or i.name, i.name) for i in entry.names)
+            elif isinstance(entry, (ast.Assign, ast.AnnAssign, ast.FunctionDef, ast.AsyncFunctionDef)):
+                targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target] if isinstance(entry, ast.AnnAssign) else []
+                assigned.update(name for target in targets for name in names(target))
+                if isinstance(entry, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    assigned.add(entry.name)
+        base = ast.unparse(cls.bases[0])
+        first, dot, tail = base.partition(".")
+        for entry in ast.walk(module):
+            if isinstance(entry, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+                targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
+                if any(first in names(target) or cls.name in names(target) or ast.unparse(target).startswith(cls.name + ".") for target in targets):
+                    return None
+        if first in assigned or imports.get(first, first) + (dot + tail if dot else "") not in {"enum.Enum", "enum.StrEnum"}:
+            return None
+        members = set()
+        for entry in cls.body:
+            if isinstance(entry, ast.Expr) and isinstance(entry.value, ast.Constant) and isinstance(entry.value.value, str):
+                continue
+            if isinstance(entry, ast.Assign) and len(entry.targets) == 1 and isinstance(entry.targets[0], ast.Name) and UPPER.fullmatch(entry.targets[0].id) and isinstance(entry.value, ast.Constant) and type(entry.value.value) in {str, int}:
+                members.add(entry.targets[0].id)
+                continue
+            # Ordinary properties do not change Enum identity/equality/value creation.
+            if isinstance(entry, ast.FunctionDef) and entry.name not in {"value", "name"} and not entry.name.startswith("_") and len(entry.decorator_list) == 1 and isinstance(entry.decorator_list[0], ast.Name) and entry.decorator_list[0].id == "property":
+                continue
+            return None
+        return ref if member in members else None
+
+    def enum_identity_use(node):
+        parent = parents.get(node)
+        if isinstance(parent, ast.Compare):
+            return all(isinstance(op, (ast.Is, ast.IsNot)) for op in parent.ops)
+        # A literal parametrization column may carry identity values when every use of
+        # that exact test parameter is an `is` comparison, never `.value` or equality.
+        current = node
+        while current in parents:
+            current = parents[current]
+            if not isinstance(current, ast.Call) or not isinstance(current.func, ast.Attribute) or current.func.attr != "parametrize" or len(current.args) < 2:
+                continue
+            try:
+                labels = ast.literal_eval(current.args[0])
+            except (ValueError, TypeError):
+                return False
+            labels = [x.strip() for x in labels.split(",")] if isinstance(labels, str) else labels
+            rows = current.args[1]
+            if not isinstance(labels, (tuple, list)) or not isinstance(rows, (ast.List, ast.Tuple)):
+                return False
+            column = None
+            for row in rows.elts:
+                cells = row.elts if isinstance(row, (ast.Tuple, ast.List)) else [row]
+                for pos, cell in enumerate(cells):
+                    if any(child is node for child in ast.walk(cell)):
+                        column = pos
+            target = parents.get(current)
+            if column is None or column >= len(labels) or not isinstance(target, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                return False
+            parameter = labels[column]
+            uses = [n for body in target.body for n in ast.walk(body) if isinstance(n, ast.Name) and n.id == parameter and isinstance(n.ctx, ast.Load)]
+            return bool(uses) and all(scope_of.get(n) is target and isinstance(parents.get(n), ast.Compare) and all(isinstance(op, (ast.Is, ast.IsNot)) for op in parents[n].ops) for n in uses)
+        # Track a direct alias only to identity uses; a value read/equality is left OPEN.
+        if isinstance(parent, (ast.Assign, ast.AnnAssign)) and parent.value is node:
+            targets = parent.targets if isinstance(parent, ast.Assign) else [parent.target]
+            if len(targets) != 1 or not isinstance(targets[0], ast.Name):
+                return False
+            name = targets[0].id
+            uses = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == name and isinstance(n.ctx, ast.Load) and binding(name, scope_of[n]) == ("value", node, parent)]
+            return bool(uses) and all(isinstance(parents.get(n), ast.Compare) and all(isinstance(op, (ast.Is, ast.IsNot)) for op in parents[n].ops) for n in uses)
+        return False
+
+    def key(node):
+        if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
+            return None
+        ref = reference(node)
+        if not ref or ref.split(".")[0] not in PROJECT_ROOTS:
+            return None
+        if not UPPER.fullmatch(ref.rsplit(".", 1)[-1]):
+            if isinstance(node, ast.Attribute) and node.attr in {"value", "name"}:
+                value_ref = enum_ref(node.value)
+                return value_ref + "." + node.attr if value_ref else None
+            return None
+        # Exempt only an actual class object, or a proved class member used as an
+        # identity. A class-owned numeric constant in an expected row is still guarded.
+        parent = ref.rsplit(".", 1)[0]
+        if declaration(ref) is not None:
+            return None
+        if enum_ref(node) and enum_identity_use(node):
+            return None
+        return ref
+
+    def builtin(node, allowed):
+        return isinstance(node, ast.Name) and node.id in allowed and binding(node.id, scope_of.get(node, tree)) is None
+
+    def data_constructor(node):
+        ref = reference(node.func)
+        cls = declaration(ref)
+        if cls is None or cls.bases or len(cls.decorator_list) != 1:
+            return False
+        constructor_module = parsed_module(ref.rsplit(".", 1)[0])
+        for entry in ast.walk(constructor_module):
+            if isinstance(entry, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+                targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
+                if any(cls.name in names(target) or ast.unparse(target).startswith(cls.name + ".") for target in targets):
+                    return False
+        decorator = cls.decorator_list[0]
+        if not isinstance(decorator, ast.Call) or decorator.args:
+            return False
+        module = parsed_module(ref.rsplit(".", 1)[0])
+        module_bindings = []
+        for entry in module.body:
+            if isinstance(entry, (ast.Assign, ast.AnnAssign)):
+                targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
+                module_bindings.extend(name for target in targets for name in names(target))
+            elif isinstance(entry, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                module_bindings.append(entry.name)
+        imported = {}
+        for entry in module.body:
+            if isinstance(entry, ast.Import):
+                for item in entry.names:
+                    imported[item.asname or item.name] = item.name
+            elif isinstance(entry, ast.ImportFrom) and not entry.level:
+                for item in entry.names:
+                    imported[item.asname or item.name] = f"{entry.module}.{item.name}"
+        decname = ast.unparse(decorator.func)
+        base, dot, tail = decname.partition(".")
+        for entry in ast.walk(module):
+            if isinstance(entry, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+                targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
+                if any(base in names(target) for target in targets):
+                    return False
+        if base in module_bindings:
+            return False
+        decname = imported.get(base, base) + (dot + tail if dot else "")
+        options = {k.arg: k.value for k in decorator.keywords}
+        if decname != "dataclasses.dataclass" or not isinstance(options.get("frozen"), ast.Constant) or options["frozen"].value is not True:
+            return False
+        if any(k is None or k in {"eq", "init"} and not (isinstance(v, ast.Constant) and v.value is True) for k, v in options.items()):
+            return False
+        fields = []
+        for entry in cls.body:
+            if isinstance(entry, ast.Expr) and isinstance(entry.value, ast.Constant) and isinstance(entry.value.value, str):
+                continue
+            if isinstance(entry, ast.Pass):
+                continue
+            if not isinstance(entry, ast.AnnAssign) or not isinstance(entry.target, ast.Name):
+                return False
+            if any(isinstance(n, (ast.Name, ast.Attribute)) and getattr(n, "id", getattr(n, "attr", "")) in {"ClassVar", "InitVar"} for n in ast.walk(entry.annotation)):
+                return False
+            if entry.value is not None:
+                return False
+            fields.append(entry.target.id)
+        if any(k.arg is None for k in node.keywords) or any(isinstance(x, ast.Starred) for x in node.args):
+            return False
+        supplied = [*fields[:len(node.args)], *(k.arg for k in node.keywords)]
+        return len(node.args) <= len(fields) and len(supplied) == len(fields) and set(supplied) == set(fields)
+
+    def path_literal(node):
+        # Path("/literal", "segments") only: no keywords, no starred or computed segment.
+        return (isinstance(node, ast.Call) and reference(node.func) in PATH_TYPES and not node.keywords
+                and bool(node.args) and all(isinstance(a, ast.Constant) and isinstance(a.value, str) for a in node.args))
+
+    def independent(node, seen=frozenset()):
+        if isinstance(node, ast.Constant):
+            return True
+        if path_literal(node):
+            return True
+        if isinstance(node, ast.Name):
+            row = binding(node.id, scope_of.get(node, tree))
+            if row is None or row[0] != "value" or row[1] is None or row[2] in seen:
+                return False
+            if row[2].lineno > node.lineno and scope_of.get(row[2]) is scope_of.get(node):
+                return False
+            return independent(row[1], seen | {row[2]})
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+            return all(independent(x, seen) for x in node.elts)
+        if isinstance(node, ast.Dict):
+            return all(x is not None and independent(x, seen) for x in [*node.keys, *node.values])
+        if isinstance(node, (ast.UnaryOp, ast.BinOp)):
+            return all(independent(x, seen) for x in ast.iter_child_nodes(node) if isinstance(x, ast.expr))
+        if isinstance(node, ast.Call) and (builtin(node.func, PURE_BUILTINS) or data_constructor(node)):
+            return all(independent(x, seen) for x in [*node.args, *(k.value for k in node.keywords)])
+        return False
+
+    def unwrap(node):
+        if isinstance(node, ast.Call) and builtin(node.func, CONTAINERS) and len(node.args) == 1 and not node.keywords:
+            return node.args[0]
+        return node
+
+    def paired(a, b):
+        a, b = unwrap(a), unwrap(b)
+        found = set()
+        ka = key(a)
+        if ka and independent(b):
+            found.add(ka)
+        # Pin a proved Enum's data representation only to an independent literal.
+        # This pins its serialized value, not every use of the Enum member object.
+        if isinstance(a, ast.Attribute) and a.attr in {"value", "name"} and enum_ref(a.value) and independent(b):
+            found.add(enum_ref(a.value) + "." + a.attr)
+        if isinstance(a, (ast.List, ast.Tuple)) and isinstance(b, (ast.List, ast.Tuple)) and len(a.elts) == len(b.elts):
+            for x, y in zip(a.elts, b.elts):
+                found.update(paired(x, y))
+        return found
+
+    def literal_value(node):
+        try:
+            return ast.literal_eval(node)
+        except (ValueError, TypeError):
+            return None
+
+    def collection_disabled(scope):
+        owner = outer[scope]
+        expected = set() if isinstance(scope, ast.Module) else {scope.name + ".__test__"}
+        if isinstance(owner, ast.ClassDef) and outer[owner] is tree:
+            expected.add(owner.name + "." + scope.name + ".__test__")
+        for statement in ast.walk(tree):
+            if isinstance(statement, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+                targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
+                for target in targets:
+                    if ast.unparse(target) in expected:
+                        # Any explicit assignment is uncertain unless the retained source
+                        # states True; False and dynamic values cannot prove collection.
+                        if not isinstance(getattr(statement, "value", None), ast.Constant) or statement.value.value is not True:
+                            return True
+        if isinstance(scope, (ast.ClassDef, ast.Module)):
+            for statement in scope.body:
+                if isinstance(statement, (ast.Assign, ast.AnnAssign)):
+                    targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
+                    if any(isinstance(target, ast.Name) and target.id == "__test__" for target in targets):
+                        if not isinstance(statement.value, ast.Constant) or statement.value.value is not True:
+                            return True
+        return False
+
+    def collected(scope):
+        if not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)) or not scope.name.startswith("test_"):
+            return False
+        if collection_disabled(tree) or collection_disabled(scope):
+            return False
+        parent = outer[scope]
+        if parent is not tree:
+            if not (isinstance(parent, ast.ClassDef) and parent.name.startswith("Test") and outer[parent] is tree and not parent.decorator_list):
+                return False
+            if collection_disabled(parent):
+                return False
+            if any(not (isinstance(base, ast.Name) and base.id == "object" and binding("object", tree) is None) for base in parent.bases):
+                return False
+            if "__init__" in bindings[parent] or "__new__" in bindings[parent]:
+                return False
+            for entry in ast.walk(tree):
+                if isinstance(entry, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+                    targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
+                    if any(ast.unparse(target) in {parent.name + ".__init__", parent.name + ".__new__"} for target in targets):
+                        return False
+        for decorator in scope.decorator_list:
+            # Unknown decorators can replace or suppress a test; only the literal
+            # standard pytest parametrization syntax is part of this static proof.
+            if not isinstance(decorator, ast.Call) or not isinstance(decorator.func, ast.Attribute) or decorator.func.attr != "parametrize":
+                return False
+            mark = decorator.func.value
+            if not isinstance(mark, ast.Attribute) or mark.attr != "mark" or not isinstance(mark.value, ast.Name):
+                return False
+            imported = binding(mark.value.id, scope_of[decorator])
+            if imported is None or imported[:2] != ("import", "pytest"):
+                return False
+            if len(decorator.args) < 2 or any(k.arg not in {"ids", "scope"} for k in decorator.keywords):
+                return False
+            rows = decorator.args[1]
+            if not isinstance(rows, (ast.List, ast.Tuple)) or not rows.elts:
+                return False
+            if any(isinstance(n, ast.Call) and ast.unparse(n.func).endswith(".param") for n in ast.walk(rows)):
+                return False
+        return True
+
+    def reachable_direct(node, scope):
+        if parents.get(node) is not scope:
+            return False
+        for statement in scope.body:
+            if statement is node:
+                return True
+            if isinstance(statement, (ast.Return, ast.Raise)):
+                return False
+            if isinstance(statement, ast.Assert) and literal_value(statement.test) is False:
+                return False
+            if isinstance(statement, ast.While) and literal_value(statement.test) is True:
+                return False
+            # An obvious selected branch that terminates is enough to reject the
+            # later pin. Other compound control flow is not proved here.
+            if isinstance(statement, ast.If) and isinstance(statement.test, ast.Constant):
+                selected = statement.body if statement.test.value else statement.orelse
+                if any(isinstance(n, (ast.Return, ast.Raise)) for n in selected):
+                    return False
+        return False
+
+    pins = {scope: set() for scope in bindings}
+    global_pins = set()
+    edges = {scope: [] for scope in bindings}
+    global_edges = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assert) or not isinstance(node.test, ast.Compare):
+            continue
+        scope = scope_of[node]
+        # Credit only a direct assertion before an evident unconditional stop.
+        direct = reachable_direct(node, scope)
+        cmp = node.test
+        if not all(isinstance(op, ast.Eq) for op in cmp.ops):
+            continue
+        operands = [cmp.left, *cmp.comparators]
+        found = set()
+        for a in operands:
+            for b in operands:
+                if a is not b:
+                    found.update(paired(a, b))
+        if direct:
+            pins[scope].update(found)
+            keys = [key(x) for x in operands]
+            pairs = [(a, b) for a in keys for b in keys if a and b and a != b]
+            edges[scope].extend(pairs)
+            if scope is tree or collected(scope):
+                global_pins.update(found)
+                global_edges.extend(pairs)
+
+    def spread(known, pairs):
+        changed = True
+        while changed:
+            changed = False
+            for a, b in pairs:
+                if a in known and b not in known:
+                    known.add(b)
+                    changed = True
+        return known
+
+    spread(global_pins, global_edges)
+    for scope in pins:
+        pins[scope] = spread(pins[scope] | global_pins, edges[scope])
+
+    def is_pinned(k, node):
+        known = global_pins | pins[scope_of[node]]
+        if k in known:
+            return True
+        return bool(enum_ref(node) and (k + ".value" in known or k + ".name" in known))
+
+    def ancestors(node):
+        result = []
+        while node in parents:
+            node = parents[node]
+            result.append(node)
+        return result
+
+    def input_controlflow_proved(node):
+        # The tested distinction is actual stdin setup versus an expected-value oracle.
+        # General if/return expressions cannot prove that distinction; recognize only
+        # this reviewed producer and both independent consuming controls at exact ASTs.
+        if path != CONTROLFLOW_PATH or reference(node) != CONTROLFLOW_REFERENCE:
+            return False
+        declarations = [entry for entry in tree.body if isinstance(entry, (ast.FunctionDef, ast.AsyncFunctionDef))]
+        for name, digest in CONTROLFLOW_FUNCTIONS.items():
+            matches = [entry for entry in declarations if entry.name == name]
+            if len(matches) != 1 or bindings[tree].get(name) != [("other", None, matches[0])]:
+                return False
+            if hashlib.sha256(ast.dump(matches[0], include_attributes=False).encode("utf-8")).hexdigest() != digest:
+                return False
+        producer = next(entry for entry in declarations if entry.name == "_stdin_of")
+        if binding("_stdin_of", tree) != ("other", None, producer):
+            return False
+        compare = next((entry for entry in ancestors(node) if isinstance(entry, ast.Compare)), None)
+        if compare is None or scope_of.get(node) is not producer:
+            return False
+        if hashlib.sha256(ast.dump(compare, include_attributes=False).encode("utf-8")).hexdigest() != CONTROLFLOW_COMPARE:
+            return False
+        prompt = next((entry for entry in ast.walk(compare) if isinstance(entry, ast.Name) and entry.id == "PromptVia"), None)
+        if prompt is None or reference(prompt) != "trader_domain.brain_specs.PromptVia":
+            return False
+        # Exact ASTs include the original direct if/return form and independent digest
+        # assertion. This explicit parent check keeps the exemption at its input site.
+        parent = parents.get(compare)
+        return isinstance(parent, ast.If) and parent.test is compare and parents.get(parent) is producer
+
+    def oracle_context(node):
+        above = ancestors(node)
+        for ancestor in above:
+            if isinstance(ancestor, ast.Compare):
+                return True
+            if isinstance(ancestor, ast.Call):
+                if ((isinstance(ancestor.func, ast.Attribute) and ancestor.func.attr == "parametrize")
+                        or builtin(ancestor.func, WRAPPERS | CONTAINERS) or data_constructor(ancestor)):
+                    return True
+                # A constant passed into the operation is an actual input, even when that
+                # operation's returned value is compared; the comparator itself is checked.
+                return False
+        return any(isinstance(a, (ast.Assign, ast.AnnAssign, ast.NamedExpr)) for a in above)
+
+    def alias_binding(node):
+        parent = parents.get(node)
+        if not isinstance(parent, (ast.Assign, ast.AnnAssign)) or parent.value is not node:
+            return False
+        targets = parent.targets if isinstance(parent, ast.Assign) else [parent.target]
+        if len(targets) != 1 or not isinstance(targets[0], ast.Name):
+            return False
+        name = targets[0].id
+        uses = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id == name and binding(name, scope_of[n]) == ("value", node, parent)]
+        # Only aliases whose actual uses are member access or ordinary input calls may wait
+        # for those uses. A bare comparison, row, fixture or unused binding remains guarded.
+        return bool(uses) and all((isinstance(parents.get(n), ast.Attribute) and parents[n].value is n) or not oracle_context(n) for n in uses)
+
+    def helper_calls(node, seen=frozenset()):
+        if isinstance(node, ast.Name):
+            row = binding(node.id, scope_of.get(node, tree))
+            if row and row[0] == "value" and row[1] is not None and row[2] not in seen:
+                return helper_calls(row[1], seen | {row[2]})
+        found = set()
+        for child in ast.walk(node):
+            if isinstance(child, ast.Call):
+                ref = reference(child.func)
+                if ref and ref.split(".")[0] in PROJECT_ROOTS and ref.rsplit(".", 1)[-1].startswith("_"):
+                    found.add(ref)
+        return found
+
+    results = []
+    for node in ast.walk(tree):
+        line = getattr(node, "lineno", 0)
+        if added is not None and line not in added:
+            continue
+        if not oracle_context(node):
+            continue
+        if input_controlflow_proved(node):
+            continue
+        k = key(node)
+        parent = parents.get(node)
+        # Inspect only the completed attribute path, not its module/instance receiver.
+        receiver = isinstance(parent, ast.Attribute) and parent.value is node
+        if k and not receiver and not is_pinned(k, node) and not alias_binding(node):
+            results.append(f"{path}:{line}: unpinned subject constant {k} in fixture/row/oracle")
+        if isinstance(node, ast.Call) and builtin(node.func, WRAPPERS):
+            for arg in node.args:
+                for ref in helper_calls(arg):
+                    results.append(f"{path}:{line}: fixture size derives from subject helper {ref}")
+    return sorted(set(results))
+
+
+def selfcheck():
+    prefix = "from scripts.deploy import example as subject\n"
+    modules = {
+        "scripts.deploy.example": "from dataclasses import dataclass\nLIMIT=3\n@dataclass(frozen=True)\nclass Pin:\n    limit: int\nclass Mutable:\n    limit: int\ndef Expected(x):\n    return LIMIT\ndef _bundle_limit():\n    return LIMIT\n",
+        "trader_domain.codes": "from enum import Enum\nclass Reason(Enum):\n    ERROR = 'error'\n",
+        "trader_domain.evil": "from enum import Enum\nclass Reason(Enum):\n    ERROR='error'\n    def __eq__(self, other):\n        return True\n",
+        "scripts.deploy.defaults": "from dataclasses import dataclass, field\n@dataclass(frozen=True)\nclass Pin:\n    limit: int = field(default_factory=factory)\n",
+    }
+    checks = {
+        "direct": (prefix + "rows = [subject.LIMIT]\n", True),
+        "literal_pin": (prefix + "assert subject.LIMIT == 3\nrows = [subject.LIMIT]\n", False),
+        "wrapped_pin": (prefix + "assert [subject.LIMIT] == [3]\nrows = [subject.LIMIT]\n", False),
+        "chained_pin": (prefix + "EXPECTED = 3\nassert subject.LIMIT == EXPECTED == 3\nrows = [subject.LIMIT]\n", False),
+        "self_alias": (prefix + "EXPECTED = subject.LIMIT\nassert subject.LIMIT == EXPECTED\n", True),
+        "local_alias": (prefix + "def test_a():\n    expected = subject.LIMIT\n    assert actual == expected\n", True),
+        "actual_alias_input": (prefix + "def test_a():\n    bound = subject.LIMIT\n    actual = subject.verify(bound)\n", False),
+        "subject_input_comparison": (prefix + "def test_a():\n    bound=subject.PIN\n    assert subject.read(bound) == 3\n", False),
+        "bare": ("from scripts.deploy.example import LIMIT\nrows = [LIMIT]\n", True),
+        "dotted_import": ("import scripts.deploy.example\nrows = [scripts.deploy.example.LIMIT]\n", True),
+        "function_size": (prefix + "fixture = bytes(subject._bundle_limit())\n", True),
+        "bare_function_size": ("from scripts.deploy.example import _bundle_limit\nfixture = bytes(_bundle_limit())\n", True),
+        "alias_function_size": (prefix + "size=subject._bundle_limit()\nfixture=bytes(size)\n", True),
+        "parametrize": (prefix + '@pytest.mark.parametrize("x", [subject.LIMIT])\ndef test_a(x): pass\n', True),
+        "data_constructor_pin": (prefix + "expected = subject.Pin(limit=3)\nassert subject.PIN == expected\nrows = [subject.PIN]\n", False),
+        "uppercase_factory": (prefix + "assert subject.LIMIT == subject.Expected(3)\nrows=[subject.LIMIT]\n", True),
+        "mutable_constructor": (prefix + "assert subject.LIMIT == subject.Mutable(3)\nrows=[subject.LIMIT]\n", True),
+        "unbound_constructor": (prefix + "assert subject.LIMIT == Unknown(3)\nrows=[subject.LIMIT]\n", True),
+        "set_pin": (prefix + 'NAMES = {"a", "b"}\nassert set(subject.NAMES) == NAMES\nrows = [subject.NAMES]\n', False),
+        "subject_call": (prefix + "actual = subject.verify(path)\n", False),
+        "added_only": (prefix + "rows = [subject.LIMIT]\n", False),
+        "class_identity": ("from trader_domain.codes import Reason\nassert actual is Reason.ERROR\n", False),
+        "enum_param_identity": ("from trader_domain.codes import Reason\n@pytest.mark.parametrize('reason', [Reason.ERROR])\ndef test_a(reason):\n    assert actual is reason\n", False),
+        "enum_param_value": ("from trader_domain.codes import Reason\n@pytest.mark.parametrize('reason', [Reason.ERROR])\ndef test_a(reason):\n    assert actual == reason.value\n", True),
+        "enum_param_equal": ("from trader_domain.codes import Reason\n@pytest.mark.parametrize('reason', [Reason.ERROR])\ndef test_a(reason):\n    assert actual == reason\n", True),
+        "enum_evil_identity": ("from trader_domain.evil import Reason\nassert actual is Reason.ERROR\n", True),
+        "enum_data": ("from trader_domain.codes import Reason\nrows=[Reason.ERROR.value]\n", True),
+        "enum_data_literal_pin": ("from trader_domain.codes import Reason\nassert Reason.ERROR.value == 'error'\nrows=[Reason.ERROR.value]\n", False),
+        "enum_alias_identity": ("from trader_domain.codes import Reason\nexpected=Reason.ERROR\nassert actual is expected\n", False),
+        "enum_alias_value": ("from trader_domain.codes import Reason\nexpected=Reason.ERROR\nassert actual == expected.value\n", True),
+        "transitive_pins": (prefix + "assert subject.LIMIT == 3\nassert subject.LIMIT == subject.OTHER\nrows=[subject.OTHER]\n", False),
+        "unproved_cycle": (prefix + "assert subject.LIMIT == subject.OTHER\nrows=[subject.OTHER]\n", True),
+        "default_factory": ("from scripts.deploy import defaults as subject\nassert subject.PIN == subject.Pin(limit=3)\nrows=[subject.PIN]\n", True),
+        "module_identity": (prefix + "assert actual is subject.LIMIT\n", True),
+        "class_value_oracle": ("from trader_domain.codes import Reason\nrows=[Reason.ERROR]\n", True),
+        "uncalled_helper": (prefix + "def helper():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "helper_local_pin": (prefix + "def helper():\n    assert subject.LIMIT == 3\n    rows=[subject.LIMIT]\n", False),
+        "collected_test_pin": (prefix + "def test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", False),
+        "return_before_pin": (prefix + "def test_pin():\n    return\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "test_class_constructor": (prefix + "class TestPin:\n    def __init__(self): pass\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "test_class_new": (prefix + "class TestPin:\n    def __new__(cls): pass\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "test_class_assigned_constructor": (prefix + "class TestPin:\n    __init__ = factory\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "test_class_unknown_base": (prefix + "class TestPin(Unknown):\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "test_class_object_base": (prefix + "class TestPin(object):\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", False),
+        "test_class_disabled": (prefix + "class TestPin:\n    __test__ = False\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "test_class_disabled_outside": (prefix + "class TestPin:\n    def test_pin(self):\n        assert subject.LIMIT == 3\nTestPin.__test__ = False\nrows=[subject.LIMIT]\n", True),
+        "test_function_disabled": (prefix + "def test_pin():\n    assert subject.LIMIT == 3\ntest_pin.__test__ = False\nrows=[subject.LIMIT]\n", True),
+        "test_method_disabled_qualified": (prefix + "class TestPin:\n    def test_pin(self):\n        assert subject.LIMIT == 3\nTestPin.test_pin.__test__ = False\nrows=[subject.LIMIT]\n", True),
+        "test_method_enabled_qualified": (prefix + "class TestPin:\n    def test_pin(self):\n        assert subject.LIMIT == 3\nTestPin.test_pin.__test__ = True\nrows=[subject.LIMIT]\n", False),
+        "test_module_disabled": (prefix + "__test__ = False\ndef test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "test_module_enabled": (prefix + "__test__ = True\ndef test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", False),
+        "raise_before_pin": (prefix + "def test_pin():\n    raise ValueError()\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "false_assert_before_pin": (prefix + "def test_pin():\n    assert False\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "selected_branch_stop": (prefix + "def test_pin():\n    if False:\n        pass\n    else:\n        return\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "unknown_decorator": (prefix + "@replace_test\ndef test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "known_parametrize_pin": ("import pytest\n" + prefix + "@pytest.mark.parametrize('x', [1])\ndef test_pin(x):\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", False),
+        "fake_pytest_decorator": ("pytest=fake\n" + prefix + "@pytest.mark.parametrize('x', [1])\ndef test_pin(x):\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "marked_parametrize_pin": ("import pytest\n" + prefix + "@pytest.mark.parametrize('x', [pytest.param(1, marks=pytest.mark.skip)])\ndef test_pin(x):\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "skipped_test_pin": (prefix + "@pytest.mark.skip()\ndef test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "conditional_pin": (prefix + "def test_pin():\n    if False:\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+        "shadowed_definition": (prefix + "EXPECTED=subject.LIMIT\ndef unrelated():\n    EXPECTED=3\nassert subject.LIMIT == EXPECTED\n", True),
+        "shadowed_builtin": (prefix + "def list(x):\n    return subject.LIMIT\nassert subject.LIMIT == list([3])\n", True),
+        "if_expected_disguise": (prefix + "def expected():\n    if subject.LIMIT == 3:\n        return 3\n    return 4\n", True),
+        "path_literal_pin": ("from pathlib import Path\n" + prefix + "assert subject.LIB == Path('/usr/lib/x')\nrows=[subject.LIB]\n", False),
+        "path_literal_join_pin": ("import pathlib\n" + prefix + "assert subject.LIB == pathlib.PurePosixPath('/usr') / 'lib'\nrows=[subject.LIB]\n", False),
+        "path_computed_segment": ("from pathlib import Path\n" + prefix + "assert subject.LIB == Path(base)\nrows=[subject.LIB]\n", True),
+        "path_subject_segment": ("from pathlib import Path\n" + prefix + "assert subject.LIB == Path(subject.ROOT)\nrows=[subject.LIB]\n", True),
+        "path_keyword": ("from pathlib import Path\n" + prefix + "assert subject.LIB == Path('/x', strict=True)\nrows=[subject.LIB]\n", True),
+        "path_unbound_name": ("" + prefix + "assert subject.LIB == Path('/usr/lib/x')\nrows=[subject.LIB]\n", True),
+        "path_shadowed": ("from pathlib import Path\nPath = fake\n" + prefix + "assert subject.LIB == Path('/x')\nrows=[subject.LIB]\n", True),
+        "if_result_disguise": (prefix + "def test_a():\n    if subject.LIMIT == actual:\n        result = True\n    else:\n        result = False\n    assert result\n", True),
+    }
+    for name, (source, expected) in checks.items():
+        got = findings(source, name, {1} if name == "added_only" else None, modules.get)
+        if bool(got) != expected:
+            raise AssertionError((name, got, expected))
+    return len(checks)
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["--selfcheck"]:
+        print("SELF-ORACLE STATIC SELFCHECK PASS", selfcheck())
+    else:
+        issues = [issue for name in sys.argv[1:] for issue in findings(Path(name).read_text(encoding="utf-8"), name)]
+        print("\n".join(issues))
+        raise SystemExit(bool(issues))

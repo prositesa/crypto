@@ -2401,11 +2401,16 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                     )
                     engine.bind_order_machine(records)
                     records.bind_engine(engine)
+                    # The declared peer keeps EMITTING through evaluate: volatile
+                    # market/clock refresh is the production condition, and the
+                    # funding mark stays fresh under the unchanged 3 s bound.
+                    case.peer_quiet[0], case.peer_emitting[0] = False, True
                     try:
                         yield _ControlledManualChain(
                             active, risk, intake, plans, admission, records, engine, cycle, intent
                         )
                     finally:
+                        case.peer_quiet[0], case.peer_emitting[0] = True, False
                         admission.close()
                 finally:
                     funding.close()

@@ -1,0 +1,45 @@
+[
+ {
+  "name": "BASELINE",
+  "old": "",
+  "new": "",
+  "tests": [
+   "tests/unit/domain/test_held_row_reuse.py",
+   "tests/unit/marketdata/test_quality_publication.py",
+   "tests/unit/risk/test_market_source_event_cost.py::test_replacement_inside_one_event_is_refused_by_the_live_after_check"
+  ]
+ },
+ {
+  "name": "M4-dropped-post-current",
+  "old": "            raise TypeError(\"an exact original instrument or schedule pass is required\")\n        current(kind)\n        return result\n",
+  "new": "            raise TypeError(\"an exact original instrument or schedule pass is required\")\n        return result\n",
+  "tests": [
+   "tests/unit/risk/test_market_source_event_cost.py::test_replacement_inside_one_event_is_refused_by_the_live_after_check[leaf-slot]"
+  ]
+ },
+ {
+  "name": "M5c-no-decimal-text-compare",
+  "old": "        return str(value) == str(kept)\n",
+  "new": "        return True\n",
+  "tests": [
+   "tests/unit/domain/test_held_row_reuse.py::test_a_tampered_held_leaf_is_never_reused_and_never_reaches_the_new_value"
+  ]
+ },
+ {
+  "name": "M6-no-leaf-slot-census",
+  "old": "                or not all(map(is_, map(vars(leaf).get, leaf_names), leaf_slots))\n",
+  "new": "",
+  "tests": [
+   "tests/unit/risk/test_market_source_event_cost.py::test_replacement_inside_one_event_is_refused_by_the_live_after_check[leaf-slot]"
+  ]
+ },
+ {
+  "name": "Q1-M-no-witness",
+  "file": "src/trader_domain/quality_publication.py",
+  "old": "            if (\n                current is not None\n                and len(current) == len(witness)\n                and all(map(is_, current, witness))\n            ):\n                return copied\n",
+  "new": "            return copied\n",
+  "tests": [
+   "tests/unit/marketdata/test_quality_publication.py::test_a_source_changed_between_the_row_and_verdict_copies_gets_a_fresh_copy"
+  ]
+ }
+]

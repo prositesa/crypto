@@ -1,0 +1,1696 @@
+{
+ "label": "P6V-ATTR201-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_a_remove_record_carries_distinct_before_and_after_account_hashes",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_the_account_in_effect_cannot_be_removed",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_signout_drops_the_signed_out_accounts_canary",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.remove]",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.signout]",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_crash_between_record_and_effect_leaves_the_record_without_any_effect",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown[brain.account.signout]",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown[brain.account.remove]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[False]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[True]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_popped_queue_without_delivery_proof_is_not_relabelled_unsent",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-False]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-True]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-False]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-True]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[account]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[sid]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[operation]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[hash]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[tree]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[past]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[future]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[foreign]",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_unknown_detach_new_hello_or_elapsed_time_never_proves_cleanup",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_sending_cancel_retains_original_fence_input_until_late_clean_result",
+  "failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt",
+  "failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+  "failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+  "failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+  "failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources",
+  "failed: tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[absent]",
+  "failed: tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[refused]",
+  "failed: tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[declared]",
+  "failed: tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[os]",
+  "failed: tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[supervisor]",
+  "failed: tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[timeout]",
+  "failed: tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[recursion]",
+  "failed: tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[memory]",
+  "failed: tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[runtime]",
+  "failed: tests/unit/deploy/test_image_release_coupling.py::test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves",
+  "failed: tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+  "failed: tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+  "failed: tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+  "failed: tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+  "failed: tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+  "failed: tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+  "failed: tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+  "failed: tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+  "failed: tests/unit/service/test_brain_account_status.py::test_transient_installation_hold_preserves_owner_and_exact_compensation[before-publication]",
+  "failed: tests/unit/service/test_brain_account_status.py::test_transient_installation_hold_preserves_owner_and_exact_compensation[after-publication]",
+  "failed: tests/unit/service/test_brain_account_status.py::test_signout_retains_human_intent_before_actual_pending_status_retirement",
+  "failed: tests/unit/service/test_brain_account_status.py::test_signout_status_unlink_failure_retains_unknown_without_run",
+  "failed: tests/unit/service/test_brain_account_status.py::test_diagnostic_actual_signout_pending_refusal_origin",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_real_native_clock_intent_is_published_before_one_strict_check",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_report_then_done_retires_both_real_permits_before_completed_receipt",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_legacy_report_never_grants_probe_or_forecast_even_without_status_owner[False]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_legacy_report_never_grants_probe_or_forecast_even_without_status_owner[True]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[session]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[account]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[unbound-account]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[operation]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[context]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[version]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[tree]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[time]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[nonce]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_report_before_send_and_duplicate_report_are_refused",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_clean_negative_report_cannot_become_done_ok[False]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_clean_negative_report_cannot_become_done_ok[None]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_unsent_cancel_removes_queue_without_fabricating_cleanup_debt",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_sending_status_fences_quiescence_and_cancel_requires_exact_ack",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack[report]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack[ack]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_installation_hold_never_becomes_fake_context_io_corruption[before-pop]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_installation_hold_never_becomes_fake_context_io_corruption[during-check]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_real_retirement_uncertainty_never_promotes_completed_receipt[status]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_real_retirement_uncertainty_never_promotes_completed_receipt[login]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work[False]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work[True]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_same_validated_configuration_preserves_disabled_manual_status_preparation",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_completed_current_receipt_preserves_real_added_account_probe_and_budget_guards",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_cancel_cleanup_ack_requires_exact_current_empty_transient_tuple[reason]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_cancel_cleanup_ack_requires_exact_current_empty_transient_tuple[expiry]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_cancel_cleanup_ack_requires_exact_current_empty_transient_tuple[account]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_legacy_negative_revocation_is_account_bound_or_actual_provider_code_scoped[same-account]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_legacy_negative_revocation_is_account_bound_or_actual_provider_code_scoped[other-account]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_legacy_negative_revocation_is_account_bound_or_actual_provider_code_scoped[unbound-inventory]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_legacy_negative_revocation_is_account_bound_or_actual_provider_code_scoped[provider-version]",
+  "failed: tests/unit/service/test_brain_account_status_transport.py::test_status_shares_actual_configured_capacity_and_releases_only_owned_ack",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[different]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]",
+  "error: tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[expired]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[missing]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[corrupt]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[unexpected]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_held_queued_signin_start_cannot_block_its_real_cancel_relay",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned[missing]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned[expired]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_revokes_only_unsent_held_start_after_exact_channel_close",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit",
+  "error: tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit",
+  "failed: tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[False]",
+  "failed: tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[True]",
+  "failed: tests/unit/service/test_current_safety_owner_integration.py::test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal[False]",
+  "failed: tests/unit/service/test_current_safety_owner_integration.py::test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal[True]",
+  "failed: tests/unit/deploy/test_container_checks.py::test_source_identity_covers_every_actual_router_context_input",
+  "failed: tests/unit/deploy/test_container_checks.py::test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliases",
+  "failed: tests/unit/deploy/test_container_checks.py::test_copy_census_includes_all_seven_binary_context_inputs[none]",
+  "failed: tests/unit/deploy/test_release_tool.py::test_cli_unimplemented_runtime_verbs_stay_hold",
+  "failed: tests/unit/scaffold/test_linux_gate_router.py::test_root_qualification_rechecks_original_backend_lock_without_trusting_stage[missing]",
+  "failed: tests/unit/scaffold/test_linux_gate_router.py::test_native_artifact_copy_enforces_aggregate_budget_before_next_read"
+ ],
+ "started_utc": "2026-11-19T18:21:19.576749+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 249132,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 62.9,
+   "tail": "{\"files\": 2547, \"directories\": 204, \"skipped\": 0}",
+   "files": 2547,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 156.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "error": 2,
+     "failed": 144,
+     "passed": 14
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_a_remove_record_carries_distinct_before_and_after_account_hashes",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_the_account_in_effect_cannot_be_removed",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_signout_drops_the_signed_out_accounts_canary",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.remove]",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.signout]",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_crash_between_record_and_effect_leaves_the_record_without_any_effect",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown[brain.account.signout]",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown[brain.account.remove]",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[False]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[True]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_popped_queue_without_delivery_proof_is_not_relabelled_unsent",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-False]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-True]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-False]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-True]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[account]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[sid]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[operation]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[hash]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[tree]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[past]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[future]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[foreign]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_unknown_detach_new_hello_or_elapsed_time_never_proves_cleanup",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_sending_cancel_retains_original_fence_input_until_late_clean_result",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+      "kind": "failed",
+      "fingerprint": "bfd4722e29445426ecbd5f5c109c25d2b3b665fe40660a3995f3cb8e82ad9dc7",
+      "lines": [
+       "E       AttributeError: 'Supervisor' object has no attribute '_release_run'. Did you mean: '_release_owned'?"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+      "kind": "failed",
+      "fingerprint": "bfd4722e29445426ecbd5f5c109c25d2b3b665fe40660a3995f3cb8e82ad9dc7",
+      "lines": [
+       "E       AttributeError: 'Supervisor' object has no attribute '_release_run'. Did you mean: '_release_owned'?"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+      "kind": "failed",
+      "fingerprint": "bfd4722e29445426ecbd5f5c109c25d2b3b665fe40660a3995f3cb8e82ad9dc7",
+      "lines": [
+       "E       AttributeError: 'Supervisor' object has no attribute '_release_run'. Did you mean: '_release_owned'?"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources",
+      "kind": "failed",
+      "fingerprint": "bfd4722e29445426ecbd5f5c109c25d2b3b665fe40660a3995f3cb8e82ad9dc7",
+      "lines": [
+       "E       AttributeError: 'Supervisor' object has no attribute '_release_run'. Did you mean: '_release_owned'?"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[absent]",
+      "kind": "failed",
+      "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+      "lines": [
+       "E       AssertionError: assert 78 == 0",
+       "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+       "E        +    where <function main at 0x?> = image.main"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[refused]",
+      "kind": "failed",
+      "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+      "lines": [
+       "E       AssertionError: assert 78 == 0",
+       "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+       "E        +    where <function main at 0x?> = image.main"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[declared]",
+      "kind": "failed",
+      "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+      "lines": [
+       "E       AssertionError: assert 78 == 0",
+       "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+       "E        +    where <function main at 0x?> = image.main"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[os]",
+      "kind": "failed",
+      "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+      "lines": [
+       "E       AssertionError: assert 78 == 0",
+       "E        +  where 78 = <function main at 0x?>(('--serve',))",
+       "E        +    where <function main at 0x?> = image.main"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[supervisor]",
+      "kind": "failed",
+      "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+      "lines": [
+       "E       AssertionError: assert 78 == 0",
+       "E        +  where 78 = <function main at 0x?>(('--serve',))",
+       "E        +    where <function main at 0x?> = image.main"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[timeout]",
+      "kind": "failed",
+      "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+      "lines": [
+       "E       AssertionError: assert 78 == 0",
+       "E        +  where 78 = <function main at 0x?>(('--serve',))",
+       "E        +    where <function main at 0x?> = image.main"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[recursion]",
+      "kind": "failed",
+      "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+      "lines": [
+       "E       AssertionError: assert 78 == 0",
+       "E        +  where 78 = <function main at 0x?>(('--serve',))",
+       "E        +    where <function main at 0x?> = image.main"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[memory]",
+      "kind": "failed",
+      "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+      "lines": [
+       "E       AssertionError: assert 78 == 0",
+       "E        +  where 78 = <function main at 0x?>(('--serve',))",
+       "E        +    where <function main at 0x?> = image.main"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[runtime]",
+      "kind": "failed",
+      "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+      "lines": [
+       "E       AssertionError: assert 78 == 0",
+       "E        +  where 78 = <function main at 0x?>(('--serve',))",
+       "E        +    where <function main at 0x?> = image.main"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_release_coupling.py::test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves",
+      "kind": "failed",
+      "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+      "lines": [
+       "E       AssertionError: assert 78 == 0",
+       "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+       "E        +    where <function main at 0x?> = image.main"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status.py::test_transient_installation_hold_preserves_owner_and_exact_compensation[before-publication]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status.py::test_transient_installation_hold_preserves_owner_and_exact_compensation[after-publication]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status.py::test_signout_retains_human_intent_before_actual_pending_status_retirement",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status.py::test_signout_status_unlink_failure_retains_unknown_without_run",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status.py::test_diagnostic_actual_signout_pending_refusal_origin",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_real_native_clock_intent_is_published_before_one_strict_check",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_report_then_done_retires_both_real_permits_before_completed_receipt",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_legacy_report_never_grants_probe_or_forecast_even_without_status_owner[False]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_legacy_report_never_grants_probe_or_forecast_even_without_status_owner[True]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[session]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[account]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[unbound-account]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[operation]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[context]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[version]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[tree]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[time]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[nonce]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_report_before_send_and_duplicate_report_are_refused",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_clean_negative_report_cannot_become_done_ok[False]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_clean_negative_report_cannot_become_done_ok[None]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_unsent_cancel_removes_queue_without_fabricating_cleanup_debt",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_sending_status_fences_quiescence_and_cancel_requires_exact_ack",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack[report]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack[ack]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_installation_hold_never_becomes_fake_context_io_corruption[before-pop]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_installation_hold_never_becomes_fake_context_io_corruption[during-check]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_real_retirement_uncertainty_never_promotes_completed_receipt[status]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_real_retirement_uncertainty_never_promotes_completed_receipt[login]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work[False]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work[True]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_same_validated_configuration_preserves_disabled_manual_status_preparation",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_completed_current_receipt_preserves_real_added_account_probe_and_budget_guards",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_cancel_cleanup_ack_requires_exact_current_empty_transient_tuple[reason]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_cancel_cleanup_ack_requires_exact_current_empty_transient_tuple[expiry]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_cancel_cleanup_ack_requires_exact_current_empty_transient_tuple[account]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_legacy_negative_revocation_is_account_bound_or_actual_provider_code_scoped[same-account]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_legacy_negative_revocation_is_account_bound_or_actual_provider_code_scoped[other-account]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_legacy_negative_revocation_is_account_bound_or_actual_provider_code_scoped[unbound-inventory]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_legacy_negative_revocation_is_account_bound_or_actual_provider_code_scoped[provider-version]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_status_shares_actual_configured_capacity_and_releases_only_owned_ack",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+      "kind": "failed",
+      "fingerprint": "b43ca1853f0af57d6d2276baf08fdbc65158a266d8f37fd5f7daa41236cdb2a1",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: RUNNER_CONNECTION_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+      "kind": "failed",
+      "fingerprint": "b43ca1853f0af57d6d2276baf08fdbc65158a266d8f37fd5f7daa41236cdb2a1",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: RUNNER_CONNECTION_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[different]",
+      "kind": "failed",
+      "fingerprint": "ceb951dde772d61f20fb163bfae7044deaf0ccedf3cdbfd26eafd0a5aea1fb2c",
+      "lines": [
+       "E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED",
+       "E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]",
+      "kind": "failed",
+      "fingerprint": "ceb951dde772d61f20fb163bfae7044deaf0ccedf3cdbfd26eafd0a5aea1fb2c",
+      "lines": [
+       "E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED",
+       "E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]",
+      "kind": "error",
+      "fingerprint": "21cf601467b8dd269b9049a22cfd177f48426e5c5310d435a9efe52b930fe7b1",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "  |     result: TResult | None = func()",
+       "  |                              ~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "  |     lambda: runtest_hook(item=item, **kwds),",
+       "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     raise exception",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown",
+       "  |     yield",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     res = hook_impl.function(*args)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown",
+       "  |     collect_unraisable(item.config)",
+       "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+       "  | ExceptionGroup: multiple unraisable exception warnings (3 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_known_annotated_metadata.py\", line N, in collect_known_metadata",
+       "    |     res.update(annotation.__dict__)",
+       "    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed <socket.socket fd=21, family=1, type=1, proto=0, raddr=<tmp>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=21, family=1, type=1, proto=0, raddr=<tmp>: None",
+       "    |",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=21>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 3 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py\", line N, in _init_core_attrs",
+       "    |     self.core_schema = _getattr_no_parents(self._type, '__pydantic_core_schema__')",
+       "    |                        ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py\", line N, in _getattr_no_parents",
+       "    |     raise AttributeError(attribute)",
+       "    | AttributeError: __pydantic_core_schema__",
+       "    |",
+       "    | During handling of the above exception, another exception occurred:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/streams.py\", line N, in __del__",
+       "    |     warnings.warn(\"loop is closed\", ResourceWarning)",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: loop is closed"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+      "kind": "failed",
+      "fingerprint": "1e03f281fe58339778e1f729b248883d347b7212e8aa24cc295d10edec89cdd5",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE",
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_INSTALLATION_OWNER_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+      "kind": "failed",
+      "fingerprint": "b43ca1853f0af57d6d2276baf08fdbc65158a266d8f37fd5f7daa41236cdb2a1",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: RUNNER_CONNECTION_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[expired]",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[missing]",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[corrupt]",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[unexpected]",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+      "kind": "failed",
+      "fingerprint": "1e03f281fe58339778e1f729b248883d347b7212e8aa24cc295d10edec89cdd5",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE",
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_INSTALLATION_OWNER_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_held_queued_signin_start_cannot_block_its_real_cancel_relay",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+      "kind": "failed",
+      "fingerprint": "e81cd031b763552f959939ff5823f003448444bae45939d91331540181d0e656",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_UNCONFIRMED",
+       "E       AssertionError: assert not {1131: (<trader.agent.brain.runtime.Session object at 0x?>, <trader.sys.service.server._BrainChannel object at 0x?>, <Task finished name='Task-411' coro=<BrainServer._serve() done, defined at /work/src/trader/sys/service/server.py:N> exception=InstallationHistoryError('INSTALLATION_HISTORY_UNCONFIRMED')>)}",
+       "E        +  where {1131: (<trader.agent.brain.runtime.Session object at 0x?>, <trader.sys.service.server._BrainChannel object at 0x?>, <Task finished name='Task-411' coro=<BrainServer._serve() done, defined at /work/src/trader/sys/service/server.py:N> exception=InstallationHistoryError('INSTALLATION_HISTORY_UNCONFIRMED')>)} = <trader.sys.service.server.BrainServer object at 0x?>._connections",
+       "E        +    where <trader.sys.service.server.BrainServer object at 0x?> = <trader.sys.service.brain.BrainService object at 0x?>.server",
+       "E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED",
+       "E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned[missing]",
+      "kind": "failed",
+      "fingerprint": "71f092e0ef3f17655f7aac36d039c5dca5f2b59384850604b23fab14f8ad53c9",
+      "lines": [
+       "E               asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 4 expected bytes"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned[expired]",
+      "kind": "failed",
+      "fingerprint": "71f092e0ef3f17655f7aac36d039c5dca5f2b59384850604b23fab14f8ad53c9",
+      "lines": [
+       "E               asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 4 expected bytes"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_revokes_only_unsent_held_start_after_exact_channel_close",
+      "kind": "failed",
+      "fingerprint": "71f092e0ef3f17655f7aac36d039c5dca5f2b59384850604b23fab14f8ad53c9",
+      "lines": [
+       "E               asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 4 expected bytes"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+      "kind": "failed",
+      "fingerprint": "71f092e0ef3f17655f7aac36d039c5dca5f2b59384850604b23fab14f8ad53c9",
+      "lines": [
+       "E               asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 4 expected bytes"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+      "kind": "failed",
+      "fingerprint": "cf13a3be0e494b227efd98914ec08d82e5433b92563b53a9105adb8804f09bb3",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED'",
+       "E             Actual message: 'BRAIN_SESSION_RETIREMENT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit",
+      "kind": "failed",
+      "fingerprint": "cf13a3be0e494b227efd98914ec08d82e5433b92563b53a9105adb8804f09bb3",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED'",
+       "E             Actual message: 'BRAIN_SESSION_RETIREMENT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit",
+      "kind": "error",
+      "fingerprint": "3160a1f6056f79d78271b292379359508c4302f640fd13088c742d4383c4a7e8",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "  |     result: TResult | None = func()",
+       "  |                              ~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "  |     lambda: runtest_hook(item=item, **kwds),",
+       "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     raise exception",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown",
+       "  |     yield",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     res = hook_impl.function(*args)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown",
+       "  |     collect_unraisable(item.config)",
+       "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+       "  | ExceptionGroup: multiple unraisable exception warnings (7 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_known_annotated_metadata.py\", line N, in collect_known_metadata",
+       "    |     res.update(annotation.__dict__)",
+       "    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed <socket.socket fd=35, family=1, type=1, proto=0, laddr=<tmp>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=35, family=1, type=1, proto=0, laddr=<tmp>: None",
+       "    |",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_known_annotated_metadata.py\", line N, in collect_known_metadata",
+       "    |     res.update(annotation.__dict__)",
+       "    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed <socket.socket fd=36, family=1, type=1, proto=0, raddr=<tmp>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=36, family=1, type=1, proto=0, raddr=<tmp>: None",
+       "    |",
+       "    +---------------- 3 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=36>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 4 ----------------"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[False]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[True]",
+      "kind": "failed",
+      "fingerprint": "bcd329ff359fe7981622edc3b9a53972e4be95101ecf74daf60670c82c62564b",
+      "lines": [
+       "E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_current_safety_owner_integration.py::test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal[False]",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_current_safety_owner_integration.py::test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal[True]",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_source_identity_covers_every_actual_router_context_input",
+      "kind": "failed",
+      "fingerprint": "4004bda3e0393ddb663b15b4e08c1117a23fe9d757a500f9aab38b55d61830e9",
+      "lines": [
+       "E       AssertionError: assert {'deploy/router/safebox_state.py', 'deploy/router/sshd_config', 'deploy/router/.dockerignore', 'deploy/router/brain_root_policy.py', 'deploy/router/health.sh', 'deploy/router/brain_runtime_policy.py', 'deploy/router/supervisor_image.py', 'deploy/router/bootstrap.example.toml', 'deploy/router/brain_account_operations.py', 'deploy/router/entrypoint.sh', 'deploy/router/",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'deploy/router/trader_release.py'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'deploy/router/.dockerignore',",
+       "E               'deploy/router/Dockerfile',",
+       "E               'deploy/router/bootstrap.example.toml',",
+       "E               'deploy/router/brain_account_homes.py',",
+       "E               'deploy/router/brain_account_operations.py',",
+       "E               'deploy/router/brain_clock_probe.py',",
+       "E               'deploy/router/brain_release.py',",
+       "E               'deploy/router/brain_root_policy.py',",
+       "E               'deploy/router/brain_runtime_policy.py',",
+       "E               'deploy/router/brain_spawn_helper.py',",
+       "E               'deploy/router/brain_startup.py',",
+       "E               'deploy/router/brain_startup_coordinator.py',",
+       "E               'deploy/router/entrypoint.sh',",
+       "E               'deploy/router/health.sh',",
+       "E               'deploy/router/profile.sh',",
+       "E               'deploy/router/release_manifest.py',",
+       "E               'deploy/router/safebox_state.py',",
+       "E               'deploy/router/sshd_config',",
+       "E               'deploy/router/supervisor.py',",
+       "E               'deploy/router/supervisor_image.py',",
+       "E         -     'deploy/router/trader_release.py',",
+       "E               'deploy/router/wrappers.sh',",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliases",
+      "kind": "failed",
+      "fingerprint": "8fbc8af602159d5b1ca41ae18bc64adf03cca2dc24de10bd16ac061ce7f712d3",
+      "lines": [
+       "E       AssertionError: assert {'/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py', '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py', '/opt/trader/context-manifest.json': 'deploy/router/context-manifest.json', '/usr/local/lib/trader-vps/trader_release.py': 'deploy/router/trader_release.py', '/usr/local/lib/trader-vps/release_manifest.py': '",
+       "E",
+       "E         Common items:",
+       "E         {'/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',",
+       "E          '/etc/ssh/sshd_config': 'deploy/router/sshd_config',",
+       "E          '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.example.toml',",
+       "E          '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',",
+       "E          '/usr/local/lib/trader-vps/brain_account_homes.py': 'deploy/router/brain_account_homes.py',",
+       "E          '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',",
+       "E          '/usr/local/lib/trader-vps/brain_clock_probe.py': 'deploy/router/brain_clock_probe.py',",
+       "E          '/usr/local/lib/trader-vps/brain_release.py': 'deploy/router/brain_release.py',",
+       "E          '/usr/local/lib/trader-vps/brain_root_policy.py': 'deploy/router/brain_root_policy.py',",
+       "E          '/usr/local/lib/trader-vps/brain_runtime_policy.py': 'deploy/router/brain_runtime_policy.py',",
+       "E          '/usr/local/lib/trader-vps/brain_spawn_helper.py': 'deploy/router/brain_spawn_helper.py',",
+       "E          '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',",
+       "E          '/usr/local/lib/trader-vps/brain_startup_coordinator.py': 'deploy/router/brain_startup_coordinator.py',",
+       "E          '/usr/local/lib/trader-vps/safebox_state.py': 'deploy/router/safebox_state.py',",
+       "E          '/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py',",
+       "E          '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py',",
+       "E          '/usr/local/sbin/trader-brain': 'deploy/router/wrappers.sh',",
+       "E          '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',",
+       "E          '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',",
+       "E          '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh'}",
+       "E         Differing items:",
+       "E         {'/usr/local/sbin/trader-release': 'deploy/router/trader_release.py'} != {'/usr/local/sbin/trader-release': 'deploy/router/supervisor_image.py'}",
+       "E         Left contains 5 more items:",
+       "E         {'/opt/trader/context-manifest.json': 'deploy/router/context-manifest.json',",
+       "E          '/usr/local/lib/python3.14/site-packages/deploy/router/release_manifest.py': 'deploy/router/release_manifest.py',",
+       "E          '/usr/local/lib/python3.14/site-packages/deploy/router/trader_release.py': 'deploy/router/trader_release.py',",
+       "E          '/usr/local/lib/trader-vps/release_manifest.py': 'deploy/router/release_manifest.py',",
+       "E          '/usr/local/lib/trader-vps/trader_release.py': 'deploy/router/trader_release.py'}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         -     '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh',",
+       "E         -     '/etc/ssh/sshd_config': 'deploy/router/sshd_config',",
+       "E         -     '/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',",
+       "E               '/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py',",
+       "E               '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py',",
+       "E         -     '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',",
+       "E         -     '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',",
+       "E         -     '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',",
+       "E         -     '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.example.toml',",
+       "E         +     '/opt/trader/context-manifest.json': 'deploy/router/context-manifest.json',",
+       "E         +     '/usr/local/lib/trader-vps/trader_release.py': 'deploy/router/trader_release.py',",
+       "E         +     '/usr/local/lib/trader-vps/release_manifest.py': 'deploy/router/release_manifest.py',",
+       "E         +     '/usr/local/lib/python3.14/site-packages/deploy/router/trader_release.py': 'deploy/router/trader_release.py',",
+       "E         +     '/usr/local/lib/python3.14/site-packages/deploy/router/release_manifest.py': 'deploy/router/release_manifest.py',",
+       "E               '/usr/local/lib/trader-vps/brain_spawn_helper.py': 'deploy/router/brain_spawn_helper.py',",
+       "E               '/usr/local/lib/trader-vps/brain_root_policy.py': 'deploy/router/brain_root_policy.py',",
+       "E               '/usr/local/lib/trader-vps/brain_release.py': 'deploy/router/brain_release.py',",
+       "E         +     '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',",
+       "E         +     '/usr/local/lib/trader-vps/safebox_state.py': 'deploy/router/safebox_state.py',",
+       "E               '/usr/local/lib/trader-vps/brain_account_homes.py': 'deploy/router/brain_account_homes.py',",
+       "E         -     '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',",
+       "E               '/usr/local/lib/trader-vps/brain_clock_probe.py': 'deploy/router/brain_clock_probe.py',",
+       "E         +     '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',",
+       "E               '/usr/local/lib/trader-vps/brain_runtime_policy.py': 'deploy/router/brain_runtime_policy.py',",
+       "E         -     '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',",
+       "E               '/usr/local/lib/trader-vps/brain_startup_coordinator.py': 'deploy/router/brain_startup_coordinator.py',",
+       "E         +     '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.example.toml',",
+       "E         +     '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',",
+       "E         +     '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',",
+       "E               '/usr/local/sbin/trader-brain': 'deploy/router/wrappers.sh',",
+       "E         +     '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',",
+       "E         -     '/usr/local/sbin/trader-release': 'deploy/router/supervisor_image.py',",
+       "E         ?                                                      ^^^  ^^ -------",
+       "E         +     '/usr/local/sbin/trader-release': 'deploy/router/trader_release.py',",
+       "E         ?                                                      ^^^^  ^^^^^^",
+       "E         -     '/usr/local/lib/trader-vps/safebox_state.py': 'deploy/router/safebox_state.py',",
+       "E         +     '/etc/ssh/sshd_config': 'deploy/router/sshd_config',",
+       "E         +     '/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',",
+       "E         +     '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh',",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_copy_census_includes_all_seven_binary_context_inputs[none]",
+      "kind": "failed",
+      "fingerprint": "810c3ca3d2e093decda29134345e5db7df6d648d248e4022a5affabddf93a28e",
+      "lines": [
+       "E                   scripts.container_checks.ControlError: CONTEXT_COPY_SCOPE"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_release_tool.py::test_cli_unimplemented_runtime_verbs_stay_hold",
+      "kind": "failed",
+      "fingerprint": "9730980ba7fa91e45f96fb7838eae060585235987e5615abfaaf8fe9671c5085",
+      "lines": [
+       "E       AssertionError: assert {'state': 'REFUSED', 'reason': 'RELEASE_COMMAND_REFUSED'} == {'state': 'HOLD', 'reason': 'NATIVE_RUNTIME_VERB_UNAVAILABLE'}",
+       "E",
+       "E         Differing items:",
+       "E         {'state': 'REFUSED'} != {'state': 'HOLD'}",
+       "E         {'reason': 'RELEASE_COMMAND_REFUSED'} != {'reason': 'NATIVE_RUNTIME_VERB_UNAVAILABLE'}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         -     'state': 'HOLD',",
+       "E         ?               ^^^",
+       "E         +     'state': 'REFUSED',",
+       "E         ?               ^^^^^^",
+       "E         -     'reason': 'NATIVE_RUNTIME_VERB_UNAVAILABLE',",
+       "E         +     'reason': 'RELEASE_COMMAND_REFUSED',",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_linux_gate_router.py::test_root_qualification_rechecks_original_backend_lock_without_trusting_stage[missing]",
+      "kind": "failed",
+      "fingerprint": "95a8584f153b459d7714bb1e390fe055a743553429e858680a947acaf44f18f0",
+      "lines": [
+       "E   _role_wheel_verifier.BundleError: bundle complete wheel lock required"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_linux_gate_router.py::test_native_artifact_copy_enforces_aggregate_budget_before_next_read",
+      "kind": "failed",
+      "fingerprint": "95a8584f153b459d7714bb1e390fe055a743553429e858680a947acaf44f18f0",
+      "lines": [
+       "E   _role_wheel_verifier.BundleError: bundle complete wheel lock required"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

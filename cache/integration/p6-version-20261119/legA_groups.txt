@@ -1,0 +1,428 @@
+﻿outcomes {'failed': 172, 'passed': 18433, 'skipped': 1} deselected 0
+findings 173
+FINDING step pytest-A failed with exit 1
+--- by file
+  37 tests/unit/service/test_brain_account_status_transport.py
+  24 tests/unit/scaffold/test_linux_gate_precondition.py
+  24 tests/unit/service/test_brain_installation_refresh.py
+  20 tests/unit/brain/test_status_cancel_cleanup_lifetime.py
+  10 tests/unit/deploy/test_image_release_coupling.py
+   9 tests/unit/service/test_brain_installation_factory.py
+   8 tests/unit/brain/test_admin_accounts.py
+   7 tests/unit/service/test_brain_account_status.py
+   7 tests/unit/service/test_brain_context_startup_recovery.py
+   6 tests/unit/service/test_brain_account_production.py
+   4 tests/unit/deploy/test_brain_clock_observer_lifecycle.py
+   3 tests/unit/brain/test_admin_account_rules.py
+   3 tests/unit/deploy/test_container_checks.py
+   2 tests/unit/scaffold/test_linux_gate_router.py
+   2 tests/unit/service/test_brain_status_listener.py
+   2 tests/unit/service/test_current_safety_owner_integration.py
+   1 tests/unit/deploy/test_entrypoint_static.py
+   1 tests/unit/deploy/test_release_tool.py
+   1 tests/unit/scaffold/test_linux_gate_retire.py
+   1 tests/unit/scaffold/test_linux_si9_root_control.py
+--- by fingerprint 26
+== bcd329ff359f x77 e.g. tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup
+     E               trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE
+== 7ae42ccb7d45 x22 e.g. tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict
+     E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+== 1df0e4f7d255 x18 e.g. tests/unit/brain/test_admin_account_rules.py::test_a_remove_record_carries_distinct_before_and_after_account_hashes
+     E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE
+== 47f701e99bdd x7 e.g. tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]
+     E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}
+     E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'
+     E
+     E             - FULLY_PUBLISHED_AND_FSYNCED
+     E             + UNEXPECTED
+== e9a24a657a48 x6 e.g. tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[os]
+     E       AssertionError: assert 78 == 0
+     E        +  where 78 = <function main at 0x?>(('--serve',))
+     E        +    where <function main at 0x?> = image.main
+== 148feea270bf x6 e.g. tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold[expired]
+     E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED
+== bfd4722e2944 x4 e.g. tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses
+     E       AttributeError: 'Supervisor' object has no attribute '_release_run'. Did you mean: '_release_owned'?
+== 989415399948 x4 e.g. tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[absent]
+     E       AssertionError: assert 78 == 0
+     E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))
+     E        +    where <function main at 0x?> = image.main
+== 71f092e0ef3f x4 e.g. tests/unit/service/test_brain_installation_refresh.py::test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned[missing]
+     E               asyncio.exceptions.IncompleteReadError: 0 bytes read on a total of 4 expected bytes
+== b43ca1853f0a x3 e.g. tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection
+     E           trader.agent.brain.runtime.RuntimeRefusedError: RUNNER_CONNECTION_CHANGED
+== 95a8584f153b x2 e.g. tests/unit/scaffold/test_linux_gate_router.py::test_root_qualification_rechecks_original_backend_lock_without_trusting_stage[missing]
+     E   _role_wheel_verifier.BundleError: bundle complete wheel lock required
+== ceb951dde772 x2 e.g. tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[different]
+     E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED
+     E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED
+== 1e03f281fe58 x2 e.g. tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel
+     E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE
+     E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_INSTALLATION_OWNER_REQUIRED
+== cf13a3be0e49 x2 e.g. tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start
+     E           AssertionError: Regex pattern did not match.
+     E             Expected regex: 'LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED'
+     E             Actual message: 'BRAIN_SESSION_RETIREMENT_REFUSED'
+== f6ee2c5f92c5 x2 e.g. tests/unit/service/test_current_safety_owner_integration.py::test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal[False]
+     E           asyncio.exceptions.CancelledError
+     E                   TimeoutError
+== d605bb9423b2 x1 e.g. tests/unit/deploy/test_container_checks.py::test_source_identity_covers_every_actual_router_context_input
+     E       AssertionError: assert {'deploy/router/brain_account_operations.py', 'deploy/router/brain_runtime_policy.py', 'deploy/router/supervisor_image.py', 'deploy/router/safebox_state.py', 'deploy/router/brain_clock_probe.py', 'deploy/router/release_manifest.py', 'deploy/router/bootstrap.example.tom
+     E
+     E         Extra items in the right set:
+     E         'deploy/router/trader_release.py'
+     E
+     E         Full diff:
+     E           {
+     E               'deploy/router/.dockerignore',
+     E               'deploy/router/Dockerfile',
+     E               'deploy/router/adv12_keyowner.py',
+     E               'deploy/router/adv12_pins.py',
+     E               'deploy/router/bootstrap.example.toml',
+     E               'deploy/router/brain_account_homes.py',
+     E               'deploy/router/brain_account_operations.py',
+     E               'deploy/router/brain_clock_probe.py',
+     E               'deploy/router/brain_release.py',
+     E               'deploy/router/brain_root_policy.py',
+     E               'deploy/router/brain_runtime_policy.py',
+     E               'deploy/router/brain_spawn_helper.py',
+     E               'deploy/router/brain_startup.py',
+     E               'deploy/router/brain_startup_coordinator.py',
+     E               'deploy/router/entrypoint.sh',
+     E               'deploy/router/health.sh',
+     E               'deploy/router/profile.sh',
+     E               'deploy/router/release_manifest.py',
+     E               'deploy/router/safebox_state.py',
+     E               'deploy/router/sbox_health.py',
+     E               'deploy/router/sshd_config',
+     E               'deploy/router/supervisor.py',
+     E               'deploy/router/supervisor_image.py',
+     E         -     'deploy/router/trader_release.py',
+     E               'deploy/router/wrappers.sh',
+     E           }
+== cc2c2f8969da x1 e.g. tests/unit/deploy/test_container_checks.py::test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliases
+     E       AssertionError: assert {'/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py', '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py', '/opt/trader/context-manifest.json': 'deploy/router/context-manifest.json', '/usr/local/lib/trader-vps/trade
+     E
+     E         Common items:
+     E         {'/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',
+     E          '/etc/ssh/sshd_config': 'deploy/router/sshd_config',
+     E          '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.example.toml',
+     E          '/usr/local/bin/trader-sbox-health': 'deploy/router/sbox_health.py',
+     E          '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',
+     E          '/usr/local/lib/trader-vps/adv12_keyowner.py': 'deploy/router/adv12_keyowner.py',
+     E          '/usr/local/lib/trader-vps/adv12_pins.py': 'deploy/router/adv12_pins.py',
+     E          '/usr/local/lib/trader-vps/brain_account_homes.py': 'deploy/router/brain_account_homes.py',
+     E          '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',
+     E          '/usr/local/lib/trader-vps/brain_clock_probe.py': 'deploy/router/brain_clock_probe.py',
+     E          '/usr/local/lib/trader-vps/brain_release.py': 'deploy/router/brain_release.py',
+     E          '/usr/local/lib/trader-vps/brain_root_policy.py': 'deploy/router/brain_root_policy.py',
+     E          '/usr/local/lib/trader-vps/brain_runtime_policy.py': 'deploy/router/brain_runtime_policy.py',
+     E          '/usr/local/lib/trader-vps/brain_spawn_helper.py': 'deploy/router/brain_spawn_helper.py',
+     E          '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',
+     E          '/usr/local/lib/trader-vps/brain_startup_coordinator.py': 'deploy/router/brain_startup_coordinator.py',
+     E          '/usr/local/lib/trader-vps/safebox_state.py': 'deploy/router/safebox_state.py',
+     E          '/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py',
+     E          '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py',
+     E          '/usr/local/sbin/trader-brain': 'deploy/router/wrappers.sh',
+     E          '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',
+     E          '/usr/local/sbin/trader-safebox': 'deploy/router/wrappers.sh',
+     E          '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',
+     E          '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh'}
+     E         Differing items:
+     E         {'/usr/local/sbin/trader-release': 'deploy/router/trader_release.py'} != {'/usr/local/sbin/trader-release': 'deploy/router/supervisor_image.py'}
+     E         Left contains 5 more items:
+     E         {'/opt/trader/context-manifest.json': 'deploy/router/context-manifest.json',
+     E          '/usr/local/lib/python3.14/site-packages/deploy/router/release_manifest.py': 'deploy/router/release_manifest.py',
+     E          '/usr/local/lib/python3.14/site-packages/deploy/router/trader_release.py': 'deploy/router/trader_release.py',
+     E          '/usr/local/lib/trader-vps/release_manifest.py': 'deploy/router/release_manifest.py',
+     E          '/usr/local/lib/trader-vps/trader_release.py': 'deploy/router/trader_release.py'}
+     E
+     E         Full diff:
+     E           {
+     E         -     '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh',
+     E         -     '/etc/ssh/sshd_config': 'deploy/router/sshd_config',
+     E         -     '/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',
+     E               '/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py',
+     E               '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py',
+     E         -     '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',
+     E         -     '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',
+     E         -     '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',
+     E         -     '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.example.toml',
+     E         +     '/opt/trader/context-manifest.json': 'deploy/router/context-manifest.json',
+     E         +     '/usr/local/lib/trader-vps/trader_release.py': 'deploy/router/trader_release.py',
+     E         +     '/usr/local/lib/trader-vps/release_manifest.py': 'deploy/router/release_manifest.py',
+     E         +     '/usr/local/lib/python3.14/site-packages/deploy/router/trader_release.py': 'deploy/router/trader_release.py',
+     E         +     '/usr/local/lib/python3.14/site-packages/deploy/router/release_manifest.py': 'deploy/router/release_manifest.py',
+     E               '/usr/local/lib/trader-vps/brain_spawn_helper.py': 'deploy/router/brain_spawn_helper.py',
+     E               '/usr/local/lib/trader-vps/brain_root_policy.py': 'deploy/router/brain_root_policy.py',
+     E               '/usr/local/lib/trader-vps/brain_release.py': 'deploy/router/brain_release.py',
+     E         +     '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',
+     E         +     '/usr/local/lib/trader-vps/safebox_state.py': 'deploy/router/safebox_state.py',
+     E         +     '/usr/local/lib/trader-vps/adv12_keyowner.py': 'deploy/router/adv12_keyowner.py',
+     E         +     '/usr/local/lib/trader-vps/adv12_pins.py': 'deploy/router/adv12_pins.py',
+     E               '/usr/local/lib/trader-vps/brain_account_homes.py': 'deploy/router/brain_account_homes.py',
+     E         -     '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',
+     E               '/usr/local/lib/trader-vps/brain_clock_probe.py': 'deploy/router/brain_clock_probe.py',
+     E         +     '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',
+     E               '/usr/local/lib/trader-vps/brain_runtime_policy.py': 'deploy/router/brain_runtime_policy.py',
+     E         -     '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',
+     E               '/usr/local/lib/trader-vps/brain_startup_coordinator.py': 'deploy/router/brain_startup_coordinator.py',
+     E         +     '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.example.toml',
+     E         +     '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',
+     E         +     '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',
+     E               '/usr/local/sbin/trader-brain': 'deploy/router/wrappers.sh',
+     E               '/usr/local/sbin/trader-safebox': 'deploy/router/wrappers.sh',
+     E         +     '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',
+     E         -     '/usr/local/sbin/trader-release': 'deploy/router/supervisor_image.py',
+     E         -     '/usr/local/lib/trader-vps/safebox_state.py': 'deploy/router/safebox_state.py',
+     E               '/usr/local/bin/trader-sbox-health': 'deploy/router/sbox_health.py',
+     E         -     '/usr/local/lib/trader-vps/adv12_keyowner.py': 'deploy/router/adv12_keyowner.py',
+     E         -     '/usr/local/lib/trader-vps/adv12_pins.py': 'deploy/router/adv12_pins.py',
+     E         +     '/usr/local/sbin/trader-release': 'deploy/router/trader_release.py',
+     E         +     '/etc/ssh/sshd_config': 'deploy/router/sshd_config',
+     E         +     '/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',
+== 810c3ca3d2e0 x1 e.g. tests/unit/deploy/test_container_checks.py::test_copy_census_includes_all_seven_binary_context_inputs[none]
+     E                   scripts.container_checks.ControlError: CONTEXT_COPY_SCOPE
+== 0cc0b5df15b8 x1 e.g. tests/unit/deploy/test_entrypoint_static.py::test_every_router_file_the_dockerfile_copies_is_admitted_by_dockerignore
+     E           AssertionError: context-manifest.json
+     E           assert not True
+     E            +  where True = _dockerignore_excludes('context-manifest.json')
+== f2d9343f28d1 x1 e.g. tests/unit/deploy/test_release_tool.py::test_cli_unimplemented_runtime_verbs_stay_hold
+     E       AssertionError: assert {'state': 'REFUSED', 'reason': 'RELEASE_COMMAND_REFUSED'} == {'state': 'HOLD', 'reason': 'NATIVE_RUNTIME_VERB_UNAVAILABLE'}
+     E
+     E         Differing items:
+     E         {'reason': 'RELEASE_COMMAND_REFUSED'} != {'reason': 'NATIVE_RUNTIME_VERB_UNAVAILABLE'}
+     E         {'state': 'REFUSED'} != {'state': 'HOLD'}
+     E
+     E         Full diff:
+     E           {
+     E         -     'state': 'HOLD',
+     E         ?               ^^^
+     E         +     'state': 'REFUSED',
+     E         ?               ^^^^^^
+     E         -     'reason': 'NATIVE_RUNTIME_VERB_UNAVAILABLE',
+     E         +     'reason': 'RELEASE_COMMAND_REFUSED',
+     E           }
+== 26bb0548cc48 x1 e.g. tests/unit/scaffold/test_linux_gate_precondition.py::test_s1_is_untouched_and_s2_s3_sit_before_their_effects
+     E       AssertionError: assert {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4', 'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460', 'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d', 'target_answer_p
+     E
+     E         Common items:
+     E         {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',
+     E          'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+     E          'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',
+     E          'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d'}
+     E         Differing items:
+     E         {'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460'} != {'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096'}
+     E
+     E         Full diff:
+     E           {
+     E               '_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',
+     E         -     'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096',
+     E         +     'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460',
+     E               'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d',
+     E               'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',
+     E               'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+     E           }
+== f11a79eac97b x1 e.g. tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified
+     E       FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'
+== a943be0374f8 x1 e.g. tests/unit/scaffold/test_linux_gate_retire.py::test_clean_fence_success_path_and_other_cases_are_unchanged
+     E       AssertionError: assert {'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f', '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1', '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66
+     E
+     E         Common items:
+     E         {'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',
+     E          'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',
+     E          '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',
+     E          '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',
+     E          '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',
+     E          '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',
+     E          '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',
+     E          '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',
+     E          '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',
+     E          '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',
+     E          '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',
+     E          '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',
+     E          '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',
+     E          '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',
+     E          'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+     E          'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',
+     E          'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',
+     E          'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',
+     E          'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f'}
+     E         Differing items:
+     E         {'_ROOT_ROLE_START': '855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3'} != {'_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa'}
+     E         {'router_role_inner_main': '404dbbd69b171a94a72e60362e073571fe4c8f549352df397ed8d967c4f9c35b'} != {'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269'}
+     E         {'_router_role_run': 'bb86e4e3bf03a94671a7b308169cf370e700cce4e2ae21ab399bc08c3f2ec822'} != {'_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67'}
+     E         {'_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc'} != {'_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08'}
+     E
+     E         Full diff:
+     E           {
+     E         +     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',
+     E         +     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',
+     E         +     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',
+     E         +     '_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc',
+     E         +     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',
+     E         +     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',
+     E         +     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',
+     E         +     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',
+     E               '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',
+     E         +     '_ROOT_ROLE_START': '855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3',
+     E         -     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',
+     E         -     '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa',
+     E               '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',
+     E               'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',
+     E               'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',
+     E               'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',
+     E         +     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+     E         +     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',
+     E               '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',
+     E         +     '_router_role_run': 'bb86e4e3bf03a94671a7b308169cf370e700cce4e2ae21ab399bc08c3f2ec822',
+     E         +     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',
+     E         +     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',
+     E         -     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',
+     E         -     '_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67',
+     E         -     'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269',
+     E         -     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',
+     E         -     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',
+     E         -     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',
+     E               '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',
+     E         +     'router_role_inner_main': '404dbbd69b171a94a72e60362e073571fe4c8f549352df397ed8d967c4f9c35b',
+     E         -     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',
+     E         -     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',
+     E         -     '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',
+     E         -     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',
+     E         -     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',
+     E               'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',
+     E         -     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',
+     E         -     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+     E           }
+== f003ee93d995 x1 e.g. tests/unit/scaffold/test_linux_si9_root_control.py::test_role_library_rows_are_exactly_the_image_library_files_with_their_copy_modes
+     E       AssertionError: assert {'supervisor.py': 420, 'supervisor_image.py': 420, 'trader_release.py': 420, 'release_manifest.py': 420, 'brain_spawn_helper.py': 420, 'brain_root_policy.py': 420, 'brain_release.py': 420, 'brain_account_operations.py': 420, 'safebox_state.py': 420, 'adv12_keyowner.py'
+     E
+     E         Common items:
+     E         {'adv12_keyowner.py': 420,
+     E          'adv12_pins.py': 420,
+     E          'brain_account_homes.py': 365,
+     E          'brain_account_operations.py': 420,
+     E          'brain_clock_probe.py': 365,
+     E          'brain_release.py': 420,
+     E          'brain_root_policy.py': 420,
+     E          'brain_runtime_policy.py': 420,
+     E          'brain_spawn_helper.py': 420,
+     E          'brain_startup.py': 420,
+     E          'brain_startup_coordinator.py': 420,
+     E          'safebox_state.py': 420,
+     E          'supervisor.py': 420,
+     E          'supervisor_image.py': 420}
+     E         Left contains 2 more items:
+     E         {'release_manifest.py': 420, 'trader_release.py': 420}
+     E
+     E         Full diff:
+     E           {
+     E               'supervisor.py': 420,
+     E               'supervisor_image.py': 420,
+     E         +     'trader_release.py': 420,
+     E         +     'release_manifest.py': 420,
+     E               'brain_spawn_helper.py': 420,
+     E               'brain_root_policy.py': 420,
+     E               'brain_release.py': 420,
+     E               'brain_account_operations.py': 420,
+     E         +     'safebox_state.py': 420,
+     E         +     'adv12_keyowner.py': 420,
+     E         +     'adv12_pins.py': 420,
+     E               'brain_account_homes.py': 365,
+     E               'brain_clock_probe.py': 365,
+     E               'brain_startup.py': 420,
+     E               'brain_runtime_policy.py': 420,
+     E               'brain_startup_coordinator.py': 420,
+     E         -     'safebox_state.py': 420,
+     E         -     'adv12_keyowner.py': 420,
+     E         -     'adv12_pins.py': 420,
+     E           }
+== 0551db940965 x1 e.g. tests/unit/service/test_brain_installation_refresh.py::test_valid_projection_cannot_heal_existing_owner_or_context_debt[broken]
+     + Exception Group Traceback (most recent call last):
+       |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line N, in from_call
+       |     result: TResult | None = func()
+       |                              ~~~~^^
+       |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line N, in <lambda>
+       |     lambda: runtest_hook(item=item, **kwds),
+       |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line N, in __call__
+       |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+       |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line N, in _hookexec
+       |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+       |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line N, in _multicall
+       |     raise exception
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line N, in _multicall
+       |     teardown.throw(exception)
+       |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line N, in pytest_runtest_call
+       |     yield
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line N, in _multicall
+       |     teardown.throw(exception)
+       |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line N, in pytest_runtest_call
+       |     return (yield)
+       |             ^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line N, in _multicall
+       |     teardown.throw(exception)
+       |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line N, in run_old_style_hookwrapper
+       |     return result.get_result()
+       |            ~~~~~~~~~~~~~~~~~^^
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line N, in get_result
+       |     raise exc.with_traceback(tb)
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line N, in run_old_style_hookwrapper
+       |     res = yield
+       |           ^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line N, in _multicall
+       |     teardown.throw(exception)
+       |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line N, in pytest_runtest_call
+       |     return (yield)
+       |             ^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line N, in _multicall
+       |     res = hook_impl.function(*args)
+       |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line N, in pytest_runtest_call
+       |     collect_unraisable(item.config)
+       |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+       |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line N, in collect_unraisable
+       |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+       | ExceptionGroup: multiple unraisable exception warnings (6 sub-exceptions)
+       +-+---------------- 1 ----------------
+         | Traceback (most recent call last):
+         |   File "/usr/local/lib/python3.14/inspect.py", line N, in _signature_from_function
+         |     for offset, name in enumerate(positional[non_default_count:]):
+         |                         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         | ResourceWarning: unclosed <socket.socket fd=205, family=1, type=1, proto=0, raddr=<tmp>
+         |
+         | The above exception was the direct cause of the following exception:
+         |
+         | Traceback (most recent call last):
+         |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line N, in collect_unraisable
+         |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+         |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=205, family=1, type=1, proto=0, raddr=<tmp>: None
+         |
+         +---------------- 2 ----------------
+         | Traceback (most recent call last):
+         |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line N, in __del__
+         |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+         |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=205>
+         |
+         | The above exception was the direct cause of the following exception:
+         |
+         | Traceback (most recent call last):
+         |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line N, in collect_unraisable
+         |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+         |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None
+== 1ddf5c26eac3 x1 e.g. tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close
+     E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_UNCONFIRMED
+     E       AssertionError: assert not {1131: (<trader.agent.brain.runtime.Session object at 0x?>, <trader.sys.service.server._BrainChannel object at 0x?>, <Task finished name='Task-30381' coro=<BrainServer._serve() done, defined at /work/src/trader/sys/service/server.py:N> exception=InstallationHistory
+     E        +  where {1131: (<trader.agent.brain.runtime.Session object at 0x?>, <trader.sys.service.server._BrainChannel object at 0x?>, <Task finished name='Task-30381' coro=<BrainServer._serve() done, defined at /work/src/trader/sys/service/server.py:N> exception=InstallationHistoryError('INSTALLATI
+     E        +    where <trader.sys.service.server.BrainServer object at 0x?> = <trader.sys.service.brain.BrainService object at 0x?>.server
+     E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED
+     E                   trader.sys.service.brain_installation_history.InstallationHistoryError: INSTALLATION_HISTORY_UNCONFIRMED

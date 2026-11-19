@@ -1,0 +1,6 @@
+x86 Docker leg A, Python 3.14.8, test_diag_measure_r4 (diag only, never committed); best = min of trials, collector off
+carrier c0025ed99b (DIAG-R4-MEASURE-BEFORE-A): book_top 2010 us mean / 1352 best; mark_frame_3 7511 / 4426; quality_pass 79.6 ms / 62.1 ms (65 rows); series bar held100 33.6 ms, held400 37.2 ms
+4a first form, leaf classes in full plans (DIAG-R4-MEASURE-AFTER4A-A): book_top 1911 / 1426; mark_frame_3 5979 / 3861; quality 72.8 / 66.6 ms
+4a narrow leaf slot census c0e1df6dd1 (ITER-C85C4-5): book_top 1372 / 1036; mark_frame_3 3660 / 3461; quality 75.1 / 62.1 ms; series 29.2 / 40.7 ms
+4a + 4b Q1 afa3f117a6 (DIAG-R4-MEASURE-AFTER4B-A): book_top 1170 / 1011; mark_frame_3 3279 / 2820; quality 50.6 / 40.1 ms; series 21.3 / 27.2 ms
+(laptop had 4-5 other gate containers running: means are noisy, best-of is the comparable figure)

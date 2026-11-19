@@ -1,0 +1,49 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_627fbda6-04c-4/.claude/worktrees/pg-7564e3",
+ "label": "P6PORTAL-7564-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P6PORTAL-7564-B",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/safebox/frozen",
+  "tests/unit/brain/test_adminwire.py",
+  "tests/unit/dash"
+ ],
+ "before": {
+  "utc": "2026-11-19T17:22:48Z",
+  "head": "7564e3e08e2afc66f68883cf9aa0472fdd27bbc8",
+  "tree": "e492a87da1a624a3bb52612f57d8b079a38159f7",
+  "status_porcelain": [],
+  "tracked_files": 2558,
+  "tracked_index_sha256": "9e415cb8f987e4df5643b66bc70cbea99f667dfc7a4d827e6da4cac80c1af907"
+ },
+ "after": {
+  "utc": "2026-11-19T18:19:19Z",
+  "head": "7564e3e08e2afc66f68883cf9aa0472fdd27bbc8",
+  "tree": "e492a87da1a624a3bb52612f57d8b079a38159f7",
+  "status_porcelain": [],
+  "tracked_files": 2558,
+  "tracked_index_sha256": "9e415cb8f987e4df5643b66bc70cbea99f667dfc7a4d827e6da4cac80c1af907"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "  - failed: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+  "  - failed: tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+  "  - failed: tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+  "  - failed: tests/unit/dash/test_assets.py::test_file_backed_runner_reaps_its_session_leader_and_stops_inherited_output_holder[exit]",
+  "  - failed: tests/unit/dash/test_assets.py::test_file_backed_runner_reaps_its_session_leader_and_stops_inherited_output_holder[failed]",
+  "RED P6PORTAL-7564-B: pytest-B: 8 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

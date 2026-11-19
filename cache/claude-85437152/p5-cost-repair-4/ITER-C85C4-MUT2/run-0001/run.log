@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+MUTANT BASELINE GREEN 0 ['97 passed in 5.23s']
+MUTANT M4-dropped-post-current RED 1 ['1 failed in 3.70s']
+MUTANT M5c-no-decimal-text-compare RED 1 ['1 failed in 0.85s']
+MUTANT M6-no-leaf-slot-census RED 1 ['1 failed in 3.41s']
+MUTANT Q1-M-no-witness RED 1 ['1 failed in 2.30s']
+MUTATION_RESULTS [["BASELINE", "GREEN", 0, ["97 passed in 5.23s"]], ["M4-dropped-post-current", "RED", 1, ["1 failed in 3.70s"]], ["M5c-no-decimal-text-compare", "RED", 1, ["1 failed in 0.85s"]], ["M6-no-leaf-slot-census", "RED", 1, ["1 failed in 3.41s"]], ["Q1-M-no-witness", "RED", 1, ["1 failed in 2.30s"]]]
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T17:16:25.138778+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160396, "steps": {"snapshot": {"exit": 0, "seconds": 25.2, "tail": "{\"files\": 2602, \"directories\": 204, \"skipped\": 0}", "files": 2602, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "run": {"exit": 0, "seconds": 28.3, "tail": ""}}}

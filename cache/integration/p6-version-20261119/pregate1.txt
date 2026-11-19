@@ -1,0 +1,27 @@
+﻿SELF-ORACLE-HELPER-SHA256 e84448772033c67fc0927c5d41ad23431b7fc0ad75e2a15ff6871bf4699a7934
+base e51544b90a25655c35fe04e01b3c1be2cd498bd1 merge-base e51544b90, HEAD 94cba4a23, 202 changed files (174 .py)
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\deploy\test_entrypoint_static.py:583: error: Non-overlapping equality check (left operand type: "tuple[str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str]", right operand type: "tuple[str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str]")  [comparison-overlap]
+  Found 1 error in 1 file (checked 174 source files)
+ - tests/unit/brain/test_adminwire.py:453: unpinned subject constant trader_domain.health_wire.MAX_FRAME_BYTES in fixture/row/oracle
+ - tests/unit/brain/test_canary_verdict_journal.py:118: unpinned subject constant trader_domain.brain_records.RECORD_PAIRS in fixture/row/oracle
+ - tests/unit/brain/test_records.py:508: unpinned subject constant trader_domain.brain_records.RecordKind.INSTALLATION_OBSERVATION in fixture/row/oracle
+ - tests/unit/brain/test_records.py:509: unpinned subject constant trader_domain.brain_records.RecordKind.VERSION_STATUS_CONSUMPTION in fixture/row/oracle
+ - tests/unit/brain/test_records.py:515: unpinned subject constant trader_domain.brain_records.RecordKind.INSTALLATION_OBSERVATION in fixture/row/oracle
+ - tests/unit/brain/test_records.py:516: unpinned subject constant trader_domain.brain_records.RecordKind.VERSION_STATUS_CONSUMPTION in fixture/row/oracle
+ - tests/unit/dash/test_core.py:231: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/dash/test_core.py:96: unpinned subject constant trader.sys.service.server.CORE_PEER_UIDS in fixture/row/oracle
+ - tests/unit/deploy/test_image_supervisor.py:1442: unpinned subject constant deploy.router.supervisor_image.DEPLOY_UID in fixture/row/oracle
+ - tests/unit/deploy/test_image_supervisor.py:1500: unpinned subject constant deploy.router.supervisor_image.DEPLOY_UID in fixture/row/oracle
+ - tests/unit/deploy/test_release_tool.py:759: unpinned subject constant deploy.router.trader_release.RELEASES in fixture/row/oracle
+ - tests/unit/domain/test_brain_records_installation.py:54: unpinned subject constant trader_domain.brain_records.RECORD_PAIRS in fixture/row/oracle
+ - tests/unit/domain/test_brain_records_installation.py:54: unpinned subject constant trader_domain.brain_records.RecordKind.INSTALLATION_OBSERVATION in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:1007: unpinned subject constant trader_domain.portal_devices.DEFAULT_DEVICE_POLICY in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:827: unpinned subject constant trader_domain.portal_devices.DEFAULT_DEVICE_POLICY in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:840: unpinned subject constant trader_domain.portal_security.DEFAULT_REQUEST_POLICY in fixture/row/oracle
+ - tests/unit/service/test_brain_current_status_version.py:184: unpinned subject constant trader_domain.brain_wire.FRAME_HEADER_BYTES in fixture/row/oracle
+ - tests/unit/service/test_brain_current_status_version.py:205: unpinned subject constant trader_domain.brain_wire.LinkVerb.ACCOUNT_CHECK in fixture/row/oracle
+ - tests/unit/service/test_brain_current_status_version.py:205: unpinned subject constant trader_domain.brain_wire.LinkVerb.HELLO in fixture/row/oracle
+ - tests/unit/service/test_brain_current_status_version.py:99: unpinned subject constant trader_domain.brain_wire.LinkVerb.ACCOUNT_CHECK in fixture/row/oracle

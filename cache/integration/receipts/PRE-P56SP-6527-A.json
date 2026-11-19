@@ -1,0 +1,52 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_627fbda6-04c-3/.cache/p56r",
+ "label": "PRE-P56SP-6527-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P56SP-6527-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_sync_state.py",
+  "tests/unit/test_laptop_consolidation.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T13:02:04Z",
+  "head": "65275d212eea3a42e323f290004d234631e1d9e7",
+  "tree": "8e1271f9c45f79b9b6333b0791a55d7fae5480c1",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "cc7160f1de92a14f54fa0f474a3041080c5b8fb182b604ab3e6d7321f78b3308"
+ },
+ "after": {
+  "utc": "2026-11-19T13:13:24Z",
+  "head": "65275d212eea3a42e323f290004d234631e1d9e7",
+  "tree": "8e1271f9c45f79b9b6333b0791a55d7fae5480c1",
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "cc7160f1de92a14f54fa0f474a3041080c5b8fb182b604ab3e6d7321f78b3308"
+ },
+ "scope": {
+  "base": "656b55342db2bbe74e35d7a96ce2a5a806371c17",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_sync_state.py",
+   "tests/unit/test_laptop_consolidation.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/scaffold/test_sync_state.py::test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[False]",
+  "  - failed: tests/unit/scaffold/test_sync_state.py::test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[True]",
+  "RED PRE-P56SP-6527-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

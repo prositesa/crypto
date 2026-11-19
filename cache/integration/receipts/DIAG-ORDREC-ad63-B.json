@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-or-ad63",
+ "label": "DIAG-ORDREC-ad63-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-ORDREC-ad63-B",
+  "--",
+  "tests/unit/brain/test_admin.py",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T13:19:17Z",
+  "head": "ad63612361321204be5648717ac837fe41fccb90",
+  "tree": "61c5f36080559c14ae417b1f24cc303f18890ebd",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "93f9623eae6b1dc432e77bb96b7d8151e21ec4f65548be7988021563a64bf9ef"
+ },
+ "after": {
+  "utc": "2026-11-19T13:22:00Z",
+  "head": "ad63612361321204be5648717ac837fe41fccb90",
+  "tree": "61c5f36080559c14ae417b1f24cc303f18890ebd",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "93f9623eae6b1dc432e77bb96b7d8151e21ec4f65548be7988021563a64bf9ef"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "RED DIAG-ORDREC-ad63-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

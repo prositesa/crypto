@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-diag-74c9",
+ "label": "DIAG-COLDCTL-74c9-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-COLDCTL-74c9-A",
+  "--",
+  "tests/unit/ctl/test_diag_cold_paper_service_import.py",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T12:58:27Z",
+  "head": "74c9ebb22ffa47ba19fd1e0c8059bff21b9b0d0d",
+  "tree": "75116e6f3246728ffab5328135750d6f6ee3a421",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "135cf2d1ba1d74c38dea2519c5a860c9074f21527faeac3540c417116331feca"
+ },
+ "after": {
+  "utc": "2026-11-19T13:00:16Z",
+  "head": "74c9ebb22ffa47ba19fd1e0c8059bff21b9b0d0d",
+  "tree": "75116e6f3246728ffab5328135750d6f6ee3a421",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "135cf2d1ba1d74c38dea2519c5a860c9074f21527faeac3540c417116331feca"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/ctl/test_diag_cold_paper_service_import.py::test_diag_cold_paper_service_import[alone]",
+  "  - failed: tests/unit/ctl/test_diag_cold_paper_service_import.py::test_diag_cold_paper_service_import[route]",
+  "  - failed: tests/unit/ctl/test_diag_cold_paper_service_import.py::test_diag_cold_paper_service_import[check]",
+  "RED DIAG-COLDCTL-74c9-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

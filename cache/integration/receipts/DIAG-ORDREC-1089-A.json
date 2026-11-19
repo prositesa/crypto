@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-or-1089",
+ "label": "DIAG-ORDREC-1089-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-ORDREC-1089-A",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T12:53:21Z",
+  "head": "10896e1b08900ce721a2a69b8e15edf5b687d0b7",
+  "tree": "5d080e84936131c81c78c57ec04a93f3000b96f4",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "550451926de77189901e60bc738e94a775eec20acd68243f1349209381b203e7"
+ },
+ "after": {
+  "utc": "2026-11-19T12:55:09Z",
+  "head": "10896e1b08900ce721a2a69b8e15edf5b687d0b7",
+  "tree": "5d080e84936131c81c78c57ec04a93f3000b96f4",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "550451926de77189901e60bc738e94a775eec20acd68243f1349209381b203e7"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "RED DIAG-ORDREC-1089-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

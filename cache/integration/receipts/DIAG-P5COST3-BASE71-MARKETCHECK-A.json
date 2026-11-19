@@ -1,0 +1,50 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/c3-base71b",
+ "label": "DIAG-P5COST3-BASE71-MARKETCHECK-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5COST3-BASE71-MARKETCHECK-A",
+  "--",
+  "--tb=short",
+  "tests/unit/marketcheck",
+  "tests/integration/marketdata/test_replay_backfill.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T13:02:28Z",
+  "head": "71df17530972209c2d7a3b6c53dffa389cc2622c",
+  "tree": "650f8dc874ee04c263294eac6bea4b5da0cdfa6b",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "28f68de9a508bb72c3e80db152fef244b0a469d8a5e1ad5daf5580293ade4c38"
+ },
+ "after": {
+  "utc": "2026-11-19T13:04:15Z",
+  "head": "71df17530972209c2d7a3b6c53dffa389cc2622c",
+  "tree": "650f8dc874ee04c263294eac6bea4b5da0cdfa6b",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "28f68de9a508bb72c3e80db152fef244b0a469d8a5e1ad5daf5580293ade4c38"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/marketcheck/test_runner.py::test_the_default_run_subscribes_the_streams_of_the_reference_set",
+  "  - failed: tests/unit/marketcheck/test_runner.py::test_the_watch_set_is_taken_over_before_the_hub_can_apply_its_own",
+  "  - failed: tests/unit/marketcheck/test_runner_observation.py::test_the_observation_starts_the_hub_applies_the_watch_set_and_stops_it_on_leaving",
+  "  - failed: tests/unit/marketcheck/test_runner_observation.py::test_the_default_watch_set_is_left_to_the_hub_when_the_plan_names_nothing",
+  "  - failed: tests/unit/marketcheck/test_runner_observation.py::test_a_hub_that_was_running_is_not_stopped_and_gets_its_watch_set_back",
+  "  - failed: tests/unit/marketcheck/test_runner_observation.py::test_an_error_inside_the_block_still_stops_a_hub_that_was_started_here",
+  "  - failed: tests/unit/marketcheck/test_runner_observation.py::test_a_cancellation_while_the_hub_is_starting_stops_it_and_ends_the_entry",
+  "  - failed: tests/unit/marketcheck/test_runner_observation.py::test_a_cancelled_block_stops_the_hub_when_it_is_left",
+  "  - failed: tests/unit/marketcheck/test_runner_observation.py::test_the_facts_of_an_observation_cover_the_window_since_it_began",
+  "  - failed: tests/unit/marketcheck/test_runner_observation.py::test_the_reads_of_the_check_are_the_time_and_the_book_tickers_of_both_hosts",
+  "  - failed: tests/unit/marketcheck/test_runner_observation.py::test_after_a_429_the_remaining_reads_are_not_sent_and_say_so",
+  "RED DIAG-P5COST3-BASE71-MARKETCHECK-A: pytest-A: 40 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

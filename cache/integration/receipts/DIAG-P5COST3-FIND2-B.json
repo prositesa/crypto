@@ -1,0 +1,52 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/c3-find1",
+ "label": "DIAG-P5COST3-FIND2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5COST3-FIND2-B",
+  "--",
+  "--tb=short",
+  "tests/architecture",
+  "tests/integration/marketdata/test_replay_backfill.py",
+  "tests/support",
+  "tests/unit/ctl"
+ ],
+ "before": {
+  "utc": "2026-11-19T12:16:32Z",
+  "head": "c213ff511bed962ede3531214d24e5480a52b35b",
+  "tree": "31d105725176ceb7d730f3f2bb245d915ba2320d",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "2a42f12ad13428a7311d49bf81273de59725bb9aca8e6e9dbe55336131f96ddc"
+ },
+ "after": {
+  "utc": "2026-11-19T12:48:36Z",
+  "head": "c213ff511bed962ede3531214d24e5480a52b35b",
+  "tree": "31d105725176ceb7d730f3f2bb245d915ba2320d",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "2a42f12ad13428a7311d49bf81273de59725bb9aca8e6e9dbe55336131f96ddc"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error[12]",
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_ctrl_c_ends_the_window_prints_the_verdict_and_is_not_an_error[18]",
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_ctrl_c_closes_the_hub_and_every_session",
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_after_ctrl_c_the_exit_code_follows_the_final_state[FAIL-1]",
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_after_ctrl_c_the_exit_code_follows_the_final_state[UNKNOWN-3]",
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_ctrl_c_before_the_first_observation_is_not_verified_and_not_an_error",
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_a_second_ctrl_c_is_the_interrupt_of_asyncio_run_and_exits_four",
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_a_run_that_cannot_start_exits_four_and_shows_only_the_type_of_the_error",
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_the_sample_names_the_worst_symbols_first_and_counts_every_state",
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_the_sample_of_a_healthy_hub_has_no_worst_symbol",
+  "  - failed: tests/unit/ctl/test_market_watch.py::test_all_lists_every_scored_symbol_in_the_final_verdict_and_the_default_does_not",
+  "RED DIAG-P5COST3-FIND2-B: pytest-B: 252 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_market_source_event_cost.py
+......................................................                   [100%]
+54 passed in 29.55s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T13:00:39.833084+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 169104, "steps": {"snapshot": {"exit": 0, "seconds": 31.4, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 32.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 54}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN PRE-P5COST3-c65fec65-DELTA-A: pytest-A

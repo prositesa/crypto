@@ -1,0 +1,266 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_runtime_inputs.py tests/unit/service/test_paper_funding_cut_currentness.py -k view-PAPER_HUB or test_original_data_slots or test_nearer_native --tb=short
+F.FFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_native_cache_authenticates_view_origin_before_getter_or_method_donor[view-PAPER_HUB_ORIGINAL_READS_REQUIRED] _
+tests/unit/service/test_runtime_inputs.py:799: in test_native_cache_authenticates_view_origin_before_getter_or_method_donor
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_runtime_inputs.py:791: in scenario
+    quotes.quote(key)
+src/trader/risk/native_paper.py:6537: in quote
+    current(self, allow_closed=False)
+src/trader/risk/native_paper.py:6585: in current
+    selected = originals(self._repository, self, "quote")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:6112: in originals
+    selected = gateway(repository, owner, name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:5927: in operation
+    result: object = selected(source, repository, owner, name)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:1071: in require_native_quote_consumer
+    selected: FunctionType = carrier(self, repository, owner, name)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:7622: in require
+    origin, binding = _economic_bound(source)
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:6394: in _economic_bound
+    return _bound(source)
+           ^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:6135: in _bound
+    _core_metadata(origin)
+src/trader/sys/service/paper_financial_source.py:6130: in _core_metadata
+    _FUNDING["require_source"](origin.funding, origin.market, origin.keys)
+src/trader/sys/service/paper_funding.py:757: in require_source
+    origin = _OWNER_ORIGIN(self)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_funding.py:681: in _origin
+    _check(origin)
+src/trader/sys/service/paper_funding.py:429: in _check
+    _LINKS(source, hub)
+src/trader/admin/ctl/market_source.py:633: in _check_links
+    _quote_statistics_source_check(self, hub)
+src/trader/admin/ctl/market_source.py:3413: in _quote_statistics_source_check
+    metadata = metadata_reader(hub)
+               ^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2402: in _quote_statistics_24h_metadata
+    origin = require(self)
+             ^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2182: in require
+    originals()
+src/trader/marketdata/session.py:2615: in originals
+    raise error(
+E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=MarketHub mro_same=True mro_elem_same=True len=60/60 cache=False changed=['view'] added=[]]
+_ test_original_data_slots_refuse_before_a_donated_property_and_restore[record_serializer] _
+tests/unit/service/test_paper_funding_cut_currentness.py:492: in test_original_data_slots_refuse_before_a_donated_property_and_restore
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_funding_cut_currentness.py:487: in scenario
+    case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+src/trader/sys/service/paper_funding.py:767: in validate
+    origin = _OWNER_ORIGIN(self)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_funding.py:681: in _origin
+    _check(origin)
+src/trader/sys/service/paper_funding.py:429: in _check
+    _LINKS(source, hub)
+src/trader/admin/ctl/market_source.py:633: in _check_links
+    _quote_statistics_source_check(self, hub)
+src/trader/admin/ctl/market_source.py:3413: in _quote_statistics_source_check
+    metadata = metadata_reader(hub)
+               ^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2402: in _quote_statistics_24h_metadata
+    origin = require(self)
+             ^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2182: in require
+    originals()
+src/trader/marketdata/session.py:2615: in originals
+    raise error(
+E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=ContractRecord mro_same=True mro_elem_same=True len=40/39 cache=False changed=[] added=['model_dump_json']]
+_ test_original_data_slots_refuse_before_a_donated_property_and_restore[record_field] _
+tests/unit/service/test_paper_funding_cut_currentness.py:492: in test_original_data_slots_refuse_before_a_donated_property_and_restore
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_funding_cut_currentness.py:487: in scenario
+    case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+src/trader/sys/service/paper_funding.py:767: in validate
+    origin = _OWNER_ORIGIN(self)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_funding.py:681: in _origin
+    _check(origin)
+src/trader/sys/service/paper_funding.py:429: in _check
+    _LINKS(source, hub)
+src/trader/admin/ctl/market_source.py:633: in _check_links
+    _quote_statistics_source_check(self, hub)
+src/trader/admin/ctl/market_source.py:3413: in _quote_statistics_source_check
+    metadata = metadata_reader(hub)
+               ^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2402: in _quote_statistics_24h_metadata
+    origin = require(self)
+             ^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2182: in require
+    originals()
+src/trader/marketdata/session.py:2615: in originals
+    raise error(
+E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=ContractRecord mro_same=True mro_elem_same=True len=40/39 cache=False changed=[] added=['tick_size']]
+_ test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__] _
+tests/unit/service/test_paper_funding_cut_currentness.py:805: in test_nearer_native_record_storage_property_refuses_before_getter_then_restores
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_funding_cut_currentness.py:793: in scenario
+    case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+src/trader/sys/service/paper_funding.py:767: in validate
+    origin = _OWNER_ORIGIN(self)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_funding.py:681: in _origin
+    _check(origin)
+src/trader/sys/service/paper_funding.py:429: in _check
+    _LINKS(source, hub)
+src/trader/admin/ctl/market_source.py:633: in _check_links
+    _quote_statistics_source_check(self, hub)
+src/trader/admin/ctl/market_source.py:3413: in _quote_statistics_source_check
+    metadata = metadata_reader(hub)
+               ^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2402: in _quote_statistics_24h_metadata
+    origin = require(self)
+             ^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2182: in require
+    originals()
+src/trader/marketdata/session.py:2615: in originals
+    raise error(
+E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=ContractRecord mro_same=False mro_elem_same=False len=39/39 cache=False changed=[] added=[]]
+_ test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__pydantic_extra__] _
+tests/unit/service/test_paper_funding_cut_currentness.py:805: in test_nearer_native_record_storage_property_refuses_before_getter_then_restores
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_funding_cut_currentness.py:765: in scenario
+    async with _actual_wire(monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_funding_cut_currentness.py:123: in _actual_wire
+    async with wiring.runtime(rig.clock) as runtime:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/market_real_wiring.py:379: in runtime
+    hub = MarketHub(
+src/trader/marketdata/session.py:597: in __init__
+    else _new_quote_statistics_origin(self, parts.stats, parts.clock),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2102: in create
+    originals()
+src/trader/marketdata/session.py:2615: in originals
+    raise error(
+E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=ContractRecord mro_same=False mro_elem_same=True len=39/39 cache=False changed=[] added=[]]
+_ test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__pydantic_private__] _
+tests/unit/service/test_paper_funding_cut_currentness.py:805: in test_nearer_native_record_storage_property_refuses_before_getter_then_restores
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_funding_cut_currentness.py:765: in scenario
+    async with _actual_wire(monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_funding_cut_currentness.py:123: in _actual_wire
+    async with wiring.runtime(rig.clock) as runtime:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/market_real_wiring.py:379: in runtime
+    hub = MarketHub(
+src/trader/marketdata/session.py:597: in __init__
+    else _new_quote_statistics_origin(self, parts.stats, parts.clock),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2102: in create
+    originals()
+src/trader/marketdata/session.py:2615: in originals
+    raise error(
+E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=ContractRecord mro_same=False mro_elem_same=True len=39/39 cache=False changed=[] added=[]]
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[view-PAPER_HUB_ORIGINAL_READS_REQUIRED]
+FAILED tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore[record_serializer]
+FAILED tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore[record_field]
+FAILED tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]
+FAILED tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__pydantic_extra__]
+FAILED tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__pydantic_private__]
+6 failed, 1 passed, 58 deselected in 34.99s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T12:52:18.617173+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 315524, "steps": {"snapshot": {"exit": 0, "seconds": 73.8, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 37.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 1}, "deselected": 58, "failures": [{"id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[view-PAPER_HUB_ORIGINAL_READS_REQUIRED]", "kind": "failed", "fingerprint": "d6f8f7530353565328b965ac6b5caa61f0c6b37465cef8f55b286b49763ed25f", "lines": ["E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=MarketHub mro_same=True mro_elem_same=True len=60/60 cache=False changed=['view'] added=[]]"]}, {"id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore[record_serializer]", "kind": "failed", "fingerprint": "cec81397839b67bf273ad30888db9ad86c3d3474f6cf1fa74eab0898e304ceb1", "lines": ["E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=ContractRecord mro_same=True mro_elem_same=True len=40/39 cache=False changed=[] added=['model_dump_json']]"]}, {"id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore[record_field]", "kind": "failed", "fingerprint": "be21907538fe9410a634c9d27a9091693247f2a798240a87706a4fb386c11c86", "lines": ["E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=ContractRecord mro_same=True mro_elem_same=True len=40/39 cache=False changed=[] added=['tick_size']]"]}, {"id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]", "kind": "failed", "fingerprint": "5d65c0e564747be6fa37a62465c2f29e8f218e2753bfd96d9dade31d67cefb4b", "lines": ["E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=ContractRecord mro_same=False mro_elem_same=False len=39/39 cache=False changed=[] added=[]]"]}, {"id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__pydantic_extra__]", "kind": "failed", "fingerprint": "d453eea642b2e5426cf11fa5fa78b1722e11d74524a371471f1445d3c4436140", "lines": ["E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=ContractRecord mro_same=False mro_elem_same=True len=39/39 cache=False changed=[] added=[]]"]}, {"id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__pydantic_private__]", "kind": "failed", "fingerprint": "d453eea642b2e5426cf11fa5fa78b1722e11d74524a371471f1445d3c4436140", "lines": ["E   trader_domain.market_ports.MarketRestError: 24h statistics defining DATA changed [DIAG owner=ContractRecord mro_same=False mro_elem_same=True len=39/39 cache=False changed=[] added=[]]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[view-PAPER_HUB_ORIGINAL_READS_REQUIRED]
+  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore[record_serializer]
+  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore[record_field]
+  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]
+  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__pydantic_extra__]
+  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__pydantic_private__]
+RED DIAG-M24-35d3-A: pytest-A: 7 finding(s)

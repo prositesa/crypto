@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/c3-delta",
+ "label": "PRE-P5COST3-c65fec65-DELTA-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P5COST3-c65fec65-DELTA-A",
+  "--",
+  "tests/unit/risk/test_market_source_event_cost.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T13:00:31Z",
+  "head": "c65fec65b876313f8271f94bc2b7c8270d1745c3",
+  "tree": "0762303dfe1e32184fb9991f47013ed18a52d5f8",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "ebb6fd5fc5bf09521c3acc6c5d6ea997062bd4df69cefabf26823fce4891918a"
+ },
+ "after": {
+  "utc": "2026-11-19T13:01:48Z",
+  "head": "c65fec65b876313f8271f94bc2b7c8270d1745c3",
+  "tree": "0762303dfe1e32184fb9991f47013ed18a52d5f8",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "ebb6fd5fc5bf09521c3acc6c5d6ea997062bd4df69cefabf26823fce4891918a"
+ },
+ "scope": {
+  "base": "c213ff511",
+  "delta": true,
+  "required": [
+   "tests/unit/risk/test_market_source_event_cost.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P5COST3-c65fec65-DELTA-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

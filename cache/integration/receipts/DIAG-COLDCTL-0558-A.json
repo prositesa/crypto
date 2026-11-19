@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-cold-0558",
+ "label": "DIAG-COLDCTL-0558-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-COLDCTL-0558-A",
+  "--",
+  "tests/unit/service/test_native_paper_contract_prices.py",
+  "tests/architecture/test_ctl_risk_scope.py",
+  "-k",
+  "first_price_import or loads_no_credentials_in_a_cold_interpreter",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T13:08:41Z",
+  "head": "05580d3feb8f6b5925218440a96ac95c8ea27377",
+  "tree": "38e9ee5182cd9a74cc153187e74ec6f0d9814c93",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "16b413776ef9e37e5c71540bcfcc825dfa857d008d7c85c6abf168da6fe048b9"
+ },
+ "after": {
+  "utc": "2026-11-19T13:11:14Z",
+  "head": "05580d3feb8f6b5925218440a96ac95c8ea27377",
+  "tree": "38e9ee5182cd9a74cc153187e74ec6f0d9814c93",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "16b413776ef9e37e5c71540bcfcc825dfa857d008d7c85c6abf168da6fe048b9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "RED DIAG-COLDCTL-0558-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

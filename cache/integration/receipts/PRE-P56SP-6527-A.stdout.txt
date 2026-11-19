@@ -1,0 +1,196 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_sync_state.py tests/unit/test_laptop_consolidation.py
+..................................CTL_RISK_GATE_OBSERVATION={"format": "test.cold-risk-gate-observation.v1", "source_sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f", "rows": [{"kind": "gate_report", "codes": [], "caller": {"function": "evaluate_gates", "line": 1904, "file": "src/trader_domain/risk_evaluate.py", "local_presence": {}}, "consumed": {"now_utc_ns": 1795093409344820360, "spec": {"present": true, "as_of_utc_ns": 1795093409105292606, "onboard_ms": 1567965300000}, "market_present": true, "mark": {"present": true, "as_of_utc_ns": 1795093408978949934, "funding_rate": "0.0001"}, "book_bounds": {"present": true, "max_price_age_ns": 4000000000, "max_account_age_ns": 10000000000}, "gate_bounds": {"present": true, "depth_snapshot_max_age_ns": 5000000000, "operating_max_age_ns": 3000000000, "instrument_max_age_ns": 3600000000000, "fee_max_age_ns": null, "bracket_max_age_ns": 3600000000000}, "liquidity_source": "MARKET_VIEW", "volume": {"present": true, "as_of_utc_ns": 1795093409142991456}, "top": {"present": true, "as_of_utc_ns": 1795093408987534535}, "depth": {"present": true, "as_of_utc_ns": 1795093409109513800, "band_fraction": "0.005"}}}], "frame_counts": {"require": 43, "fresh": 12, "run": 1}, "errors": [], "valid": true, "limits": "Local original-Code monitoring; overhead, no performance qualification.", "global_events_unchanged": true, "tool_owners_restored": true}
+...................................... [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+............................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_sync_state.py::test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[False]", "kind": "failed", "fingerprint": "d208039495c8af91ab2a297158ce8ed31d6c6604bd11a7074d12b2efba97b2b6", "lines": ["E           AssertionError: assert not ({'--patch', '-M', '-C', '--find-renames', '-p'} & {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'})", "E            +  where {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'} = set(['git', '-c', 'core.quotepath=off', '-C', 'inert-public-tree', 'diff-tree', '--stdin', '-r', '-z', '--no-renames', '--no-abbrev', '--no-commit-id', '-m', '--root'])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_sync_state.py::test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[True]", "kind": "failed", "fingerprint": "d208039495c8af91ab2a297158ce8ed31d6c6604bd11a7074d12b2efba97b2b6", "lines": ["E           AssertionError: assert not ({'--patch', '-M', '-C', '--find-renames', '-p'} & {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'})", "E            +  where {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'} = set(['git', '-c', 'core.quotepath=off', '-C', 'inert-public-tree', 'diff-tree', '--stdin', '-r', '-z', '--no-renames', '--no-abbrev', '--no-commit-id', '-m', '--root'])"]}
+.......................................... [ 98%]
+.......................                                                  [100%]
+=================================== FAILURES ===================================
+_ test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[False] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76a72a1d0750>
+protected = False
+
+    @pytest.mark.parametrize("protected", [False, True])
+    def test_prestatus_merge_history_is_metadata_only_and_refuses_known_object(
+        monkeypatch: pytest.MonkeyPatch, protected: bool
+    ) -> None:
+        """p56-sync-privacy: the fence screens the incoming commits' changes and the merge bases,
+        not the repository's whole history; every step stays object names and tree metadata."""
+        calls: list[str] = []
+        oid = "007735c8c2f6a76bc7e5788597dbf8b32228b47f" if protected else "b" * 40
+    
+        def runner(argv: Sequence[str], **kwargs: Any) -> Done:
+            command = sync.git_subcommand(argv)
+            calls.append(command)
+            if command == "rev-list":
+                assert list(argv[-4:]) == ["a" * 40, "--not", "HEAD", "--branches"]
+                assert "--objects" not in argv
+                return Done(0, ("c" * 40 + "\n").encode())
+            if command == "diff-tree":
+                assert {"--stdin", "--no-renames", "--no-commit-id", "-m", "--root"} <= set(argv)
+                assert not {"-p", "--patch", "-M", "-C", "--find-renames"} & set(argv)
+                assert kwargs["stdin"] == ("c" * 40 + "\n").encode()
+                return Done(0, f":000000 100644 {'0' * 40} {oid} A\0public.txt\0".encode())
+            if command == "merge-base":
+                assert list(argv[-3:]) == ["--all", "HEAD", "a" * 40]
+                return Done(0, ("d" * 40 + "\n").encode())
+            assert command == "ls-tree"
+            assert "-l" not in argv
+            assert "--long" not in argv
+            return Done(0, b"100644 blob " + b"b" * 40 + b"\tpublic.txt\0")
+    
+        subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+        with monkeypatch.context() as no_io:
+            _metadata_no_physical_access(no_io)
+            if protected:
+                with pytest.raises(sync.WorktreePrivacyError, match="protected merge history"):
+                    sync._screen_merge_history(subject, "a" * 40)
+            else:
+>               sync._screen_merge_history(subject, "a" * 40)
+
+tests/unit/scaffold/test_sync_state.py:3397: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/sync_state.py:2733: in _screen_merge_history
+    _screen_incoming_changes(git, target)
+scripts/sync_state.py:2746: in _screen_incoming_changes
+    changes = git.must(
+scripts/sync_state.py:580: in must
+    done = self.run(*args, stdin=stdin, index=index, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/sync_state.py:570: in run
+    return self.runner(argv, env=env, stdin=stdin, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+argv = ['git', '-c', 'core.quotepath=off', '-C', 'inert-public-tree', 'diff-tree', ...]
+kwargs = {'env': {'GIT_OPTIONAL_LOCKS': '0'}, 'stdin': b'cccccccccccccccccccccccccccccccccccccccc\n', 'timeout': 120.0}
+
+    def runner(argv: Sequence[str], **kwargs: Any) -> Done:
+        command = sync.git_subcommand(argv)
+        calls.append(command)
+        if command == "rev-list":
+            assert list(argv[-4:]) == ["a" * 40, "--not", "HEAD", "--branches"]
+            assert "--objects" not in argv
+            return Done(0, ("c" * 40 + "\n").encode())
+        if command == "diff-tree":
+            assert {"--stdin", "--no-renames", "--no-commit-id", "-m", "--root"} <= set(argv)
+>           assert not {"-p", "--patch", "-M", "-C", "--find-renames"} & set(argv)
+E           AssertionError: assert not ({'--patch', '-M', '-C', '--find-renames', '-p'} & {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'})
+E            +  where {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'} = set(['git', '-c', 'core.quotepath=off', '-C', 'inert-public-tree', 'diff-tree', '--stdin', '-r', '-z', '--no-renames', '--no-abbrev', '--no-commit-id', '-m', '--root'])
+
+tests/unit/scaffold/test_sync_state.py:3379: AssertionError
+_ test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[True] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76a728ca96a0>
+protected = True
+
+    @pytest.mark.parametrize("protected", [False, True])
+    def test_prestatus_merge_history_is_metadata_only_and_refuses_known_object(
+        monkeypatch: pytest.MonkeyPatch, protected: bool
+    ) -> None:
+        """p56-sync-privacy: the fence screens the incoming commits' changes and the merge bases,
+        not the repository's whole history; every step stays object names and tree metadata."""
+        calls: list[str] = []
+        oid = "007735c8c2f6a76bc7e5788597dbf8b32228b47f" if protected else "b" * 40
+    
+        def runner(argv: Sequence[str], **kwargs: Any) -> Done:
+            command = sync.git_subcommand(argv)
+            calls.append(command)
+            if command == "rev-list":
+                assert list(argv[-4:]) == ["a" * 40, "--not", "HEAD", "--branches"]
+                assert "--objects" not in argv
+                return Done(0, ("c" * 40 + "\n").encode())
+            if command == "diff-tree":
+                assert {"--stdin", "--no-renames", "--no-commit-id", "-m", "--root"} <= set(argv)
+                assert not {"-p", "--patch", "-M", "-C", "--find-renames"} & set(argv)
+                assert kwargs["stdin"] == ("c" * 40 + "\n").encode()
+                return Done(0, f":000000 100644 {'0' * 40} {oid} A\0public.txt\0".encode())
+            if command == "merge-base":
+                assert list(argv[-3:]) == ["--all", "HEAD", "a" * 40]
+                return Done(0, ("d" * 40 + "\n").encode())
+            assert command == "ls-tree"
+            assert "-l" not in argv
+            assert "--long" not in argv
+            return Done(0, b"100644 blob " + b"b" * 40 + b"\tpublic.txt\0")
+    
+        subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+        with monkeypatch.context() as no_io:
+            _metadata_no_physical_access(no_io)
+            if protected:
+                with pytest.raises(sync.WorktreePrivacyError, match="protected merge history"):
+>                   sync._screen_merge_history(subject, "a" * 40)
+
+tests/unit/scaffold/test_sync_state.py:3395: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/sync_state.py:2733: in _screen_merge_history
+    _screen_incoming_changes(git, target)
+scripts/sync_state.py:2746: in _screen_incoming_changes
+    changes = git.must(
+scripts/sync_state.py:580: in must
+    done = self.run(*args, stdin=stdin, index=index, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/sync_state.py:570: in run
+    return self.runner(argv, env=env, stdin=stdin, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+argv = ['git', '-c', 'core.quotepath=off', '-C', 'inert-public-tree', 'diff-tree', ...]
+kwargs = {'env': {'GIT_OPTIONAL_LOCKS': '0'}, 'stdin': b'cccccccccccccccccccccccccccccccccccccccc\n', 'timeout': 120.0}
+
+    def runner(argv: Sequence[str], **kwargs: Any) -> Done:
+        command = sync.git_subcommand(argv)
+        calls.append(command)
+        if command == "rev-list":
+            assert list(argv[-4:]) == ["a" * 40, "--not", "HEAD", "--branches"]
+            assert "--objects" not in argv
+            return Done(0, ("c" * 40 + "\n").encode())
+        if command == "diff-tree":
+            assert {"--stdin", "--no-renames", "--no-commit-id", "-m", "--root"} <= set(argv)
+>           assert not {"-p", "--patch", "-M", "-C", "--find-renames"} & set(argv)
+E           AssertionError: assert not ({'--patch', '-M', '-C', '--find-renames', '-p'} & {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'})
+E            +  where {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'} = set(['git', '-c', 'core.quotepath=off', '-C', 'inert-public-tree', 'diff-tree', '--stdin', '-r', '-z', '--no-renames', '--no-abbrev', '--no-commit-id', '-m', '--root'])
+
+tests/unit/scaffold/test_sync_state.py:3379: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_sync_state.py::test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[False]
+FAILED tests/unit/scaffold/test_sync_state.py::test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[True]
+2 failed, 2181 passed in 608.12s (0:10:08)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T13:02:16.351622+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 332388, "steps": {"snapshot": {"exit": 0, "seconds": 52.7, "tail": "{\"files\": 2526, \"directories\": 207, \"skipped\": 0}", "files": 2526, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 610.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 2181}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_sync_state.py::test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[False]", "kind": "failed", "fingerprint": "d208039495c8af91ab2a297158ce8ed31d6c6604bd11a7074d12b2efba97b2b6", "lines": ["E           AssertionError: assert not ({'--patch', '-M', '-C', '--find-renames', '-p'} & {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'})", "E            +  where {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'} = set(['git', '-c', 'core.quotepath=off', '-C', 'inert-public-tree', 'diff-tree', '--stdin', '-r', '-z', '--no-renames', '--no-abbrev', '--no-commit-id', '-m', '--root'])"]}, {"id": "tests/unit/scaffold/test_sync_state.py::test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[True]", "kind": "failed", "fingerprint": "d208039495c8af91ab2a297158ce8ed31d6c6604bd11a7074d12b2efba97b2b6", "lines": ["E           AssertionError: assert not ({'--patch', '-M', '-C', '--find-renames', '-p'} & {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'})", "E            +  where {'--no-abbrev', 'diff-tree', '--root', '-r', '-C', '--stdin', '--no-commit-id', 'git', '-m', 'inert-public-tree', 'core.quotepath=off', '--no-renames', '-c', '-z'} = set(['git', '-c', 'core.quotepath=off', '-C', 'inert-public-tree', 'diff-tree', '--stdin', '-r', '-z', '--no-renames', '--no-abbrev', '--no-commit-id', '-m', '--root'])"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/scaffold/test_sync_state.py::test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[False]
+  - failed: tests/unit/scaffold/test_sync_state.py::test_prestatus_merge_history_is_metadata_only_and_refuses_known_object[True]
+RED PRE-P56SP-6527-A: pytest-A: 3 finding(s)

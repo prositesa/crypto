@@ -1,0 +1,48 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/m24-d1",
+ "label": "DIAG-M24-35d3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-M24-35d3-A",
+  "--",
+  "tests/unit/service/test_runtime_inputs.py",
+  "tests/unit/service/test_paper_funding_cut_currentness.py",
+  "-k",
+  "view-PAPER_HUB or test_original_data_slots or test_nearer_native",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T12:52:13Z",
+  "head": "35d372288f2fd547524ae35d665447aaf5727e29",
+  "tree": "c1486367601e9ddfecce98ee17da97dd6cec70cc",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "1fd41e3f9ed5460b34c04ac546fbee7959e44eb6d9413a60b65bafe700aca0b3"
+ },
+ "after": {
+  "utc": "2026-11-19T12:54:13Z",
+  "head": "35d372288f2fd547524ae35d665447aaf5727e29",
+  "tree": "c1486367601e9ddfecce98ee17da97dd6cec70cc",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "1fd41e3f9ed5460b34c04ac546fbee7959e44eb6d9413a60b65bafe700aca0b3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[view-PAPER_HUB_ORIGINAL_READS_REQUIRED]",
+  "  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore[record_serializer]",
+  "  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_original_data_slots_refuse_before_a_donated_property_and_restore[record_field]",
+  "  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]",
+  "  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__pydantic_extra__]",
+  "  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__pydantic_private__]",
+  "RED DIAG-M24-35d3-A: pytest-A: 7 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

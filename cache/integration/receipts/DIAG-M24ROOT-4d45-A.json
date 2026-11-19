@@ -1,0 +1,49 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/m24-d3",
+ "label": "DIAG-M24ROOT-4d45-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-M24ROOT-4d45-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_runtime_inputs.py",
+  "-k",
+  "never_primary_flat_market or test_original_hub_snapshot or test_genuine_native_quote_dispatch",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T13:22:29Z",
+  "head": "4d4518cd9a19c4fdced0cb7f73dc080151fb8390",
+  "tree": "e46005c32ce9af3b72105d91873cad88cf1fb049",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "845ab0c944b85c68cba5b267f7438c4924679f3e239e6a53a462c09032edc84c"
+ },
+ "after": {
+  "utc": "2026-11-19T13:27:35Z",
+  "head": "4d4518cd9a19c4fdced0cb7f73dc080151fb8390",
+  "tree": "e46005c32ce9af3b72105d91873cad88cf1fb049",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "845ab0c944b85c68cba5b267f7438c4924679f3e239e6a53a462c09032edc84c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_original_hub_snapshot_reaches_native_cache_and_original_collector_without_publication",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores",
+  "RED DIAG-M24ROOT-4d45-A: pytest-A: 8 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,509 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners --tb=short
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2405: in _controlled_manual_chain
+    yield _ControlledManualChain(
+tests/unit/service/test_native_paper_order_records.py:2472: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:2769: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: DIAG evaluate refusal=None; decision=REJECTED; reasons=['RISK.CALC_FAILURE']; binding=None; gates=(['RISK.CALC_FAILURE'], ('EVALUATE_FAULT/collection: fault identity hash, not source evidence',)); revokes=3
+E   STACK:
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+E       result: TResult | None = func()
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+E       lambda: runtest_hook(item=item, **kwds),
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+E       res = hook_impl.function(*args)
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184, in pytest_runtest_call
+E       item.runtest()
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707, in runtest
+E       self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+E       res = hook_impl.function(*args)
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167, in pytest_pyfunc_call
+E       result = testfunction(**testargs)
+E     File "/work/tests/unit/service/test_native_paper_order_records.py", line 2521, in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+E       asyncio.run(scenario())
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+E       self.run_forever()
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+E       self._run_once()
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062, in _run_once
+E       handle._run()
+E     File "/usr/local/lib/python3.14/asyncio/events.py", line 94, in _run
+E       self._context.run(self._callback, *self._args)
+E     File "/work/tests/unit/service/test_native_paper_order_records.py", line 2472, in scenario
+E       await _submit_or_preserve_refusal(chain, deadline, calls)
+E     File "/work/tests/unit/service/test_native_paper_order_records.py", line 2759, in _submit_or_preserve_refusal
+E       diag_result = await chain.intake.evaluate(
+E     File "/work/src/trader/execution/intake.py", line 114, in evaluate
+E       result = await self._decide(intent, occupancy)
+E     File "/work/src/trader/execution/intake.py", line 160, in _decide
+E       await self._risk_gate.evaluate(intent)
+E     File "/work/src/trader/risk/engine.py", line 1339, in evaluate
+E       return await self._increase(original)
+E     File "/work/src/trader/risk/engine.py", line 1909, in _increase
+E       return await self._record(original, step)
+E     File "/work/src/trader/risk/engine.py", line 1501, in _record
+E       outcome = await self._commit(
+E     File "/work/src/trader/risk/engine.py", line 1470, in _commit
+E       result = await repository.commit_async(unit)
+E     File "/work/src/trader/risk/native_paper.py", line 4586, in commit_async
+E       result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 983, in _publish
+E       result = await self._observe(
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 876, in _observe
+E       self._revoke_exposure()
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 1059, in _revoke_exposure
+E       def _revoke_exposure(self) -> None:
+E   
+E   EXC:
+E   None
+E   =====
+E   STACK:
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+E       res = hook_impl.function(*args)
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408, in pytest_runtestloop
+E       item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+E       res = hook_impl.function(*args)
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118, in pytest_runtest_protocol
+E       runtestprotocol(item, nextitem=nextitem)
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139, in runtestprotocol
+E       reports.append(call_and_report(item, "call", log))
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249, in call_and_report
+E       call = CallInfo.from_call(
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+E       result: TResult | None = func()
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+E       lambda: runtest_hook(item=item, **kwds),
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+E       res = hook_impl.function(*args)
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184, in pytest_runtest_call
+E       item.runtest()
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707, in runtest
+E       self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+E       res = hook_impl.function(*args)
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167, in pytest_pyfunc_call
+E       result = testfunction(**testargs)
+E     File "/work/tests/unit/service/test_native_paper_order_records.py", line 2521, in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+E       asyncio.run(scenario())
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+E       self.run_forever()
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+E       self._run_once()
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062, in _run_once
+E       handle._run()
+E     File "/usr/local/lib/python3.14/asyncio/events.py", line 94, in _run
+E       self._context.run(self._callback, *self._args)
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 1094, in _retire
+E       self._revoke_exposure()
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 1059, in _revoke_exposure
+E       def _revoke_exposure(self) -> None:
+E   
+E   EXC:
+E   None
+E   =====
+E   STACK:
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+E       result: TResult | None = func()
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+E       lambda: runtest_hook(item=item, **kwds),
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+E       res = hook_impl.function(*args)
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184, in pytest_runtest_call
+E       item.runtest()
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707, in runtest
+E       self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+E     File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+E       res = hook_impl.function(*args)
+E     File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167, in pytest_pyfunc_call
+E       result = testfunction(**testargs)
+E     File "/work/tests/unit/service/test_native_paper_order_records.py", line 2521, in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+E       asyncio.run(scenario())
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+E       self.run_forever()
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+E       self._run_once()
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062, in _run_once
+E       handle._run()
+E     File "/usr/local/lib/python3.14/asyncio/events.py", line 94, in _run
+E       self._context.run(self._callback, *self._args)
+E     File "/work/tests/unit/service/test_native_paper_order_records.py", line 2472, in scenario
+E       await _submit_or_preserve_refusal(chain, deadline, calls)
+E     File "/work/tests/unit/service/test_native_paper_order_records.py", line 2759, in _submit_or_preserve_refusal
+E       diag_result = await chain.intake.evaluate(
+E     File "/work/src/trader/execution/intake.py", line 114, in evaluate
+E       result = await self._decide(intent, occupancy)
+E     File "/work/src/trader/execution/intake.py", line 160, in _decide
+E       await self._risk_gate.evaluate(intent)
+E     File "/work/src/trader/risk/engine.py", line 1339, in evaluate
+E       return await self._increase(original)
+E     File "/work/src/trader/risk/engine.py", line 1909, in _increase
+E       return await self._record(original, step)
+E     File "/work/src/trader/risk/engine.py", line 1501, in _record
+E       outcome = await self._commit(
+E     File "/work/src/trader/risk/engine.py", line 1470, in _commit
+E       result = await repository.commit_async(unit)
+E     File "/work/src/trader/risk/native_paper.py", line 4586, in commit_async
+E       result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 983, in _publish
+E       result = await self._observe(
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 882, in _observe
+E       self._revoke_exposure()
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 1059, in _revoke_exposure
+E       def _revoke_exposure(self) -> None:
+E   
+E   EXC:
+E   Traceback (most recent call last):
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 880, in _observe
+E       raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+E       ^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+E       return _Outcome(value=operation())
+E                             ~~~~~~~~~^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 984, in <lambda>
+E       lambda: backend.publish(work),
+E               ~~~~~~~~~~~~~~~^^^^^^
+E     File "/work/src/trader/risk/native_paper.py", line 2473, in publish
+E       result = self._publish(work)
+E     File "/work/src/trader/store/repos/paper.py", line 3224, in _publish_native_decision
+E       result = owner.call(publish)
+E     File "/work/src/trader/store/writer_thread.py", line 360, in call
+E       return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+E       return self.__get_result()
+E              ~~~~~~~~~~~~~~~~~^^
+E     File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+E       raise self._exception
+E     File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+E       result = ctx.run(self.task)
+E     File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+E       return fn(*args, **kwargs)
+E     File "/work/src/trader/store/writer_thread.py", line 170, in _admitted_work
+E       return self._work(operation)
+E              ~~~~~~~~~~^^^^^^^^^^^
+E     File "/work/src/trader/store/writer_thread.py", line 151, in _work
+E       return operation(self._writer)
+E     File "/work/src/trader/store/repos/paper.py", line 3148, in publish
+E       work.check(caller=False)
+E       ~~~~~~~~~~^^^^^^^^^^^^^^
+E     File "/work/src/trader/risk/native_paper.py", line 3967, in check
+E       raise _NativePaperMetadataStale(self, current)
+E   trader.risk.native_paper._NativePaperMetadataStale: native PAPER original decision metadata changed before write
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_order_records.py:2465: in scenario
+    _controlled_manual_chain(active, initial_inputs) as chain,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_order_records.py:2409: in _controlled_manual_chain
+    admission.close()
+src/trader/sys/service/paper_entry.py:207: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:237: in _owner
+    runtime, metadata, _storage, _clock, _wait, _pins, _publisher, _config = _runtime_capture(
+src/trader/risk/paper_prepared.py:1788: in _runtime_capture
+    runtime_metadata.started(runtime)
+src/trader/sys/service/paper_runtime.py:548: in require_started_repository
+    self.require_current_metadata()
+src/trader/sys/service/paper_runtime.py:511: in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_order_records.py:2521: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2464: in scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_initial_state.py:593: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+src/trader/risk/engine.py:1501: in _record
+    outcome = await self._commit(
+src/trader/risk/engine.py:1470: in _commit
+    result = await repository.commit_async(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:4586: in commit_async
+    result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:983: in _publish
+    result = await self._observe(
+src/trader/sys/service/paper_runtime.py:880: in _observe
+    raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+    ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:984: in <lambda>
+    lambda: backend.publish(work),
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:2473: in publish
+    result = self._publish(work)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3224: in _publish_native_decision
+    result = owner.call(publish)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:360: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:170: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:151: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3148: in publish
+    work.check(caller=False)
+src/trader/risk/native_paper.py:3967: in check
+    raise _NativePaperMetadataStale(self, current)
+E   trader.risk.native_paper._NativePaperMetadataStale: native PAPER original decision metadata changed before write
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007b3ecbfff6c0 [Thread-30] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b3ecb7fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 360 in call
+  File "/work/src/trader/store/repos/paper.py", line 3287 in _capture_native_work
+  File "/work/src/trader/sys/service/paper_runtime.py", line 1045 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 868 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b3eecff96c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b3eedffb6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader/store/connection.py", line 98 in _scalar
+  File "/work/src/trader/store/connection.py", line 147 in _common_problems
+  File "/work/src/trader/store/connection.py", line 156 in _writer_problems
+  File "/work/src/trader/store/connection.py", line 629 in pragma_problems
+  File "/work/src/trader/store/migrate.py", line 170 in require_full
+  File "/work/src/trader/store/repos/paper_risk.py", line 2007 in _home
+  File "/work/src/trader/store/repos/paper_risk.py", line 2355 in _complete_effect_replay
+  File "/work/src/trader/store/repos/paper_risk.py", line 2187 in replay_primary_effects
+  File "/usr/local/lib/python3.14/contextlib.py", line 148 in __exit__
+  File "/work/src/trader/store/repos/paper.py", line 3467 in _consume
+  File "/work/src/trader/store/repos/paper.py", line 3388 in _sync
+  File "/work/src/trader/store/repos/paper.py", line 3267 in read
+  File "/work/src/trader/store/writer_thread.py", line 151 in _work
+  File "/work/src/trader/store/writer_thread.py", line 170 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b3eee7fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b3eeeffd6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b3eef7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b3eeffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b3ef4cd66c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b3eff69f380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2521 in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners _
+tests/unit/brain/test_admin.py:673: in test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:629: in run
+    assert (endpoint / "brain.sock").exists()
+E   AssertionError: assert False
+E    +  where False = exists()
+E    +    where exists = (PosixPath('/tmp/br-wzcb69lx/endpoint') / 'brain.sock').exists
+----------------------------- Captured stderr call -----------------------------
+DIAG-START-BRAIN Traceback (most recent call last):
+  File "/work/src/trader/sys/service/app.py", line 595, in _start_brain
+    await brain.start()
+  File "/work/src/trader/sys/service/brain.py", line 424, in start
+    await self._status_listener.start()
+  File "/work/src/trader/sys/service/brain_status_listener.py", line 118, in start
+    group = _group()
+  File "/work/src/trader/sys/service/brain_status_listener.py", line 35, in _group
+    raise RuntimeRefusedError("NATIVE_BRAINRUN_GROUP_REQUIRED") from None
+trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED
+
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners
+2 failed in 36.27s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T12:46:19.448863+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 329256, "steps": {"snapshot": {"exit": 0, "seconds": 70.2, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 39.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "6a86605e754e822e6d1e5952b7d3ef3c1f0288722ea7cb47568b904fa40047ab", "lines": ["E   Failed: DIAG evaluate refusal=None; decision=REJECTED; reasons=['RISK.CALC_FAILURE']; binding=None; gates=(['RISK.CALC_FAILURE'], ('EVALUATE_FAULT/collection: fault identity hash, not source evidence',)); revokes=3", "E   STACK:", "E     File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "E       result: TResult | None = func()", "E     File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "E       lambda: runtest_hook(item=item, **kwds),", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "E       res = hook_impl.function(*args)", "E     File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in pytest_runtest_call", "E       item.runtest()", "E     File \"/opt/venv/lib/python3.14/site-packages/_pytest/python.py\", line N, in runtest", "E       self.ihook.pytest_pyfunc_call(pyfuncitem=self)", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "E       res = hook_impl.function(*args)", "E     File \"/opt/venv/lib/python3.14/site-packages/_pytest/python.py\", line N, in pytest_pyfunc_call", "E       result = testfunction(**testargs)", "E     File \"/work/tests/unit/service/test_native_paper_order_records.py\", line N, in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "E       asyncio.run(scenario())", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return runner.run(main)", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return self._loop.run_until_complete(task)", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E       self.run_forever()", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_forever", "E       self._run_once()", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in _run_once", "E       handle._run()", "E     File \"/usr/local/lib/python3.14/asyncio/events.py\", line N, in _run", "E       self._context.run(self._callback, *self._args)", "E     File \"/work/tests/unit/service/test_native_paper_order_records.py\", line N, in scenario", "E       await _submit_or_preserve_refusal(chain, deadline, calls)", "E     File \"/work/tests/unit/service/test_native_paper_order_records.py\", line N, in _submit_or_preserve_refusal", "E       diag_result = await chain.intake.evaluate(", "E     File \"/work/src/trader/execution/intake.py\", line N, in evaluate", "E       result = await self._decide(intent, occupancy)", "E     File \"/work/src/trader/execution/intake.py\", line N, in _decide", "E       await self._risk_gate.evaluate(intent)", "E     File \"/work/src/trader/risk/engine.py\", line N, in evaluate", "E       return await self._increase(original)", "E     File \"/work/src/trader/risk/engine.py\", line N, in _increase", "E       return await self._record(original, step)", "E     File \"/work/src/trader/risk/engine.py\", line N, in _record", "E       outcome = await self._commit(", "E     File \"/work/src/trader/risk/engine.py\", line N, in _commit", "E       result = await repository.commit_async(unit)", "E     File \"/work/src/trader/risk/native_paper.py\", line N, in commit_async", "E       result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _publish", "E       result = await self._observe(", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _observe", "E       self._revoke_exposure()", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _revoke_exposure", "E       def _revoke_exposure(self) -> None:", "E", "E   EXC:", "E   None", "E   =====", "E   STACK:", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "E       res = hook_impl.function(*args)", "E     File \"/opt/venv/lib/python3.14/site-packages/_pytest/main.py\", line N, in pytest_runtestloop", "E       item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "E       return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "E       return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "E     File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall"]}, {"id": "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners", "kind": "failed", "fingerprint": "331cf27f9fc2a2b5d693452e8f5e8290fd166ded184ab31121751430963e8f0a", "lines": ["E   AssertionError: assert False", "E    +  where False = exists()", "E    +    where exists = (PosixPath('<tmp>') / 'brain.sock').exists"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners
+RED DIAG-ORDREC-7b21-A: pytest-A: 4 finding(s)

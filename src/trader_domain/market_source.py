@@ -283,9 +283,9 @@ def _copy_market_value[T](value: object, kind: type[T]) -> T:
 def _checked_fields(value: object) -> None:
     if not is_dataclass(value) or isinstance(value, type):
         raise TypeError("a native market dataclass is required")
-    # These two original classes have only resolved own annotations and an
-    # unannotated base. Their native producer fences authenticate that defining
-    # surface before construction. Take a fresh mapping, never a schema cache.
+    # These two classes have only resolved own annotations and an unannotated
+    # base, so their own mapping equals the full hints (pinned by the quality copy
+    # tests). Take a fresh mapping, never a schema cache.
     hints = (
         dict(type(value).__annotations__)
         if type(value) is OwnedInstrument or type(value) is OwnedSchedule

@@ -2294,7 +2294,6 @@ class OwnedClockController:
         with repository._publication:  # noqa: SLF001 - same-root controller
             if repository._root is base:  # noqa: SLF001 - same-root controller
                 repository._root = candidate  # noqa: SLF001 - same-root controller
-                self._published = owned
                 published = True
             else:
                 published = False

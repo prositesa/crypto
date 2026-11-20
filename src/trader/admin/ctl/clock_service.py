@@ -387,8 +387,7 @@ class _BinanceClockService:
                         try:
                             await session.aclose()
                         except BaseException as failure:
-                            if subject is None:
-                                raise
+                            raise
                             subject.add_note(
                                 f"CLOCK_SESSION_CLOSE_SECONDARY:{type(failure).__name__}"
                             )

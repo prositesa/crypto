@@ -135,6 +135,12 @@ def _point(origin: _Origin) -> _Point:
         or before.offset_ns is None
         or before.offset_ns != after.offset_ns
     ):
+        print("DIAG-K owned clock", {"source_binance": held.source is VenueId.BINANCE,
+              "selection_stable": projected.selection_stable, "membership_stable": projected.usable_membership_stable,
+              "reasons_stable": projected.state_reasons_stable, "before_usable": before.usable_for_signing,
+              "after_usable": after.usable_for_signing, "before_offset": before.offset_ns, "after_offset": after.offset_ns,
+              "before_reasons": [getattr(r, "value", r) for r in getattr(before, "reasons", ())][:6],
+              "bracket_ms": (bracket.monotonic_after_ns - bracket.monotonic_before_ns) / 1e6}, flush=True)  # DIAG
         raise PaperFundingUnavailableError("PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE")
     return _Point(
         bracket.host_utc_ns + before.offset_ns, bracket.monotonic_after_ns, held.snapshot, root

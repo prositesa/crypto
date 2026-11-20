@@ -725,7 +725,11 @@ def _financially_unmoved(
     Root pointer and changes neither; every financial FULL (risk, journal or economic, a PAPER
     fill included) changes the coordinate, so it still refuses."""
     current, current_coordinate = repository._root_and_coordinate()
-    return current is root and current_coordinate == coordinate
+    return (
+        type(root) is type(current)
+        and same_financial_root(current, root)
+        and current_coordinate == coordinate
+    )
 
 
 def _plan_read_operations(

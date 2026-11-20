@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-39/_wf/mut-8d0e1877",
+ "label": "DIAG-S05R2-MUT2-8d0e1877-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05R2-MUT2-8d0e1877-A",
+  "--",
+  "tests/unit/ctl/test_native_quality_producer.py::test_an_invalidated_clock_refuses_the_native_pass",
+  "tests/unit/ctl/test_native_quality_producer.py::test_a_root_published_during_the_controller_copy_survives_the_native_install",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+ ],
+ "before": {
+  "utc": "2026-11-20T06:28:39Z",
+  "head": "8d0e1877a302ec0842b0378d4e91795437c58e8b",
+  "tree": "938bb3a0eb731198f03abee2aa0ee23339875fe3",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "7d729c57f5ca31810f77dea740f3d822a8dbae0dba60271fcb492c78120f9259"
+ },
+ "after": {
+  "utc": "2026-11-20T06:30:35Z",
+  "head": "8d0e1877a302ec0842b0378d4e91795437c58e8b",
+  "tree": "938bb3a0eb731198f03abee2aa0ee23339875fe3",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "7d729c57f5ca31810f77dea740f3d822a8dbae0dba60271fcb492c78120f9259"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/ctl/test_native_quality_producer.py::test_an_invalidated_clock_refuses_the_native_pass[after-begin]",
+  "  - failed: tests/unit/ctl/test_native_quality_producer.py::test_a_root_published_during_the_controller_copy_survives_the_native_install[legacy-quality]",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "RED DIAG-S05R2-MUT2-8d0e1877-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

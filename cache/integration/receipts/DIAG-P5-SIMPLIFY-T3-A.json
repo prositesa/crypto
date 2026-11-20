@@ -1,0 +1,48 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-diag-simplify-run",
+ "label": "DIAG-P5-SIMPLIFY-T3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-SIMPLIFY-T3-A",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+ ],
+ "before": {
+  "utc": "2026-11-20T06:44:04Z",
+  "head": "1b89ce62ab1a8b8cceaa3817a003417efc271b1b",
+  "tree": "2a0de11ae037b3620d12937857f3fff9db00d511",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "b42da89ac25513f7672c70644323ef571fb22074304c904d2427c3ffe232d8cb"
+ },
+ "after": {
+  "utc": "2026-11-20T06:46:22Z",
+  "head": "1b89ce62ab1a8b8cceaa3817a003417efc271b1b",
+  "tree": "2a0de11ae037b3620d12937857f3fff9db00d511",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "b42da89ac25513f7672c70644323ef571fb22074304c904d2427c3ffe232d8cb"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "RED DIAG-P5-SIMPLIFY-T3-A: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/DIAG-P5-SIMPLIFY-T3-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

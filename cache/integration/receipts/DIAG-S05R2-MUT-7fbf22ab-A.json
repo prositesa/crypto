@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-39/_wf/mut-7fbf22ab",
+ "label": "DIAG-S05R2-MUT-7fbf22ab-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05R2-MUT-7fbf22ab-A",
+  "--",
+  "tests/unit/ctl/test_native_quality_producer.py::test_an_invalidated_clock_refuses_the_native_pass",
+  "tests/unit/ctl/test_native_quality_producer.py::test_a_root_published_during_the_controller_copy_survives_the_native_install",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+ ],
+ "before": {
+  "utc": "2026-11-20T06:19:57Z",
+  "head": "7fbf22ab73a58ef334791b95aecbfd514d40c67f",
+  "tree": "1b494037bd6a9b52d23cdc56d72e4366eb122c5d",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "adf48ad04439ae6233540e27b72f89693623966ee38dc91f6c9f345229ec4d3d"
+ },
+ "after": {
+  "utc": "2026-11-20T06:26:09Z",
+  "head": "7fbf22ab73a58ef334791b95aecbfd514d40c67f",
+  "tree": "1b494037bd6a9b52d23cdc56d72e4366eb122c5d",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "adf48ad04439ae6233540e27b72f89693623966ee38dc91f6c9f345229ec4d3d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit -9",
+  "  - step pytest-A wrote no pytest report (exit -9): its tests were not judged",
+  "RED DIAG-S05R2-MUT-7fbf22ab-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

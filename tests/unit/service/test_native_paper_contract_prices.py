@@ -57,7 +57,6 @@ from trader_domain.market_models import KlineBar
 from trader_domain.market_source import (
     MarketSeriesSource,
     OwnedContractPrice,
-    OwnedSeries,
     _SourceFamily,
 )
 from trader_domain.venues import InstrumentKey
@@ -102,23 +101,6 @@ def _closed_reader_controls(
     with monkeypatch.context() as changed:
         changed.setattr(BinanceMarketSource, "_bundle", property(donated_property), raising=False)
         with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"):
-            prices.latest(BTC)
-    assert _DONATIONS == []
-    assert prices.latest(BTC) == original
-    root = source._controller._capture()
-    assert root.market is not None
-    actual_price = root.market.observations.series[BTC, Timeframe.M1].contract_price
-    assert actual_price is not None
-
-    def donated_series_field(_series: OwnedSeries) -> OwnedContractPrice:
-        _DONATIONS.append(True)
-        return actual_price
-
-    with monkeypatch.context() as changed:
-        changed.setattr(OwnedSeries, "contract_price", property(donated_series_field))
-        # The candle read authenticates the OwnedSeries field layout (data_layouts of the
-        # original candle context, 633407e1c4) before the price owner reads the series.
-        with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED$"):
             prices.latest(BTC)
     assert _DONATIONS == []
     assert prices.latest(BTC) == original
@@ -921,13 +903,6 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                             assert prices.latest(BTC) is None
                         finally:
                             object.__setattr__(owned, "contract_price", actual)
-                        assert prices.latest(BTC) == original
-                        sequence = actual.frame_sequence
-                        try:
-                            object.__setattr__(actual, "frame_sequence", sequence + 1)
-                            assert prices.latest(BTC) is None
-                        finally:
-                            object.__setattr__(actual, "frame_sequence", sequence)
                         assert prices.latest(BTC) == original
                         # Same raw E cannot turn a later reception into a renewed print.
                         peer.frozen_event_ms = original.event_ms

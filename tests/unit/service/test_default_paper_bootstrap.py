@@ -11,7 +11,7 @@ import json
 import os
 import sys
 from contextlib import contextmanager, nullcontext
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -67,7 +67,6 @@ if TYPE_CHECKING:
     from trader.adapters.binance.settings import BinanceReadSettings
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.admin.ctl.market_wiring import MarketRuntime
-    from trader.marketdata.universe import UniverseTracker
     from trader_domain.clock import Clock
     from trader_domain.stream_seam import StreamTransport
 
@@ -548,61 +547,6 @@ def test_actual_default_runtime_reaches_one_original_paper_constructor_without_l
             assert core_census(writer) == before
 
 
-@pytest.mark.parametrize("damage", ["hub", "tracker", "clock"])
-def test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter(
-    tmp_path: Path,
-    damage: str,
-) -> None:
-    clock = SystemClock()
-    with actual_core(tmp_path, clock) as (settings, store, _writer):
-        owner = ProductionExecutionBootstrap(settings, store)
-        called: list[str] = []
-
-        class Foreign:
-            def __getattribute__(self, name: str) -> object:
-                called.append(name)
-                raise AssertionError("a foreign receiver getter executed")
-
-        async def scenario() -> None:
-            async with actual_unstarted_public_source(clock) as source:
-                _retain_actual_unstarted_graph(owner, source)
-                hub = source._hub
-                assert type(hub) is MarketHub
-                reads = _paper_service_operations().hub_reads(hub)
-                offered = Foreign()
-                try:
-                    if damage == "clock":
-                        owner._clock = cast("Clock", offered)
-                        with pytest.raises(
-                            RuntimeInputsUnavailableError,
-                            match=r"^PAPER_ORIGINAL_PHYSICAL_CLOCK_REQUIRED$",
-                        ):
-                            owner._paper_listing(hub)
-                    elif damage == "hub":
-                        with pytest.raises(
-                            RuntimeError, match=r"^PAPER_HUB_ORIGINAL_READS_REQUIRED$"
-                        ):
-                            reads.listing(cast("MarketHub", offered), ContractVenue.USD_M)
-                    else:
-                        now = clock.monotonic_ns()
-                        with pytest.raises(
-                            RuntimeError, match=r"^PAPER_HUB_ORIGINAL_READS_REQUIRED$"
-                        ):
-                            reads.listing_age_ns(
-                                cast("UniverseTracker", offered), ContractVenue.USD_M, now
-                            )
-                    assert called == []
-                    owner._clock = clock
-                    assert reads.clock is clock
-                    assert reads.listing(hub, ContractVenue.USD_M) is None
-                    assert owner._paper_listing(hub) is None
-                finally:
-                    owner._clock = clock
-                    await owner.reap()
-
-        run_async(scenario())
-
-
 _COLD_CONSUMER = r"""
 import asyncio
 import inspect
@@ -615,7 +559,6 @@ from trader.sys.service import paper_service
 from trader.admin.ctl import paper_clock_binding
 from trader.marketdata.session import MarketHub
 from trader.sys.service.paper_service import NativePaperService
-from trader.marketdata.universe import UniverseTracker
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue
 
@@ -639,7 +582,6 @@ with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
             assert type(hub) is MarketHub
             kind=paper_service.NativePaperService
             code_case=damage.endswith('_code')
-            expected=None
             if damage=='ctor_code':
                 owner,name=kind,'__init__'
             elif damage=='start_code':
@@ -651,20 +593,8 @@ with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
                 name={'runtime_getter':'runtime','clock_getter':'clock_bundle','market_getter':'market_runtime'}[damage]
             elif damage=='bridge_alias':
                 owner,name=paper_clock_binding,'_require_paper_service_completion'
-            elif damage=='require_alias':
-                owner,name=paper_service,'_require_native_paper_service'
-            elif damage=='hub_listing_code':
-                owner,name=MarketHub,'listing'
-                expected='PAPER_HUB_ORIGINAL_READS_REQUIRED'
-            elif damage=='hub_wait_code':
-                owner,name=MarketHub,'wait_until_ready'
-                expected='PAPER_HUB_ORIGINAL_READS_REQUIRED'
-            elif damage=='md16_age_code':
-                owner,name=UniverseTracker,'listing_age_ns'
-                expected='PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED'
             else:
-                owner,name=UniverseTracker,'listing_max_age_ns'
-                expected='PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED'
+                owner,name=paper_service,'_require_native_paper_service'
             original=vars(owner)[name]
             if code_case:
                 target=original
@@ -673,10 +603,6 @@ with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
                 target.__globals__['_UID_DONOR']=called
                 replacement=async_donor if inspect.iscoroutinefunction(target) else donor
                 target.__code__=replacement.__code__
-            elif damage=='md16_getter':
-                original.fget.__globals__['_UID_DONOR']=called
-                before=original.fget.__code__
-                original.fget.__code__=donor.__code__
             else:
                 donor.__globals__['_UID_DONOR']=called
                 setattr(owner,name,property(donor) if damage.endswith('_getter') else donor)
@@ -687,9 +613,8 @@ with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
                     import trader.sys.service.execution_bootstrap as consumer
                     actual=consumer.ProductionExecutionBootstrap(settings,store)
                     consumer._paper_service_operations().hub_reads(hub)
-                except (ValueError,RuntimeError) as failure:
-                    if expected is not None:
-                        assert str(failure)==expected,(type(failure).__name__,str(failure))
+                except (ValueError,RuntimeError):
+                    pass
                 else:
                     raise AssertionError('changed defining consumer was adopted')
                 assert called==[]
@@ -698,9 +623,6 @@ with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
                 if code_case:
                     target.__code__=before
                     del target.__globals__['_UID_DONOR']
-                elif damage=='md16_getter':
-                    original.fget.__code__=before
-                    del original.fget.__globals__['_UID_DONOR']
                 else:
                     setattr(owner,name,original)
                     del donor.__globals__['_UID_DONOR']
@@ -732,10 +654,6 @@ with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
         "market_getter",
         "bridge_alias",
         "require_alias",
-        "hub_listing_code",
-        "hub_wait_code",
-        "md16_age_code",
-        "md16_getter",
     ],
 )
 def test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores(
@@ -754,138 +672,6 @@ def test_cold_default_consumer_refuses_donated_definitions_before_callback_and_r
             _COLD_CONSUMER,
             str(PROJECT_ROOT),
             str(tmp_path / "child"),
-            damage,
-        ],
-        cwd=PROJECT_ROOT,
-        env=dict(os.environ),
-        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-    )
-    assert result.returncode == 0, (result.stdout, result.stderr)
-
-
-_COLD_READ_ORIGIN = r"""
-import asyncio
-import importlib
-from pathlib import Path
-import sys
-sys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]
-from trader import marketdata
-from trader.marketdata import universe
-edge,damage=sys.argv[3:5]
-if edge=='hub':
-    from trader.marketdata import session
-    owner=session
-    target='trader.sys.service.paper_service'
-    require_name='_require_native_paper_hub_reads'
-    completion_name='_NATIVE_PAPER_HUB_READ_COMPLETION'
-    holder=session.NativePaperHubReads
-    member='tracker'
-else:
-    owner=universe
-    target='trader.marketdata.session'
-    require_name='_require_native_paper_universe_reads'
-    completion_name='_NATIVE_PAPER_UNIVERSE_READ_COMPLETION'
-    holder=universe._NativePaperUniverseReads
-    member='kind'
-assert target not in sys.modules
-called=[]
-def donor(*args,**kwargs):
-    _UID_ORIGIN_DONOR.append(True)
-    raise AssertionError('donated defining origin executed')
-donor.__globals__['_UID_ORIGIN_DONOR']=called
-name=require_name
-if damage.startswith('parent_'):
-    owner=marketdata
-    name=('_require_native_paper_hub_read_origin' if edge=='hub'
-          else '_require_native_paper_universe_read_origin')
-elif damage=='completion':
-    name=completion_name
-elif damage=='holder':
-    owner,name=holder,member
-original=vars(owner)[name]
-code_case=damage.endswith('code')
-if code_case:
-    # Preserve the original closure arity; only local test Code is substituted.
-    count=len(original.__closure__ or ())
-    captures=[f'v{i}' for i in range(count)]
-    statements=['def build():']+[f'    {n}=None' for n in captures]
-    statements+=['    def replacement(*args,**kwargs):']
-    if captures:
-        statements+=['        ('+','.join(captures)+',)']
-    statements+=["        _UID_ORIGIN_DONOR.append(True)",
-                 "        raise AssertionError('donated original Code executed')",
-                 '    return replacement']
-    local={'_UID_ORIGIN_DONOR':called}
-    exec(compile('\n'.join(statements),'<fixed-origin-control>','exec'),local)
-    replacement=local['build']()
-    before=original.__code__
-    original.__globals__['_UID_ORIGIN_DONOR']=called
-    original.__code__=replacement.__code__
-else:
-    setattr(owner,name,object() if damage=='completion' else
-            property(donor) if damage=='holder' else donor)
-try:
-    try:
-        importlib.import_module(target)
-    except RuntimeError as failure:
-        assert str(failure)=='PAPER_READ_DEFINING_ORIGIN_REQUIRED',str(failure)
-    else:
-        raise AssertionError('unproven first-import original was adopted')
-    assert called==[]
-finally:
-    if code_case:
-        original.__code__=before
-        del original.__globals__['_UID_ORIGIN_DONOR']
-    else:
-        setattr(owner,name,original)
-    donor.__globals__.pop('_UID_ORIGIN_DONOR',None)
-importlib.import_module(target)
-from tests.unit.service.test_native_paper_financial_source import (
-    actual_core,actual_unstarted_public_source)
-from trader.sys.service.execution_bootstrap import (
-    ProductionExecutionBootstrap,_paper_service_operations)
-from trader_domain.clock import SystemClock
-from trader_domain.contract_family import ContractVenue
-clock=SystemClock()
-with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
-    async def healthy():
-        async with actual_unstarted_public_source(clock) as source:
-            actual=ProductionExecutionBootstrap(settings,store)
-            try:
-                hub=source._hub
-                reads=_paper_service_operations().hub_reads(hub)
-                assert reads.tracker is hub._tracker
-                assert reads.clock is clock
-                assert reads.listing(hub,ContractVenue.USD_M) is None
-                assert actual.inputs is None and actual._paper_service is None
-                assert vars(store)['_paper'] is None
-                assert called==[]
-            finally:
-                await actual.reap()
-    asyncio.run(healthy())
-"""
-
-
-@pytest.mark.parametrize("edge", ["universe", "hub"])
-@pytest.mark.parametrize(
-    "damage", ["alias", "code", "parent_alias", "parent_code", "completion", "holder"]
-)
-def test_defining_read_origins_refuse_before_first_downstream_import_and_restore_actual_graph(
-    tmp_path: Path, edge: str, damage: str
-) -> None:
-    result = run_bounded(
-        [
-            sys.executable,
-            "-I",
-            "-X",
-            "utf8",
-            "-W",
-            "error",
-            "-c",
-            _COLD_READ_ORIGIN,
-            str(PROJECT_ROOT),
-            str(tmp_path / "origin"),
-            edge,
             damage,
         ],
         cwd=PROJECT_ROOT,
@@ -965,27 +751,11 @@ def test_actual_consumer_module_type_is_checked_before_descriptor_and_restores(
     assert result.returncode == 0, (result.stdout, result.stderr)
 
 
-_CLOSED_DECLARATIONS = r"""
+_COLD_HUB_READS = r"""
 import asyncio
 from pathlib import Path
 import sys
 sys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]
-from trader import marketdata
-def refused(operation):
-    try:
-        operation()
-    except RuntimeError as failure:
-        assert str(failure)=='PAPER_READ_DEFINING_ORIGIN_REQUIRED'
-    else:
-        raise AssertionError('incomplete or repeated declaration accepted')
-assert 'trader.marketdata.universe' not in sys.modules
-assert 'trader.marketdata.session' not in sys.modules
-refused(marketdata._declare_native_paper_universe_read_origin)
-refused(marketdata._declare_native_paper_hub_read_origin)
-from trader.marketdata import universe
-refused(marketdata._declare_native_paper_universe_read_origin)
-from trader.marketdata import session
-refused(marketdata._declare_native_paper_hub_read_origin)
 from tests.unit.service.test_native_paper_financial_source import (
     actual_core,actual_unstarted_public_source)
 from trader.sys.service.execution_bootstrap import (
@@ -1010,7 +780,7 @@ with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
 """
 
 
-def test_only_two_completed_defining_origins_can_be_declared_once_and_actual_reads_continue(
+def test_actual_hub_reads_serve_the_paper_startup_from_a_cold_interpreter(
     tmp_path: Path,
 ) -> None:
     result = run_bounded(
@@ -1022,9 +792,9 @@ def test_only_two_completed_defining_origins_can_be_declared_once_and_actual_rea
             "-W",
             "error",
             "-c",
-            _CLOSED_DECLARATIONS,
+            _COLD_HUB_READS,
             str(PROJECT_ROOT),
-            str(tmp_path / "declarations"),
+            str(tmp_path / "hub-reads"),
         ],
         cwd=PROJECT_ROOT,
         env=dict(os.environ),

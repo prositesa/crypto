@@ -14,7 +14,7 @@ from itertools import repeat
 from math import isfinite
 from operator import attrgetter, is_
 from threading import Lock
-from types import FunctionType, UnionType
+from types import UnionType
 from typing import (
     Annotated,
     Any,
@@ -845,65 +845,6 @@ def _series_with_contract_price(
             result, name, copied if name == "contract_price" else getattr(original, name)
         )
     return result
-
-
-# SHIM-UNTIL-S17: candle_store (S04) unpacks these three tuples; plain DATA, no checker.
-_CONTRACT_SOURCE_OPERATIONS = tuple(
-    (name, operation, operation.__code__, operation.__globals__)
-    for name in (
-        "_begin",
-        "_complete",
-        "_abort",
-        "_end",
-        "_current",
-        "_stage",
-        "_claim",
-        "_valid",
-        "_discard",
-    )
-    for operation in (cast("FunctionType", vars(_SourceOperations)[name]),)
-)
-
-
-_CONTRACT_DATA_ROLES = tuple(
-    (kind, name, operation, operation.__code__, operation.__globals__)
-    for kind, names in (
-        (OwnedContractPrice, ("__init__", "__post_init__")),
-        (_SeriesContractPriceUpdate, ("__init__",)),
-    )
-    for name in names
-    for operation in (cast("FunctionType", vars(kind)[name]),)
-)
-
-_CONTRACT_NATIVE_SOURCE_READ_ROLE = (
-    _READ_NATIVE_QUALITY_OPERATIONS,
-    _READ_NATIVE_QUALITY_OPERATIONS.__code__,
-    _READ_NATIVE_QUALITY_OPERATIONS.__globals__,
-)
-
-
-# SHIM-UNTIL-S17: candle_store (S04) unpacks this 9-tuple per row; plain DATA, no checker.
-_CONTRACT_VALUE_ROLES = tuple(
-    (
-        name,
-        operation,
-        operation.__code__,
-        operation.__globals__,
-        operation.__closure__,
-        tuple(cell.cell_contents for cell in operation.__closure__ or ()),
-        operation.__defaults__,
-        operation.__kwdefaults__,
-        tuple((operation.__kwdefaults__ or {}).items()),
-    )
-    for name in (
-        "_copy_market_value",
-        "_clone",
-        "_typed",
-        "_checked_fields",
-        "_series_with_contract_price",
-    )
-    for operation in (cast("FunctionType", globals()[name]),)
-)
 
 
 _CANDLE_FIELDS: Final = tuple(item.name for item in fields(Candle))

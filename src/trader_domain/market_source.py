@@ -194,7 +194,7 @@ class OwnedListing(_CheckedValue):
 
 @dataclass(frozen=True, slots=True)
 class OwnedRiskListing(_CheckedValue):
-    """Detached native filters in their original, still unmapped host time."""
+    """Frozen native filters in their original, still unmapped host time."""
 
     listing: InstrumentRiskListing
     read_time_basis: OriginalTimeBasis
@@ -315,7 +315,7 @@ class OwnedInvalidation(_CheckedValue):
 
 @dataclass(frozen=True, slots=True)
 class MarketSourceFrame(_CheckedValue):
-    """Detached historical originals; private root lineage controls availability."""
+    """Frozen historical originals; private root lineage controls availability."""
 
     source: VenueId
     quality_policy: QualityPolicy
@@ -337,11 +337,11 @@ class MarketSourceFrame(_CheckedValue):
 
 class MarketSourceRead(Protocol):
     def capture(self) -> MarketSourceFrame | None:
-        """Copy one captured historical root outside its lock, without time reads."""
+        """Return one captured historical root, read outside its lock, without time reads."""
         ...
 
     def capture_risk_listing(self, venue: ContractVenue) -> OwnedRiskListing | None:
-        """Copy historical filters only; never grant current source authority."""
+        """Return historical filters only; never grant current source authority."""
         ...
 
 
@@ -680,7 +680,7 @@ class _SourceOperations:
             slot.pending = None
 
     def _validate_risk_listing(self, invocation: _ProducerInvocation) -> None:
-        """Recheck the actual held native terminal after all final copies."""
+        """Recheck the actual held native terminal after its final rows are built."""
         if (
             type(invocation) is not _ProducerInvocation
             or invocation.family is not _SourceFamily.RISK_LISTING
@@ -826,11 +826,11 @@ _SERIES_FIELDS: Final = tuple(item.name for item in fields(OwnedSeries))
 def _series_with_contract_price(
     original: OwnedSeries, value: OwnedContractPrice | None
 ) -> OwnedSeries:
-    """Reuse ONLY this owned row's immutable history; copy the new scalar.
+    """Reuse ONLY this owned row's immutable history; attach the new checked scalar.
 
-    The native controller calls this for an accepted producer completion. Reconstructing
-    OwnedSeries normally would clone every historical Candle on each price tick. No
-    history field is supplied by the scalar update.
+    The native controller calls this for an accepted producer completion. The held
+    history fields are reused as they are, and the scalar update supplies no history
+    field.
     """
     if type(original) is not OwnedSeries:
         raise TypeError("the original owned series storage is required")

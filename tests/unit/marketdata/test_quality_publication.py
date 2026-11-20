@@ -424,6 +424,73 @@ def test_public_data_classes_are_required_frozen_slots_and_keyword_only() -> Non
         QualityPassPublication(publication.time, publication.rows, publication.global_verdict)  # type: ignore[call-arg]
 
 
+def _later(verdict: SymbolVerdict) -> SymbolVerdict:
+    return replace(verdict, as_of_mono_ns=verdict.as_of_mono_ns + 1)
+
+
+def _broken_pass(original: QualityPassPublication, case: str) -> dict[str, Any]:
+    """New construction input from real values that breaks exactly one pass invariant."""
+    rows = original.rows
+    first = rows[0]
+    cases: dict[str, dict[str, Any]] = {
+        "repeated-row": {"rows": (*rows, first)},
+        "row-final-time": {"rows": (replace(first, final=_later(first.final)), *rows[1:])},
+        "row-provisional-time": {
+            "rows": (replace(first, provisional=_later(first.provisional)), *rows[1:])
+        },
+        "global-time": {
+            "global_verdict": replace(
+                original.global_verdict, as_of_mono_ns=original.global_verdict.as_of_mono_ns + 1
+            )
+        },
+        "rows-list": {"rows": list(rows)},
+    }
+    return cases[case]
+
+
+def test_construction_from_the_unchanged_real_fields_rebuilds_an_equal_pass() -> None:
+    _, original = _published()
+    assert len(original.rows) == len(TRADING) + 1
+    rebuilt = QualityPassPublication(
+        time=original.time, rows=original.rows, global_verdict=original.global_verdict
+    )
+    assert rebuilt == original
+    assert copy_quality_pass(rebuilt) is rebuilt
+
+
+@pytest.mark.parametrize(
+    ("case", "error", "message"),
+    [
+        ("repeated-row", ValueError, "a producing instrument repeats"),
+        ("row-final-time", ValueError, "a symbol judgment has another original time"),
+        ("row-provisional-time", ValueError, "a symbol judgment has another original time"),
+        ("global-time", ValueError, "the global judgment has another original time"),
+        ("rows-list", TypeError, "an exact tuple is required"),
+    ],
+)
+def test_construction_refuses_a_pass_that_breaks_one_invariant(
+    case: str, error: type[Exception], message: str
+) -> None:
+    _, original = _published()
+    changes = _broken_pass(original, case)
+    with pytest.raises(error, match=message):
+        replace(original, **changes)
+
+
+@pytest.mark.parametrize("state", [None, *ClockOffsetState])
+def test_construction_binds_the_global_clock_state_to_the_retained_estimate(
+    state: ClockOffsetState | None,
+) -> None:
+    _, original = _published()
+    retained = None if original.time.estimate is None else original.time.estimate.state
+    verdict = replace(original.global_verdict, clock_state=state)
+    if state is retained:
+        assert replace(original, global_verdict=verdict) == original
+    else:
+        with pytest.raises(ValueError, match="differs from the retained estimate"):
+            replace(original, global_verdict=verdict)
+
+
 @pytest.mark.parametrize(
     "control", ["disconnect-empty", "disconnect", "invalidate", "listing-aba", "direct", "nested"]
 )

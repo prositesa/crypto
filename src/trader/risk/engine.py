@@ -1335,44 +1335,6 @@ class RiskEngine:
                 raise InvalidCommit("native retained entry cannot revalidate current inputs")
             if _moved_since(repository, original.book, read.seen):
                 continue
-            try:  # DIAG
-                _dp = read.packet
-                _di = _dp.inputs.canonical_snapshot()
-                _dctx = decode_decision_context(known.context.context_bytes, expected_context_hash=known.context.context_hash)
-                _dthen, _dtp = _dctx.payload.decision, _dctx.evaluation_policy()
-                _dscope = RiskScope.of_venue(venue_of(original.venue))
-                _dst = next((i for i in read.snapshot.states if i.book is original.book and i.scope == _dscope), None)
-                print(
-                    "DIAG-RT stamp_ne=", known.after != read.snapshot.stamp,
-                    "after=", known.after, "now_stamp=", read.snapshot.stamp,
-                    "due=", self._due(read.snapshot.ledger, bound[1]),
-                    "valid_left_ms=", (known.answer.verdict.valid_until_utc_ns - _di.now_utc_ns) // 1_000_000,
-                    "limits_ne=", _dp.limits is None or _dp.limits.content_hash != known.answer.verdict.limit_set_hash,
-                    "policy_hash_ne=", decision_policy_hash(_dtp, _bound_scope(_dp, read.snapshot)) != known.answer.verdict.policy_hash,
-                    "gate_codes_ne=", _dp.policy is None or _dp.policy.gate_codes != _dtp.gate_codes,
-                    "gate_codes_now=", None if _dp.policy is None else _dp.policy.gate_codes, "then=", _dtp.gate_codes,
-                    "state_none=", _dst is None,
-                    "working_ne=", _dst is not None and _dst.working != _dthen.pre_state.working,
-                    "kill_ne=", _dst is not None and _kill_state(_dst) != _kill_state(_dthen.pre_state),
-                    "guard_kill_ne=", _dp.policy is not None and _guard_kill(_dp.policy, original, _di.now_utc_ns) != _guard_kill(_dtp, original, _dthen.inputs.now_utc_ns),
-                    "position_ne=", _position_of(original, _di) != _position_of(original, _dthen.inputs),
-                    "guard_terms_ne=", _dp.policy is not None and _guard_terms(_dp.policy) != _guard_terms(_dtp),
-                    "instrument_ne=", _instrument_of(original, _di) != _instrument_of(original, _dthen.inputs),
-                    flush=True,
-                )
-                _dk_now, _dk_then = _guard_kill(_dp.policy, original, _di.now_utc_ns), _guard_kill(_dtp, original, _dthen.inputs.now_utc_ns)
-                _dt_now, _dt_then = _guard_terms(_dp.policy), _guard_terms(_dtp)
-                if _dk_now is None or _dk_then is None:
-                    print("DIAG-RT guard_kill none now=", _dk_now is None, "then=", _dk_then is None, flush=True)
-                else:
-                    for _di2, (_dx, _dy) in enumerate(zip(_dk_now, _dk_then, strict=False)):
-                        if _dx != _dy:
-                            print("DIAG-RT guard_kill diff idx", _di2, "now=", repr(_dx)[:400], "then=", repr(_dy)[:400], flush=True)
-                for _di2, (_dx, _dy) in enumerate(zip(_dt_now, _dt_then, strict=False)):
-                    if _dx != _dy:
-                        print("DIAG-RT guard_terms diff idx", _di2, "now=", repr(_dx)[:600], "then=", repr(_dy)[:600], flush=True)
-            except Exception as _dexc:  # noqa: BLE001  DIAG
-                print("DIAG-RT failed", repr(_dexc)[:300], flush=True)
             if (
                 known.after != read.snapshot.stamp
                 or self._due(read.snapshot.ledger, bound[1])

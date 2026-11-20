@@ -557,6 +557,29 @@ def copy_financial_inputs(value: PaperFinancialInputs) -> PaperFinancialInputs:
     return copied
 
 
+_DIAG_LOOP: dict = {}  # DIAG
+_DIAG_TOTAL = {"decode": 0, "encode": 0, "decode_ns": 0, "encode_ns": 0}  # DIAG
+_DIAG_SKIP = ("pydantic", "type_adapter.py", "main.py", "<string>", "functools.py", "financial_job_scope.py")  # DIAG
+
+
+def _diag_loop(kind: str, started: int) -> None:  # DIAG
+    import sys as _ds  # noqa
+    import threading as _dth  # noqa
+    import time as _dt  # noqa
+    if _dth.current_thread() is not _dth.main_thread():
+        return
+    _DIAG_TOTAL[kind] += 1
+    _DIAG_TOTAL[kind + "_ns"] += _dt.monotonic_ns() - started
+    f, chain = _ds._getframe(2), []
+    while f is not None and len(chain) < 14:
+        name = f.f_code.co_filename.rsplit("/", 1)[-1]
+        if not any(part in f.f_code.co_filename for part in _DIAG_SKIP) and f.f_code.co_name != "<lambda>":
+            chain.append(f"{name}:{f.f_code.co_name}:{f.f_lineno}")
+        f = f.f_back
+    key = (kind, " < ".join(chain))
+    _DIAG_LOOP[key] = _DIAG_LOOP.get(key, 0) + 1
+
+
 def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
     if type(value) not in (PaperFinancialCut, PaperFinancialPolicy):
         raise FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_ROOT_REQUIRED")
@@ -566,8 +589,11 @@ def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
 
 
 def _encode_financial_full(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
+    import time as _dt  # noqa  DIAG
+    _d0 = _dt.monotonic_ns()
     data = _codec_data(value)
     TypeAdapter(type(value)).validate_json(data, strict=True)
+    _diag_loop("encode", _d0)  # DIAG
     return data
 
 
@@ -578,6 +604,8 @@ def decode_financial(data: bytes) -> PaperFinancialCut:
 
 
 def _decode_financial_full(data: bytes) -> PaperFinancialCut:
+    import time as _dt  # noqa  DIAG
+    _d0 = _dt.monotonic_ns()
     if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
         raise FinancialError("PAPER_FINANCIAL_CANONICAL_BYTES_REQUIRED")
     value = TypeAdapter(PaperFinancialCut).validate_json(data, strict=True)
@@ -585,6 +613,7 @@ def _decode_financial_full(data: bytes) -> PaperFinancialCut:
     # validate the bytes it produced; when they equal ``data`` that is the validation just done.
     if _codec_data(value) != data:
         raise FinancialError("PAPER_FINANCIAL_INPUT_NORMALIZED")
+    _diag_loop("decode", _d0)  # DIAG
     return value
 
 

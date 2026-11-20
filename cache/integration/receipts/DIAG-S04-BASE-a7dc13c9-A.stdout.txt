@@ -1,0 +1,129 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/store/test_paper_primary_effect_completion_v2_full.py
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+__ test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] ___
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:777: in _prepare_original_primary_for_source_error
+    await _observe_original_first_flat_market(actual, deadline)
+tests/unit/service/test_native_paper_primary_observed.py:902: in _observe_original_first_flat_market
+    saved = await source.observe_flat_market(case.runtime, deadline_ns=deadline_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2288: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2440: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2371: in _new_market_operation
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 229797936], ["refresh_return", 238135714], ["fresh_validation_return", 943554899], ["fresh_helper_return", 943574337], ["conservation_return", 947920699], ["preparation_exit", 1486337497]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+_ test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback] _
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:777: in _prepare_original_primary_for_source_error
+    await _observe_original_first_flat_market(actual, deadline)
+tests/unit/service/test_native_paper_primary_observed.py:902: in _observe_original_first_flat_market
+    saved = await source.observe_flat_market(case.runtime, deadline_ns=deadline_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2288: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2440: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2371: in _new_market_operation
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 172791352], ["refresh_return", 181909212], ["fresh_validation_return", 897499159], ["fresh_helper_return", 897520770], ["conservation_return", 902171219], ["preparation_exit", 1440689712]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+_ test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut] _
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:777: in _prepare_original_primary_for_source_error
+    await _observe_original_first_flat_market(actual, deadline)
+tests/unit/service/test_native_paper_primary_observed.py:902: in _observe_original_first_flat_market
+    saved = await source.observe_flat_market(case.runtime, deadline_ns=deadline_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2288: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2440: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2371: in _new_market_operation
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 153041392], ["refresh_return", 161849319], ["fresh_validation_return", 880398760], ["fresh_helper_return", 880421805], ["conservation_return", 884724808], ["preparation_exit", 1427753185]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]
+3 failed in 45.14s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T02:52:10.344356+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 302892, "steps": {"snapshot": {"exit": 0, "seconds": 87.0, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 47.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]", "kind": "failed", "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]", "kind": "failed", "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]", "kind": "failed", "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]
+RED DIAG-S04-BASE-a7dc13c9-A: pytest-A: 5 finding(s)

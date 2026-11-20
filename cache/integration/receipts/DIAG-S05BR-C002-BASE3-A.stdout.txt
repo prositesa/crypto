@@ -1,0 +1,397 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION] tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER] tests/unit/ctl/test_paper_engine_end_to_end.py::test_a_second_entry_on_its_own_fresh_read_also_binds[SIMULATION] tests/unit/ctl/test_paper_engine_end_to_end.py::test_a_second_entry_on_its_own_fresh_read_also_binds[PAPER] tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION] tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[PAPER] tests/unit/ctl/test_risk_engine_native_paper.py::test_reservation_cut_mismatch_surfaces_the_original_refusal tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[registry-0.60] tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[above-btc-eth-0.85] tests/unit/ctl/test_risk_engine_wiring.py::test_a_non_limit_row_keeps_the_registry_default_status tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION] tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER] tests/unit/ctl/test_risk_engine_wiring.py::test_the_injected_outcomes_reach_the_loss_chasing_rule tests/unit/ctl/test_risk_engine_wiring.py::test_an_active_integrity_gate_reads_the_injected_integrity_port[clean] tests/unit/ctl/test_risk_engine_wiring.py::test_the_built_engine_binds_the_release_identity_of_its_sources tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION] tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER] tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False] tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True] tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False] tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True] tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill] tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order] tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox] tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint] tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[CANCELED] tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[EXPIRED] tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[REJECTED] tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal] tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown] tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[order] tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[outbox] tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint] tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect tests/unit/execution/test_native_oms_outcome.py::test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically[NOT_SENT] tests/unit/execution/test_native_oms_outcome.py::test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically[RESTART_NO_TX2] tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[TX2_COMMITTED] tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[CANCEL_SENT] tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[RESTART_UNRESOLVED] tests/unit/execution/test_native_oms_outcome.py::test_never_sent_fact_cannot_reject_an_order_already_handed_to_the_gate tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0] tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[NOT_SENT-REJECTED-dispatch1] tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[INDETERMINATE-UNKNOWN-dispatch2] tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id[False] tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id[True] tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side tests/unit/execution/test_risk_delta.py::test_store_step_check_refuses_every_forged_step_with_its_exact_reason tests/unit/execution/test_risk_delta.py::test_native_fill_refuses_a_store_head_the_owner_did_not_publish tests/unit/execution/test_risk_delta.py::test_native_order_outcome_refuses_a_store_head_the_owner_did_not_publish tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py] tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]
+............................................................FF...FFFFFFF [ 96%]
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_decision_work_and_row_bytes_do_not_grow_with_the_history _________
+tests/unit/execution/test_risk_delta.py:208: in test_decision_work_and_row_bytes_do_not_grow_with_the_history
+    assert work["prepare_step"] == 2  # owner + Store, once each
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert 1 == 2
+_____________ test_tx1_dispatch_step_is_checked_once_on_each_side ______________
+tests/unit/execution/test_risk_delta.py:347: in test_tx1_dispatch_step_is_checked_once_on_each_side
+    assert work["prepare_step"] == 4
+E   assert 2 == 4
+___ test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph ___
+tests/unit/service/test_native_paper_operating_recovery.py:520: in scenario
+    key = await _complete_actual_not_sent(chain)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:393: in _complete_actual_not_sent
+    await actor_cases._submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:2741: in _submit_or_preserve_refusal
+    report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:668: in submit
+    settlement.enter_primary(self)
+src/trader/sys/service/paper_order_records.py:237: in enter_primary
+    owner = _cleanup_owned(self)
+            ^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:757: in _cleanup_owned
+    or owner.metadata.started(owner.runtime) is not owner.repository
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:548: in require_started_repository
+    self.require_current_metadata()
+src/trader/sys/service/paper_runtime.py:511: in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_operating_recovery.py:523: in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+    completed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:516: in scenario
+    actor_cases._controlled_manual_chain(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_order_records.py:2409: in _controlled_manual_chain
+    admission.close()
+src/trader/sys/service/paper_entry.py:207: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:237: in _owner
+    runtime, metadata, _storage, _clock, _wait, _pins, _publisher, _config = _runtime_capture(
+src/trader/risk/paper_prepared.py:1788: in _runtime_capture
+    runtime_metadata.started(runtime)
+src/trader/sys/service/paper_runtime.py:548: in require_started_repository
+    self.require_current_metadata()
+src/trader/sys/service/paper_runtime.py:511: in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+__ test_actual_protection_origin_refuses_missing_primary_fill_without_writes ___
+tests/unit/service/test_native_paper_protection.py:126: in test_actual_protection_origin_refuses_missing_primary_fill_without_writes
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_protection.py:115: in scenario
+    await case.paper.owner.run(
+src/trader/store/writer_thread.py:365: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:170: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:151: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_protection.py:116: in <lambda>
+    lambda writer: case.paper._read_native_protection_origin(
+src/trader/store/repos/paper.py:3422: in _read_native_protection_origin
+    return _protection_store_operation("capture_protection_origin")(
+src/trader/store/repos/paper_protection.py:315: in capture_protection_origin
+    return _capture_protection_origin(paper, writer, publication_id, event_ordinal)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:514: in _capture_protection_origin
+    origin = _protection_origin_at(paper, writer, publication_id, event_ordinal, current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:368: in _protection_origin_at
+    observed, dispatch = _protection_observation_at(
+src/trader/store/repos/paper_protection.py:332: in _protection_observation_at
+    raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED")
+E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED
+___ test_actual_protection_missing_origin_retires_source_without_issued_loan ___
+tests/unit/service/test_native_paper_protection.py:379: in test_actual_protection_missing_origin_retires_source_without_issued_loan
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_protection.py:370: in scenario
+    await producer.protect_primary(
+src/trader/sys/service/paper_protection.py:247: in protect_primary
+    await asyncio.shield(retained)
+src/trader/sys/service/paper_protection.py:256: in _run
+    origin = await source_module.read_origin(
+src/trader/sys/service/paper_protection_source.py:487: in read_origin
+    result = await paper.owner.run(
+src/trader/store/writer_thread.py:365: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:170: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:151: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:488: in <lambda>
+    lambda writer: method(
+src/trader/store/repos/paper.py:3422: in _read_native_protection_origin
+    return _protection_store_operation("capture_protection_origin")(
+src/trader/store/repos/paper_protection.py:315: in capture_protection_origin
+    return _capture_protection_origin(paper, writer, publication_id, event_ordinal)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:514: in _capture_protection_origin
+    origin = _protection_origin_at(paper, writer, publication_id, event_ordinal, current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:368: in _protection_origin_at
+    observed, dispatch = _protection_observation_at(
+src/trader/store/repos/paper_protection.py:332: in _protection_observation_at
+    raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED")
+E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED
+___ test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter ___
+tests/architecture/test_ctl_risk_scope.py:501: in test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+    code, loaded = _runtime_probe(
+tests/architecture/test_ctl_risk_scope.py:463: in _runtime_probe
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: Traceback (most recent call last):
+E       File "<string>", line 12, in <module>
+E         assert result_code==0,(result_code,out,err,wiring.results)
+E                ^^^^^^^^^^^^^^
+E     AssertionError: (3, 'RISK CHECK (dry run; nothing sent or stored)\nguard facts: OFFLINE (dry run)\nbook: PAPER\ndecision: REJECTED\ncodes: RISK.CALC_FAILURE\nbinding constraint: none\n  quantity                    unknown\n  notional USD                unknown\n  effective leverage          unknown\n  margin                      unknown\n  liquidation price estimate  unknown\n  liquidation distance        unknown\n  required liquidation distance unknown\nrequest weight used: 184\n', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='7fde738e6051026b9502a403905630408161bc808cfae4bc49c98a8e862f2170', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))), used_request_weight=184, public_data_gaps=(), guard_note='guard facts: OFFLINE (dry run)')])
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', "import json, sys\nsys.path[:0] = ['/work/src', '/work']\nresult_code = 0\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\nwith TemporaryDirectory() as directory:\n    path=Path(directory)/'intent.json'\n    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n    wiring=ScenarioRiskWiring()\n    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),'--wait-s','10','--equity','10000'])\n    assert result_code==0,(result_code,out,err,wiring.results)\n    assert wiring.runtime is not None and wiring.hub is not None\n    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n\nprint('CTL_RISK_CLOSURE=' + json.dumps([result_code, sorted(sys.modules)]))\n"], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 12, in <module>\n    assert result_code==0,(result_code,out,err,wiring.results)\n           ^^^^^^^^^^^^^^\nAssertionError: (3, \'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.CALC_FAILURE\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  liquidation distance        unknown\\n  required liquidation distance unknown\\nrequest weight used: 184\\n\', \'\', [CheckResult(verdict=RiskVerdict(intent_id=\'ti_J02WC314PP7HE3S7PNVZS58E0F\', book=<RiskBook.PAPER: \'PAPER\'>, venue=<ContractVenue.USD_M: \'USD_M\'>, effect=<IntentEffect.RISK_INCREASING: \'RISK_INCREASING\'>, decision=<VerdictDecision.REJECTED: \'REJECTED\'>, reason_codes=(<RiskCode.CALC_FAILURE: \'RISK.CALC_FAILURE\'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash=\'7fde738e6051026b9502a403905630408161bc808cfae4bc49c98a8e862f2170\', derived_hash=None, engine_version=\'p4-r11-preview\', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: \'RISK.CALC_FAILURE\'>,), notes=(\'DRY_RUN_FAULT/collection: fault identity hash, not source evidence\',))), used_request_weight=184, public_data_gaps=(), guard_note=\'guard facts: OFFLINE (dry run)\')])\n').returncode
+___________________ test_the_real_tree_keeps_every_contract ____________________
+tests/architecture/test_import_contracts.py:172: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 811 files, 8657 dependencies.
+E     --------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters KEPT
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: credential backends stay within the admin package KEPT
+E     AR-D-01: core sub-packages form no import cycle BROKEN
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite BROKEN
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the four venue adapters do not import each other KEPT
+E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E     AR-SB-01: the safe box imports no trader package KEPT
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E     AR-B-01: cipher and KDF primitives stay in admin KEPT
+E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E     AR-P-05: protection and reconciliation never call the risk engine KEPT
+E     AR-P-05: only the service composes the private Binance faces KEPT
+E     AR-P-05: simulation and paper never reach Binance or a database BROKEN
+E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E     AR-B-10: the Core brain stays within its declared import boundary KEPT
+E     AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E     AR-P-10: plans import only their own package and L0 ports KEPT
+E     AR-P-10: only the service composes intelligence and plans KEPT
+E     
+E     Contracts: 29 kept, 3 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-D-01: core sub-packages form no import cycle
+E     -----------------------------------------------
+E     
+E     No cycles are allowed in trader.
+E     It could be made acyclic by removing 1 dependency:
+E     
+E     - .risk -> .store (1 import)
+E     
+E     AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).
+E     
+E     AR-P-04: the risk engine imports no other core package and no satellite
+E     -----------------------------------------------------------------------
+E     
+E     trader.risk is not allowed to import trader.store:
+E     
+E     -   trader.risk.paper_prepared -> trader.store.runtime (l.35)
+E     
+E     
+E     AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.
+E     
+E     AR-P-05: simulation and paper never reach Binance or a database
+E     ---------------------------------------------------------------
+E     
+E     trader.adapters.paper is not allowed to import sqlite3:
+E     
+E     -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.154, l.3465, l.3860, l.4552, l.4563, l.4816)
+E         trader.risk.paper_prepared -> trader.store.runtime (l.35)
+E         trader.store.runtime -> sqlite3 (l.11)
+E     
+E     
+E     P5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.
+E     
+E     LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'BROKEN', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'BROKEN', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'KEPT'}, files=811, edges=8657, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 811 files, 8657 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle BROKEN\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database BROKEN\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 29 kept, 3 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-D-01: core sub-packages form no import cycle\n-----------------------------------------------\n\nNo cycles are allowed in trader.\nIt could be made acyclic by removing 1 dependency:\n\n- .risk -> .store (1 import)\n\nAR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).\n\nAR-P-04: the risk engine imports no other core package and no satellite\n-----------------------------------------------------------------------\n\ntrader.risk is not allowed to import trader.store:\n\n-   trader.risk.paper_prepared -> trader.store.runtime (l.35)\n\n\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\n\nAR-P-05: simulation and paper never reach Binance or a database\n---------------------------------------------------------------\n\ntrader.adapters.paper is not allowed to import sqlite3:\n\n-   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.154, l.3465, l.3860, l.4552, l.4563, l.4816)\n    trader.risk.paper_prepared -> trader.store.runtime (l.35)\n    trader.store.runtime -> sqlite3 (l.11)\n\n\nP5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+_ test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics _
+tests/unit/binance_market/test_market_client.py:539: in test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
+    assert set(public_surface(BinanceMarketClient)) == {
+E   AssertionError: assert {'fetch_server_time', 'fetch_depth', 'fetch_klines', 'fetch_coin_m_funding_history_observed', 'fetch_usdm_funding_history_observed', 'fetch_book_tickers', 'fetch_listing', 'fetch_mark_price_klines', 'fetch_mark_prices', 'fetch_coin_m_funding_history', 'fetch_trading_schedule', 'fetch_instrument_risk', 'fetch_usdm_quote_statistics_24h_observed', 'diagnostics', 'fetch_usdm_funding_history'} == {'fetch_server_time', 'fetch_depth', 'fetch_klines', 'fetch_coin_m_funding_history_observed', 'fetch_listing', 'fetch_book_tickers', 'fetch_mark_price_klines', 'fetch_mark_prices', 'fetch_coin_m_funding_history', 'fetch_trading_schedule', 'fetch_instrument_risk', 'diagnostics'}
+E     
+E     Extra items in the left set:
+E     'fetch_usdm_quote_statistics_24h_observed'
+E     'fetch_usdm_funding_history'
+E     'fetch_usdm_funding_history_observed'
+E     
+E     Full diff:
+E       {
+E           'diagnostics',
+E           'fetch_book_tickers',
+E           'fetch_coin_m_funding_history',
+E           'fetch_coin_m_funding_history_observed',
+E           'fetch_depth',
+E           'fetch_instrument_risk',
+E           'fetch_klines',
+E           'fetch_listing',
+E           'fetch_mark_price_klines',
+E           'fetch_mark_prices',
+E           'fetch_server_time',
+E           'fetch_trading_schedule',
+E     +     'fetch_usdm_funding_history',
+E     +     'fetch_usdm_funding_history_observed',
+E     +     'fetch_usdm_quote_statistics_24h_observed',
+E       }
+_ test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py] _
+tests/unit/binance_read/test_scope_law.py:259: in test_no_file_of_the_package_names_a_write_path_method_or_stream
+    assert scan_source(path.read_text(encoding="utf-8")) == []
+E   AssertionError: assert ['path /fapi/v1/fundingRate', 'path /fapi/v1/ticker/24hr'] == []
+E     
+E     Left contains 2 more items, first extra item: 'path /fapi/v1/fundingRate'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'path /fapi/v1/fundingRate',
+E     +     'path /fapi/v1/ticker/24hr',
+E     + ]
+_________ test_the_market_table_is_exactly_the_documented_market_list __________
+tests/unit/binance_read/test_scope_law.py:341: in test_the_market_table_is_exactly_the_documented_market_list
+    assert {endpoint.path for endpoint in MARKET_ENDPOINTS.values()} == MARKET_PATHS
+E   AssertionError: assert {'/fapi/v1/klines', '/fapi/v1/ticker/bookTicker', '/fapi/v1/markPriceKlines', '/dapi/v1/ticker/bookTicker', '/dapi/v1/premiumIndex', '/dapi/v1/klines', '/fapi/v1/depth', '/fapi/v1/time', '/dapi/v1/fundingRate', '/dapi/v1/exchangeInfo', '/fapi/v1/exchangeInfo', '/dapi/v1/depth', '/fapi/v1/tradingSchedule', '/fapi/v1/ticker/24hr', '/fapi/v1/premiumIndex', '/dapi/v1/markPriceKlines', '/fapi/v1/fundingRate'} == frozenset({'/fapi/v1/klines', '/fapi/v1/ticker/bookTicker', '/dapi/v1/ticker/bookTicker', '/dapi/v1/premiumIndex', '/fapi/v1/markPriceKlines', '/dapi/v1/klines', '/fapi/v1/depth', '/fapi/v1/time', '/dapi/v1/fundingRate', '/dapi/v1/markPriceKlines', '/dapi/v1/exchangeInfo', '/fapi/v1/exchangeInfo', '/dapi/v1/depth', '/fapi/v1/premiumIndex', '/fapi/v1/tradingSchedule'})
+E     
+E     Extra items in the left set:
+E     '/fapi/v1/fundingRate'
+E     '/fapi/v1/ticker/24hr'
+E     
+E     Full diff:
+E     - frozenset({
+E     + {
+E           '/dapi/v1/depth',
+E           '/dapi/v1/exchangeInfo',
+E           '/dapi/v1/fundingRate',
+E           '/dapi/v1/klines',
+E           '/dapi/v1/markPriceKlines',
+E           '/dapi/v1/premiumIndex',
+E           '/dapi/v1/ticker/bookTicker',
+E           '/fapi/v1/depth',
+E           '/fapi/v1/exchangeInfo',
+E     +     '/fapi/v1/fundingRate',
+E           '/fapi/v1/klines',
+E           '/fapi/v1/markPriceKlines',
+E           '/fapi/v1/premiumIndex',
+E     +     '/fapi/v1/ticker/24hr',
+E           '/fapi/v1/ticker/bookTicker',
+E           '/fapi/v1/time',
+E           '/fapi/v1/tradingSchedule',
+E     - })
+E     + }
+_________________ test_no_class_that_does_io_has_a_write_name __________________
+tests/unit/binance_read/test_scope_law.py:528: in test_no_class_that_does_io_has_a_write_name
+    assert set(surface) == E8_WRITE_CLASSES[qualified], qualified
+E   AssertionError: trader.adapters.binance.trade_face.BinanceTradeFace
+E   assert {'bind_native_data', 'cancel_order', 'set_margin_type', 'submit_order', 'cancel_algo', 'scope', 'amend_order', 'submit_algo', 'set_leverage'} == frozenset({'cancel_order', 'set_margin_type', 'submit_order', 'cancel_algo', 'scope', 'amend_order', 'submit_algo', 'set_leverage'})
+E     
+E     Extra items in the left set:
+E     'bind_native_data'
+E     
+E     Full diff:
+E     - frozenset({
+E     + {
+E           'amend_order',
+E     +     'bind_native_data',
+E           'cancel_algo',
+E           'cancel_order',
+E           'scope',
+E           'set_leverage',
+E           'set_margin_type',
+E           'submit_algo',
+E           'submit_order',
+E     - })
+E     + }
+__ test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py] __
+tests/unit/binance_read/test_scope_law.py:689: in test_the_package_imports_nothing_outside_its_allow_list
+    assert imported_roots(source) <= allowed_import_roots_for_file(path, source)
+E   AssertionError: assert {'collections', 'threading', 'typing', 'weakref', 'trader_domain', 'dataclasses', 'trader'} <= frozenset({'collections', 'types', 'pydantic', 'json', 'enum', 'decimal', 'typing', 'pathlib', 're', 'trader_domain', 'dataclasses', 'trader'})
+E     
+E     Extra items in the left set:
+E     'weakref'
+E     'threading'
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history
+FAILED tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+FAILED tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes
+FAILED tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan
+FAILED tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+FAILED tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
+FAILED tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]
+FAILED tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list
+FAILED tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name
+FAILED tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]
+12 failed, 63 passed in 153.04s (0:02:33)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T03:05:57.164688+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 320600, "steps": {"snapshot": {"exit": 0, "seconds": 87.6, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 155.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 12, "passed": 63}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history", "kind": "failed", "fingerprint": "5476ab6d72649288ca0b2e9d018d8e82ff2f1fa40657fe579cdd9fd32dd23a41", "lines": ["E   assert 1 == 2"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side", "kind": "failed", "fingerprint": "1294a02d479effa315b7e7dc502af5540dfba3a1ad351927ddf0d7b28ec560fc", "lines": ["E   assert 2 == 4"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph", "kind": "failed", "fingerprint": "9c21f61a5071d2f3e4e3e90875101b634846670d0ca1488e83891c46eb0702da", "lines": ["E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED", "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"]}, {"id": "tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes", "kind": "failed", "fingerprint": "55ab047541facd6edd9ef61ffe644751c524a62b1b50b726f2fdba2a0263645c", "lines": ["E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED"]}, {"id": "tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan", "kind": "failed", "fingerprint": "55ab047541facd6edd9ef61ffe644751c524a62b1b50b726f2fdba2a0263645c", "lines": ["E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED"]}, {"id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter", "kind": "failed", "fingerprint": "045b66c1609ad1040a8713802fa90ea4f5b6f17a9efaf5ecc8e7d9769e91f0c9", "lines": ["E   AssertionError: Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         assert result_code==0,(result_code,out,err,wiring.results)", "E                ^^^^^^^^^^^^^^", "E     AssertionError: (3, 'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.CALC_FAILURE\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  liquidation d", "E", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['/work/src', '/work']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nwith TemporaryDirectory() as directory:\\n    path=Path(directory)/'intent.json'\\n    path."]}, {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "77749a20d200460e47e99844fcb6b56b55414da15ebca2b61c1cc04b13267dc7", "lines": ["E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 811 files, 8657 dependencies.", "E     --------------------------------------", "E", "E     AR-R-01: satellite processes never import the process core KEPT", "E     AR-R-01: satellite processes do not import each other KEPT", "E     AR-D-01: trader_domain (L0) imports no other project package KEPT", "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E     AR-R-01: engines never import adapters KEPT", "E     AR-R-01: SQL lives in the store package only KEPT", "E     AR-B-01: credential backends stay within the admin package KEPT", "E     AR-D-01: core sub-packages form no import cycle BROKEN", "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E     AR-D-06: only the transport package speaks WebSocket KEPT", "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E     AR-P-04: the risk engine imports no other core package and no satellite BROKEN", "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E     AR-MV: the four venue adapters do not import each other KEPT", "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E     AR-SB-01: the safe box imports no trader package KEPT", "E     AR-SB-02: no trader package imports the safe box KEPT", "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E     AR-B-01: cipher and KDF primitives stay in admin KEPT", "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E     AR-P-05: protection and reconciliation never call the risk engine KEPT", "E     AR-P-05: only the service composes the private Binance faces KEPT", "E     AR-P-05: simulation and paper never reach Binance or a database BROKEN", "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E     AR-B-10: the Core brain stays within its declared import boundary KEPT", "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E     AR-P-10: plans import only their own package and L0 ports KEPT", "E     AR-P-10: only the service composes intelligence and plans KEPT", "E", "E     Contracts: 29 kept, 3 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-D-01: core sub-packages form no import cycle", "E     -----------------------------------------------", "E", "E     No cycles are allowed in trader.", "E     It could be made acyclic by removing 1 dependency:", "E", "E     - .risk -> .store (1 import)", "E", "E     AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).", "E", "E     AR-P-04: the risk engine imports no other core package and no satellite", "E     -----------------------------------------------------------------------", "E", "E     trader.risk is not allowed to import trader.store:", "E", "E     -   trader.risk.paper_prepared -> trader.store.runtime (l.35)", "E", "E", "E     AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. ", "E", "E     AR-P-05: simulation and paper never reach Binance or a database", "E     ---------------------------------------------------------------", "E", "E     trader.adapters.paper is not allowed to import sqlite3:", "E", "E     -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)", "E         trader.risk.native_paper -> trader.risk.paper_prepared (l.154, l.3465, l.3860, l.4552, l.4563, l.4816)", "E         trader.risk.paper_prepared -> trader.store.runtime (l.35)", "E         trader.store.runtime -> sqlite3 (l.11)", "E", "E"]}, {"id": "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics", "kind": "failed", "fingerprint": "9579bce8b6157ca0c8fc404c5af8f05c8f2407d467c4310874be1db83afb961a", "lines": ["E   AssertionError: assert {'fetch_server_time', 'fetch_depth', 'fetch_klines', 'fetch_coin_m_funding_history_observed', 'fetch_usdm_funding_history_observed', 'fetch_book_tickers', 'fetch_listing', 'fetch_mark_price_klines', 'fetch_mark_prices', 'fetch_coin_m_funding_history', 'fetch_trading_schedule', 'fetch_instrument_risk', 'fetch_usdm_quote_statistics_24h_observed', 'diagnostics', 'fetch_usdm", "E", "E     Extra items in the left set:", "E     'fetch_usdm_quote_statistics_24h_observed'", "E     'fetch_usdm_funding_history'", "E     'fetch_usdm_funding_history_observed'", "E", "E     Full diff:", "E       {", "E           'diagnostics',", "E           'fetch_book_tickers',", "E           'fetch_coin_m_funding_history',", "E           'fetch_coin_m_funding_history_observed',", "E           'fetch_depth',", "E           'fetch_instrument_risk',", "E           'fetch_klines',", "E           'fetch_listing',", "E           'fetch_mark_price_klines',", "E           'fetch_mark_prices',", "E           'fetch_server_time',", "E           'fetch_trading_schedule',", "E     +     'fetch_usdm_funding_history',", "E     +     'fetch_usdm_funding_history_observed',", "E     +     'fetch_usdm_quote_statistics_24h_observed',", "E       }"]}, {"id": "tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]", "kind": "failed", "fingerprint": "75ce98633db17a0772d82c6b51e9778b38debaa60546a41b8e5e5b1ac41f2aac", "lines": ["E   AssertionError: assert ['path /fapi/v1/fundingRate', 'path /fapi/v1/ticker/24hr'] == []", "E", "E     Left contains 2 more items, first extra item: 'path /fapi/v1/fundingRate'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'path /fapi/v1/fundingRate',", "E     +     'path /fapi/v1/ticker/24hr',", "E     + ]"]}, {"id": "tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list", "kind": "failed", "fingerprint": "cd2bf181bc5b3cb5f6dd054c9a84f16e67c22ffe90ca66d5f5d3780f13b7972d", "lines": ["E   AssertionError: assert {'/fapi/v1/klines', '/fapi/v1/ticker/bookTicker', '/fapi/v1/markPriceKlines', '/dapi/v1/ticker/bookTicker', '/dapi/v1/premiumIndex', '/dapi/v1/klines', '/fapi/v1/depth', '/fapi/v1/time', '/dapi/v1/fundingRate', '/dapi/v1/exchangeInfo', '/fapi/v1/exchangeInfo', '/dapi/v1/depth', '/fapi/v1/tradingSchedule', '/fapi/v1/ticker/24hr', '/fapi/v1/premiumIndex', '/dapi/v1/markPri", "E", "E     Extra items in the left set:", "E     '/fapi/v1/fundingRate'", "E     '/fapi/v1/ticker/24hr'", "E", "E     Full diff:", "E     - frozenset({", "E     + {", "E           '/dapi/v1/depth',", "E           '/dapi/v1/exchangeInfo',", "E           '/dapi/v1/fundingRate',", "E           '/dapi/v1/klines',", "E           '/dapi/v1/markPriceKlines',", "E           '/dapi/v1/premiumIndex',", "E           '/dapi/v1/ticker/bookTicker',", "E           '/fapi/v1/depth',", "E           '/fapi/v1/exchangeInfo',", "E     +     '/fapi/v1/fundingRate',", "E           '/fapi/v1/klines',", "E           '/fapi/v1/markPriceKlines',", "E           '/fapi/v1/premiumIndex',", "E     +     '/fapi/v1/ticker/24hr',", "E           '/fapi/v1/ticker/bookTicker',", "E           '/fapi/v1/time',", "E           '/fapi/v1/tradingSchedule',", "E     - })", "E     + }"]}, {"id": "tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name", "kind": "failed", "fingerprint": "73ca2f202d7d850f33dafecec622d1e8a322a2750d21b35789c6d82e35d172bb", "lines": ["E   AssertionError: trader.adapters.binance.trade_face.BinanceTradeFace", "E   assert {'bind_native_data', 'cancel_order', 'set_margin_type', 'submit_order', 'cancel_algo', 'scope', 'amend_order', 'submit_algo', 'set_leverage'} == frozenset({'cancel_order', 'set_margin_type', 'submit_order', 'cancel_algo', 'scope', 'amend_order', 'submit_algo', 'set_leverage'})", "E", "E     Extra items in the left set:", "E     'bind_native_data'", "E", "E     Full diff:", "E     - frozenset({", "E     + {", "E           'amend_order',", "E     +     'bind_native_data',", "E           'cancel_algo',", "E           'cancel_order',", "E           'scope',", "E           'set_leverage',", "E           'set_margin_type',", "E           'submit_algo',", "E           'submit_order',", "E     - })", "E     + }"]}, {"id": "tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]", "kind": "failed", "fingerprint": "3f7518d1c37d07bf62976a974336ac0070bb8fa02a5130e511fabfa1277a8496", "lines": ["E   AssertionError: assert {'collections', 'threading', 'typing', 'weakref', 'trader_domain', 'dataclasses', 'trader'} <= frozenset({'collections', 'types', 'pydantic', 'json', 'enum', 'decimal', 'typing', 'pathlib', 're', 'trader_domain', 'dataclasses', 'trader'})", "E", "E     Extra items in the left set:", "E     'weakref'", "E     'threading'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history
+  - failed: tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes
+  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan
+  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - failed: tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
+  - failed: tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]
+  - failed: tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list
+  - failed: tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name
+  - failed: tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]
+RED DIAG-S05BR-C002-BASE3-A: pytest-A: 13 finding(s)

@@ -1,0 +1,1419 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/ctl/test_native_quality_operation_binding.py tests/unit/ctl/test_native_risk_policy_binding.py tests/unit/ctl/test_no_leak.py tests/unit/ctl/test_paper_engine_end_to_end.py tests/unit/ctl/test_paper_fee_wiring.py tests/unit/ctl/test_preflight_checks.py tests/unit/ctl/test_preflight_gather.py tests/unit/ctl/test_preflight_report.py tests/unit/ctl/test_read_notes.py tests/unit/ctl/test_render.py tests/unit/ctl/test_risk_engine_native_paper.py tests/unit/ctl/test_risk_engine_wiring.py tests/unit/ctl/test_risk_history_scheduling.py tests/unit/ctl/test_risk_instrument_source.py tests/unit/ctl/test_trading_status_check.py tests/unit/ctl/test_verdict_and_wait.py tests/unit/execution/test_native_oms_outcome.py tests/unit/execution/test_risk_delta.py tests/unit/marketdata/test_book_hooks.py tests/unit/marketdata/test_book_join_health.py
+...............................................................FFFFFF... [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+................................................F..F.FF................. [ 55%]
+.............................................F.FFFF..............FFF.... [ 64%]
+........................................................................ [ 74%]
+........................................................................ [ 83%]
+.............................................................FFFFFFFFFFF [ 92%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...FF.FF..................               [100%]
+=================================== FAILURES ===================================
+_ test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION] _
+tests/unit/ctl/test_paper_engine_end_to_end.py:112: in test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults
+    assert verdict.decision in APPROVED, verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='1a6e3f49d1e230a45cc9124ec042a2da0198825c94751aef22104169193f7bb0', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))).decision
+_ test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER] _
+tests/unit/ctl/test_paper_engine_end_to_end.py:112: in test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults
+    assert verdict.decision in APPROVED, verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='cdc2c240465aedaffba7a2d4333baf0590031495c8f60036ee75bb632a01b045', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))).decision
+_______ test_a_second_entry_on_its_own_fresh_read_also_binds[SIMULATION] _______
+tests/unit/ctl/test_paper_engine_end_to_end.py:156: in test_a_second_entry_on_its_own_fresh_read_also_binds
+    assert first.verdict.decision in APPROVED, first.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='6f0253a4f1cffdeb6d901fc1d2da1c083cd5a0e4fd763dde727b3ee582f44745', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))).decision
+E    +    where RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='6f0253a4f1cffdeb6d901fc1d2da1c083cd5a0e4fd763dde727b3ee582f44745', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='6f0253a4f1cffdeb6d901fc1d2da1c083cd5a0e4fd763dde727b3ee582f44745', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).verdict
+_________ test_a_second_entry_on_its_own_fresh_read_also_binds[PAPER] __________
+tests/unit/ctl/test_paper_engine_end_to_end.py:156: in test_a_second_entry_on_its_own_fresh_read_also_binds
+    assert first.verdict.decision in APPROVED, first.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='cd3494474b7730d3c148c553b1a8385d1b96ffea1e321610331cd3fb24c311ae', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))).decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='cd3494474b7730d3c148c553b1a8385d1b96ffea1e321610331cd3fb24c311ae', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='cd3494474b7730d3c148c553b1a8385d1b96ffea1e321610331cd3fb24c311ae', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).verdict
+_ test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION] _
+tests/unit/ctl/test_paper_engine_end_to_end.py:212: in test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code
+    assert verdict.reason_codes == (RiskCode.LIMIT_LIQUIDATION_BUFFER,), {
+E   AssertionError: {'diagnostic_scope': 'original verdict and fixture values; no post-failure clock probe', 'book': 'SIMULATION', 'decision': 'REJECTED', 'reason_codes': ('RISK.CALC_FAILURE',), ...}
+E   assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+_ test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[PAPER] _
+tests/unit/ctl/test_paper_engine_end_to_end.py:212: in test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code
+    assert verdict.reason_codes == (RiskCode.LIMIT_LIQUIDATION_BUFFER,), {
+E   AssertionError: {'diagnostic_scope': 'original verdict and fixture values; no post-failure clock probe', 'book': 'PAPER', 'decision': 'REJECTED', 'reason_codes': ('RISK.CALC_FAILURE',), ...}
+E   assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+_________ test_reservation_cut_mismatch_surfaces_the_original_refusal __________
+tests/unit/ctl/test_risk_engine_native_paper.py:101: in test_reservation_cut_mismatch_surfaces_the_original_refusal
+    assert len(snapshot.ledger.items) == 1  # the runtime's own risk ledger now holds a reservation
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert 0 == 1
+E    +  where 0 = len(())
+E    +    where () = ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()).items
+E    +      where ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()) = BookSnapshot(stamp=AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=2, audit_head='03956ffa43a9e71d6053ec17679e94965ef093ddbd784ec8d161a026da213bcc'), states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('10000'), reference_capital=Decimal('10000'), units=Rational(numerator=10000, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=20777, start_nav=Rational(numerator=1, denominator=1), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=1795143547831633347, nav=Rational(numerator=1, denominator=1)),), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=0, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=1795143547831633347, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('10000'), reference_capital=Decimal('10000'), units=Rational(numerator=10000, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=20777, start_nav=Rational(numerator=1, denominator=1), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=1795143547831633347, nav=Rational(numerator=1, denominator=1)),), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=0, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=1795143547831633347, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)), ledger=ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()), cash_holds=()).ledger
+_ test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry _
+tests/unit/ctl/test_risk_engine_wiring.py:233: in test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry
+    assert verdict.decision in APPROVED, verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='3f417a80dba00a498d54c2e10407d7bdf6e1a37bc42b37c94659cbf5a78afc60', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))).decision
+_ test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[registry-0.60] _
+tests/unit/ctl/test_risk_engine_wiring.py:333: in test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho
+    assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='bdddefb3eadb308d1affaa007c679791125a0cf141af54a15b3fb404838500c9', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))).decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='bdddefb3eadb308d1affaa007c679791125a0cf141af54a15b3fb404838500c9', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='bdddefb3eadb308d1affaa007c679791125a0cf141af54a15b3fb404838500c9', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).verdict
+_ test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[above-btc-eth-0.85] _
+tests/unit/ctl/test_risk_engine_wiring.py:333: in test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho
+    assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='bdddefb3eadb308d1affaa007c679791125a0cf141af54a15b3fb404838500c9', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))).decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='bdddefb3eadb308d1affaa007c679791125a0cf141af54a15b3fb404838500c9', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='bdddefb3eadb308d1affaa007c679791125a0cf141af54a15b3fb404838500c9', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).verdict
+____________ test_a_non_limit_row_keeps_the_registry_default_status ____________
+tests/unit/ctl/test_risk_engine_wiring.py:614: in test_a_non_limit_row_keeps_the_registry_default_status
+    assert verdict.decision in APPROVED, verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='bcebfb2bc37e378eaf1f7949430b59e988023a648f9223b0ec8fe8a5615254f0', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))).decision
+_ test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION] _
+tests/unit/ctl/test_risk_engine_wiring.py:677: in test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default
+    assert verdict.decision in APPROVED, verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='c4996eb65e8f3f0b0a7119175d33f5b644934f649084b81342129e12abdcb942', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))).decision
+_ test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER] _
+tests/unit/ctl/test_risk_engine_wiring.py:677: in test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default
+    assert verdict.decision in APPROVED, verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='e73b95aba7b1f1e5038d8aebae25fe9b4bbdfbb2cdf6d0500a0084ccd786af78', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))).decision
+____________ test_the_injected_outcomes_reach_the_loss_chasing_rule ____________
+tests/unit/ctl/test_risk_engine_wiring.py:708: in test_the_injected_outcomes_reach_the_loss_chasing_rule
+    assert verdict.reason_codes == (RiskCode.INV_LOSS_CHASING,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+____ test_an_active_integrity_gate_reads_the_injected_integrity_port[clean] ____
+tests/unit/ctl/test_risk_engine_wiring.py:729: in test_an_active_integrity_gate_reads_the_injected_integrity_port
+    assert verdict.decision in APPROVED, verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='6d4dee96eed780370926557ca6f34913482a1dd4112dcf8dcefedf6797df6c76', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))).decision
+_______ test_the_built_engine_binds_the_release_identity_of_its_sources ________
+tests/unit/ctl/test_risk_engine_wiring.py:859: in test_the_built_engine_binds_the_release_identity_of_its_sources
+    assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='1ad57ab13d8828693049b631d25e860ab53120fe6d5e6621ca92db8aa96af306', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))).decision
+E    +    where RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='1ad57ab13d8828693049b631d25e860ab53120fe6d5e6621ca92db8aa96af306', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='1ad57ab13d8828693049b631d25e860ab53120fe6d5e6621ca92db8aa96af306', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).verdict
+_ test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION] _
+tests/unit/ctl/test_risk_engine_wiring.py:903: in test_without_an_injected_bound_the_book_reads_its_own_virtual_bound
+    assert verdict.decision in APPROVED, verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='20b87d81e73084352242ee933d8875999ffa581569441ca5e20f6f0eabc8a3e5', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))).decision
+__ test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER] __
+tests/unit/ctl/test_risk_engine_wiring.py:903: in test_without_an_injected_bound_the_book_reads_its_own_virtual_bound
+    assert verdict.decision in APPROVED, verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='568503b5a7826e84d614527c13dd7cc89960df9ec992c466d4c2753bdbcde569', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))).decision
+_ test_native_fill_commits_original_effects_and_complete_financial_successors[False] _
+tests/unit/execution/test_native_oms_outcome.py:121: in test_native_fill_commits_original_effects_and_complete_financial_successors
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_native_fill_commits_original_effects_and_complete_financial_successors[True] _
+tests/unit/execution/test_native_oms_outcome.py:121: in test_native_fill_commits_original_effects_and_complete_financial_successors
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False] _
+tests/unit/execution/test_native_oms_outcome.py:177: in test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True] _
+tests/unit/execution/test_native_oms_outcome.py:177: in test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill] _
+tests/unit/execution/test_native_oms_outcome.py:211: in test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order] _
+tests/unit/execution/test_native_oms_outcome.py:211: in test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox] _
+tests/unit/execution/test_native_oms_outcome.py:211: in test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint] _
+tests/unit/execution/test_native_oms_outcome.py:211: in test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+____ test_legacy_fill_cannot_split_an_existing_native_financial_publication ____
+tests/unit/execution/test_native_oms_outcome.py:260: in test_legacy_fill_cannot_split_an_existing_native_financial_publication
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+__ test_foreign_real_store_with_matching_native_state_cannot_publish_outcome ___
+tests/unit/execution/test_native_oms_outcome.py:276: in test_foreign_real_store_with_matching_native_state_cannot_publish_outcome
+    with native_fill_rig(tmp_path / "one") as one, native_fill_rig(tmp_path / "two") as two:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_________ test_postprepare_replacement_of_actual_oms_writer_is_refused _________
+tests/unit/execution/test_native_oms_outcome.py:293: in test_postprepare_replacement_of_actual_oms_writer_is_refused
+    with native_fill_rig(tmp_path / "one") as one, native_fill_rig(tmp_path / "two") as two:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+______ test_changed_native_trade_fact_refuses_before_any_financial_write _______
+tests/unit/execution/test_native_oms_outcome.py:309: in test_changed_native_trade_fact_refuses_before_any_financial_write
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority _
+tests/unit/execution/test_native_oms_outcome.py:327: in test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects __
+tests/unit/execution/test_native_oms_outcome.py:386: in test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically _
+tests/unit/execution/test_native_oms_outcome.py:408: in test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[CANCELED] _
+tests/unit/execution/test_native_oms_outcome.py:542: in test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[EXPIRED] _
+tests/unit/execution/test_native_oms_outcome.py:542: in test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[REJECTED] _
+tests/unit/execution/test_native_oms_outcome.py:542: in test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation _
+tests/unit/execution/test_native_oms_outcome.py:580: in test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations _
+tests/unit/execution/test_native_oms_outcome.py:615: in test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack _
+tests/unit/execution/test_native_oms_outcome.py:644: in test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal] _
+tests/unit/execution/test_native_oms_outcome.py:664: in test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown] _
+tests/unit/execution/test_native_oms_outcome.py:664: in test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[order] _
+tests/unit/execution/test_native_oms_outcome.py:736: in test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[outbox] _
+tests/unit/execution/test_native_oms_outcome.py:736: in test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint] _
+tests/unit/execution/test_native_oms_outcome.py:736: in test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_____ test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill _____
+tests/unit/execution/test_native_oms_outcome.py:781: in test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+___ test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome ____
+tests/unit/execution/test_native_oms_outcome.py:804: in test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome
+    with native_sent_rig(tmp_path / "one") as one, native_sent_rig(tmp_path / "two") as two:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+__ test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay ___
+tests/unit/execution/test_native_oms_outcome.py:821: in test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity _
+tests/unit/execution/test_native_oms_outcome.py:840: in test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect _
+tests/unit/execution/test_native_oms_outcome.py:888: in test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically[NOT_SENT] _
+tests/unit/execution/test_native_oms_outcome.py:913: in test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically
+    with native_created_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:485: in native_created_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:481: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically[RESTART_NO_TX2] _
+tests/unit/execution/test_native_oms_outcome.py:913: in test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically
+    with native_created_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:485: in native_created_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:481: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_only_never_sent_local_facts_can_publish_a_created_outcome[TX2_COMMITTED] _
+tests/unit/execution/test_native_oms_outcome.py:968: in test_only_never_sent_local_facts_can_publish_a_created_outcome
+    with native_created_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:485: in native_created_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:481: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_only_never_sent_local_facts_can_publish_a_created_outcome[CANCEL_SENT] __
+tests/unit/execution/test_native_oms_outcome.py:968: in test_only_never_sent_local_facts_can_publish_a_created_outcome
+    with native_created_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:485: in native_created_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:481: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_only_never_sent_local_facts_can_publish_a_created_outcome[RESTART_UNRESOLVED] _
+tests/unit/execution/test_native_oms_outcome.py:968: in test_only_never_sent_local_facts_can_publish_a_created_outcome
+    with native_created_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:485: in native_created_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:481: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+____ test_never_sent_fact_cannot_reject_an_order_already_handed_to_the_gate ____
+tests/unit/execution/test_native_oms_outcome.py:984: in test_never_sent_fact_cannot_reject_an_order_already_handed_to_the_gate
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0] _
+tests/unit/execution/test_native_oms_outcome.py:1007: in test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[NOT_SENT-REJECTED-dispatch1] _
+tests/unit/execution/test_native_oms_outcome.py:1007: in test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[INDETERMINATE-UNKNOWN-dispatch2] _
+tests/unit/execution/test_native_oms_outcome.py:1007: in test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+____ test_final_fill_closes_the_dispatch_with_the_exchange_order_id[False] _____
+tests/unit/execution/test_native_oms_outcome.py:1020: in test_final_fill_closes_the_dispatch_with_the_exchange_order_id
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_____ test_final_fill_closes_the_dispatch_with_the_exchange_order_id[True] _____
+tests/unit/execution/test_native_oms_outcome.py:1020: in test_final_fill_closes_the_dispatch_with_the_exchange_order_id
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+________ test_decision_work_and_row_bytes_do_not_grow_with_the_history _________
+tests/unit/execution/test_risk_delta.py:208: in test_decision_work_and_row_bytes_do_not_grow_with_the_history
+    assert work["prepare_step"] == 2  # owner + Store, once each
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert 1 == 2
+_____________ test_tx1_dispatch_step_is_checked_once_on_each_side ______________
+tests/unit/execution/test_risk_delta.py:345: in test_tx1_dispatch_step_is_checked_once_on_each_side
+    result, work = asyncio.run(commit())
+                   ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_risk_delta.py:338: in commit
+    record = dispatch_data(prepared)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+____ test_store_step_check_refuses_every_forged_step_with_its_exact_reason _____
+tests/unit/execution/test_risk_delta.py:457: in test_store_step_check_refuses_every_forged_step_with_its_exact_reason
+    for fault, (forged_step, reason) in _forgeries(step, before).items():
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_risk_delta.py:383: in _forgeries
+    assert len(originals) == 1  # one retained tombstone of an earlier decision
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert 0 == 1
+E    +  where 0 = len(())
+_______ test_native_fill_refuses_a_store_head_the_owner_did_not_publish ________
+tests/unit/execution/test_risk_delta.py:506: in test_native_fill_refuses_a_store_head_the_owner_did_not_publish
+    with native_fill_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:73: in native_fill_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:69: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+___ test_native_order_outcome_refuses_a_store_head_the_owner_did_not_publish ___
+tests/unit/execution/test_risk_delta.py:526: in test_native_order_outcome_refuses_a_store_head_the_owner_did_not_publish
+    with native_sent_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:452: in native_sent_rig
+    accepted = asyncio.run(commit())
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:448: in commit
+    result = entry.commit(prepared, dispatch_data(prepared))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]
+FAILED tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]
+FAILED tests/unit/ctl/test_paper_engine_end_to_end.py::test_a_second_entry_on_its_own_fresh_read_also_binds[SIMULATION]
+FAILED tests/unit/ctl/test_paper_engine_end_to_end.py::test_a_second_entry_on_its_own_fresh_read_also_binds[PAPER]
+FAILED tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]
+FAILED tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[PAPER]
+FAILED tests/unit/ctl/test_risk_engine_native_paper.py::test_reservation_cut_mismatch_surfaces_the_original_refusal
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[registry-0.60]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[above-btc-eth-0.85]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_a_non_limit_row_keeps_the_registry_default_status
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_injected_outcomes_reach_the_loss_chasing_rule
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_an_active_integrity_gate_reads_the_injected_integrity_port[clean]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_built_engine_binds_the_release_identity_of_its_sources
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[CANCELED]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[EXPIRED]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[REJECTED]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[order]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[outbox]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically[NOT_SENT]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically[RESTART_NO_TX2]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[TX2_COMMITTED]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[CANCEL_SENT]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[RESTART_UNRESOLVED]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_never_sent_fact_cannot_reject_an_order_already_handed_to_the_gate
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[NOT_SENT-REJECTED-dispatch1]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[INDETERMINATE-UNKNOWN-dispatch2]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id[False]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id[True]
+FAILED tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history
+FAILED tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side
+FAILED tests/unit/execution/test_risk_delta.py::test_store_step_check_refuses_every_forged_step_with_its_exact_reason
+FAILED tests/unit/execution/test_risk_delta.py::test_native_fill_refuses_a_store_head_the_owner_did_not_publish
+FAILED tests/unit/execution/test_risk_delta.py::test_native_order_outcome_refuses_a_store_head_the_owner_did_not_publish
+65 failed, 713 passed in 153.94s (0:02:33)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T02:56:33.444639+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 214660, "steps": {"snapshot": {"exit": 0, "seconds": 36.7, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 156.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 65, "passed": 713}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]", "kind": "failed", "fingerprint": "b8e52154bda741f5a578aa276995a034b0639d25a29b81f9ce214e122d3ab36e", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantit"]}, {"id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]", "kind": "failed", "fingerprint": "bab9887c97c0478d0c4a19816ff032df5b405c94b86401c44c2918e0e811c93d", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap"]}, {"id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_a_second_entry_on_its_own_fresh_read_also_binds[SIMULATION]", "kind": "failed", "fingerprint": "dabb3ed58698a187724ad9dfeddaff3d2ec03eb92ce09570e2c1ef5fc8e22f8b", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantit", "E    +    where RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app"]}, {"id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_a_second_entry_on_its_own_fresh_read_also_binds[PAPER]", "kind": "failed", "fingerprint": "70432034c357ae1b3decf223dccf6579bf4c2fa4cc0b1a8399c7f0b834e41dbc", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap", "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_noti"]}, {"id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]", "kind": "failed", "fingerprint": "aad69620384ba1f777603fdffe468a685bce0a13247e0b5fd30edff9a9a3f92d", "lines": ["E   AssertionError: {'diagnostic_scope': 'original verdict and fixture values; no post-failure clock probe', 'book': 'SIMULATION', 'decision': 'REJECTED', 'reason_codes': ('RISK.CALC_FAILURE',), ...}", "E   assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)", "E", "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>", "E", "E     Full diff:", "E       (", "E     -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,", "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,", "E       )"]}, {"id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[PAPER]", "kind": "failed", "fingerprint": "2ed8a18fe29fec65f167daf2156795f88e7e4a4c2c29b1ac86e92eb59d42815f", "lines": ["E   AssertionError: {'diagnostic_scope': 'original verdict and fixture values; no post-failure clock probe', 'book': 'PAPER', 'decision': 'REJECTED', 'reason_codes': ('RISK.CALC_FAILURE',), ...}", "E   assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)", "E", "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>", "E", "E     Full diff:", "E       (", "E     -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,", "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,", "E       )"]}, {"id": "tests/unit/ctl/test_risk_engine_native_paper.py::test_reservation_cut_mismatch_surfaces_the_original_refusal", "kind": "failed", "fingerprint": "bb12f8d97f742f4bbdeb266b5d1a8f5a1e8739295d8de30da99f6a4217d82c02", "lines": ["E   AssertionError: assert 0 == 1", "E    +  where 0 = len(())", "E    +    where () = ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()).items", "E    +      where ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()) = BookSnapshot(stamp=AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=2, audit_head='03956ffa43a9e71d6053ec17679e94965ef093ddbd784ec8d161a026da213bcc'), states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None), durable=False, status=<StateSt"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry", "kind": "failed", "fingerprint": "d46a7f89bef96aba46c5b07daef7173b5cd5d6d64ad9f9dc159b36a2b34e69d0", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantit"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[registry-0.60]", "kind": "failed", "fingerprint": "351a8cdae1012e8c8ce74866e09c50ac5c6e2234d18a361b52912cc851f01dfd", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap", "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_noti"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[above-btc-eth-0.85]", "kind": "failed", "fingerprint": "351a8cdae1012e8c8ce74866e09c50ac5c6e2234d18a361b52912cc851f01dfd", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap", "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_noti"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_a_non_limit_row_keeps_the_registry_default_status", "kind": "failed", "fingerprint": "108fb6ae2e55cf70bc67134b9e0efb4cf4fb62ea3d822d062415829d419a8551", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantit"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]", "kind": "failed", "fingerprint": "b1db6d9ae93a4b4ae55d0f0cc7163e4d26d9afeddfd5235460a9dc75bc3fbac0", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantit"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]", "kind": "failed", "fingerprint": "c91c409de1faa60fa312b6e522b427e7c00dfc70148769e55974e910f779e791", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_injected_outcomes_reach_the_loss_chasing_rule", "kind": "failed", "fingerprint": "35b68d9e55bc4f5b9667acad334f16a406c7e38e2e12ea9e65764afc0b9fe4e5", "lines": ["E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>,)", "E", "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>", "E", "E     Full diff:", "E       (", "E     -     <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>,", "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,", "E       )"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_an_active_integrity_gate_reads_the_injected_integrity_port[clean]", "kind": "failed", "fingerprint": "24865bda9262f511cbb399069c702b7dcf25acbb0abcc05cd69c4355e41d70f8", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantit"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_built_engine_binds_the_release_identity_of_its_sources", "kind": "failed", "fingerprint": "ed2d251a1b96a91959ccd41a2b82eda962db55f2cc1f173cea971272263544d6", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantit", "E    +    where RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION]", "kind": "failed", "fingerprint": "d59c333f36ad9907e4ba6da096373cc54f0daaefe800d296b7a182c77a145bac", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantit"]}, {"id": "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]", "kind": "failed", "fingerprint": "4da1bad82c04eb336117ccb3edd3daa5be4e8803568ac5d3c53ee6a7f2853b7d", "lines": ["E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)", "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, <VerdictDecision.APPROVED: 'APPROVED'>}", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[CANCELED]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[EXPIRED]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[REJECTED]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[order]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[outbox]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically[NOT_SENT]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically[RESTART_NO_TX2]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[TX2_COMMITTED]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[CANCEL_SENT]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[RESTART_UNRESOLVED]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_never_sent_fact_cannot_reject_an_order_already_handed_to_the_gate", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[NOT_SENT-REJECTED-dispatch1]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[INDETERMINATE-UNKNOWN-dispatch2]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id[False]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id[True]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history", "kind": "failed", "fingerprint": "5476ab6d72649288ca0b2e9d018d8e82ff2f1fa40657fe579cdd9fd32dd23a41", "lines": ["E   assert 1 == 2"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_store_step_check_refuses_every_forged_step_with_its_exact_reason", "kind": "failed", "fingerprint": "15a7a227b77c65e3e85fc2c6bb0eae3835551b8564a70a52c5639f8a1b6fef1f", "lines": ["E   assert 0 == 1", "E    +  where 0 = len(())"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_native_fill_refuses_a_store_head_the_owner_did_not_publish", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_native_order_outcome_refuses_a_store_head_the_owner_did_not_publish", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]
+  - failed: tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]
+  - failed: tests/unit/ctl/test_paper_engine_end_to_end.py::test_a_second_entry_on_its_own_fresh_read_also_binds[SIMULATION]
+  - failed: tests/unit/ctl/test_paper_engine_end_to_end.py::test_a_second_entry_on_its_own_fresh_read_also_binds[PAPER]
+  - failed: tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]
+  - failed: tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[PAPER]
+  - failed: tests/unit/ctl/test_risk_engine_native_paper.py::test_reservation_cut_mismatch_surfaces_the_original_refusal
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[registry-0.60]
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[above-btc-eth-0.85]
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_a_non_limit_row_keeps_the_registry_default_status
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_the_injected_outcomes_reach_the_loss_chasing_rule
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_an_active_integrity_gate_reads_the_injected_integrity_port[clean]
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_the_built_engine_binds_the_release_identity_of_its_sources
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION]
+  - failed: tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[CANCELED]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[EXPIRED]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[REJECTED]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[order]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[outbox]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically[NOT_SENT]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_never_sent_created_order_is_rejected_and_releases_its_reservation_atomically[RESTART_NO_TX2]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[TX2_COMMITTED]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[CANCEL_SENT]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_only_never_sent_local_facts_can_publish_a_created_outcome[RESTART_UNRESOLVED]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_never_sent_fact_cannot_reject_an_order_already_handed_to_the_gate
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[NOT_SENT-REJECTED-dispatch1]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[INDETERMINATE-UNKNOWN-dispatch2]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id[False]
+  - failed: tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id[True]
+  - failed: tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history
+  - failed: tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side
+  - failed: tests/unit/execution/test_risk_delta.py::test_store_step_check_refuses_every_forged_step_with_its_exact_reason
+  - failed: tests/unit/execution/test_risk_delta.py::test_native_fill_refuses_a_store_head_the_owner_did_not_publish
+  - failed: tests/unit/execution/test_risk_delta.py::test_native_order_outcome_refuses_a_store_head_the_owner_did_not_publish
+RED DIAG-S05BR-b1eb-L08-A: pytest-A: 66 finding(s)

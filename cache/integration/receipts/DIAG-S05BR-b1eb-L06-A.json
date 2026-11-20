@@ -1,0 +1,62 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22/_wf/pg-b1eb76b4",
+ "label": "DIAG-S05BR-b1eb-L06-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05BR-b1eb-L06-A",
+  "--",
+  "--tb=short",
+  "tests/unit/binance_read/test_book_tickers.py",
+  "tests/unit/binance_read/test_budget.py",
+  "tests/unit/binance_read/test_clock_offset.py",
+  "tests/unit/binance_read/test_coin_m_read.py",
+  "tests/unit/binance_read/test_loopback_reads.py",
+  "tests/unit/binance_read/test_outcome_classes.py",
+  "tests/unit/binance_read/test_parse_market.py",
+  "tests/unit/binance_read/test_parse_signed.py",
+  "tests/unit/binance_read/test_parser_robustness.py",
+  "tests/unit/binance_read/test_scope_law.py",
+  "tests/unit/binance_read/test_secret_hygiene.py",
+  "tests/unit/binance_read/test_trading_status.py",
+  "tests/unit/ctl/test_app.py",
+  "tests/unit/ctl/test_coin_m_check.py",
+  "tests/unit/ctl/test_core_client.py",
+  "tests/unit/ctl/test_entry.py",
+  "tests/unit/ctl/test_exchange_commands.py",
+  "tests/unit/ctl/test_exit_codes.py",
+  "tests/unit/ctl/test_integration_binance.py",
+  "tests/unit/ctl/test_key_model_checks.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:51:10Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "after": {
+  "utc": "2026-11-20T02:52:48Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]",
+  "  - failed: tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list",
+  "  - failed: tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name",
+  "  - failed: tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]",
+  "RED DIAG-S05BR-b1eb-L06-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

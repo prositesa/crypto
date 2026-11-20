@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/marketdata/test_hub_verdicts.py tests/unit/marketdata/test_ingest.py tests/unit/marketdata/test_link.py tests/unit/marketdata/test_loopmon.py tests/unit/marketdata/test_native_quality_inputs.py tests/unit/marketdata/test_owned_source_values.py tests/unit/marketdata/test_publisher.py tests/unit/marketdata/test_reconcile.py tests/unit/marketdata/test_refresh.py tests/unit/marketdata/test_restmeter.py tests/unit/marketdata/test_resync.py tests/unit/marketdata/test_rotation.py tests/unit/marketdata/test_session.py tests/unit/marketdata/test_settings.py tests/unit/marketdata/test_snapshots.py tests/unit/marketdata/test_state_books.py tests/unit/marketdata/test_state_listing.py tests/unit/marketdata/test_state_marks.py tests/unit/marketdata/test_state_tops.py tests/unit/marketdata/test_static_rules.py
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 79%]
+........................................................................ [ 89%]
+.................................F..............F......F................ [ 99%]
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store] _
+tests/unit/marketdata/test_static_rules.py:141: in test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below
+    assert name.split(".")[0] in ALLOWED_ROOTS, f"{path.stem} imports {name}"
+E   AssertionError: candle_store imports sys
+E   assert 'sys' in frozenset({'asyncio', 'dataclasses', 'array', 'decimal', 'collections', 'bisect', 'types', 'typing', 'heapq', 'trader_domain', 'enum', 'trader', 'math', 'pydantic'})
+_ test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session] _
+tests/unit/marketdata/test_static_rules.py:141: in test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below
+    assert name.split(".")[0] in ALLOWED_ROOTS, f"{path.stem} imports {name}"
+E   AssertionError: session imports weakref
+E   assert 'weakref' in frozenset({'asyncio', 'dataclasses', 'array', 'decimal', 'collections', 'bisect', 'types', 'typing', 'heapq', 'trader_domain', 'enum', 'trader', 'math', 'pydantic'})
+_ test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe] _
+tests/unit/marketdata/test_static_rules.py:141: in test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below
+    assert name.split(".")[0] in ALLOWED_ROOTS, f"{path.stem} imports {name}"
+E   AssertionError: universe imports sys
+E   assert 'sys' in frozenset({'asyncio', 'dataclasses', 'array', 'decimal', 'collections', 'bisect', 'types', 'typing', 'heapq', 'trader_domain', 'enum', 'trader', 'math', 'pydantic'})
+_____________ test_nothing_sleeps_and_nothing_reads_the_host_clock _____________
+tests/unit/marketdata/test_static_rules.py:176: in test_nothing_sleeps_and_nothing_reads_the_host_clock
+    assert called not in banned, f"{name} calls {called}"
+E   AssertionError: session calls monotonic
+E   assert 'monotonic' not in {'now', 'sleep', 'time', 'utcnow', 'time_ns', 'monotonic', 'today'}
+=========================== short test summary info ============================
+FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store]
+FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session]
+FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe]
+FAILED tests/unit/marketdata/test_static_rules.py::test_nothing_sleeps_and_nothing_reads_the_host_clock
+4 failed, 720 passed in 47.19s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T03:13:36.209954+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 191848, "steps": {"snapshot": {"exit": 0, "seconds": 36.3, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 49.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 720}, "deselected": 0, "failures": [{"id": "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store]", "kind": "failed", "fingerprint": "b611f51b7fccdfd0277fe0ffbece6fd1a7388146993feb77876f3b28ce5aba0a", "lines": ["E   AssertionError: candle_store imports sys", "E   assert 'sys' in frozenset({'asyncio', 'dataclasses', 'array', 'decimal', 'collections', 'bisect', 'types', 'typing', 'heapq', 'trader_domain', 'enum', 'trader', 'math', 'pydantic'})"]}, {"id": "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session]", "kind": "failed", "fingerprint": "d2168b2f3904661c903f5af7e65f8a95bcfb9cc54db5969ba39ebdb1a3f07482", "lines": ["E   AssertionError: session imports weakref", "E   assert 'weakref' in frozenset({'asyncio', 'dataclasses', 'array', 'decimal', 'collections', 'bisect', 'types', 'typing', 'heapq', 'trader_domain', 'enum', 'trader', 'math', 'pydantic'})"]}, {"id": "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe]", "kind": "failed", "fingerprint": "8d8f727eda54e88f6a527c4df731d53565c2e84c74740b65314eecb778a7d44b", "lines": ["E   AssertionError: universe imports sys", "E   assert 'sys' in frozenset({'asyncio', 'dataclasses', 'array', 'decimal', 'collections', 'bisect', 'types', 'typing', 'heapq', 'trader_domain', 'enum', 'trader', 'math', 'pydantic'})"]}, {"id": "tests/unit/marketdata/test_static_rules.py::test_nothing_sleeps_and_nothing_reads_the_host_clock", "kind": "failed", "fingerprint": "87baeeebf834fc506e5b84eae7a19b80ae27c3618b8ac54accbbc9fe9b240681", "lines": ["E   AssertionError: session calls monotonic", "E   assert 'monotonic' not in {'now', 'sleep', 'time', 'utcnow', 'time_ns', 'monotonic', 'today'}"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store]
+  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session]
+  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe]
+  - failed: tests/unit/marketdata/test_static_rules.py::test_nothing_sleeps_and_nothing_reads_the_host_clock
+RED DIAG-S05BR-b1eb-L10-A: pytest-A: 5 finding(s)

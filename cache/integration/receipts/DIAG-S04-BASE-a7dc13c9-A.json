@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-28/_wf/pg-a7dc13c9",
+ "label": "DIAG-S04-BASE-a7dc13c9-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S04-BASE-a7dc13c9-A",
+  "--",
+  "--tb=short",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:52:04Z",
+  "head": "a7dc13c9eb649fcd994bc02f8802bf6864c2f7ce",
+  "tree": "4270f683486ada078dd8d1f260fbe0fbd16b37ec",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e1e76ad4fcc7bef97c26da532b8b2c70fef57d77236670be90da03f756352a56"
+ },
+ "after": {
+  "utc": "2026-11-20T02:54:27Z",
+  "head": "a7dc13c9eb649fcd994bc02f8802bf6864c2f7ce",
+  "tree": "4270f683486ada078dd8d1f260fbe0fbd16b37ec",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e1e76ad4fcc7bef97c26da532b8b2c70fef57d77236670be90da03f756352a56"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "RED DIAG-S04-BASE-a7dc13c9-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

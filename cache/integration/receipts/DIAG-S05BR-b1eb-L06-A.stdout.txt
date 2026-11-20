@@ -1,0 +1,118 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/binance_read/test_book_tickers.py tests/unit/binance_read/test_budget.py tests/unit/binance_read/test_clock_offset.py tests/unit/binance_read/test_coin_m_read.py tests/unit/binance_read/test_loopback_reads.py tests/unit/binance_read/test_outcome_classes.py tests/unit/binance_read/test_parse_market.py tests/unit/binance_read/test_parse_signed.py tests/unit/binance_read/test_parser_robustness.py tests/unit/binance_read/test_scope_law.py tests/unit/binance_read/test_secret_hygiene.py tests/unit/binance_read/test_trading_status.py tests/unit/ctl/test_app.py tests/unit/ctl/test_coin_m_check.py tests/unit/ctl/test_core_client.py tests/unit/ctl/test_entry.py tests/unit/ctl/test_exchange_commands.py tests/unit/ctl/test_exit_codes.py tests/unit/ctl/test_integration_binance.py tests/unit/ctl/test_key_model_checks.py
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+.........................................F.............................. [ 52%]
+.......................................................................F [ 56%]
+....................F......F............................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+..............................................................           [100%]
+=================================== FAILURES ===================================
+_ test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py] _
+tests/unit/binance_read/test_scope_law.py:259: in test_no_file_of_the_package_names_a_write_path_method_or_stream
+    assert scan_source(path.read_text(encoding="utf-8")) == []
+E   AssertionError: assert ['path /fapi/v1/fundingRate', 'path /fapi/v1/ticker/24hr'] == []
+E     
+E     Left contains 2 more items, first extra item: 'path /fapi/v1/fundingRate'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'path /fapi/v1/fundingRate',
+E     +     'path /fapi/v1/ticker/24hr',
+E     + ]
+_________ test_the_market_table_is_exactly_the_documented_market_list __________
+tests/unit/binance_read/test_scope_law.py:341: in test_the_market_table_is_exactly_the_documented_market_list
+    assert {endpoint.path for endpoint in MARKET_ENDPOINTS.values()} == MARKET_PATHS
+E   AssertionError: assert {'/fapi/v1/premiumIndex', '/dapi/v1/premiumIndex', '/fapi/v1/tradingSchedule', '/dapi/v1/exchangeInfo', '/dapi/v1/depth', '/dapi/v1/markPriceKlines', '/fapi/v1/ticker/24hr', '/fapi/v1/time', '/dapi/v1/ticker/bookTicker', '/fapi/v1/ticker/bookTicker', '/fapi/v1/klines', '/fapi/v1/markPriceKlines', '/fapi/v1/depth', '/fapi/v1/exchangeInfo', '/dapi/v1/klines', '/dapi/v1/fundingRate', '/fapi/v1/fundingRate'} == frozenset({'/fapi/v1/premiumIndex', '/dapi/v1/premiumIndex', '/fapi/v1/tradingSchedule', '/dapi/v1/exchangeInfo', '/dapi/v1/depth', '/dapi/v1/markPriceKlines', '/fapi/v1/time', '/dapi/v1/ticker/bookTicker', '/fapi/v1/ticker/bookTicker', '/fapi/v1/klines', '/fapi/v1/markPriceKlines', '/fapi/v1/depth', '/fapi/v1/exchangeInfo', '/dapi/v1/klines', '/dapi/v1/fundingRate'})
+E     
+E     Extra items in the left set:
+E     '/fapi/v1/fundingRate'
+E     '/fapi/v1/ticker/24hr'
+E     
+E     Full diff:
+E     - frozenset({
+E     + {
+E           '/dapi/v1/depth',
+E           '/dapi/v1/exchangeInfo',
+E           '/dapi/v1/fundingRate',
+E           '/dapi/v1/klines',
+E           '/dapi/v1/markPriceKlines',
+E           '/dapi/v1/premiumIndex',
+E           '/dapi/v1/ticker/bookTicker',
+E           '/fapi/v1/depth',
+E           '/fapi/v1/exchangeInfo',
+E     +     '/fapi/v1/fundingRate',
+E           '/fapi/v1/klines',
+E           '/fapi/v1/markPriceKlines',
+E           '/fapi/v1/premiumIndex',
+E     +     '/fapi/v1/ticker/24hr',
+E           '/fapi/v1/ticker/bookTicker',
+E           '/fapi/v1/time',
+E           '/fapi/v1/tradingSchedule',
+E     - })
+E     + }
+_________________ test_no_class_that_does_io_has_a_write_name __________________
+tests/unit/binance_read/test_scope_law.py:528: in test_no_class_that_does_io_has_a_write_name
+    assert set(surface) == E8_WRITE_CLASSES[qualified], qualified
+E   AssertionError: trader.adapters.binance.trade_face.BinanceTradeFace
+E   assert {'submit_order', 'cancel_order', 'set_leverage', 'cancel_algo', 'submit_algo', 'bind_native_data', 'amend_order', 'scope', 'set_margin_type'} == frozenset({'submit_order', 'cancel_order', 'set_leverage', 'submit_algo', 'cancel_algo', 'amend_order', 'scope', 'set_margin_type'})
+E     
+E     Extra items in the left set:
+E     'bind_native_data'
+E     
+E     Full diff:
+E     - frozenset({
+E     + {
+E           'amend_order',
+E     +     'bind_native_data',
+E           'cancel_algo',
+E           'cancel_order',
+E           'scope',
+E           'set_leverage',
+E           'set_margin_type',
+E           'submit_algo',
+E           'submit_order',
+E     - })
+E     + }
+__ test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py] __
+tests/unit/binance_read/test_scope_law.py:689: in test_the_package_imports_nothing_outside_its_allow_list
+    assert imported_roots(source) <= allowed_import_roots_for_file(path, source)
+E   AssertionError: assert {'weakref', 'dataclasses', 'threading', 'typing', 'trader_domain', 'trader', 'collections'} <= frozenset({'dataclasses', 'typing', 'trader_domain', 'trader', 'types', 'pydantic', 'pathlib', 'json', 'enum', 'decimal', 're', 'collections'})
+E     
+E     Extra items in the left set:
+E     'weakref'
+E     'threading'
+=========================== short test summary info ============================
+FAILED tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]
+FAILED tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list
+FAILED tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name
+FAILED tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]
+4 failed, 1786 passed in 52.96s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T02:51:14.398961+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 224856, "steps": {"snapshot": {"exit": 0, "seconds": 36.5, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 54.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1786}, "deselected": 0, "failures": [{"id": "tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]", "kind": "failed", "fingerprint": "75ce98633db17a0772d82c6b51e9778b38debaa60546a41b8e5e5b1ac41f2aac", "lines": ["E   AssertionError: assert ['path /fapi/v1/fundingRate', 'path /fapi/v1/ticker/24hr'] == []", "E", "E     Left contains 2 more items, first extra item: 'path /fapi/v1/fundingRate'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'path /fapi/v1/fundingRate',", "E     +     'path /fapi/v1/ticker/24hr',", "E     + ]"]}, {"id": "tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list", "kind": "failed", "fingerprint": "6a27d89e0681f66d6328a88c57a3183f840c99b10c73c6da1385bfe8298a771b", "lines": ["E   AssertionError: assert {'/fapi/v1/premiumIndex', '/dapi/v1/premiumIndex', '/fapi/v1/tradingSchedule', '/dapi/v1/exchangeInfo', '/dapi/v1/depth', '/dapi/v1/markPriceKlines', '/fapi/v1/ticker/24hr', '/fapi/v1/time', '/dapi/v1/ticker/bookTicker', '/fapi/v1/ticker/bookTicker', '/fapi/v1/klines', '/fapi/v1/markPriceKlines', '/fapi/v1/depth', '/fapi/v1/exchangeInfo', '/dapi/v1/klines', '/dapi/v1/fun", "E", "E     Extra items in the left set:", "E     '/fapi/v1/fundingRate'", "E     '/fapi/v1/ticker/24hr'", "E", "E     Full diff:", "E     - frozenset({", "E     + {", "E           '/dapi/v1/depth',", "E           '/dapi/v1/exchangeInfo',", "E           '/dapi/v1/fundingRate',", "E           '/dapi/v1/klines',", "E           '/dapi/v1/markPriceKlines',", "E           '/dapi/v1/premiumIndex',", "E           '/dapi/v1/ticker/bookTicker',", "E           '/fapi/v1/depth',", "E           '/fapi/v1/exchangeInfo',", "E     +     '/fapi/v1/fundingRate',", "E           '/fapi/v1/klines',", "E           '/fapi/v1/markPriceKlines',", "E           '/fapi/v1/premiumIndex',", "E     +     '/fapi/v1/ticker/24hr',", "E           '/fapi/v1/ticker/bookTicker',", "E           '/fapi/v1/time',", "E           '/fapi/v1/tradingSchedule',", "E     - })", "E     + }"]}, {"id": "tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name", "kind": "failed", "fingerprint": "13c9fdbf05ab0aa03962214874e6e3d38b19d8a8ab390a22c6ff0e9d6731cd3f", "lines": ["E   AssertionError: trader.adapters.binance.trade_face.BinanceTradeFace", "E   assert {'submit_order', 'cancel_order', 'set_leverage', 'cancel_algo', 'submit_algo', 'bind_native_data', 'amend_order', 'scope', 'set_margin_type'} == frozenset({'submit_order', 'cancel_order', 'set_leverage', 'submit_algo', 'cancel_algo', 'amend_order', 'scope', 'set_margin_type'})", "E", "E     Extra items in the left set:", "E     'bind_native_data'", "E", "E     Full diff:", "E     - frozenset({", "E     + {", "E           'amend_order',", "E     +     'bind_native_data',", "E           'cancel_algo',", "E           'cancel_order',", "E           'scope',", "E           'set_leverage',", "E           'set_margin_type',", "E           'submit_algo',", "E           'submit_order',", "E     - })", "E     + }"]}, {"id": "tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]", "kind": "failed", "fingerprint": "d3b4f1d36bb6c186b4482966ceaf2e170dfcbf9023319d66475635c8e7182d64", "lines": ["E   AssertionError: assert {'weakref', 'dataclasses', 'threading', 'typing', 'trader_domain', 'trader', 'collections'} <= frozenset({'dataclasses', 'typing', 'trader_domain', 'trader', 'types', 'pydantic', 'pathlib', 'json', 'enum', 'decimal', 're', 'collections'})", "E", "E     Extra items in the left set:", "E     'weakref'", "E     'threading'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/binance_read/test_scope_law.py::test_no_file_of_the_package_names_a_write_path_method_or_stream[market_endpoints.py]
+  - failed: tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list
+  - failed: tests/unit/binance_read/test_scope_law.py::test_no_class_that_does_io_has_a_write_name
+  - failed: tests/unit/binance_read/test_scope_law.py::test_the_package_imports_nothing_outside_its_allow_list[funding_budget.py]
+RED DIAG-S05BR-b1eb-L06-A: pytest-A: 5 finding(s)

@@ -1,0 +1,154 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/marketdata/test_candle_store_stream.py tests/unit/ctl/test_stage_a_wiring.py::test_a_source_that_is_not_bound_offers_no_contract_view_to_the_candle_store tests/unit/store/test_paper_primary_effect_completion_v2_full.py tests/unit/service/test_native_paper_contract_prices.py
+......................................................................FF [ 88%]
+FNATIVE_LOOP_CALLBACK_PROFILE {"cap_reached": true, "eligible_callbacks": 601, "foreign_ignored": 204, "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED", "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance", "right_censored": false, "rows": [{"calls": 27, "filename": "/work/src/trader/marketdata/session.py", "function": "job", "inclusive_s": 0.279126111, "recursive": 3, "self_s": 4.6638e-05}, {"calls": 3, "filename": "/work/src/trader/marketdata/publisher.py", "function": "run_pass", "inclusive_s": 0.230892585, "recursive": 1, "self_s": 0.0008590010000000001}, {"calls": 520, "filename": "<string>", "function": "__init__", "inclusive_s": 0.17511198800000002, "recursive": 0, "self_s": 0.000527088}, {"calls": 520, "filename": "/work/src/trader_domain/quality_publication.py", "function": "__post_init__", "inclusive_s": 0.17458490000000002, "recursive": 0, "self_s": 0.0018554620000000002}, {"calls": 11376, "filename": "/work/src/trader_domain/quality_publication.py", "function": "_tuple", "inclusive_s": 0.163404248, "recursive": 9670, "self_s": 0.009369277}, {"calls": 28604, "filename": "/work/src/trader_domain/quality_publication.py", "function": "<genexpr>", "inclusive_s": 0.16157359500000001, "recursive": 22158, "self_s": 0.005384934}, {"calls": 6, "filename": "<string>", "function": "__init__", "inclusive_s": 0.153878966, "recursive": 0, "self_s": 3.7243e-05}, {"calls": 6, "filename": "/work/src/trader_domain/quality_publication.py", "function": "__post_init__", "inclusive_s": 0.153841723, "recursive": 0, "self_s": 0.00090886}, {"calls": 57, "filename": "/work/src/trader_domain/market_source.py", "function": "_complete", "inclusive_s": 0.15062830500000002, "recursive": 2, "self_s": 0.000172446}, {"calls": 57, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_source_complete", "inclusive_s": 0.15014655400000002, "recursive": 2, "self_s": 0.00020354900000000003}, {"calls": 15794, "filename": "/work/src/trader_domain/market_source.py", "function": "_clone", "inclusive_s": 0.145834487, "recursive": 15048, "self_s": 0.013301651000000001}, {"calls": 51, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_consume", "inclusive_s": 0.12816375500000002, "recursive": 2, "self_s": 0.00021750300000000002}, {"calls": 50, "filename": "/work/src/trader/risk/market_source.py", "function": "_publish", "inclusive_s": 0.128075761, "recursive": 0, "self_s": 0.0009674210000000001}, {"calls": 18, "filename": "/usr/local/lib/python3.14/selectors.py", "function": "select", "inclusive_s": 0.127115533, "recursive": 0, "self_s": 0.000831517}, {"calls": 390, "filename": "/work/src/trader_domain/quality_publication.py", "function": "_row", "inclusive_s": 0.12617530100000002, "recursive": 0, "self_s": 0.000431307}, {"calls": 2, "filename": "/work/src/trader/marketdata/state.py", "function": "publish", "inclusive_s": 0.118459747, "recursive": 0, "self_s": 0.000309647}, {"calls": 2, "filename": "/usr/local/lib/python3.14/socketserver.py", "function": "process_request", "inclusive_s": 0.105471964, "recursive": 1, "self_s": 1.5422000000000002e-05}, {"calls": 2, "filename": "/usr/local/lib/python3.14/threading.py", "function": "start", "inclusive_s": 0.105415007, "recursive": 1, "self_s": 0.000159483}, {"calls": 3, "filename": "/work/src/trader/marketdata/session.py", "function": "_run_publisher", "inclusive_s": 0.105263756, "recursive": 1, "self_s": 0.000272024}, {"calls": 4, "filename": "/work/src/trader_domain/quality_publication.py", "function": "copy_quality_pass", "inclusive_s": 0.099659784, "recursive": 0, "self_s": 1.7097000000000002e-05}], "tools_restored": true, "window_limit": 256, "windows": 256}
+NATIVE_PRICE_TRANSPORT_DIAG {"alive_open_loop_excluded": 0, "allocation_sites": [{"count": 46, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", "function": "connect_tcp", "line": 2848}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_sockets.py", "function": "try_connect", "line": 199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", "function": "_run_coro", "line": 327}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "open_tcp_connection", "line": 445}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "connect", "line": 524}, {"filename": "/work/src/trader/adapters/base/transport/ws_transport.py", "function": "_open", "line": 640}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_accept_connection2", "line": 234}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 205}, {"filename": "/work/tests/unit/ctl/test_market_loopback_hub.py", "function": "_run", "line": 282}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "run", "line": 1024}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "_bootstrap_inner", "line": 1082}]}], "allocation_sites_are_not_unclosed_object_identity": true, "allocation_sites_limit": 8, "contexts": 54, "deallocator_events": 54, "grade": "METADATA_ONLY", "incomplete": false, "overflow": false, "tools_restored": true, "unclosed_rows": []}
+F.......                                                                [100%]
+=================================== FAILURES ===================================
+__ test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] ___
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:777: in _prepare_original_primary_for_source_error
+    await _observe_original_first_flat_market(actual, deadline)
+tests/unit/service/test_native_paper_primary_observed.py:902: in _observe_original_first_flat_market
+    saved = await source.observe_flat_market(case.runtime, deadline_ns=deadline_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2288: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2440: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2371: in _new_market_operation
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 222213958], ["refresh_return", 229284962], ["fresh_validation_return", 905362307], ["fresh_helper_return", 905381148], ["conservation_return", 909902455], ["preparation_exit", 1421039738]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+_ test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback] _
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:777: in _prepare_original_primary_for_source_error
+    await _observe_original_first_flat_market(actual, deadline)
+tests/unit/service/test_native_paper_primary_observed.py:902: in _observe_original_first_flat_market
+    saved = await source.observe_flat_market(case.runtime, deadline_ns=deadline_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2288: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2440: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2371: in _new_market_operation
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 307490438], ["refresh_return", 315256271], ["fresh_validation_return", 995710151], ["fresh_helper_return", 995726701], ["conservation_return", 1000124219], ["preparation_exit", 1450546528]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+_ test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut] _
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:777: in _prepare_original_primary_for_source_error
+    await _observe_original_first_flat_market(actual, deadline)
+tests/unit/service/test_native_paper_primary_observed.py:902: in _observe_original_first_flat_market
+    saved = await source.observe_flat_market(case.runtime, deadline_ns=deadline_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2288: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2440: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2371: in _new_market_operation
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 145604958], ["refresh_return", 152413896], ["fresh_validation_return", 825900931], ["fresh_helper_return", 825921488], ["conservation_return", 830478685], ["preparation_exit", 1296926537]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+_ test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage _
+tests/unit/service/test_native_paper_contract_prices.py:1074: in test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_contract_prices.py:1022: in scenario
+    with pytest.raises(ValueError, match=r"^future native market event$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - market publication is stale or from another monotonic chronology
+E   + future native market event
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]
+FAILED tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+4 failed, 77 passed in 82.93s (0:01:22)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T02:48:36.458341+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 304344, "steps": {"snapshot": {"exit": 0, "seconds": 81.6, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 85.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 77}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]", "kind": "failed", "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]", "kind": "failed", "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]", "kind": "failed", "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"]}, {"id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage", "kind": "failed", "fingerprint": "060d6b6f23085a038b424ed538e7e5cef0234fad95c6d0270ee51851b425eee6", "lines": ["E   AssertionError:", "E   - market publication is stale or from another monotonic chronology", "E   + future native market event"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]
+  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+RED DIAG-S04-d3ffc9f3-A: pytest-A: 5 finding(s)

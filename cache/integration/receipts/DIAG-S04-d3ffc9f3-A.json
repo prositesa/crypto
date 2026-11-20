@@ -1,0 +1,46 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-28/_wf/pg-d3ffc9f3",
+ "label": "DIAG-S04-d3ffc9f3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S04-d3ffc9f3-A",
+  "--",
+  "--tb=short",
+  "tests/unit/marketdata/test_candle_store_stream.py",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_a_source_that_is_not_bound_offers_no_contract_view_to_the_candle_store",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+  "tests/unit/service/test_native_paper_contract_prices.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:48:31Z",
+  "head": "d3ffc9f3f6b79037bcdff53f4ceaf218498f31b9",
+  "tree": "fd0989d60fc6f16195dd9e12ab5163603ef51dc5",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "3a1f438854937da9de616b0660918cd3955b6277c55bd759685759f3da32a015"
+ },
+ "after": {
+  "utc": "2026-11-20T02:51:26Z",
+  "head": "d3ffc9f3f6b79037bcdff53f4ceaf218498f31b9",
+  "tree": "fd0989d60fc6f16195dd9e12ab5163603ef51dc5",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "3a1f438854937da9de616b0660918cd3955b6277c55bd759685759f3da32a015"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "RED DIAG-S04-d3ffc9f3-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

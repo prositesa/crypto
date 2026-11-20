@@ -1,0 +1,54 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-28/_wf/mut-e7699888",
+ "label": "DIAG-S04-MUT-e7699888-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S04-MUT-e7699888-A",
+  "--",
+  "--tb=line",
+  "tests/unit/marketdata/test_candle_store_stream.py",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_a_source_that_is_not_bound_offers_no_contract_view_to_the_candle_store",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_hub_read_completes_on_the_injected_clock_after_the_port_answers",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_hub_read_refuses_a_port_answer_of_another_type_as_unreadable",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_record_admission_keeps_unsupported_symbols_and_segments_at_zero_get",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:55:04Z",
+  "head": "e76998883f007851055e65fd76efb84d5991c1cb",
+  "tree": "3cf777a10f715150b89ff36abe8766532babdbbe",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "5f770f9bcb05ba895b88a38fe408632c671b21771a3ae797e995293115e52a48"
+ },
+ "after": {
+  "utc": "2026-11-20T02:57:00Z",
+  "head": "e76998883f007851055e65fd76efb84d5991c1cb",
+  "tree": "3cf777a10f715150b89ff36abe8766532babdbbe",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "5f770f9bcb05ba895b88a38fe408632c671b21771a3ae797e995293115e52a48"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/marketdata/test_candle_store_stream.py::test_contract_price_takes_only_a_newer_reception_of_the_raw_minute[closed_bar]",
+  "  - failed: tests/unit/marketdata/test_candle_store_stream.py::test_a_forming_contract_price_is_current_only_while_its_bar_is_forming",
+  "  - failed: tests/unit/marketdata/test_candle_store_stream.py::test_an_unbound_source_view_stages_nothing",
+  "  - failed: tests/unit/marketdata/test_candle_store_stream.py::test_a_failed_contract_price_publication_clears_the_held_price",
+  "  - failed: tests/unit/marketdata/test_candle_store_stream.py::test_a_published_row_of_another_price_is_refused_and_clears_the_held_price",
+  "  - failed: tests/unit/marketdata/test_candle_store_stream.py::test_an_out_of_order_observation_bracket_records_no_observation",
+  "  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_a_source_that_is_not_bound_offers_no_contract_view_to_the_candle_store",
+  "  - failed: tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_hub_read_completes_on_the_injected_clock_after_the_port_answers",
+  "  - failed: tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_hub_read_refuses_a_port_answer_of_another_type_as_unreadable",
+  "  - failed: tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_record_admission_keeps_unsupported_symbols_and_segments_at_zero_get",
+  "  - failed: tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable",
+  "RED DIAG-S04-MUT-e7699888-A: pytest-A: 18 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,57 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22/_wf/pg-b1eb76b4",
+ "label": "DIAG-S05BR-b1eb-L07-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05BR-b1eb-L07-A",
+  "--",
+  "--tb=short",
+  "tests/unit/ctl/test_key_model_report.py",
+  "tests/unit/ctl/test_key_model_wiring.py",
+  "tests/unit/ctl/test_listing_check.py",
+  "tests/unit/ctl/test_margin_type_check.py",
+  "tests/unit/ctl/test_market_args.py",
+  "tests/unit/ctl/test_market_args_diagnostics.py",
+  "tests/unit/ctl/test_market_book.py",
+  "tests/unit/ctl/test_market_bootstrap.py",
+  "tests/unit/ctl/test_market_candles.py",
+  "tests/unit/ctl/test_market_checks.py",
+  "tests/unit/ctl/test_market_commands.py",
+  "tests/unit/ctl/test_market_diagnostics_common.py",
+  "tests/unit/ctl/test_market_entry.py",
+  "tests/unit/ctl/test_market_listing_unread.py",
+  "tests/unit/ctl/test_market_loopback_hub.py",
+  "tests/unit/ctl/test_market_plan.py",
+  "tests/unit/ctl/test_market_plan_diagnostics.py",
+  "tests/unit/ctl/test_market_render.py",
+  "tests/unit/ctl/test_market_render_observe.py",
+  "tests/unit/ctl/test_market_scope.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:52:56Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "after": {
+  "utc": "2026-11-20T02:56:21Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S05BR-b1eb-L07-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

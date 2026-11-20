@@ -1,0 +1,57 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22/_wf/pg-b1eb76b4",
+ "label": "DIAG-S05BR-b1eb-L11-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05BR-b1eb-L11-A",
+  "--",
+  "--tb=short",
+  "tests/unit/marketdata/test_subscriptions.py",
+  "tests/unit/marketdata/test_supervisor_core.py",
+  "tests/unit/marketdata/test_supervisor_lifecycle.py",
+  "tests/unit/marketdata/test_supervisor_reconnect.py",
+  "tests/unit/marketdata/test_supervisor_rotation.py",
+  "tests/unit/marketdata/test_supervisor_watchdog.py",
+  "tests/unit/marketdata/test_support.py",
+  "tests/unit/marketdata/test_topcheck.py",
+  "tests/unit/marketdata/test_universe.py",
+  "tests/unit/risk/test_book.py",
+  "tests/unit/risk/test_cash_memory.py",
+  "tests/unit/risk/test_cash_pool_cost.py",
+  "tests/unit/risk/test_cash_requirement.py",
+  "tests/unit/risk/test_cash_verifier_cost.py",
+  "tests/unit/risk/test_ceilings.py",
+  "tests/unit/risk/test_check_citations.py",
+  "tests/unit/risk/test_derive_mapped.py",
+  "tests/unit/risk/test_determinism.py",
+  "tests/unit/risk/test_engine_aggregate.py",
+  "tests/unit/risk/test_engine_book_caps.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T03:19:33Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "after": {
+  "utc": "2026-11-20T03:22:06Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S05BR-b1eb-L11-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

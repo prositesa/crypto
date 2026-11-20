@@ -1,0 +1,60 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22/_wf/pg-b1eb76b4",
+ "label": "DIAG-S05BR-b1eb-L05-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05BR-b1eb-L05-A",
+  "--",
+  "--tb=short",
+  "tests/architecture/test_status_current_scope.py",
+  "tests/architecture/test_tripwires.py",
+  "tests/architecture/test_venue_static.py",
+  "tests/architecture/test_working_limits_writers.py",
+  "tests/unit/adapters/test_gate_face_send_window.py",
+  "tests/unit/binance_market/test_book_ticker_last_update_id.py",
+  "tests/unit/binance_market/test_coin_m_funding_history.py",
+  "tests/unit/binance_market/test_funding_history_observation.py",
+  "tests/unit/binance_market/test_market_client.py",
+  "tests/unit/binance_market/test_market_client_failures.py",
+  "tests/unit/binance_market/test_market_client_loopback.py",
+  "tests/unit/binance_market/test_market_endpoints.py",
+  "tests/unit/binance_market/test_parse_market_rest.py",
+  "tests/unit/binance_market/test_parse_market_rest_rejections.py",
+  "tests/unit/binance_market/test_parse_stream.py",
+  "tests/unit/binance_market/test_parse_stream_rejections.py",
+  "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+  "tests/unit/binance_market/test_stream_names.py",
+  "tests/unit/binance_market/test_usdm_funding_history.py",
+  "tests/unit/binance_read/test_adapter_behaviour.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:46:16Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "after": {
+  "utc": "2026-11-20T02:51:03Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "  - failed: tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics",
+  "RED DIAG-S05BR-b1eb-L05-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/ctl/test_key_model_report.py tests/unit/ctl/test_key_model_wiring.py tests/unit/ctl/test_listing_check.py tests/unit/ctl/test_margin_type_check.py tests/unit/ctl/test_market_args.py tests/unit/ctl/test_market_args_diagnostics.py tests/unit/ctl/test_market_book.py tests/unit/ctl/test_market_bootstrap.py tests/unit/ctl/test_market_candles.py tests/unit/ctl/test_market_checks.py tests/unit/ctl/test_market_commands.py tests/unit/ctl/test_market_diagnostics_common.py tests/unit/ctl/test_market_entry.py tests/unit/ctl/test_market_listing_unread.py tests/unit/ctl/test_market_loopback_hub.py tests/unit/ctl/test_market_plan.py tests/unit/ctl/test_market_plan_diagnostics.py tests/unit/ctl/test_market_render.py tests/unit/ctl/test_market_render_observe.py tests/unit/ctl/test_market_scope.py
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 42%]
+........................................................................ [ 51%]
+........................................................................ [ 59%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 85%]
+........................................................................ [ 93%]
+.....................................................                    [100%]
+845 passed in 161.15s (0:02:41)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T02:52:59.796333+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 216848, "steps": {"snapshot": {"exit": 0, "seconds": 36.2, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 163.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 845}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-S05BR-b1eb-L07-A: pytest-A

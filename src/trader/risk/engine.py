@@ -1950,10 +1950,7 @@ class RiskEngine:
         async with lease:
             last: _Unit | None = None
             for _attempt in range(_ATTEMPTS):
-                import time as _dt2  # noqa: PLC0415  DIAG
-                _dt0 = _dt2.perf_counter_ns()  # DIAG
                 step = await self._decide(original)
-                print("DIAG-T attempt", _attempt, "decide_ms=", (_dt2.perf_counter_ns() - _dt0) // 1_000_000, "step=", type(step).__name__, flush=True)  # DIAG
                 if isinstance(step, _Plain):
                     return await self._record(original, step)
                 if isinstance(step, _Unit):

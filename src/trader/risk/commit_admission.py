@@ -331,14 +331,6 @@ def _facts_refusal(
     decision = context.payload.decision
     inputs = decision.inputs
     market = inputs.market(decision.intent.instrument_key)
-    if market is not None:  # DIAG
-        _l = market.liquidity  # DIAG
-        print("DIAG-T commit ages_ms decided_at_to_commit=", (now_utc - inputs.now_utc_ns) // 1_000_000,  # DIAG
-              "mark=", None if market.mark is None else (now_utc - market.mark.as_of_utc_ns) // 1_000_000,
-              "top=", None if _l.top is None else (now_utc - _l.top.as_of_utc_ns) // 1_000_000,
-              "volume=", None if _l.volume is None else (now_utc - _l.volume.as_of_utc_ns) // 1_000_000,
-              "depth=", None if _l.depth is None else (now_utc - _l.depth.as_of_utc_ns) // 1_000_000,
-              "price_max_ms=", policy.book_terms.max_price_age_ns // 1_000_000, flush=True)
     verdict_age = policy.method.verdict_max_age_ms * NS_PER_MS
     if market is None or market.mark is None:
         return "PRICE_FACT_MISSING"

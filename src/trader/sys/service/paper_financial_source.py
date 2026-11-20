@@ -851,7 +851,7 @@ def _reserved_margin(ledger: ReservationLedger, pool: PaperPoolLedger) -> Decima
     never-dispatched reservations of ``ledger``, derived as the economic cut derives it
     (paper_financial ``_pool_values``): their exact margins for this pool's segment, venue and
     margin asset. The observation leaves that margin exactly as committed."""
-    return Decimal(0) + 0 * sum(
+    return sum(
         (
             view.margin
             for view in reservation_views(ledger).views

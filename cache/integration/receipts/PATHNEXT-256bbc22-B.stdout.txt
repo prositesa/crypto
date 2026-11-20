@@ -1,0 +1,779 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_default_paper_execution.py tests/unit/service/test_native_paper_order_records.py
+.F..FFFF.FFFEFF.FF.....F...........FF                                    [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_issued_request_ledger_retains_actual_pending_work __
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 873, in pytest_runtest_teardown
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 905, in pytest_runtest_teardown
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 188, in pytest_runtest_teardown
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=34>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x73f39584e2a0>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+    |     result: TResult | None = func()
+    |                              ~~~~^^
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+    |     lambda: runtest_hook(item=item, **kwds),
+    |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+    |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+    |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    |     raise exception
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    |     teardown.throw(exception)
+    |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+    |     yield
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    |     teardown.throw(exception)
+    |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+    |     return (yield)
+    |             ^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    |     teardown.throw(exception)
+    |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+    |     return result.get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+    |     raise exc.with_traceback(tb)
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+    |     res = yield
+    |           ^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+    |     teardown.throw(exception)
+    |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+    |     return (yield)
+    |             ^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    |     res = hook_impl.function(*args)
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184, in pytest_runtest_call
+    |     item.runtest()
+    |     ~~~~~~~~~~~~^^
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707, in runtest
+    |     self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+    |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+    |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    |     raise exception
+    |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    |     res = hook_impl.function(*args)
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167, in pytest_pyfunc_call
+    |     result = testfunction(**testargs)
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 689, in test_issued_request_ledger_retains_actual_pending_work
+    |     run_async(scenario())
+    |     ~~~~~~~~~^^^^^^^^^^^^
+    |   File "/work/tests/unit/marketdata/support.py", line 150, in run_async
+    |     return asyncio.run(coroutine)
+    |            ~~~~~~~~~~~^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    |     return runner.run(main)
+    |            ~~~~~~~~~~^^^^^^
+    |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    |     return self._loop.run_until_complete(task)
+    |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+    |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    |     return future.result()
+    |            ~~~~~~~~~~~~~^^
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 669, in scenario
+    |     await service.start_execution()
+    |   File "/work/src/trader/sys/service/paper_service.py", line 783, in start_execution
+    |     await owner.start()
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 270, in start
+    |     await asyncio.shield(self._startup)
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 287, in _start
+    |     await self._start_market(deadline)
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 319, in _start_market
+    |     await self._observe_market(deadline)
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 396, in _observe_market
+    |     result = await self._financial.observe_flat_market(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         self._runtime, deadline_ns=deadline_ns
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2168, in observe_flat_market
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2322, in _run_market
+    |     outcome.value = await operation.binding.venue.refresh()
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/adapters/paper/venue.py", line 705, in refresh
+    |     cores, records = self._prepare(before, clock, plan)
+    |                      ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/adapters/paper/venue.py", line 651, in _prepare
+    |     observation = self.market.observation(
+    |         core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns
+    |     )
+    |   File "/work/src/trader/adapters/paper/market.py", line 85, in observation
+    |     raise ValueError("market publication is stale or from another monotonic chronology")
+    | ValueError: market publication is stale or from another monotonic chronology
+    | 
+    | During handling of the above exception, another exception occurred:
+    | 
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/marketdata/support.py", line 152, in run_async
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=34, family=2, type=1, proto=6, laddr=('127.0.0.1', 33542), raddr=('127.0.0.1', 43629)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=34, family=2, type=1, proto=6, laddr=('127.0.0.1', 33542), raddr=('127.0.0.1', 43629)>: None
+    | 
+    +------------------------------------
+=================================== FAILURES ===================================
+________ test_owner_start_uses_actual_native_hub_and_all_selected_keys _________
+tests/unit/service/test_default_paper_execution.py:300: in test_owner_start_uses_actual_native_hub_and_all_selected_keys
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:281: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+_ test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner _
+tests/unit/service/test_default_paper_execution.py:423: in test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:410: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+_ test_real_market_observer_cancel_keeps_worker_and_close_until_original_release _
+tests/unit/service/test_default_paper_execution.py:496: in test_real_market_observer_cancel_keeps_worker_and_close_until_original_release
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:472: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+_ test_all_selected_keys_reach_original_watch_without_reference_pair_selection _
+tests/unit/service/test_default_paper_execution.py:540: in test_all_selected_keys_reach_original_watch_without_reference_pair_selection
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:535: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+_______ test_real_events_remain_dirty_while_original_market_lock_is_held _______
+tests/unit/service/test_default_paper_execution.py:566: in test_real_events_remain_dirty_while_original_market_lock_is_held
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:548: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+_ test_actual_service_primary_submit_has_original_answer_and_unchanged_parent __
+tests/unit/service/test_default_paper_execution.py:620: in test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:599: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+_____ test_original_settings_preparation_uses_same_retained_intake_parent ______
+tests/unit/service/test_default_paper_execution.py:661: in test_original_settings_preparation_uses_same_retained_intake_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:628: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+____________ test_issued_request_ledger_retains_actual_pending_work ____________
+tests/unit/service/test_default_paper_execution.py:689: in test_issued_request_ledger_retains_actual_pending_work
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:669: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+____ test_detached_request_failure_remains_until_original_close_consumes_it ____
+tests/unit/service/test_default_paper_execution.py:767: in test_detached_request_failure_remains_until_original_close_consumes_it
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:762: in scenario
+    await _detached_failure_scenario(tmp_path, monkeypatch, failure, ledgers)
+tests/unit/service/test_default_paper_execution.py:728: in _detached_failure_scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+________ test_two_actual_selected_keys_start_and_publish_without_subset ________
+tests/unit/service/test_default_paper_execution.py:800: in test_two_actual_selected_keys_start_and_publish_without_subset
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:787: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+_ test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED] _
+tests/unit/service/test_default_paper_execution.py:1079: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9
+    run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:979: in _leave_original_restart_row
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+_ test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT] _
+tests/unit/service/test_default_paper_execution.py:1079: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9
+    run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:979: in _leave_original_restart_row
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+__________ test_cancelled_close_observer_retains_original_drain_task ___________
+tests/unit/service/test_default_paper_execution.py:1411: in test_cancelled_close_observer_retains_original_drain_task
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1385: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2168: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2322: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2784: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2735: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3016: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2949: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2885: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3016: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work
+FAILED tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+FAILED tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner
+FAILED tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release
+FAILED tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection
+FAILED tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held
+FAILED tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent
+FAILED tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work
+FAILED tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it
+FAILED tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+FAILED tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+15 failed, 21 passed, 1 error in 284.67s (0:04:44)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T08:23:51.489980+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 1086708, "steps": {"snapshot": {"exit": 0, "seconds": 28.4, "tail": "{\"files\": 2602, \"directories\": 203, \"skipped\": 0}", "files": 2602, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 291.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "failed": 15, "passed": 21}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work", "kind": "error", "fingerprint": "ddcc0ba069af7d2e94070e4405f315f648dba96639c3c304df2564d0c3f619ca", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=34>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "    |     result: TResult | None = func()", "    |                              ~~~~^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "    |     lambda: runtest_hook(item=item, **kwds),", "    |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "    |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "    |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "    |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "    |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "    |     raise exception", "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "    |     teardown.throw(exception)", "    |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "    |     yield", "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "    |     teardown.throw(exception)", "    |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "    |     return (yield)", "    |             ^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "    |     teardown.throw(exception)", "    |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+  - failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner
+  - failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release
+  - failed: tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection
+  - failed: tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held
+  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent
+  - failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work
+  - error: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work
+  - failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it
+  - failed: tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+  - failed: tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+RED PATHNEXT-256bbc22-B: pytest-B: 17 finding(s)

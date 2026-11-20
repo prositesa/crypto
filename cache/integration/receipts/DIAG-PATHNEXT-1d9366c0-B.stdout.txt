@@ -1,0 +1,102 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2677: in _economic_entry
+    yield
+tests/unit/service/test_native_paper_order_records.py:2634: in _controlled_manual_chain
+    yield _ControlledManualChain(
+tests/unit/service/test_native_paper_order_records.py:2735: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3007: in _submit_or_preserve_refusal
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2183: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2337: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:716: in refresh
+    return await self._persist(
+src/trader/adapters/paper/venue.py:634: in _persist
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4590: in commit
+    saved = await self.owner.run(apply)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4585: in apply
+    methods["account_economic_commit"](source, self, economic, receipt, writer)
+src/trader/sys/service/paper_financial_source.py:2628: in account_economic_commit
+    repository._account_economic_physical(receipt)
+src/trader/risk/native_paper.py:4342: in _account_economic_physical
+    raise InvalidCommit("native PAPER economic physical joins changed")
+E   trader.risk.memory_store.InvalidCommit: native PAPER economic physical joins changed
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_order_records.py:2784: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2728: in scenario
+    _controlled_manual_chain(active, initial_inputs, bind_economic=True) as chain,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_order_records.py:2631: in _controlled_manual_chain
+    async with _economic_entry(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_order_records.py:2680: in _economic_entry
+    await case.financial.quiesce_economic()
+src/trader/sys/service/paper_financial_source.py:5354: in quiesce_economic
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {}
+DIAG-B2 hub store= 137342620054400 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 2115653587976
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {}
+DIAG-B2 hub store= 137342620054400 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 2115653587976
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 2115653587976 store= 137342620054400
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795162723332) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2120714234694 store= 137342622380944
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 137342622380944 tracked= 2120714234694
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795162723381) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2115653587976 store= 137342620054400
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 137342620054400 tracked= 2115653587976
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795162723332) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2120714234694 store= 137342622380944
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795162724344) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2120714234694 store= 137342622380944
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 137342622380944 tracked= 2120714234694
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795162724392) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2115653587976 store= 137342620054400
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795162724344) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 2120714234694 store= 137342622380944
+DIAG-C3 observe_flat_market runtime_same= True economic= True caller= True loop_same= True deadline_int= True operations= 0 issued= 0 market_pending= {} failures= [] setting_results= {} ops_detail= [] issued_detail= []
+DIAG-C4 economic joins {'backend_same': True, 'writer_same': False, 'prev_digest_text': True, 'digest_text': True, 'previous_eq_digest': True, 'prior_risk_digest_eq_prev': True, 'prior_pub_text': True, 'pub_text': True, 'pub_changed': True, 'source_pub_eq_machine': True, 'machine_risk_digest_eq_digest': True, 'dispatches_eq': True, 'orders_eq': True, 'dispatch_states_eq': True, 'prev': 'f0be366607b7', 'digest': 'f0be366607b7', 'prior_risk_digest': 'f0be366607b7', 'machine_risk_digest': 'f0be366607b7'}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+1 failed in 16.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T08:16:41.907573+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 307760, "steps": {"snapshot": {"exit": 0, "seconds": 106.3, "tail": "{\"files\": 2602, \"directories\": 203, \"skipped\": 0}", "files": 2602, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 19.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "5991a63a6b7e1796b600e15b4091a01e1127c24fd5974ce79f8c64e3cf6988f9", "lines": ["E   trader.risk.memory_store.InvalidCommit: native PAPER economic physical joins changed", "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+RED DIAG-PATHNEXT-1d9366c0-B: pytest-B: 3 finding(s)

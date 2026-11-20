@@ -1,0 +1,740 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x75f33ca31010>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x75f335600830>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75f336486780>
+
+    def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation(  # noqa: PLR0915 -- Keep real FULL, observer loss, installed witness and once-only recovery together.
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                _controlled_manual_chain(active, initial_inputs, bind_economic=True) as chain,
+            ):
+                key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                before = active.case.owner.machine_snapshot()
+                assert chain.records.record(key) is None
+                deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S
+                with _cancel_original_write_after_tx2() as calls, pytest.raises(asyncio.CancelledError):
+                    await _submit_or_preserve_refusal(chain, deadline, calls)
+                assert len(calls) == 1
+                held = chain.intake.latest(chain.intent)
+                assert held is not None
+                assert held.answer is not None
+                assert held.answer.approval is not None
+                held.answer.approval.verify()
+                record = chain.records.record(key)
+                assert record is not None
+                assert record.origin.value == "MANUAL"
+                assert chain.records.dispatch_state(key) == "SENT"
+                order = chain.records.order(key)
+                assert order is not None
+                assert order.state is OrderState.SENT
+                after = active.case.owner.machine_snapshot()
+                assert after.publication_id != before.publication_id
+                assert after.risk_digest == active.case.owner._digest
+                _assert_installed_checkpoint_origin(chain, after, key, monkeypatch)
+                _assert_actor_helper_origins(chain, after, key, monkeypatch)
+                assert not active.case.owner._works
+                repeated = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+                assert repeated.status is ExecStatus.DUPLICATE
+                assert active.case.owner.machine_snapshot() is after
+                assert chain.records.order(key) == order
+                events = await _actual_paper_risk_events(active)
+                entries = tuple(
+                    (event_id, event) for event_id, event in events if event.operation == "ENTRY"
+                )
+                journals = tuple(
+                    (event_id, event) for event_id, event in events if event.operation == "JOURNAL"
+                )
+                assert len(entries) == 1
+                assert len(journals) == 1
+                entry_id, _entry = entries[0]
+                journal_id, journal = journals[0]
+                assert journal_id == after.publication_id
+                assert journal.parent_publication_id == entry_id
+                assert journal.risk_codec == "UNCHANGED"
+                assert journal.risk_json is None
+                assert journal.risk_audit_sequences == ()
+                recovered, recovered_records = _new_recovery_engine(chain)
+                reports = await recovered.resume()
+                assert len(reports) == 1
+                assert reports[0].status is ExecStatus.UNKNOWN_OUTCOME
+                assert recovered_records.dispatch_state(key) == "SENT"
+                assert recovered_records.order(key) == order
+                assert active.case.owner.machine_snapshot() is after
+                assert await _actual_paper_risk_events(active) == events
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_order_records.py:2784: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2735: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3007: in _submit_or_preserve_refusal
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2164: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2318: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:716: in refresh
+    return await self._persist(
+src/trader/adapters/paper/venue.py:634: in _persist
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4590: in commit
+    saved = await self.owner.run(apply)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4518: in apply
+    saved, known = self._commit_pending(writer, proposed, financial_inputs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4294: in _commit_pending
+    financial_cut = self.financial.propose(self._financial_cut, proposed, financial_inputs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_financial.py:134: in propose
+    return derive_financial(self.policy, previous, transition, inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:1896: in derive_financial
+    _validate_inputs(policy, states, inputs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+policy = PaperFinancialPolicy(version=1, policy_id='NATIVE-FLAT-a775b6311acad78a017e3a792e67ee9fd742089918c01abc5b22de94f0af4ec...ne)}), b3=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: B3Steps(daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'))})))
+states = (PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER:...location(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=1),)
+inputs = PaperFinancialInputs(utc_ns=1795161600460240838, source='NATIVE_ORIGINAL_MARKET_REFRESH', prices=(PaperPoolPrice(venue...k=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()), flows=(), day_openings=(), registered_authorities=mappingproxy({}))
+
+    def _validate_inputs(
+        policy: PaperFinancialPolicy, states: tuple[PaperState, ...], inputs: PaperFinancialInputs
+    ) -> None:
+        pool_keys = {(p.venue, p.pool_id) for p in policy.pools}
+        if {(p.venue, p.pool_id) for p in inputs.prices} != pool_keys or len(inputs.prices) != len(
+            pool_keys
+        ):
+            raise FinancialError("PAPER_FINANCIAL_EXACT_CURRENT_POOL_PRICES_REQUIRED")
+        if any(p.utc_ns != inputs.utc_ns for p in inputs.prices):
+>           raise FinancialError("PAPER_FINANCIAL_POOL_PRICE_TIME_CHANGED")
+E           trader_domain.paper_financial.FinancialError: PAPER_FINANCIAL_POOL_PRICE_TIME_CHANGED
+
+src/trader_domain/paper_financial.py:687: FinancialError
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {}
+DIAG-B2 hub store= 129687443840976 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 989706446000
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {}
+DIAG-B2 hub store= 129687443840976 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 989706446000
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 989706446000 store= 129687443840976
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161597295) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 994601398553 store= 129687436753680
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 129687436753680 tracked= 994601398553
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161597396) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 989706446000 store= 129687443840976
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 129687443840976 tracked= 989706446000
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161597295) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 994601398553 store= 129687436753680
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161598312) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 994601398553 store= 129687436753680
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 129687436753680 tracked= 994601398553
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161598403) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 989706446000 store= 129687443840976
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161598312) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 994601398553 store= 129687436753680
+DIAG-C3 observe_flat_market runtime_same= True economic= True caller= True loop_same= True deadline_int= True operations= 0 issued= 0 market_pending= {} failures= [] setting_results= {} ops_detail= [] issued_detail= []
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x75f3364bc4d0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x75f3359942d0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75f3358696d0>
+
+    def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: PLR0915 -- Keep actual TX1, expiry, original O2 and audited once-only oracles together.
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:  # noqa: PLR0915 -- Same complete real transaction lifetime.
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                _controlled_manual_chain(active, initial_inputs, bind_economic=True) as chain,
+            ):
+                key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S
+                with (
+                    _cancel_original_handoff_after_tx1() as calls,
+                    pytest.raises(asyncio.CancelledError),
+                ):
+                    await _submit_or_preserve_refusal(chain, deadline, calls)
+                assert len(calls) == 1
+                record = chain.records.record(key)
+                assert record is not None
+                assert chain.records.dispatch_state(key) == "CREATED"
+                created = chain.records.order(key)
+                assert created is not None
+                assert created.state is OrderState.CREATED
+                before = active.case.owner._capture_root()
+                before_machine = active.case.owner.machine_snapshot()
+                cutoff, _last_sign = send_window(record, chain.engine.bounds)
+                clock = active.case.paper.owner.clock
+                # This is the actual original deadline subject, never a shortened
+                # functional DB wait or a donated/re-stamped clock.
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await AsyncioWaiter(clock).wait_until(cutoff + 1)
+                assert clock.monotonic_ns() > cutoff
+                recovered, recovered_records = _new_recovery_engine(chain)
+                reports = await recovered.resume()
+                assert len(reports) == 1
+                assert reports[0].status is ExecStatus.NOT_SENT
+                assert recovered_records.dispatch_state(key) == "NOT_SENT"
+                rejected = recovered_records.order(key)
+                assert rejected is not None
+                assert rejected.state is OrderState.REJECTED
+                after = active.case.owner._capture_root()
+                assert after.head == before.head
+                assert after.records == before.records
+                assert after.books[RiskBook.PAPER].revision == before.books[RiskBook.PAPER].revision + 1
+                original = tuple(
+                    item
+                    for item in before.books[RiskBook.PAPER].ledger.items
+                    if item.spec.original.intent_id == chain.intent.intent_id
+                )
+                terminal = tuple(
+                    item
+                    for item in after.books[RiskBook.PAPER].ledger.items
+                    if item.spec.original.intent_id == chain.intent.intent_id
+                )
+                assert len(original) == 1
+                assert len(terminal) == 1
+                assert original[0].retained_units > 0
+                assert terminal[0].retained_units == 0
+                assert (
+                    active.case.owner.machine_snapshot().publication_id != before_machine.publication_id
+                )
+                events = await _actual_paper_risk_events(active)
+                journals = tuple(event for _event_id, event in events if event.operation == "JOURNAL")
+                assert len(journals) == 1
+                journal = journals[0]
+                assert journal.parent_publication_id == before_machine.publication_id
+                assert journal.risk_codec == "STEP"
+                assert journal.risk_audit_sequences == ()
+                assert journal.order_evidence_json is not None
+                evidence = TypeAdapter(LocalEvidence).validate_json(
+                    journal.order_evidence_json, strict=True
+                )
+                assert evidence.action is LocalAction.RESTART_NO_TX2
+                assert not active.case.owner._works
+                final_machine = active.case.owner.machine_snapshot()
+                assert await recovered.resume() == ()
+                assert active.case.owner.machine_snapshot() is final_machine
+                assert await _actual_paper_risk_events(active) == events
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_order_records.py:2949: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2885: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3007: in _submit_or_preserve_refusal
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2164: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2318: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:716: in refresh
+    return await self._persist(
+src/trader/adapters/paper/venue.py:634: in _persist
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4590: in commit
+    saved = await self.owner.run(apply)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4518: in apply
+    saved, known = self._commit_pending(writer, proposed, financial_inputs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4294: in _commit_pending
+    financial_cut = self.financial.propose(self._financial_cut, proposed, financial_inputs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_financial.py:134: in propose
+    return derive_financial(self.policy, previous, transition, inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:1896: in derive_financial
+    _validate_inputs(policy, states, inputs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+policy = PaperFinancialPolicy(version=1, policy_id='NATIVE-FLAT-a775b6311acad78a017e3a792e67ee9fd742089918c01abc5b22de94f0af4ec...ne)}), b3=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: B3Steps(daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'))})))
+states = (PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER:...location(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=1),)
+inputs = PaperFinancialInputs(utc_ns=1795161610200638577, source='NATIVE_ORIGINAL_MARKET_REFRESH', prices=(PaperPoolPrice(venue...k=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()), flows=(), day_openings=(), registered_authorities=mappingproxy({}))
+
+    def _validate_inputs(
+        policy: PaperFinancialPolicy, states: tuple[PaperState, ...], inputs: PaperFinancialInputs
+    ) -> None:
+        pool_keys = {(p.venue, p.pool_id) for p in policy.pools}
+        if {(p.venue, p.pool_id) for p in inputs.prices} != pool_keys or len(inputs.prices) != len(
+            pool_keys
+        ):
+            raise FinancialError("PAPER_FINANCIAL_EXACT_CURRENT_POOL_PRICES_REQUIRED")
+        if any(p.utc_ns != inputs.utc_ns for p in inputs.prices):
+>           raise FinancialError("PAPER_FINANCIAL_POOL_PRICE_TIME_CHANGED")
+E           trader_domain.paper_financial.FinancialError: PAPER_FINANCIAL_POOL_PRICE_TIME_CHANGED
+
+src/trader_domain/paper_financial.py:687: FinancialError
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 13, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 4}
+DIAG-B2 hub store= 129687435081552 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 999506498843
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 999506498843 store= 129687435081552
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161607028) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 1004343637766 store= 129686704874784
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161607167) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 999506498843 store= 129687435081552
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161607028) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 1004343637766 store= 129686704874784
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161608038) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 1004343637766 store= 129686704874784
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161608175) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 999506498843 store= 129687435081552
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161608038) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 1004343637766 store= 129686704874784
+DIAG-C3 observe_flat_market runtime_same= True economic= True caller= True loop_same= True deadline_int= True operations= 0 issued= 0 market_pending= {} failures= [] setting_results= {} ops_detail= [] issued_detail= []
+________ test_owner_start_uses_actual_native_hub_and_all_selected_keys _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_owner_start_uses_actual_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75f335b947c0>
+
+    def test_owner_start_uses_actual_native_hub_and_all_selected_keys(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:
+            async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+                await service.start_execution()
+                market = service.market_runtime
+                assert market is not None
+                assert market.hub.running
+                assert owner.started
+                preview = service.preview_inputs
+                assert preview is not None
+                assert {key.symbol for key in preview.parts.keys} <= set(market.hub.watched)
+                assert owner._subscription is not None
+                assert owner._subscription.symbols == frozenset(
+                    key.symbol for key in preview.parts.keys
+                )
+                assert service.execution == (owner._started, owner.pending)
+                assert owner._records is owner._engine._orders
+                assert owner._records is owner._engine._journal
+                assert owner._records is owner._engine._settlement
+                assert owner._engine._intake is owner._intake
+                assert owner._intake._risk_gate is owner.risk
+    
+>       run_async(scenario())
+
+tests/unit/service/test_default_paper_execution.py:300: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:281: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:407: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2164: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2318: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.paper.market.PaperMarket object at 0x75f336038e10>
+profile = VenueProfile(profile_id='NATIVE-PAPER-USD-M-V1:BTCUSDT', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, sym..., qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=139260190)
+prior = PaperEngineRecord(profile=VenueProfile(profile_id='NATIVE-PAPER-USD-M-V1:BTCUSDT', key=InstrumentKey(segment=<Contract...e, native_allocation=NativePaperAllocation(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0')))
+clock = <trader.adapters.paper.state.PaperOperationClock object at 0x75f30b62b350>
+max_age_ns = 4000000000
+
+    def observation(
+        self,
+        profile: VenueProfile,
+        prior: PaperEngineRecord,
+        clock: PaperOperationClock,
+        *,
+        max_age_ns: int,
+    ) -> PaperObservation:
+        key = profile.key
+        snapshot = self.view.symbol(key.symbol)
+        book = self.view.book(key.symbol, None)
+        contract = self.contract_prices.latest(key)
+        if (
+            snapshot is None
+            or book is None
+            or snapshot.record.venue is not key.segment
+            or snapshot.record.symbol != key.symbol
+            or snapshot.record.family is not profile.family
+        ):
+            raise ValueError("exact listing snapshot and book are required")
+        if type(contract) is not PaperContractPrint:
+            raise ValueError("exact original native contract-price publication required")
+        contract = PaperContractPrint.model_validate(dict(vars(contract)), strict=True)
+        mark = snapshot.mark
+        top = snapshot.top
+        if (
+            mark is None
+            or top is None
+            or snapshot.mark_received_mono_ns is None
+            or snapshot.top_received_mono_ns is None
+            or contract.key != key
+        ):
+            raise ValueError("actual mark, top and contract-price publications are required")
+        now = clock.monotonic_ns()
+        if any(
+            not 0 <= now - stamp <= max_age_ns
+            for stamp in (
+                snapshot.mark_received_mono_ns,
+                snapshot.top_received_mono_ns,
+                contract.received_mono_ns,
+            )
+        ):
+            print("DIAG-A2 stale key=", key.symbol, "max_age_ns=", max_age_ns, "now=", now,
+                  "mark_age=", now - snapshot.mark_received_mono_ns, "top_age=", now - snapshot.top_received_mono_ns,
+                  "contract_age=", now - contract.received_mono_ns, "contract_event_ms=", contract.event_ms,
+                  "mark_event_ms=", mark.event_ms, "top_update=", top.update_id,
+                  "real_mono_minus_clock_ns=", self.clock.monotonic_ns() - now, flush=True)  # DIAG
+>           raise ValueError("market publication is stale or from another monotonic chronology")
+E           ValueError: market publication is stale or from another monotonic chronology
+
+src/trader/adapters/paper/market.py:90: ValueError
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 26, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 8}
+DIAG-B2 hub store= 129686692440848 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 1009069641275
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 26, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 8}
+DIAG-B2 hub store= 129686692440848 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 1009069641275
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 1009069641275 store= 129686692440848
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161616076) links= SymbolLinks(top=None, mark='fstream/market', book='fstream/public') tracked= 1009069641275 store= 129686692440848
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161616113) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161616113) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161617123) links= SymbolLinks(top=None, mark='fstream/market', book='fstream/public') tracked= 1009069641275 store= 129686692440848
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161617129) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161617129) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161617129) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161617129) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161617129) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161618224) links= SymbolLinks(top=None, mark='fstream/market', book='fstream/public') tracked= 1009069641275 store= 129686692440848
+DIAG-C3 observe_flat_market runtime_same= True economic= True caller= True loop_same= True deadline_int= True operations= 0 issued= 0 market_pending= {} failures= [] setting_results= {} ops_detail= [] issued_detail= []
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161618253) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161618253) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161618253) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161618253) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161618253) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161618253) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161619349) links= SymbolLinks(top=None, mark='fstream/market', book='fstream/public') tracked= 1009069641275 store= 129686692440848
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161619367) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161619367) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161619367) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161619367) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-A2 stale key= BTCUSDT max_age_ns= 4000000000 now= 1017025426084 mark_age= 280580709 top_age= -452695354 contract_age= -460580734 contract_event_ms= 1795161620130 mark_event_ms= 1795161619367 top_update= 11781065283040 real_mono_minus_clock_ns= 586076707
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795161619367) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161620365) links= SymbolLinks(top=None, mark='fstream/market', book='fstream/public') tracked= 1009069641275 store= 129686692440848
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161620377) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 1013418613573 store= 129687448438256
+________ test_two_actual_selected_keys_start_and_publish_without_subset ________
+
+self = <trader.sys.service.paper_execution.NativePaperExecution object at 0x75f336403770>
+deadline_ns = 1053443290175
+
+    async def _wait_public_keys(self, deadline_ns: int) -> None:
+        while not self._is_closed():
+            if self._last_error is not None:
+                raise NativePaperExecutionUnavailable(
+                    "PAPER_EXECUTION_PUBLIC_OBSERVATION_UNAVAILABLE"
+                ) from self._last_error
+            if all(self._hub.view.verdict(key.symbol).gate_open for key in self._keys):
+                return
+            remaining = deadline_ns - self._clock.monotonic_ns()
+            if remaining <= 0:
+                raise NativePaperExecutionUnavailable("PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE")
+            try:  # DIAG
+                async with asyncio.timeout(remaining / 1_000_000_000):
+>                   await self._wake.wait()
+
+src/trader/sys/service/paper_execution.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <asyncio.locks.Event object at 0x75f30af4bc50 [set]>
+
+    async def wait(self):
+        """Block until the internal flag is true.
+    
+        If the internal flag is true on entry, return True
+        immediately.  Otherwise, block until another task calls
+        set() to set the flag to true, then return True.
+        """
+        if self._value:
+            return True
+    
+        fut = self._get_loop().create_future()
+        self._waiters.append(fut)
+        try:
+>           await fut
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/locks.py:213: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_two_actual_selected_keys_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75f336597750>
+
+    def test_two_actual_selected_keys_start_and_publish_without_subset(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:
+            async with _owner_case(tmp_path, monkeypatch, declared=True, two_keys=True) as (
+                service,
+                owner,
+            ):
+                with _original_watch_calls() as calls:
+                    await service.start_execution()
+                expected = ("BTCUSDT", "ETHUSDT")
+                assert calls == [expected]
+                assert tuple(key.symbol for key in owner._keys) == expected
+                assert set(expected) <= set(owner._hub.watched)
+                assert all(owner._hub.view.verdict(symbol).gate_open for symbol in expected)
+                assert owner._last_market is not None
+                assert owner._last_market.transition.operation == "MARKET"
+                assert service.execution == (True, 0)
+                preview = service.preview_inputs
+                assert preview is not None
+                assert owner._intake._risk_gate is preview.risk
+    
+>       run_async(scenario())
+
+tests/unit/service/test_default_paper_execution.py:800: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:787: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:313: in _start_market
+    await self._wait_public_keys(deadline)
+src/trader/sys/service/paper_execution.py:340: in _wait_public_keys
+    async with asyncio.timeout(remaining / 1_000_000_000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x75f30b5a84c0>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+----------------------------- Captured stdout call -----------------------------
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795161622075) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 1018804758605 store= 129686692356624
+DIAG-B3 wait_public_keys timeout key= BTCUSDT gate_open= True state= FRESH status= PASS provisional= False excluded= False book_judged= True reasons= [] codes= [] inputs= [('CONNECTION', 'FRESH', 'PASS', [], (('silence_ms', 171), ('limit_ms', 3000))), ('MARK', 'FRESH', 'PASS', [], (('age_ms', 144), ('limit_ms', 4000))), ('BOOK_TOP', 'FRESH', 'PASS', [], (('silence_ms', 171), ('limit_ms', 28121), ('rate_milli', 426), ('local_update_id', 11781065283281), ('proof_age_ms', 28121), ('rest_update_id', 11781065283015))), ('PRICE', 'FRESH', 'PASS', [], (('deviation_cbps', 270),)), ('BOOK', 'FRESH', 'PASS', [], (('resyncs', 0), ('mismatch_streak', 0), ('verify_age_ms', 171))), ('CANDLES', 'FRESH', 'PASS', [], (('frames', 3),))]
+DIAG-B3 wait_public_keys timeout key= ETHUSDT gate_open= False state= UNKNOWN status= UNKNOWN provisional= False excluded= False book_judged= True reasons= ['MD-13.CANDLES_MISSING'] codes= ['NTC.STALE_MARKET_DATA'] inputs= [('CONNECTION', 'FRESH', 'PASS', [], (('silence_ms', 171), ('limit_ms', 3000))), ('MARK', 'FRESH', 'PASS', [], (('age_ms', 144), ('limit_ms', 4000))), ('BOOK_TOP', 'FRESH', 'PASS', [], (('silence_ms', 170), ('limit_ms', 28121), ('rate_milli', 426), ('local_update_id', 1791619780274), ('proof_age_ms', 28121), ('rest_update_id', 1791619780008))), ('PRICE', 'FRESH', 'PASS', [], (('deviation_cbps', 2),)), ('BOOK', 'FRESH', 'PASS', [], (('resyncs', 0), ('mismatch_streak', 0), ('verify_age_ms', 170))), ('CANDLES', 'UNKNOWN', 'UNKNOWN', ['MD-13.CANDLES_MISSING'], (('frames', 3),))]
+___ test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph ___
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x75f3360081d0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x75f33584ec40>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75f30b627e70>
+
+    def test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> _CompletedNotSent:
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                actor_cases._controlled_manual_chain(
+                    active, initial_inputs, observe_cost=False, bind_economic=True
+                ) as chain,
+            ):
+                key = await _complete_actual_not_sent(chain)
+                return await _actual_completed_s9(active.case, key)
+    
+>       completed = asyncio.run(scenario())
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_native_paper_operating_recovery.py:523: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:520: in scenario
+    key = await _complete_actual_not_sent(chain)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:393: in _complete_actual_not_sent
+    await actor_cases._submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3007: in _submit_or_preserve_refusal
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2164: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2318: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:716: in refresh
+    return await self._persist(
+src/trader/adapters/paper/venue.py:634: in _persist
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4590: in commit
+    saved = await self.owner.run(apply)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4518: in apply
+    saved, known = self._commit_pending(writer, proposed, financial_inputs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4294: in _commit_pending
+    financial_cut = self.financial.propose(self._financial_cut, proposed, financial_inputs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_financial.py:134: in propose
+    return derive_financial(self.policy, previous, transition, inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:1896: in derive_financial
+    _validate_inputs(policy, states, inputs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+policy = PaperFinancialPolicy(version=1, policy_id='NATIVE-FLAT-a775b6311acad78a017e3a792e67ee9fd742089918c01abc5b22de94f0af4ec...ne)}), b3=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: B3Steps(daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'))})))
+states = (PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER:...location(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=1),)
+inputs = PaperFinancialInputs(utc_ns=1795161665325655037, source='NATIVE_ORIGINAL_MARKET_REFRESH', prices=(PaperPoolPrice(venue...k=<RiskBook.PAPER: 'PAPER'>, revision=0, items=()), flows=(), day_openings=(), registered_authorities=mappingproxy({}))
+
+    def _validate_inputs(
+        policy: PaperFinancialPolicy, states: tuple[PaperState, ...], inputs: PaperFinancialInputs
+    ) -> None:
+        pool_keys = {(p.venue, p.pool_id) for p in policy.pools}
+        if {(p.venue, p.pool_id) for p in inputs.prices} != pool_keys or len(inputs.prices) != len(
+            pool_keys
+        ):
+            raise FinancialError("PAPER_FINANCIAL_EXACT_CURRENT_POOL_PRICES_REQUIRED")
+        if any(p.utc_ns != inputs.utc_ns for p in inputs.prices):
+>           raise FinancialError("PAPER_FINANCIAL_POOL_PRICE_TIME_CHANGED")
+E           trader_domain.paper_financial.FinancialError: PAPER_FINANCIAL_POOL_PRICE_TIME_CHANGED
+
+src/trader_domain/paper_financial.py:687: FinancialError
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 136, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 95}
+DIAG-B2 hub store= 129687435519920 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 1054413580228
+DIAG-C3 observe_flat_market runtime_same= True economic= True caller= True loop_same= True deadline_int= True operations= 0 issued= 0 market_pending= {} failures= [] setting_results= {} ops_detail= [] issued_detail= []
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+FAILED tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+FAILED tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+5 failed in 82.14s (0:01:22)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T07:57:32.021433+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 436292, "steps": {"snapshot": {"exit": 0, "seconds": 128.8, "tail": "{\"files\": 2602, \"directories\": 203, \"skipped\": 0}", "files": 2602, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 85.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "62456e837bd551bddf059a20aaa0bce4fa1d23550f6ff80574fc3e6a15309475", "lines": ["E           trader_domain.paper_financial.FinancialError: PAPER_FINANCIAL_POOL_PRICE_TIME_CHANGED"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "62456e837bd551bddf059a20aaa0bce4fa1d23550f6ff80574fc3e6a15309475", "lines": ["E           trader_domain.paper_financial.FinancialError: PAPER_FINANCIAL_POOL_PRICE_TIME_CHANGED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys", "kind": "failed", "fingerprint": "cd7d841b4a8941d782b8608fb8692745f411a14014dd978edf32f76640f1fdc3", "lines": ["E           ValueError: market publication is stale or from another monotonic chronology"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph", "kind": "failed", "fingerprint": "62456e837bd551bddf059a20aaa0bce4fa1d23550f6ff80574fc3e6a15309475", "lines": ["E           trader_domain.paper_financial.FinancialError: PAPER_FINANCIAL_POOL_PRICE_TIME_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+  - failed: tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+  - failed: tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+RED DIAG-PATHNEXT-fe5b6b79-B: pytest-B: 7 finding(s)

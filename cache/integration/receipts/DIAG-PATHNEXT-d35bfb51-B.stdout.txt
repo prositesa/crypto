@@ -1,0 +1,985 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires --tb=short
+FFF.                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_default_service_restores_actual_completed_not_sent_from_same_physical_database _
+src/trader/sys/service/paper_service.py:810: in _close_runtime
+    await _runtime_operation(runtime, "close")(runtime)
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+src/trader/sys/service/paper_service.py:826: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:654: in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:694: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:630: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:3948: in bootstrap
+    history = await _NATIVE_FLAT_HISTORY(paper)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:1413: in native_flat_history
+    return await owner.run(read)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:1383: in read
+    self._sync(writer, self._financial_scopes)
+src/trader/store/repos/paper.py:3517: in _sync
+    self._consume(writer)
+src/trader/store/repos/paper.py:3611: in _consume
+    self._financial_event(writer, event)
+src/trader/store/repos/paper.py:3830: in _financial_event
+    self._financial_cut = self.financial.verify(
+src/trader/store/repos/paper_financial.py:154: in verify
+    cut = self._decode(payload, saved)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_financial.py:141: in _decode
+    raise AuditIntegrityError("PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED")
+E   trader.store.audit_db.AuditIntegrityError: PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    await _runtime_operation(runtime, "close")(runtime)
+  File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    raise self._failure
+  File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    await asyncio.shield(task)
+  File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 630, in restore
+    physical.result()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 3948, in bootstrap
+    history = await _NATIVE_FLAT_HISTORY(paper)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/repos/paper.py", line 1413, in native_flat_history
+    return await owner.run(read)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/writer_thread.py", line 328, in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    return self._work(operation)
+           ~~~~~~~~~~^^^^^^^^^^^
+  File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    return operation(self._writer)
+  File "/work/src/trader/store/repos/paper.py", line 1383, in read
+    self._sync(writer, self._financial_scopes)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/repos/paper.py", line 3517, in _sync
+    self._consume(writer)
+    ~~~~~~~~~~~~~^^^^^^^^
+  File "/work/src/trader/store/repos/paper.py", line 3611, in _consume
+    self._financial_event(writer, event)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/repos/paper.py", line 3830, in _financial_event
+    self._financial_cut = self.financial.verify(
+                          ~~~~~~~~~~~~~~~~~~~~~^
+        writer, payload, saved, self._financial_cut, event.audit_sequence
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/src/trader/store/repos/paper_financial.py", line 154, in verify
+    cut = self._decode(payload, saved)
+  File "/work/src/trader/store/repos/paper_financial.py", line 141, in _decode
+    raise AuditIntegrityError("PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED")
+trader.store.audit_db.AuditIntegrityError: PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_native_paper_service.py", line 577, in test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_native_paper_service.py", line 574, in scenario
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 890, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 877, in _close
+  |     raise BaseExceptionGroup("PAPER service retirement failures", errors)
+  | ExceptionGroup: PAPER service retirement failures (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 630, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 3948, in bootstrap
+    |     history = await _NATIVE_FLAT_HISTORY(paper)
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 1413, in native_flat_history
+    |     return await owner.run(read)
+    |            ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 328, in run
+    |     return await asyncio.wrap_future(self._submit_work(operation))
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    |     return self._work(operation)
+    |            ~~~~~~~~~~^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    |     return operation(self._writer)
+    |   File "/work/src/trader/store/repos/paper.py", line 1383, in read
+    |     self._sync(writer, self._financial_scopes)
+    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 3517, in _sync
+    |     self._consume(writer)
+    |     ~~~~~~~~~~~~~^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 3611, in _consume
+    |     self._financial_event(writer, event)
+    |     ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 3830, in _financial_event
+    |     self._financial_cut = self.financial.verify(
+    |                           ~~~~~~~~~~~~~~~~~~~~~^
+    |         writer, payload, saved, self._financial_cut, event.audit_sequence
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/store/repos/paper_financial.py", line 154, in verify
+    |     cut = self._decode(payload, saved)
+    |   File "/work/src/trader/store/repos/paper_financial.py", line 141, in _decode
+    |     raise AuditIntegrityError("PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED")
+    | trader.store.audit_db.AuditIntegrityError: PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 630, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 3948, in bootstrap
+    |     history = await _NATIVE_FLAT_HISTORY(paper)
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 1413, in native_flat_history
+    |     return await owner.run(read)
+    |            ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 328, in run
+    |     return await asyncio.wrap_future(self._submit_work(operation))
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    |     return self._work(operation)
+    |            ~~~~~~~~~~^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    |     return operation(self._writer)
+    |   File "/work/src/trader/store/repos/paper.py", line 1383, in read
+    |     self._sync(writer, self._financial_scopes)
+    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 3517, in _sync
+    |     self._consume(writer)
+    |     ~~~~~~~~~~~~~^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 3611, in _consume
+    |     self._financial_event(writer, event)
+    |     ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 3830, in _financial_event
+    |     self._financial_cut = self.financial.verify(
+    |                           ~~~~~~~~~~~~~~~~~~~~~^
+    |         writer, payload, saved, self._financial_cut, event.audit_sequence
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/store/repos/paper_financial.py", line 154, in verify
+    |     cut = self._decode(payload, saved)
+    |   File "/work/src/trader/store/repos/paper_financial.py", line 141, in _decode
+    |     raise AuditIntegrityError("PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED")
+    | trader.store.audit_db.AuditIntegrityError: PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED
+    +------------------------------------
+----------------------------- Captured stderr call -----------------------------
+DIAG-HASH economic_job step_ms=70 canonical_bytes calls=46 ms=5
+  kind dict calls=56 distinct=46 ms=3
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=paper_ports.py:351:_canonical_model
+  dup dict x3 ms=0 at=paper.py:237:_scope
+DIAG-HASH decision_job step_ms=129 canonical_bytes calls=234 ms=15
+  kind dict calls=216 distinct=124 ms=11
+  kind RiskStateRecord calls=28 distinct=22 ms=2
+  kind RiskState calls=4 distinct=2 ms=0
+  dup RiskStateRecord x3 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x3 ms=0 at=durable_state.py:118:_audit_record
+  dup dict x3 ms=0 at=paper_ports.py:351:_canonical_model
+  dup RiskStateRecord x2 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskState x2 ms=0 at=memory_store.py:1025:<genexpr>
+  dup RiskStateRecord x2 ms=0 at=durable_state.py:118:_audit_record
+  dup dict x2 ms=0 at=memory_store.py:511:_model
+  dup dict x2 ms=0 at=paper_ports.py:351:_canonical_model
+  dup RiskState x2 ms=0 at=memory_store.py:1025:<genexpr>
+  dup dict x2 ms=0 at=durable_state.py:113:_audit_record
+DIAG-SERIES-M1 replaces contract_price old=None new=(1795215360000, 1795215381660) mono=150549527092
+DIAG-SERIES-M1 replaces contract_price old=(1795215360000, 1795215382465) new=None mono=151410464219
+DIAG-HASH economic_job step_ms=520 canonical_bytes calls=123 ms=45
+  kind dict calls=127 distinct=100 ms=48
+  kind list calls=1 distinct=1 ms=2
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH judge step_ms=797 canonical_bytes calls=505 ms=94
+  kind dict calls=459 distinct=334 ms=80
+  kind _PayloadV3 calls=8 distinct=7 ms=24
+  kind DecisionContextV3 calls=4 distinct=4 ms=11
+  kind GateAnswer calls=19 distinct=11 ms=5
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=3 distinct=3 ms=0
+  kind BracketTable calls=4 distinct=4 ms=0
+  kind TradeIntent calls=2 distinct=2 ms=0
+  dup GateAnswer x2 ms=1 at=risk_replay.py:972:_native_bindings
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+DIAG-HASH decision_job step_ms=2718 canonical_bytes calls=1113 ms=380
+  kind dict calls=1163 distinct=920 ms=173
+  kind _PayloadV3 calls=26 distinct=26 ms=86
+  kind DecisionContextV3 calls=13 distinct=13 ms=39
+  kind GateAnswer calls=54 distinct=50 ms=13
+  kind RiskCheckRecord calls=43 distinct=29 ms=6
+  kind RiskInputs calls=4 distinct=4 ms=2
+  kind TradeIntent calls=23 distinct=21 ms=2
+  kind NativePaperSourceV2 calls=26 distinct=25 ms=0
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup TradeIntent x2 ms=0 at=memory_store.py:701:_request
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:936:paper_fee_selection_record
+  dup dict x2 ms=0 at=risk_inputs.py:2171:sha256
+  dup dict x2 ms=0 at=paper_config.py:1011:paper_fee_model_record
+DIAG-HASH economic_job step_ms=503 canonical_bytes calls=123 ms=53
+  kind dict calls=127 distinct=94 ms=42
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+Current thread 0x00007e7f7d7fa6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f5bfff6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7cff96c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7dffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7e7fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7effd6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 1073 in write
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 969 in send_data
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 914 in send_context
+  File "/usr/local/lib/python3.14/contextlib.py", line 221 in __aexit__
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 473 in send
+  File "/work/tests/contract/stream/scripted_server.py", line 139 in send_text
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 134 in serve_peer
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7f7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7ffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f8491c6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f8f22c380 [python] (most recent call first):
+  File "<string>", line 1 in <lambda>
+  File "/work/src/trader/risk/stage_a.py", line 69 in _decimal
+  File "/work/src/trader/risk/stage_a.py", line 125 in _candle
+  File "/work/src/trader/risk/stage_a.py", line 133 in <genexpr>
+  File "/work/src/trader/risk/stage_a.py", line 133 in _bars
+  File "/work/src/trader/risk/stage_a.py", line 177 in _series
+  File "/work/src/trader/admin/ctl/market_source.py", line 1744 in _statistics_series
+  File "/work/src/trader/admin/ctl/market_source.py", line 1798 in _collect_native_stage_a
+  File "/work/src/trader/admin/ctl/market_source.py", line 1837 in collect_native_stage_a
+  File "/work/src/trader/admin/ctl/market_source.py", line 269 in collect_stage_a
+  File "/work/src/trader/risk/inputs.py", line 1938 in _stage_a_of
+  File "/work/src/trader/risk/inputs.py", line 1648 in _collect
+  File "/work/src/trader/risk/inputs.py", line 1556 in collect
+  File "/work/src/trader/risk/engine.py", line 3051 in _reread
+  File "/work/src/trader/risk/engine.py", line 2701 in _redecide
+  File "/work/src/trader/risk/engine.py", line 2657 in _recheck_admitted
+  File "/work/src/trader/risk/engine.py", line 1460 in recheck
+  File "/work/src/trader/execution/intake.py", line 162 in _decide
+  File "/work/src/trader/execution/intake.py", line 145 in recheck
+  File "/work/src/trader/execution/engine.py", line 976 in _preconditions
+  File "/work/src/trader/execution/engine.py", line 694 in _submit
+  File "/work/src/trader/execution/engine.py", line 670 in submit
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 3092 in _submit_or_preserve_refusal
+  File "/work/tests/unit/service/test_native_paper_operating_recovery.py", line 393 in _complete_actual_not_sent
+  File "/work/tests/unit/service/test_native_paper_service.py", line 487 in _completed_service_predecessor
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_service.py", line 508 in test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+DIAG-HASH economic_job step_ms=457 canonical_bytes calls=121 ms=44
+  kind dict calls=127 distinct=91 ms=42
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH decision_job step_ms=692 canonical_bytes calls=657 ms=66
+  kind dict calls=570 distinct=445 ms=39
+  kind _PayloadV3 calls=4 distinct=4 ms=13
+  kind DecisionContextV3 calls=2 distinct=2 ms=6
+  kind GateAnswer calls=11 distinct=9 ms=3
+  kind RiskInputs calls=1 distinct=1 ms=1
+  kind RiskCheckRecord calls=4 distinct=4 ms=1
+  kind TradeIntent calls=3 distinct=3 ms=0
+  kind BracketTable calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+DIAG-SERIES-M1 replaces contract_price old=(1795215360000, 1795215396954) new=None mono=183101787754
+DIAG-FIN-DECODE {'keys': ['policy_json', 'policy_sha256'], 'policy_json': (3249, 3248, 149, 's":["CRYPTO_PERPETUAL","QUARTERLY_DELIVERY","TRADIFI_PERPETUAL","COIN_M_PERPETUAL","COIN_M_DELIVERY"],"as_of_ns":1795215377938980404,"band_tol_bps":{"min_bps":"5","min_ticks":2},"f_v":{"BINANCE":"0.0006"},"gap_budget_on":true,"liquidity":{"', 's":["CRYPTO_PERPETUAL","QUARTERLY_DELIVERY","TRADIFI_PERPETUAL","COIN_M_PERPETUAL","COIN_M_DELIVERY"],"as_of_ns":1795215423707928045,"band_tol_bps":{"min_bps":"5","min_ticks":2},"f_v":{"BINANCE":"0.0006"},"gap_budget_on":true,"liquidity":{"'), 'policy_sha256': (64, 64, 0, '819423002c46b81105cb416029af027d78e78dab170bee7f61ac085ea5d5a7bb', '972e78f602a390315e94770e78bcec0a2698279e7ece954ad213704347c1a31e')}
+DIAG-FIN-POLICY ['policy.ceilings.as_of_ns: 1795215377938980404 -> 1795215423707928045', 'policy.instruments[0].profile.latency_ns: 13332699 -> 6233501']
+___ test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph ___
+tests/unit/service/test_native_paper_operating_recovery.py:523: in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+    completed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:520: in scenario
+    key = await _complete_actual_not_sent(chain)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:393: in _complete_actual_not_sent
+    await actor_cases._submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3098: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+----------------------------- Captured stderr call -----------------------------
+DIAG-HASH economic_job step_ms=76 canonical_bytes calls=46 ms=5
+  kind dict calls=56 distinct=47 ms=3
+  kind list calls=1 distinct=1 ms=0
+  dup dict x3 ms=0 at=paper.py:237:_scope
+DIAG-HASH decision_job step_ms=128 canonical_bytes calls=234 ms=15
+  kind dict calls=216 distinct=126 ms=12
+  kind RiskStateRecord calls=28 distinct=11 ms=2
+  kind RiskState calls=4 distinct=2 ms=0
+  dup RiskStateRecord x4 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x4 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x3 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x3 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x2 ms=0 at=durable_state.py:118:_audit_record
+  dup dict x4 ms=0 at=durable_state.py:113:_audit_record
+  dup dict x2 ms=0 at=durable_state.py:623:_prepare_book_step
+  dup dict x2 ms=0 at=durable_state.py:623:_prepare_book_step
+  dup dict x3 ms=0 at=paper_ports.py:351:_canonical_model
+  dup dict x2 ms=0 at=durable_state.py:623:_prepare_book_step
+DIAG-SERIES-M1 replaces contract_price old=None new=(1795215420000, 1795215430847) mono=199738372658
+DIAG-SERIES-M1 replaces contract_price old=(1795215420000, 1795215431652) new=None mono=200522133591
+DIAG-HASH economic_job step_ms=468 canonical_bytes calls=123 ms=51
+  kind dict calls=127 distinct=99 ms=54
+  kind list calls=1 distinct=1 ms=2
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH judge step_ms=766 canonical_bytes calls=505 ms=94
+  kind dict calls=459 distinct=335 ms=76
+  kind _PayloadV3 calls=8 distinct=7 ms=23
+  kind DecisionContextV3 calls=4 distinct=4 ms=11
+  kind GateAnswer calls=19 distinct=11 ms=4
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=3 distinct=3 ms=0
+  kind BracketTable calls=4 distinct=4 ms=0
+  kind TradeIntent calls=2 distinct=2 ms=0
+  dup GateAnswer x2 ms=1 at=risk_replay.py:972:_native_bindings
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+DIAG-HASH decision_job step_ms=1212 canonical_bytes calls=508 ms=129
+  kind dict calls=735 distinct=558 ms=211
+  kind _PayloadV3 calls=10 distinct=10 ms=31
+  kind DecisionContextV3 calls=5 distinct=5 ms=15
+  kind GateAnswer calls=22 distinct=18 ms=6
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=16 distinct=10 ms=2
+  kind TradeIntent calls=7 distinct=6 ms=1
+  kind RiskState calls=2 distinct=2 ms=0
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+DIAG-HASH economic_job step_ms=500 canonical_bytes calls=121 ms=46
+  kind dict calls=127 distinct=93 ms=41
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH judge step_ms=877 canonical_bytes calls=505 ms=107
+  kind dict calls=459 distinct=338 ms=88
+  kind _PayloadV3 calls=8 distinct=7 ms=26
+  kind DecisionContextV3 calls=4 distinct=4 ms=14
+  kind GateAnswer calls=19 distinct=11 ms=5
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=3 distinct=3 ms=1
+  kind BracketTable calls=4 distinct=4 ms=0
+  kind TradeIntent calls=2 distinct=2 ms=0
+  dup GateAnswer x2 ms=0 at=risk_replay.py:972:_native_bindings
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+DIAG-HASH decision_job step_ms=1063 canonical_bytes calls=508 ms=132
+  kind dict calls=735 distinct=560 ms=81
+  kind _PayloadV3 calls=10 distinct=10 ms=39
+  kind DecisionContextV3 calls=5 distinct=5 ms=16
+  kind GateAnswer calls=22 distinct=18 ms=6
+  kind RiskInputs calls=4 distinct=4 ms=2
+  kind RiskCheckRecord calls=16 distinct=10 ms=2
+  kind TradeIntent calls=7 distinct=6 ms=1
+  kind RiskState calls=2 distinct=2 ms=0
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=paper_config.py:936:paper_fee_selection_record
+  dup dict x2 ms=0 at=paper_config.py:1011:paper_fee_model_record
+  dup dict x2 ms=0 at=risk_ceilings.py:1618:native_guard_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=risk_inputs.py:2371:sha256
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+Current thread 0x00007e7f7d7fa6c0 [Thread-191] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7cff96c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 323 in call
+  File "/work/src/trader/store/repos/paper.py", line 3413 in _capture_native_work
+  File "/work/src/trader/sys/service/paper_runtime.py", line 1045 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 868 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f591fa6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7dffb6c0 [store-writer_0] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 607 in dump_python
+  File "/work/src/trader_domain/paper_financial.py", line 531 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 539 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 519 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 536 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 546 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 569 in _encode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 565 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 86 in once_by_identity
+  File "/work/src/trader_domain/paper_financial.py", line 565 in encode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2141 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 263 in __init__
+  File "/work/src/trader/store/repos/paper_risk.py", line 3438 in capture_source
+  File "/work/src/trader/store/repos/paper.py", line 3401 in read
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7e7fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f8511d6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7effd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f8491c6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f7ffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007e7f8f22c380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_operating_recovery.py", line 523 in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+DIAG-HASH economic_job step_ms=550 canonical_bytes calls=121 ms=49
+  kind dict calls=127 distinct=92 ms=48
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH judge step_ms=898 canonical_bytes calls=505 ms=107
+  kind dict calls=459 distinct=344 ms=88
+  kind _PayloadV3 calls=8 distinct=7 ms=27
+  kind DecisionContextV3 calls=4 distinct=4 ms=15
+  kind GateAnswer calls=19 distinct=11 ms=6
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=3 distinct=3 ms=0
+  kind BracketTable calls=4 distinct=4 ms=0
+  kind TradeIntent calls=2 distinct=2 ms=0
+  dup GateAnswer x2 ms=1 at=risk_replay.py:972:_native_bindings
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+DIAG-HASH decision_job step_ms=1118 canonical_bytes calls=508 ms=136
+  kind dict calls=735 distinct=578 ms=88
+  kind _PayloadV3 calls=10 distinct=10 ms=44
+  kind DecisionContextV3 calls=5 distinct=5 ms=18
+  kind GateAnswer calls=22 distinct=17 ms=6
+  kind RiskCheckRecord calls=16 distinct=10 ms=3
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind TradeIntent calls=7 distinct=6 ms=1
+  kind RiskState calls=2 distinct=2 ms=0
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_inputs.py:2371:sha256
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+DIAG-HASH economic_job step_ms=471 canonical_bytes calls=121 ms=44
+  kind dict calls=127 distinct=94 ms=41
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH judge step_ms=787 canonical_bytes calls=505 ms=93
+  kind dict calls=459 distinct=340 ms=79
+  kind _PayloadV3 calls=8 distinct=7 ms=28
+  kind DecisionContextV3 calls=4 distinct=4 ms=11
+  kind GateAnswer calls=19 distinct=11 ms=5
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=3 distinct=3 ms=0
+  kind BracketTable calls=4 distinct=4 ms=0
+  kind TradeIntent calls=2 distinct=2 ms=0
+  dup GateAnswer x2 ms=1 at=risk_replay.py:972:_native_bindings
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+DIAG-HASH decision_job step_ms=1152 canonical_bytes calls=508 ms=126
+  kind dict calls=735 distinct=569 ms=99
+  kind _PayloadV3 calls=10 distinct=10 ms=31
+  kind DecisionContextV3 calls=5 distinct=5 ms=14
+  kind GateAnswer calls=22 distinct=17 ms=5
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=16 distinct=9 ms=2
+  kind TradeIntent calls=7 distinct=6 ms=0
+  kind RiskState calls=2 distinct=2 ms=0
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_inputs.py:2171:sha256
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=risk_ceilings.py:1618:native_guard_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+DIAG-HASH decision_job step_ms=168 canonical_bytes calls=254 ms=17
+  kind dict calls=181 distinct=120 ms=8
+  kind TradeIntent calls=21 distinct=14 ms=1
+  kind RiskCheckRecord calls=16 distinct=14 ms=1
+  dup TradeIntent x3 ms=0 at=memory_store.py:701:_request
+  dup TradeIntent x3 ms=0 at=memory_store.py:701:_request
+  dup dict x2 ms=0 at=memory_store.py:511:_model
+  dup TradeIntent x3 ms=0 at=memory_store.py:701:_request
+  dup dict x2 ms=0 at=memory_store.py:511:_model
+  dup RiskCheckRecord x2 ms=0 at=durable_state.py:118:_audit_record
+  dup dict x2 ms=0 at=memory_store.py:511:_model
+  dup dict x2 ms=0 at=memory_store.py:511:_model
+  dup dict x2 ms=0 at=durable_state.py:206:_checked_receipt
+  dup dict x2 ms=0 at=durable_state.py:206:_checked_receipt
+DIAG-HASH economic_job step_ms=519 canonical_bytes calls=123 ms=48
+  kind dict calls=127 distinct=94 ms=47
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+__ test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] ___
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:705: in _prepare_original_primary_for_source_error
+    assert intake.answer.approval is not None, (
+E   AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a77a836276c0d59628a1fc9f419a316fc5ef18ad0b4ecde8f5ba2498a48be64d', derived_hash='71e2d410ac1d5a5ee7b785652beb6e6cfe3f429c5bf185971fc43cc09422d4b4', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='8511f5f44cf4f71e9f788839cc0296622467b679cbcb7ef7d1a164419e400490', gates=GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))))
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a77a836276c0d59628a1fc9f419a316fc5ef18ad0b4ecde8f5ba2498a48be64d', derived_hash='71e2d410ac1d5a5ee7b785652beb6e6cfe3f429c5bf185971fc43cc09422d4b4', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='8511f5f44cf4f71e9f788839cc0296622467b679cbcb7ef7d1a164419e400490', gates=GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a77a836276c0d59628a1fc9f419a316fc5ef18ad0b4ecde8f5ba2498a48be64d', derived_hash='71e2d410ac1d5a5ee7b785652beb6e6cfe3f429c5bf185971fc43cc09422d4b4', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='8511f5f44cf4f71e9f788839cc0296622467b679cbcb7ef7d1a164419e400490', gates=GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.0003')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1795215457436375984), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a77a836276c0d59628a1fc9f419a316fc5ef18ad0b4ecde8f5ba2498a48be64d', derived_hash='71e2d410ac1d5a5ee7b785652beb6e6cfe3f429c5bf185971fc43cc09422d4b4', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='8511f5f44cf4f71e9f788839cc0296622467b679cbcb7ef7d1a164419e400490', gates=GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": false, "data_unknown": false, "decision": "REJECTED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": ["NTC.STALE_MARKET_DATA"]}
+ORIGINAL_RETURN_CAUSE {"caller_task_held": true, "handled_event_overhead": "UNQUALIFIED_NOT_PERFORMANCE_OR_CURE", "handled_event_scope": "GLOBAL_EXACT_CODE_ASSOCIATED_DATA_ONLY", "handled_global_mask_restored": true, "overflow": false, "retired": true, "rows": [{"actual_task_is_held": true, "associated": true, "cache_present": true, "event_in_limit": true, "observed_present": true, "offset": 1950, "original_max_age_ns": 4000000000, "point_locals_complete": true, "receipt_in_limit": true, "return_site": 2099, "returned_last_price_as_of_ns": 1795215458586000000, "returned_last_price_present": true, "returned_quote_present": true, "returned_volume_present": true, "role": "QUOTE", "same_collector": true, "same_quote_owner": true, "signed_event_age_ns": 1432046965, "signed_receipt_age_ns": 1430414298, "validated_key_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "UNIT", "offset": 934, "packet_calc": {"account_data_unknown": false, "account_rows": [{"in_limit": true, "maximum_ns": 10000000000, "point_values_complete": true, "signed_age_ns": 1112741113, "venue": "BINANCE"}], "accounts_overflow": false, "decision_data_unknown": false, "derived_hash_present": true, "gate_codes": ["NTC.STALE_MARKET_DATA"], "gate_note_codes": ["GUARD_FACTS_PAPER", "GUARD_PAPER_SBOX_UNAVAILABLE", "INTEGRITY_EXPLICITLY_INACTIVE"], "gate_notes_overflow": false, "gate_open": false, "gate_report_present": true, "guard_age": {"in_limit": true, "maximum_ns": 3000000000, "point_values_complete": true, "signed_age_ns": 1112741113}, "guard_present": true, "limit_set_hash_present": true, "native_paper_guard_exact": true, "packet_calc_unknown": false, "packet_derived_present": false, "packet_limits_present": true, "packet_policy_present": true, "policy_gate_codes": [], "policy_gate_codes_overflow": false, "policy_gate_present": true, "policy_hash_present": true, "stage_a_exact": true, "stage_a_present": true, "unclassified_note_count": 0}, "packet_market": {"depth_present": true, "depth_signed_age_ns": 1451281619, "global_quality_signed_age_ns": 157032070, "global_quality_state": "NO_TRADE", "last_price_present": true, "last_price_signed_age_ns": 1455618851, "liquidity_source": "MARKET_VIEW", "mark_signed_age_ns": 2072249127, "max_price_age_ns": 4000000000, "now_utc_ns": 1795215460041618851, "packet_market_unknown": false, "symbol_quality_codes": ["NTC.STALE_MARKET_DATA"], "symbol_quality_signed_age_ns": 157092836, "symbol_quality_state": "DISCONNECTED", "top_present": true, "top_signed_age_ns": 2063132588, "volume_present": true, "volume_signed_age_ns": 1455618851}, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 2377, "role": "DECIDE", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "COMMITTED", "offset": 292, "parent_increase_original_is": null, "parent_role": "settle", "return_site": 1538, "role": "COMMIT", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}], "scope": "DIAGNOSTIC_NOT_AUTHORITY_OR_ACCEPTANCE", "unknown": false}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 159566776], ["refresh_return", 159931187], ["fresh_validation_return", 776904803], ["fresh_helper_return", 776913223], ["conservation_return", 781494855], ["fault_observer_armed", 2025347963], ["before_intake", 2025405809], ["original_decide_enter", 2028368374], ["funding_capture_enter", 2195006956], ["intake_return", 3332070828], ["preparation_exit", 3332656398]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+----------------------------- Captured stderr call -----------------------------
+DIAG-HASH economic_job step_ms=78 canonical_bytes calls=46 ms=5
+  kind dict calls=56 distinct=47 ms=3
+  kind list calls=1 distinct=1 ms=0
+  dup dict x3 ms=0 at=paper.py:237:_scope
+DIAG-HASH decision_job step_ms=127 canonical_bytes calls=234 ms=16
+  kind dict calls=216 distinct=124 ms=12
+  kind RiskStateRecord calls=28 distinct=11 ms=3
+  kind RiskState calls=4 distinct=2 ms=0
+  dup RiskStateRecord x3 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x5 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x4 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x2 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x3 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskState x2 ms=0 at=memory_store.py:1025:<genexpr>
+  dup RiskStateRecord x3 ms=0 at=durable_state.py:118:_audit_record
+  dup dict x3 ms=0 at=durable_state.py:113:_audit_record
+  dup RiskStateRecord x2 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskState x2 ms=0 at=memory_store.py:1025:<genexpr>
+DIAG-SERIES-M1 replaces contract_price old=None new=(1795215420000, 1795215454783) mono=223675386252
+DIAG-SERIES-M1 replaces contract_price old=(1795215420000, 1795215455587) new=None mono=224458116888
+DIAG-HASH economic_job step_ms=625 canonical_bytes calls=123 ms=52
+  kind dict calls=127 distinct=98 ms=53
+  kind list calls=1 distinct=1 ms=2
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=audit_db.py:307:_checked_row
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH judge step_ms=314 canonical_bytes calls=185 ms=46
+  kind dict calls=165 distinct=123 ms=38
+  kind _PayloadV3 calls=6 distinct=5 ms=18
+  kind DecisionContextV3 calls=3 distinct=3 ms=11
+  kind RiskInputs calls=3 distinct=3 ms=2
+  kind GateAnswer calls=14 distinct=8 ms=1
+  kind TradeIntent calls=1 distinct=1 ms=0
+  kind NativePaperSourceV2 calls=6 distinct=5 ms=0
+  kind CoinMappingFacts calls=2 distinct=2 ms=0
+  dup GateAnswer x2 ms=0 at=risk_replay.py:972:_native_bindings
+  dup NativePaperSourceV2 x2 ms=0 at=risk_replay.py:961:_native_bindings
+  dup dict x2 ms=0 at=risk_ceilings.py:1618:native_guard_record
+  dup dict x2 ms=0 at=risk_inputs.py:2371:sha256
+  dup dict x2 ms=0 at=risk_inputs.py:2171:sha256
+  dup tuple x2 ms=0 at=engine.py:830:_increase_view
+DIAG-HASH decision_job step_ms=681 canonical_bytes calls=364 ms=98
+  kind dict calls=239 distinct=164 ms=19
+  kind _PayloadV3 calls=2 distinct=2 ms=6
+  kind RiskCheckRecord calls=38 distinct=23 ms=3
+  kind DecisionContextV3 calls=1 distinct=1 ms=3
+  kind GateAnswer calls=25 distinct=19 ms=2
+  kind TradeIntent calls=22 distinct=19 ms=1
+  kind RiskInputs calls=1 distinct=1 ms=1
+  kind NativePaperSourceV2 calls=2 distinct=2 ms=0
+  dup dict x5 ms=0 at=durable_state.py:206:_checked_receipt
+  dup RiskCheckRecord x2 ms=0 at=durable_state.py:176:_receipt_anchor
+  dup RiskCheckRecord x2 ms=0 at=durable_state.py:161:_receipt_anchor
+  dup RiskCheckRecord x2 ms=0 at=durable_state.py:118:_audit_record
+  dup GateAnswer x4 ms=0 at=durable_state.py:165:_receipt_anchor
+  dup TradeIntent x2 ms=0 at=memory_store.py:701:_request
+  dup RiskCheckRecord x2 ms=0 at=durable_state.py:176:_receipt_anchor
+  dup dict x3 ms=0 at=durable_state.py:206:_checked_receipt
+  dup dict x2 ms=0 at=memory_store.py:511:_model
+  dup GateAnswer x2 ms=0 at=durable_state.py:163:_receipt_anchor
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+3 failed, 1 passed in 137.97s (0:02:17)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T22:54:30.212166+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 336824, "steps": {"snapshot": {"exit": 0, "seconds": 92.6, "tail": "{\"files\": 2611, \"directories\": 203, \"skipped\": 0}", "files": 2611, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 141.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database", "kind": "failed", "fingerprint": "b8e822f615033bf8294df3ff8f660d296226cf6ce5f7a8f97771264f2f787a21", "lines": ["E   trader.store.audit_db.AuditIntegrityError: PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]", "kind": "failed", "fingerprint": "19cd642522f3e8bd7ecf9a67998bfb88c7b2654d25327c5e4125f1f2b1c8f3c3", "lines": ["E   AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, ", "E   assert None is not None", "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved", "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+RED DIAG-PATHNEXT-d35bfb51-B: pytest-B: 4 finding(s)

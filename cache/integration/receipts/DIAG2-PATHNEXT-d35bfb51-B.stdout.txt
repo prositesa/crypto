@@ -1,0 +1,398 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph --tb=short
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph ___
+tests/unit/service/test_native_paper_operating_recovery.py:523: in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+    completed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:521: in scenario
+    return await _actual_completed_s9(active.case, key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:444: in _actual_completed_s9
+    restored = await case.runtime.restore_operating_risk(deadline_ns=deadline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:785: in restore_operating_risk
+    result = await dict(tuple.__getitem__(ports, 3))["restore_operating_state"](
+src/trader/sys/service/paper_financial_source.py:5072: in restore_operating_state
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:5270: in _restore_operating_owned
+    cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5247: in _read_operating_recovery
+    return NativePaperFinancialSource._issue_operating_cut(
+src/trader/sys/service/paper_financial_source.py:5143: in _issue_operating_cut
+    unit = operations.prepare(candidate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:866: in prepare_operating_recovery
+    facts = dict(recovery_book_facts(observed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:826: in recovery_book_facts
+    _joined_flat_census(observed)
+src/trader/sys/service/paper_recovery.py:281: in _joined_flat_census
+    raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_FLAT_CLOSED_OBLIGATIONS_REQUIRED")
+E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_FLAT_CLOSED_OBLIGATIONS_REQUIRED
+----------------------------- Captured stderr call -----------------------------
+DIAG-HASH economic_job step_ms=72 canonical_bytes calls=46 ms=5
+  kind dict calls=56 distinct=45 ms=3
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=paper_ports.py:351:_canonical_model
+  dup dict x3 ms=0 at=paper.py:237:_scope
+DIAG-HASH decision_job step_ms=141 canonical_bytes calls=234 ms=18
+  kind dict calls=216 distinct=118 ms=13
+  kind RiskStateRecord calls=28 distinct=24 ms=2
+  kind RiskState calls=4 distinct=2 ms=0
+  dup dict x2 ms=0 at=durable_state.py:623:_prepare_book_step
+  dup dict x4 ms=0 at=paper_ports.py:351:_canonical_model
+  dup dict x4 ms=0 at=durable_state.py:623:_prepare_book_step
+  dup RiskState x2 ms=0 at=memory_store.py:1025:<genexpr>
+  dup RiskState x2 ms=0 at=memory_store.py:1025:<genexpr>
+  dup RiskStateRecord x2 ms=0 at=durable_state.py:118:_audit_record
+  dup dict x2 ms=0 at=durable_state.py:113:_audit_record
+  dup RiskStateRecord x2 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x2 ms=0 at=durable_state.py:118:_audit_record
+  dup RiskStateRecord x2 ms=0 at=durable_state.py:118:_audit_record
+DIAG-SERIES-M1 replaces contract_price old=None new=(1795215600000, 1795215654403) mono=423303477862
+DIAG-SERIES-M1 replaces contract_price old=(1795215600000, 1795215655208) new=None mono=424100744530
+DIAG-HASH economic_job step_ms=482 canonical_bytes calls=123 ms=50
+  kind dict calls=127 distinct=100 ms=54
+  kind list calls=1 distinct=1 ms=2
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH judge step_ms=823 canonical_bytes calls=505 ms=99
+  kind dict calls=459 distinct=342 ms=79
+  kind _PayloadV3 calls=8 distinct=7 ms=24
+  kind DecisionContextV3 calls=4 distinct=4 ms=13
+  kind GateAnswer calls=19 distinct=11 ms=5
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=3 distinct=3 ms=0
+  kind BracketTable calls=4 distinct=4 ms=0
+  kind TradeIntent calls=2 distinct=2 ms=0
+  dup GateAnswer x2 ms=0 at=risk_replay.py:972:_native_bindings
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+DIAG-SERIES-M1 replaces contract_price old=(1795215600000, 1795215659900) new=None mono=428849107004
+DIAG-HASH decision_job step_ms=1056 canonical_bytes calls=508 ms=127
+  kind dict calls=735 distinct=558 ms=84
+  kind _PayloadV3 calls=10 distinct=10 ms=32
+  kind DecisionContextV3 calls=5 distinct=5 ms=16
+  kind GateAnswer calls=22 distinct=18 ms=5
+  kind RiskInputs calls=4 distinct=4 ms=2
+  kind RiskCheckRecord calls=16 distinct=10 ms=2
+  kind TradeIntent calls=7 distinct=6 ms=1
+  kind RiskState calls=2 distinct=2 ms=0
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=risk_inputs.py:2171:sha256
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=risk_inputs.py:2171:sha256
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+DIAG-HASH economic_job step_ms=480 canonical_bytes calls=121 ms=43
+  kind dict calls=127 distinct=92 ms=44
+  kind list calls=1 distinct=1 ms=2
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH judge step_ms=802 canonical_bytes calls=505 ms=99
+  kind dict calls=459 distinct=332 ms=78
+  kind _PayloadV3 calls=8 distinct=7 ms=25
+  kind DecisionContextV3 calls=4 distinct=4 ms=12
+  kind GateAnswer calls=19 distinct=11 ms=5
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=3 distinct=3 ms=0
+  kind BracketTable calls=4 distinct=4 ms=0
+  kind TradeIntent calls=2 distinct=2 ms=0
+  dup GateAnswer x2 ms=1 at=risk_replay.py:972:_native_bindings
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+DIAG-HASH decision_job step_ms=1031 canonical_bytes calls=508 ms=126
+  kind dict calls=735 distinct=573 ms=84
+  kind _PayloadV3 calls=10 distinct=10 ms=33
+  kind DecisionContextV3 calls=5 distinct=5 ms=15
+  kind GateAnswer calls=22 distinct=18 ms=5
+  kind RiskInputs calls=4 distinct=4 ms=2
+  kind RiskCheckRecord calls=16 distinct=9 ms=2
+  kind TradeIntent calls=7 distinct=6 ms=1
+  kind RiskState calls=2 distinct=2 ms=0
+  dup RiskCheckRecord x2 ms=0 at=risk_replay.py:1200:_replay_checked
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_inputs.py:2371:sha256
+  dup NativePaperSourceV2 x2 ms=0 at=risk_replay.py:961:_native_bindings
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+Current thread 0x00007ebb3effd6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebb5cff96c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebb3ffff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebb5d7fa6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebb5dffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebb5e7fc6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebb5effd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebb5f7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebb5ffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ebb6eb2c380 [python] (most recent call first):
+  File "/work/src/trader/risk/paper_prepared.py", line 139 in <genexpr>
+  File "/work/src/trader/risk/paper_prepared.py", line 139 in check
+  File "/work/src/trader/sys/service/paper_plans.py", line 142 in _original
+  File "/work/src/trader/sys/service/paper_plans.py", line 763 in _check_owners
+  File "/work/src/trader/sys/service/paper_plans.py", line 343 in _owned
+  File "/work/src/trader/sys/service/paper_entry.py", line 255 in _owner
+  File "/work/src/trader/sys/service/paper_order_records.py", line 728 in _owned
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 5773 in _economic_actor
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 6058 in _market_pending_permission
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2318 in _new_market_operation
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2388 in _run_market
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_operating_recovery.py", line 523 in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+DIAG-HASH economic_job step_ms=547 canonical_bytes calls=121 ms=46
+  kind dict calls=127 distinct=89 ms=43
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=2 at=paper_ports.py:351:_canonical_model
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH judge step_ms=930 canonical_bytes calls=505 ms=95
+  kind dict calls=459 distinct=330 ms=77
+  kind _PayloadV3 calls=8 distinct=7 ms=24
+  kind DecisionContextV3 calls=4 distinct=4 ms=12
+  kind GateAnswer calls=19 distinct=11 ms=5
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=3 distinct=3 ms=0
+  kind BracketTable calls=4 distinct=4 ms=0
+  kind TradeIntent calls=2 distinct=2 ms=0
+  dup dict x2 ms=1 at=risk_ceilings.py:1528:virtual_account_hash
+  dup GateAnswer x2 ms=0 at=risk_replay.py:972:_native_bindings
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+DIAG-HASH decision_job step_ms=1009 canonical_bytes calls=508 ms=121
+  kind dict calls=735 distinct=558 ms=83
+  kind _PayloadV3 calls=10 distinct=10 ms=31
+  kind DecisionContextV3 calls=5 distinct=5 ms=14
+  kind GateAnswer calls=22 distinct=18 ms=6
+  kind RiskInputs calls=4 distinct=3 ms=2
+  kind RiskCheckRecord calls=16 distinct=10 ms=2
+  kind TradeIntent calls=7 distinct=6 ms=0
+  kind RiskState calls=2 distinct=2 ms=0
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=risk_inputs.py:2371:sha256
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=risk_inputs.py:2171:sha256
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+DIAG-HASH economic_job step_ms=499 canonical_bytes calls=121 ms=44
+  kind dict calls=127 distinct=92 ms=46
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH judge step_ms=801 canonical_bytes calls=505 ms=95
+  kind dict calls=459 distinct=334 ms=77
+  kind _PayloadV3 calls=8 distinct=7 ms=26
+  kind DecisionContextV3 calls=4 distinct=4 ms=12
+  kind GateAnswer calls=19 distinct=11 ms=5
+  kind RiskInputs calls=4 distinct=4 ms=3
+  kind RiskCheckRecord calls=3 distinct=3 ms=0
+  kind BracketTable calls=4 distinct=4 ms=0
+  kind TradeIntent calls=2 distinct=2 ms=0
+  dup GateAnswer x2 ms=1 at=risk_replay.py:972:_native_bindings
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+DIAG-HASH decision_job step_ms=2881 canonical_bytes calls=1113 ms=538
+  kind dict calls=1163 distinct=890 ms=175
+  kind _PayloadV3 calls=26 distinct=26 ms=96
+  kind DecisionContextV3 calls=13 distinct=13 ms=40
+  kind GateAnswer calls=54 distinct=46 ms=13
+  kind RiskCheckRecord calls=43 distinct=29 ms=6
+  kind RiskInputs calls=4 distinct=4 ms=2
+  kind TradeIntent calls=23 distinct=22 ms=2
+  kind NativePaperSourceV2 calls=26 distinct=25 ms=0
+  dup dict x2 ms=2 at=risk_stats.py:976:scenario_set_hash
+  dup GateAnswer x2 ms=1 at=durable_state.py:163:_receipt_anchor
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=events.py:68:read_events
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+DIAG-HASH economic_job step_ms=565 canonical_bytes calls=123 ms=56
+  kind dict calls=127 distinct=92 ms=41
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH economic_job step_ms=507 canonical_bytes calls=121 ms=47
+  kind dict calls=127 distinct=92 ms=42
+  kind list calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=audit_db.py:86:_body
+  dup dict x2 ms=0 at=events.py:62:read_events
+  dup dict x2 ms=0 at=paper.py:237:_scope
+  dup dict x2 ms=0 at=paper.py:237:_scope
+DIAG-HASH decision_job step_ms=723 canonical_bytes calls=657 ms=71
+  kind dict calls=570 distinct=448 ms=39
+  kind _PayloadV3 calls=4 distinct=4 ms=13
+  kind DecisionContextV3 calls=2 distinct=2 ms=6
+  kind GateAnswer calls=11 distinct=9 ms=3
+  kind RiskInputs calls=1 distinct=1 ms=1
+  kind RiskCheckRecord calls=4 distinct=4 ms=1
+  kind TradeIntent calls=3 distinct=3 ms=0
+  kind BracketTable calls=1 distinct=1 ms=0
+  dup dict x2 ms=0 at=risk_verdict.py:313:to_record
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_limits.py:413:content_hash
+  dup dict x2 ms=0 at=risk_inputs.py:2371:sha256
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x2 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+  dup dict x3 ms=0 at=paper_config.py:607:native_paper_risk_selection_record
+DIAG-CLOSED {'filled': False, 'views': [], 'blocks': False, 'positions': [0], 'working': [0], 'engine_qty': [], 'pools': [('0', '0', '82.76', '0', '0')], 'ledger': [('851e9cd7', 'RELEASED', '0')], 'cut_ledger': [('851e9cd7', 'RESERVED')]}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+1 failed in 56.87s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T23:00:10.095735+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 290408, "steps": {"snapshot": {"exit": 0, "seconds": 28.1, "tail": "{\"files\": 2611, \"directories\": 203, \"skipped\": 0}", "files": 2611, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 59.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph", "kind": "failed", "fingerprint": "756f3e5e275f42647ef89cc8fbf3286203de41771be804dda316143b3cd364a6", "lines": ["E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_FLAT_CLOSED_OBLIGATIONS_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+RED DIAG2-PATHNEXT-d35bfb51-B: pytest-B: 3 finding(s)

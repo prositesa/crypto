@@ -1,0 +1,49 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-0b04e0b3",
+ "label": "PATHNEXT-0b04e0b3-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-0b04e0b3-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement",
+  "tests/unit/service/test_native_paper_operating_recovery.py",
+  "tests/unit/ctl/test_native_risk_config_source.py",
+  "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_projection_binds_original_risk_models_and_eight_control_units",
+  "tests/hardening",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-20T22:10:17Z",
+  "head": "0b04e0b39df346f4a03fb9b5a31aaaccd72f8433",
+  "tree": "d3ee07808520a78667321c1f8affe9dfdbd85112",
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "6d8dac8e72cbd2675e6658de43cc769f4d45c92f5f2aa3d893746077a0df23e0"
+ },
+ "after": {
+  "utc": "2026-11-20T22:47:23Z",
+  "head": "0b04e0b39df346f4a03fb9b5a31aaaccd72f8433",
+  "tree": "d3ee07808520a78667321c1f8affe9dfdbd85112",
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "6d8dac8e72cbd2675e6658de43cc769f4d45c92f5f2aa3d893746077a0df23e0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "RED PATHNEXT-0b04e0b3-B: pytest-B: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

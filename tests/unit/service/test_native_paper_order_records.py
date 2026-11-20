@@ -2950,9 +2950,18 @@ def _assert_installed_checkpoint_origin(
 async def _submit_or_preserve_refusal(
     chain: _ControlledManualChain, deadline: int, calls: list[int]
 ) -> NoReturn:
-    # The production composition (NativePaperExecution.submit) answers the intent in the
-    # intake before ExecEngine.submit; the engine refuses an intent the intake never
-    # answered (RISK.STATE_NOT_RESTORED, H5-02) and only rechecks a prior answer.
+    # The production composition (NativePaperExecution._submit) first observes the market
+    # (its _observe_market: a flat book observes, a book with orders refreshes), then answers
+    # the intent in the intake before ExecEngine.submit; the engine refuses an intent the
+    # intake never answered (RISK.STATE_NOT_RESTORED, H5-02) and only rechecks a prior answer.
+    # Without that observation the native GR1 guard facts are as old as the last MARKET
+    # transition and the risk gate answers CALC_FAILURE (guard facts stale).
+    case = chain.active.case
+    machine = case.owner.machine_snapshot()
+    if not machine.orders and not machine.dispatches and not machine.dispatch_states:
+        await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+    else:
+        await case.financial.refresh_market(case.runtime, deadline_ns=deadline)
     await chain.intake.evaluate(
         chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
     )

@@ -241,17 +241,6 @@ def _forecast(
         or observation.page.request.symbol != key.symbol
         or observation.page.request.venue is not key.segment
     ):
-        try:  # DIAG
-            print("DIAG-F forecast CURRENT_PAIR key=", key.symbol, {
-                "rows_ok": len(rows) == _HISTORY_ROWS, "next_eq_history": history.next_funding_ms == mark.next_funding_ms,
-                "period_ok": mark.next_funding_ms - rows[1].funding_time_ms == rows[1].funding_time_ms - rows[0].funding_time_ms,
-                "event_in_period": rows[1].funding_time_ms <= mark.event_ms < mark.next_funding_ms,
-                "next_future": not (mark.next_funding_ms * NS_PER_MS <= point.utc_ns),
-                "received_age_ms": (point.mono_ns - received) / 1e6, "event_age_ms": (point.utc_ns - mark.event_ms * NS_PER_MS) / 1e6,
-                "max_age_ms": max_age_ns / 1e6,
-                "obs_order": observation.body_available_mono_ns <= observation.page_accepted_mono_ns <= point.mono_ns}, flush=True)
-        except Exception as _dexc:  # noqa
-            print("DIAG-F failed", repr(_dexc), flush=True)
         raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
     return PaperFundingForecast(
         key=key,

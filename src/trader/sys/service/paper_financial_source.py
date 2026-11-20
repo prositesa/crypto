@@ -2100,21 +2100,10 @@ class NativePaperFinancialSource:
         phase.task = task
         economic.market_pending[task] = pending
         ready.set()
-        _dstart = origin.clock.monotonic_ns()  # DIAG
         try:
             remaining = (deadline - origin.clock.monotonic_ns()) / NS_PER_S
             async with asyncio.timeout(remaining):
                 outcome = await asyncio.shield(task)
-        except TimeoutError:  # DIAG
-            import faulthandler as _dfh  # noqa
-            import sys as _dsys  # noqa
-            print("DIAG-M market TIMEOUT read_wait_ms=", origin.read_wait_ns / 1e6, "window_ms=", remaining * 1000,
-                  "elapsed_ms=", (origin.clock.monotonic_ns() - _dstart) / 1e6,
-                  "task_stack=", [f"{f.f_code.co_filename.rsplit('/', 1)[-1]}:{f.f_code.co_name}:{f.f_lineno}" for f in task.get_stack(limit=30)], flush=True)
-            _dsys.stderr.flush()
-            _dfh.dump_traceback(file=_dsys.stderr, all_threads=True)
-            phase.revoked = True
-            raise
         except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt):
             phase.revoked = True
             raise
@@ -2177,25 +2166,13 @@ class NativePaperFinancialSource:
         phase.task = task
         economic.market_pending[task] = pending
         ready.set()
-        _dstart = origin.clock.monotonic_ns()  # DIAG
         try:
             remaining = (deadline - origin.clock.monotonic_ns()) / NS_PER_S
             async with asyncio.timeout(remaining):
                 outcome = await asyncio.shield(task)
-        except TimeoutError:  # DIAG
-            import faulthandler as _dfh  # noqa
-            import sys as _dsys  # noqa
-            print("DIAG-M flat TIMEOUT read_wait_ms=", origin.read_wait_ns / 1e6, "window_ms=", remaining * 1000,
-                  "elapsed_ms=", (origin.clock.monotonic_ns() - _dstart) / 1e6,
-                  "task_stack=", [f"{f.f_code.co_filename.rsplit('/', 1)[-1]}:{f.f_code.co_name}:{f.f_lineno}" for f in task.get_stack(limit=30)], flush=True)
-            _dsys.stderr.flush()
-            _dfh.dump_traceback(file=_dsys.stderr, all_threads=True)
-            phase.revoked = True
-            raise
         except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt):
             phase.revoked = True
             raise
-        print("DIAG-M flat done read_wait_ms=", origin.read_wait_ns / 1e6, "elapsed_ms=", (origin.clock.monotonic_ns() - _dstart) / 1e6, "error=", repr(outcome.error)[:200], flush=True)  # DIAG
         _CHECK_SOURCE(self, allow_closed=True)
         if outcome.error is not None:
             raise outcome.error

@@ -155,6 +155,33 @@ class ApplyResult(StrEnum):
     DUPLICATE = "DUPLICATE"
 
 
+_DIAG_RING: list = []  # DIAG
+_DIAG_STARTED = [False]  # DIAG
+
+
+def _diag_start_sampler() -> None:  # DIAG
+    if _DIAG_STARTED[0]:
+        return
+    _DIAG_STARTED[0] = True
+    import sys as _ds  # noqa
+    import threading as _dth  # noqa
+    import time as _dt  # noqa
+    main = _dth.main_thread().ident
+
+    def run() -> None:
+        while True:
+            _dt.sleep(0.05)
+            f = _ds._current_frames().get(main)
+            chain = []
+            while f is not None and len(chain) < 4:
+                chain.append(f"{f.f_code.co_filename.rsplit('/', 1)[-1]}:{f.f_code.co_name}:{f.f_lineno}")
+                f = f.f_back
+            _DIAG_RING.append((_dt.monotonic(), " < ".join(chain)))
+            if len(_DIAG_RING) > 600:
+                del _DIAG_RING[:200]
+
+    _dth.Thread(target=run, daemon=True, name="diag-loop-sampler").start()
+
 @dataclass(frozen=True, slots=True)
 class Receipt:
     """When a frame was received: the monotonic reading and the UTC reading, in nanoseconds.
@@ -327,6 +354,7 @@ class MarketStateStore:
         self._quality_candidate: QualityPassPublication | None = None
         self._quality_source_invocation: _ProducerInvocation | None = None
         self._clock = clock
+        _diag_start_sampler()  # DIAG
         self._policy = policy
         self._lag = lag
         self._records: dict[str, ContractRecord] = {}
@@ -904,6 +932,19 @@ class MarketStateStore:
             ValueError: ``reason`` is empty.
         """
         print("DIAG-I invalidate_all", self._clock.monotonic_ns(), "reason=", reason, flush=True)  # DIAG
+        if "LATE_TICK" in reason:  # DIAG
+            import time as _dt  # noqa
+            _now = _dt.monotonic()
+            _hist: dict = {}
+            for _t, _k in list(_DIAG_RING):
+                if _now - _t <= 12.0:
+                    _hist[_k] = _hist.get(_k, 0) + 1
+            for _k, _v in sorted(_hist.items(), key=lambda kv: -kv[1])[:14]:
+                print("DIAG-L loop sample", _v, _k, flush=True)
+            _win = [(t, k) for t, k in list(_DIAG_RING) if _now - t <= 12.0]
+            _gaps = sorted(((b[0] - a2[0], a2[1], b[1]) for a2, b in zip(_win, _win[1:], strict=False)), reverse=True)[:3]
+            for _g in _gaps:
+                print("DIAG-L sampler gap s=", round(_g[0], 3), "before=", _g[1], "after=", _g[2], flush=True)
         if type(reason) is not str or not reason.strip():
             raise ValueError("an invalidation names its reason")
         source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol

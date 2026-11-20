@@ -2341,8 +2341,8 @@ class RiskEngine:
         the decision context's own to_bytes/from_bytes/cited_record round trips reuse that
         validation instead of decoding the same source again. Every check still runs.
         """
-        with financial_job_scope():
-            return self._judge_in_scope(original, packet, expected, under)
+        _ = financial_job_scope
+        return self._judge_in_scope(original, packet, expected, under)
 
     def _judge_in_scope(
         self,

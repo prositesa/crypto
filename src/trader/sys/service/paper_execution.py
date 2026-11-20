@@ -336,8 +336,19 @@ class NativePaperExecution:
             remaining = deadline_ns - self._clock.monotonic_ns()
             if remaining <= 0:
                 raise NativePaperExecutionUnavailable("PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE")
-            async with asyncio.timeout(remaining / 1_000_000_000):
-                await self._wake.wait()
+            try:  # DIAG
+                async with asyncio.timeout(remaining / 1_000_000_000):
+                    await self._wake.wait()
+            except TimeoutError:
+                for _dkey in self._keys:
+                    _dv = self._hub.view.verdict(_dkey.symbol)
+                    print("DIAG-B3 wait_public_keys timeout key=", _dkey.symbol, "gate_open=", _dv.gate_open,
+                          "state=", getattr(_dv.state, "value", _dv.state), "status=", getattr(_dv.status, "value", _dv.status),
+                          "provisional=", _dv.provisional, "excluded=", _dv.excluded, "book_judged=", _dv.book_judged,
+                          "reasons=", [getattr(r, "value", r) for r in _dv.reasons],
+                          "codes=", [getattr(c, "value", c) for c in _dv.ntc_codes],
+                          "inputs=", [(i.kind.value, i.state.value, i.status.value, [r.value for r in i.reasons], i.evidence) for i in _dv.inputs], flush=True)
+                raise
             self._wake.clear()
 
     async def _read_events(self) -> None:

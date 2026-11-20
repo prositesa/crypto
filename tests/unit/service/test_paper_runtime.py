@@ -562,6 +562,45 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
         asyncio.run(scenario())
 
 
+def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement(
+    tmp_path: Path,
+) -> None:
+    """CONTENT-NOT-POINTER-ON-ORDER-PATH-20261122: the TX1 plan, its later currentness check and
+    the pre-entry setting compare the Root's financial content and the durable financial
+    coordinate, not the Root pointer (84b1e2e5b3 measured "root_ne= True" alone refusing the first
+    TX1 plan). A real clock publication replaces the Root and still proceeds; a real financial
+    FULL (a committed decision) refuses. Mutant: pointer identity -> the second assertion is RED."""
+    from trader.sys.service import paper_plans as plans_module  # noqa: PLC0415
+
+    settings = _functional_paper_runtime_settings(
+        tmp_path / "settings",
+        (
+            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+            EXEC_REPORT_WAIT_MS,
+        ),
+    )
+    with _financial(tmp_path) as (paper, clock_config):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, clock_config)
+            try:
+                owner = await _started(runtime)
+                assert owner is not None
+                root, coordinate = owner._root_and_coordinate()
+                assert plans_module._financially_unmoved(owner, root, coordinate)
+                await owner.clock_source().probe_once()
+                assert owner._capture_root() is not root  # a real volatile replacement
+                assert plans_module._financially_unmoved(owner, root, coordinate)
+                intent = on_book(entry_case(), RiskBook.PAPER)[0]
+                await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
+                assert not plans_module._financially_unmoved(owner, root, coordinate)
+            finally:
+                await runtime.close()
+            assert _physical_reaped(runtime)
+
+        asyncio.run(scenario())
+
+
 def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
     tmp_path: Path,
 ) -> None:

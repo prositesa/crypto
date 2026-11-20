@@ -197,6 +197,7 @@ class _Planned:
     root: object
     configuration: object
     deadline_ns: int
+    coordinate: object
 
 
 @dataclass(frozen=True, slots=True)
@@ -371,7 +372,8 @@ class NativePaperPlans:
         ):
             return None
         read, capture, root_capture = _plan_read_operations(owner.repository)
-        root = root_capture(owner.repository)
+        root_capture(owner.repository)
+        root, coordinate = owner.repository._root_and_coordinate()
         configuration = _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER)
         snapshot = read(owner.repository, RiskBook.PAPER)
         if snapshot is None or type(configuration) is not NativePaperConfigurationOwner:
@@ -389,7 +391,7 @@ class NativePaperPlans:
         # only a financial change (another decision, fill, expiry or economic FULL) refuses.
         if (
             asyncio.current_task() is not task
-            or not same_financial_root(root_capture(owner.repository), root)
+            or not _financially_unmoved(owner.repository, root, coordinate)
             or _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is not configuration
             or configuration._epoch is not configuration_epoch
             or _held(owner, approved) is not held
@@ -437,7 +439,7 @@ class NativePaperPlans:
         if active is None:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED")
         configuration, view = active
-        root = _REPOSITORY_ROOT(owner.repository)
+        root, coordinate = owner.repository._root_and_coordinate()
         role = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
         if type(role) is not FunctionType:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_RISK_READ_REQUIRED")
@@ -454,7 +456,7 @@ class NativePaperPlans:
         end = _MONO(owner.source.clock)
         if (
             asyncio.current_task() is not task
-            or _REPOSITORY_ROOT(owner.repository) is not root
+            or not _financially_unmoved(owner.repository, root, coordinate)
             or _held(owner, approval) is not held
             or _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is not configuration
             or _CONFIGURATION_CAPTURE(configuration) != view
@@ -714,6 +716,22 @@ def _read_operations(repository: NativePaperRiskRepository) -> tuple[FunctionTyp
     return tuple(operations)
 
 
+def _financially_unmoved(
+    repository: NativePaperRiskRepository, root: object, coordinate: object
+) -> bool:
+    """CONTENT-NOT-POINTER-ON-ORDER-PATH-20261122 (PRICE-MOVES-LIMIT-ORDERS-20261119): the
+    current Root still carries ``root``'s financial content and the durable financial
+    coordinate is still ``coordinate``. A clock, market or quality publication replaces the
+    Root pointer and changes neither; every financial FULL (risk, journal or economic, a PAPER
+    fill included) changes the coordinate, so it still refuses."""
+    current, current_coordinate = repository._root_and_coordinate()
+    return (
+        type(root) is type(current)
+        and same_financial_root(current, root)
+        and current_coordinate == coordinate
+    )
+
+
 def _plan_read_operations(
     repository: NativePaperRiskRepository,
 ) -> tuple[FunctionType, FunctionType, FunctionType]:
@@ -942,10 +960,15 @@ def _build_planned(
         _json(ApprovedOrderIntent, approved),
         _json(InstrumentRiskSpec, spec),
         _json(PlanFacts, facts),
-        _REPOSITORY_ROOT(owner.repository),
-        view,
-        deadline_ns,
+        *_root_with_coordinate(owner.repository, view, deadline_ns),
     )
+
+
+def _root_with_coordinate(
+    repository: NativePaperRiskRepository, view: object, deadline_ns: int
+) -> tuple[object, object, int, object]:
+    root, coordinate = repository._root_and_coordinate()
+    return root, view, deadline_ns, coordinate
 
 
 def _current_plan(owner: _Owners, planned: _Planned) -> None:
@@ -957,7 +980,7 @@ def _current_plan(owner: _Owners, planned: _Planned) -> None:
     if (
         now < planned.facts.now_mono_ns
         or now >= planned.deadline_ns
-        or _REPOSITORY_ROOT(owner.repository) is not planned.root
+        or not _financially_unmoved(owner.repository, planned.root, planned.coordinate)
         or _CONFIGURATION_CAPTURE(configuration) != planned.configuration
         or _held(owner, planned.approved) is None
     ):

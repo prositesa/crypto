@@ -1,0 +1,165 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/risk/test_kraken_rows.py tests/unit/risk/test_limit_set.py tests/unit/risk/test_mapped_economics.py tests/unit/risk/test_market_source.py tests/unit/risk/test_market_source_event_cost.py tests/unit/risk/test_market_source_quality_copy.py tests/unit/risk/test_memory_publication_capture.py tests/unit/risk/test_native_client_reference.py tests/unit/risk/test_native_paper_journal_kernel.py tests/unit/risk/test_one_encoder.py tests/unit/risk/test_paper_config_source.py tests/unit/risk/test_paper_fee_model.py tests/unit/risk/test_paper_guard_source.py tests/unit/risk/test_paper_native_boundaries.py tests/unit/risk/test_paper_native_engine_context.py tests/unit/risk/test_paper_native_inputs.py tests/unit/risk/test_paper_native_issuer.py tests/unit/risk/test_portfolio_correlation.py tests/unit/risk/test_prepared_entry_leases.py tests/unit/risk/test_protection_approval.py
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+...............................FFFFFFF.................................. [ 98%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+______ test_real_native_publication_lease_expires_after_its_actual_scope _______
+tests/unit/risk/test_prepared_entry_leases.py:27: in test_real_native_publication_lease_expires_after_its_actual_scope
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/risk/test_prepared_entry_leases.py:21: in run
+    result = service.commit(prepared, dispatch_data(prepared))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+___ test_separate_actual_owners_keep_independent_live_preparation_lifetimes ____
+tests/unit/risk/test_prepared_entry_leases.py:54: in test_separate_actual_owners_keep_independent_live_preparation_lifetimes
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/risk/test_prepared_entry_leases.py:46: in run
+    assert a.answer.approval is not None
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='e6f524f9ab5eaea556ff8ff346b57b9081a5293a83e4d231db6909db106e17d3', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).approval
+E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='e6f524f9ab5eaea556ff8ff346b57b9081a5293a83e4d231db6909db106e17d3', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None) = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x73913d8307d0>, _backend=NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publication.RiskPublicationRepository object at 0x73913d830410>>, _publish=<bound method RiskPublicationRepository.publish of <trader.store.repos.risk_publication.RiskPublicationRepository object at 0x73913d830410>>, _verify=<bound method RiskPublicationRepository._verify_native_owner of <trader.store.repos.risk_publication.RiskPublicationRepository object at 0x73913d830410>>, _publish_entry=<bound method RiskPublicationRepository.publish_entry of <trader.store.repos.risk_publication.RiskPublicationRepository object at 0x73913d830410>>, _head=<bound method RiskPublicationRepository.head_digest of <trader.store.repos.risk_publication.RiskPublicationRepository object at 0x73913d830410>>, _seal=<object object at 0x7391415fdc50>, _source=<trader.store.repos.risk_publication.RiskPublicationRepository object at 0x73913d830410>, _writer=<trader.store.writer_thread.WriterThread object at 0x73913e838b00>, _operations=(<function RiskPublicationRepository.load_snapshot at 0x73913f6ce1f0>, <function RiskPublicationRepository.publish at 0x73913f6cf270>, <function RiskPublicationRepository._verify_native_owner at 0x73913f6ce090>, <function RiskPublicationRepository.publish_entry at 0x73913f6cfab0>, <function RiskPublicationRepository.head_digest at 0x73913f6ce350>)), _writer=<trader.store.writer_thread.WriterThread object at 0x73913e838b00>, _root=_Root(head='adbdc736c7349de1178d94f2fe34aae667b623f39d9e21e9c35f627b718a58d9', books=mappingproxy({<RiskBook.LIVE: 'LIVE'>: _Book(revision=1, states=(RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('10000'), reference_capital=Decimal('10000'), units=Rational(numerator=10000, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=20736, start_nav=Rational(numerator=1, denominator=1), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=1791619201000000000, nav=Rational(numerator=1, denominator=1)),), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=0, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=1791619201000000000, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False),), ledger=ReservationLedger(book=<RiskBook.LIVE: 'LIVE'>, revision=0, items=()), cash_holds=(), virtual=None)}), receipts=mappingproxy({}), contexts=mappingproxy({}), records=(b'{"at_utc_ns":1791619201000000000,"book":"LIVE","prev_hash":"0000000000000000000000000000000000000000000000000000000000000000","record_hash":"adbdc736c7349de1178d94f2fe34aae667b623f39d9e21e9c35f627b718a58d9","record_kind":"RISK_STATE","state":{"book":"LIVE","consecutive_losses":0,"consumed_resumes":[],"day":{"day_key":20736,"latched":false,"start_nav":{"denominator":1,"numerator":1}},"durable":true,"equity_estimated":false,"equity_points":[{"at_ns":1791619201000000000,"nav":{"denominator":1,"numerator":1}}],"faults":[],"flow_ids":[],"guard_disagreements":[],"headroom_refusals":[],"incident_ids":[],"kelly":[],"last_guard_as_of_ns":null,"last_guard_seq":null,"last_guard_sha256":null,"last_losses":[],"last_observed_ns":1791619201000000000,"last_outcome_key":null,"ledger":{"equity":"10000","estimated":false,"hwm_closed_nav":{"denominator":1,"numerator":1},"hwm_nav":{"denominator":1,"numerator":1},"nav":{"denominator":1,"numerator":1},"reference_capital":"10000","units":{"denominator":1,"numerator":10000}},"malformed_streak":0,"outage_started_ns":null,"outcomes_seen":[],"resume_authorizations":[],"resume_multiplier":"0.5","resume_remaining":0,"scope":{"kind":"VENUE","venue":"BINANCE"},"served_intent_ids":[],"status":"RESTORED","trip_sequence":0,"trips":[],"working":{"daily_loss":"0.1","daily_pending":null,"drawdown":"0.15","drawdown_pending":null,"fast":"0.02","risk_per_trade":"0.005"},"working_reset_pending":false}}',), clock=_OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=1, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(OffsetSample(offset_ns=500000, rtt_ns=0, uncertainty_ns=500000, anchor_utc_ns=1791619201000000000, anchor_mono_ns=0, server_time_ms=1791619201000),), invalidated=False)), market=None), _intent=TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), _unit=PreparedDecision(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)), expected=AdmissionStamp(book=<RiskBook.LIVE: 'LIVE'>, revision=1, audit_head='adbdc736c7349de1178d94f2fe34aae667b623f39d9e21e9c35f627b718a58d9'), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='e6f524f9ab5eaea556ff8ff346b57b9081a5293a83e4d231db6909db106e17d3', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None), state_updates=(), records=(RiskCheckRecord(record_kind=<RecordKind.RISK_CHECK: 'RISK_CHECK'>, prev_hash='adbdc736c7349de1178d94f2fe34aae667b623f39d9e21e9c35f627b718a58d9', at_utc_ns=0, record_hash='52ba0cbde5869fc0f4b229ca994049ff38210164075459be31ada52fd341a81a', book=<RiskBook.LIVE: 'LIVE'>, intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', intent={'book': 'LIVE', 'origin': 'MANUAL', 'strategy_version_id': 'brk_vol@v1.2#9f3a1c22', 'decision_id': 'dec_01JA0000000000000000000000', 'opportunity_id': 'opp_01JC0000000000000000000000', 'venue': 'USD_M', 'symbol': 'BTCUSDT', 'reference_symbol': 'BTCUSDT', 'action': 'ENTER_LONG', 'trade_ref': 'NEW', 'target_ref': 'NONE', 'trigger_ref': 'opp_01JC0000000000000000000000', 'leg': 0, 'order_kind': 'LIMIT', 'entry_price': '82760', 'time_in_force': 'GTC', 'sizing': {'basis': 'RISK_FRACTION', 'value': '0.00015'}, 'reduce_fraction': None, 'leverage_request': None, 'margin_type_pref': None, 'protection': {'stop': {'trigger_price': '81518.6', 'working_type': 'MARK_PRICE'}, 'take_profits': [], 'trailing': None}, 'invalidation_price': '81000', 'timeframe': '1h', 'raw_confidence': '0.6', 'risk_reward': '2', 'expected_value_r': '0.3', 'evidence_refs': ['snp_01JC0000000000000000000000'], 'authority_ref': None, 'authority_kind': None, 'authority_valid_until_utc_ns': None, 'authority_scope': None, 'created_utc_ns': 1791619200000000000}, verdict={'intent_id': 'ti_21CNG6TWEPVSY8HKW443R09SSR', 'book': 'LIVE', 'venue': 'USD_M', 'effect': 'RISK_INCREASING', 'decision': 'REJECTED', 'reason_codes': ['RISK.CALC_FAILURE'], 'binding_constraint': None, 'approved_quantity': None, 'approved_notional_usd': None, 'approved_notional_fraction': None, 'effective_leverage': None, 'margin_type': None, 'margin_asset': None, 'max_loss_fraction': None, 'worst_case_loss_r': None, 'risk_reward_net': None, 'liq_price_estimate': None, 'liq_distance_fraction': None, 'liq_required_fraction': None, 'cvar_contribution_fraction': None, 'utilization': [], 'limit_set_hash': None, 'limit_set_status': None, 'valid_until_utc_ns': None, 'inputs_hash': 'e6f524f9ab5eaea556ff8ff346b57b9081a5293a83e4d231db6909db106e17d3', 'derived_hash': None, 'engine_version': 'p4-r11', 'dry_run': False, 'reservation_id': None, 'gates': {'codes': ['RISK.CALC_FAILURE'], 'notes': ['EVALUATE_FAULT/collection: fault identity hash, not source evidence']}}, ceiling_set_sha256=None, guard_facts_sha256=None, facts_seq=None, decision_context_sha256=None),), context=None, reservation_spec=None, proposed_ledger=ReservationLedger(book=<RiskBook.LIVE: 'LIVE'>, revision=0, items=())), _known=None, _fingerprint='a084d7bf5e33bb1542831bc934592de6f88e44795f2f8e4f3bab92d6a2e31134', _task=<Task pending name='Task-1090' coro=<test_separate_actual_owners_keep_independent_live_preparation_lifetimes.<locals>.run() running at /work/tests/unit/risk/test_prepared_entry_leases.py:46> cb=[_run_until_complete_cb() at /usr/local/lib/python3.14/asyncio/base_events.py:181]>, _thread=127067772953472, _token=<object object at 0x739142053710>, _leases={<object object at 0x739142053710>}, _lease_lock=<unlocked _thread.lock object at 0x73913d936f10>, _seal=<object object at 0x7391415ff070>).answer
+_ test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned[registry] _
+tests/unit/risk/test_prepared_entry_leases.py:85: in test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/risk/test_prepared_entry_leases.py:73: in run
+    record = dispatch_data(prepared)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned[lock] _
+tests/unit/risk/test_prepared_entry_leases.py:85: in test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/risk/test_prepared_entry_leases.py:73: in run
+    record = dispatch_data(prepared)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease[task] _
+tests/unit/risk/test_prepared_entry_leases.py:113: in test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/risk/test_prepared_entry_leases.py:100: in run
+    record = dispatch_data(prepared)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_ test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease[thread] _
+tests/unit/risk/test_prepared_entry_leases.py:113: in test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/risk/test_prepared_entry_leases.py:100: in run
+    record = dispatch_data(prepared)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+_____ test_cancelled_admission_retires_only_its_actual_native_owner_lease ______
+tests/unit/risk/test_prepared_entry_leases.py:142: in test_cancelled_admission_retires_only_its_actual_native_owner_lease
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/risk/test_prepared_entry_leases.py:139: in run
+    result = service.commit(prepared, dispatch_data(prepared))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:54: in dispatch_data
+    assert approval is not None
+E   assert None is not None
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_prepared_entry_leases.py::test_real_native_publication_lease_expires_after_its_actual_scope
+FAILED tests/unit/risk/test_prepared_entry_leases.py::test_separate_actual_owners_keep_independent_live_preparation_lifetimes
+FAILED tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned[registry]
+FAILED tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned[lock]
+FAILED tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease[task]
+FAILED tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease[thread]
+FAILED tests/unit/risk/test_prepared_entry_leases.py::test_cancelled_admission_retires_only_its_actual_native_owner_lease
+7 failed, 1092 passed in 947.72s (0:15:47)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T05:21:32.712687+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 340392, "steps": {"snapshot": {"exit": 0, "seconds": 33.2, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 949.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 1092}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_prepared_entry_leases.py::test_real_native_publication_lease_expires_after_its_actual_scope", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/risk/test_prepared_entry_leases.py::test_separate_actual_owners_keep_independent_live_preparation_lifetimes", "kind": "failed", "fingerprint": "cb0af1db8c2bd2dfe0ec85fac0b0d80aa5ba177aaaa654531a36719628fc4f29", "lines": ["E   assert None is not None", "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_u", "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=No"]}, {"id": "tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned[registry]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned[lock]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease[task]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease[thread]", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/risk/test_prepared_entry_leases.py::test_cancelled_admission_retires_only_its_actual_native_owner_lease", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/risk/test_prepared_entry_leases.py::test_real_native_publication_lease_expires_after_its_actual_scope
+  - failed: tests/unit/risk/test_prepared_entry_leases.py::test_separate_actual_owners_keep_independent_live_preparation_lifetimes
+  - failed: tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned[registry]
+  - failed: tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned[lock]
+  - failed: tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease[task]
+  - failed: tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease[thread]
+  - failed: tests/unit/risk/test_prepared_entry_leases.py::test_cancelled_admission_retires_only_its_actual_native_owner_lease
+RED DIAG-S05BR-C002-BASE7-A: pytest-A: 8 finding(s)

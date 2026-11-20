@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-39/_wf/pg-a8722b0a",
+ "label": "DIAG-S05R2-PARENT-a8722b0a-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05R2-PARENT-a8722b0a-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T06:11:30Z",
+  "head": "a8722b0a130ae76ad8561c4986c60603af78b0c6",
+  "tree": "5799db8a835bd556f1d4b330feb9fc88a4dce7b1",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "903947f87f8618a48bb7484d93f835f1dc64fb2f6882bd5e1030bea2290f8cd5"
+ },
+ "after": {
+  "utc": "2026-11-20T06:14:41Z",
+  "head": "a8722b0a130ae76ad8561c4986c60603af78b0c6",
+  "tree": "5799db8a835bd556f1d4b330feb9fc88a4dce7b1",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "903947f87f8618a48bb7484d93f835f1dc64fb2f6882bd5e1030bea2290f8cd5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]",
+  "RED DIAG-S05R2-PARENT-a8722b0a-A: pytest-A: 8 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

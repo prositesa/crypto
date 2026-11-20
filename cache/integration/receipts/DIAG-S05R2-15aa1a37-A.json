@@ -1,0 +1,56 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-39/_wf/pg-15aa1a37",
+ "label": "DIAG-S05R2-15aa1a37-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05R2-15aa1a37-A",
+  "--",
+  "tests/unit/ctl/test_native_quality_producer.py",
+  "tests/unit/ctl/test_native_quality_operation_binding.py",
+  "tests/unit/ctl/test_native_quality_pass_construction.py",
+  "tests/unit/marketdata/test_native_quality_inputs.py",
+  "tests/unit/marketdata/test_owned_source_values.py",
+  "tests/unit/risk/test_commit_admission.py",
+  "tests/unit/service/test_native_paper_initial_state.py",
+  "tests/unit/service/test_native_paper_contract_prices.py",
+  "tests/unit/ctl/test_stage_a_wiring.py",
+  "tests/unit/ctl/test_market_source_wiring.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T06:03:55Z",
+  "head": "15aa1a37679796141f0cddc647dbc81aa19c8867",
+  "tree": "e61c81db41fe20d54de5d25ed1b3dbbec3da4526",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "a8eb0dbc5867e0a609393c7f6e21fdaffb60ae99978aef6844f32f9d2e5f28a7"
+ },
+ "after": {
+  "utc": "2026-11-20T06:08:32Z",
+  "head": "15aa1a37679796141f0cddc647dbc81aa19c8867",
+  "tree": "e61c81db41fe20d54de5d25ed1b3dbbec3da4526",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "a8eb0dbc5867e0a609393c7f6e21fdaffb60ae99978aef6844f32f9d2e5f28a7"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]",
+  "RED DIAG-S05R2-15aa1a37-A: pytest-A: 9 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

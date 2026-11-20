@@ -1,0 +1,1382 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys tests/unit/service/test_default_paper_execution.py::test_foreign_execution_inputs_refuse_before_donated_getter_and_restore[preview] tests/unit/service/test_default_paper_execution.py::test_issued_parts_replacement_refuses_before_its_quotes_property tests/unit/service/test_default_paper_execution.py::test_original_boot_return_refuses_system_helper_donation_and_restores[code]
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+________ test_owner_start_uses_actual_native_hub_and_all_selected_keys _________
+src/trader/sys/service/paper_execution.py:688: in _wait_public_keys
+    await self._wake.wait()
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_default_paper_execution.py:368: in test_owner_start_uses_actual_native_hub_and_all_selected_keys
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:349: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await _service_execution_operation("start")(owner)
+src/trader/sys/service/paper_execution.py:536: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:593: in _start
+    await self._start_market(deadline, held, guard)
+src/trader/sys/service/paper_execution.py:623: in _start_market
+    await self._wait_public_keys(deadline, held, guard)
+src/trader/sys/service/paper_execution.py:687: in _wait_public_keys
+    async with asyncio.timeout(remaining / 1_000_000_000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+----------------------------- Captured stderr call -----------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59934)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59918)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59948)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59952)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+--------------------------------------------------------------------------------
+
+Exception occurred during processing of request from ('127.0.0.1', 60026)
+Exception occurred during processing of request from ('127.0.0.1', 60010)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+----------------------------------------  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+----------------------------------------
+Exception occurred during processing of request from
+Exception occurred during processing of request from  ('127.0.0.1', 60032)
+('127.0.0.1', 60038)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60088)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'ETHUSDT' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + ETHUSDT
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60092)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'XAUUSDT' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + XAUUSDT
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60100)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60102)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60108)----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60122)
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+----------------------------------------
+Exception occurred during processing of request from  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+   File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+('127.0.0.1', 60128)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+----------------------------------------
+Exception occurred during processing of request from  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+ AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+('127.0.0.1', 60144)Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+----------------------------------------  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+
+Exception occurred during processing of request from
+ ('127.0.0.1', 60156)
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+----------------------------------------
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+----------------------------------------
+Exception occurred during processing of request from  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+ Exception occurred during processing of request from('127.0.0.1', 60176)
+----------------------------------------
+ ('127.0.0.1', 60168)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+Traceback (most recent call last):
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60192)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDT_261225' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + BTCUSDT_261225
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60198)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'ETHUSDT' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + ETHUSDT
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60212)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'XAUUSDT' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + XAUUSDT
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60220)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60226)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDT_261225' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + BTCUSDT_261225
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60368)
+----------------------------------------
+Exception occurred during processing of request fromTraceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60398)
+ ('127.0.0.1', 60384)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60404)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+----------------------------------------  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 453, in history
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60418)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'ETHUSDT' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + ETHUSDT
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60428)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'XAUUSDT' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + XAUUSDT
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60442)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60454)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDT_261225' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + BTCUSDT_261225
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60464)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'ETHUSDT' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + ETHUSDT
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60470)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'XAUUSDT' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + XAUUSDT
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60474)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60490)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDT_261225' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + BTCUSDT_261225
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59124)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'ETHUSDT' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + ETHUSDT
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59140)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'XAUUSDT' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + XAUUSDT
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59156)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDC' == 'BTCUSDT'
+  
+  - BTCUSDT
+  ?       ^
+  + BTCUSDC
+  ?       ^
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59160)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 252, in serve
+    reply = self._reply_for(recorded)
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 263, in _reply_for
+    return route(recorded)
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 915, in depth
+    assert message.query["symbol"] == "BTCUSDT"
+AssertionError: assert 'BTCUSDT_261225' == 'BTCUSDT'
+  
+  - BTCUSDT
+  + BTCUSDT_261225
+----------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+1 failed, 3 passed in 69.60s (0:01:09)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T06:13:13.216871+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 272352, "steps": {"snapshot": {"exit": 0, "seconds": 40.9, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 71.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+RED DIAG-S05BR-C002-BASE10-A: pytest-A: 2 finding(s)

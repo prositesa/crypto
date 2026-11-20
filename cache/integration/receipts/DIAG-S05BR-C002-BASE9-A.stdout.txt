@@ -1,0 +1,559 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[code] tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[getter] tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[code] tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope] tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5] tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer] tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias] tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code] tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property] tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback] tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut] tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore
+FFFFFFFFFFFFFFF                                                          [100%]
+=================================== FAILURES ===================================
+_____ test_worker_defining_completion_refuses_before_consumer_import[code] _____
+tests/unit/service/test_native_paper_system_settings.py:262: in test_worker_defining_completion_refuses_before_consumer_import
+    assert result.returncode == 0, (result.stdout, result.stderr)
+E   AssertionError: ('', 'Traceback (most recent call last):
+E       File "<string>", line 35, in <module>
+E         importlib.import_module("trader.sys.service.paper_plans")
+E         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+E         return _bootstrap._gcd_import(name[level:], package, level)
+E                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+E       File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+E       File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+E       File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+E       File "<frozen importlib._bootstrap_external>", line 763, in exec_module
+E       File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+E       File "/work/src/trader/sys/service/paper_plans.py", line 105, in <module>
+E         _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
+E         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/work/src/trader/risk/paper_prepared.py", line 206, in check
+E         not _runtime_metadata_issued(self)
+E             ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E       File "/work/src/trader/risk/paper_prepared.py", line 668, in contains
+E         surface_check(surface)
+E         ~~~~~~~~~~~~~^^^^^^^^^
+E       File "/work/src/trader/risk/paper_prepared.py", line 142, in check
+E         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED")
+E     trader.risk.memory_store.InvalidCommit: PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED
+E     
+E     During handling of the above exception, another exception occurred:
+E     
+E     Traceback (most recent call last):
+E       File "<string>", line 37, in <module>
+E         assert str(failure) == "PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED"
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     AssertionError
+E     ')
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport importlib\nimport sys\nfrom pathlib import Path\nroot = Path(sys.argv[1])\nsys.path.insert(0, str(root / "src"))\nmode = sys.argv[2]\nruntime = importlib.import_module("trader.sys.service.paper_runtime")\nprepared = importlib.import_module("trader.risk.paper_prepared")\nfrom trader.risk.memory_store import InvalidCommit\nassert "trader.sys.service.paper_plans" not in sys.modules\noriginal = runtime._SYSTEM_WORKER_SURFACES\ncalls = []\ndef donor(*args):\n    calls.append("donor")\n    raise AssertionError("donated worker role ran")\nif mode == "tuple":\n    runtime._SYSTEM_WORKER_SURFACES = tuple(iter(original))\nelif mode == "class":\n    runtime.Event = donor\nelif mode == "code":\n    operation = original[1].cls.running\n    code = operation.__code__\n    assert code.co_freevars == donor.__code__.co_freevars\n    assert code.co_flags & (32 | 128 | 512) == donor.__code__.co_flags & (32 | 128 | 512)\n    operation.__code__ = donor.__code__\nelif mode == "getter":\n    kind = type(original[0])\n    slot = vars(kind)["cls"]\n    kind.cls = property(donor)\nelse:\n    raise AssertionError(mode)\ntry:\n    try:\n        importlib.import_module("trader.sys.service.paper_plans")\n    except InvalidCommit as failure:\n        assert str(failure) == "PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED"\n    else:\n        raise AssertionError("changed defining worker metadata was accepted")\n    assert not calls\nfinally:\n    runtime._SYSTEM_WORKER_SURFACES = original\n    if mode == "class":\n        runtime.Event = original[3].cls\n    elif mode == "code":\n        operation.__code__ = code\n    elif mode == "getter":\n        kind.cls = slot\nprepared._RuntimeMetadata.check(runtime._NATIVE_PAPER_PREPARATION_METADATA)\nplans = importlib.import_module("trader.sys.service.paper_plans")\nassert plans._RUNTIME_METADATA is runtime._NATIVE_PAPER_PREPARATION_METADATA\nassert not calls\nprint("PAPER_SYSTEM_WORKER_DEFINING_COMPLETION_RESTORED_OK")\n', '/work', 'code'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    importlib.import_module("trader.sys.service.paper_plans")\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import\n  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load\n  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked\n  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked\n  File "<frozen importlib._bootstrap_external>", line 763, in exec_module\n  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed\n  File "/work/src/trader/sys/service/paper_plans.py", line 105, in <module>\n    _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/work/src/trader/risk/paper_prepared.py", line 206, in check\n    not _runtime_metadata_issued(self)\n        ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File "/work/src/trader/risk/paper_prepared.py", line 668, in contains\n    surface_check(surface)\n    ~~~~~~~~~~~~~^^^^^^^^^\n  File "/work/src/trader/risk/paper_prepared.py", line 142, in check\n    raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED")\ntrader.risk.memory_store.InvalidCommit: PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File "<string>", line 37, in <module>\n    assert str(failure) == "PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+____ test_worker_defining_completion_refuses_before_consumer_import[getter] ____
+tests/unit/service/test_native_paper_system_settings.py:262: in test_worker_defining_completion_refuses_before_consumer_import
+    assert result.returncode == 0, (result.stdout, result.stderr)
+E   AssertionError: ('', 'Traceback (most recent call last):
+E       File "<string>", line 35, in <module>
+E         importlib.import_module("trader.sys.service.paper_plans")
+E         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+E         return _bootstrap._gcd_import(name[level:], package, level)
+E                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+E       File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+E       File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+E       File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+E       File "<frozen importlib._bootstrap_external>", line 763, in exec_module
+E       File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+E       File "/work/src/trader/sys/service/paper_plans.py", line 23, in <module>
+E         from trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS as _SEGMENT_LOCAL_FUNCTIONS
+E       File "/work/src/trader/admin/ctl/virtual_account.py", line 87, in <module>
+E         from trader.risk.engine import RiskEngine
+E       File "/work/src/trader/risk/engine.py", line 3675, in <module>
+E         _NATIVE_PAPER_ENTRY_PREPARATION = _complete_native_paper_entry_engine()
+E       File "/work/src/trader/risk/paper_prepared.py", line 1267, in complete
+E         or (actual_native_current(), False)[1]
+E             ~~~~~~~~~~~~~~~~~~~~~^^
+E       File "/work/src/trader/risk/native_paper.py", line 3297, in preparation_current
+E         raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+E     trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED
+E     
+E     During handling of the above exception, another exception occurred:
+E     
+E     Traceback (most recent call last):
+E       File "<string>", line 37, in <module>
+E         assert str(failure) == "PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED"
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     AssertionError
+E     ')
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport importlib\nimport sys\nfrom pathlib import Path\nroot = Path(sys.argv[1])\nsys.path.insert(0, str(root / "src"))\nmode = sys.argv[2]\nruntime = importlib.import_module("trader.sys.service.paper_runtime")\nprepared = importlib.import_module("trader.risk.paper_prepared")\nfrom trader.risk.memory_store import InvalidCommit\nassert "trader.sys.service.paper_plans" not in sys.modules\noriginal = runtime._SYSTEM_WORKER_SURFACES\ncalls = []\ndef donor(*args):\n    calls.append("donor")\n    raise AssertionError("donated worker role ran")\nif mode == "tuple":\n    runtime._SYSTEM_WORKER_SURFACES = tuple(iter(original))\nelif mode == "class":\n    runtime.Event = donor\nelif mode == "code":\n    operation = original[1].cls.running\n    code = operation.__code__\n    assert code.co_freevars == donor.__code__.co_freevars\n    assert code.co_flags & (32 | 128 | 512) == donor.__code__.co_flags & (32 | 128 | 512)\n    operation.__code__ = donor.__code__\nelif mode == "getter":\n    kind = type(original[0])\n    slot = vars(kind)["cls"]\n    kind.cls = property(donor)\nelse:\n    raise AssertionError(mode)\ntry:\n    try:\n        importlib.import_module("trader.sys.service.paper_plans")\n    except InvalidCommit as failure:\n        assert str(failure) == "PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED"\n    else:\n        raise AssertionError("changed defining worker metadata was accepted")\n    assert not calls\nfinally:\n    runtime._SYSTEM_WORKER_SURFACES = original\n    if mode == "class":\n        runtime.Event = original[3].cls\n    elif mode == "code":\n        operation.__code__ = code\n    elif mode == "getter":\n        kind.cls = slot\nprepared._RuntimeMetadata.check(runtime._NATIVE_PAPER_PREPARATION_METADATA)\nplans = importlib.import_module("trader.sys.service.paper_plans")\nassert plans._RUNTIME_METADATA is runtime._NATIVE_PAPER_PREPARATION_METADATA\nassert not calls\nprint("PAPER_SYSTEM_WORKER_DEFINING_COMPLETION_RESTORED_OK")\n', '/work', 'getter'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    importlib.import_module("trader.sys.service.paper_plans")\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import\n  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load\n  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked\n  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked\n  File "<frozen importlib._bootstrap_external>", line 763, in exec_module\n  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed\n  File "/work/src/trader/sys/service/paper_plans.py", line 23, in <module>\n    from trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS as _SEGMENT_LOCAL_FUNCTIONS\n  File "/work/src/trader/admin/ctl/virtual_account.py", line 87, in <module>\n    from trader.risk.engine import RiskEngine\n  File "/work/src/trader/risk/engine.py", line 3675, in <module>\n    _NATIVE_PAPER_ENTRY_PREPARATION = _complete_native_paper_entry_engine()\n  File "/work/src/trader/risk/paper_prepared.py", line 1267, in complete\n    or (actual_native_current(), False)[1]\n        ~~~~~~~~~~~~~~~~~~~~~^^\n  File "/work/src/trader/risk/native_paper.py", line 3297, in preparation_current\n    raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")\ntrader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File "<string>", line 37, in <module>\n    assert str(failure) == "PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+____ test_actual_worker_completion_refuses_after_binding_and_restores[code] ____
+tests/unit/service/test_native_paper_system_settings.py:315: in test_actual_worker_completion_refuses_after_binding_and_restores
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_settings.py:302: in scenario
+    with pytest.raises(
+E   AssertionError: 
+E   - PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED
+E   ?                    ^ ^^^   ^^ ^^
+E   + PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED
+E   ?                   +++ ^ ^   ^^^ ^^^^
+_ test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution _
+tests/unit/service/test_native_paper_system_settings.py:742: in test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_settings.py:713: in scenario
+    assert held.answer.approval is not None, (
+E   AssertionError: ('BEFORE_WORKER_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='9f4e38b0ae997a35a1a615f69729c155a9d2366c270d32f240367b4dce248344', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).approval
+E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='9f4e38b0ae997a35a1a615f69729c155a9d2366c270d32f240367b4dce248344', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1795154834286810569), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='9f4e38b0ae997a35a1a615f69729c155a9d2366c270d32f240367b4dce248344', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+_ test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope] _
+tests/unit/service/test_native_paper_system_settings.py:978: in test_issued_defining_completions_refuse_matching_counterfeits
+    assert result.returncode == 0, (result.stdout, result.stderr)
+E   AssertionError: ('', 'Traceback (most recent call last):
+E       File "<string>", line 50, in <module>
+E         settings._definitions()
+E         ~~~~~~~~~~~~~~~~~~~~~^^
+E       File "/work/src/trader/sys/service/paper_settings.py", line 122, in _definitions
+E         _require_native_paper_setting_envelope(_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION)
+E         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/work/src/trader_domain/exec_plan.py", line 918, in require
+E         raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")
+E     ValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION
+E     ')
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot = Path(sys.argv[1])\nsys.path.insert(0, str(root / "src"))\nproducer, moment, mutation = sys.argv[2:]\nmodule_name, getter_name, role_name, completion_name = {\n    "envelope": ("trader_domain.exec_plan", "_native_paper_setting_envelope",\n                 "_NATIVE_PAPER_SETTING_ENVELOPE_ROLE",\n                 "_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION"),\n    "h5": ("trader_domain.risk_evaluate", "_native_paper_setting_check",\n           "_NATIVE_PAPER_SETTING_CHECK_ROLE", "_NATIVE_PAPER_SETTING_CHECK_COMPLETION"),\n    "writer": ("trader.execution.settings_writes", "_native_paper_settings_writer",\n               "_NATIVE_PAPER_SETTINGS_WRITER_ROLE", "_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION"),\n}[producer]\nmodule = importlib.import_module(module_name)\noriginals = {name: vars(module)[name] for name in (getter_name, role_name, completion_name)}\ncalls = 0\ndef donor():\n    global calls\n    calls += 1\n    raise AssertionError("counterfeit matching getter executed")\ndef replace():\n    if mutation == "matching-pair":\n        setattr(module, getter_name, donor)\n        setattr(module, role_name, (donor, donor.__code__, donor.__globals__, None, ()))\n    else:\n        setattr(module, completion_name, object())\nif moment == "before-import":\n    replace()\nsettings = importlib.import_module("trader.sys.service.paper_settings")\nif moment == "after-import":\n    replace()\ntry:\n    try:\n        settings._definitions()\n    except ValueError as error:\n        assert str(error) in {\n            "PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION",\n            "PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED",\n        }, str(error)\n    else:\n        raise AssertionError("counterfeit defining origin accepted")\n    assert calls == 0\nfinally:\n    for name, value in originals.items():\n        setattr(module, name, value)\nsettings._definitions()\nassert calls == 0\nprint("PAPER_SETTINGS_ISSUED_COMPLETION_AND_RESTORED_OK")\n', '/work', 'envelope', 'before-import', 'unissued-completion'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 50, in <module>\n    settings._definitions()\n    ~~~~~~~~~~~~~~~~~~~~~^^\n  File "/work/src/trader/sys/service/paper_settings.py", line 122, in _definitions\n    _require_native_paper_setting_envelope(_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/work/src/trader_domain/exec_plan.py", line 918, in require\n    raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")\nValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION\n').returncode
+_ test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5] _
+tests/unit/service/test_native_paper_system_settings.py:978: in test_issued_defining_completions_refuse_matching_counterfeits
+    assert result.returncode == 0, (result.stdout, result.stderr)
+E   AssertionError: ('', 'Traceback (most recent call last):
+E       File "<string>", line 50, in <module>
+E         settings._definitions()
+E         ~~~~~~~~~~~~~~~~~~~~~^^
+E       File "/work/src/trader/sys/service/paper_settings.py", line 123, in _definitions
+E         _require_native_paper_setting_check(_NATIVE_PAPER_SETTING_CHECK_COMPLETION)
+E         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/work/src/trader_domain/risk_evaluate.py", line 4229, in require
+E         raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")
+E     ValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION
+E     ')
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot = Path(sys.argv[1])\nsys.path.insert(0, str(root / "src"))\nproducer, moment, mutation = sys.argv[2:]\nmodule_name, getter_name, role_name, completion_name = {\n    "envelope": ("trader_domain.exec_plan", "_native_paper_setting_envelope",\n                 "_NATIVE_PAPER_SETTING_ENVELOPE_ROLE",\n                 "_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION"),\n    "h5": ("trader_domain.risk_evaluate", "_native_paper_setting_check",\n           "_NATIVE_PAPER_SETTING_CHECK_ROLE", "_NATIVE_PAPER_SETTING_CHECK_COMPLETION"),\n    "writer": ("trader.execution.settings_writes", "_native_paper_settings_writer",\n               "_NATIVE_PAPER_SETTINGS_WRITER_ROLE", "_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION"),\n}[producer]\nmodule = importlib.import_module(module_name)\noriginals = {name: vars(module)[name] for name in (getter_name, role_name, completion_name)}\ncalls = 0\ndef donor():\n    global calls\n    calls += 1\n    raise AssertionError("counterfeit matching getter executed")\ndef replace():\n    if mutation == "matching-pair":\n        setattr(module, getter_name, donor)\n        setattr(module, role_name, (donor, donor.__code__, donor.__globals__, None, ()))\n    else:\n        setattr(module, completion_name, object())\nif moment == "before-import":\n    replace()\nsettings = importlib.import_module("trader.sys.service.paper_settings")\nif moment == "after-import":\n    replace()\ntry:\n    try:\n        settings._definitions()\n    except ValueError as error:\n        assert str(error) in {\n            "PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION",\n            "PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED",\n        }, str(error)\n    else:\n        raise AssertionError("counterfeit defining origin accepted")\n    assert calls == 0\nfinally:\n    for name, value in originals.items():\n        setattr(module, name, value)\nsettings._definitions()\nassert calls == 0\nprint("PAPER_SETTINGS_ISSUED_COMPLETION_AND_RESTORED_OK")\n', '/work', 'h5', 'before-import', 'unissued-completion'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 50, in <module>\n    settings._definitions()\n    ~~~~~~~~~~~~~~~~~~~~~^^\n  File "/work/src/trader/sys/service/paper_settings.py", line 123, in _definitions\n    _require_native_paper_setting_check(_NATIVE_PAPER_SETTING_CHECK_COMPLETION)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/work/src/trader_domain/risk_evaluate.py", line 4229, in require\n    raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")\nValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION\n').returncode
+_ test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer] _
+tests/unit/service/test_native_paper_system_settings.py:978: in test_issued_defining_completions_refuse_matching_counterfeits
+    assert result.returncode == 0, (result.stdout, result.stderr)
+E   AssertionError: ('', 'Traceback (most recent call last):
+E       File "<string>", line 50, in <module>
+E         settings._definitions()
+E         ~~~~~~~~~~~~~~~~~~~~~^^
+E       File "/work/src/trader/sys/service/paper_settings.py", line 124, in _definitions
+E         _require_native_paper_settings_writer(_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION)
+E         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "/work/src/trader/execution/settings_writes.py", line 471, in require
+E         raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")
+E     ValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION
+E     ')
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot = Path(sys.argv[1])\nsys.path.insert(0, str(root / "src"))\nproducer, moment, mutation = sys.argv[2:]\nmodule_name, getter_name, role_name, completion_name = {\n    "envelope": ("trader_domain.exec_plan", "_native_paper_setting_envelope",\n                 "_NATIVE_PAPER_SETTING_ENVELOPE_ROLE",\n                 "_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION"),\n    "h5": ("trader_domain.risk_evaluate", "_native_paper_setting_check",\n           "_NATIVE_PAPER_SETTING_CHECK_ROLE", "_NATIVE_PAPER_SETTING_CHECK_COMPLETION"),\n    "writer": ("trader.execution.settings_writes", "_native_paper_settings_writer",\n               "_NATIVE_PAPER_SETTINGS_WRITER_ROLE", "_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION"),\n}[producer]\nmodule = importlib.import_module(module_name)\noriginals = {name: vars(module)[name] for name in (getter_name, role_name, completion_name)}\ncalls = 0\ndef donor():\n    global calls\n    calls += 1\n    raise AssertionError("counterfeit matching getter executed")\ndef replace():\n    if mutation == "matching-pair":\n        setattr(module, getter_name, donor)\n        setattr(module, role_name, (donor, donor.__code__, donor.__globals__, None, ()))\n    else:\n        setattr(module, completion_name, object())\nif moment == "before-import":\n    replace()\nsettings = importlib.import_module("trader.sys.service.paper_settings")\nif moment == "after-import":\n    replace()\ntry:\n    try:\n        settings._definitions()\n    except ValueError as error:\n        assert str(error) in {\n            "PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION",\n            "PAPER_SETTINGS_DEFINING_COMPLETION_CHANGED",\n        }, str(error)\n    else:\n        raise AssertionError("counterfeit defining origin accepted")\n    assert calls == 0\nfinally:\n    for name, value in originals.items():\n        setattr(module, name, value)\nsettings._definitions()\nassert calls == 0\nprint("PAPER_SETTINGS_ISSUED_COMPLETION_AND_RESTORED_OK")\n', '/work', 'writer', 'before-import', 'unissued-completion'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 50, in <module>\n    settings._definitions()\n    ~~~~~~~~~~~~~~~~~~~~~^^\n  File "/work/src/trader/sys/service/paper_settings.py", line 124, in _definitions\n    _require_native_paper_settings_writer(_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/work/src/trader/execution/settings_writes.py", line 471, in require\n    raise ValueError("PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION")\nValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION\n').returncode
+______ test_actual_setting_input_read_has_no_decision_or_physical_effect _______
+tests/unit/service/test_native_paper_system_settings.py:1009: in test_actual_setting_input_read_has_no_decision_or_physical_effect
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_settings.py:995: in scenario
+    result = await reader(
+src/trader/risk/engine.py:1196: in read_paper_setting_inputs
+    return await _read_native_paper_setting_inputs(self, intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:3742: in _read_native_paper_setting_inputs
+    packet = await _collect_preview_packet(
+src/trader/risk/engine.py:511: in _collect_preview_packet
+    return await source.collect(intent, stamp)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1556: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1582: in _collect
+    projection = await self._capture_native_paper(book, expected)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1813: in _capture_native_paper
+    _require(
+src/trader/risk/inputs.py:1345: in _require
+    raise CollectorUnavailable(what)
+E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports
+______ test_actual_setting_input_read_refuses_donors_and_restores[alias] _______
+tests/unit/service/test_native_paper_system_settings.py:1078: in test_actual_setting_input_read_refuses_donors_and_restores
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_settings.py:1068: in scenario
+    restored = await reader(
+src/trader/risk/engine.py:1196: in read_paper_setting_inputs
+    return await _read_native_paper_setting_inputs(self, intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:3742: in _read_native_paper_setting_inputs
+    packet = await _collect_preview_packet(
+src/trader/risk/engine.py:511: in _collect_preview_packet
+    return await source.collect(intent, stamp)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1556: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1582: in _collect
+    projection = await self._capture_native_paper(book, expected)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1813: in _capture_native_paper
+    _require(
+src/trader/risk/inputs.py:1345: in _require
+    raise CollectorUnavailable(what)
+E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports
+_______ test_actual_setting_input_read_refuses_donors_and_restores[code] _______
+tests/unit/service/test_native_paper_system_settings.py:1078: in test_actual_setting_input_read_refuses_donors_and_restores
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_settings.py:1068: in scenario
+    restored = await reader(
+src/trader/risk/engine.py:1196: in read_paper_setting_inputs
+    return await _read_native_paper_setting_inputs(self, intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:3742: in _read_native_paper_setting_inputs
+    packet = await _collect_preview_packet(
+src/trader/risk/engine.py:511: in _collect_preview_packet
+    return await source.collect(intent, stamp)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1556: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1582: in _collect
+    projection = await self._capture_native_paper(book, expected)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1813: in _capture_native_paper
+    _require(
+src/trader/risk/inputs.py:1345: in _require
+    raise CollectorUnavailable(what)
+E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports
+_____ test_actual_setting_input_read_refuses_donors_and_restores[property] _____
+tests/unit/service/test_native_paper_system_settings.py:1078: in test_actual_setting_input_read_refuses_donors_and_restores
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_settings.py:1068: in scenario
+    restored = await reader(
+src/trader/risk/engine.py:1196: in read_paper_setting_inputs
+    return await _read_native_paper_setting_inputs(self, intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:3742: in _read_native_paper_setting_inputs
+    packet = await _collect_preview_packet(
+src/trader/risk/engine.py:511: in _collect_preview_packet
+    return await source.collect(intent, stamp)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1556: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1582: in _collect
+    projection = await self._capture_native_paper(book, expected)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1813: in _capture_native_paper
+    _require(
+src/trader/risk/inputs.py:1345: in _require
+    raise CollectorUnavailable(what)
+E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports
+__ test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] ___
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:777: in _prepare_original_primary_for_source_error
+    await _observe_original_first_flat_market(actual, deadline)
+tests/unit/service/test_native_paper_primary_observed.py:902: in _observe_original_first_flat_market
+    saved = await source.observe_flat_market(case.runtime, deadline_ns=deadline_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2288: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2450: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:703: in refresh
+    before = await self._genesis(clock)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:281: in _genesis
+    current = await methods["latest"](source, self)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:4592: in latest
+    result = await paper.owner.run(read)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:365: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:170: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:151: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:4587: in read
+    self.check_economic_operation(paper, venue, operation, writer)
+src/trader/sys/service/paper_financial_source.py:2699: in check_economic_operation
+    _economic_worker_current(self, actual, writer)
+src/trader/sys/service/paper_financial_source.py:6727: in _economic_worker_current
+    _market_current(source, operation, writer=writer)
+src/trader/sys/service/paper_financial_source.py:7044: in _market_current
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 310500215], ["refresh_return", 319337409], ["fresh_validation_return", 1035509522], ["fresh_helper_return", 1035736492], ["conservation_return", 1101130295], ["preparation_exit", 1963696084]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+_ test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback] _
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:777: in _prepare_original_primary_for_source_error
+    await _observe_original_first_flat_market(actual, deadline)
+tests/unit/service/test_native_paper_primary_observed.py:902: in _observe_original_first_flat_market
+    saved = await source.observe_flat_market(case.runtime, deadline_ns=deadline_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2288: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2450: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:703: in refresh
+    before = await self._genesis(clock)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:281: in _genesis
+    current = await methods["latest"](source, self)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:4592: in latest
+    result = await paper.owner.run(read)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:365: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:170: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:151: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:4587: in read
+    self.check_economic_operation(paper, venue, operation, writer)
+src/trader/sys/service/paper_financial_source.py:2699: in check_economic_operation
+    _economic_worker_current(self, actual, writer)
+src/trader/sys/service/paper_financial_source.py:6727: in _economic_worker_current
+    _market_current(source, operation, writer=writer)
+src/trader/sys/service/paper_financial_source.py:7044: in _market_current
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 244718430], ["refresh_return", 253461433], ["fresh_validation_return", 953200006], ["fresh_helper_return", 953360357], ["conservation_return", 957870883], ["preparation_exit", 1804677517]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+_ test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut] _
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:777: in _prepare_original_primary_for_source_error
+    await _observe_original_first_flat_market(actual, deadline)
+tests/unit/service/test_native_paper_primary_observed.py:902: in _observe_original_first_flat_market
+    saved = await source.observe_flat_market(case.runtime, deadline_ns=deadline_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2288: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2450: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:703: in refresh
+    before = await self._genesis(clock)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:281: in _genesis
+    current = await methods["latest"](source, self)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:4593: in latest
+    _physical_operation_current(self, venue)
+src/trader/sys/service/paper_financial_source.py:7052: in _physical_operation_current
+    _market_current(source, market)
+src/trader/sys/service/paper_financial_source.py:7044: in _market_current
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 96836853], ["refresh_return", 106042816], ["refresh_enter", 220338405], ["refresh_return", 228610212], ["fresh_validation_return", 933248715], ["fresh_helper_return", 933432010], ["conservation_return", 937748783], ["preparation_exit", 1901702555]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+_ test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore _
+tests/unit/store/test_paper_primary_effect_index.py:359: in test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore
+    asyncio.run(_actual_prefix_scenario(initial_inputs, monkeypatch))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_index.py:317: in _actual_prefix_scenario
+    async with market_cases._actual_primary(inputs, monkeypatch) as actual:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:84: in _actual_primary
+    assert intake.answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='c1a8d223070beb1e3f7e87bcda68a53bdd44e26132344ebd53d3301d6dfb3e52', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).approval
+E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='c1a8d223070beb1e3f7e87bcda68a53bdd44e26132344ebd53d3301d6dfb3e52', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1795154931651604860), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='c1a8d223070beb1e3f7e87bcda68a53bdd44e26132344ebd53d3301d6dfb3e52', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[code]
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[getter]
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[code]
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope]
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5]
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer]
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias]
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code]
+FAILED tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property]
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]
+FAILED tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore
+15 failed in 135.06s (0:02:15)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T06:05:11.048703+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 314260, "steps": {"snapshot": {"exit": 0, "seconds": 85.5, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 137.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 15}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[code]", "kind": "failed", "fingerprint": "1b841d49ec564362d98acdeea3dd312f12986f4fde44474451454b944033b3a8", "lines": ["E   AssertionError: ('', 'Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         importlib.import_module(\"trader.sys.service.paper_plans\")", "E         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       File \"/usr/local/lib/python3.14/importlib/__init__.py\", line N, in import_module", "E         return _bootstrap._gcd_import(name[level:], package, level)", "E                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       File \"<frozen importlib._bootstrap>\", line N, in _gcd_import", "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load", "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load_unlocked", "E       File \"<frozen importlib._bootstrap>\", line N, in _load_unlocked", "E       File \"<frozen importlib._bootstrap_external>\", line N, in exec_module", "E       File \"<frozen importlib._bootstrap>\", line N, in _call_with_frames_removed", "E       File \"/work/src/trader/sys/service/paper_plans.py\", line N, in <module>", "E         _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)", "E         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       File \"/work/src/trader/risk/paper_prepared.py\", line N, in check", "E         not _runtime_metadata_issued(self)", "E             ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E       File \"/work/src/trader/risk/paper_prepared.py\", line N, in contains", "E         surface_check(surface)", "E         ~~~~~~~~~~~~~^^^^^^^^^", "E       File \"/work/src/trader/risk/paper_prepared.py\", line N, in check", "E         raise InvalidCommit(\"PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED\")", "E     trader.risk.memory_store.InvalidCommit: PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED", "E", "E     During handling of the above exception, another exception occurred:", "E", "E     Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         assert str(failure) == \"PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED\"", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     AssertionError", "E     ')", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\nroot = Path(sys.argv[1])\\nsys.path.insert(0, str(root / \"src\"))\\nmode = sys.argv[2]\\nruntime = importlib.import_module(\"trader.sys.service.paper_runtime\")\\nprepared = importlib.import_module(\"trader.risk.paper_prepared\")\\nfrom trader.risk.memory_sto"]}, {"id": "tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[getter]", "kind": "failed", "fingerprint": "1cb15154af22d9a121d04edc2c8955045029a9aeb78f09b0c5a3369a1c3fcec2", "lines": ["E   AssertionError: ('', 'Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         importlib.import_module(\"trader.sys.service.paper_plans\")", "E         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       File \"/usr/local/lib/python3.14/importlib/__init__.py\", line N, in import_module", "E         return _bootstrap._gcd_import(name[level:], package, level)", "E                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       File \"<frozen importlib._bootstrap>\", line N, in _gcd_import", "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load", "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load_unlocked", "E       File \"<frozen importlib._bootstrap>\", line N, in _load_unlocked", "E       File \"<frozen importlib._bootstrap_external>\", line N, in exec_module", "E       File \"<frozen importlib._bootstrap>\", line N, in _call_with_frames_removed", "E       File \"/work/src/trader/sys/service/paper_plans.py\", line N, in <module>", "E         from trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS as _SEGMENT_LOCAL_FUNCTIONS", "E       File \"/work/src/trader/admin/ctl/virtual_account.py\", line N, in <module>", "E         from trader.risk.engine import RiskEngine", "E       File \"/work/src/trader/risk/engine.py\", line N, in <module>", "E         _NATIVE_PAPER_ENTRY_PREPARATION = _complete_native_paper_entry_engine()", "E       File \"/work/src/trader/risk/paper_prepared.py\", line N, in complete", "E         or (actual_native_current(), False)[1]", "E             ~~~~~~~~~~~~~~~~~~~~~^^", "E       File \"/work/src/trader/risk/native_paper.py\", line N, in preparation_current", "E         raise InvalidCommit(\"PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED\")", "E     trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED", "E", "E     During handling of the above exception, another exception occurred:", "E", "E     Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         assert str(failure) == \"PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED\"", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     AssertionError", "E     ')", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\nroot = Path(sys.argv[1])\\nsys.path.insert(0, str(root / \"src\"))\\nmode = sys.argv[2]\\nruntime = importlib.import_module(\"trader.sys.service.paper_runtime\")\\nprepared = importlib.import_module(\"trader.risk.paper_prepared\")\\nfrom trader.risk.memory_sto"]}, {"id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[code]", "kind": "failed", "fingerprint": "b8bbea8bb994695344aa5e65ee7e49a425a786d84c7ccbe9696f28545d7271c9", "lines": ["E   AssertionError:", "E   - PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED", "E   ?                    ^ ^^^   ^^ ^^", "E   + PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED", "E   ?                   +++ ^ ^   ^^^ ^^^^"]}, {"id": "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution", "kind": "failed", "fingerprint": "993bc7197fd9596c82e16dc6a1a6d7448a9ea6736afba5e771f4473a15032dc6", "lines": ["E   AssertionError: ('BEFORE_WORKER_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))", "E   assert None is not None", "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional", "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="]}, {"id": "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope]", "kind": "failed", "fingerprint": "37df5ef71ff867ecd4fa339c99d1643eb353ee09c58501e0ef014682ed899a84", "lines": ["E   AssertionError: ('', 'Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         settings._definitions()", "E         ~~~~~~~~~~~~~~~~~~~~~^^", "E       File \"/work/src/trader/sys/service/paper_settings.py\", line N, in _definitions", "E         _require_native_paper_setting_envelope(_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION)", "E         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       File \"/work/src/trader_domain/exec_plan.py\", line N, in require", "E         raise ValueError(\"PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION\")", "E     ValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION", "E     ')", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot = Path(sys.argv[1])\\nsys.path.insert(0, str(root / \"src\"))\\nproducer, moment, mutation = sys.argv[2:]\\nmodule_name, getter_name, role_name, completion_name = {\\n    \"envelope\": (\"trader_domain.exec_plan\", \"_native_paper_setting_envelope\",\\n  "]}, {"id": "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5]", "kind": "failed", "fingerprint": "f1d7d75c0cc32b223cfd5fc5ee1b53619c806e04818a3fb587011578706a28fc", "lines": ["E   AssertionError: ('', 'Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         settings._definitions()", "E         ~~~~~~~~~~~~~~~~~~~~~^^", "E       File \"/work/src/trader/sys/service/paper_settings.py\", line N, in _definitions", "E         _require_native_paper_setting_check(_NATIVE_PAPER_SETTING_CHECK_COMPLETION)", "E         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       File \"/work/src/trader_domain/risk_evaluate.py\", line N, in require", "E         raise ValueError(\"PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION\")", "E     ValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION", "E     ')", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot = Path(sys.argv[1])\\nsys.path.insert(0, str(root / \"src\"))\\nproducer, moment, mutation = sys.argv[2:]\\nmodule_name, getter_name, role_name, completion_name = {\\n    \"envelope\": (\"trader_domain.exec_plan\", \"_native_paper_setting_envelope\",\\n  "]}, {"id": "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer]", "kind": "failed", "fingerprint": "69bde625f5de0a4672b8cc82dd734adc66aa9becf6c238e51a0e187b2e1ff499", "lines": ["E   AssertionError: ('', 'Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         settings._definitions()", "E         ~~~~~~~~~~~~~~~~~~~~~^^", "E       File \"/work/src/trader/sys/service/paper_settings.py\", line N, in _definitions", "E         _require_native_paper_settings_writer(_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION)", "E         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       File \"/work/src/trader/execution/settings_writes.py\", line N, in require", "E         raise ValueError(\"PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION\")", "E     ValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION", "E     ')", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot = Path(sys.argv[1])\\nsys.path.insert(0, str(root / \"src\"))\\nproducer, moment, mutation = sys.argv[2:]\\nmodule_name, getter_name, role_name, completion_name = {\\n    \"envelope\": (\"trader_domain.exec_plan\", \"_native_paper_setting_envelope\",\\n  "]}, {"id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect", "kind": "failed", "fingerprint": "6c574b420b99384969e1c19bf757adfabf8220d27dac29b2b0755c9a80a82851", "lines": ["E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports"]}, {"id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias]", "kind": "failed", "fingerprint": "6c574b420b99384969e1c19bf757adfabf8220d27dac29b2b0755c9a80a82851", "lines": ["E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports"]}, {"id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code]", "kind": "failed", "fingerprint": "6c574b420b99384969e1c19bf757adfabf8220d27dac29b2b0755c9a80a82851", "lines": ["E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports"]}, {"id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property]", "kind": "failed", "fingerprint": "6c574b420b99384969e1c19bf757adfabf8220d27dac29b2b0755c9a80a82851", "lines": ["E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]", "kind": "failed", "fingerprint": "4d05121f89ff442a81ad1de38ce11cf8d82ed7eae321449e6840213c5e629608", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]", "kind": "failed", "fingerprint": "4d05121f89ff442a81ad1de38ce11cf8d82ed7eae321449e6840213c5e629608", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]", "kind": "failed", "fingerprint": "4d05121f89ff442a81ad1de38ce11cf8d82ed7eae321449e6840213c5e629608", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST"]}, {"id": "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore", "kind": "failed", "fingerprint": "ba54b04e60de7c1fd53b47f856be35bcf9b46e9497bfe9e3d1af0827f9e12d47", "lines": ["E   AssertionError: assert None is not None", "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional", "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[code]
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[getter]
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[code]
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope]
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5]
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer]
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias]
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code]
+  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property]
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]
+  - failed: tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore
+RED DIAG-S05BR-C002-BASE9-A: pytest-A: 17 finding(s)

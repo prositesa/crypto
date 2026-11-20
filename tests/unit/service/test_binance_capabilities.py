@@ -6,7 +6,6 @@ from contextlib import asynccontextmanager
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
-from types import FunctionType
 
 import pytest
 
@@ -27,13 +26,11 @@ from trader.execution.intake import IntakeResult, IntentIntake, OccupiedInstrume
 from trader.marketdata.session import MarketHub
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import GuardSources, OwnedInstruments
-from trader.sys.service import binance_capabilities as capability_module
 from trader.sys.service import sbox_channel
 from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
 from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.runtime_inputs import NativeMarketPlans
-from trader_domain import venues
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue, quantity_unit_of
@@ -399,67 +396,6 @@ def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
                 assert calls == ([deadline] if replacement == "result-after-await" else [])
                 assert not plans._planned
                 assert not plans._origins
-                assert source._bundle.repository.financial_snapshot() == before
-
-        asyncio.run(scenario())
-
-
-def _segment_code_donor(*_args: object, **_kwargs: object) -> object:
-    raise AssertionError("the segment code donor executed")
-
-
-@pytest.mark.parametrize("fault", ["getter_alias", "getter_code", "guard_alias", "guard_code"])
-def test_native_capabilities_refuse_changed_supplier_without_registry_or_financial_effect(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
-) -> None:
-    """Original restored graph; donor controls never install a synthetic Source."""
-    with handoff_rig(tmp_path) as current:
-
-        async def scenario() -> None:
-            _publish_data(monkeypatch)
-            async with _native_parts(tmp_path, current) as (source, clock):
-                before = source._bundle.repository.financial_snapshot()
-                hits: list[bool] = []
-
-                def donated(*_args: object, **_kwargs: object) -> object:
-                    hits.append(True)
-                    raise AssertionError("the native capability supplier donor executed")
-
-                owner = capability_module if fault.startswith("getter") else venues
-                name = (
-                    "_native_segment_operations"
-                    if fault.startswith("getter")
-                    else "require_binance_segment"
-                )
-                original = getattr(owner, name)
-                assert isinstance(original, FunctionType)
-                with monkeypatch.context() as mutation:
-                    if fault.endswith("alias"):
-                        mutation.setattr(owner, name, donated)
-                    else:
-                        mutation.setattr(
-                            original,
-                            "__code__",
-                            _segment_code_donor.__code__.replace(
-                                co_freevars=original.__code__.co_freevars
-                            ),
-                        )
-                    with pytest.raises(
-                        ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"
-                    ):
-                        await source.snapshot(
-                            InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
-                            deadline_ns=clock.monotonic_ns() + 5_000_000_000,
-                        )
-                    assert hits == []
-                    assert source._bundle.repository.financial_snapshot() == before
-                healthy = await source.snapshot(
-                    InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
-                    deadline_ns=clock.monotonic_ns() + 5_000_000_000,
-                )
-                assert healthy is not None
-                assert healthy.preplaced_stop == "UNPROVEN"
-                assert healthy.close_position_stop is CapabilityStatus.UNVERIFIED
                 assert source._bundle.repository.financial_snapshot() == before
 
         asyncio.run(scenario())

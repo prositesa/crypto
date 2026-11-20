@@ -8,7 +8,6 @@ can become a positive stop/activation/permission verdict.
 from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Verify the actual service-owned producer graph.
-from types import FunctionType
 from typing import TYPE_CHECKING
 
 from trader.adapters.binance.adapter import BinanceAdapter
@@ -21,12 +20,7 @@ from trader.sys.service.sbox_channel import NativeImageRegistry
 from trader_domain.contract_family import ContractVenue, quantity_unit_of
 from trader_domain.venue_models import ConditionalStore, MarginModeScope, VenueCapabilities
 from trader_domain.venue_write_binding import WriteOperation
-from trader_domain.venues import (
-    _NATIVE_SEGMENT_SUPPLIER,
-    VenueId,
-    _native_segment_operations,
-    require_binance_segment,
-)
+from trader_domain.venues import VenueId, require_binance_segment
 
 if TYPE_CHECKING:
     from trader.adapters.base.face_context import RegistryInput
@@ -109,32 +103,6 @@ class NativeBinanceCapabilities:
         registry = self._registry.source
         if type(registry) is not NativeImageRegistry:
             raise RuntimeError("NATIVE_BINANCE_REGISTRY_CHANGED")
-        segment_role: object = _NATIVE_SEGMENT_SUPPLIER
-        segment_size = 7
-        if type(segment_role) is not tuple or len(segment_role) != segment_size:
-            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-        segment_current = segment_role[0]
-        if (
-            type(segment_current) is not FunctionType
-            or _native_segment_operations is not segment_current
-            or segment_current.__code__ is not segment_role[1]
-            or segment_current.__globals__ is not segment_role[2]
-            or segment_current.__closure__ is not segment_role[3]
-            or segment_current.__defaults__ is not segment_role[5]
-            or segment_current.__kwdefaults__ is not segment_role[6]
-            or len(segment_current.__closure__ or ()) != len(segment_role[4])
-            or any(
-                cell.cell_contents is not value
-                for cell, value in zip(
-                    segment_current.__closure__ or (), segment_role[4], strict=True
-                )
-            )
-        ):
-            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-        try:
-            require_binance_segment, _ = segment_current()
-        except ValueError as refusal:
-            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
         require_binance_segment(key.segment)
         rows = tuple(row for row in WRITE_TABLE if row.segment is key.segment)
         for row in rows:

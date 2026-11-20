@@ -11,9 +11,7 @@ tests/unit/risk/test_kraken_rows.py).
 
 import dataclasses
 from decimal import Decimal
-from enum import Enum
 from pathlib import Path
-from types import DynamicClassAttribute, FunctionType, MappingProxyType
 from typing import Final
 
 import pytest
@@ -644,179 +642,13 @@ def test_a_kraken_spec_carries_no_size_field_and_no_minimum_notional(
         _kraken_spec(**changes)
 
 
-def _segment_code_donor(*_args: object, **_kwargs: object) -> object:
-    raise AssertionError("the segment code donor executed")
-
-
-def test_original_segment_completion_retains_the_public_total_vocabulary() -> None:
-    """Pure DATA: these original operations confer no native Source or admission."""
-    guard, model = venues._native_segment_operations()
-    assert guard is venues.require_binance_segment
-    assert model is venues.margin_model_of
-    assert {segment: model(segment) for segment in ContractVenue} == MODEL_OF
+def test_the_public_segment_vocabulary_is_total() -> None:
+    """The guard and the margin model are total over the segments, with the plan's answers."""
+    assert {segment: margin_model_of(segment) for segment in ContractVenue} == MODEL_OF
     for segment in BINANCE_SEGMENTS:
-        assert guard(segment) is segment
+        assert require_binance_segment(segment) is segment
     for segment in (BYBIT_LINEAR, OKX_SWAP, KRAKEN_PF):
         with pytest.raises(ValueError, match="not to Binance"):
-            guard(segment)
-
-
-@pytest.mark.parametrize(
-    "name", ["_segment", "venue_of", "require_binance_segment", "margin_model_of"]
-)
-@pytest.mark.parametrize("fault", ["alias", "code"])
-def test_segment_completion_refuses_changed_originals_before_the_donor(
-    monkeypatch: pytest.MonkeyPatch, name: str, fault: str
-) -> None:
-    """Pure defining-function custody; no Source registry is seeded or copied."""
-    current = venues._native_segment_operations
-    original = getattr(venues, name)
-    assert isinstance(original, FunctionType)
-    hits: list[bool] = []
-
-    def donated(*_args: object, **_kwargs: object) -> object:
-        hits.append(True)
-        raise AssertionError("the segment supplier donor executed")
-
-    with monkeypatch.context() as mutation:
-        if fault == "alias":
-            mutation.setattr(venues, name, donated)
-        else:
-            # Same function object; code identity must be authenticated, not names.
-            mutation.setattr(
-                original,
-                "__code__",
-                _segment_code_donor.__code__.replace(co_freevars=original.__code__.co_freevars),
-            )
-        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
-            current()
-        assert hits == []
-    guard, model = current()
-    assert guard(USD_M) is USD_M
-    assert model(OKX_SWAP) is MarginModel.OKX_SWAP
-
-
-@pytest.mark.parametrize("name", ["_VENUE_OF_SEGMENT", "_MARGIN_MODELS", "BINANCE_SEGMENTS"])
-def test_segment_completion_refuses_equal_replacement_tables_and_restores(
-    monkeypatch: pytest.MonkeyPatch, name: str
-) -> None:
-    current = venues._native_segment_operations
-    original = getattr(venues, name)
-    replacement = (*original,) if name == "BINANCE_SEGMENTS" else MappingProxyType(dict(original))
-    assert replacement == original
-    assert replacement is not original
-    with monkeypatch.context() as mutation:
-        mutation.setattr(venues, name, replacement)
-        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
-            current()
-    assert current()[1](COIN_M) is MarginModel.BINANCE_COINM
-
-
-@pytest.mark.parametrize("name", ["isinstance", "TypeError", "ValueError"])
-def test_segment_completion_refuses_consumed_namespace_alias_before_call(
-    monkeypatch: pytest.MonkeyPatch, name: str
-) -> None:
-    current = venues._native_segment_operations
-    hits: list[bool] = []
-
-    def donated(*_args: object, **_kwargs: object) -> object:
-        hits.append(True)
-        raise AssertionError("the consumed primitive donor executed")
-
-    with monkeypatch.context() as mutation:
-        mutation.setattr(venues, name, donated, raising=False)
-        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
-            current()
-        assert hits == []
-    assert current()[0](USD_M) is USD_M
-
-
-@pytest.mark.parametrize("kind", [ContractVenue, VenueId, MarginModel])
-def test_segment_completion_refuses_enum_hash_donor_before_table_lookup(
-    monkeypatch: pytest.MonkeyPatch, kind: type[Enum]
-) -> None:
-    current = venues._native_segment_operations
-    hits: list[bool] = []
-
-    def donated(_value: object) -> int:
-        hits.append(True)
-        return 0
-
-    with monkeypatch.context() as mutation:
-        mutation.setattr(kind, "__hash__", donated)
-        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
-            current()
-        assert hits == []
-    assert current()[1](KRAKEN_PF) is MarginModel.KRAKEN_PF
-
-
-def test_segment_completion_refuses_value_property_code_and_member_storage_donation(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    current = venues._native_segment_operations
-    descriptor = next(
-        vars(base)["value"] for base in ContractVenue.__mro__ if "value" in vars(base)
-    )
-    assert isinstance(descriptor, DynamicClassAttribute)
-    operation = descriptor.fget
-    assert isinstance(operation, FunctionType)
-    with monkeypatch.context() as mutation:
-        mutation.setattr(
-            operation,
-            "__code__",
-            _segment_code_donor.__code__.replace(co_freevars=operation.__code__.co_freevars),
-        )
-        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
-            current()
-    with monkeypatch.context() as mutation:
-        mutation.setattr(USD_M, "_value_", "FOREIGN_MEMBER_DATA")
-        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
-            current()
-    assert current()[0](USD_M) is USD_M
-
-
-def test_segment_completion_refuses_direct_enum_member_alias_donation() -> None:
-    current = venues._native_segment_operations
-    original = ContractVenue.USD_M
-    try:
-        type.__setattr__(ContractVenue, "USD_M", COIN_M)
-        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
-            current()
-    finally:
-        type.__setattr__(ContractVenue, "USD_M", original)
-    assert current()[0](USD_M) is USD_M
-
-
-def test_segment_completion_checks_actual_enum_descriptor_links_before_foreign_error(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """The actual enum.property dispatch and fget are one consumed descriptor leaf."""
-    current = venues._native_segment_operations
-    descriptor = next(
-        vars(base)["value"] for base in ContractVenue.__mro__ if "value" in vars(base)
-    )
-    assert isinstance(descriptor, DynamicClassAttribute)
-    descriptor_get = vars(type(descriptor))["__get__"]
-    assert isinstance(descriptor_get, FunctionType)
-    hits: list[bool] = []
-
-    def donated(_value: object) -> object:
-        hits.append(True)
-        raise AssertionError("the enum value fget donor executed")
-
-    with monkeypatch.context() as mutation:
-        mutation.setattr(descriptor, "fget", donated)
-        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
-            current()[0](BYBIT_LINEAR)
-        assert hits == []
-    with monkeypatch.context() as mutation:
-        mutation.setattr(
-            descriptor_get,
-            "__code__",
-            _segment_code_donor.__code__.replace(co_freevars=descriptor_get.__code__.co_freevars),
-        )
-        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
-            current()[0](BYBIT_LINEAR)
-    with pytest.raises(ValueError, match="not to Binance"):
-        current()[0](BYBIT_LINEAR)
-    assert current()[1](BYBIT_LINEAR) is MarginModel.BYBIT_LINEAR
+            require_binance_segment(segment)
+    # SHIM-UNTIL-S17: consumers in other slices still read the public pair through this getter.
+    assert venues._native_segment_operations() == (require_binance_segment, margin_model_of)

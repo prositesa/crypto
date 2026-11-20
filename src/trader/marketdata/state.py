@@ -903,7 +903,6 @@ class MarketStateStore:
         Raises:
             ValueError: ``reason`` is empty.
         """
-        print("DIAG-I invalidate_all", self._clock.monotonic_ns(), "reason=", reason, flush=True)  # DIAG
         if type(reason) is not str or not reason.strip():
             raise ValueError("an invalidation names its reason")
         source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol

@@ -149,7 +149,7 @@ from trader_domain.risk_inputs import (
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import GENESIS_HASH
 from trader_domain.risk_replay import DecisionContextV3, decode_decision_context
-from trader_domain.risk_reservations import ReservationLedger
+from trader_domain.risk_reservations import ReservationLedger, ReservationPhase
 from trader_domain.risk_state import (
     DAY_NS,
     RiskState,
@@ -803,6 +803,20 @@ def _source_inputs_valid(settings: object, store: object, market: object, keys: 
         and bool(keys)
         and all(type(key) is InstrumentKey for key in keys)
         and len(set(keys)) == len(keys)
+    )
+
+
+def _only_committed_not_dispatched(ledger: ReservationLedger) -> bool:
+    """OBSERVE-RESERVED-NOT-SENT-20261121: every reservation item (if any) is a committed
+    approval that was never dispatched: RESERVED, no order binding, no lifecycle event, no
+    expiry and no conflict. Anything sent, filled, expired or unknown is not flat."""
+    return all(
+        item.phase is ReservationPhase.RESERVED
+        and item.binding is None
+        and not item.events
+        and item.expired_at_ns is None
+        and not item.conflicts
+        for item in ledger.items
     )
 
 
@@ -2117,7 +2131,12 @@ class NativePaperFinancialSource:
     async def observe_flat_market(
         self, runtime: NativePaperRuntime, *, deadline_ns: int
     ) -> PaperSaved:
-        """Publish one genuine never-traded flat observation before risk admission."""
+        """Publish one genuine never-traded flat observation before risk admission.
+
+        OBSERVE-RESERVED-NOT-SENT-20261121: the book may also hold committed reservations
+        that are not dispatched yet (an approved decision before its PRIMARY order); the
+        observation refreshes the market and leaves those reservations exactly as committed.
+        """
         origin, binding = _economic_bound(self)
         economic, caller = binding.economic, asyncio.current_task()
         if (
@@ -2199,7 +2218,7 @@ class NativePaperFinancialSource:
             or machine.dispatches
             or machine.dispatch_states
             or source.risk_publication_id != machine.publication_id
-            or projection.reservation_ledger.items
+            or not _only_committed_not_dispatched(projection.reservation_ledger)
             or cut.unpublished_scopes
             or cut.inputs.flows
             or cut.settlements

@@ -2998,13 +2998,22 @@ def _assert_installed_checkpoint_origin(
 
 
 async def _observe_market_as_production(chain: _ControlledManualChain, deadline: int) -> None:
-    """NativePaperExecution._observe_market: a flat book observes, a book with orders refreshes."""
+    """NativePaperExecution._observe_market: a flat book observes, a book with orders refreshes.
+
+    OBSERVE-RESERVED-NOT-SENT-20261121 control: the observation refreshes the market only; the
+    book's reservations (a committed, not yet dispatched approval included) stay exactly as
+    committed, never changed, released or invented."""
     case = chain.active.case
     machine = case.owner.machine_snapshot()
+    before = case.owner.read(RiskBook.PAPER)
     if not machine.orders and not machine.dispatches and not machine.dispatch_states:
         await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
     else:
         await case.financial.refresh_market(case.runtime, deadline_ns=deadline)
+    after = case.owner.read(RiskBook.PAPER)
+    assert before is not None
+    assert after is not None
+    assert after.ledger == before.ledger
 
 
 def _published_mark_reception(

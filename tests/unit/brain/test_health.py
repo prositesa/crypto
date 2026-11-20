@@ -29,7 +29,7 @@ from tests.unit.service import brain_status_fixture as status_data
 from trader.agent.brain.health import BrainJournalHealth
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
-from trader.agent.brain.runtime import BrainJob
+from trader.agent.brain.runtime import BrainJob, CallReceipt
 from trader.config.settings import build_settings
 from trader.sys.service.app import ai_health_producer
 from trader.sys.service.brain import BrainService
@@ -246,6 +246,25 @@ def test_p1_real_canary_counts_after_the_recover_hold_and_opens_the_ai_gate(
     asyncio.run(run())
 
 
+async def _sent_or_refused(channel: runner.Channel, future: asyncio.Future[CallReceipt]) -> None:
+    """Wait for the dispatched frame; a refusal before dispatch is reported with its outcome."""
+    sent = asyncio.ensure_future(channel.sent.get())
+    try:
+        done, _ = await asyncio.wait(
+            {sent, future}, timeout=WAIT_S, return_when=asyncio.FIRST_COMPLETED
+        )
+        if sent in done:
+            return
+        if future in done:
+            outcome = "cancelled" if future.cancelled() else repr(future.exception())
+            raise AssertionError(f"refused before dispatch: {outcome}")
+        raise AssertionError("no dispatch and no refusal within the functional wait")
+    finally:
+        if not sent.done():
+            sent.cancel()
+            await asyncio.gather(sent, return_exceptions=True)
+
+
 def _decision_job(clock: ManualClock, account: str, attempt: int) -> BrainJob:
     pack = packs.evidence_pack()
     native = packs.call_request(pack)
@@ -284,7 +303,7 @@ def test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_r
                 for attempt, text in enumerate((malformed, parsed), start=1):
                     job = _decision_job(clock, connected.account, attempt)
                     future = runtime.submit(job)
-                    await asyncio.wait_for(channel.sent.get(), WAIT_S)
+                    await _sent_or_refused(channel, future)
                     runtime.receive(
                         session,
                         connected.answer(

@@ -23,6 +23,7 @@ from trader_domain.quality_publication import (
     NativeQualityPassPublication,
     NativeQualityUnavailableError,
     _copy_native_history,
+    copy_native_quality_pass,
 )
 
 
@@ -225,6 +226,48 @@ def test_copy_failure_before_cas_never_advances_accepted_history(
     assert _native(world).last_winner is not before.last_winner
 
 
+@pytest.mark.parametrize("race", ["clock", "closure"])
+def test_a_root_published_during_the_controller_copy_survives_the_native_install(
+    race: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Copy-on-write lost-update protection of the native install: the candidate is built from
+    # the staged Root, and the controller copy runs off the publication lock after every earlier
+    # currentness check, so only the install CAS can refuse a Root published during it.
+    world = prior._world(history=False)
+    assert world.source.produce_native_quality() is not None
+    before = _native(world)
+    roots: list[Any] = []
+
+    def copy(value: Any) -> Any:
+        if not roots:
+            assert world.repository._publication.acquire(blocking=False), "copy ran under lock"
+            world.repository._publication.release()
+            staged = world.repository._capture_root()
+            if race == "clock":
+                world.repository.clock_source().invalidate()
+            else:
+                world.source.writer.close_control(
+                    MarketControlKind.LINK_LOST, symbols=(prior.BTC.symbol,)
+                )
+            published = world.repository._capture_root()
+            assert published is not staged
+            roots.append(published)
+        return copy_native_quality_pass(value)
+
+    monkeypatch.setattr(controller, "copy_native_quality_pass", copy)
+    assert world.source.produce_native_quality() is None
+    assert len(roots) == 1
+    assert _native(world).last_winner is before.last_winner
+    assert _native(world).continuation is before.continuation
+    current = world.repository._capture_root()
+    if race == "clock":
+        assert current.clock is roots[0].clock
+    else:
+        assert current.market is not None
+        assert _market_blocked(current.market, _SourceFamily.INSTRUMENT, (prior.BTC.symbol,))
+
+
 @pytest.mark.parametrize("stage", ["discard", "end"])
 def test_cleanup_exception_after_cas_keeps_atomic_winner_and_history(
     stage: str,
@@ -306,27 +349,6 @@ def test_update_values_without_original_current_candidate_are_refused_before_cop
     assert called == []
     assert _native(world).last_winner is before.last_winner
     assert _native(world).continuation is before.continuation
-
-
-def test_replacing_transient_candidate_during_detach_stales_before_cas(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = prior._world(history=False)
-    assert world.source.produce_native_quality() is not None
-    before = _native(world)
-    original = _copy_native_history
-    replacement = object()
-
-    def copy(value: object) -> Any:
-        result = original(value)
-        monkeypatch.setattr(world.hub._publisher, "_native_quality_candidate", replacement)
-        return result
-
-    monkeypatch.setattr(controller, "_copy_native_history", copy)
-    assert world.source.produce_native_quality() is None
-    assert _native(world).last_winner is before.last_winner
-    assert _native(world).continuation is before.continuation
-    assert world.hub._publisher._native_quality_candidate is replacement
 
 
 def test_old_cleanup_never_erases_newer_nested_candidate(

@@ -840,7 +840,7 @@ def _observe_original_lifetime_refusal() -> Iterator[None]:
                     else None,
                     "same_market_fields": {
                         name: getattr(current.market, name) is getattr(expected.market, name)
-                        for name in ("governing", "observations", "fences", "native_quality")
+                        for name in ("observations", "fences", "native_quality")
                     }
                     if current is not None
                     and current.market is not None

@@ -68,6 +68,7 @@ from trader.store.repos.events import read_events
 from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_order_records as records_module
+from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
 from trader.sys.service.paper_funding import NativePaperFunding
@@ -2244,7 +2245,14 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
     *,
     observe_cost: bool = True,
     observe_pages: bool = False,
+    bind_economic: bool = False,
 ) -> AsyncIterator[_ControlledManualChain]:
+    """The actual original manual composition (risk, intake, plans, admission, records, engine).
+
+    ``bind_economic`` also binds the economic PRIMARY owners once, as NativePaperExecution
+    does after building its engine (financial.bind_entry with its contract prices), so the
+    original market observation can run; it is quiesced before the admission closes.
+    """
     case = active.case
     settings = case.runtime._settings
     initial_snapshot = case.owner.read(RiskBook.PAPER)
@@ -2620,9 +2628,20 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                     engine.bind_order_machine(records)
                     records.bind_engine(engine)
                     try:
-                        yield _ControlledManualChain(
-                            active, risk, intake, plans, admission, records, engine, cycle, intent
-                        )
+                        async with _economic_entry(
+                            active, records, plans, source, bind=bind_economic
+                        ):
+                            yield _ControlledManualChain(
+                                active,
+                                risk,
+                                intake,
+                                plans,
+                                admission,
+                                records,
+                                engine,
+                                cycle,
+                                intent,
+                            )
                     finally:
                         admission.close()
                 finally:
@@ -2635,6 +2654,32 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                 finally:
                     await _reap_new_market_peers(streams, prior_peers)
     cycle.finish()
+
+
+@asynccontextmanager
+async def _economic_entry(
+    active: read_cases._Active,
+    records: NativePaperOrderRecords,
+    plans: NativePaperPlans,
+    source: original_market_source.BinanceMarketSource,
+    *,
+    bind: bool,
+) -> AsyncIterator[None]:
+    """NativePaperExecution's own once-only economic binding (bind_entry with its contract
+    prices), quiesced and closed on exit; nothing when ``bind`` is False."""
+    if not bind:
+        yield
+        return
+    case = active.case
+    prices = NativePaperContractPrices(source, clock_bundle=case.clock)
+    try:
+        case.financial.bind_entry(records, plans, prices)
+        yield
+    finally:
+        try:
+            await case.financial.quiesce_economic()
+        finally:
+            prices.close()
 
 
 async def _reap_new_market_peers(
@@ -2680,7 +2725,7 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _controlled_manual_chain(active, initial_inputs) as chain,
+            _controlled_manual_chain(active, initial_inputs, bind_economic=True) as chain,
         ):
             key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
             before = active.case.owner.machine_snapshot()
@@ -2829,7 +2874,7 @@ def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: 
     async def scenario() -> None:  # noqa: PLR0915 -- Same complete real transaction lifetime.
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _controlled_manual_chain(active, initial_inputs) as chain,
+            _controlled_manual_chain(active, initial_inputs, bind_economic=True) as chain,
         ):
             key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
             deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S

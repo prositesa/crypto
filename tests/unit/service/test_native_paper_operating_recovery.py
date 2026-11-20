@@ -514,7 +514,7 @@ def test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph(
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
             actor_cases._controlled_manual_chain(
-                active, initial_inputs, observe_cost=False
+                active, initial_inputs, observe_cost=False, bind_economic=True
             ) as chain,
         ):
             key = await _complete_actual_not_sent(chain)

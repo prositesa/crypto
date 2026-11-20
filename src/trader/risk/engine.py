@@ -2656,7 +2656,7 @@ class RiskEngine:
                     # Moved or Stale: decide again on the latest book.
                 else:
                     return await self._recheck_exhausted(original, last, under)
-            _ = observe
+            await observe()
 
     async def _recheck_exhausted(
         self, original: TradeIntent, last: _Unit | None, under: _Under

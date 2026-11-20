@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_retry_observes_fresh.py --tb=line
+.......F                                                                 [100%]
+=================================== FAILURES ===================================
+E   assert "if _prepare_native_paper_entry is not wrapper:\n    raise InvalidCommit('PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED')" == 'await _observe_before_entry_lease()'
+      
+      - await _observe_before_entry_lease()
+      + if _prepare_native_paper_entry is not wrapper:
+      +     raise InvalidCommit('PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED')
+/work/tests/unit/risk/test_retry_observes_fresh.py:204: assert "if _prepare_native_paper_entry is not wrapper:\n    raise InvalidCommit('PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED')" == 'await _observe_before_entry_lease()'
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_retry_observes_fresh.py::test_the_native_entry_preparation_observes_before_it_takes_the_lease
+1 failed, 7 passed in 1.73s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T17:54:50.534189+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 137152, "steps": {"snapshot": {"exit": 0, "seconds": 84.1, "tail": "{\"files\": 2609, \"directories\": 203, \"skipped\": 0}", "files": 2609, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 7}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_retry_observes_fresh.py::test_the_native_entry_preparation_observes_before_it_takes_the_lease", "kind": "failed", "fingerprint": "ff43f52fd664e6539f9db4a3d77ed372fb99646f0853461c0beeacd2bc6982a8", "lines": ["E   assert \"if _prepare_native_paper_entry is not wrapper:\\n    raise InvalidCommit('PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED')\" == 'await _observe_before_entry_lease()'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_retry_observes_fresh.py::test_the_native_entry_preparation_observes_before_it_takes_the_lease
+RED MUTANT-PATHNEXT-0930024c-B: pytest-B: 2 finding(s)

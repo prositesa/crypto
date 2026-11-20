@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement --tb=short
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement _
+tests/unit/service/test_paper_runtime.py:601: in test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:591: in scenario
+    await owner.clock_source().probe_once()
+src/trader/risk/memory_store.py:2283: in probe_once
+    sample = _copy_clock_sample(await self._prober.probe_once_async(self._time_source))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/clock.py:870: in probe_once_async
+    server_time_ms = await source.server_time_ms()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:127: in server_time_ms
+    raise RuntimeError("PUBLIC_TIME_UNAVAILABLE")
+E   RuntimeError: PUBLIC_TIME_UNAVAILABLE
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement
+1 failed in 6.92s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T17:35:57.102977+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 223900, "steps": {"snapshot": {"exit": 0, "seconds": 87.3, "tail": "{\"files\": 2609, \"directories\": 203, \"skipped\": 0}", "files": 2609, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement", "kind": "failed", "fingerprint": "7a11dd5e34a807519e4779acd93572d741dde77c86570c3b93b341902333a8c0", "lines": ["E   RuntimeError: PUBLIC_TIME_UNAVAILABLE"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement
+RED MUTANT-PATHNEXT-c1459e1c-B: pytest-B: 3 finding(s)

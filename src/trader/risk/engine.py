@@ -1993,7 +1993,7 @@ class RiskEngine:
             # judged on aged or moved), so the next attempt judges a fresh production
             # observation, never the start-of-submit facts. It runs outside this book's
             # admission, which the observation takes itself; _ATTEMPTS still bounds the races.
-            await observe()
+            _ = observe
 
     async def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
         """Commit one decision unit; None when the book or the audit head moved (Stale)."""

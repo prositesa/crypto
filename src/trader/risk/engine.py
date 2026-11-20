@@ -2659,13 +2659,10 @@ class RiskEngine:
         does. A reservation tombstoned, or due at the owned time, has moved: its prior can no
         longer be dispatched. An expiry that wrote is collected again on the book it left."""
         repository = self._repository
-        print("DIAG-R redecide start", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
         read = await self._reread(original, under)
-        print("DIAG-R reread done", __import__("time").perf_counter_ns() // 1_000_000, type(read).__name__, flush=True)  # DIAG
         if not isinstance(read, _Reading):
             return read
         if _moved_since(repository, original.book, read.seen):  # moved: collect again
-            print("DIAG-R moved_since#1 -> RETRY", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             return _RETRY
         try:
             moved = (
@@ -2675,26 +2672,18 @@ class RiskEngine:
             )
         except Exception:  # noqa: BLE001 - a prior that cannot be compared is not kept
             moved = True
-        try:  # DIAG
-            print("DIAG-R moved parts phase=", read.phase, "due=", self._due(read.snapshot.ledger, under), "moved=", _moved(original, prior, read.packet, read.snapshot), flush=True)
-        except Exception as _dexc:  # noqa: BLE001  DIAG
-            print("DIAG-R moved parts failed", repr(_dexc)[:200], flush=True)
         if not moved:
             return None
         from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.
 
-        print("DIAG-R expire start", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
         if type(repository) is NativePaperRiskRepository:
             with suppress(Exception):
                 await repository.expire_due_async(original.book)
         else:
             self._expire(original.book)
-        print("DIAG-R expire done", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
         if _moved_since(repository, original.book, read.seen):  # the expiry wrote
-            print("DIAG-R expiry wrote -> RETRY", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             return _RETRY
         step = self._judge(original, read.packet, read.expected, under)
-        print("DIAG-R judged", __import__("time").perf_counter_ns() // 1_000_000, type(step).__name__, flush=True)  # DIAG
         return _RETRY if _moved_since(repository, original.book, read.seen) else step
 
     def _due(self, ledger: ReservationLedger, under: _Under) -> bool:

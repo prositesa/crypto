@@ -1,0 +1,281 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation -s --tb=short
+DIAG-Q eco.start 4463118
+DIAG-Q eco.before_tx 4463118
+DIAG-Q eco.pending_written 4463173
+DIAG-Q eco.tx_committed 4463186
+DIAG-Q pub.tx_enter 4464674
+DIAG-Q pub.admitted 4464682
+DIAG-Q pub.records_appended 4464695
+DIAG-Q pub.published_pending 4464712
+DIAG-Q pub.machine_previewed 4464713
+DIAG-Q pub.tx_committed 4464795
+DIAG-Q pub.issued 4464796
+DIAG-Q pub.resynced 4464929
+DIAG-Q helper.observe_start 4468313
+DIAG-Q mkt.start 4468359
+DIAG-Q mkt.admitted 4468359
+DIAG-Q op.start 4468420
+DIAG-Q op.captured 4468496
+DIAG-F flat cut_ledger= [] risk_ledger= [] economic_event= 1ab10afbd6e0 economic_seq= 3 risk_revision= 1 pools= [('0', '0')]
+DIAG-Q op.funding_refreshed 4468544
+DIAG-Q op.venue_locked 4468545
+DIAG-Q mkt.operation 4468545
+DIAG-Q ven.start 4468569
+DIAG-Q ven.loaded 4468607
+DIAG-Q ven.prepared 4468640
+DIAG-Q ven.digested 4468641
+DIAG-Q eco.start 4468887
+DIAG-Q eco.before_tx 4468910
+DIAG-Q eco.pending_written 4469172
+DIAG-Q eco.tx_committed 4469185
+DIAG-Q eco.sync_start 4469185
+DIAG-Q eco.synced 4469228
+DIAG-Q eco.captured 4469285
+DIAG-Q eco.machine 4469287
+DIAG-Q eco.accounted 4469327
+DIAG-Q mkt.refreshed 4469328
+DIAG-Q mkt.retired 4469329
+DIAG-Q helper.observed 4469330
+DIAG-Q helper.reads_refreshed 4469337
+DIAG-Q helper.evaluate_start 4469337
+DIAG-Q pub.tx_enter 4471582
+DIAG-Q pub.admitted 4471592
+DIAG-Q pub.records_appended 4471930
+DIAG-Q pub.published_pending 4472597
+DIAG-Q pub.machine_previewed 4472597
+DIAG-Q pub.tx_committed 4472640
+DIAG-Q pub.issued 4472642
+DIAG-Q pub.resynced 4473705
+DIAG-Q helper.evaluated 4473727
+DIAG-Q helper.observe_start 4473727
+DIAG-Q mkt.start 4473771
+DIAG-Q mkt.admitted 4473771
+DIAG-Q op.start 4473838
+DIAG-Q op.captured 4473953
+DIAG-F flat cut_ledger= [] risk_ledger= [('RESERVED', True)] economic_event= 858bb0ca395b economic_seq= 10 risk_revision= 2 pools= [('0', '0')]
+DIAG-Q op.funding_refreshed 4474006
+DIAG-Q op.venue_locked 4474007
+DIAG-Q mkt.operation 4474007
+DIAG-Q ven.start 4474038
+DIAG-Q ven.loaded 4474093
+DIAG-Q ven.prepared 4474126
+DIAG-Q ven.digested 4474140
+DIAG-Q eco.start 4474409
+DIAG-Q eco.before_tx 4474444
+DIAG-Q eco.pending_written 4474692
+DIAG-Q eco.tx_committed 4474705
+DIAG-Q eco.sync_start 4474706
+DIAG-Q eco.synced 4474814
+DIAG-Q eco.captured 4474878
+DIAG-Q eco.machine 4474880
+DIAG-Q eco.accounted 4474928
+DIAG-Q mkt.refreshed 4474929
+DIAG-Q mkt.retired 4474931
+DIAG-Q helper.observed 4474932
+DIAG-Q helper.reads_refreshed 4474939
+DIAG-Q helper.recheck_start 4474939
+Current thread 0x000073cb78ff96c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000073cb5b7fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000073cb5bfff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000073cb797fa6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000073cb79ffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000073cb7a7fc6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000073cb7affd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000073cb7b7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000073cb7bfff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000073cb8af62380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/fractions.py", line 714 in reverse
+  File "/work/src/trader_domain/paper_cash.py", line 189 in _evaluate
+  File "/work/src/trader_domain/paper_cash.py", line 265 in complete
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader_domain/paper_financial.py", line 583 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 577 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 72 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 577 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2130 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1072 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1224 in decode_decision_context
+  File "/work/src/trader/risk/memory_store.py", line 834 in _cash_copy
+  File "/work/src/trader/risk/memory_store.py", line 928 in _receipt
+  File "/work/src/trader/risk/native_paper.py", line 4192 in lookup
+  File "/work/src/trader/risk/engine.py", line 2576 in _prior
+  File "/work/src/trader/risk/engine.py", line 1430 in recheck
+  File "/work/src/trader/execution/intake.py", line 162 in _decide
+  File "/work/src/trader/execution/intake.py", line 145 in recheck
+  File "/work/src/trader/execution/engine.py", line 976 in _preconditions
+  File "/work/src/trader/execution/engine.py", line 694 in _submit
+  File "/work/src/trader/execution/engine.py", line 670 in submit
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 3118 in _submit_or_preserve_refusal
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2743 in scenario
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2793 in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+DIAG-Q recheck.reread_start 4475583
+DIAG-Q recheck.reread_done 4475829
+DIAG-Q pub.tx_enter 4475909
+DIAG-Q pub.admitted 4475910
+DIAG-Q pub.records_appended 4475913
+DIAG-Q pub.published_pending 4475920
+DIAG-Q pub.machine_previewed 4475920
+DIAG-Q pub.tx_committed 4475928
+DIAG-Q pub.issued 4475928
+DIAG-Q pub.resynced 4477685
+DIAG-Q helper.observe_start 4477701
+DIAG-Q mkt.start 4477747
+DIAG-Q mkt.admitted 4477747
+DIAG-Q op.start 4477818
+DIAG-Q op.captured 4477937
+DIAG-F flat cut_ledger= [('RESERVED', True)] risk_ledger= [('EXPIRED', True)] economic_event= cc261a5d31cc economic_seq= 15 risk_revision= 3 pools= [('82.76', '0')]
+DIAG-Q mkt.retired 4477978
+F
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2793: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2743: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3118: in _submit_or_preserve_refusal
+    report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:670: in submit
+    return await self._submit(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:694: in _submit
+    rechecked = await self._preconditions(intent)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:976: in _preconditions
+    prior = await self._intake.recheck(prior, occupancy)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/intake.py:145: in recheck
+    result = await self._decide(record.intent, occupancy, prior.answer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/intake.py:162: in _decide
+    else await self._risk_gate.recheck(intent, prior)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1446: in recheck
+    return await self._recheck_admitted(original, prior, receipt, under, lease)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:2659: in _recheck_admitted
+    await observe()
+tests/unit/service/test_native_paper_order_records.py:3034: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2197: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2355: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2298: in _new_market_operation
+    self._check_flat_market_source(read_source, machine)
+src/trader/sys/service/paper_financial_source.py:2257: in _check_flat_market_source
+    raise NativePaperFinancialUnavailableError(
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+1 failed in 25.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T16:28:27.126571+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 311024, "steps": {"snapshot": {"exit": 0, "seconds": 83.5, "tail": "{\"files\": 2609, \"directories\": 203, \"skipped\": 0}", "files": 2609, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 28.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "5bea13c7a5cdc08e5e43c10484be9c216fcc64e14fb9f473f7bd7f9ff9b074f0", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+RED DIAG-PATHNEXT-74f53ca6-B: pytest-B: 3 finding(s)

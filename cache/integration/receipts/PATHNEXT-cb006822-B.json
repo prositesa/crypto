@@ -1,0 +1,62 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-cb006822",
+ "label": "PATHNEXT-cb006822-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-cb006822-B",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_native_paper_order_records.py",
+  "tests/unit/service/test_native_paper_service.py",
+  "tests/unit/service/test_fresh_facts_at_recheck.py",
+  "tests/unit/service/test_observe_reserved_not_sent.py",
+  "tests/unit/risk/test_retry_observes_fresh.py",
+  "tests/unit/risk/test_commit_admission.py",
+  "tests/unit/risk/test_judge_validates_once.py",
+  "tests/unit/store/test_paper_commit_admission_placement.py",
+  "tests/unit/paper/test_validate_at_boundary.py",
+  "tests/unit/paper/test_financial_job_scope.py",
+  "tests/unit/service/test_paper_funding.py",
+  "tests/unit/service/test_paper_funding_cut_currentness.py",
+  "tests/hardening",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-20T15:33:01Z",
+  "head": "cb006822ee4984837c8766f855d9329ee1abf08b",
+  "tree": "b802f4efc28bf42dafcfb345aa151b36bbc6d9e0",
+  "status_porcelain": [],
+  "tracked_files": 2608,
+  "tracked_index_sha256": "eb515fea1831e257191937022c98ef008873ed0dcdddf16c2d8c62f14532d5d1"
+ },
+ "after": {
+  "utc": "2026-11-20T16:15:16Z",
+  "head": "cb006822ee4984837c8766f855d9329ee1abf08b",
+  "tree": "b802f4efc28bf42dafcfb345aa151b36bbc6d9e0",
+  "status_porcelain": [],
+  "tracked_files": 2608,
+  "tracked_index_sha256": "eb515fea1831e257191937022c98ef008873ed0dcdddf16c2d8c62f14532d5d1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-bound]",
+  "  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_continuous_original_mark_advances_without_retimestamping_the_issued_cut[equal_decimal]",
+  "RED PATHNEXT-cb006822-B: pytest-B: 31 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

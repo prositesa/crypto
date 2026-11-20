@@ -949,21 +949,6 @@ def _journal_capture_current(captured: _NativePaperJournalInput, *, caller: bool
     if type(owner) is not owner_type or type(owner.state) is not state_type:
         raise InvalidCommit("PAPER_JOURNAL_UNISSUED_CAPTURE_ACTOR")
     lease = owner.state.tasks.get(task)
-    print("DIAG-JC lease_type=", type(lease).__name__, "lease_ne=", lease is not captured.lease, "lease_task_ne=", type(lease) is _ActorTask and lease.task() is not task, "lease_engine_ne=", type(lease) is _ActorTask and lease.engine() is not engine, "state_engine_none=", owner.state.engine is None, "repo_ne=", owner.repository is not captured.repository, "root_ne=", captured.repository._capture_root() is not captured.root, "caller_task_ne=", caller and asyncio.current_task() is not task, "caller=", caller, flush=True)  # DIAG
-    lease = owner.state.tasks.get(task)
-    _dparts = (  # DIAG
-        ("lease_type", type(lease) is not _ActorTask),
-        ("lease_ne", lease is not captured.lease),
-        ("lease_task", type(lease) is _ActorTask and lease.task() is not task),
-        ("lease_engine", type(lease) is _ActorTask and lease.engine() is not engine),
-        ("state_engine_none", owner.state.engine is None),
-        ("state_engine_ne", owner.state.engine is not None and owner.state.engine() is not engine),
-        ("repo_ne", owner.repository is not captured.repository),
-        ("root_ne", captured.repository._capture_root() is not captured.root),
-        ("caller_task", bool(caller and asyncio.current_task() is not task)),
-    )
-    if any(_dv for _dn, _dv in _dparts):  # DIAG
-        print("DIAG-JC2 failing", [_dn for _dn, _dv in _dparts if _dv], "caller=", caller, "thread=", __import__("threading").current_thread().name, flush=True)
     if (
         type(lease) is not _ActorTask
         or lease is not captured.lease

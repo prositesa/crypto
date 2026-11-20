@@ -2218,7 +2218,7 @@ class NativePaperFinancialSource:
             or machine.dispatches
             or machine.dispatch_states
             or source.risk_publication_id != machine.publication_id
-            or projection.reservation_ledger.items
+            or not _only_committed_not_dispatched(projection.reservation_ledger)
             or cut.unpublished_scopes
             or cut.inputs.flows
             or cut.settlements

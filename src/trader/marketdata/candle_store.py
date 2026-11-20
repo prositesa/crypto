@@ -259,14 +259,6 @@ class TaskResult(StrEnum):
     """The symbol is not tracked any more, or the answer was for another series."""
 
 
-_DIAG_PUT: dict = {}  # DIAG
-_DIAG_STAGE: dict = {}  # DIAG
-
-
-def _diag(d, k):  # DIAG
-    d[k] = d.get(k, 0) + 1
-
-
 class PutKind(StrEnum):
     """What the store did with one closed bar."""
 
@@ -799,7 +791,6 @@ class CandleStore:
         """
         pending = self._source_raw_contract
         if candle.timeframe is not Timeframe.M1 or pending is None or pending[2] is not candle:
-            _diag(_DIAG_STAGE, (sym.symbol, "not_m1_or_no_pending"))  # DIAG
             return
         event, receipt, _candidate = pending
         previous = frame.contract_price
@@ -813,7 +804,6 @@ class CandleStore:
                 and not event.closed
             )
         ):
-            _diag(_DIAG_STAGE, (sym.symbol, "older_than_held"))  # DIAG
             return
         price = OwnedContractPrice(
             InstrumentKey(sym.venue, sym.symbol),
@@ -827,7 +817,6 @@ class CandleStore:
         producer = self._source_operations
         sink = cast("_ContractViewSink | None", producer._sink)  # noqa: SLF001 - fixed native producer/controller private protocol
         if sink is not None and sink._contract_source_view() is None:  # noqa: SLF001 - fixed native producer/controller private protocol
-            _diag(_DIAG_STAGE, (sym.symbol, "sink_unbound"))  # DIAG
             return  # The Source is not bound yet: nothing is staged before its first capture.
         invocation = producer._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
             _SourceFamily.SERIES,
@@ -840,7 +829,6 @@ class CandleStore:
             frame.contract_published = None
             self._source_contract_terminal = invocation, price
             result = producer._complete(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
-            _diag(_DIAG_STAGE, (sym.symbol, "complete", str(result), sink is not None))  # DIAG
             if result is MarketSourcePublishStatus.PUBLISHED and sink is not None:
                 frame.contract_published = _issued_contract_row(sink, price)
         except BaseException:
@@ -863,8 +851,6 @@ class CandleStore:
         self._source_aggregate_changes.append(source_changes)
         try:
             kind = self._put(sym, frame, candle)
-            if candle.timeframe is Timeframe.M1:  # DIAG
-                _diag(_DIAG_PUT, (candle.symbol, kind.value, candle.open_time_ms))
             if kind not in (PutKind.ADDED, PutKind.REPLACED):
                 return
             self._sync_gaps(frame, mono_ns)

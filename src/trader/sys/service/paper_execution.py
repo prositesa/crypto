@@ -348,6 +348,20 @@ class NativePaperExecution:
                           "reasons=", [getattr(r, "value", r) for r in _dv.reasons],
                           "codes=", [getattr(c, "value", c) for c in _dv.ntc_codes],
                           "inputs=", [(i.kind.value, i.state.value, i.status.value, [r.value for r in i.reasons], i.evidence) for i in _dv.inputs], flush=True)
+                    try:
+                        from trader_domain.candles import Timeframe as _DTF  # noqa
+                        _dc = self._hub.candles
+                        _cov = {}
+                        for _dtf in _DTF:
+                            _c = None if _dc is None else _dc.coverage(_dkey.symbol, _dtf)
+                            _cov[_dtf.value] = None if _c is None else (_c.count, _c.incomplete, len(_c.gaps), [ (g.start_ms, g.end_ms) if hasattr(g, "start_ms") else repr(g)[:60] for g in list(_c.gaps)[:2]])
+                        _kp = self._hub.diagnostics().keeper
+                        print("DIAG-B4 candles key=", _dkey.symbol, "coverage=", _cov,
+                              "keeper=", None if _kp is None else {k: getattr(_kp, k) for k in ("bootstraps_started", "bootstraps_complete", "bootstraps_partial", "bootstrap_pages", "clock_unusable", "plan_refused", "crashes")},
+                              "counters=", None if _dc is None else {k: getattr(_dc._counters, k) for k in ("klines_seen", "closed_seen", "forming_seen", "untracked", "rejected_bars") if hasattr(_dc._counters, k)},
+                              "rejects=", None if _dc is None else repr(getattr(_dc, "_rejects", None))[:400], flush=True)
+                    except Exception as _dexc:  # noqa
+                        print("DIAG-B4 failed", repr(_dexc), flush=True)
                 raise
             self._wake.clear()
 

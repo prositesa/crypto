@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/safebox/gate/test_si5c_system.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_serial.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_root_namespace_view.py
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................s............... [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+...........................................                              [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:651: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+1986 passed, 1 skipped in 405.18s (0:06:45)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T01:50:53.979703+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 337160, "steps": {"snapshot": {"exit": 0, "seconds": 29.1, "tail": "{\"files\": 2490, \"directories\": 204, \"skipped\": 0}", "files": 2490, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 407.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1986, "skipped": 1}, "deselected": 0, "failures": [], "skips": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1}, "skip_ids": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": ["tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"]}}}}}
+GREEN PRE-legb-c440ec4f-B: pytest-B

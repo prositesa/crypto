@@ -1200,7 +1200,7 @@ MV per-message cost). Deployed only by `sync_state.py deploy` from the laptop, t
   - Markets list per (venue, family) with filters; positions per product: spot holdings (bot-owned and foreign apart, cost,
     stop), margin pairs (collateral, debt, accrued interest, liquidation price after H, margin level), options (legs, Greeks,
     structure max loss, days to expiry, settlement asset), events, spreads; orders per product;
-  - the MANUAL Trade page per product (readme :136 symbol lock widened to coin and product): spot buy/sell capped at bot-owned and
+  - [SIMPLIFIED by RULES-REVIEW-20261120 #44: the first version of the manual Trade page per product offers Limit, Market, Stop, TP/SL and Close as single orders; the options structure builder and every other order option come in a later version; the symbol lock and the ON/READY rule stay.] the MANUAL Trade page per product (readme :136 symbol lock widened to coin and product): spot buy/sell capped at bot-owned and
     manual lots; margin entry showing the borrow, the interest bound and the liquidation price; dated futures with the expiry
     countdown; options chain picker and structure builder with the exact max-loss preview; every manual order goes through decide()
     and sbox (MANUAL book, G5) and only on a product that is ON and READY (C-FV15);
@@ -1987,6 +1987,7 @@ Acceptance: GATE (a), (b). Must NOT: change a gate threshold.
 
 ---------------------------------------------------------------------------------------------------
 ### FV27 Portal: the switch matrix wiring, positions and orders per product, the manual Trade page per product (L; gate a, c; main tree)
+SIMPLIFIED by RULES-REVIEW-20261120 #44 (user 2026-11-20): the manual Trade page per product starts with Limit, Market, Stop, TP/SL and Close; the options structure builder, its test "structure max-loss preview equals FV3" and mutation M27-2 move to its later version. Everything else in FV27 is unchanged.
 Slot: after MV28, KR23, SI8, FV4 and, per product group, that group's FV22 part (the new futures kinds show in the existing futures
 views with their family label and expiry countdown, so the FUT group does not wait for FV27).
 
@@ -2506,3 +2507,7 @@ Required evidence for each (phase,project,scope): named owner and exact owning t
 Reuse qualified existing evidence while its inputs/scope are unchanged. Do not repeat passed work just for this checklist and do not weaken UNKNOWN/risk/SafeBox/no-tools/license boundaries to force installation. ADOPTED must prove actual integration/use and acceptance. REFERENCE_ONLY must prove the useful completed reference delivery. NOT_SELECTED requires measured incompatibility/no incremental benefit or confirmed legal/resource constraint, an explicit reviewed rationale and required capability covered elsewhere; it is not equivalent to successful integration. License-pending, unmeasured, unimplemented, untested or unexplained items stay OPEN/BLOCKING for that phase; obtain an explicit user scope amendment if the obligation cannot be satisfied rather than silently dropping it. No new runtime/gate command is invented by this documentation rule.
 
 Record the per-phase checklist, all blockers and linked evidence in the existing phase acceptance/evidence and current HANDOFF task row before phase closure. The responsible integrated reviewer checks completeness against the allocation; a final report must distinguish adopted/reference/not-selected/open counts without claiming all seventeen installed. Current5/6 priority and existing owners remain; existing closed1-4 are not reopened, and later work proceeds in dependency order. No LIVE/paid call, automatic external registration, credential import, router act or extra source lease is authorized.
+
+## AMENDMENT RULES-REVIEW-20261120 - the user's seven chosen rule-review items
+
+Authority: docs/spec/readme-answers.md decision RULES-REVIEW-20261120 (user 2026-11-20). #44 (SIMPLIFIED): the manual Trade page per product starts with Limit, Market, Stop, TP/SL and Close as single orders; the options structure builder and every other order option come later. Marked in place in section 8 (core portal) and FV27. The symbol lock, Q-FV-15 and C-FV15 are unchanged.

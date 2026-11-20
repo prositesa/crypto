@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-32/_wf/mut-f807ea8b",
+ "label": "DIAG-S01BR-MUTC-f807ea8b-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01BR-MUTC-f807ea8b-A",
+  "--",
+  "tests/unit/marketdata/test_quality_publication.py",
+  "tests/unit/ctl/test_native_quality_pass_construction.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:28:41Z",
+  "head": "f807ea8bd503789a591b05f875d91bc0da0915f9",
+  "tree": "a2b9df781d28adbd104e5d677178849e49f939ee",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "b0098608671c1d3dd2c879c14af9d6022d5f662ce7a44a8d90e75a56952e19f0"
+ },
+ "after": {
+  "utc": "2026-11-20T02:30:15Z",
+  "head": "f807ea8bd503789a591b05f875d91bc0da0915f9",
+  "tree": "a2b9df781d28adbd104e5d677178849e49f939ee",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "b0098608671c1d3dd2c879c14af9d6022d5f662ce7a44a8d90e75a56952e19f0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[repeated-row-ValueError-a producing instrument repeats]",
+  "  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[None]",
+  "  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[DEGRADED]",
+  "  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[NO_TRADE]",
+  "RED DIAG-S01BR-MUTC-f807ea8b-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

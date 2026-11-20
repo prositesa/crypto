@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-32/_wf/mut-04c4fb57",
+ "label": "DIAG-S01BR-MUTE-04c4fb57-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01BR-MUTE-04c4fb57-A",
+  "--",
+  "tests/unit/marketdata/test_quality_publication.py",
+  "tests/unit/ctl/test_native_quality_pass_construction.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:33:01Z",
+  "head": "04c4fb57d6e7b0b73c38b96cac12f99755056c7a",
+  "tree": "df7da974aa81e51b3abccca75c5fd9ec57780165",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "1737ffd060953d0d2076f472a47188ede8d10cb3d8c1701a24b98b93edeae4cc"
+ },
+ "after": {
+  "utc": "2026-11-20T02:34:32Z",
+  "head": "04c4fb57d6e7b0b73c38b96cac12f99755056c7a",
+  "tree": "df7da974aa81e51b3abccca75c5fd9ec57780165",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "1737ffd060953d0d2076f472a47188ede8d10cb3d8c1701a24b98b93edeae4cc"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[rows-list-TypeError-an exact tuple is required]",
+  "  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_refuses_a_native_pass_that_breaks_one_invariant[rows-list-TypeError-an exact tuple is required]",
+  "RED DIAG-S01BR-MUTE-04c4fb57-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

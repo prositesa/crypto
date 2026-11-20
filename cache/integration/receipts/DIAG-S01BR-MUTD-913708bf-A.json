@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-32/_wf/mut-913708bf",
+ "label": "DIAG-S01BR-MUTD-913708bf-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01BR-MUTD-913708bf-A",
+  "--",
+  "tests/unit/marketdata/test_quality_publication.py",
+  "tests/unit/ctl/test_native_quality_pass_construction.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:30:56Z",
+  "head": "913708bfcd55a1e6e567909e89fa8692978c16c2",
+  "tree": "b85e6084e1c2a31eee256eaecfc1062535f9808c",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "84f32437ff38f4b0b284a2b28e828cc51ef6669dc4761c4fc80ea73ae259aaf5"
+ },
+ "after": {
+  "utc": "2026-11-20T02:32:34Z",
+  "head": "913708bfcd55a1e6e567909e89fa8692978c16c2",
+  "tree": "b85e6084e1c2a31eee256eaecfc1062535f9808c",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "84f32437ff38f4b0b284a2b28e828cc51ef6669dc4761c4fc80ea73ae259aaf5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[row-final-time-ValueError-a symbol judgment has another original time]",
+  "  - failed: tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[row-provisional-time-ValueError-a symbol judgment has another original time]",
+  "  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_refuses_a_native_pass_that_breaks_one_invariant[row-final-time-ValueError-native quality original evaluation differs]",
+  "  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_refuses_a_native_pass_that_breaks_one_invariant[row-provisional-time-ValueError-native quality original evaluation differs]",
+  "RED DIAG-S01BR-MUTD-913708bf-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

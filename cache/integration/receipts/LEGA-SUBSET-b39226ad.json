@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_dfaad4ed-5ce-1/_wf/pg-b39226ad",
+ "label": "LEGA-SUBSET-b39226ad",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "LEGA-SUBSET-b39226ad",
+  "--",
+  "tests/architecture",
+  "tests/unit/config/test_static_rules.py",
+  "tests/unit/config/test_bootstrap.py",
+  "tests/unit/ctl/test_entry.py",
+  "tests/unit/ctl/test_market_entry.py",
+  "tests/unit/store/test_database_names.py",
+  "tests/unit/scaffold/test_sync_state.py::test_byte_exact_round_trip_through_the_state",
+  "tests/unit/scanner/test_scanner_goldens.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T01:39:12Z",
+  "head": "b39226ad9d62fdc327e41dc71dce00d96f4555f4",
+  "tree": "d259d5c297d410e31c8fa9184dcf3200828a2a06",
+  "status_porcelain": [],
+  "tracked_files": 2489,
+  "tracked_index_sha256": "b67973de49771884d770f4acf54c6a911be06b07d39e63262dc4a33cf4219fcc"
+ },
+ "after": {
+  "utc": "2026-11-20T01:47:27Z",
+  "head": "b39226ad9d62fdc327e41dc71dce00d96f4555f4",
+  "tree": "d259d5c297d410e31c8fa9184dcf3200828a2a06",
+  "status_porcelain": [],
+  "tracked_files": 2489,
+  "tracked_index_sha256": "b67973de49771884d770f4acf54c6a911be06b07d39e63262dc4a33cf4219fcc"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN LEGA-SUBSET-b39226ad: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

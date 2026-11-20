@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_dfaad4ed-5ce-1/_wf/pg-c440ec4f",
+ "label": "PRE-legb-c440ec4f-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-legb-c440ec4f-B",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T01:50:48Z",
+  "head": "c440ec4f4c09f003e37aa2fa3286f1df61499909",
+  "tree": "16c6188229acc92b1f0daa9deaa4e5066829cd3c",
+  "status_porcelain": [],
+  "tracked_files": 2489,
+  "tracked_index_sha256": "6953038d9bec1c798aafb16d23fba6971f0f2ea72d23965dcdc1eafc736f366b"
+ },
+ "after": {
+  "utc": "2026-11-20T01:58:13Z",
+  "head": "c440ec4f4c09f003e37aa2fa3286f1df61499909",
+  "tree": "16c6188229acc92b1f0daa9deaa4e5066829cd3c",
+  "status_porcelain": [],
+  "tracked_files": 2489,
+  "tracked_index_sha256": "6953038d9bec1c798aafb16d23fba6971f0f2ea72d23965dcdc1eafc736f366b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-legb-c440ec4f-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -3,12 +3,13 @@
   "sync-backup/win-naji/claude-p6v-impl-0de2073a",
   "sync-backup/win-naji/claude/p5-fix-ctl-bridge-diag",
   "sync-backup/win-naji/claude/p5-fix-ctl-bridge-mutant",
-  "sync-backup/win-naji/claude/p5-simplify-w1-s01b-validate-once",
   "sync-backup/win-naji/claude/p5-simplify-w1-s04-md-candle-hub",
   "sync-backup/win-naji/claude/p5-timing-target",
   "sync-backup/win-naji/claude/p6-base-oracle-pin",
   "sync-backup/win-naji/claude/p6-portal-fix",
   "sync-backup/win-naji/claude/p6-version-oracle-pin",
+  "sync-backup/win-naji/claude/rule-files-small",
+  "sync-backup/win-naji/claude/rules-review-seven-removals",
   "sync-backup/win-naji/claude/wsh-alhalah-9f4dad",
   "sync-backup/win-naji/codex/p8-type-target",
   "sync-backup/win-naji/kimi/p6-cli-bundle",
@@ -24,9 +25,11 @@
   "sync-backup/win-naji/s05br-mut2",
   "sync-backup/win-naji/s15-repair-18",
   "sync-backup/win-naji/t56-work",
+  "sync-backup/win-naji/tmp-s04-mutants",
   "sync-backup/win-naji/w1-s01-repair-14",
   "sync-backup/win-naji/w1-s03-repair-16",
   "sync-backup/win-naji/w2-s06-repair-25",
+  "sync-backup/win-naji/worktree-agent-a25d472d22986b08d",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-1",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-10",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-12",
@@ -46,6 +49,7 @@
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-29",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-3",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-30",
+  "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-32",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-4",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-5",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-7",
@@ -71,12 +75,11 @@
   "sync-backup/win-naji/worktree-wf_d04ccb39-f71-2",
   "sync-backup/win-naji/worktree-wf_d04ccb39-f71-3",
   "sync-backup/win-naji/worktree-wf_dfaad4ed-5ce-1",
-  "sync-backup/win-naji/worktree-wf_dfaad4ed-5ce-2",
-  "sync-backup/win-naji/worktree-wf_dfaad4ed-5ce-3"
+  "sync-backup/win-naji/worktree-wf_dfaad4ed-5ce-2"
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "47cd79b06f9923c06af94f8916bb4f64cda1bfbe",
+ "commit": "48eda2b3a080063c53a383702fd0eaaac6c6bded",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -223803,7 +223806,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "47cd79b06f9923c06af94f8916bb4f64cda1bfbe",
+   "commit": "48eda2b3a080063c53a383702fd0eaaac6c6bded",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -227613,7 +227616,7 @@
   },
   {
    "branch": "worktree-wf_223dc7c7-6fa-21",
-   "commit": "cdc9238a0e06305b25613881ec3d87986c75715b",
+   "commit": "3ac78f750c63d0c66dd8f623e4a8a123e46f42cb",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_223dc7c7-6fa-21"
   },
@@ -227673,7 +227676,7 @@
   },
   {
    "branch": "claude/p5-simplify-w1-s01b-validate-once",
-   "commit": "98098643fe0501d76e4b0bf564f916851a6eba2a",
+   "commit": "444a2c9a5ab4e7481d16358b5d26f0fa7dc9fb08",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_223dc7c7-6fa-26"
   },
@@ -227684,10 +227687,40 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_223dc7c7-6fa-27"
   },
   {
+   "branch": "claude/p5-simplify-w1-s04-md-candle-hub",
+   "commit": "2ce4f89a496af7d3bcce418d18710f2d6e5d5b6d",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_223dc7c7-6fa-28"
+  },
+  {
+   "branch": "",
+   "commit": "2ce4f89a496af7d3bcce418d18710f2d6e5d5b6d",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_223dc7c7-6fa-28\\_wf\\pg-2ce4f89a"
+  },
+  {
+   "branch": "p5-simplify-merge-w2s06",
+   "commit": "0e049cf12abec3ae471498ecc83354575b86d701",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_223dc7c7-6fa-29"
+  },
+  {
    "branch": "claude/p5-simplify-w1-s02-store-health",
    "commit": "63117f6933b550dc02783e704c4619efba224ff7",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_223dc7c7-6fa-3"
+  },
+  {
+   "branch": "p5-simplify-merge-s07",
+   "commit": "83b9e0ee747b12dca46678bee93b9afbb70cdb03",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_223dc7c7-6fa-30"
+  },
+  {
+   "branch": "worktree-wf_223dc7c7-6fa-32",
+   "commit": "48eda2b3a080063c53a383702fd0eaaac6c6bded",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_223dc7c7-6fa-32"
   },
   {
    "branch": "claude/p5-simplify-w1-s03-exec-metadata",
@@ -227880,6 +227913,30 @@
    "commit": "05580d3feb8f6b5925218440a96ac95c8ea27377",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_d04ccb39-f71-3"
+  },
+  {
+   "branch": "claude/tool-leg-b-full",
+   "commit": "c440ec4f4c09f003e37aa2fa3286f1df61499909",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_dfaad4ed-5ce-1"
+  },
+  {
+   "branch": "",
+   "commit": "b39226ad9d62fdc327e41dc71dce00d96f4555f4",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_dfaad4ed-5ce-1\\_wf\\pg-b39226ad"
+  },
+  {
+   "branch": "",
+   "commit": "c440ec4f4c09f003e37aa2fa3286f1df61499909",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_dfaad4ed-5ce-1\\_wf\\pg-c440ec4f"
+  },
+  {
+   "branch": "claude/rule-files-small",
+   "commit": "ac215d4cfa11d99e85c62a84b9c86fc25adcdb52",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_dfaad4ed-5ce-2"
   },
   {
    "branch": "claude/p15-retune-design-r2b",

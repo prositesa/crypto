@@ -3,6 +3,13 @@
 Only source is parsed: no product imports or execution. Names use lexical bindings;
 independent pins come from literal assertions in the same scope or collected tests.
 Dynamic aliases, dynamic factories and arbitrary helper proof are not inferred.
+
+Scope (user decision LEGENDARY-HOME-ROUTER-20261120, removal 3): the 'unpinned subject constant'
+finding covers only financial values and hard limits: a constant whose UPPER name holds a
+financial/limit word of FINANCIAL_WORDS as a whole underscore-separated word (plural allowed), or
+that is defined in a financial module (financial_module). Every other constant is out of scope.
+The fixture-size check is unchanged. findings(in_scope=...) exists only for the selfcheck: it
+replays the pin machinery over every constant and runs the scope mutants.
 """
 import ast
 import hashlib
@@ -19,6 +26,60 @@ SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
 PATH_TYPES = {"pathlib.Path", "pathlib.PurePath", "pathlib.PurePosixPath", "pathlib.PosixPath"}
 # Names a validation-only __post_init__ never uses: they assign, delete or reach around it.
 POST_INIT_BANNED = {"setattr", "delattr", "vars", "exec", "eval", "globals", "locals", "object", "super", "__import__", "compile"}
+# LEGENDARY-HOME-ROUTER-20261120 (3): the words and modules that put a subject constant in scope.
+FINANCIAL_WORDS = (
+    "LIMIT", "MAX", "MIN", "CAP", "FEE", "BPS", "SLIPPAGE", "LEVERAGE", "MARGIN", "PRICE", "QTY", "QUANTITY",
+    "NOTIONAL", "SIZE", "LOSS", "DRAWDOWN", "EXPOSURE", "RISK", "STOP", "TAKE_PROFIT", "FUNDING", "EQUITY",
+    "BALANCE", "CASH", "NAV",
+)
+FINANCIAL_MODULES = ("exec_plan", "paper_financial", "paper_cash", "virtual_account", "fees")
+
+
+def _word_forms(word):
+    # MAX/MIN: also MAXIMUM/MINIMUM, never MINS (minutes); every other word: its plural forms.
+    if word in ("MAX", "MIN"):
+        return {word, word + "IMUM"}
+    forms = {word, word + "S", word + "ES"}
+    if word.endswith("Y"):
+        forms.add(word[:-1] + "IES")
+    return forms
+
+
+def financial_name(ref):
+    """An UPPER component of the reference holds a financial/limit word as whole words (ADMIN is not MIN)."""
+    for part in ref.split(".")[1:]:
+        if not UPPER.fullmatch(part):
+            continue
+        tokens = part.split("_")
+        for word in FINANCIAL_WORDS:
+            *head, last = word.split("_")
+            for i in range(len(tokens) - len(head)):
+                if tokens[i:i + len(head)] == head and tokens[i + len(head)] in _word_forms(last):
+                    return True
+    return False
+
+
+def financial_module(ref):
+    """The reference is defined in a financial module: src/trader/risk/, src/trader_domain/risk*, or a
+    module named (or prefixed) exec_plan, paper_financial, paper_cash, virtual_account, fees."""
+    parts = ref.split(".")
+    if parts[-1] in ("value", "name"):
+        parts = parts[:-1]
+    modules = parts[:-1]
+    if modules[:2] == ["trader", "risk"]:
+        return True
+    if len(modules) > 1 and modules[0] == "trader_domain" and modules[1].startswith("risk"):
+        return True
+    return any(part == m or part.startswith(m + "_") for part in modules for m in FINANCIAL_MODULES)
+
+
+def financial_scope(ref):
+    return financial_name(ref) or financial_module(ref)
+
+
+def every_constant(ref):
+    # The scope before 2026-11-20; the selfcheck uses it to replay the pin machinery and as a mutant.
+    return True
 
 
 
@@ -33,7 +94,7 @@ CONTROLFLOW_FUNCTIONS = {
 CONTROLFLOW_COMPARE = "f67ac5238557993d57d956e328399c4beaadb03ada330909d4095708ed0357c9"
 CONTROLFLOW_REFERENCE = "trader_domain.brain_specs.SPECS"
 
-def findings(source, path, added=None, read_module=None):
+def findings(source, path, added=None, read_module=None, in_scope=financial_scope):
     tree = ast.parse(source)
     parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     scope_of, outer, bindings = {}, {tree: None}, {tree: {}}
@@ -761,7 +822,7 @@ def findings(source, path, added=None, read_module=None):
         parent = parents.get(node)
         # Inspect only the completed attribute path, not its module/instance receiver.
         receiver = isinstance(parent, ast.Attribute) and parent.value is node
-        if k and not receiver and not is_pinned(k, node) and not alias_binding(node):
+        if k and in_scope(k) and not receiver and not is_pinned(k, node) and not alias_binding(node):
             results.append(f"{path}:{line}: unpinned subject constant {k} in fixture/row/oracle")
         if isinstance(node, ast.Call) and builtin(node.func, WRAPPERS):
             for arg in node.args:
@@ -925,11 +986,49 @@ def selfcheck():
         "entry_other_entry": (registry + "assert subject.PAIRS['a', 1] is subject.Alpha\nrows=[subject.PAIRS['b', 1]]\n", True),
         "entry_not_whole": (registry + "assert subject.PAIRS['a', 1] is subject.Alpha\nrows=[subject.PAIRS]\n", True),
     }
+    # The pin machinery above is replayed over EVERY constant (its fixtures use generic names); the
+    # financial scope of the guard itself is proved by the scope controls and mutants below.
     for name, (source, expected) in checks.items():
-        got = findings(source, name, {1} if name == "added_only" else None, modules.get)
+        got = findings(source, name, {1} if name == "added_only" else None, modules.get, in_scope=every_constant)
         if bool(got) != expected:
             raise AssertionError((name, got, expected))
-    return len(checks)
+    # LEGENDARY-HOME-ROUTER-20261120 (3): the DEFAULT scope covers only financial values and hard limits.
+    modules["trader_domain.brain_catalog"] = "from enum import Enum\nclass ProviderId(Enum):\n    CLAUDE_CLI = 'claude'\n"
+    scoped = {
+        # positive: an unpinned financial limit constant stays RED (by name, by module)
+        "scope_financial_limit": (prefix + "rows = [subject.MAX_LEVERAGE]\n", True),
+        "scope_single_word": (prefix + "rows = [subject.LEVERAGE]\n", True),
+        "scope_plural_word": (prefix + "rows = [subject.QUANTITIES]\n", True),
+        "scope_two_part_word": (prefix + "rows = [subject.DEFAULT_TAKE_PROFIT]\n", True),
+        "scope_risk_module": ("from trader.risk import cash as subject\nrows = [subject.DEFAULT_BOOK]\n", True),
+        "scope_domain_risk_module": ("from trader_domain.risk_book import DEFAULT_BOOK\nrows = [DEFAULT_BOOK]\n", True),
+        "scope_financial_module": ("from trader_domain import exec_plan as subject\nrows = [subject.DEFAULT_ROUTE]\n", True),
+        # an independent literal pin still clears an in-scope constant
+        "scope_financial_limit_pinned": (prefix + "assert subject.MAX_LEVERAGE == 3\nrows = [subject.MAX_LEVERAGE]\n", False),
+        # negative: non-financial constants are out of scope
+        "scope_device_policy": ("from trader_domain import portal_devices as subject\nrows = [subject.DEFAULT_DEVICE_POLICY]\n", False),
+        "scope_enum_identity_row": ("from trader_domain.brain_catalog import ProviderId\nrows = [ProviderId.CLAUDE_CLI]\n", False),
+        "scope_whole_words_only": (prefix + "rows = [subject.ADMIN_TIMEOUT, subject.CAPTURE_DIR, subject.TERMINAL_STATES, subject.NAVIGATION_ROWS, subject.TIMEOUT_MINS]\n", False),
+        # the other check of the guard is unchanged and not scoped
+        "scope_size_check_kept": ("from scripts.deploy import pages as subject\nfixture = bytes(subject._page_rows())\n", True),
+    }
+    for name, (source, expected) in scoped.items():
+        got = findings(source, name, None, modules.get)
+        if bool(got) != expected:
+            raise AssertionError((name, got, expected))
+    # Mutants: each must flip its control, so the controls can fail.
+    mutants = {
+        "name rule removed": (financial_module, "scope_financial_limit"),
+        "module rule removed": (financial_name, "scope_risk_module"),
+        "every constant (old scope) on the device policy": (every_constant, "scope_device_policy"),
+        "every constant (old scope) on an enum row": (every_constant, "scope_enum_identity_row"),
+        "substring words": (lambda ref: any(w in ref.rsplit(".", 1)[-1] for w in FINANCIAL_WORDS), "scope_whole_words_only"),
+    }
+    for label, (scope, control) in mutants.items():
+        source, expected = scoped[control]
+        if bool(findings(source, control, None, modules.get, in_scope=scope)) == expected:
+            raise AssertionError(("mutant does not flip its control", label, control))
+    return len(checks) + len(scoped) + len(mutants)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,98 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/marketdata/test_quality_publication.py tests/unit/ctl/test_native_quality_pass_construction.py
+......................................F...........................F.FF   [100%]
+=================================== FAILURES ===================================
+_ test_construction_refuses_a_pass_that_breaks_one_invariant[repeated-row-ValueError-a producing instrument repeats] _
+
+case = 'repeated-row', error = <class 'ValueError'>
+message = 'a producing instrument repeats'
+
+    @pytest.mark.parametrize(
+        ("case", "error", "message"),
+        [
+            ("repeated-row", ValueError, "a producing instrument repeats"),
+            ("row-final-time", ValueError, "a symbol judgment has another original time"),
+            ("row-provisional-time", ValueError, "a symbol judgment has another original time"),
+            ("global-time", ValueError, "the global judgment has another original time"),
+            ("rows-list", TypeError, "an exact tuple is required"),
+        ],
+    )
+    def test_construction_refuses_a_pass_that_breaks_one_invariant(
+        case: str, error: type[Exception], message: str
+    ) -> None:
+        _, original = _published()
+        changes = _broken_pass(original, case)
+>       with pytest.raises(error, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/marketdata/test_quality_publication.py:476: Failed
+_ test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[None] _
+
+state = None
+
+    @pytest.mark.parametrize("state", [None, *ClockOffsetState])
+    def test_construction_binds_the_native_global_clock_state_to_the_plan_estimate(
+        state: ClockOffsetState | None,
+    ) -> None:
+        original = _produced()
+        verdict = replace(original.global_verdict, clock_state=state)
+        if state is original.time.estimate.state:
+            assert replace(original, global_verdict=verdict) == original
+        else:
+>           with pytest.raises(ValueError, match=_EVALUATION):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_native_quality_pass_construction.py:93: Failed
+_ test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[DEGRADED] _
+
+state = <ClockOffsetState.DEGRADED: 'DEGRADED'>
+
+    @pytest.mark.parametrize("state", [None, *ClockOffsetState])
+    def test_construction_binds_the_native_global_clock_state_to_the_plan_estimate(
+        state: ClockOffsetState | None,
+    ) -> None:
+        original = _produced()
+        verdict = replace(original.global_verdict, clock_state=state)
+        if state is original.time.estimate.state:
+            assert replace(original, global_verdict=verdict) == original
+        else:
+>           with pytest.raises(ValueError, match=_EVALUATION):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_native_quality_pass_construction.py:93: Failed
+_ test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[NO_TRADE] _
+
+state = <ClockOffsetState.NO_TRADE: 'NO_TRADE'>
+
+    @pytest.mark.parametrize("state", [None, *ClockOffsetState])
+    def test_construction_binds_the_native_global_clock_state_to_the_plan_estimate(
+        state: ClockOffsetState | None,
+    ) -> None:
+        original = _produced()
+        verdict = replace(original.global_verdict, clock_state=state)
+        if state is original.time.estimate.state:
+            assert replace(original, global_verdict=verdict) == original
+        else:
+>           with pytest.raises(ValueError, match=_EVALUATION):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_native_quality_pass_construction.py:93: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[repeated-row-ValueError-a producing instrument repeats]
+FAILED tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[None]
+FAILED tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[DEGRADED]
+FAILED tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[NO_TRADE]
+4 failed, 66 passed in 7.52s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T02:28:47.893898+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 173320, "steps": {"snapshot": {"exit": 0, "seconds": 74.4, "tail": "{\"files\": 2598, \"directories\": 203, \"skipped\": 0}", "files": 2598, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 10.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 66}, "deselected": 0, "failures": [{"id": "tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[repeated-row-ValueError-a producing instrument repeats]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[None]", "kind": "failed", "fingerprint": "fb76bf723f4cb479cc0e62f03b2c541068ff769a1e8d51f4f4ea82358e419a84", "lines": ["E           Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[DEGRADED]", "kind": "failed", "fingerprint": "fb76bf723f4cb479cc0e62f03b2c541068ff769a1e8d51f4f4ea82358e419a84", "lines": ["E           Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[NO_TRADE]", "kind": "failed", "fingerprint": "fb76bf723f4cb479cc0e62f03b2c541068ff769a1e8d51f4f4ea82358e419a84", "lines": ["E           Failed: DID NOT RAISE ValueError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[repeated-row-ValueError-a producing instrument repeats]
+  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[None]
+  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[DEGRADED]
+  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_binds_the_native_global_clock_state_to_the_plan_estimate[NO_TRADE]
+RED DIAG-S01BR-MUTC-f807ea8b-A: pytest-A: 5 finding(s)

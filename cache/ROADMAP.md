@@ -142,7 +142,7 @@ build tasks (FV0-FV32, no FV29/30), 5 drills, 5 campaigns, 7 hardening, 4 verifi
 | FV24 | brains: DecisionV2 (append-only), evidence-pack product sections, product-aware tools, charter bump | L | a,b | 3 OPT | main | BR-B8, MV/KR brain amendments, FV1, FV12 | open |
 | FV25 | routing over (venue, product) + contract_choice.py (expiry/strike rules; full cost rule replaces FV8's futures-only choice) | M | a,b | 3 SPOT/OPT | main arm64, perf | MV25, KR21, FV9, FV10, FV24 | open |
 | FV26 | lab + learning per product (spot archive imports, recorded chain loaders, cost/fill models, BT-16 product_scope) | L | a,b | 3 | main | P12 BT gates, MV27, KR22, FV23, RC-FV1 history | open |
-| FV27 | portal per product: switch-matrix wiring (link to sbweb), positions/orders per product, manual Trade page per product, close-all-on-this-product | L | a,c | 3 SPOT/OPT/OTH | main | MV28, KR23, SI8, FV4 + group's FV22 part | open |
+| FV27 | portal per product: switch-matrix wiring (link to sbweb), positions/orders per product, manual Trade page per product [SIMPLIFIED by RULES-REVIEW-20261120 #44: first version Limit, Market, Stop, TP/SL and Close; the options structure builder and the other order options come later; the symbol lock stays], close-all-on-this-product | L | a,c | 3 SPOT/OPT/OTH | main | MV28, KR23, SI8, FV4 + group's FV22 part | open |
 | FV28 | other products: Binance Stocks (refused while flag false), Convert on 3 venues (stable-to-stable only) | M | a,b | 3 OTH | main | FV18-FV20, FV11 | open |
 | FV31 | account slots: SUB + SPOT_API intake/vault/check-before-save/renewal/identity baseline (per-slot least-privilege judges) | M | a,b | 2 | main core+sbox | FV5, SI4, MV22, KR19 | open |
 | FV32 | option legging coordinator (structure_coordinator.py: long-first legging, partial-fill caps, 30 s timeout, reserve = max over legging states) + non-futures TWO_LEG legs | M | a,b | 3 OPT | main arm64 | FV10, FV11, option parts of FV18-FV21, MV15, MV23 | open |
@@ -510,7 +510,7 @@ How to read it:
 Known members: LE-14b (full Learning Center).
 
 Expected contents, from the hand-offs already addressed to it:
-- the full portal and Trade page with the order form;
+- the full portal and Trade page with the order form [SIMPLIFIED by RULES-REVIEW-20261120 #44: first version Limit, Market, Stop, TP/SL and Close; every other order option comes later; the symbol lock stays];
 - the GO LIVE page (one press, P5 AMENDMENT 3);
 - the read verbs of P12 H-9;
 - e-mail alerts (readme "Alerts by e-mail");

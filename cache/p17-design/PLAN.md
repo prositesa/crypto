@@ -387,7 +387,7 @@ Rule: the existing designs win, unless the user's later decisions say otherwise.
 - Cross is greyed unless his limit allows it.
 - Position mode is read-only.
 
-**C13 BBO.** WINNER: P5 WRITE_TABLE (no priceMatch). The portal fills the LIMIT price from bookTicker at the click (best opposite or best same side). No exchange priceMatch.
+**C13 BBO.** [SIMPLIFIED by RULES-REVIEW-20261120 #44: BBO comes in a later version of the manual Trade page.] WINNER: P5 WRITE_TABLE (no priceMatch). The portal fills the LIMIT price from bookTicker at the click (best opposite or best same side). No exchange priceMatch.
 
 **C14 Unsupported Binance options.** WINNER: P5 refused-by-name list.
 - Binance TWAP is a /sapi algo order.
@@ -395,6 +395,7 @@ Rule: the existing designs win, unless the user's later decisions say otherwise.
 - Reverse cannot be done in one step in one-way netting.
 - RPI time in force, hedge mode, multi-assets mode, position margin and auto-add margin are refused.
 - All of these are shown in a "غير مدعوم" list with the reason.
+- SIMPLIFIED by RULES-REVIEW-20261120 #44: the manual order options that come in a later version (Trailing, Amend, Take-Profit types used as an entry, the separate Reduce-only choice, BBO) are listed there too until then, with the reason that they come later.
 
 **C15 Fonts and inline code in the mockups.** WINNER: L12 and H2 "no external URL", plus a strict CSP.
 - Fonts are bundled only on his explicit download yes (Q6); the system font stack is used until then.
@@ -592,10 +593,10 @@ It reaches core only over brain.sock, and has no vault key ever.
 | live.ladder.step_down (the Undo of a step up) | risk-reducing | 0, 1002 | one | FN4 |
 | live.ladder.unfreeze | authority | 0, 1002 | typed | FN4 |
 | orders.manual.preview | read (dry_run, no reservation) | 1002 | none | FN6 |
-| orders.manual.submit, orders.manual.amend | manual trade (full chain) | 1002 paired | confirmation sheet | FN6 |
+| orders.manual.submit, orders.manual.amend [SIMPLIFIED by RULES-REVIEW-20261120 #44: amend comes in a later version] | manual trade (full chain) | 1002 paired | confirmation sheet | FN6 |
 | orders.manual.cancel (his own entries, by id) | risk-reducing | 1002 | one | FN6 |
 | orders.manual.close (any position, any book) | risk-reducing | 0, 1002 | one | FN6 |
-| orders.manual.protect (tighten the stop, add a TP, add a trailing stop) | risk-reducing | 1002 | one | FN6 |
+| orders.manual.protect (tighten the stop, add a TP, add a trailing stop) [SIMPLIFIED by RULES-REVIEW-20261120 #44: the trailing stop comes in a later version] | risk-reducing | 1002 | one | FN6 |
 | fastpath.off | risk-reducing | 0, 1002, 1003 | one click | FN8 |
 | fastpath.on | authority | 0, 1002 | typed | FN8 |
 | notify.list, notify.ack, notify.test | read / ack / admin | 1002 | none / none / one | FN12 |
@@ -1025,6 +1026,7 @@ Needs: Phase 16 V GREEN, so Phases 4-16 exist, including:
   - `ManualOrderForm` (strict schema, Decimal strings, parse_float=Decimal);
   - `map_form_to_intent(form, symbol_rules, limits_view) -> TradeIntent | FormRefusal`;
   - `EffectiveOrder(tif_effective, expiry, price_cap, notes)`.
+- SIMPLIFIED by RULES-REVIEW-20261120 #44 (user 2026-11-20): the first version maps only the form choices Market, Limit (IOC/FOK in LIVE), Stop (Stop-Limit/Stop-Market, as a MANUAL conditional entry held by core and as an exit), TP/SL (the required stop-loss and up to 3 take-profits) and Close, plus Cancel of his own pending entry (a Limit or Stop entry needs it). The rows Trailing, Amend, Take-Profit types used as an ENTRY, the separate Reduce-only choice and BBO come in a later version, with their tests and mutations. Leverage, margin, position mode, the gates, the preview and the symbol lock below are unchanged.
 - Mapping (portal report §6 table, adjusted by C10-C14):
 
 | Form choice | Intent | Exchange effect |
@@ -1083,6 +1085,7 @@ Needs: Phase 16 V GREEN, so Phases 4-16 exist, including:
 - Needs: FN6.
 - Files: static/trade.* (form, preview, sheet, the unsupported list); routes_trade.py; tests.
 - Behaviour:
+  - SIMPLIFIED by RULES-REVIEW-20261120 #44: the form offers only the first-version choices of FN6 (Limit, Market, Stop, TP/SL and Close, Cancel); the later choices sit in the "غير مدعوم" list with the reason that they come later;
   - the form (portal report §6 fields, Arabic labels);
   - the size slider is a percentage of the MAXIMUM APPROVABLE size from the preview, not of balance x leverage;
   - the preview is debounced 300 ms, at most 2 per second;
@@ -1634,7 +1637,7 @@ How the round runs:
 - SSE resource exhaustion (many tabs) against the 1-core budget.
 
 **HX3 Order path and authority:**
-- manual-order bypasses: stop removed, resting entry, leverage above the cap, symbol-lock races, double submit, amend into a larger size;
+- manual-order bypasses: stop removed, resting entry, leverage above the cap, symbol-lock races, double submit, amend into a larger size [SIMPLIFIED by RULES-REVIEW-20261120 #44: the amend case runs with the later amend version];
 - authority forgery: a forged arm_ or dec_, a widened scope, an expired authority (SH16);
 - a GO LIVE press without the fresh package hash, or replayed;
 - UPDATE_HOLD abused to resume after a HUMAN-only stop;
@@ -1818,6 +1821,7 @@ Under his standing instruction, the defaults are taken unless he says otherwise.
 [Yes.]
 
 **Q16 His conditional manual entries** (stop-limit and similar, used to open a position) are held by the program and fire only while the router is up. They are protected right after the fill.
+[SIMPLIFIED by RULES-REVIEW-20261120 #44: the first version has Stop entries (Stop-Limit, Stop-Market); Take-Profit types used as an entry come later.]
 [Yes.]
 
 **Q17 He may close a brain-managed position from the portal.** Widening its stop stays impossible.
@@ -1891,7 +1895,7 @@ Under his standing instruction, the defaults are taken unless he says otherwise.
 | Starlette TestClient with httpx2 instead of httpx | FN2 |
 | `rewrite-timestamp` with Docker Desktop's containerd store, and bit-identical rebuilds | FN30 two no-cache builds |
 | `compression.zstd` in the Python 3.14 base | FN32; lzma otherwise |
-| The SQLite version linked by Python in the image (RD-Q-58 grade) | FN23 records it; the grade must be decided before V19 |
+| The SQLite version linked by Python in the image (RD-Q-58 grade) | FN23 records it. REMOVED by RULES-REVIEW-20261120 #24 (no decision is owed; the project stays on its current SQLite): ~~the grade must be decided before V19~~ |
 
 **E-mail:**
 
@@ -1987,7 +1991,7 @@ Counts: CONTRADICTED 1, NOT WEB-VERIFIABLE 22, STILL UNVERIFIED 2, VERIFIED 14 (
 - P17-27 APC UPS over USB with the RouterOS smart protocol; /system/ups/monitor fields (settles :1871). Verdict: VERIFIED (whether HIS model speaks smart signalling over USB is NOT WEB-VERIFIABLE until RS9). APC smart signalling over RS232 or USB (ups.npk); the monitor field names are listed. URL: https://manual.mikrotik.com/docs/7.24/system-information-and-utilities/ups/. Plan: RS9 uses the field names above and tolerates absent "only shown" fields. Q13: buy an APC model that supports smart signalling over USB; installing ups.npk is a step of RS9.
 - P17-34 The ACCOUNT_UPDATE field list (no liquidation price) (settles :1885). Verdict: VERIFIED. Position fields s, pa, ep, bep, cr, up, mt, iw, ps; no liquidation price (GET /fapi/v3/positionRisk has it). URL: https://developers.binance.com/legacy-docs/derivatives/usds-margined-futures/user-data-streams/Event-Balance-and-Position-Update. Plan: FN3: the event parser must not expect a liquidation price; the portal takes it from positionRisk (within its request weight) or computes it.
 - P17-35 Starlette TestClient with httpx2 instead of httpx (settles :1891). Verdict: VERIFIED. Starlette 1.2.0+ supports httpx2 in the TestClient; the project pins 1.7.0. URL: https://www.starlette.dev/release-notes/. Plan: None; FN2's check passes on the documented support.
-- P17-36 The SQLite version linked by Python in the image (settles :1894). Verdict: VERIFIED (FN23 still records the runtime value of the pinned digest). The image links Debian trixie SQLite 3.46.1 (no WAL-reset backport): grade WARN (WAL_RESET_EXPOSURE). URL: https://sources.debian.org/api/src/sqlite3/?suite=trixie. Plan: Expect "SQLite 3.46.1: WARN (WAL_RESET_EXPOSURE)" in the image; RD-Q-58 must be decided before V19, as the plan says.
+- P17-36 The SQLite version linked by Python in the image (settles :1894). Verdict: VERIFIED (FN23 still records the runtime value of the pinned digest). The image links Debian trixie SQLite 3.46.1 (no WAL-reset backport): grade WARN (WAL_RESET_EXPOSURE). URL: https://sources.debian.org/api/src/sqlite3/?suite=trixie. Plan: Expect "SQLite 3.46.1: WARN (WAL_RESET_EXPOSURE)" in the image. REMOVED by RULES-REVIEW-20261120 #24: ~~RD-Q-58 must be decided before V19, as the plan says.~~
 - P17-37 healthchecks.io e-mail alerts on the free plan (settles :1901 (Q9 :1791)). Verdict: VERIFIED. Free plan: 20 checks with e-mail; only SMS, WhatsApp and phone calls have plan quotas. URL: https://healthchecks.io/. Plan: None; Q9 and RS10 stand (e-mail alerts only; no SMS on the free plan).
 
 **STILL UNVERIFIED:**
@@ -2112,3 +2116,9 @@ The user reaffirmed using the SAME previously selected design. React+TypeScript 
 Retain warm off-white background, white cards with thin borders and large rounded corners, greeting/section typography and bundled local Arabic fonts, Arabic-first right navigation/account selector/search/balance, three large-number summary cards with limit rings,7-day activity and pastel provider tiles. Preserve green/red trading safety controls, approved content and functional requirements; original dark style remains optional dark mode, not the default. No third-party logo/name/illustration/copy is imported. Reuse our original design assets/tokens; OpenMausBot/Jesse/HKUDS/React components must be restyled to match our chosen design rather than importing their product identity.
 
 P17 migration acceptance includes visual parity of representative existing/new pages across Arabic RTL, English LTR, mobile and keyboard/accessibility, preserving semantic stale/UNKNOWN/error/risk-control states. Any accessibility/responsive refinement stays consistent with the chosen style; a new visual direction needs a later explicit decision. React/framework/Lightweight Charts, static router serving, P18-20 qualification and original CSP/local assets/financial authority remain as approved. No change to phases5/6, no product code/install/gate replay or new source lease in this reaffirmation.
+
+## AMENDMENT RULES-REVIEW-20261120 - the user's seven chosen rule-review items
+
+Authority: docs/spec/readme-answers.md decision RULES-REVIEW-20261120 (user 2026-11-20). Marked in place above:
+- #24 (REMOVED): the RD-Q-58 decision (private SQLite runtime) is not owed before V19; the project stays on its current SQLite and FN23 still records the version and grade.
+- #44 (SIMPLIFIED): the manual Trade page's first version offers Limit, Market, Stop, TP/SL and Close (plus Cancel of his own pending entry); Trailing, Amend, Take-Profit types as an entry, the separate Reduce-only choice and BBO come later. Marked: C13, C14, the orders.manual.amend and orders.manual.protect verb rows, FN6, FN7, Q16, HX3. Q7 (same staged allocation and limits), Q17 (close a brain position) and the symbol lock are unchanged.

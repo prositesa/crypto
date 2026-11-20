@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/marketdata/test_quality_publication.py tests/unit/ctl/test_native_quality_pass_construction.py
+..........................................F......................F....   [100%]
+=================================== FAILURES ===================================
+_ test_construction_refuses_a_pass_that_breaks_one_invariant[rows-list-TypeError-an exact tuple is required] _
+
+case = 'rows-list', error = <class 'TypeError'>
+message = 'an exact tuple is required'
+
+    @pytest.mark.parametrize(
+        ("case", "error", "message"),
+        [
+            ("repeated-row", ValueError, "a producing instrument repeats"),
+            ("row-final-time", ValueError, "a symbol judgment has another original time"),
+            ("row-provisional-time", ValueError, "a symbol judgment has another original time"),
+            ("global-time", ValueError, "the global judgment has another original time"),
+            ("rows-list", TypeError, "an exact tuple is required"),
+        ],
+    )
+    def test_construction_refuses_a_pass_that_breaks_one_invariant(
+        case: str, error: type[Exception], message: str
+    ) -> None:
+        _, original = _published()
+        changes = _broken_pass(original, case)
+>       with pytest.raises(error, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/marketdata/test_quality_publication.py:476: Failed
+_ test_construction_refuses_a_native_pass_that_breaks_one_invariant[rows-list-TypeError-an exact tuple is required] _
+
+case = 'rows-list', error = <class 'TypeError'>
+message = 'an exact tuple is required'
+
+    @pytest.mark.parametrize(
+        ("case", "error", "message"),
+        [
+            ("repeated-row", ValueError, "native quality instrument repeats"),
+            ("row-final-time", ValueError, _EVALUATION),
+            ("row-provisional-time", ValueError, _EVALUATION),
+            ("global-time", ValueError, _EVALUATION),
+            ("rows-list", TypeError, "an exact tuple is required"),
+        ],
+    )
+    def test_construction_refuses_a_native_pass_that_breaks_one_invariant(
+        case: str, error: type[Exception], message: str
+    ) -> None:
+        original = _produced()
+        changes = _broken_pass(original, case)
+>       with pytest.raises(error, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_native_quality_pass_construction.py:80: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[rows-list-TypeError-an exact tuple is required]
+FAILED tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_refuses_a_native_pass_that_breaks_one_invariant[rows-list-TypeError-an exact tuple is required]
+2 failed, 68 passed in 6.74s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T02:33:05.959990+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 173576, "steps": {"snapshot": {"exit": 0, "seconds": 74.8, "tail": "{\"files\": 2598, \"directories\": 203, \"skipped\": 0}", "files": 2598, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 9.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 68}, "deselected": 0, "failures": [{"id": "tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[rows-list-TypeError-an exact tuple is required]", "kind": "failed", "fingerprint": "d51f3ba312c2fad49d624dba92e0800938aac949561c0ffbb459ea4be27bb8f6", "lines": ["E       Failed: DID NOT RAISE TypeError"]}, {"id": "tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_refuses_a_native_pass_that_breaks_one_invariant[rows-list-TypeError-an exact tuple is required]", "kind": "failed", "fingerprint": "d51f3ba312c2fad49d624dba92e0800938aac949561c0ffbb459ea4be27bb8f6", "lines": ["E       Failed: DID NOT RAISE TypeError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[rows-list-TypeError-an exact tuple is required]
+  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_refuses_a_native_pass_that_breaks_one_invariant[rows-list-TypeError-an exact tuple is required]
+RED DIAG-S01BR-MUTE-04c4fb57-A: pytest-A: 3 finding(s)

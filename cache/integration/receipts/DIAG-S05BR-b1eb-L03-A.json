@@ -1,0 +1,58 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22/_wf/pg-b1eb76b4",
+ "label": "DIAG-S05BR-b1eb-L03-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05BR-b1eb-L03-A",
+  "--",
+  "tests/unit/binance_market/test_shared_budgets.py",
+  "tests/unit/ctl/test_market_watch.py",
+  "tests/unit/execution/test_reservations_handoff.py",
+  "tests/unit/risk/test_offline_preview.py",
+  "tests/unit/service/test_binance_capabilities.py",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_runtime_inputs.py",
+  "tests/unit/binance_market/test_mark_price_klines.py",
+  "tests/unit/binance_read/test_loopback_faults.py",
+  "tests/unit/ctl/test_market_real_wiring.py",
+  "tests/unit/ctl/test_native_quality_producer.py",
+  "tests/unit/ctl/test_native_risk_config_source.py",
+  "tests/unit/ctl/test_real_wiring.py",
+  "tests/unit/ctl/test_risk_command.py",
+  "tests/unit/execution/test_execution_tools.py",
+  "tests/unit/execution/test_native_tx1.py",
+  "tests/unit/marketdata/test_hub_candles.py",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+  "tests/unit/marketdata/test_state_unproven.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T01:43:32Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "after": {
+  "utc": "2026-11-20T01:58:54Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit -9",
+  "  - step pytest-A wrote no pytest report (exit -9): its tests were not judged",
+  "RED DIAG-S05BR-b1eb-L03-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

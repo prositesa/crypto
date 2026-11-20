@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-32/_wf/pg-12f57bcb",
+ "label": "DIAG-S01BR-12f57bcb-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01BR-12f57bcb-A",
+  "--",
+  "tests/unit/marketdata/test_quality_publication.py",
+  "tests/unit/ctl/test_native_quality_pass_construction.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:21:33Z",
+  "head": "12f57bcb343146a853a3ff0f93fad0078e03d8f1",
+  "tree": "32f7d415e16d65f4e3a894bfea8024b124d50b39",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "78614be3ea8140764d695c14644df3a805f9c7f13e9806fab9bb6bd68727f608"
+ },
+ "after": {
+  "utc": "2026-11-20T02:22:23Z",
+  "head": "12f57bcb343146a853a3ff0f93fad0078e03d8f1",
+  "tree": "32f7d415e16d65f4e3a894bfea8024b124d50b39",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "78614be3ea8140764d695c14644df3a805f9c7f13e9806fab9bb6bd68727f608"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S01BR-12f57bcb-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

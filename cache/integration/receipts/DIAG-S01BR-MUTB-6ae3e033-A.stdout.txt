@@ -1,0 +1,101 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/marketdata/test_quality_publication.py tests/unit/ctl/test_native_quality_pass_construction.py
+...........................................F.FF.................F.....   [100%]
+=================================== FAILURES ===================================
+_ test_construction_binds_the_global_clock_state_to_the_retained_estimate[None] _
+
+state = None
+
+    @pytest.mark.parametrize("state", [None, *ClockOffsetState])
+    def test_construction_binds_the_global_clock_state_to_the_retained_estimate(
+        state: ClockOffsetState | None,
+    ) -> None:
+        _, original = _published()
+        retained = None if original.time.estimate is None else original.time.estimate.state
+        verdict = replace(original.global_verdict, clock_state=state)
+        if state is retained:
+            assert replace(original, global_verdict=verdict) == original
+        else:
+>           with pytest.raises(ValueError, match="differs from the retained estimate"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/marketdata/test_quality_publication.py:490: Failed
+_ test_construction_binds_the_global_clock_state_to_the_retained_estimate[DEGRADED] _
+
+state = <ClockOffsetState.DEGRADED: 'DEGRADED'>
+
+    @pytest.mark.parametrize("state", [None, *ClockOffsetState])
+    def test_construction_binds_the_global_clock_state_to_the_retained_estimate(
+        state: ClockOffsetState | None,
+    ) -> None:
+        _, original = _published()
+        retained = None if original.time.estimate is None else original.time.estimate.state
+        verdict = replace(original.global_verdict, clock_state=state)
+        if state is retained:
+            assert replace(original, global_verdict=verdict) == original
+        else:
+>           with pytest.raises(ValueError, match="differs from the retained estimate"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/marketdata/test_quality_publication.py:490: Failed
+_ test_construction_binds_the_global_clock_state_to_the_retained_estimate[NO_TRADE] _
+
+state = <ClockOffsetState.NO_TRADE: 'NO_TRADE'>
+
+    @pytest.mark.parametrize("state", [None, *ClockOffsetState])
+    def test_construction_binds_the_global_clock_state_to_the_retained_estimate(
+        state: ClockOffsetState | None,
+    ) -> None:
+        _, original = _published()
+        retained = None if original.time.estimate is None else original.time.estimate.state
+        verdict = replace(original.global_verdict, clock_state=state)
+        if state is retained:
+            assert replace(original, global_verdict=verdict) == original
+        else:
+>           with pytest.raises(ValueError, match="differs from the retained estimate"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/marketdata/test_quality_publication.py:490: Failed
+_ test_construction_refuses_a_native_pass_that_breaks_one_invariant[global-time-ValueError-native quality original evaluation differs] _
+
+case = 'global-time', error = <class 'ValueError'>
+message = 'native quality original evaluation differs'
+
+    @pytest.mark.parametrize(
+        ("case", "error", "message"),
+        [
+            ("repeated-row", ValueError, "native quality instrument repeats"),
+            ("row-final-time", ValueError, _EVALUATION),
+            ("row-provisional-time", ValueError, _EVALUATION),
+            ("global-time", ValueError, _EVALUATION),
+            ("rows-list", TypeError, "an exact tuple is required"),
+        ],
+    )
+    def test_construction_refuses_a_native_pass_that_breaks_one_invariant(
+        case: str, error: type[Exception], message: str
+    ) -> None:
+        original = _produced()
+        changes = _broken_pass(original, case)
+>       with pytest.raises(error, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_native_quality_pass_construction.py:80: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/marketdata/test_quality_publication.py::test_construction_binds_the_global_clock_state_to_the_retained_estimate[None]
+FAILED tests/unit/marketdata/test_quality_publication.py::test_construction_binds_the_global_clock_state_to_the_retained_estimate[DEGRADED]
+FAILED tests/unit/marketdata/test_quality_publication.py::test_construction_binds_the_global_clock_state_to_the_retained_estimate[NO_TRADE]
+FAILED tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_refuses_a_native_pass_that_breaks_one_invariant[global-time-ValueError-native quality original evaluation differs]
+4 failed, 66 passed in 7.56s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T02:26:29.466497+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 173420, "steps": {"snapshot": {"exit": 0, "seconds": 84.4, "tail": "{\"files\": 2598, \"directories\": 203, \"skipped\": 0}", "files": 2598, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 10.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 66}, "deselected": 0, "failures": [{"id": "tests/unit/marketdata/test_quality_publication.py::test_construction_binds_the_global_clock_state_to_the_retained_estimate[None]", "kind": "failed", "fingerprint": "fb76bf723f4cb479cc0e62f03b2c541068ff769a1e8d51f4f4ea82358e419a84", "lines": ["E           Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/marketdata/test_quality_publication.py::test_construction_binds_the_global_clock_state_to_the_retained_estimate[DEGRADED]", "kind": "failed", "fingerprint": "fb76bf723f4cb479cc0e62f03b2c541068ff769a1e8d51f4f4ea82358e419a84", "lines": ["E           Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/marketdata/test_quality_publication.py::test_construction_binds_the_global_clock_state_to_the_retained_estimate[NO_TRADE]", "kind": "failed", "fingerprint": "fb76bf723f4cb479cc0e62f03b2c541068ff769a1e8d51f4f4ea82358e419a84", "lines": ["E           Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_refuses_a_native_pass_that_breaks_one_invariant[global-time-ValueError-native quality original evaluation differs]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/marketdata/test_quality_publication.py::test_construction_binds_the_global_clock_state_to_the_retained_estimate[None]
+  - failed: tests/unit/marketdata/test_quality_publication.py::test_construction_binds_the_global_clock_state_to_the_retained_estimate[DEGRADED]
+  - failed: tests/unit/marketdata/test_quality_publication.py::test_construction_binds_the_global_clock_state_to_the_retained_estimate[NO_TRADE]
+  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_refuses_a_native_pass_that_breaks_one_invariant[global-time-ValueError-native quality original evaluation differs]
+RED DIAG-S01BR-MUTB-6ae3e033-A: pytest-A: 5 finding(s)

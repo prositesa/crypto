@@ -12,11 +12,18 @@ when a changed product file is named in it, tests/safebox/frozen when a safe-box
 fixture loops (AGENTS.md lesson 41, Root's _wf/codex-01a187fc/check_async_fixture_loops.py, owner copy
 here): in every tracked tests/ file, no call inside an async def reaches asyncio.run / run_until_complete,
 directly or through module-level helpers resolved across the task tree (local, from-imports, relative
-imports, module aliases, re-exports; transitive), AST only, no imports or Docker.
-Exit 0 only when 1-5 and 7 pass; it then prints the focused-leg command for the affected tests (run it with
-_wf/claude-85437152/run_with_receipt.py) which must be GREEN before the full gate starts.
+imports, module aliases, re-exports; transitive), AST only, no imports or Docker; 8 ADDED test lines: golden
+rule 3 guards, lesson 81 and the self-oracle guard (self_oracle_guard.py, sha256-pinned; since
+LEGENDARY-HOME-ROUTER-20261120 its 'unpinned subject constant' finding covers only financial values and hard
+limits); 9 no new self-tamper fence (P0-NO-NEW-FENCE-GUARD, SIMPLIFY-SELF-TAMPER-FENCES-20261119): fence_guard.py
+(sha256-pinned, git objects only) is RED on a net-new fence token; its SHIM-UNTIL-S17 count is printed.
+A bootstrap*.toml is never read, hashed or opened: the name is compared before any path is built, and the
+clean-tree status excludes it by pathspec. Git runs with GIT_OPTIONAL_LOCKS=0 (lesson 79: no index refresh).
+Exit 0 only when 1-5 and 7-9 pass; it then prints the focused legs (LEGENDARY-HOME-ROUTER-20261120): leg B on
+the affected tests, and leg A only on the tests reached from changed .py files whose ADDED lines touch text or
+file I/O (run each with _wf/claude-85437152/run_with_receipt.py); they must be GREEN before the full gate.
 """
-import ast, hashlib, json, re, shutil, subprocess, sys, tomllib
+import ast, hashlib, json, os, re, shutil, subprocess, sys, tomllib
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -26,10 +33,20 @@ SAFEBOX_SINGLE = ("deps/locks/safebox.lock",)
 MANIFEST = "src/trader_safebox/data/MANIFEST.toml"
 NL, TAB = chr(10), chr(9)
 PIN = re.compile(r"""["']([\w./-]+\.(?:py|toml|json|lock|txt|sh|cfg|ini|md|yaml|yml))["']\s*[:,]\s*\(?\s*["']([0-9a-f]{64})["']""")
+# Hard rule: a bootstrap*.toml is never read, hashed or opened; the NAME is compared before any path is built.
+PROTECTED_NAME = re.compile(r"(?:^|/)bootstrap[^/]*\.toml$")
+STATUS_PATHSPEC = (".", ":(exclude,glob)**/bootstrap*.toml")
+# LEGENDARY-HOME-ROUTER-20261120 (1): leg A keeps only an encoding/file-I/O subset, so a focused leg A is
+# printed only when an ADDED line of a changed .py file touches text or file I/O.
+TEXT_IO = re.compile(
+    r"\bopen\(|\.(?:read_text|write_text|read_bytes|write_bytes|decode|encode|reconfigure)\("
+    r"|\b(?:encoding|errors|newline)\s*=|\btext\s*=\s*True|universal_newlines|\blocale\b|getpreferredencoding"
+    r"|getfilesystemencoding|\bfs(?:en|de)code\b|TextIOWrapper|PYTHONUTF8|PYTHONIOENCODING|\bLC_ALL\b|\bLANG\b"
+)
 
 
 def git(wt, *args, binary=False):
-    r = subprocess.run(["git", "-C", wt, *args], capture_output=True, check=True)
+    r = subprocess.run(["git", "-C", wt, *args], capture_output=True, check=True, env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
     return r.stdout if binary else r.stdout.decode("utf-8", errors="replace")
 
 
@@ -219,7 +236,9 @@ def literal_pass_findings(tree, lines, where_prefix, wanted=None):
 
 # The candidate binds and executes one immutable in-memory helper snapshot per invocation.
 # Changing the helper requires a new reviewed candidate pin; the active pregate is untouched.
-ORACLE_HELPER_SHA256 = "1c3527a1e9f110477dee72d8867aea2bbce97258f21681a90d8a57b2e985827b"
+ORACLE_HELPER_SHA256 = "5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585"
+# Step 9 (P0-NO-NEW-FENCE-GUARD): the reviewed fence_guard.py; a changed tool needs a new pin here.
+FENCE_GUARD_SHA256 = "ec664c098a99c70d4c96edbe9ac60fde8a901b16fd335ea94dd0482adfd0a538"
 
 
 def load_oracle_guard():
@@ -230,6 +249,22 @@ def load_oracle_guard():
     namespace = {"__name__": "p8_self_oracle_pinned", "__file__": str(helper)}
     exec(compile(data, str(helper), "exec"), namespace)
     return helper, data, namespace
+
+
+def run_fence_guard(wt, base):
+    """Step 9: fence_guard.py over the committed trees. Returns (verdict line, NET-NEW rows, error or None)."""
+    tool = Path(__file__).with_name("fence_guard.py")
+    if hashlib.sha256(tool.read_bytes()).hexdigest() != FENCE_GUARD_SHA256:
+        return "", [], "fence_guard.py identity mismatch before run"
+    r = subprocess.run([sys.executable, "-I", str(tool), wt, "--base", base], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if hashlib.sha256(tool.read_bytes()).hexdigest() != FENCE_GUARD_SHA256:
+        return "", [], "fence_guard.py identity changed during run"
+    lines = r.stdout.strip().splitlines()
+    verdict = lines[-1].strip() if lines else ""
+    expected = {0: "FENCE-GUARD GREEN ", 1: "FENCE-GUARD RED "}.get(r.returncode)
+    if expected is None or not verdict.startswith(expected):
+        return verdict, [], f"exit {r.returncode}: " + " | ".join((r.stdout + r.stderr).strip().splitlines()[-5:])
+    return verdict, [line.strip() for line in lines if line.startswith(" - NET-NEW")], None
 
 
 def main():
@@ -256,7 +291,7 @@ def _main_with_oracle(oracle_guard):
     base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "origin/main"
     failures, notes = [], []
     # 1 clean tree
-    status = git(wt, "status", "--porcelain")
+    status = git(wt, "status", "--porcelain", "--", *STATUS_PATHSPEC)
     if status.strip():
         failures.append("tree not clean:\n  " + "\n  ".join(status.splitlines()[:10]))
     merge_base = git(wt, "merge-base", base, "HEAD").strip()
@@ -269,6 +304,8 @@ def _main_with_oracle(oracle_guard):
 
     def blob(path):
         """Committed bytes: read from the clean tree (identical to HEAD after step 1), else from git."""
+        if PROTECTED_NAME.search(path):
+            raise RuntimeError(f"protected name {path} is never read")
         if clean:
             return (Path(wt) / path).read_bytes()
         return git(wt, "show", f"HEAD:{path}", binary=True)
@@ -328,7 +365,7 @@ def _main_with_oracle(oracle_guard):
         return "new pin, kind unknown"
 
     # 5 literal sha256 pins of changed files
-    changed_sha = {p: sha(p) for p in changed if p in tracked}
+    changed_sha = {p: sha(p) for p in changed if p in tracked and not PROTECTED_NAME.search(p)}
     for f in sorted(p for p in tracked if p.startswith(("tests/", "scripts/")) and p.endswith(".py")):
         body = text(f)
         for m in PIN.finditer(body):
@@ -384,7 +421,7 @@ def _main_with_oracle(oracle_guard):
                 stale_of[digest] = path
     current = set(changed_sha.values())
     hex64 = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
-    for f in sorted(p for p in tracked if p.endswith((".py", ".toml", ".json")) and not p.startswith(".cache")):
+    for f in sorted(p for p in tracked if p.endswith((".py", ".toml", ".json")) and not p.startswith(".cache") and not PROTECTED_NAME.search(p)):
         if f == MANIFEST:
             continue
         for n, line in enumerate(text(f).splitlines(), 1):
@@ -403,10 +440,26 @@ def _main_with_oracle(oracle_guard):
         else:
             continue
         modules[mod] = p
+    # 6b focused leg A (LEGENDARY-HOME-ROUTER-20261120): only for changed .py files whose ADDED lines touch
+    # text/file I/O, and only on the tests that reach them (the changed test itself or an importer).
+    io_files, current = set(), None
+    if py:
+        for line in git(wt, "diff", "-U0", "--no-color", merge_base, "HEAD", "--", "*.py").splitlines():
+            if line.startswith("+++ "):
+                current = line[6:] if line.startswith("+++ b/") else None
+            elif line.startswith("+") and current and TEXT_IO.search(line):
+                io_files.add(current)
+    io_files = sorted(io_files & set(py))
+    io_modules = {m: p for m, p in modules.items() if p in io_files}
+    leg_a = {p for p in io_files if p.startswith("tests/") and Path(p).name.startswith("test_")}
     if modules:
         for f in sorted(p for p in tracked if p.startswith("tests/") and p.endswith(".py")):
-            if imports_any(f, text(f), modules):
-                affected.add(f if Path(f).name.startswith("test_") else str(Path(f).parent).replace("\\", "/"))
+            body = text(f)
+            if imports_any(f, body, modules):
+                target = f if Path(f).name.startswith("test_") else str(Path(f).parent).replace("\\", "/")
+                affected.add(target)
+                if io_modules and imports_any(f, body, io_modules):
+                    leg_a.add(target)
     if any(p.startswith(("src/", "scripts/", "deploy/")) and p.endswith(".py") for p in changed):
         affected.add("tests/architecture")
     product = [p for p in changed if p.startswith("src/") and p.endswith(".py")]
@@ -418,6 +471,7 @@ def _main_with_oracle(oracle_guard):
     if any(p.startswith(SAFEBOX_TREES) or p in SAFEBOX_SINGLE for p in changed):
         affected.add("tests/safebox/frozen")
     affected = sorted(a for a in affected if not any(a.startswith(b + "/") for b in affected if b != a))
+    leg_a = sorted(a for a in leg_a if not any(a.startswith(b + "/") for b in leg_a if b != a))
     # 7 async fixture loops (lesson 41) over every tracked test-tree file, committed bytes
     test_files = sorted(p for p in tracked if p.startswith("tests/") and p.endswith(".py"))
     for finding in async_loop_findings(test_files, tracked, text):
@@ -480,6 +534,15 @@ def _main_with_oracle(oracle_guard):
                 names = [n.strip() for n in str(node.args[0].value).split(",")]
                 if "request" in names:
                     failures.append(f"guard: {where} parametrize name 'request' is reserved by pytest")
+    # 9 no new self-tamper fence (P0-NO-NEW-FENCE-GUARD): fence_guard.py over the committed trees
+    fence_verdict, fence_rows, fence_error = run_fence_guard(wt, base)
+    shim = re.search(r"\bshim=(\d+) \(base (\d+)\)", fence_verdict)
+    print(f"FENCE-GUARD-SHIM {shim.group(1) if shim else '?'} (merge-base {shim.group(2) if shim else '?'})")
+    print(fence_verdict or "FENCE-GUARD (no verdict line)")
+    if fence_error:
+        failures.append("fence_guard error: " + fence_error)
+    elif not fence_verdict.startswith("FENCE-GUARD GREEN ") or fence_rows:
+        failures.append("fence_guard (no new self-tamper fence): " + fence_verdict + "".join("\n  " + row for row in fence_rows[:20]))
     for n in notes:
         print("note:", n)
     if failures:
@@ -488,9 +551,16 @@ def _main_with_oracle(oracle_guard):
             print(" -", f)
         sys.exit(1)
     print("PREGATE-AFFECTED " + json.dumps(affected))
-    print(f"PREGATE GREEN (static). Now run the focused leg on the {len(affected)} affected paths, GREEN before any full gate:")
+    print("PREGATE-LEG-A " + json.dumps(leg_a))
+    print("PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:")
     print("  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)")
-    print("  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- " + " ".join(affected))
+    print(f"  leg B on the {len(affected)} affected paths:")
+    print("  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- " + " ".join(affected))
+    if leg_a:
+        print(f"  leg A as well, on {len(leg_a)} paths, only because these changed files touch text/file I/O: " + ", ".join(io_files))
+        print("  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- " + " ".join(leg_a))
+    else:
+        print("  leg A: not needed (no ADDED text/file I/O line in a changed .py file that a test reaches)")
 
 
 if __name__ == "__main__":

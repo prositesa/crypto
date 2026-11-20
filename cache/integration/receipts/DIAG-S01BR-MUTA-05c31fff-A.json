@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-32/_wf/mut-05c31fff",
+ "label": "DIAG-S01BR-MUTA-05c31fff-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01BR-MUTA-05c31fff-A",
+  "--",
+  "tests/unit/marketdata/test_quality_publication.py",
+  "tests/unit/ctl/test_native_quality_pass_construction.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T02:24:03Z",
+  "head": "05c31fffef46034f3be40e88dcc6965fdc82e8af",
+  "tree": "10ebee5e6b06989a370a8006b842b8e77abce250",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "52393bd75304cf46aa00b62260bb2c0b7eca5efd76cc7b3a1c2bc9d1942964cc"
+ },
+ "after": {
+  "utc": "2026-11-20T02:25:46Z",
+  "head": "05c31fffef46034f3be40e88dcc6965fdc82e8af",
+  "tree": "10ebee5e6b06989a370a8006b842b8e77abce250",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "52393bd75304cf46aa00b62260bb2c0b7eca5efd76cc7b3a1c2bc9d1942964cc"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/marketdata/test_quality_publication.py::test_construction_refuses_a_pass_that_breaks_one_invariant[global-time-ValueError-the global judgment has another original time]",
+  "  - failed: tests/unit/ctl/test_native_quality_pass_construction.py::test_construction_refuses_a_native_pass_that_breaks_one_invariant[repeated-row-ValueError-native quality instrument repeats]",
+  "RED DIAG-S01BR-MUTA-05c31fff-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

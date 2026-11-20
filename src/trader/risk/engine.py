@@ -2028,7 +2028,6 @@ class RiskEngine:
         """One attempt under the lock: expire, collect at a fresh stamp, then judge the bound
         packet. A view that moved during the attempt (the root was replaced) is collected again,
         so the committed decision rests on the root current at its commit."""
-        print("DIAG-Q", 'dec.start', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
 
         def native_collection_source() -> tuple[PreviewSource, FunctionType] | None:
             native_kinds: tuple[object, object] = (
@@ -2334,7 +2333,6 @@ class RiskEngine:
             stage = "collection"
 
             native_collection = native_collection_source()
-            print("DIAG-Q", 'dec.collect', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
             if native_collection is None:
                 packet = await self._source.collect(
                     _model(TradeIntent, original), _copied_stamp(expected)
@@ -2344,10 +2342,8 @@ class RiskEngine:
                 packet = await collect_original(
                     native_source, _model(TradeIntent, original), _copied_stamp(expected)
                 )
-            print("DIAG-Q", 'dec.collected', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
-            print("DIAG-Q", 'dec.bound', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
             if stage != "snapshot" and _moved_since(repository, original.book, seen):
                 return _RETRY
@@ -2355,7 +2351,6 @@ class RiskEngine:
         if _moved_since(repository, original.book, seen):
             return _RETRY
         step = self._judge(original, packet, expected)
-        print("DIAG-Q", 'dec.judged', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
         if _moved_since(repository, original.book, seen):
             return _RETRY
         return step

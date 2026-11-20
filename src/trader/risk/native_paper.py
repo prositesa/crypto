@@ -4543,15 +4543,12 @@ class NativePaperRiskRepository:
             or type(publisher) is not NativePaperPublisher
         ):
             raise InvalidCommit("native PAPER publisher is unavailable")
-        print("DIAG-Q", 'ca.start', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
         publisher.check(self)
         backend = self._store
         work = NativePaperWork(self, unit.expected, unit, seal=_NATIVE_PAPER_WORK_SEAL)
         self._works[work] = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
-        print("DIAG-Q", 'ca.work_built', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
         try:
             result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.
-            print("DIAG-Q", 'ca.published', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
             work._issued()  # noqa: SLF001 -- Original registered work/physical Store proof.
             backend._returned(work, result)  # noqa: SLF001 -- Original registered work/physical Store proof.
             NativePaperWork.check_returned(work, result, caller=True)

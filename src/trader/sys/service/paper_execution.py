@@ -465,6 +465,7 @@ class NativePaperExecution:
             # FRESH-FACTS-AT-RECHECK-20261121: the engine rechecks the answer against the
             # CURRENT state, so it gets a fresh market observation (the same production step),
             # not the facts of the start-of-submit observation; every limit is unchanged.
+            await self._observe_market(deadline_ns)
             return await self._engine.submit(intent, deadline_ns=deadline_ns)
 
     async def evaluate(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:

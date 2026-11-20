@@ -618,6 +618,9 @@ def test_original_property_clock_callback_values_are_observed_without_a_clock_al
 
 # --- the raw 1m contract price: ordering, currency, failure and publication (W1-S04 controls) --
 
+# A forming message of the next bar Q + 2m (an event is never older than its bar).
+LATER_EVENT_MS = Q + 2 * MINUTE + 1_000
+
 
 def _staged(
     rig: Rig,
@@ -673,7 +676,7 @@ def test_contract_price_takes_only_a_newer_reception_of_the_raw_minute(refusal: 
         held = _staged(rig, rig.store, Q + MINUTE, closed=False, event_ms=first.event_ms + 1)
     assert held is first
     rig.advance(1)
-    newer = _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=first.event_ms + 2)
+    newer = _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=LATER_EVENT_MS)
     assert newer is not None
     assert newer is not first
     assert newer.open_time_ms == Q + 2 * MINUTE
@@ -751,15 +754,15 @@ def _bound_store(mode: str) -> tuple[Rig, _ContractSink, OwnedContractPrice]:
 
 def test_an_unbound_source_view_stages_nothing() -> None:
     rig, sink, first = _bound_store("unbound")
-    held = _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=first.event_ms + 1)
+    held = _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=LATER_EVENT_MS)
     assert held is first
     assert sink.begun == []
 
 
 def test_a_failed_contract_price_publication_clears_the_held_price() -> None:
-    rig, sink, first = _bound_store("failing")
+    rig, sink, _first = _bound_store("failing")
     with pytest.raises(RuntimeError, match=r"^SYNTHETIC publication failure$"):
-        _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=first.event_ms + 1)
+        _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=LATER_EVENT_MS)
     frame = rig.store._symbols[SYMBOL].frames[Timeframe.M1]
     assert frame.contract_price is None
     assert frame.contract_published is None
@@ -769,8 +772,9 @@ def test_a_failed_contract_price_publication_clears_the_held_price() -> None:
 
 def test_a_published_contract_price_keeps_the_issued_row_and_its_binding() -> None:
     rig, sink, first = _bound_store("published")
-    staged = _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=first.event_ms + 1)
+    staged = _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=LATER_EVENT_MS)
     assert staged is not None
+    assert staged is not first
     published = rig.store._contract_published(SYMBOL)
     assert published is not None
     issued, _shape, binding = published
@@ -782,9 +786,9 @@ def test_a_published_contract_price_keeps_the_issued_row_and_its_binding() -> No
 
 
 def test_a_published_row_of_another_price_is_refused_and_clears_the_held_price() -> None:
-    rig, sink, first = _bound_store("foreign")
+    rig, sink, _first = _bound_store("foreign")
     with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_PUBLISHED_PRICE_REQUIRED$"):
-        _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=first.event_ms + 1)
+        _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=LATER_EVENT_MS)
     frame = rig.store._symbols[SYMBOL].frames[Timeframe.M1]
     assert frame.contract_price is None
     assert frame.contract_published is None

@@ -3311,6 +3311,7 @@ class PaperRepository:
                 work._machine_snapshot = checkpoint  # noqa: SLF001 -- Actual prepared checkpoint is authenticated by the FULL registry.
                 work._physical_commit = receipt  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 captured.owner._account_physical(work, receipt)  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                print("DIAG-Q", 'pub.issued', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                 after = self._fingerprint(writer)
                 if (
                     trusted is not None
@@ -3326,7 +3327,9 @@ class PaperRepository:
                     self._trust = _Trust(weakref.ref(writer), after)
                 else:
                     self._trust = None
+                print("DIAG-Q pub.extended", self._trust is not None, flush=True)  # DIAG
                 self._sync(writer, self._financial_scopes)
+                print("DIAG-Q", 'pub.resynced', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             elif self._fingerprint(writer) != before:
                 raise RepositoryConflictError("PAPER_NATIVE_NO_CHANGE_CAPTURE_CHANGED")
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001 -- Exact original native owner/work custody.

@@ -2789,7 +2789,22 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             assert active.case.owner.machine_snapshot() is after
             assert await _actual_paper_risk_events(active) == events
 
-    asyncio.run(scenario())
+    try:  # DIAG
+        asyncio.run(scenario())
+    finally:  # DIAG
+        import gc as _dgc  # noqa: PLC0415
+        from asyncio import selector_events as _dse  # noqa: PLC0415
+
+        for _dt in _dgc.get_objects():
+            if isinstance(_dt, _dse._SelectorTransport) and _dt._sock is not None:
+                _dp = _dt._protocol
+                print(
+                    "DIAG-LEAK transport", type(_dt).__qualname__, "fd=", _dt._sock_fd,
+                    "closing=", _dt.is_closing(),
+                    "protocol=", type(_dp).__module__, type(_dp).__qualname__,
+                    "peer=", _dt.get_extra_info("peername"), "sock=", _dt.get_extra_info("sockname"),
+                    flush=True,
+                )
 
 
 async def _actual_paper_risk_events(
@@ -3083,13 +3098,17 @@ async def _submit_or_preserve_refusal(
         await _observe_market_as_production(chain, deadline)
         # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation.
         with retry_observation(partial(_observe_market_as_production, chain, deadline)):
+            print("DIAG-Q", 'helper.evaluate_start', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             await chain.intake.evaluate(
                 chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
             )
+            print("DIAG-Q", 'helper.evaluated', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
             # observation right before the engine's recheck (and before each of its re-reads).
             await _observe_market_as_production(chain, deadline)
+            print("DIAG-Q", 'helper.recheck_start', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+            print("DIAG-Q", 'helper.submitted', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
     finally:
         case.peer_quiet[0] = True
         case.peer_emitting[0] = False

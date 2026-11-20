@@ -30,8 +30,6 @@ if TYPE_CHECKING:
     from trader_domain.clock import Clock
 
 
-_DIAG_W = [0]  # DIAG
-
 class WriterClosedError(RuntimeError):
     """The owner is unavailable; no operation is reported committed."""
 
@@ -125,20 +123,12 @@ class WriterThread:
             self._writer._health_error(error)  # noqa: SLF001 -- The Store's own health latch.
             raise
         self._work_depth += 1
-        import time as _dt  # noqa  DIAG
-        _d0 = _dt.monotonic_ns()
         try:
             return operation(self._writer)
         except sqlite3.Error as error:
             self._writer._health_error(error)  # noqa: SLF001 -- The Store's own health latch.
             raise
         finally:
-            _dms = (_dt.monotonic_ns() - _d0) / 1e6  # DIAG
-            if _dms > 150 and _DIAG_W[0] < 200:
-                _DIAG_W[0] += 1
-                _dname = getattr(operation, "__qualname__", type(operation).__name__)
-                _dmod = getattr(operation, "__module__", "?")
-                print("DIAG-W writer job", self.settings.path.name, _dmod, _dname, "ms=", round(_dms, 1), "depth=", self._work_depth, flush=True)
             self._work_depth -= 1
             if self._work_depth == 0:
                 self._audit_prefix.publish()

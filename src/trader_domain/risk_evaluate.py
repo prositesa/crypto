@@ -1857,16 +1857,6 @@ class _GateRun:
         self.authority()
         self.settlement()
         self.aggregate_layer()
-        if self.codes:  # DIAG
-            try:
-                _op = self.inputs.operating
-                print("DIAG-O gates codes=", sorted(c.value for c in self.codes), "notes=", sorted(self.notes),
-                      "operating=", {k: getattr(_op, k, None) for k in ("as_of_utc_ns", "ai_available", "db_ok", "audit_ok", "malformed_ai_response")},
-                      "now=", self.inputs.now_utc_ns,
-                      "venue_operating=", [(r.venue_id.value, getattr(r, "as_of_utc_ns", None), r.withdrawal_permission_detected) for r in self.inputs.venue_operating][:4],
-                      "gate_codes=", sorted(c.value for c in self.policy.gate_codes), flush=True)
-            except Exception as _dexc:  # noqa
-                print("DIAG-O failed", repr(_dexc), flush=True)
         return GateReport(codes=catalogue_order(self.codes), notes=tuple(sorted(self.notes)))
 
 
@@ -3710,31 +3700,13 @@ class _EntryCase:
             levels = range(held.leverage, held.leverage + 1)
         best: _Sized | None = None
         failure, layer = RiskCode.SIZE_BELOW_MINIMUM, ScopeKind.VENUE
-        _drows = []  # DIAG
         for leverage in levels:
             sized = self._sized_at(leverage)
-            try:  # DIAG
-                _dc = self._caps(leverage)
-                _drows.append((leverage, str(_dc.quantity), None if _dc.binding is None else _dc.binding.value, str(_dc.floor),
-                               "sized" if isinstance(sized, _Sized) else (None if sized is None else sized[0].value),
-                               str(sized.quantity) if isinstance(sized, _Sized) else None))
-            except Exception as _dexc:  # noqa
-                _drows.append((leverage, "caps-failed", repr(_dexc)[:80]))
             if isinstance(sized, _Sized):
                 if best is None or sized.quantity > best.quantity:
                     best = sized
             elif sized is not None:
                 failure, layer = sized
-        try:  # DIAG
-            print("DIAG-S search intent=", self.intent.intent_id[-6:], "now=", self.inputs.now_utc_ns,
-                  "price=", str(self.price), "mark=", str(self.mark), "step=", str(self.step),
-                  "unit_notional=", str(self.unit_notional), "min_qty=", str(self.spec.min_qty),
-                  "min_notional=", str(self.spec.min_notional), "risk_quantity=", str(getattr(self, "risk_quantity", None)),
-                  "risk_binding=", getattr(getattr(self, "risk_binding", None), "value", None),
-                  "best=", None if best is None else (str(best.quantity), best.leverage),
-                  "rows=", _drows[:12], "nrows=", len(_drows), flush=True)
-        except Exception as _dexc:  # noqa
-            print("DIAG-S failed", repr(_dexc), flush=True)
         if best is None:
             raise _RefusedError(failure, layer)
         self._check_minimum(best)

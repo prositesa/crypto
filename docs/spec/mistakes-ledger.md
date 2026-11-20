@@ -952,3 +952,53 @@ retirement readers, each killed by a run mutant.
 Rule: before deleting a fence wrapper, list every plain real check it also performed (loop identity, closed,
 once-only, ownership) and keep each one inline; a behaviour change with no stated cause is a finding even when
 idempotence still holds. Copy failing-id counts from the receipt, never from memory (lesson 55).
+
+### 2026-11-20 W1-S04: candle-series, 24h statistics and Hub read-origin fences pinned our own classes for the life of the interpreter
+
+Mistake: the market-data hub carried four layers of in-process self-authentication around plain reads. (1) The 24h
+quote statistics read was installed on MarketHub by `type.__setattr__` from a defining completion that re-checked, on
+every read, the namespace images of eight classes (ContractRecord, SymbolStatus, the statistics models, MarketHub
+itself), the Code/globals/closure/defaults of about 25 helpers, every global operand they named, and a weak
+measurement witness per reading; the client side captured and re-verified the callback metadata of eleven suppliers
+around one GET. (2) The CandleStore observation bracket re-authenticated the Clock's class layout, its callbacks and
+fifteen `_series_*` helpers three times per bracket, and every candle read ran a whole-store layout census. (3) A
+`trader.marketdata` read-origin registry, a universe read completion and a Hub read capsule wrapped the five public
+reads the paper startup uses. (4) The ctl Source re-installed `series_completeness`, `_candle_read_context` and
+`collect_native_stage_a` by `type.__setattr__` and kept a quote-statistics census.
+
+Measured cost: the statistics guard compared `owner.__mro__ is mro` by identity and `vars(owner)` by value. A test that
+monkeypatched one of those classes and restored it, or restored `ContractRecord.__bases__` (CPython builds an equal but
+NEW MRO tuple), left every later Hub of the same interpreter refusing with "24h statistics defining DATA changed"
+(DIAG-M24-35d3-A: `owner=MarketHub changed=['view']`; `owner=ContractRecord`, `mro_same=False, mro_elem_same=True`).
+That cascade failed 11 REAL ids at session.py:2610 in the f4c7 integration leg (test_runtime_inputs x7, test_paper_profiles,
+test_paper_primary_effect_completion_v2_full x3), and tests grew helpers that rebuild the exact MRO tuple through a
+temporary metaclass `mro` only to keep the fence quiet. The marketdata static rules were RED on the fence imports
+(sys, itertools, operator, weakref) and on a `monotonic()` call. DIAG4 (32.5 s window): `_series_native_function`
+1.53 s inclusive (4.7%); the fence share of the contract candle read about 1.0 s.
+
+Fix (SIMPLIFY-SELF-TAMPER-FENCES-20261119, W1-S04): all of it is removed. Kept as plain code: the 24h admission
+(TRADING USD-M record, else REJECTED with zero GET; UNREADABLE without a port or for an answer of another type;
+completed_mono_ns from the injected clock), the tracker/store producer bracketing, raw contract staging with its
+ordering rules, forming currency and failure clearing, contract invalidation on M1 history, recheck and REST
+completion, the observation bracket chronology, the stored-observation body rule, the publication association and the
+issued-row association of a published price, and the not-bound gate before the Source contract view. Each kept rule has
+a control that a run mutant turns RED (DIAG-S04-MUT-e7699888-A on mutants M1-M15: RED, 17 failed, 57 passed, every
+failure on its own mutant; the positive published-price control stayed GREEN). After the removal the marketdata static
+rules, test_runtime_inputs (all ids) and test_paper_profiles passed in DIAG-S04-2ce4f89a-A.
+
+In-slice mistake: the first version of the new `BinanceMarketSource._contract_source_view` called the Source context
+directly. The removed candle_store wrapper had returned None for a Source whose `_ready` was not True BEFORE calling that
+context, and the context RAISES on it, so a kline handled before the bind completed would have raised out of `on_kline`
+instead of staging nothing. Measured: v2_full[commit] failed with "exact original native contract-price publication
+required" on 4a7eef9259 (DIAG-S04-4a7eef92-A2) and with the carrier-head error PAPER_MARKET_CURRENT_ACTIVE_REQUIRED after
+the repair (DIAG-S04-d3ffc9f3-A, identical to DIAG-S04-BASE-a7dc13c9-A). This is the W1-S03 class again (a fence wrapper
+also performed a plain real check) and it was found only by running the dependants.
+
+Rule: a guard never compares a class's `__mro__`, `__bases__` or namespace by identity, or a class namespace by its
+exact key set, with an image captured at import time: equal restoration by a test, a reload or a library cache (CPython
+`copyreg._slotnames` adds `__slotnames__` on the first `copy.copy`) is indistinguishable from tampering and poisons the
+whole interpreter. Test helpers that exist only to restore an identical MRO tuple are a sign that such a guard exists
+and must be removed, not served. The same class is still measured in `paper_financial_source._economic_prices`
+(PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED for every later test once test_native_paper_contract_prices copies a
+`NativePaperContractPrices`; `__slotnames__` ['_origin'] differs from `__slots__` ('__weakref__', '_origin')); it belongs
+to that file's slice.

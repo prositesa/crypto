@@ -211,3 +211,56 @@ def test_full_native_snapshot_rechecks_provided_cash_fields_even_after_same_proo
         with pytest.raises(ValueError, match="opening cash"):
             decode_state(canonical_bytes(document))
         assert current.risk.durable.repository.financial_snapshot() == data
+
+
+def test_publish_job_scope_runs_each_receipt_replay_once_and_never_after_the_job(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """REPLAY-ONCE-PER-PUBLISH-20261120: inside one publish job each exact receipt's original
+    replay runs once (the check is never skipped) and later decodes in the same job, nested
+    snapshot scopes included, reuse a detached copy. Nothing survives the job."""
+    _context, data, refs = evidence(2)
+    _other, other_data, other_refs = evidence(3)
+    seen = observe(monkeypatch)
+    with scope._publish_job_replay_scope():
+        first = scope._decode_replayed_context(data, **refs)
+        assert seen.calls == 1  # The original full replay ran for the first decode.
+        assert first[1] == seen.pairs[0][1]
+        assert first[0] is not seen.pairs[0][0]
+        scope._decode_replayed_context(other_data, **other_refs)
+        assert seen.calls == 2  # A distinct receipt is replayed on its own.
+        again = scope._decode_replayed_context(data, **refs)
+        with scope._snapshot_replay_scope():
+            nested = scope._decode_replayed_context(data, **refs)
+        scope._decode_replayed_context(other_data, **other_refs)
+        assert seen.calls == 2  # One replay per distinct receipt, not one per decode.
+        for pair in (again, nested):
+            assert pair[0] is not first[0]
+            assert pair[0] is not seen.pairs[0][0]
+            assert pair[0].to_bytes() == data
+    scope._decode_replayed_context(data, **refs)
+    assert seen.calls == 3  # A closed job's proofs are never reused.
+
+
+@pytest.mark.parametrize("anchor", ["context", "release", "record"])
+def test_publish_job_scope_reverifies_a_changed_receipt_key(
+    monkeypatch: pytest.MonkeyPatch, anchor: str
+) -> None:
+    """A receipt whose bytes or anchors changed inside the job is replayed again (and here
+    refused); the job never answers it from another key's proof."""
+    _context, data, refs = evidence(2)
+    seen = observe(monkeypatch)
+    with scope._publish_job_replay_scope():
+        scope._decode_replayed_context(data, **refs)
+        wrong = refs.copy()
+        if anchor == "context":
+            wrong["expected_context_hash"] = "f" * 64
+        elif anchor == "release":
+            wrong["expected_release_sha256"] = "f" * 64
+        else:
+            wrong["expected_record_bytes"] += b" "
+        with pytest.raises(ValueError, match=r"external|canonical"):
+            scope._decode_replayed_context(data, **wrong)
+        assert seen.calls == 2  # The changed key took the original full replay.
+        scope._decode_replayed_context(data, **refs)
+        assert seen.calls == 2  # The unchanged exact key keeps its own verified proof.

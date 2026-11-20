@@ -122,6 +122,7 @@ from trader.risk.paper_config import (
     _NativeConfigurationObservation,
     _NativeConfigurationRecord,
 )
+from trader.risk.replay_scope import _publish_job_replay_scope
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import require_full
@@ -3310,7 +3311,14 @@ class PaperRepository:
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001 -- Exact original native owner/work custody.
             return calculated
 
-        result = owner.call(publish)
+        def publish_job(writer: WriterConnection) -> NativePaperCalculation:
+            # REPLAY-ONCE-PER-PUBLISH-20261120: inside this one Writer job each durable
+            # receipt/context's original replay is verified once and reused; the scope's
+            # entries are discarded when the job returns.
+            with _publish_job_replay_scope():
+                return publish(writer)
+
+        result = owner.call(publish_job)
         # Only return from the original Writer call establishes physical completion.
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.

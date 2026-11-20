@@ -67,7 +67,7 @@ HEALTHY = AiHealthFacts(ai_available=True, malformed_ai_response=False)
 NONE_HEALTHY = AiHealthFacts(ai_available=False, malformed_ai_response=False)
 MALFORMED = AiHealthFacts(ai_available=False, malformed_ai_response=True)
 UNKNOWN = AiHealthFacts(ai_available=None, malformed_ai_response=None)
-AI_CODES = {RiskCode.AI_UNAVAILABLE, RiskCode.MALFORMED_AI_RESPONSE}
+AI_CODES = {RiskCode("NTC.AI_UNAVAILABLE"), RiskCode("NTC.MALFORMED_AI_RESPONSE")}  # GL 2.12
 
 
 class Brains:

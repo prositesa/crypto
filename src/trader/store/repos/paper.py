@@ -3077,6 +3077,8 @@ class PaperRepository:
             # coordinate (the Root's financial fields can stay), or one landed between the
             # executable's configuration READ and its issuance (the READ's coordinate is not
             # the Work's): a real race, decided again with no FULL.
+            if work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001  DIAG
+                print("DIAG-S stale-branch coordinate_moved=", work.coordinate_moved(), "observed_ne=", executable and type(configured) is NativePaperConfigurationOwner and configured.observed_coordinate(work) != work._coordinate, flush=True)  # noqa: SLF001  DIAG
             if work._kind is NativePaperWorkKind.DECISION and (  # noqa: SLF001
                 work.coordinate_moved()
                 or (
@@ -3266,13 +3268,13 @@ class PaperRepository:
                                 work._owner._clock_controller._clock,  # noqa: SLF001 -- Same owned Clock.
                             )
                             if admission is not None:
-                                _require_admitted(
-                                    commit_admission(admission[0], admission[1], latest, moment)
-                                )
+                                _dr = commit_admission(admission[0], admission[1], latest, moment)  # DIAG
+                                print("DIAG-S commit_admission reason=", _dr, flush=True)  # DIAG
+                                _require_admitted(_dr)
                             if entry_admission is not None:
-                                _require_entry_unrestricted(
-                                    _entry_restriction(entry_admission, latest, moment)
-                                )
+                                _de = _entry_restriction(entry_admission, latest, moment)  # DIAG
+                                print("DIAG-S entry_restriction reason=", _de, flush=True)  # DIAG
+                                _require_entry_unrestricted(_de)
                         captured = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
                         if (
                             self._fingerprint(writer) != before

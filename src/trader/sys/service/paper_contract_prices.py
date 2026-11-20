@@ -113,14 +113,9 @@ class NativePaperContractPrices:
         context = _context(origin.source)
         witness = context.candles._contract_published(key.symbol)  # noqa: SLF001 - fixed native producer/controller private protocol
         if witness is None or context.binding_stamp != witness[2]:
-            print("DIAG-CP latest None witness_none=", witness is None, "stamp_ne=", witness is not None and context.binding_stamp != witness[2], "binding_stamp=", repr(context.binding_stamp)[:80], "witness_stamp=", None if witness is None else repr(witness[2])[:80], flush=True)  # DIAG
             return None
         price = witness[0]
         if not _price_scope(context.repository["_root"].market, key, price):
-            _dm = context.repository["_root"].market  # DIAG
-            _drow = None if _dm is None else _dm.observations.series.get((key, Timeframe.M1))
-            _dconn = None if _dm is None or price.connection is None else _dm.observations.connections.get(price.connection)
-            print("DIAG-CP latest None scope market_none=", _dm is None, "native=", None if _dm is None else _dm.observations.series_source, "key_ne=", price.key != key, "conn_none=", price.connection is None, "gen_none=", price.generation is None, "row_none=", _drow is None, "row_price_is=", None if _drow is None else _drow.contract_price is price, "row_price_eq=", None if _drow is None else _drow.contract_price == price, "instrument_in=", None if _dm is None else key in _dm.observations.instruments, "conn_found=", _dconn is not None, "gen_eq=", None if _dconn is None else _dconn.generation == price.generation, "phase=", None if _dconn is None else _dconn.facts.phase, "blocked=", None if _dm is None else [str(f) + ":" + repr(sc) for f, sc in ((_SourceFamily.CANDLE_BINDING, ("SOURCE",)), (_SourceFamily.CANDLE_BINDING, ("HANDLER",)), (_SourceFamily.SERIES, (key.symbol, "CONTRACT_PRICE")), (_SourceFamily.INSTRUMENT, (key.symbol,)), (_SourceFamily.CONNECTION, (price.connection,))) if _market_blocked(_dm, f, sc)], flush=True)  # DIAG
             return None
         return PaperContractPrint(
             key=key,

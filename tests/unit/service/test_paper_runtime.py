@@ -579,7 +579,10 @@ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replaceme
             EXEC_REPORT_WAIT_MS,
         ),
     )
-    with _financial(tmp_path) as (paper, clock_config):
+    with _financial(tmp_path) as (paper, financial_clock):
+        system_clock = financial_clock.clock
+        assert type(system_clock) is SystemClock
+        clock_config = replace(financial_clock, time_source=_DeclaredPublicClock(system_clock))
 
         async def scenario() -> None:
             runtime = NativePaperRuntime(settings, paper, clock_config)

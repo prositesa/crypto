@@ -157,11 +157,6 @@ def _diag_funding(origin, key, market, instrument) -> None:  # DIAG
               "keys=", sorted(k.symbol for k in origin.keys), "rows=", _rows,
               "connections=", {c: (v.generation, v.facts.phase.value) for c, v in market.observations.connections.items()},
               "store_marks=", dict(sorted(_dstate._DIAG_MARKS.items())), flush=True)
-        _st = origin.source._store()
-        _sn = _st.snapshot(key.symbol)
-        print("DIAG-B2 hub store=", id(_st), "snapshot=", _sn is not None,
-              "mark=", None if _sn is None or _sn.mark is None else (_sn.mark.source.value, _sn.mark.event_ms),
-              "links=", _st.links(key.symbol), "tracked=", _st.tracked_since_mono_ns(key.symbol), flush=True)
 
 
 def _snapshot(origin: _Origin, key: InstrumentKey, point: _Point) -> SymbolSnapshot:

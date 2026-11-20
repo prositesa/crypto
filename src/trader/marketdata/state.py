@@ -627,8 +627,6 @@ class MarketStateStore:
             if tick.symbol in ("BTCUSDT", "ETHUSDT"):  # DIAG
                 _k = (tick.symbol, tick.source.value, connection is None, result.value)
                 _DIAG_MARKS[_k] = _DIAG_MARKS.get(_k, 0) + 1
-                if tick.symbol == "ETHUSDT" and _DIAG_MARKS[_k] <= 3:
-                    print("DIAG-B2 apply_mark ETHUSDT result=", result.value, "connection=", connection, "store=", id(self), "tracked=", self.tracked_since_mono_ns("ETHUSDT"), flush=True)
         return MarkApply(
             applied=results[ApplyResult.APPLIED],
             ghosts=results[ApplyResult.GHOST],

@@ -41,6 +41,7 @@ from trader.risk.engine import (
     PaperSettingInputs,
     RiskEngine,
     _require_native_paper_setting_read,
+    observe_before_tx1,
 )
 from trader.risk.inputs import OwnedInstruments, RepositoryClock
 from trader.risk.memory_store import InvalidCommit
@@ -371,6 +372,7 @@ class NativePaperPlans:
             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
         ):
             return None
+        await observe_before_tx1()
         read, capture, root_capture = _plan_read_operations(owner.repository)
         root_capture(owner.repository)
         root, coordinate = owner.repository._root_and_coordinate()

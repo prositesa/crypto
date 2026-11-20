@@ -150,7 +150,7 @@ _GUARD_AGE_NS = 3_000_000_000  # the unchanged guard facts age
 def _tx1_guard(*, publishing: bool) -> tuple[str, list[str]]:
     """TX1 (owner 20261122): measured DIAG-PATHNEXT-8860617f-B, the guard facts were 4.054 s old
     at the retained TX1 read. A delay longer than the guard age passes between the recheck and
-    TX1; the actual ``_observe_before_entry_lease`` runs the caller's observation, which reads
+    TX1; the actual ``observe_before_tx1`` runs the caller's observation, which reads
     the market's own publication time (never a restamp), and the TX1 read then judges it."""
     calls: list[str] = []
     market = {"now": 10_000_000_000, "published": 10_000_000_000, "observed": 10_000_000_000}
@@ -164,7 +164,7 @@ def _tx1_guard(*, publishing: bool) -> tuple[str, list[str]]:
         if publishing:
             market["published"] = market["now"]
         with retry_observation(observation):
-            await engine_module._observe_before_entry_lease()
+            await engine_module.observe_before_tx1()
         calls.append("tx1_read")
         age = market["now"] - market["observed"]
         return "REFUSED_STALE_GUARD" if age > _GUARD_AGE_NS else "PASSED"
@@ -184,21 +184,26 @@ def test_a_genuinely_stale_market_still_refuses_at_tx1() -> None:
     assert calls == ["observe", "tx1_read"]
 
 
-def test_the_native_entry_preparation_observes_before_it_takes_the_lease() -> None:
-    """The actual RiskEngine.prepared_entry awaits the observation right before it enters
-    _prepare_native_paper_entry (which takes the admission lease). Mutant: drop it -> RED."""
-    tree = ast.parse(inspect.getsource(engine_module))
+def test_the_tx1_plan_observes_before_it_pins_the_root_and_before_the_lease() -> None:
+    """The actual NativePaperPlans.inputs awaits observe_before_tx1() right before it takes its
+    read operations and pins the Root and coordinate (the plan precedes the lease-taking entry
+    preparation). Observing after the plan moved the pinned coordinate (DIAG-PATHNEXT-59873cfa-B).
+    Mutant: drop it -> RED."""
+    from trader.sys.service import paper_plans  # noqa: PLC0415
+
+    tree = ast.parse(inspect.getsource(paper_plans))
     found = [
         node
         for node in ast.walk(tree)
-        if isinstance(node, ast.AsyncFunctionDef) and node.name == "prepared_entry"
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == "inputs"
     ]
-    assert found
+    assert len(found) == 1
     body = found[0].body
     index = next(
         i
         for i, statement in enumerate(body)
-        if isinstance(statement, ast.AsyncWith)
-        and ast.unparse(statement.items[0].context_expr).startswith("_prepare_native_paper_entry(")
+        if isinstance(statement, ast.Assign)
+        and ast.unparse(statement.value).startswith("_plan_read_operations(")
     )
-    assert ast.unparse(body[index - 1]) == "await _observe_before_entry_lease()"
+    assert ast.unparse(body[index - 1]) == "await observe_before_tx1()"
+    assert "_observe_before_entry_lease" not in inspect.getsource(engine_module)

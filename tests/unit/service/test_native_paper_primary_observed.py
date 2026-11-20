@@ -31,6 +31,7 @@ from tests.unit.service import test_native_paper_system_journal as system_cases
 from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.risk.engine import retry_observation
+from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
     NativePaperMachineSnapshot,
@@ -852,7 +853,9 @@ async def _observe_again_as_production(
     original = actual.original
     case = original.active.case
     await diagnostics._fresh_actual_manual_funding(actual, case)
-    reads = original.risk._source._venues[VenueId.BINANCE].funding
+    collector = original.risk._source
+    assert type(collector) is RiskCollector
+    reads = collector._venues[VenueId.BINANCE].funding
     assert type(reads) is actor_cases._NativeHubReads
     await actor_cases._refresh_actual_manual_depth(reads, original.intent.instrument_key)
     await _observe_original_first_flat_market(actual, deadline_ns)

@@ -85,8 +85,7 @@ class PaperMarket:
             print("DIAG-A2 stale key=", key.symbol, "max_age_ns=", max_age_ns, "now=", now,
                   "mark_age=", now - snapshot.mark_received_mono_ns, "top_age=", now - snapshot.top_received_mono_ns,
                   "contract_age=", now - contract.received_mono_ns, "contract_event_ms=", contract.event_ms,
-                  "mark_event_ms=", mark.event_ms, "top_update=", top.update_id,
-                  "real_mono_minus_clock_ns=", self.clock.monotonic_ns() - now, flush=True)  # DIAG
+                  "mark_event_ms=", mark.event_ms, "top_update=", top.update_id, flush=True)  # DIAG
             raise ValueError("market publication is stale or from another monotonic chronology")
         if (
             mark.event_ms * 1_000_000 > clock.now_utc_ns()

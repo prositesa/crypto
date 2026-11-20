@@ -2110,21 +2110,6 @@ class NativePaperFinancialSource:
         """Publish one genuine never-traded flat observation before risk admission."""
         origin, binding = _economic_bound(self)
         economic, caller = binding.economic, asyncio.current_task()
-        try:  # DIAG
-            print("DIAG-C3 observe_flat_market runtime_same=", runtime is binding.runtime(), "economic=", economic is not None,
-                  "caller=", caller is not None, "loop_same=", asyncio.get_running_loop() is binding.loop,
-                  "deadline_int=", type(deadline_ns) is int,
-                  "operations=", None if economic is None else len(economic.operations),
-                  "issued=", None if economic is None else len(economic.issued),
-                  "market_pending=", None if economic is None else economic.market_pending,
-                  "failures=", None if economic is None else economic.failures,
-                  "setting_results=", None if economic is None else economic.setting_results,
-                  "ops_detail=", None if economic is None else [type(o).__name__ for o in economic.operations.values()][:4]
-                  if hasattr(economic.operations, "values") else None,
-                  "issued_detail=", None if economic is None else [type(v[0]).__name__ for v in economic.issued.values()][:4]
-                  if hasattr(economic.issued, "values") else None, flush=True)
-        except Exception as _dexc:  # noqa
-            print("DIAG-C3 failed", repr(_dexc), flush=True)
         if (
             runtime is not binding.runtime()
             or economic is None

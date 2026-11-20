@@ -693,6 +693,7 @@ class ExecEngine:
                 )
             rechecked = await self._preconditions(intent)
             if isinstance(rechecked, RiskCode):
+                print("DIAG-L exec.submit recheck code=", rechecked, flush=True)  # DIAG
                 return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=rechecked)
             # All plan/source/TWAP awaits precede the native prepared root pin.
             # Admission then revalidates the retained approval before synchronous TX1.
@@ -1574,6 +1575,7 @@ class ExecEngine:
 
 def _answered(result: IntakeResult) -> ApprovedOrderIntent | RiskCode:
     """The executable approval of one intake answer, or the code that refuses it."""
+    print("DIAG-L exec._answered refusal=", result.refusal, "answer=", None if result.answer is None else (result.answer.verdict.decision.value, [c.value for c in result.answer.verdict.reason_codes], result.answer.verdict.notes if hasattr(result.answer.verdict, "notes") else None), flush=True)  # DIAG
     if result.refusal is not None:
         return result.refusal
     answer = result.answer

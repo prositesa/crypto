@@ -916,6 +916,14 @@ def _verdict(  # noqa: PLR0913 - a verdict of the operands and the AGGREGATE sco
     aggregate: AggregateContext | None = None,
     **sized: object,
 ) -> RiskVerdict:
+    if RiskCode.CALC_FAILURE in codes:  # DIAG
+        import sys as _dsys, traceback as _dtb  # noqa
+        _dst = _dtb.extract_stack(limit=6)[:-1]
+        _dg = sized.get("gates")
+        _dexc = _dsys.exc_info()
+        print("DIAG-C _verdict", [f"{f.name}:{f.lineno}" for f in _dst], "codes=", [c.value for c in codes], "notes=", getattr(_dg, "notes", None), "exc=", repr(_dexc[1])[:400], flush=True)
+        if _dexc[1] is not None:
+            print("DIAG-C _verdict-tb", [f"{f.filename.rsplit('/', 1)[-1]}:{f.name}:{f.lineno}" for f in _dtb.extract_tb(_dexc[2])][-8:], flush=True)
     fault_hash = sized.pop("fault_inputs_hash", None)
     if fault_hash is not None:
         _require(bool(codes) and effect is IntentEffect.RISK_INCREASING)
@@ -1242,6 +1250,28 @@ def _invalid_snapshot_answer(intent: TradeIntent, inputs: RiskInputs) -> GateAns
     )
 
 
+class _DiagCodes(set):  # DIAG
+    def __init__(self, it=()):
+        super().__init__(it)
+        self.sites = []
+
+    def add(self, code):
+        if code is RiskCode.CALC_FAILURE:
+            import sys as _s  # noqa
+            f = _s._getframe(1)
+            if f.f_code.co_name == "require":
+                f = f.f_back
+            self.sites.append(f"{f.f_code.co_name}:{f.f_lineno}")
+        super().add(code)
+
+    def update(self, *its):
+        its = [tuple(i) for i in its]
+        for i in its:
+            if RiskCode.CALC_FAILURE in i:
+                self.sites.append("update:early_codes")
+        super().update(*its)
+
+
 class _GateRun:
     """Pure raw-input gates. Reports are evidence, never a replacement for raw checks."""
 
@@ -1261,7 +1291,7 @@ class _GateRun:
         self.venue = venue_of(intent.venue)
         self.spec = inputs.instrument(intent.instrument_key)
         self.market = inputs.market(intent.instrument_key)
-        self.codes = set(policy.gate_codes)
+        self.codes = _DiagCodes(policy.gate_codes)  # DIAG
         self.notes: set[str] = set()
         self.keys = {intent.instrument_key} | {
             row.key for account in inputs.accounts for row in account.positions
@@ -1577,11 +1607,28 @@ class _GateRun:
         if self.intent.action is IntentAction.MOVE_PROTECTION:
             return
         if self.market is None or self.spec is None:
+            print("DIAG-L liquidity market None=", self.market is None, "spec None=", self.spec is None, flush=True)  # DIAG
             self.codes.add(RiskCode.LIQUIDITY_UNKNOWN)
             return
         facts, spec = self.market.liquidity, self.spec
         self.require(
             liquidity_input_admissible(self.intent.book, facts.source), RiskCode.LIQUIDITY_UNKNOWN
+        )
+        _n = self.inputs.now_utc_ns  # DIAG
+        _v, _t, _d = facts.volume, facts.top, facts.depth  # DIAG
+        print(  # DIAG
+            "DIAG-L liquidity",
+            self.intent.instrument_key.symbol,
+            "source=", facts.source,
+            "admissible=", liquidity_input_admissible(self.intent.book, facts.source),
+            "volume_age=", None if _v is None else _n - _v.as_of_utc_ns,
+            "top_age=", None if _t is None else _n - _t.as_of_utc_ns,
+            "price_max=", self.policy.book_terms.max_price_age_ns,
+            "depth_age=", None if _d is None else _n - _d.as_of_utc_ns,
+            "depth_max=", self.settings.depth_snapshot_max_age_ns,
+            "band=", None if _d is None else _d.band_fraction,
+            "onboard_ms=", spec.onboard_ms,
+            flush=True,
         )
         volume, top, depth = facts.volume, facts.top, facts.depth
         self.require(
@@ -1857,6 +1904,8 @@ class _GateRun:
         self.authority()
         self.settlement()
         self.aggregate_layer()
+        if RiskCode.CALC_FAILURE in self.codes:  # DIAG
+            print("DIAG-C _GateRun.run sites=", self.codes.sites, "codes=", sorted(c.value for c in self.codes), "notes=", sorted(self.notes), flush=True)
         return GateReport(codes=catalogue_order(self.codes), notes=tuple(sorted(self.notes)))
 
 

@@ -952,9 +952,6 @@ def _refused(answer: GateAnswer, code: RiskCode) -> GateAnswer:
     """``answer`` REJECTED with ``code``: no size, payload or reservation; its identity and
     evidence hashes stay. A rejection keeps its own codes; an approval keeps none."""
     verdict = answer.verdict
-    if code is RiskCode.CALC_FAILURE:  # DIAG
-        _df = sys._getframe(1)
-        print("DIAG-C risk._refused caller=", f"{_df.f_code.co_name}:{_df.f_lineno}", "prior=", verdict.decision.value, [c.value for c in verdict.reason_codes], "exc=", repr(sys.exc_info()[1])[:300], flush=True)
     kept = verdict.reason_codes if verdict.decision is VerdictDecision.REJECTED else ()
     fields = verdict.model_dump(exclude_computed_fields=True)
     fields.update(dict.fromkeys(_SIZE_FIELDS))
@@ -1481,11 +1478,6 @@ class RiskEngine:
 
     def _evaluate_fault(self, intent: TradeIntent, stage: str) -> GateAnswer:
         """A fault at ``stage``: REJECTED CALC_FAILURE with a labelled identity hash."""
-        import traceback as _dtb  # noqa  DIAG
-        _dexc = sys.exc_info()
-        print("DIAG-C risk._evaluate_fault stage=", stage, "caller=", f"{sys._getframe(1).f_code.co_name}:{sys._getframe(1).f_lineno}", "exc=", repr(_dexc[1])[:400], flush=True)
-        if _dexc[1] is not None:
-            print("DIAG-C fault-tb", [f"{f.filename.rsplit('/', 1)[-1]}:{f.name}:{f.lineno}" for f in _dtb.extract_tb(_dexc[2])][-10:], flush=True)
         return _identity_answer(
             intent,
             (RiskCode.CALC_FAILURE,),

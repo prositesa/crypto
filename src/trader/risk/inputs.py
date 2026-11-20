@@ -1648,18 +1648,6 @@ class RiskCollector:
         stage_a = self._stage_a_of(intent)
         now = self._pin() if stage_a is None else stage_a.now_utc_ns
         selection = guard.select(now_utc_ns=now, max_age_ns=terms.max_guard_age_ns)
-        try:  # DIAG
-            _df = guard.facts
-            _dsha = None if _df is None or guard.ceiling is None else (_df.ceiling_set_sha256 == guard.ceiling.sha256)
-            print("DIAG-C2 callers=", [f.name for f in __import__("traceback").extract_stack(limit=14) if f.name in ("_decide", "_reread", "_redecide", "_retained_entry_root", "prepare_entry", "_increase", "_recheck_admitted")], "native=", native is not None, "preview_guard=", preview_guard is not None,
-                  "reason=", repr(guard.reason), "facts=", type(_df).__name__, "ceiling=", guard.ceiling is not None,
-                  "now=", now, "as_of=", None if _df is None else _df.as_of_ns,
-                  "age_ns=", None if _df is None else now - _df.as_of_ns, "max_age_ns=", terms.max_guard_age_ns,
-                  "ceiling_sha_eq=", _dsha, "stage_a=", stage_a is not None,
-                  "sel_guard=", selection.guard is not None, "sel_origin=", selection.origin is not None,
-                  "sel_note=", selection.note, flush=True)
-        except Exception as _dexc:  # noqa
-            print("DIAG-C2 failed", repr(_dexc), flush=True)
         venue_scope = RiskScope.of_venue(venue_of(intent.venue))
         state = next((item for item in snapshot.states if item.scope == venue_scope), None)
         composed = assemble_limits(book, self._offline, selection, state)

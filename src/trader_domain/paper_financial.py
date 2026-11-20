@@ -2108,25 +2108,12 @@ def _native_paper_instrument(
     return positions, working
 
 
-_DIAG_NPP = [0, 0]  # DIAG calls, total ns
-
-
 def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProjection:
     """Project the original native PAPER state without a scalar money fallback.
 
     The financial cut's complete committed scope is a data/reconciliation fact,
     not native RiskState RESTORED, a Guard registration or an executable ENTRY.
     """
-    import time as _dt  # noqa  DIAG
-    _d0 = _dt.monotonic_ns()
-    try:
-        return _native_paper_projection_diag(source)
-    finally:
-        _DIAG_NPP[0] += 1
-        _DIAG_NPP[1] += _dt.monotonic_ns() - _d0
-
-
-def _native_paper_projection_diag(source: NativePaperDataSource) -> PaperNativeProjection:  # DIAG
     if type(source) is NativePaperSourceV2:
         checked_v2 = NativePaperSourceV2.model_validate_json(source.model_dump_json(), strict=True)
         economic = native_paper_projection(checked_v2.economic_source)

@@ -877,8 +877,6 @@ class NativePaperRuntime:
                 import faulthandler as _dfh  # noqa
                 import sys as _dsys  # noqa
                 _dnow = self._clock.monotonic_ns()
-                from trader_domain import paper_financial as _dpf  # noqa
-                print("DIAG-C5 projection calls/total_ms at timeout:", _dpf._DIAG_NPP[0], _dpf._DIAG_NPP[1] / 1e6, flush=True)
                 print("DIAG-C5 observe TIMEOUT kind=", _dkind, "wait_ms=", wait_ms, "report_wait=", self._report_wait,
                       "read_wait=", self._read_wait, "job_wait_ms=", self._job._wait_ms,
                       "deadline_minus_start_ms=", (deadline - _d0) / 1e6, "elapsed_ms=", (_dnow - _d0) / 1e6, flush=True)
@@ -896,8 +894,6 @@ class NativePaperRuntime:
                 raise
             if _DIAG_C5[0] < 60:  # DIAG
                 _DIAG_C5[0] += 1
-                from trader_domain import paper_financial as _dpf  # noqa
-                print("DIAG-C5 projection calls/total_ms:", _dpf._DIAG_NPP[0], _dpf._DIAG_NPP[1] / 1e6, flush=True)
                 print("DIAG-C5 observe ok kind=", _dkind, "wait_ms=", wait_ms, "job_wait_ms=", self._job._wait_ms, "deadline_minus_start_ms=", (deadline - _d0) / 1e6, "elapsed_ms=", (self._clock.monotonic_ns() - _d0) / 1e6, flush=True)
             self._current()
             if type(outcome) is not _Outcome:

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-84b1e2e5",
+ "label": "PROFILE-84b1e2e5-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PROFILE-84b1e2e5-B",
+  "--",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_positive_diagnostic_profile",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-20T16:57:33Z",
+  "head": "84b1e2e5b31ec88643d0133ec674a4155a6934cb",
+  "tree": "cce71216332d9d8f31ac7384975af7a979a1cf25",
+  "status_porcelain": [],
+  "tracked_files": 2608,
+  "tracked_index_sha256": "f0fc4a0ff8d40eb193f6233bea37c1fabf3be05341d3300d40f5b17fa39b5a7e"
+ },
+ "after": {
+  "utc": "2026-11-20T16:58:33Z",
+  "head": "84b1e2e5b31ec88643d0133ec674a4155a6934cb",
+  "tree": "cce71216332d9d8f31ac7384975af7a979a1cf25",
+  "status_porcelain": [],
+  "tracked_files": 2608,
+  "tracked_index_sha256": "f0fc4a0ff8d40eb193f6233bea37c1fabf3be05341d3300d40f5b17fa39b5a7e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_paper_runtime.py::test_native_configuration_positive_diagnostic_profile",
+  "RED PROFILE-84b1e2e5-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

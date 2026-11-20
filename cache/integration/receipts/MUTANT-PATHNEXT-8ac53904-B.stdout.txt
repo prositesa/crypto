@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all tests/unit/service/test_native_paper_plans.py::test_the_plan_reads_its_three_originals_out_of_the_whole_read_census --tb=line
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ['store-writer_0'] == []
+      
+      Left contains one more item: 'store-writer_0'
+      
+      Full diff:
+      - []
+      + [
+      +     'store-writer_0',
+      + ]
+/work/tests/unit/service/test_paper_runtime.py:547: AssertionError: assert ['store-writer_0'] == []
+E   ValueError: too many values to unpack (expected 3, got 6)
+/work/src/trader/sys/service/paper_plans.py:725: ValueError: too many values to unpack (expected 3, got 6)
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+FAILED tests/unit/service/test_native_paper_plans.py::test_the_plan_reads_its_three_originals_out_of_the_whole_read_census
+2 failed in 11.27s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T17:02:27.427555+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 218756, "steps": {"snapshot": {"exit": 0, "seconds": 102.6, "tail": "{\"files\": 2609, \"directories\": 203, \"skipped\": 0}", "files": 2609, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all", "kind": "failed", "fingerprint": "44a9a251f5dc566dcd2ee2a86fc8533195acddfa298df99af19de7bec52f1cdd", "lines": ["E   AssertionError: assert ['store-writer_0'] == []"]}, {"id": "tests/unit/service/test_native_paper_plans.py::test_the_plan_reads_its_three_originals_out_of_the_whole_read_census", "kind": "failed", "fingerprint": "ab19d094546d69de6241b0f3ed46fb738ead16a637b00eec41f7d668769f2bd6", "lines": ["E   ValueError: too many values to unpack (expected 3, got 6)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+  - failed: tests/unit/service/test_native_paper_plans.py::test_the_plan_reads_its_three_originals_out_of_the_whole_read_census
+RED MUTANT-PATHNEXT-8ac53904-B: pytest-B: 4 finding(s)

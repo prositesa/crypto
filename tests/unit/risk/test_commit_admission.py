@@ -389,6 +389,9 @@ def test_commit_admission_pins_its_subject_constants() -> None:
     assert GlobalState.NO_TRADE.value == "NO_TRADE"
     assert GlobalState.UNKNOWN.value == "UNKNOWN"
     assert NS_PER_MS == 1_000_000
+    assert _SourceFamily.RISK_LISTING.value == "RISK_LISTING"
+    assert MarketControlKind.LISTING_CHANGED.value == "LISTING_CHANGED"
+    assert IntentAction.MOVE_PROTECTION.value == "MOVE_PROTECTION"
 
 
 def test_same_financial_root_compares_content_and_ignores_volatile_children() -> None:

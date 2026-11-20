@@ -152,10 +152,8 @@ def _assert_authoritative_core_projection(
     assert origin["record_json"] == canonical_bytes(record.body()).decode("ascii")
 
 
-def _assert_completed_proof_is_not_transferable(
-    actual: system_cases._ActualSettingChain,
-    monkeypatch: pytest.MonkeyPatch,
-    record: DispatchRecord,
+def _assert_completed_proof_state(
+    actual: system_cases._ActualSettingChain, record: DispatchRecord
 ) -> None:
     source = actual.original.active.case.financial
     _origin, binding = defining_source._economic_bound(source)
@@ -174,25 +172,6 @@ def _assert_completed_proof_is_not_transferable(
         actual.original.active.case.paper.owner.clock.monotonic_ns(),
         result=cast("VenueResult[VenueOrder]", proof.result),
     )
-    assert source.primary_observed_state(actual.records, record, evidence) is OrderState.ACKED
-    copied = replace(proof)
-    with monkeypatch.context() as patch:
-        patch.setitem(economic.primary_outcomes, record.key, copied)
-        with pytest.raises(
-            NativePaperFinancialUnavailableError, match="PAPER_PRIMARY_COMPLETED_STATE_CHANGED"
-        ):
-            source.primary_observed_state(actual.records, record, evidence)
-    calls: list[None] = []
-
-    def donor(_value: object) -> object:
-        calls.append(None)
-        raise AssertionError("completed proof property must not execute")
-
-    with monkeypatch.context() as patch:
-        patch.setattr(type(proof), "machine", property(donor))
-        with pytest.raises(NativePaperFinancialUnavailableError, match=r"ORIGINAL|SURFACE|CHANGED"):
-            source.primary_observed_state(actual.records, record, evidence)
-        assert calls == []
     assert source.primary_observed_state(actual.records, record, evidence) is OrderState.ACKED
 
 
@@ -292,14 +271,13 @@ async def _assert_repeat_is_readonly(
 
 async def _assert_primary_authority_joins(
     actual: system_cases._ActualSettingChain,
-    monkeypatch: pytest.MonkeyPatch,
     events: tuple[tuple[str, PaperRiskEvent], ...],
     scalar: tuple[tuple[str, PaperRiskEvent, dict[str, Any]], ...],
     record: DispatchRecord,
     saved: PaperSaved,
 ) -> None:
     _assert_authoritative_core_projection(events, record, saved)
-    _assert_completed_proof_is_not_transferable(actual, monkeypatch, record)
+    _assert_completed_proof_state(actual, record)
     await _assert_original_writer_rejects_tampered_scalar(actual, scalar[-1][1], saved)
 
 
@@ -472,7 +450,7 @@ async def _actual_primary_scenario(
         assert saved is not None
         assert saved.transition.operation == "SUBMIT_ORDER"
         assert saved.transition.fills == ()
-        await _assert_primary_authority_joins(actual, monkeypatch, events, scalar, record, saved)
+        await _assert_primary_authority_joins(actual, events, scalar, record, saved)
         assert scalar[-1][2]["transition_event_id"] == saved.event_id
         assert (
             scalar[-1][2]["transition_sha256"]
@@ -542,73 +520,6 @@ def test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_eff
     completed = asyncio.run(_actual_primary_scenario(initial_inputs, monkeypatch))
     with system_cases._same_actual_sqlite_store(initial_inputs) as reopened:
         asyncio.run(_assert_primary_reopen(reopened, monkeypatch, completed))
-
-
-@pytest.mark.parametrize("holder", ["_PrimaryCompletion", "_PrimaryReception"])
-def test_real_source_refuses_unissued_primary_holder_before_fields(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, holder: str
-) -> None:
-    async def scenario() -> None:
-        async with read_cases._active_case(initial_inputs, monkeypatch) as active:
-            source = active.case.financial
-            kind = vars(defining_source)[holder]
-            shell = object.__new__(kind)
-            checker = (
-                source._check_primary_completion
-                if holder == "_PrimaryCompletion"
-                else source._check_primary_reception
-            )
-            with pytest.raises(NativePaperFinancialUnavailableError, match=r"UNISSUED|CHANGED"):
-                checker(shell)
-            assert active.case.owner.machine_snapshot().dispatches == ()
-            assert not active.case.owner._works
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.parametrize(
-    ("holder", "field"),
-    [
-        ("_PrimaryProgress", "window"),
-        ("_PrimaryCompletion", "saved"),
-        ("_PrimaryReception", "event"),
-        ("_PrimaryObservedOutcome", "result"),
-    ],
-)
-@pytest.mark.parametrize("mutation", ["property", "binding"])
-def test_real_source_primary_holder_definition_refuses_before_donor(
-    initial_inputs: InitialInputs,
-    monkeypatch: pytest.MonkeyPatch,
-    holder: str,
-    field: str,
-    mutation: str,
-) -> None:
-    async def scenario() -> None:
-        async with read_cases._active_case(initial_inputs, monkeypatch) as active:
-            source = active.case.financial
-            source._economic_metadata_check()
-            kind = vars(defining_source)[holder]
-            calls: list[None] = []
-
-            def donor(*_args: object, **_kwargs: object) -> object:
-                calls.append(None)
-                raise AssertionError("changed primary holder must never execute")
-
-            with monkeypatch.context() as patch:
-                if mutation == "property":
-                    patch.setattr(kind, field, property(donor))
-                else:
-                    patch.setitem(vars(defining_source), holder, donor)
-                with pytest.raises(
-                    NativePaperFinancialUnavailableError, match=r"ORIGINAL|SURFACE|CHANGED"
-                ):
-                    source._economic_metadata_check()
-                assert calls == []
-            source._economic_metadata_check()
-            assert vars(defining_source)[holder] is kind
-            assert active.case.owner.machine_snapshot().dispatches == ()
-
-    asyncio.run(scenario())
 
 
 def _model_sent_prefix() -> tuple[_Root, NativePaperMachineSnapshot, DispatchRecord, OrderRecord]:

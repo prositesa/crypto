@@ -52,21 +52,13 @@ initial_inputs = system_cases.initial_inputs
 __all__ = ["initial_inputs"]
 
 
-def test_receiver_reads_refuses_foreign_source_before_getters() -> None:
-    calls: list[str] = []
-
-    class ForeignSource:
-        def __getattr__(self, _name: str) -> object:
-            calls.append("source")
-            raise AssertionError("foreign Source getter ran")
-
-    source = cast("NativePaperFinancialSource", ForeignSource())
+def test_receiver_reads_refuses_a_foreign_source() -> None:
+    source = cast("NativePaperFinancialSource", object())
     with pytest.raises(
         NativePaperFinancialUnavailableError,
         match=r"^PAPER_FINANCIAL_ORIGINAL_CONSTRUCTOR_REQUIRED$",
     ):
         defining_reads.receiver_reads(source, object())
-    assert calls == []
     assert not defining_reads._RECEIVER_QUERIES
 
 

@@ -1,0 +1,568 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7b7843591010>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7b783ceac830>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b783bf023f0>
+
+    def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation(  # noqa: PLR0915 -- Keep real FULL, observer loss, installed witness and once-only recovery together.
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                _controlled_manual_chain(active, initial_inputs) as chain,
+            ):
+                key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                before = active.case.owner.machine_snapshot()
+                assert chain.records.record(key) is None
+                deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S
+                with _cancel_original_write_after_tx2() as calls, pytest.raises(asyncio.CancelledError):
+                    await _submit_or_preserve_refusal(chain, deadline, calls)
+                assert len(calls) == 1
+                held = chain.intake.latest(chain.intent)
+                assert held is not None
+                assert held.answer is not None
+                assert held.answer.approval is not None
+                held.answer.approval.verify()
+                record = chain.records.record(key)
+                assert record is not None
+                assert record.origin.value == "MANUAL"
+                assert chain.records.dispatch_state(key) == "SENT"
+                order = chain.records.order(key)
+                assert order is not None
+                assert order.state is OrderState.SENT
+                after = active.case.owner.machine_snapshot()
+                assert after.publication_id != before.publication_id
+                assert after.risk_digest == active.case.owner._digest
+                _assert_installed_checkpoint_origin(chain, after, key, monkeypatch)
+                _assert_actor_helper_origins(chain, after, key, monkeypatch)
+                assert not active.case.owner._works
+                repeated = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+                assert repeated.status is ExecStatus.DUPLICATE
+                assert active.case.owner.machine_snapshot() is after
+                assert chain.records.order(key) == order
+                events = await _actual_paper_risk_events(active)
+                entries = tuple(
+                    (event_id, event) for event_id, event in events if event.operation == "ENTRY"
+                )
+                journals = tuple(
+                    (event_id, event) for event_id, event in events if event.operation == "JOURNAL"
+                )
+                assert len(entries) == 1
+                assert len(journals) == 1
+                entry_id, _entry = entries[0]
+                journal_id, journal = journals[0]
+                assert journal_id == after.publication_id
+                assert journal.parent_publication_id == entry_id
+                assert journal.risk_codec == "UNCHANGED"
+                assert journal.risk_json is None
+                assert journal.risk_audit_sequences == ()
+                recovered, recovered_records = _new_recovery_engine(chain)
+                reports = await recovered.resume()
+                assert len(reports) == 1
+                assert reports[0].status is ExecStatus.UNKNOWN_OUTCOME
+                assert recovered_records.dispatch_state(key) == "SENT"
+                assert recovered_records.order(key) == order
+                assert active.case.owner.machine_snapshot() is after
+                assert await _actual_paper_risk_events(active) == events
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_order_records.py:2731: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2682: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chain = _ControlledManualChain(active=_Active(case=InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime ob...one, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1795159602617717315))
+deadline = 181347203533, calls = []
+
+    async def _submit_or_preserve_refusal(
+        chain: _ControlledManualChain, deadline: int, calls: list[int]
+    ) -> NoReturn:
+        # The production composition (NativePaperExecution.submit) answers the intent in the
+        # intake before ExecEngine.submit; the engine refuses an intent the intake never
+        # answered (RISK.STATE_NOT_RESTORED, H5-02) and only rechecks a prior answer.
+        await chain.intake.evaluate(
+            chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
+        )
+        report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+        state = None if report.order_state is None else report.order_state.value
+        code = None if report.code is None else report.code.value
+>       pytest.fail(
+            "original submission returned before required cancellation boundary: "
+            f"status={report.status.value}; code={code}; order_state={state}; "
+            f"boundary_calls={len(calls)}"
+        )
+E       Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+
+tests/unit/service/test_native_paper_order_records.py:2954: Failed
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {}
+DIAG-C _GateRun.run sites= ['guard:1669'] codes= ['RISK.CALC_FAILURE'] notes= ['guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)']
+DIAG-C _verdict ['_increase:1944', '_decide:2331', '_judge:2369', 'evaluate:1012', '_evaluate_increasing:1160'] codes= ['RISK.CALC_FAILURE'] notes= ('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)') exc= None
+DIAG-C exec._answered refusal= None answer= ('REJECTED', ['RISK.CALC_FAILURE'], False)
+DIAG-C exec.submit preconditions code= RISK.CALC_FAILURE
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7b783cdd5130>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7b783c41a990>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b783cdd7650>
+
+    def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: PLR0915 -- Keep actual TX1, expiry, original O2 and audited once-only oracles together.
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:  # noqa: PLR0915 -- Same complete real transaction lifetime.
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                _controlled_manual_chain(active, initial_inputs) as chain,
+            ):
+                key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S
+                with (
+                    _cancel_original_handoff_after_tx1() as calls,
+                    pytest.raises(asyncio.CancelledError),
+                ):
+                    await _submit_or_preserve_refusal(chain, deadline, calls)
+                assert len(calls) == 1
+                record = chain.records.record(key)
+                assert record is not None
+                assert chain.records.dispatch_state(key) == "CREATED"
+                created = chain.records.order(key)
+                assert created is not None
+                assert created.state is OrderState.CREATED
+                before = active.case.owner._capture_root()
+                before_machine = active.case.owner.machine_snapshot()
+                cutoff, _last_sign = send_window(record, chain.engine.bounds)
+                clock = active.case.paper.owner.clock
+                # This is the actual original deadline subject, never a shortened
+                # functional DB wait or a donated/re-stamped clock.
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await AsyncioWaiter(clock).wait_until(cutoff + 1)
+                assert clock.monotonic_ns() > cutoff
+                recovered, recovered_records = _new_recovery_engine(chain)
+                reports = await recovered.resume()
+                assert len(reports) == 1
+                assert reports[0].status is ExecStatus.NOT_SENT
+                assert recovered_records.dispatch_state(key) == "NOT_SENT"
+                rejected = recovered_records.order(key)
+                assert rejected is not None
+                assert rejected.state is OrderState.REJECTED
+                after = active.case.owner._capture_root()
+                assert after.head == before.head
+                assert after.records == before.records
+                assert after.books[RiskBook.PAPER].revision == before.books[RiskBook.PAPER].revision + 1
+                original = tuple(
+                    item
+                    for item in before.books[RiskBook.PAPER].ledger.items
+                    if item.spec.original.intent_id == chain.intent.intent_id
+                )
+                terminal = tuple(
+                    item
+                    for item in after.books[RiskBook.PAPER].ledger.items
+                    if item.spec.original.intent_id == chain.intent.intent_id
+                )
+                assert len(original) == 1
+                assert len(terminal) == 1
+                assert original[0].retained_units > 0
+                assert terminal[0].retained_units == 0
+                assert (
+                    active.case.owner.machine_snapshot().publication_id != before_machine.publication_id
+                )
+                events = await _actual_paper_risk_events(active)
+                journals = tuple(event for _event_id, event in events if event.operation == "JOURNAL")
+                assert len(journals) == 1
+                journal = journals[0]
+                assert journal.parent_publication_id == before_machine.publication_id
+                assert journal.risk_codec == "STEP"
+                assert journal.risk_audit_sequences == ()
+                assert journal.order_evidence_json is not None
+                evidence = TypeAdapter(LocalEvidence).validate_json(
+                    journal.order_evidence_json, strict=True
+                )
+                assert evidence.action is LocalAction.RESTART_NO_TX2
+                assert not active.case.owner._works
+                final_machine = active.case.owner.machine_snapshot()
+                assert await recovered.resume() == ()
+                assert active.case.owner.machine_snapshot() is final_machine
+                assert await _actual_paper_risk_events(active) == events
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_order_records.py:2896: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2832: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chain = _ControlledManualChain(active=_Active(case=InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime ob...one, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1795159612957657505))
+deadline = 191688927988, calls = []
+
+    async def _submit_or_preserve_refusal(
+        chain: _ControlledManualChain, deadline: int, calls: list[int]
+    ) -> NoReturn:
+        # The production composition (NativePaperExecution.submit) answers the intent in the
+        # intake before ExecEngine.submit; the engine refuses an intent the intake never
+        # answered (RISK.STATE_NOT_RESTORED, H5-02) and only rechecks a prior answer.
+        await chain.intake.evaluate(
+            chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
+        )
+        report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+        state = None if report.order_state is None else report.order_state.value
+        code = None if report.code is None else report.code.value
+>       pytest.fail(
+            "original submission returned before required cancellation boundary: "
+            f"status={report.status.value}; code={code}; order_state={state}; "
+            f"boundary_calls={len(calls)}"
+        )
+E       Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+
+tests/unit/service/test_native_paper_order_records.py:2954: Failed
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 14, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 4}
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 14, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 4}
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 14, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 4}
+DIAG-C _GateRun.run sites= ['guard:1669'] codes= ['RISK.CALC_FAILURE'] notes= ['guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)']
+DIAG-C _verdict ['_increase:1944', '_decide:2331', '_judge:2369', 'evaluate:1012', '_evaluate_increasing:1160'] codes= ['RISK.CALC_FAILURE'] notes= ('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)') exc= None
+DIAG-C exec._answered refusal= None answer= ('REJECTED', ['RISK.CALC_FAILURE'], False)
+DIAG-C exec.submit preconditions code= RISK.CALC_FAILURE
+________ test_owner_start_uses_actual_native_hub_and_all_selected_keys _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_owner_start_uses_actual_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b783ce445a0>
+
+    def test_owner_start_uses_actual_native_hub_and_all_selected_keys(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:
+            async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+                await service.start_execution()
+                market = service.market_runtime
+                assert market is not None
+                assert market.hub.running
+                assert owner.started
+                preview = service.preview_inputs
+                assert preview is not None
+                assert {key.symbol for key in preview.parts.keys} <= set(market.hub.watched)
+                assert owner._subscription is not None
+                assert owner._subscription.symbols == frozenset(
+                    key.symbol for key in preview.parts.keys
+                )
+                assert service.execution == (owner._started, owner.pending)
+                assert owner._records is owner._engine._orders
+                assert owner._records is owner._engine._journal
+                assert owner._records is owner._engine._settlement
+                assert owner._engine._intake is owner._intake
+                assert owner._intake._risk_gate is owner.risk
+    
+>       run_async(scenario())
+
+tests/unit/service/test_default_paper_execution.py:364: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:345: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:783: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:270: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:287: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:319: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2149: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2303: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:705: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:651: in _prepare
+    observation = self.market.observation(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.paper.market.PaperMarket object at 0x7b781b77d950>
+profile = VenueProfile(profile_id='NATIVE-PAPER-USD-M-V1:BTCUSDT', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, sym..., qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=185914334)
+prior = PaperEngineRecord(profile=VenueProfile(profile_id='NATIVE-PAPER-USD-M-V1:BTCUSDT', key=InstrumentKey(segment=<Contract...e, native_allocation=NativePaperAllocation(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0')))
+clock = <trader.adapters.paper.state.PaperOperationClock object at 0x7b783ce446b0>
+max_age_ns = 4000000000
+
+    def observation(
+        self,
+        profile: VenueProfile,
+        prior: PaperEngineRecord,
+        clock: PaperOperationClock,
+        *,
+        max_age_ns: int,
+    ) -> PaperObservation:
+        key = profile.key
+        snapshot = self.view.symbol(key.symbol)
+        book = self.view.book(key.symbol, None)
+        contract = self.contract_prices.latest(key)
+        if (
+            snapshot is None
+            or book is None
+            or snapshot.record.venue is not key.segment
+            or snapshot.record.symbol != key.symbol
+            or snapshot.record.family is not profile.family
+        ):
+            raise ValueError("exact listing snapshot and book are required")
+        if type(contract) is not PaperContractPrint:
+>           raise ValueError("exact original native contract-price publication required")
+E           ValueError: exact original native contract-price publication required
+
+src/trader/adapters/paper/market.py:64: ValueError
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 27, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 8}
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 27, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 8}
+DIAG-A latest None reason= witness_none key= BTCUSDT tracked= True held= None forming= None last_closed_open= 1795159560000 now_ms= 1795159624576 now_minute_open= 1795159620000 puts(sym,kind,open)->n= [(('BTCUSDT', 'ADDED', 1795159500000), 3), (('BTCUSDT', 'ADDED', 1795159560000), 2), (('BTCUSDT', 'SAME', 1795159500000), 18), (('BTCUSDT', 'SAME', 1795159560000), 38)] stages= {('BTCUSDT', 'complete', 'PUBLISHED', True): 3, ('BTCUSDT', 'sink_unbound'): 2} price= None
+________ test_two_actual_selected_keys_start_and_publish_without_subset ________
+
+self = <trader.sys.service.paper_service.NativePaperService object at 0x7b783d045450>
+errors = [PaperFundingUnavailableError('PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED'), PaperFundingUnavailableError('PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED')]
+
+    async def _close_runtime(self, errors: list[BaseException]) -> None:
+        runtime = self._runtime
+        if runtime is None:
+            if self._financial is not None:
+                _source_operation("close")(self._financial)
+            return
+        try:
+>           await _runtime_operation(runtime, "close")(runtime)
+
+src/trader/sys/service/paper_service.py:810: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+src/trader/sys/service/paper_service.py:826: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:654: in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:694: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:630: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:3861: in bootstrap
+    await origin.funding.refresh(
+src/trader/sys/service/paper_funding.py:326: in refresh
+    snapshot = _snapshot(origin, key, point)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+origin = _Origin(source=<trader.admin.ctl.market_source.BinanceMarketSource object at 0x7b783c17e470>, bundle=<trader.admin.ctl...n(), next_funding_ms=1795163165521)}, active={}, loop=[<_UnixSelectorEventLoop running=False closed=True debug=False>])
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT')
+point = _Point(utc_ns=1795159627896994850, mono_ns=176550636638, clock_snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(s...ation=_NativeQualityHistory(tracks=(), seen=(), backward_steps=0, resume_epoch=0, resume_since_ns=None, symbols=())))))
+
+    def _snapshot(origin: _Origin, key: InstrumentKey, point: _Point) -> SymbolSnapshot:
+        if type(key) is not InstrumentKey or key not in origin.keys:
+            raise PaperFundingUnavailableError("PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED")
+        # A raw hub DTO or historical frame cannot replace actual private-root
+        # publication, its connection generation or its current closure lineage.
+        market = point.source_root.market
+        if market is None or _market_blocked(market, _SourceFamily.INSTRUMENT, (key.symbol,)):
+            raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
+        instrument = market.observations.instruments.get(key)
+        if instrument is None or instrument.mark_connection is None:
+            try:  # DIAG
+                _diag_funding(origin, key, market, instrument)
+            except Exception as exc:  # noqa
+                print("DIAG-B diag failed", repr(exc), flush=True)
+>           raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
+E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED
+
+src/trader/sys/service/paper_funding.py:176: PaperFundingUnavailableError
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    await _runtime_operation(runtime, "close")(runtime)
+  File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    raise self._failure
+  File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    await asyncio.shield(task)
+  File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 630, in restore
+    physical.result()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 3861, in bootstrap
+    await origin.funding.refresh(
+    ...<3 lines>...
+    )
+  File "/work/src/trader/sys/service/paper_funding.py", line 326, in refresh
+    snapshot = _snapshot(origin, key, point)
+  File "/work/src/trader/sys/service/paper_funding.py", line 176, in _snapshot
+    raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
+trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 864, in test_two_actual_selected_keys_start_and_publish_without_subset
+  |     run_async(scenario())
+  |     ~~~~~~~~~^^^^^^^^^^^^
+  |   File "/work/tests/unit/marketdata/support.py", line 150, in run_async
+  |     return asyncio.run(coroutine)
+  |            ~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 846, in scenario
+  |     async with _owner_case(tmp_path, monkeypatch, declared=True, two_keys=True) as (
+  |                ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 214, in __aenter__
+  |     return await anext(self.gen)
+  |            ^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 111, in _owner_case
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 890, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 877, in _close
+  |     raise BaseExceptionGroup("PAPER service retirement failures", errors)
+  | ExceptionGroup: PAPER service retirement failures (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 630, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 3861, in bootstrap
+    |     await origin.funding.refresh(
+    |     ...<3 lines>...
+    |     )
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 326, in refresh
+    |     snapshot = _snapshot(origin, key, point)
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 176, in _snapshot
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 630, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 3861, in bootstrap
+    |     await origin.funding.refresh(
+    |     ...<3 lines>...
+    |     )
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 326, in refresh
+    |     snapshot = _snapshot(origin, key, point)
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 176, in _snapshot
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED
+    +------------------------------------
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 58, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 17}
+DIAG-B funding key= ETHUSDT instrument_present= True keys= ['BTCUSDT', 'ETHUSDT'] rows= {'BTCUSDT': ('fstream/market', ('STREAM', 1795159627872), 176535547206), 'ETHUSDT': (None, None, None)} connections= {'fstream/market': (1, 'LIVE'), 'dstream/market': (1, 'LIVE'), 'fstream/public': (1, 'LIVE'), 'dstream/public': (1, 'LIVE')} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 70, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 17}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+FAILED tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+FAILED tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset
+4 failed in 41.73s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T07:24:40.512192+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 338300, "steps": {"snapshot": {"exit": 0, "seconds": 102.3, "tail": "{\"files\": 2602, \"directories\": 203, \"skipped\": 0}", "files": 2602, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 44.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "351976ac956df0e19a1a9e2f1f1e1b5a6f9c12d3b4e1a976e32452f59197e88c", "lines": ["E       Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "351976ac956df0e19a1a9e2f1f1e1b5a6f9c12d3b4e1a976e32452f59197e88c", "lines": ["E       Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys", "kind": "failed", "fingerprint": "3687aa1413f5d56ecc114bbf5543c93e462dd2c7d3552860f8dc010bdbbf5c16", "lines": ["E           ValueError: exact original native contract-price publication required"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset", "kind": "failed", "fingerprint": "29f79ffd0bb1e89fc4556e26ba8967f0d601f94e3cec9069f699f16c1c9c4f00", "lines": ["E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+  - failed: tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+  - failed: tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset
+RED DIAG-PATHNEXT-3ecc7a6f-B: pytest-B: 6 finding(s)

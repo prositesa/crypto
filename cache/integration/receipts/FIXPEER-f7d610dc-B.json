@@ -1,0 +1,49 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a93084bf4383d03b4/_wf/pg-f7d610dc",
+ "label": "FIXPEER-f7d610dc-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "FIXPEER-f7d610dc-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py",
+  "tests/unit/service/test_default_paper_execution.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T07:07:08Z",
+  "head": "f7d610dc6fd886c92832b0b115152aa85b04cea7",
+  "tree": "d345097edd8fd856e808549d1efd5781904f3acc",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "0795677b125de9cddda0ed9b1cdcb56988a337572fe4fc1b7129a790bbdc4b73"
+ },
+ "after": {
+  "utc": "2026-11-20T07:12:10Z",
+  "head": "f7d610dc6fd886c92832b0b115152aa85b04cea7",
+  "tree": "d345097edd8fd856e808549d1efd5781904f3acc",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "0795677b125de9cddda0ed9b1cdcb56988a337572fe4fc1b7129a790bbdc4b73"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+  "RED FIXPEER-f7d610dc-B: pytest-B: 16 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -480,7 +480,9 @@ async def _completed_service_predecessor(
 ) -> operating_cases._CompletedNotSent:
     async with (
         read_cases._active_case(inputs, monkeypatch) as active,
-        actor_cases._controlled_manual_chain(active, inputs, observe_cost=False) as chain,
+        actor_cases._controlled_manual_chain(
+            active, inputs, observe_cost=False, bind_economic=True
+        ) as chain,
     ):
         await operating_cases._complete_actual_not_sent(chain)
         case = active.case

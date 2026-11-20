@@ -58,6 +58,7 @@ from trader.risk.paper_prepared import (
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.candles import parse_timeframe
+from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import guard_snapshot_hash
 from trader_domain.risk_codes import RiskCode, catalogue_order
@@ -2333,7 +2334,23 @@ class RiskEngine:
         under: _Under | None = None,
     ) -> _Plain | _Unit:
         """Evaluate, verify, bind and reserve one bound packet (no await, no write), under
-        ``under`` (None: the intent's evaluation; a recheck judges without its prior)."""
+        ``under`` (None: the intent's evaluation; a recheck judges without its prior).
+
+        VALIDATE-AT-BOUNDARY-20261121: the judge is one synchronous unit, so inside it each
+        distinct durable financial byte string is validated once (``financial_job_scope``);
+        the decision context's own to_bytes/from_bytes/cited_record round trips reuse that
+        validation instead of decoding the same source again. Every check still runs.
+        """
+        with financial_job_scope():
+            return self._judge_in_scope(original, packet, expected, under)
+
+    def _judge_in_scope(
+        self,
+        original: TradeIntent,
+        packet: PreviewPacket,
+        expected: AdmissionStamp,
+        under: _Under | None,
+    ) -> _Plain | _Unit:
         repository = self._repository
         at = packet.inputs.now_utc_ns
         stage = "classification"

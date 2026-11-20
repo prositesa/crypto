@@ -1,4 +1,4 @@
-"""Reuse of validated immutable financial objects inside ONE Writer publish job.
+"""Reuse of validated immutable financial objects inside ONE job.
 
 VALIDATE-SOURCE-ONCE-PER-JOB-20261120: within one job each distinct durable byte string
 (a financial cut, a financial policy) is validated once, and each immutable financial
@@ -6,6 +6,9 @@ object is canonically encoded once; later uses in the same job get that same val
 object or encoding. The entries are created by the job and discarded when it ends. They
 are never shared across jobs, publishes, threads or processes, and a different byte
 string or object is validated again. Outside a job every call is the full original.
+
+A job is one Writer publish job, or (VALIDATE-AT-BOUNDARY-20261121) one synchronous risk
+judge on the loop: no await runs inside it, so no other task can use its entries.
 """
 
 from __future__ import annotations
@@ -33,7 +36,7 @@ _JOB: ContextVar[_Frame | None] = ContextVar("financial_job_scope", default=None
 
 @contextmanager
 def financial_job_scope() -> Iterator[None]:
-    """One Writer publish job: each distinct durable financial input is validated once."""
+    """One job: each distinct durable financial input is validated once."""
     frame = _Frame(get_ident())
     frame.token = _JOB.set(frame)
     try:

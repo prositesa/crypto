@@ -73,8 +73,8 @@ def _run_submit(market: _Market) -> tuple[str, list[str]]:
 
 def test_recheck_after_a_slow_judge_uses_a_fresh_observation() -> None:
     verdict, calls = _run_submit(_Market(publishing=True))
-    assert calls == ["admit", "observe", "evaluate", "observe", "recheck"]
     assert verdict == "PASSED"
+    assert calls == ["admit", "observe", "evaluate", "observe", "recheck"]
 
 
 def test_a_genuinely_stale_market_still_refuses_at_the_recheck() -> None:

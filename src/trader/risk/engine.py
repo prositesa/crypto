@@ -135,24 +135,6 @@ journals a reduction. Guard, paper configuration, clock and market publications 
 root without moving the book's stamp, so an increase whose collection overlaps one is collected
 again: a publisher faster than one collection can starve increases (refused, never approved)."""
 
-
-def _diag_fault(exc: BaseException, stage: object) -> None:  # DIAG (temporary, to be reverted)
-    import traceback  # noqa: PLC0415
-
-    seen = 0
-    cur: BaseException | None = exc
-    while cur is not None and seen < 3:
-        frames = traceback.extract_tb(cur.__traceback__)[-6:]
-        where = " | ".join(f"{f.filename.rsplit('/', 1)[-1]}:{f.lineno}:{f.name}" for f in frames)
-        print(
-            f"DIAG-FAULT stage={stage} depth={seen} type={type(cur).__name__} "
-            f"msg={str(cur)[:300]!r} at={where}",
-            file=sys.stderr,
-            flush=True,
-        )
-        cur = cur.__cause__ or cur.__context__
-        seen += 1
-
 _RETRY_OBSERVATION: Final[ContextVar[Callable[[], Awaitable[object]] | None]] = ContextVar(
     "risk_retry_observation", default=None
 )
@@ -1963,8 +1945,7 @@ class RiskEngine:
                     return None
                 stage = "reduction"
                 step = self._reducing_unit(original, packet, snapshot, under)
-            except Exception as _diag_exc:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
-                _diag_fault(_diag_exc, locals().get('stage'))
+            except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
                 fault = self._evaluate_fault(original, stage)
                 return await self._record(
                     original, _Plain(fault, _UNREAD_MOMENT, _Citations(), under)
@@ -2380,8 +2361,7 @@ class RiskEngine:
                 )
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
-        except Exception as _diag_exc:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
-            _diag_fault(_diag_exc, locals().get('stage'))
+        except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
             if stage != "snapshot" and _moved_since(repository, original.book, seen):
                 return _RETRY
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
@@ -2453,8 +2433,7 @@ class RiskEngine:
             )
             stage = "record"
             return self._unit(original, view, derived, policy, answer, expected, under)
-        except Exception as _diag_exc:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
-            _diag_fault(_diag_exc, locals().get('stage'))
+        except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
             return _Plain(self._evaluate_fault(original, stage), at, cited, under)
 
     def _reservation_id(self, original: TradeIntent, expected: AdmissionStamp) -> str | None:
@@ -3075,8 +3054,7 @@ class RiskEngine:
                 )
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
-        except Exception as _diag_exc:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
-            _diag_fault(_diag_exc, locals().get('stage'))
+        except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
             if stage != "snapshot" and _moved_since(repository, original.book, seen):
                 return _RETRY
             fault = self._evaluate_fault(original, stage)
@@ -3166,8 +3144,7 @@ class RiskEngine:
             stage = "result"
             result = _public(answer)
             _require(not _moved_since(repository, original.book, seen))
-        except Exception as _diag_exc:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
-            _diag_fault(_diag_exc, locals().get('stage'))
+        except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
             return _fault(original, stage)
         else:
             return result

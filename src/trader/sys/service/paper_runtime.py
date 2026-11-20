@@ -879,8 +879,6 @@ class NativePaperRuntime:
                 _dnow = self._clock.monotonic_ns()
                 from trader_domain import paper_financial as _dpf  # noqa
                 print("DIAG-C5 projection calls/total_ms at timeout:", _dpf._DIAG_NPP[0], _dpf._DIAG_NPP[1] / 1e6, flush=True)
-                for _dk, _dv in sorted(_dpf._DIAG_NPP_CALLERS.items(), key=lambda kv: -kv[1])[:8]:
-                    print("DIAG-C5 projection caller", _dv, _dk, flush=True)
                 print("DIAG-C5 observe TIMEOUT kind=", _dkind, "wait_ms=", wait_ms, "report_wait=", self._report_wait,
                       "read_wait=", self._read_wait, "job_wait_ms=", self._job._wait_ms,
                       "deadline_minus_start_ms=", (deadline - _d0) / 1e6, "elapsed_ms=", (_dnow - _d0) / 1e6, flush=True)

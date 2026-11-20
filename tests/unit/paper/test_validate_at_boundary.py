@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from traceback import extract_stack
+
 import pytest
 from pydantic import ValidationError
 
@@ -13,6 +15,8 @@ from trader_domain.risk_ceilings import native_paper_guard_facts
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import NativePaperSource
 
+SITES: list[str] = []
+
 
 def _counted(monkeypatch: pytest.MonkeyPatch) -> list[bytes]:
     calls: list[bytes] = []
@@ -20,6 +24,7 @@ def _counted(monkeypatch: pytest.MonkeyPatch) -> list[bytes]:
 
     def counted(data: bytes) -> PaperFinancialCut:
         calls.append(data)
+        SITES.append(" < ".join(f"{f.name}:{f.lineno}" for f in extract_stack(limit=9)[-9:-1]))
         return original(data)
 
     monkeypatch.setattr(paper_financial, "_decode_financial_full", counted)
@@ -57,4 +62,4 @@ def test_in_process_consumers_never_decode_a_validated_source_again(
     native_paper_guard_facts(source, None)
     answer = evaluate(*case)
     assert answer.verdict.intent_id == case[0].intent_id
-    assert calls == []
+    assert calls == [], SITES[-len(calls) :]

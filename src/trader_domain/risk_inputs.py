@@ -2053,6 +2053,14 @@ class _ValidatedOriginals:
     def __copy__(self) -> "_ValidatedOriginals":
         return self
 
+    def __eq__(self, other: object) -> bool:
+        # Pydantic compares private attributes in model equality. This holder carries no
+        # identity of its own: two sources are equal exactly when their fields are.
+        return other is None or isinstance(other, _ValidatedOriginals)
+
+    def __hash__(self) -> int:
+        return 0
+
     def __deepcopy__(self, memo: dict[int, object]) -> "_ValidatedOriginals":
         return self
 
@@ -2084,6 +2092,15 @@ class NativePaperSource(_Input):
             policy_hash,
         )
 
+        held = self._validated
+        if (
+            held is not None
+            and held.cut_json is self.cut_json
+            and held.policy_json is self.policy_json
+        ):
+            # This very instance already passed this validator for these exact originals; a
+            # model_validate that re-uses the instance re-runs after-validators on it.
+            return self
         # decode_financial already requires cut_json to be the cut's exact canonical encoding.
         cut = decode_financial(self.cut_json.encode("utf-8"))
         # One validation per exact policy text inside one publish job (VALIDATE-SOURCE-ONCE-

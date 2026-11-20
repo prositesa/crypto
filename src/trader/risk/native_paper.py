@@ -3420,7 +3420,8 @@ class NativePaperWork:
         ):
             raise InvalidCommit("native PAPER original task operation required")
         _stamp(expected)  # Original strict coordinates; retain original capture identity below.
-        before = owner._capture_root()  # noqa: SLF001 -- Exact original native owner/work custody.
+        # The Root and its durable financial coordinate at ONE moment (never a torn pair).
+        before, coordinate = owner._root_and_coordinate()  # noqa: SLF001 -- Exact original native owner/work custody.
         if (
             not (
                 unit is None
@@ -3460,7 +3461,6 @@ class NativePaperWork:
         ):
             raise InvalidCommit("native PAPER expiry requires original issued clock cut")
         current_root = before
-        coordinate = owner._financial_coordinate()  # noqa: SLF001 -- Same owner, read with the current Root.
         before = before if expiry is None else expiry.before
         if entry is not None:
             from trader.risk.paper_prepared import _check_native_paper_entry  # noqa: PLC0415 -- Closed Risk module cycle completes before entry use.
@@ -4054,10 +4054,21 @@ class NativePaperRiskRepository:
         """The durable financial coordinate: the risk digest and the machine publication.
 
         Every financial FULL (risk, journal or economic) moves it; a clock, market or quality
-        publication never does. Scalar DATA: it grants nothing. Read without the publication
-        lock (callers may hold it); a read racing an install can only differ from the earlier
-        coordinate, never fake it.
+        publication never does. Scalar DATA: it grants nothing. Read under the publication
+        lock, the same lock every accounting install holds, so the pair is never torn (no
+        caller holds that lock: it is not reentrant).
         """
+        with self._publication:
+            return self._coordinate_locked()
+
+    def _root_and_coordinate(self) -> tuple[_Root, tuple[str, str | None]]:
+        """The current Root and its durable financial coordinate, read at ONE moment under the
+        publication lock: an accounting install on the Writer thread cannot pair a Root from
+        before a fill with a coordinate from after it."""
+        with self._publication:
+            return self._root, self._coordinate_locked()
+
+    def _coordinate_locked(self) -> tuple[str, str | None]:
         machine = self._machine_snapshot
         return self._digest, None if machine is None else machine.publication_id
 
@@ -4353,8 +4364,10 @@ class NativePaperRiskRepository:
                 or latest.records is not before.records
             ):
                 raise InvalidCommit("native PAPER economic physical predecessor changed")
-            # A NEW Root identity invalidates old task-scoped READ/configuration
-            # associations even though the audited financial risk graph is unchanged.
+            # The audited financial risk graph is unchanged (same content); the moved
+            # machine publication (the durable financial coordinate) is what invalidates a
+            # task-scoped READ/configuration observation taken before this fill
+            # (NativePaperConfigurationOwner: read_account_keys, check_executable).
             installed = _Root(
                 before.head,
                 before.books,

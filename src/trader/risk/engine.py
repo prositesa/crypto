@@ -721,9 +721,12 @@ def _seen(
     legacy, which have no commit-time content admission yet) keep whole-Root identity until
     LIVE work starts.
     """
-    root, stamp = _stamp(repository, book)
     if type(repository) is NativePaperRiskRepository:
-        return root, stamp, (stamp, repository._financial_coordinate())  # noqa: SLF001
+        # Root and coordinate at ONE moment (an accounting install cannot tear the pair).
+        native, coordinate = repository._root_and_coordinate()  # noqa: SLF001
+        stamp = repository._current(native, book)  # noqa: SLF001 - scalar coordinates
+        return native, stamp, (stamp, coordinate)
+    root, stamp = _stamp(repository, book)
     return root, stamp, root
 
 

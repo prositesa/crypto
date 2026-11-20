@@ -1678,10 +1678,10 @@ class _Capture:
         """Content, never pointer identity (PRICE-MOVES-LIMIT-ORDERS-20261119): the same
         financial Root content and durable coordinate, the deadline, a clock that was not
         invalidated, and for an approval nothing that NOW forbids its PRIMARY dispatch."""
-        latest = repository._capture_root()
+        latest, coordinate = repository._root_and_coordinate()
         if (
             not _same_root(latest, self.root)
-            or repository._financial_coordinate() != self.coordinate
+            or coordinate != self.coordinate
             or self.clock.monotonic_ns() >= self.deadline
             or latest.clock.snapshot.invalidated
         ):

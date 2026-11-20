@@ -2389,13 +2389,19 @@ class _NativeConfigurationRecord:
 
 @dataclass(frozen=True, slots=True)
 class _NativeConfigurationObservation:
-    """Only immutable DATA in a weak Task association, never a Task back-reference."""
+    """Only immutable DATA in a weak Task association, never a Task back-reference.
+
+    ``coordinate`` is the durable financial coordinate (risk digest, machine publication) the
+    observation was read at: an ECONOMIC FULL keeps the Root's financial content but moves it,
+    so a READ taken before a PAPER fill is never served as the current inventory after it.
+    """
 
     root: _Root
     epoch: object
     record: _NativeConfigurationRecord
     deadline_ns: int
     source: NativePaperSourceV2 | None = None
+    coordinate: tuple[str, str | None] | None = None
 
 
 class NativePaperConfigurationOwner:
@@ -2580,6 +2586,7 @@ class NativePaperConfigurationOwner:
                 record,
                 record,
                 deadline,
+                coordinate=repository._financial_coordinate(),  # noqa: SLF001 -- Same owner; a configuration FULL never moves it.
             )
             work._consumed = True  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             work._backend._retire(work, result.commit)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
@@ -2638,6 +2645,7 @@ class NativePaperConfigurationOwner:
             or proof.epoch is not self._epoch
             or proof.deadline_ns != deadline
             or proof.source is not result
+            or proof.coordinate is None
         ):
             raise PaperConfigurationUnavailable("native configuration read task/root was replaced")
         self._observations[task] = proof
@@ -2647,9 +2655,15 @@ class NativePaperConfigurationOwner:
         if task is not None:
             self._observations.pop(task, None)
 
+    def observed_coordinate(self, work: NativePaperWork) -> tuple[str, str | None] | None:
+        """The durable financial coordinate of this Work Task's configuration READ, or None."""
+        observed = self._observations.get(work._task)  # noqa: SLF001
+        return None if observed is None else observed.coordinate
+
     def check_executable(self, work: NativePaperWork) -> None:
         """Match the actual issued decision to its original same-task configuration read."""
         from trader.risk.memory_store import _replayed_context  # noqa: PLC0415 -- Original anchored replay validator.
+        from trader.risk.native_paper import NativePaperWorkKind  # noqa: PLC0415 -- Closed Risk module cycle completes before use.
 
         self._current()
         work._issued()  # noqa: SLF001 -- Actual registered decision, not caller context DATA.
@@ -2664,6 +2678,12 @@ class NativePaperConfigurationOwner:
             or not same_financial_root(observed.root, work._before)  # noqa: SLF001
             or observed.epoch is not self._epoch
             or _NATIVE_MONOTONIC(clock) >= observed.deadline_ns
+            or (
+                # A READ taken before an ECONOMIC/JOURNAL FULL that precedes this ENTRY: same
+                # Root content, moved coordinate. A DECISION's is the Writer's no-effect Stale.
+                work._kind is NativePaperWorkKind.ENTRY  # noqa: SLF001
+                and observed.coordinate != work._coordinate  # noqa: SLF001
+            )
         ):
             raise PaperConfigurationUnavailable("native executable configuration read unavailable")
         unit = work.unit()
@@ -2737,6 +2757,7 @@ class NativePaperConfigurationOwner:
             or observed is None
             or not same_financial_root(observed.root, root)
             or not same_financial_root(self._repository._capture_root(), root)  # noqa: SLF001 -- Same financial content checked by the configured Stage A read.
+            or observed.coordinate != self._repository._financial_coordinate()  # noqa: SLF001 -- A PAPER fill since this READ moved the inventory.
             or type(observed.source) is not NativePaperSourceV2
         ):
             raise PaperConfigurationUnavailable("native account has no same-task source read")

@@ -51,7 +51,7 @@ from typing import TYPE_CHECKING, Any, Final, cast
 
 from pydantic import TypeAdapter
 
-from trader.risk.commit_admission import commit_admission, commit_moment
+from trader.risk.commit_admission import commit_admission, commit_moment, current_restriction
 from trader.risk.durable_repository import native_method_matches
 from trader.risk.memory_store import PreparedDecision, Stale
 from trader.risk.native_paper import (
@@ -193,6 +193,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
     from typing import Protocol
 
+    from trader.risk.commit_admission import CommitMoment
+    from trader.risk.memory_store import _Root
     from trader.risk.native_paper import _QueryDisposition
     from trader.store.repos.paper_protection import NativePaperProtectionCensus
     from trader_domain.paper_financial import (
@@ -336,6 +338,28 @@ def _require_admitted(reason: str | None) -> None:
     """Refuse the DECISION FULL (no write) when the content admission names a reason."""
     if reason is not None:
         raise _CommitAdmissionStale(reason)
+
+
+def _entry_restriction(
+    entry: tuple[DecisionContextV3 | None, GateAnswer], latest: _Root, moment: CommitMoment | None
+) -> str | None:
+    """What NOW forbids the TX1 PRIMARY dispatch of a retained approval (OQ6), judged inside
+    its ENTRY FULL on the CURRENT Root; an approval without its v3 context refuses."""
+    context, answer = entry
+    if context is None:
+        return "DECISION_CONTEXT_REQUIRED"
+    return current_restriction(context, answer, latest, moment)
+
+
+def _require_entry_unrestricted(reason: str | None) -> None:
+    """Refuse the TX1 ENTRY FULL (the empty transaction rolls back: no FULL, no receipt).
+
+    Fail-closed like every in-FULL refusal: the runtime's own post-return Work check re-runs
+    the same restriction on an unaccounted ENTRY and retires the runtime, so a non-closing
+    ENTRY result would not stay open there either (the restriction cannot be retried away).
+    """
+    if reason is not None:
+        raise RepositoryConflictError("PAPER_ENTRY_CURRENT_RESTRICTION:" + reason)
 
 
 @dataclass(frozen=True, slots=True)
@@ -3041,10 +3065,20 @@ class PaperRepository:
                 )
 
             # An ECONOMIC or JOURNAL FULL since issuance moved the durable financial
-            # coordinate (the Root's financial fields can stay): a real race, decided again.
-            if work._kind is NativePaperWorkKind.DECISION and work.coordinate_moved():  # noqa: SLF001
+            # coordinate (the Root's financial fields can stay), or one landed between the
+            # executable's configuration READ and its issuance (the READ's coordinate is not
+            # the Work's): a real race, decided again with no FULL.
+            if work._kind is NativePaperWorkKind.DECISION and (  # noqa: SLF001
+                work.coordinate_moved()
+                or (
+                    executable
+                    and type(configured) is NativePaperConfigurationOwner
+                    and configured.observed_coordinate(work) != work._coordinate  # noqa: SLF001
+                )
+            ):
                 return stale()
             admission: tuple[DecisionContextV3, GateAnswer] | None = None
+            entry_admission: tuple[DecisionContextV3 | None, GateAnswer] | None = None
             if work._kind is NativePaperWorkKind.EXPIRY:  # noqa: SLF001 -- Actual immutable issued kind.
                 work._issued()  # noqa: SLF001 -- Validate original registered clock cut before calculation.
                 expiry = work._capture.expiry  # noqa: SLF001
@@ -3105,6 +3139,10 @@ class PaperRepository:
                     source,
                     parent=work._owner._digest,  # noqa: SLF001
                 )
+                if loan.capture.known.answer.approval is not None:
+                    # OQ6: the PRIMARY entry (prepare_native_paper_entry admits only a
+                    # PRIMARY, non-reduce-only dispatch) is judged again inside its FULL.
+                    entry_admission = loan.capture.context, loan.capture.known.answer
                 if calculated.after is None and (
                     dict(current.machine.dispatches).get(loan.data.record.key)
                     != canonical_bytes(loan.data.record.body()).decode("ascii")
@@ -3214,7 +3252,7 @@ class PaperRepository:
                             if type(configured) is not NativePaperConfigurationOwner:
                                 raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
                             configured.check_executable(work)
-                        if admission is not None:
+                        if admission is not None or entry_admission is not None:
                             # PRICE-MOVES-LIMIT-ORDERS-20261119: the CURRENT Root the Writer sees
                             # inside this FULL unit, one owned corrected moment, by content.
                             latest = work._owner._capture_root()  # noqa: SLF001
@@ -3222,9 +3260,14 @@ class PaperRepository:
                                 latest,
                                 work._owner._clock_controller._clock,  # noqa: SLF001 -- Same owned Clock.
                             )
-                            _require_admitted(
-                                commit_admission(admission[0], admission[1], latest, moment)
-                            )
+                            if admission is not None:
+                                _require_admitted(
+                                    commit_admission(admission[0], admission[1], latest, moment)
+                                )
+                            if entry_admission is not None:
+                                _require_entry_unrestricted(
+                                    _entry_restriction(entry_admission, latest, moment)
+                                )
                         captured = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
                         if (
                             self._fingerprint(writer) != before
@@ -3341,13 +3384,16 @@ class PaperRepository:
                 pass
             else:
                 record = configured._record  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
-                if record is not None:
+                checkpoint = self._native_machine_returns.get(work)
+                if record is not None and checkpoint is not None:
                     self._configuration_read_scopes[work] = _NativeConfigurationObservation(
                         work._before,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
                         configured._epoch,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
                         record,
                         deadline,
                         result,
+                        # The physical coordinate this READ's source was taken at.
+                        coordinate=(checkpoint.risk_digest, checkpoint.publication_id),
                     )
         return result
 

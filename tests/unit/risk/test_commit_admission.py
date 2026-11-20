@@ -207,37 +207,53 @@ def test_a_degraded_clock_still_commits() -> None:
     assert _admit(case, answer, _root(case), _moment(case, state=ClockOffsetState.DEGRADED)) is None
 
 
-def test_the_verdict_validity_and_the_decision_facts_ages_are_judged_at_the_commit() -> None:
-    """(i) The verdict expires, and a decision fact older than the judge's own maximum age is
-    Stale; the facts are read from the committed context, never refreshed (mutant: skip
-    ``_facts_refusal`` -> RED)."""
-    case, answer = _case()
-    valid_until = answer.verdict.valid_until_utc_ns
-    assert valid_until is not None
-    expired = _moment(case, utc_ns=valid_until)
-    assert _admit(case, answer, _root(case), expired) == "VERDICT_EXPIRED"
+def _aged_decision(case: EngineCase) -> EngineCase:
+    """The case whose own mark and global quality feed were exactly at their maximum ages when
+    judged (the judge accepted them) and are therefore past them at the commit moment."""
     intent, inputs = case[0], case[1]
     market = inputs.market(intent.instrument_key)
     assert market is not None
     assert market.mark is not None
     old_mark = market.mark.model_copy(
-        update={"as_of_utc_ns": inputs.now_utc_ns - case[5].book_terms.max_price_age_ns - 1}
+        update={"as_of_utc_ns": inputs.now_utc_ns - case[5].book_terms.max_price_age_ns}
+    )
+    old_feed = inputs.global_quality.model_copy(
+        update={"as_of_utc_ns": inputs.now_utc_ns - case[5].method.verdict_max_age_ms * NS_PER_MS}
     )
     aged = inputs.model_copy(
         update={
             "markets": tuple(
                 row.model_copy(update={"mark": old_mark}) if row.key == market.key else row
                 for row in inputs.markets
-            )
+            ),
+            "global_quality": old_feed,
         }
     )
-    aged_case = (case[0], aged, *case[2:])
-    assert _admit(aged_case, answer, _root(case), _moment(case)) == "PRICE_FACT_AGED"
-    old_feed = inputs.global_quality.model_copy(
-        update={"as_of_utc_ns": inputs.now_utc_ns - case[5].method.verdict_max_age_ms * NS_PER_MS}
-    )
-    aged_feed = (case[0], inputs.model_copy(update={"global_quality": old_feed}), *case[2:])
-    assert _admit(aged_feed, answer, _root(case), _moment(case)) == "VERDICT_FACT_AGED"
+    return (intent, aged, *case[2:])
+
+
+def test_a_decision_fresh_when_judged_and_aged_at_the_commit_still_commits() -> None:
+    """FACT-AGE-AT-DECISION-20261121: a decision's own facts are judged at the decision, not
+    again at the commit. Facts at their maximum age when judged and past it at the commit still
+    commit when the CURRENT state permits; the verdict's own validity and every current
+    restriction still refuse: a closed current gate, an unusable clock, a stale CURRENT price.
+    Measured: commit latency alone aged them (quality verdict 3002 ms against 3000 ms at a
+    commit, DIAG-PATHNEXT-a9c65c5d-B). Mutant: judge the decision's fact ages at the commit
+    again -> the first assertion turns RED."""
+    case, answer = _case()
+    aged = _aged_decision(case)
+    assert _admit(aged, answer, _root(case), _moment(case)) is None
+    valid_until = answer.verdict.valid_until_utc_ns
+    assert valid_until is not None
+    expired = _moment(case, utc_ns=valid_until)
+    assert _admit(aged, answer, _root(case), expired) == "VERDICT_EXPIRED"
+    feed = global_verdict(GlobalState.OK)
+    closed = _root(case, feed=feed, symbol=_symbol(feed, state=DataState.STALE))
+    assert _admit(aged, answer, closed, _moment(case)) == "SYMBOL_GATE_CLOSED"
+    unusable = _moment(case, usable=False)
+    assert _admit(aged, answer, _root(case), unusable) == "CLOCK_UNUSABLE"
+    stale_price = _root(case, mark_at=NOW - MARK_AGE_MS * NS_PER_MS)
+    assert _admit(aged, answer, stale_price, _moment(case)) == "PRICE_AGED"
 
 
 @pytest.mark.parametrize("closure", ["stale-top", "excluded", "provisional"])
@@ -439,13 +455,15 @@ def _with_market(case: EngineCase, **liquidity: Any) -> EngineCase:
 
 
 @pytest.mark.parametrize("fact", ["funding", "volume", "depth", "bound", "integrity"])
-def test_a_judged_fact_older_than_the_judges_own_age_at_the_commit_is_stale(fact: str) -> None:
-    """(1) Each fact sits exactly at its own maximum age at the decision (the judge accepted it)
-    and one millisecond past it at the commit: Stale, with the judge's own age term.
+def test_a_judged_fact_past_its_age_only_at_the_commit(fact: str) -> None:
+    """Each fact sits exactly at its own maximum age at the decision (the judge accepted it)
+    and one millisecond past it at the commit. FACT-AGE-AT-DECISION-20261121: the decision's
+    own funding, volume, depth and integrity facts are not judged again at the commit (it
+    commits); the guard leverage bound belongs to the guard facts' age, which the commit still
+    judges (2d).
 
-    Mutants: drop ``_funding_refusal`` (funding RED), drop the volume or depth age from
-    ``_liquidity_refusal`` (volume/depth RED), drop the bound age from ``_guard_refusal`` (bound
-    RED), drop the integrity age (integrity RED)."""
+    Mutants: judge a decision fact's age at the commit again (funding/volume/depth/integrity
+    RED); drop the bound age from ``_guard_refusal`` (bound RED)."""
     case, answer = _case()
     intent, inputs, policy = case[0], case[1], case[5]
     now = inputs.now_utc_ns
@@ -464,14 +482,14 @@ def test_a_judged_fact_older_than_the_judges_own_age_at_the_commit_is_stale(fact
         funding = tuple(
             row.model_copy(update={"as_of_utc_ns": now - guard_age}) for row in policy.funding
         )
-        context, expected = _context(case, funding=funding), "FUNDING_FACT_AGED"
+        context, expected = _context(case, funding=funding), None
     elif fact == "volume":
         volume = market.liquidity.volume.model_copy(update={"as_of_utc_ns": now - price_age})
-        context, expected = _context(_with_market(case, volume=volume)), "LIQUIDITY_FACT_AGED"
+        context, expected = _context(_with_market(case, volume=volume)), None
     elif fact == "depth":
         depth_age = gate.depth_snapshot_max_age_ns
         depth = market.liquidity.depth.model_copy(update={"as_of_utc_ns": now - depth_age})
-        context, expected = _context(_with_market(case, depth=depth)), "LIQUIDITY_FACT_AGED"
+        context, expected = _context(_with_market(case, depth=depth)), None
     elif fact == "bound":
         bound = policy.guard_leverage.model_copy(update={"as_of_utc_ns": now - guard_age})
         context, expected = _context(case, guard_leverage=bound), "GUARD_FACTS_AGED"
@@ -485,7 +503,7 @@ def test_a_judged_fact_older_than_the_judges_own_age_at_the_commit_is_stale(fact
         assert commit_admission(fresh, answer, _root(case), _moment(case)) is None
         old = current.model_copy(update={"as_of_utc_ns": now - integrity_age})
         context = _context(_with_market(case, integrity=old), gate_policy=active)
-        expected = "INTEGRITY_FACT_AGED"
+        expected = None
     assert commit_admission(context, answer, _root(case), _moment(case)) == expected
     # The dispatch-time restriction never re-judges a decision-time age.
     assert current_restriction(context, answer, _root(case), _moment(case)) is None
@@ -502,7 +520,9 @@ def _protection_case(case: EngineCase) -> EngineCase:
 def test_a_protection_widening_needs_no_book_top_and_is_never_a_dispatch_restriction() -> None:
     """A protection widening is judged by the judge's own rule: no liquidity age (the judge
     skips ``liquidity`` for MOVE_PROTECTION), and ``current_restriction`` never judges a
-    ``protection_approval`` (OQ6: NO_TRADE never blocks a protective stop).
+    ``protection_approval`` (OQ6: NO_TRADE never blocks a protective stop). The decision's own
+    book top is a decision-time fact (FACT-AGE-AT-DECISION-20261121): the commit does not judge
+    it for either action.
 
     Mutants: apply the liquidity ages to MOVE_PROTECTION (first row RED); judge every
     executable answer in ``current_restriction`` (the last two rows RED)."""
@@ -513,9 +533,10 @@ def test_a_protection_widening_needs_no_book_top_and_is_never_a_dispatch_restric
     )
     protection = _protection_case(case)
     assert _admit(protection, widening, _root(case), _moment(case)) is None
-    # The same missing top on an entry is Stale: the exemption is the action's, not the answer's.
+    # On an entry the judge refuses a missing top at the decision (LIQUIDITY_UNKNOWN); the
+    # commit does not judge the decision's own facts again.
     entry_no_top = _with_market(case, top=None)
-    assert _admit(entry_no_top, answer, _root(case), _moment(case)) == "PRICE_FACT_AGED"
+    assert _admit(entry_no_top, answer, _root(case), _moment(case)) is None
     closed = _root(case, feed=global_verdict(GlobalState.NO_TRADE))
     assert current_restriction(_context(case), answer, closed, _moment(case)) == "GLOBAL_NO_TRADE"
     assert current_restriction(_context(protection), widening, closed, _moment(case)) is None

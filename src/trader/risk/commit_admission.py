@@ -2,13 +2,18 @@
 
 User decision PRICE-MOVES-LIMIT-ORDERS-20261119: a decision is never invalidated merely
 because volatile data (prices, clock samples, data-quality passes) moved after it was judged.
-At its commit the decision needs only
+FACT-AGE-AT-DECISION-20261121 refines it: the facts a decision was judged on (mark and top,
+volume, depth, integrity, the symbol and global verdicts it read, funding, series, clock sample)
+must be within their unchanged maximum ages AT THE MOMENT OF THE DECISION; the judge
+(``risk_evaluate``) applies exactly those ages then, and they are not judged again at the
+commit, where only commit latency could have aged them. At its commit the decision needs
 
-1. the facts it was judged on to be still within their maximum age,
+1. its own validity (``valid_until``: decision time plus the execution verdict age),
 2. nothing that NOW forbids trading, judged by CONTENT on the current Root (the current
-   global and symbol data-quality verdicts, clock usability, the scope's kill state and the
-   guard facts' age), and
-3. an entry's limit price within the entry slippage cap of the current price.
+   global and symbol data-quality verdicts and their own freshness, clock usability, the
+   scope's kill state and the guard facts' age), and
+3. an entry's limit price within the entry slippage cap of the current price, whose own
+   receipt is within its maximum age.
 
 Otherwise the work is refused as Stale and nothing is written. Every limit, age and cap here is
 the one the judge itself applied (the decision's own v3 context and the owned quality policy);
@@ -16,19 +21,16 @@ none is invented or loosened. Pointer identity of the Root is never a reason to 
 Roots that differ only in clock, market or quality publications carry the same financial
 content (``same_financial_root``).
 
-The ages of (1) are exactly the judge's (``risk_evaluate``): the mark, the book top, volume and
-depth (``liquidity``; not for MOVE_PROTECTION, which the judge exempts), the market-integrity
-fact when that gate is active, the symbol and global verdicts, the funding cut of a
-non-delivery contract (``_cost_context``), and the guard facts and guard leverage bound
-(``guard``/``_guard_inputs``). The judge applies no age to the derived Stage A statistics, so
-none is invented here: they are bounded by the verdict's ``valid_until`` (decision time plus the
-execution verdict age), as are the slow reference facts the judge ages in minutes or tens of
-seconds (instrument filters, schedule, fees, brackets, account, operating facts), whose
-overshoot past their own age at the commit is less than that verdict age. The clock sample is
-judged by the owned estimate's own usability at the commit moment (2c). Market fences: only the
-RISK_LISTING closure is a restriction here; a routine QUALITY or SERIES pass closes and reopens
-its own scope, and the published verdicts that survive that window carry the data-quality
-judgement (2a/2b).
+The decision-time ages are exactly the judge's (``risk_evaluate``): the mark, the book top,
+volume and depth (``liquidity``; not for MOVE_PROTECTION, which the judge exempts), the
+market-integrity fact when that gate is active, the symbol and global verdicts, the funding
+cut of a non-delivery contract (``_cost_context``), and the guard facts and guard leverage
+bound (``guard``/``_guard_inputs``). The guard facts' age is also judged at the commit (2d).
+Everything else the decision read is bounded by the verdict's ``valid_until`` (1). The clock
+sample is judged by the owned estimate's own usability at the commit moment (2c). Market
+fences: only the RISK_LISTING closure is a restriction here; a routine QUALITY or SERIES pass
+closes and reopens its own scope, and the published verdicts that survive that window carry the
+data-quality judgement (2a/2b).
 
 This module is pure Risk-layer code: it imports only ``trader_domain`` at module level and
 ``trader.risk`` modules lazily (AR-P-04; no Sys or Store import).
@@ -45,7 +47,7 @@ from trader_domain.exec_plan import cap_price
 from trader_domain.market_quality import GlobalState, entry_gate_open
 from trader_domain.market_source import _SourceFamily
 from trader_domain.risk_book import RiskScope
-from trader_domain.risk_intent import IntentAction, IntentEffect
+from trader_domain.risk_intent import IntentEffect
 from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
@@ -54,7 +56,6 @@ if TYPE_CHECKING:
     from trader_domain.contract_family import ContractVenue
     from trader_domain.market_quality import GlobalVerdict, SymbolVerdict
     from trader_domain.risk_evaluate import EvaluationPolicy
-    from trader_domain.risk_inputs import MarketFacts
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_replay import DecisionContextV3
@@ -259,7 +260,7 @@ def _kill_refusal(context: DecisionContextV3, current: _Root) -> str | None:
 def _guard_refusal(
     context: DecisionContextV3, policy: EvaluationPolicy, moment: CommitMoment
 ) -> str | None:
-    """(1)/(2d) at the commit: the decision's guard facts and its guard leverage bound are still
+    """(2d) at the commit: the decision's guard facts and its guard leverage bound are still
     within their own age (risk_evaluate ``guard`` and ``_guard_inputs``, both
     ``max_guard_age_ns``; the engine's ``_guard_kill`` is None when they are not)."""
     guard, bound = policy.guard, policy.guard_leverage
@@ -274,77 +275,12 @@ def _guard_refusal(
     return None
 
 
-def _liquidity_refusal(
-    context: DecisionContextV3, policy: EvaluationPolicy, market: MarketFacts, now_utc: int
-) -> str | None:
-    """The judge's ``liquidity`` and ``integrity`` ages (both exempt MOVE_PROTECTION): the book
-    top and 24h volume within the price age, the depth snapshot within the gate policy's depth
-    age, and the integrity fact within its own age while that gate is active."""
-    if context.payload.decision.intent.action is IntentAction.MOVE_PROTECTION:
-        return None
-    price_age = policy.book_terms.max_price_age_ns
-    facts, gate = market.liquidity, policy.gate_policy
-    if facts.top is None or not _fresh(now_utc, facts.top.as_of_utc_ns, price_age):
-        return "PRICE_FACT_AGED"
-    if (
-        gate is None
-        or facts.volume is None
-        or not _fresh(now_utc, facts.volume.as_of_utc_ns, price_age)
-        or facts.depth is None
-        or not _fresh(now_utc, facts.depth.as_of_utc_ns, gate.depth_snapshot_max_age_ns)
-    ):
-        return "LIQUIDITY_FACT_AGED"
-    if gate.integrity_enabled and (
-        market.integrity is None
-        or not _fresh(now_utc, market.integrity.as_of_utc_ns, gate.integrity_max_age_ns)
-    ):
-        return "INTEGRITY_FACT_AGED"
-    return None
-
-
-def _funding_refusal(
-    context: DecisionContextV3, policy: EvaluationPolicy, now_utc: int
-) -> str | None:
-    """The judge's ``_cost_context`` funding cut: a non-delivery contract's funding sample
-    within ``max_guard_age_ns`` (a dated delivery contract carries no funding)."""
-    key = context.payload.decision.intent.instrument_key
-    spec = context.payload.decision.inputs.instrument(key)
-    if spec is None:
-        return "FUNDING_FACT_AGED"
-    if spec.family.is_delivery:
-        return None
-    funding = next((row for row in policy.funding if row.key == spec.key), None)
-    if funding is None or not _fresh(now_utc, funding.as_of_utc_ns, policy.max_guard_age_ns):
-        return "FUNDING_FACT_AGED"
-    return None
-
-
-def _facts_refusal(
-    context: DecisionContextV3, policy: EvaluationPolicy, answer: GateAnswer, now_utc: int
-) -> str | None:
-    """(1): the decision's validity and the intent instrument's facts are still within the
-    judge's own maximum ages at the commit moment. They are read from the committed context,
-    never refreshed or restamped."""
+def _validity_refusal(answer: GateAnswer, now_utc: int) -> str | None:
+    """(1): the decision's own validity at the commit moment."""
     valid_until = answer.verdict.valid_until_utc_ns
     if valid_until is None or now_utc >= valid_until:
         return "VERDICT_EXPIRED"
-    decision = context.payload.decision
-    inputs = decision.inputs
-    market = inputs.market(decision.intent.instrument_key)
-    verdict_age = policy.method.verdict_max_age_ms * NS_PER_MS
-    if market is None or market.mark is None:
-        return "PRICE_FACT_MISSING"
-    if not _fresh(now_utc, market.mark.as_of_utc_ns, policy.book_terms.max_price_age_ns):
-        return "PRICE_FACT_AGED"
-    refused = _liquidity_refusal(context, policy, market, now_utc)
-    if refused is not None:
-        return refused
-    if not (
-        _fresh(now_utc, market.quality.as_of_utc_ns, verdict_age)
-        and _fresh(now_utc, inputs.global_quality.as_of_utc_ns, verdict_age)
-    ):
-        return "VERDICT_FACT_AGED"
-    return _funding_refusal(context, policy, now_utc)
+    return None
 
 
 def _slippage_refusal(
@@ -404,9 +340,10 @@ def current_restriction(
 
     Used where a committed decision is acted on (the TX1 entry lease, claim and Work, and
     inside the TX1 ENTRY FULL): a usable clock, the approval's own validity, the current quality
-    verdicts and the scope's kill state. The decision-time fact ages and the guard facts' age
-    belong to its commit, and the price band to the entry planner's own cap at dispatch. Only an
-    entry ``approval`` is judged (OQ6): a ``protection_approval`` widening, reduce-only, cancel,
+    verdicts and the scope's kill state. The decision-time fact ages belong to the judge, the
+    guard facts' age to its commit, and the price band to the entry planner's own cap at
+    dispatch. Only an entry ``approval`` is judged (OQ6): a ``protection_approval`` widening,
+    reduce-only, cancel,
     O2 or RESTART work is never restricted here (NO_TRADE never blocks a protective stop), and
     non-executable answers carry nothing to dispatch.
     """
@@ -435,7 +372,7 @@ def commit_admission(
         return "CLOCK_UNUSABLE"
     policy = context.evaluation_policy()
     return (
-        _facts_refusal(context, policy, answer, moment.utc_ns)
+        _validity_refusal(answer, moment.utc_ns)
         or _quality_refusal(context, policy, current, moment)
         or _kill_refusal(context, current)
         or _guard_refusal(context, policy, moment)

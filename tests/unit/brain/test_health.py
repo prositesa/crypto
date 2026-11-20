@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -249,10 +250,9 @@ def test_p1_real_canary_counts_after_the_recover_hold_and_opens_the_ai_gate(
 async def _sent_or_refused(channel: runner.Channel, future: asyncio.Future[CallReceipt]) -> None:
     """Wait for the dispatched frame; a refusal before dispatch is reported with its outcome."""
     sent = asyncio.ensure_future(channel.sent.get())
+    waiting: set[asyncio.Future[Any]] = {sent, future}
     try:
-        done, _ = await asyncio.wait(
-            {sent, future}, timeout=WAIT_S, return_when=asyncio.FIRST_COMPLETED
-        )
+        done, _ = await asyncio.wait(waiting, timeout=WAIT_S, return_when=asyncio.FIRST_COMPLETED)
         if sent in done:
             return
         if future in done:

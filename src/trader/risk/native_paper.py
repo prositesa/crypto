@@ -611,20 +611,6 @@ def prepare_native_paper_entry(
     if type(context) is not DecisionContextV3:
         raise InvalidCommit("native PAPER entry requires its original v3 context")
     supplied = context.payload.decision.inputs.native_paper
-    try:  # DIAG
-        _dthen = supplied.economic_source.validated_originals()[0]
-        _dnow = source.economic_source.validated_originals()[0]
-        _dnames = ("seed", "external_flows", "realized_pnl", "commissions", "funding", "posted_margin", "pending_margin", "undispatched_reservation_margin", "isolated_debt", "available_cash", "unrealized_pnl", "wallet", "margin")
-        for _dpt, _dpn in zip(_dthen.pools, _dnow.pools, strict=False):
-            print("DIAG-AM pool", [(n, str(getattr(_dpt, n)), str(getattr(_dpn, n))) for n in _dnames if getattr(_dpt, n) != getattr(_dpn, n)], flush=True)
-            print("DIAG-AM wallet_terms_equal=", _dpt.wallet_terms == _dpn.wallet_terms, "wallet_nodes_equal=", _dpt.wallet_terms.nodes == _dpn.wallet_terms.nodes, flush=True)
-        for _dst, _dsn in zip(_dthen.states, _dnow.states, strict=False):
-            for _det, _den in zip(_dst.engines, _dsn.engines, strict=False):
-                print("DIAG-AM engine qty", str(_det.quantity), str(_den.quantity), "orders", len(_det.orders), len(_den.orders), "fills", len(_det.fills), len(_den.fills), "income", len(_det.income), len(_den.income), flush=True)
-        print("DIAG-AM flows_equal=", _dthen.inputs.flows == _dnow.inputs.flows, "settlements_equal=", _dthen.settlements == _dnow.settlements, "contexts_equal=", all(a.contexts == b.contexts for a, b in zip(_dthen.states, _dnow.states, strict=False)), "unpublished_equal=", _dthen.unpublished_scopes == _dnow.unpublished_scopes, flush=True)
-        print("DIAG-AM reservations then=", [i.spec.original.reservation_id for i in _dthen.inputs.reservation_ledger.items], "now=", [(i.spec.original.reservation_id, str(i.phase)) for i in _dnow.inputs.reservation_ledger.items], "approval=", None if held.answer.approval is None else held.answer.approval.reservation_id, flush=True)
-    except Exception as _dexc:  # noqa: BLE001  DIAG
-        print("DIAG-AM failed", repr(_dexc)[:300], flush=True)
     if type(supplied) is not NativePaperSourceV2 or canonical_bytes(
         supplied.economic_source.model_dump()
     ) != canonical_bytes(source.economic_source.model_dump()):

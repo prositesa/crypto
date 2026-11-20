@@ -1221,7 +1221,7 @@ def decode_decision_context(
     """
     if type(data) is not bytes:
         raise ValueError("decision context requires canonical bytes")
-    if True:  # MUTANT
+    if type(expected_context_hash) is not str:
         return _decode_decision_context_full(data, expected_context_hash=expected_context_hash)
     return once_by_bytes_detached(
         "decision_context/" + expected_context_hash,

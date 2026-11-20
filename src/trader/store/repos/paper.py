@@ -3315,8 +3315,26 @@ class PaperRepository:
             # REPLAY-ONCE-PER-PUBLISH-20261120: inside this one Writer job each durable
             # receipt/context's original replay is verified once and reused; the scope's
             # entries are discarded when the job returns.
-            with _publish_job_replay_scope():
-                return publish(writer)
+            import cProfile as _dcp  # noqa  DIAG
+            import io as _dio  # noqa
+            import pstats as _dps  # noqa
+            import time as _dt  # noqa
+            _dprof = _dcp.Profile()
+            _d0 = _dt.monotonic_ns()
+            _dprof.enable()
+            try:
+                with _publish_job_replay_scope():
+                    return publish(writer)
+            finally:
+                _dprof.disable()
+                if _dt.monotonic_ns() - _d0 > 1_000_000_000:
+                    _dbuf = _dio.StringIO()
+                    _dps.Stats(_dprof, stream=_dbuf).sort_stats("cumulative").print_stats(45)
+                    print("DIAG-P publish_job profile (cumulative)" + chr(10) + _dbuf.getvalue()[:9000], flush=True)
+                    from trader_domain import paper_financial as _dpf  # noqa
+                    for _dk, _dv in sorted(_dpf._DIAG_NPP_CALLERS.items(), key=lambda kv: -kv[1])[:10]:
+                        print("DIAG-P projection caller", _dv, _dk, flush=True)
+                    _dpf._DIAG_NPP_CALLERS.clear()
 
         result = owner.call(publish_job)
         # Only return from the original Writer call establishes physical completion.

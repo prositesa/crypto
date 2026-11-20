@@ -903,6 +903,12 @@ class MarketStateStore:
         Raises:
             ValueError: ``reason`` is empty.
         """
+        import sys as _ds  # noqa  DIAG
+        _f, _c = _ds._getframe(1), []
+        while _f is not None and len(_c) < 6:
+            _c.append(f"{_f.f_code.co_filename.rsplit('/', 1)[-1]}:{_f.f_code.co_name}:{_f.f_lineno}")
+            _f = _f.f_back
+        print("DIAG-I invalidate_all", self._clock.monotonic_ns() if hasattr(self, "_clock") else None, "args=", locals().get("reason"), "chain=", _c, flush=True)
         if type(reason) is not str or not reason.strip():
             raise ValueError("an invalidation names its reason")
         source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol

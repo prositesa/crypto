@@ -49,6 +49,7 @@ class _JobFrame:
 
 
 _JOB: ContextVar[_JobFrame | None] = ContextVar("publish_job_replay", default=None)
+_DIAG_JOB = [0, 0]  # DIAG
 
 
 @contextmanager
@@ -59,6 +60,8 @@ def _publish_job_replay_scope() -> Iterator[None]:
     try:
         yield
     finally:
+        print("DIAG-R publish job replay entries=", len(frame.entries), "misses/hits=", tuple(_DIAG_JOB), flush=True)  # DIAG
+        _DIAG_JOB[0] = _DIAG_JOB[1] = 0
         frame.active = False
         frame.entries.clear()
         if frame.token is not None:
@@ -183,6 +186,7 @@ def _job_decode(
         return original()
     key = (data, expected_context_hash, expected_release_sha256, expected_record_bytes)
     pair = job.entries.get(key)
+    _DIAG_JOB[0 if pair is None else 1] += 1  # DIAG misses, hits
     if pair is None:
         pair = original()  # A failed original raises and stores nothing.
         job.entries[key] = pair

@@ -2274,6 +2274,16 @@ class _EntryCase:
         )
         if intent.action is IntentAction.ADD:
             self.risk_quantity = self._add_risk_quantity()
+        if self.risk_quantity == 0:  # DIAG
+            try:
+                _pr = intent.protection
+                print("DIAG-Q risk_quantity zero intent=", intent.intent_id[-6:], "fraction=", str(self.fraction),
+                      "risk_binding=", getattr(self.risk_binding, "value", self.risk_binding), "base=", str(self.base),
+                      "loss_unit=", str(self.loss_unit), "step=", str(self.step), "price=", str(self.price), "mark=", str(self.mark),
+                      "entry=", str(getattr(intent, "entry_price", None)), "stop=", None if _pr is None or _pr.stop is None else str(getattr(_pr.stop, "price", _pr.stop)),
+                      "sizing=", repr(intent.sizing)[:120], "order_kind=", intent.order_kind.value, "action=", intent.action.value, flush=True)
+            except Exception as _dexc:  # noqa
+                print("DIAG-Q failed", repr(_dexc), flush=True)
         self.request_quantity = self.risk_quantity
         if self.management:
             self.risk_quantity = self.request_quantity = _present(self.held).quantity

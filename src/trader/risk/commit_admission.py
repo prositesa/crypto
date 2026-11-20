@@ -264,7 +264,6 @@ def _guard_refusal(
     within their own age (risk_evaluate ``guard`` and ``_guard_inputs``, both
     ``max_guard_age_ns``; the engine's ``_guard_kill`` is None when they are not)."""
     guard, bound = policy.guard, policy.guard_leverage
-    __import__('sys').stderr.write('DIAG-GUARD-ALL ' + str(None if guard is None else (moment.utc_ns - guard.as_of_ns) / 1e6) + ' ' + str(None if bound is None else (moment.utc_ns - bound.as_of_utc_ns) / 1e6) + ' guard_asof=' + str(None if guard is None else guard.as_of_ns) + ' moment_utc=' + str(moment.utc_ns) + chr(10))  # DIAG
     if (
         guard is None
         or venue_of(context.payload.decision.intent.venue) not in guard.venues

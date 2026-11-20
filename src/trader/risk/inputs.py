@@ -2063,6 +2063,17 @@ class RiskCollector:
             return spec, tables, fees, None, funding  # no verdict: the market is unknown
         _require(type(quote) is MarketQuote and quote.quality.key == key, "a quote of another key")
         depth = await sources.depth.depth(key)
+        _dw = __import__("time").time_ns()  # DIAG
+        print(  # DIAG
+            "DIAG-V collect", key.symbol, "wall_ms=", __import__("time").perf_counter_ns() // 1_000_000,
+            "quote_type=", type(sources.quotes).__name__, "depth_type=", type(sources.depth).__name__,
+            "volume=", None if quote.volume is None else (type(quote.volume).__name__, (_dw - quote.volume.as_of_utc_ns) // 1_000_000),
+            "top_age_ms=", None if quote.top is None else (_dw - quote.top.as_of_utc_ns) // 1_000_000,
+            "mark_age_ms=", None if quote.mark is None else (_dw - quote.mark.as_of_utc_ns) // 1_000_000,
+            "depth=", None if depth is None else ((_dw - depth.as_of_utc_ns) // 1_000_000, repr(depth)[:200]),
+            "quality_age_ms=", (_dw - quote.quality.as_of_utc_ns) // 1_000_000,
+            flush=True,
+        )
         series = sources.candles.completeness(key, Timeframe.H1)
         sessions, sessions_at = None, None
         if spec is not None and spec.session_group is not SessionGroup.NONE:

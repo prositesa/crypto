@@ -76,6 +76,8 @@ def test_a_failed_or_shared_copy_never_returns_the_pristine_value() -> None:
     with financial_job_scope():
         pristine_seed = once_by_bytes_detached("k", b"x", build, deepcopy)
         assert pristine_seed == [1]
+        # The failed copy drops the entry and returns a fresh full build.
         assert once_by_bytes_detached("k", b"x", build, broken) == [2]
-        assert once_by_bytes_detached("k", b"x", build, lambda value: value) == [3]
-    assert builds == [1, 1, 1]
+        # A shared "copy" is refused: the entry is rebuilt (3), then dropped for a fresh build (4).
+        assert once_by_bytes_detached("k", b"x", build, lambda value: value) == [4]
+    assert builds == [1, 1, 1, 1]

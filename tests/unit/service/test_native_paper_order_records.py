@@ -2556,6 +2556,11 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                     market.hub._publisher.run_pass()
                     document = plain_object(selection)
                     document["created_utc_ns"] = reads.now()
+                    # entry_case asks RISK_FRACTION 0.00015, sized for a larger virtual wallet:
+                    # on this 10000 USD native PAPER account with its 1674.28 USD loss per BTC
+                    # that is 0.0009 BTC, below the 0.001 lot (RISK.SIZE_BELOW_MINIMUM). 0.0003
+                    # asks one lot (0.0018 -> 0.001 BTC, 82.76 USD over the 50 USD minimum).
+                    document["sizing"] = {"basis": "RISK_FRACTION", "value": "0.0003"}
                     intent = cycle.parse(canonical_bytes(document))
                     assert intent.origin is IntentOrigin.MANUAL
                     assert intent.instrument_key == selection.instrument_key

@@ -80,40 +80,6 @@ def _price_scope(
     return not any(_market_blocked(market, family, scope) for family, scope in scopes)
 
 
-_DIAG_N = [0]  # DIAG
-
-
-def _diag_latest(context, key, reason, price=None):  # DIAG
-    try:
-        _diag_latest2(context, key, reason, price)
-    except Exception as exc:  # noqa
-        print("DIAG-A diag failed", repr(exc), flush=True)
-
-
-def _diag_latest2(context, key, reason, price=None):  # DIAG
-    if _DIAG_N[0] >= 6:
-        return
-    _DIAG_N[0] += 1
-    import time as _t  # noqa
-    from trader.marketdata import candle_store as _cs  # noqa
-    store = context.candles
-    sym = store._symbols.get(key.symbol)
-    frame = None if sym is None else sym.frames[Timeframe.M1]
-    held = None if frame is None else frame.contract_price
-    forming = None if frame is None else frame.forming
-    last = store.latest(key.symbol, Timeframe.M1) if sym is not None else None
-    now_ms = _t.time_ns() // 1_000_000
-    puts = {k: v for k, v in _cs._DIAG_PUT.items() if k[0] == key.symbol}
-    stages = {k: v for k, v in _cs._DIAG_STAGE.items() if k[0] == key.symbol}
-    print("DIAG-A latest None reason=", reason, "key=", key.symbol, "tracked=", sym is not None,
-          "held=", None if held is None else (held[0].open_time_ms, held[0].closed, held[0].event_ms),
-          "forming=", None if forming is None else forming.open_time_ms,
-          "last_closed_open=", None if last is None else last.open_time_ms,
-          "now_ms=", now_ms, "now_minute_open=", now_ms // 60000 * 60000,
-          "puts(sym,kind,open)->n=", sorted(puts.items())[-6:], "stages=", stages,
-          "price=", None if price is None else (price.connection, price.generation, price.open_time_ms), flush=True)
-
-
 class NativePaperContractPrices:
     """One reader of the bound PAPER Source's issued raw 1m prices; close() ends it."""
 
@@ -147,11 +113,9 @@ class NativePaperContractPrices:
         context = _context(origin.source)
         witness = context.candles._contract_published(key.symbol)  # noqa: SLF001 - fixed native producer/controller private protocol
         if witness is None or context.binding_stamp != witness[2]:
-            _diag_latest(context, key, "witness_none" if witness is None else "stamp_mismatch")  # DIAG
             return None
         price = witness[0]
         if not _price_scope(context.repository["_root"].market, key, price):
-            _diag_latest(context, key, "price_scope", price)  # DIAG
             return None
         return PaperContractPrint(
             key=key,

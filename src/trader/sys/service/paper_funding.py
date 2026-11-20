@@ -141,24 +141,6 @@ def _point(origin: _Origin) -> _Point:
     )
 
 
-def _diag_funding(origin, key, market, instrument) -> None:  # DIAG
-    if True:
-        from trader.marketdata import state as _dstate  # noqa  DIAG
-        _rows = {
-            k.symbol: (
-                v.mark_connection,
-                None if v.snapshot.mark is None else (v.snapshot.mark.source.value, v.snapshot.mark.event_ms),
-                v.snapshot.mark_received_mono_ns,
-            )
-            for k, v in market.observations.instruments.items()
-            if k.symbol in ("BTCUSDT", "ETHUSDT")
-        }
-        print("DIAG-B funding key=", key.symbol, "instrument_present=", instrument is not None,
-              "keys=", sorted(k.symbol for k in origin.keys), "rows=", _rows,
-              "connections=", {c: (v.generation, v.facts.phase.value) for c, v in market.observations.connections.items()},
-              "store_marks=", dict(sorted(_dstate._DIAG_MARKS.items())), flush=True)
-
-
 def _snapshot(origin: _Origin, key: InstrumentKey, point: _Point) -> SymbolSnapshot:
     if type(key) is not InstrumentKey or key not in origin.keys:
         raise PaperFundingUnavailableError("PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED")
@@ -169,12 +151,7 @@ def _snapshot(origin: _Origin, key: InstrumentKey, point: _Point) -> SymbolSnaps
         raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
     instrument = market.observations.instruments.get(key)
     if instrument is None or instrument.mark_connection is None:
-        try:  # DIAG
-            _diag_funding(origin, key, market, instrument)
-        except Exception as exc:  # noqa
-            print("DIAG-B diag failed", repr(exc), flush=True)
         raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
-
     connection = market.observations.connections.get(instrument.mark_connection)
     if (
         connection is None

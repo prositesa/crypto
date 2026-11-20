@@ -155,8 +155,6 @@ class ApplyResult(StrEnum):
     DUPLICATE = "DUPLICATE"
 
 
-_DIAG_MARKS: dict = {}  # DIAG
-
 @dataclass(frozen=True, slots=True)
 class Receipt:
     """When a frame was received: the monotonic reading and the UTC reading, in nanoseconds.
@@ -624,9 +622,6 @@ class MarketStateStore:
             )
             sampled = sampled or took_sample
             results[result] += 1
-            if tick.symbol in ("BTCUSDT", "ETHUSDT"):  # DIAG
-                _k = (tick.symbol, tick.source.value, connection is None, result.value)
-                _DIAG_MARKS[_k] = _DIAG_MARKS.get(_k, 0) + 1
         return MarkApply(
             applied=results[ApplyResult.APPLIED],
             ghosts=results[ApplyResult.GHOST],

@@ -693,7 +693,6 @@ class ExecEngine:
                 )
             rechecked = await self._preconditions(intent)
             if isinstance(rechecked, RiskCode):
-                print("DIAG-C exec.submit preconditions code=", rechecked, flush=True)  # DIAG
                 return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=rechecked)
             # All plan/source/TWAP awaits precede the native prepared root pin.
             # Admission then revalidates the retained approval before synchronous TX1.
@@ -705,13 +704,11 @@ class ExecEngine:
                 partial(self._entry_request, rechecked, deadline_ns),
             )
             if isinstance(stored, RiskCode):
-                print("DIAG-C exec.submit stored code=", stored, flush=True)  # DIAG
                 return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
             async with self._admission.admit(intent) as admitted:
                 approved = admitted.approval
                 if approved is None:
                     refusal = admitted.refusal
-                    print("DIAG-C exec.admit approval None refusal=", refusal, flush=True)  # DIAG
                     return ExecutionReport(
                         key.intent_id,
                         ExecStatus.REFUSED,
@@ -726,7 +723,6 @@ class ExecEngine:
                     # The envelope's declared origin must be the intent's own origin.
                     raise ExecEngineError("EXEC_APPROVAL_BINDING_REFUSED")
                 if approved.approval_hash != rechecked.approval_hash:
-                    print("DIAG-C exec approval_hash mismatch", flush=True)  # DIAG
                     # Only the approval the RiskGate recheck answered may reach TX1.
                     return ExecutionReport(
                         key.intent_id, ExecStatus.REFUSED, code=RiskCode.CALC_FAILURE
@@ -1578,7 +1574,6 @@ class ExecEngine:
 
 def _answered(result: IntakeResult) -> ApprovedOrderIntent | RiskCode:
     """The executable approval of one intake answer, or the code that refuses it."""
-    print("DIAG-C exec._answered refusal=", result.refusal, "answer=", None if result.answer is None else (result.answer.verdict.decision.value, [c.value for c in result.answer.verdict.reason_codes], result.answer.approval is not None), flush=True)  # DIAG
     if result.refusal is not None:
         return result.refusal
     answer = result.answer

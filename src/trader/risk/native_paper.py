@@ -4309,7 +4309,9 @@ class NativePaperRiskRepository:
         machine = cast("NativePaperMachineSnapshot", machine)
         if (
             original_backend is not backend
-            or writer is not backend._writer  # noqa: SLF001 -- Same original committed Writer.
+            # The ECONOMIC receipt carries the committing WriterConnection; the backend keeps
+            # its Writer owner, whose own connection that must be.
+            or writer is not getattr(backend._writer, "_writer", None)  # noqa: SLF001 -- Same original committed Writer.
             or not _digest_text(previous)
             or not _digest_text(digest)
             or previous != digest

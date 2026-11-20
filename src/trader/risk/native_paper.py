@@ -13,6 +13,7 @@ import sys
 from asyncio import Lock as AdmissionLock
 from contextvars import ContextVar, Token
 from dataclasses import dataclass, replace
+from decimal import Decimal
 from enum import Enum
 from fractions import Fraction
 from functools import update_wrapper
@@ -136,7 +137,9 @@ from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationEvent,
     ReservationEventKind,
+    ReservationPhase,
     expire,
+    reservation_views,
 )
 from trader_domain.risk_state import RiskState
 from trader_domain.user_events import OrderEvent
@@ -157,6 +160,7 @@ if TYPE_CHECKING:
     from trader.risk.virtual_account import VirtualAccount
     from trader_domain.clock import Clock
     from trader_domain.market_models import HubQuoteStatistics24hRead
+    from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.risk_reservations import ReservationLedger, ReservationTransition
 
 
@@ -576,6 +580,163 @@ class PaperEntryCalculation:
     step: bytes | None
 
 
+_ENTRY_ENGINE_VOLATILE: Final = frozenset(
+    {
+        "frame",
+        "budget",
+        "serial",
+        "last_time_ns",
+        "captured_utc_ns",
+        "book_update_id",
+        "mark_event_ms",
+        "contract_event_ms",
+    }
+)
+"""Valuation and time of a PAPER engine record: its market frame and book-derived liquidity
+budget, operation serial and observation stamps. Everything else (wallet, collateral, leverage,
+quantity, entry price, orders, algos, fills, income, funding ids, allocation, profile) is an
+economic fact the ENTRY's predecessor must keep."""
+
+_ENTRY_POOL_AMOUNTS: Final = (
+    "seed",
+    "external_flows",
+    "realized_pnl",
+    "commissions",
+    "funding",
+    "posted_margin",
+    "pending_margin",
+    "isolated_debt",
+    "available_cash",
+    "unrealized_pnl",
+    "wallet",
+    "margin",
+)
+
+
+def _entry_engines_unchanged(then: PaperFinancialCut, now: PaperFinancialCut) -> bool:
+    """Same flows, settlements, contexts and engine economics (valuation and time excluded)."""
+    if (
+        then.inputs.flows != now.inputs.flows
+        or then.settlements != now.settlements
+        or then.unpublished_scopes != now.unpublished_scopes
+        or len(then.states) != len(now.states)
+    ):
+        return False
+    return all(
+        before.contexts == after.contexts
+        and len(before.engines) == len(after.engines)
+        and all(
+            tuple(
+                (name, getattr(left, name))
+                for name in type(left).model_fields
+                if name not in _ENTRY_ENGINE_VOLATILE
+            )
+            == tuple(
+                (name, getattr(right, name))
+                for name in type(right).model_fields
+                if name not in _ENTRY_ENGINE_VOLATILE
+            )
+            for left, right in zip(before.engines, after.engines, strict=True)
+        )
+        for before, after in zip(then.states, now.states, strict=True)
+    )
+
+
+def _entry_own_reservation(
+    then: PaperFinancialCut,
+    now: PaperFinancialCut,
+    reservation_id: str,
+    risk_ledger: ReservationLedger,
+) -> frozenset[str] | None:
+    """The reservation ids the current cut added: none, or exactly THIS entry's own, still
+    RESERVED and never sent in the current risk ledger; None for any other difference."""
+    before = then.inputs.reservation_ledger.items
+    after = now.inputs.reservation_ledger.items
+    own = frozenset(item.spec.original.reservation_id for item in after) - frozenset(
+        item.spec.original.reservation_id for item in before
+    )
+    kept = tuple(item for item in after if item.spec.original.reservation_id not in own)
+    held = next(
+        (item for item in risk_ledger.items if item.spec.original.reservation_id == reservation_id),
+        None,
+    )
+    if (
+        own - {reservation_id}
+        or kept != before
+        or (
+            own
+            and (
+                held is None
+                or held.phase is not ReservationPhase.RESERVED
+                or held.binding is not None
+                or held.events
+                or held.conflicts
+            )
+        )
+    ):
+        return None
+    return own
+
+
+def _entry_pools_hold(then: PaperFinancialCut, now: PaperFinancialCut, own: frozenset[str]) -> bool:
+    """Every pool amount equal (the wallet included); the undispatched reservation margin grown
+    by exactly the derived margin of the reservation the current cut added."""
+    views = tuple(
+        view
+        for view in reservation_views(now.inputs.reservation_ledger).views
+        if view.reservation_id in own and not view.dispatched
+    )
+    if len(then.pools) != len(now.pools):
+        return False
+    for before, after in zip(then.pools, now.pools, strict=True):
+        grown = sum(
+            (
+                view.margin
+                for view in views
+                if view.key.segment is after.segment
+                and view.key.venue is after.venue
+                and view.margin_asset == after.asset
+            ),
+            Decimal(0),
+        )
+        if (
+            (before.venue, before.segment, before.asset)
+            != (after.venue, after.segment, after.asset)
+            or any(getattr(before, name) != getattr(after, name) for name in _ENTRY_POOL_AMOUNTS)
+            or after.undispatched_reservation_margin
+            != before.undispatched_reservation_margin + grown
+        ):
+            return False
+    return True
+
+
+def _entry_economic_predecessor_holds(
+    decided: NativePaperSource,
+    current: NativePaperSource,
+    reservation_id: str | None,
+    risk_ledger: ReservationLedger,
+) -> bool:
+    """ENTRY-PREDECESSOR-OWN-RESERVATION-20261122 (PRICE-MOVES-LIMIT-ORDERS): the current
+    economic cut may differ from the decision's only by (1) valuation and time and (2) catching
+    up with THIS entry's own committed reservation, still RESERVED and never sent in the current
+    risk ledger. Wallet and every other pool amount must be exactly equal (measured: only the
+    undispatched reservation margin moved, 0 -> 82.76, DIAG-PATHNEXT-d24a0861-B); the
+    undispatched margin may grow by exactly that reservation's derived margin. Any fill,
+    position, order, income, flow, settlement, context or other reservation refuses. The entry
+    is then written on the current (newest) cut."""
+    if canonical_bytes(decided.model_dump()) == canonical_bytes(current.model_dump()):
+        return True
+    if reservation_id is None:
+        return False
+    then, now = decided.validated_originals()[0], current.validated_originals()[0]
+    own = _entry_own_reservation(then, now, reservation_id, risk_ledger)
+    return (
+        own is not None
+        and _entry_engines_unchanged(then, now)
+        and _entry_pools_hold(then, now, own)
+    )
+
+
 def prepare_native_paper_entry(
     base: _Root,
     known: DecisionReceipt,
@@ -611,11 +772,14 @@ def prepare_native_paper_entry(
     if type(context) is not DecisionContextV3:
         raise InvalidCommit("native PAPER entry requires its original v3 context")
     supplied = context.payload.decision.inputs.native_paper
-    if type(supplied) is not NativePaperSourceV2 or canonical_bytes(
-        supplied.economic_source.model_dump()
-    ) != canonical_bytes(source.economic_source.model_dump()):
-        raise InvalidCommit("native PAPER entry economic predecessor changed")
     approval = held.answer.approval
+    if type(supplied) is not NativePaperSourceV2 or not _entry_economic_predecessor_holds(
+        supplied.economic_source,
+        source.economic_source,
+        None if approval is None else approval.reservation_id,
+        book.ledger,
+    ):
+        raise InvalidCommit("native PAPER entry economic predecessor changed")
     if (
         approval is None
         or approval.book is not RiskBook.PAPER

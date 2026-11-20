@@ -672,9 +672,7 @@ def test_inherited_real_child_cannot_borrow_parent_adapter_context(
     bundle = _bundle(parts)
     assert isinstance(parts.transport, ScriptedSessionTransport)
     original_open = parts.transport.open_session
-    # The wrapper's closure cells are frozen with the captured session callbacks
-    # (memory_store._capture_owned_clock_callbacks), so the counters live in one
-    # fixed mutable record instead of rebinding nonlocal cells between reads.
+    # The counters live in one mutable record shared with the session wrapper.
     state = {"checked": False, "calls": 0}
 
     def open_session(origin: str) -> HttpSession:
@@ -738,10 +736,8 @@ def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_d
 ) -> None:
     parts = _parts(sessions=True, count=1)
     bundle = _bundle(parts)
-    # The original provider and service storage is authenticated, so no instance
-    # shadow may observe the setup boundary. A local PY_START monitor on the
-    # original code enters the same boundary without changing any instance,
-    # class or module binding the product fences.
+    # A local PY_START monitor on the original code enters the setup boundary
+    # without changing any instance, class or module binding.
     owner = native._Provider if outer == "once" else native._BinanceClockService
     code = vars(owner)["activate" if outer == "once" else "_open_session"].__code__
     monitor = sys.monitoring
@@ -824,6 +820,112 @@ def test_session_close_failure_resets_context_and_releases_lease_for_next_actual
     assert len(parts.transport.sessions) == 1
     assert parts.transport.sessions[0].closed
     assert bundle.metered_rest.samples == 1
+    assert not parts.transport.closed
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_session_close_failure_never_replaces_the_calibration_error_in_flight(
+    monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+) -> None:
+    """Mutant: re-raise every close failure; the close error then replaces the 429."""
+    parts = _parts(sessions=True, count=1)
+    bundle = _bundle(parts)
+    service = cast("native._BinanceClockService", bundle.service)
+    assert isinstance(parts.transport, ScriptedSessionTransport)
+    original_open = parts.transport.open_session
+    close_error = (
+        asyncio.CancelledError("synthetic close cancellation")
+        if cancel
+        else RuntimeError("synthetic close failure")
+    )
+    closes: list[HttpSession] = []
+
+    def open_session(origin: str) -> HttpSession:
+        session = original_open(origin)
+        original_close = session.aclose
+
+        async def close() -> None:
+            closes.append(session)
+            await original_close()
+            raise close_error
+
+        monkeypatch.setattr(session, "aclose", close)
+        return session
+
+    monkeypatch.setattr(parts.transport, "open_session", open_session)
+    parts.transport.on(TIME, response(fixtures.error_body(-1003), status=429))
+
+    async def scenario() -> None:
+        with pytest.raises(ExchangeReadError) as caught:
+            await bundle.service.calibrate_adapter()
+        assert caught.value.outcome.http_status == 429
+        notes = [
+            note
+            for note in getattr(caught.value, "__notes__", ())
+            if note.startswith("CLOCK_SESSION_CLOSE_SECONDARY:")
+        ]
+        assert notes == [f"CLOCK_SESSION_CLOSE_SECONDARY:{type(close_error).__name__}"]
+        assert len(closes) == 1
+        assert service._provider._operation.get() is None
+        assert service._provider._reading.get() is False
+
+    _run(scenario())
+    assert len(parts.transport.requests) == 1
+    assert len(parts.transport.sessions) == 1
+    assert parts.transport.sessions[0].closed
+    assert bundle.repository.clock_source().capture().snapshot.samples == ()
+    assert not parts.transport.closed
+
+
+def _handled_caller_error() -> None:
+    raise LookupError("synthetic error the caller has already handled")
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_session_close_failure_after_success_propagates_inside_a_callers_handler(
+    monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+) -> None:
+    """Mutant: read the in-flight error with sys.exception(); the caller's handled
+    LookupError then counts as in flight and this round's close failure is lost."""
+    parts = _parts(sessions=True, count=1)
+    bundle = _bundle(parts)
+    assert isinstance(parts.transport, ScriptedSessionTransport)
+    original_open = parts.transport.open_session
+    error = (
+        asyncio.CancelledError("synthetic close cancellation")
+        if cancel
+        else RuntimeError("synthetic close failure")
+    )
+
+    def open_session(origin: str) -> HttpSession:
+        session = original_open(origin)
+        original_close = session.aclose
+
+        async def close() -> None:
+            await original_close()
+            raise error
+
+        monkeypatch.setattr(session, "aclose", close)
+        return session
+
+    monkeypatch.setattr(parts.transport, "open_session", open_session)
+
+    async def scenario() -> None:
+        reached = False
+        try:
+            _handled_caller_error()
+        except LookupError:
+            with pytest.raises(type(error)) as caught:
+                await bundle.service.calibrate_adapter()
+            reached = True
+            assert caught.value is error
+            assert not getattr(caught.value, "__notes__", ())
+        assert reached
+        assert bundle.repository.clock_source().capture().snapshot.samples
+
+    _run(scenario())
+    assert len(parts.transport.sessions) == 1
+    assert parts.transport.sessions[0].closed
     assert not parts.transport.closed
 
 

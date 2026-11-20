@@ -65,6 +65,7 @@ from tests.unit.store.test_paper_primary_effect_completion import (
 )
 from trader.execution.engine import ExecStatus
 from trader.risk import engine as risk_engine
+from trader.risk import memory_store as clock_owner
 from trader.risk import native_paper as native_work
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import MarketQuote, NativeStageA, RiskCollector
@@ -1080,6 +1081,23 @@ def _actual_financial_content_controls(
         patch.setattr(owner, "_root", replace(current, clock=replace(current.clock)))
         work.check(caller=False)
     work.check(caller=False)
+
+
+def _actual_clock_publication_data_refusals(work: NativePaperWork) -> None:
+    """Only the current publication of this owner's own controller counts."""
+    controller, owner = (work._controller, work._owner)
+    current = owner._capture_root()
+    require = clock_owner._require_owned_clock_publication
+    assert require(controller, owner, current.clock) is True
+    assert require(controller, owner, replace(current.clock)) is False
+    assert (
+        require(controller, owner, replace(current.clock, snapshot=replace(current.clock.snapshot)))
+        is False
+    )
+    with pytest.raises(InvalidCommit):
+        require(controller, object(), current.clock)
+    if current.clock is not work._before.clock:
+        assert require(controller, owner, work._before.clock) is False
 
 
 async def _advance_genuine_stale_metadata(
@@ -2495,6 +2513,7 @@ def test_genuine_single_commit_refuses_only_restricting_content(
                             await _advance_genuine_stale_metadata(
                                 actual, case, work, metadata_change
                             )
+                            _actual_clock_publication_data_refusals(work)
                             start.set()
                             await read_cases._stage(case, first_returned, subject)
                             await _single_commit_outcome(

@@ -372,7 +372,6 @@ class NativePaperPlans:
             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
         ):
             return None
-        await observe_before_tx1()
         read, capture, root_capture = _plan_read_operations(owner.repository)
         root_capture(owner.repository)
         root, coordinate = owner.repository._root_and_coordinate()

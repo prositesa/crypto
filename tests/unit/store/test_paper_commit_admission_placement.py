@@ -119,7 +119,17 @@ def _placement_faults(source: str) -> list[str]:
     if not _reads_current_root(latest):
         faults.append("latest is not work._owner._capture_root() inside the transaction")
     first_write = min((node.lineno for node in calls["append_records_pending"]), default=0)
-    configured = min((node.lineno for node in calls["check_executable"]), default=0)
+    # CHEAP-CHECKS-FIRST-20261120: the configuration check runs in the same Writer callback
+    # before the transaction (and before the replay/encode work), so it is looked up in all of
+    # ``publish``; it must still precede every in-FULL admission check.
+    configured = min(
+        (
+            node.lineno
+            for node in ast.walk(publish)
+            if isinstance(node, ast.Call) and _call_name(node) == "check_executable"
+        ),
+        default=0,
+    )
     for guard, predicate in _CHECKS:
         found = [
             node
@@ -175,3 +185,50 @@ def test_each_placement_mutant_turns_the_control_red(mutant: str) -> None:
     old, new = _MUTANTS[mutant]
     assert source.count(old) == 1
     assert _placement_faults(source.replace(old, new)) != []
+
+
+_EXPENSIVE = ("capture_source", "prepare_native_paper_decision", "prepare_native_paper_entry")
+
+
+def _cheap_first_faults(source: str) -> list[str]:
+    """CHEAP-CHECKS-FIRST-20261120: the configuration READ check precedes the expensive work."""
+    publish = _publish(ast.parse(source))
+    checks = [
+        node.lineno
+        for node in ast.walk(publish)
+        if isinstance(node, ast.Call) and _call_name(node) == "check_executable"
+    ]
+    expensive = [
+        node.lineno
+        for node in ast.walk(publish)
+        if isinstance(node, ast.Call) and _call_name(node) in _EXPENSIVE
+    ]
+    if not checks:
+        return ["check_executable is not called in publish"]
+    if not expensive:
+        return ["the replay/encode work was not found"]
+    if min(checks) > min(expensive):
+        return ["check_executable runs after the replay/encode work"]
+    return []
+
+
+def test_the_configuration_check_runs_before_the_replay_and_encode_work() -> None:
+    """The DECISION/ENTRY FULL judges its configuration READ (and its deadline) before the
+    seconds-long replay and encode work, so that work cannot make an on-time READ miss it."""
+    assert _cheap_first_faults(_source()) == []
+
+
+def test_moving_the_configuration_check_back_after_the_work_turns_the_control_red() -> None:
+    """Lesson 81: the configuration check moved back into the transaction is caught."""
+    source = _source()
+    early = "            if executable:\n                # DECISION CHEAP-CHECKS-FIRST-20261120"
+    assert source.count(early) == 1
+    start = source.index(early)
+    call = "configured.check_executable(work)\n"
+    end = source.index(call, start) + len(call)
+    anchor = "                        if admission is not None or entry_admission is not None:\n"
+    assert source.count(anchor) == 1
+    moved = (source[:start] + source[end:]).replace(
+        anchor, "                        " + call + anchor
+    )
+    assert _cheap_first_faults(moved) != []

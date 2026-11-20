@@ -3037,6 +3037,14 @@ class PaperRepository:
         def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912, PLR0915 -- Original FULL body with explicit native configuration refusal; no algorithm move.
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+            if executable:
+                # DECISION CHEAP-CHECKS-FIRST-20261120: the configuration READ's currentness
+                # (record, root, epoch, coordinate and its deadline) is judged here, on this one
+                # Writer, before the replay and encode work; nothing else can write between
+                # this check and the FULL below. The check itself is unchanged.
+                if type(configured) is not NativePaperConfigurationOwner:
+                    raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
+                configured.check_executable(work)
             before = self._fingerprint(writer)
             self._sync(writer, self._financial_scopes)
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
@@ -3249,10 +3257,6 @@ class PaperRepository:
                                     work,
                                     writer,
                                 )
-                        if executable:
-                            if type(configured) is not NativePaperConfigurationOwner:
-                                raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
-                            configured.check_executable(work)
                         if admission is not None or entry_admission is not None:
                             # PRICE-MOVES-LIMIT-ORDERS-20261119: the CURRENT Root the Writer sees
                             # inside this FULL unit, one owned corrected moment, by content.

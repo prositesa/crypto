@@ -227,6 +227,32 @@ def _forecast(
         or observation.page.request.symbol != key.symbol
         or observation.page.request.venue is not key.segment
     ):
+        import sys as _diag_sys  # noqa: PLC0415 -- DIAG (temporary, to be reverted)
+
+        print(
+            "DIAG-FORECAST",
+            {
+                "rows": len(rows),
+                "order_bad": len(rows) == _HISTORY_ROWS
+                and rows[0].funding_time_ms >= rows[1].funding_time_ms,
+                "rate_type_bad": any(row.rate_type not in (None, "Regular") for row in rows),
+                "next_ne": (history.next_funding_ms, mark.next_funding_ms),
+                "mark_event_window": len(rows) == _HISTORY_ROWS
+                and not rows[1].funding_time_ms <= mark.event_ms < mark.next_funding_ms,
+                "next_past": mark.next_funding_ms * NS_PER_MS <= point.utc_ns,
+                "recv_age_ms": (point.mono_ns - received) / 1e6,
+                "event_age_ms": (point.utc_ns - mark.event_ms * NS_PER_MS) / 1e6,
+                "max_age_ms": max_age_ns / 1e6,
+                "page_order": (
+                    observation.body_available_mono_ns <= observation.page_accepted_mono_ns,
+                    (point.mono_ns - observation.page_accepted_mono_ns) / 1e6,
+                ),
+                "symbol_ne": observation.page.request.symbol != key.symbol,
+                "venue_ne": observation.page.request.venue is not key.segment,
+            },
+            file=_diag_sys.stderr,
+            flush=True,
+        )
         raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
     return PaperFundingForecast(
         key=key,

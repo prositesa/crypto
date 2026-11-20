@@ -103,6 +103,17 @@ class PaperFinancialRepository:
         if type(text) is not str:
             raise AuditIntegrityError("PAPER_FINANCIAL_CUT_TEXT_REQUIRED")
         cut = decode_financial(text.encode("ascii"))
+        _diag_expected = self._payload(saved, cut)  # DIAG (temporary, to be reverted)
+        if payload != _diag_expected:
+            import sys as _diag_sys  # noqa: PLC0415
+
+            _diag_keys = sorted(k for k in _FIELDS if payload.get(k) != _diag_expected.get(k))
+            _diag_info = {"keys": _diag_keys}
+            for _k in _diag_keys:
+                _a, _b = str(payload.get(_k)), str(_diag_expected.get(_k))
+                _i = next((i for i, (x, y) in enumerate(zip(_a, _b, strict=False)) if x != y), min(len(_a), len(_b)))
+                _diag_info[_k] = (len(_a), len(_b), _i, _a[max(0, _i - 120) : _i + 120], _b[max(0, _i - 120) : _i + 120])
+            print("DIAG-FIN-DECODE", repr(_diag_info)[:3000], file=_diag_sys.stderr, flush=True)
         if payload != self._payload(saved, cut):
             raise AuditIntegrityError("PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED")
         return cut

@@ -200,6 +200,35 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
         )
     projection = native_paper_projection(source)
     cut = projection.cut
+    import sys as _diag_sys  # noqa: PLC0415 -- DIAG (temporary, to be reverted)
+
+    _diag_fin = history.financial
+    _diag = {
+        "cut_ne_fin": cut != _diag_fin,
+        "pub_ne": source.risk_publication_id != machine.publication_id,
+        "rev_ne": source.risk_revision != observed.expected.revision,
+        "head_ne": source.risk_audit_head != observed.expected.audit_head,
+        "book_not_paper": observed.expected.book is not RiskBook.PAPER,
+        "now_bad": type(observed.corrected_now_ns) is not int
+        or observed.corrected_now_ns < cut.inputs.utc_ns,
+        "unpublished": bool(cut.unpublished_scopes),
+        "pending_effects": len(observed.pending_effects),
+        "unresolved_dispatches": len(observed.unresolved_dispatches),
+        "cash_holds": len(observed.cash_holds),
+    }
+    if _diag["cut_ne_fin"] and _diag_fin is not None:
+        _diag["cut_fields_ne"] = [
+            name
+            for name in type(cut).model_fields
+            if getattr(cut, name) != getattr(_diag_fin, name)
+        ]
+        _diag["inputs_fields_ne"] = [
+            name
+            for name in type(cut.inputs).model_fields
+            if getattr(cut.inputs, name) != getattr(_diag_fin.inputs, name)
+        ]
+        _diag["utc"] = (cut.inputs.utc_ns, _diag_fin.inputs.utc_ns)
+    print("DIAG-RECOVERY", repr(_diag)[:1500], file=_diag_sys.stderr, flush=True)
     if (
         cut != history.financial
         or source.risk_publication_id != machine.publication_id

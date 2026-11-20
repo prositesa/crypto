@@ -122,6 +122,7 @@ from trader_domain.paper_financial import (
     PaperFinancialPolicy,
     PaperIntentFinancial,
     PaperPoolGenesis,
+    PaperPoolLedger,
     PaperPoolPrice,
     copy_financial_inputs,
     encode_financial,
@@ -149,7 +150,11 @@ from trader_domain.risk_inputs import (
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import GENESIS_HASH
 from trader_domain.risk_replay import DecisionContextV3, decode_decision_context
-from trader_domain.risk_reservations import ReservationLedger, ReservationPhase
+from trader_domain.risk_reservations import (
+    ReservationLedger,
+    ReservationPhase,
+    reservation_views,
+)
 from trader_domain.risk_state import (
     DAY_NS,
     RiskState,
@@ -817,6 +822,45 @@ def _only_committed_not_dispatched(ledger: ReservationLedger) -> bool:
         and not item.events
         and not item.conflicts
         for item in ledger.items
+    )
+
+
+def _cut_reservations_still_reserved(
+    cut_ledger: ReservationLedger, risk: ReservationLedger
+) -> bool:
+    """OBSERVE-RESERVED-NOT-SENT-20261121: every reservation the economic cut was computed with
+    is still a RESERVED, never-dispatched approval in the current risk ledger. A cut whose
+    margin covers a reservation that has since expired or been sent is not this book's flat
+    state (EXPIRY-REPUBLISHES-ECONOMIC-20261122 is the open defect for the expired case)."""
+    current = {item.spec.original.reservation_id: item for item in risk.items}
+    for item in cut_ledger.items:
+        now = current.get(item.spec.original.reservation_id)
+        if (
+            now is None
+            or now.phase is not ReservationPhase.RESERVED
+            or now.binding is not None
+            or now.events
+            or now.conflicts
+        ):
+            return False
+    return True
+
+
+def _reserved_margin(ledger: ReservationLedger, pool: PaperPoolLedger) -> Decimal:
+    """OBSERVE-RESERVED-NOT-SENT-20261121: the margin ``pool`` holds for the committed,
+    never-dispatched reservations of ``ledger``, derived as the economic cut derives it
+    (paper_financial ``_pool_values``): their exact margins for this pool's segment, venue and
+    margin asset. The observation leaves that margin exactly as committed."""
+    return sum(
+        (
+            view.margin
+            for view in reservation_views(ledger).views
+            if not view.dispatched
+            and view.key.segment is pool.segment
+            and view.key.venue is pool.venue
+            and view.margin_asset == pool.asset
+        ),
+        Decimal(0),
     )
 
 
@@ -2219,6 +2263,9 @@ class NativePaperFinancialSource:
             or machine.dispatch_states
             or source.risk_publication_id != machine.publication_id
             or not _only_committed_not_dispatched(projection.reservation_ledger)
+            or not _cut_reservations_still_reserved(
+                cut.inputs.reservation_ledger, projection.reservation_ledger
+            )
             or cut.unpublished_scopes
             or cut.inputs.flows
             or cut.settlements
@@ -2232,12 +2279,13 @@ class NativePaperFinancialSource:
             or any(
                 pool.segment is not ContractVenue.USD_M
                 or pool.asset != "USDT"
+                or pool.undispatched_reservation_margin
+                != _reserved_margin(cut.inputs.reservation_ledger, pool)
                 or any(
                     amount != 0
                     for amount in (
                         pool.posted_margin,
                         pool.pending_margin,
-                        pool.undispatched_reservation_margin,
                         pool.isolated_debt,
                         pool.unrealized_pnl,
                     )

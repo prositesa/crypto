@@ -9,7 +9,9 @@ reservation that was dispatched (an order left), as well as every other non-flat
 
 from __future__ import annotations
 
-from typing import cast
+from decimal import Decimal
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from pydantic import TypeAdapter
@@ -20,8 +22,11 @@ from trader.risk.native_paper import NativePaperMachineSnapshot
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
+    _cut_reservations_still_reserved,
+    _reserved_margin,
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook
@@ -35,9 +40,13 @@ from trader_domain.risk_reservations import (
     empty_ledger,
     expire,
     mark_dispatched,
+    reservation_views,
     reserve,
 )
 from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from trader_domain.paper_financial import PaperPoolLedger
 
 _PUBLICATION = "b" * 64
 _ORIGINAL = make_reservation()
@@ -99,3 +108,29 @@ def test_a_dispatched_reservation_is_still_refused_by_the_flat_path() -> None:
         NativePaperFinancialUnavailableError, match="PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"
     ):
         _check(dispatched.ledger)
+
+
+def test_a_cut_computed_with_the_reservation_keeps_its_exact_margin_while_it_stays_reserved() -> (
+    None
+):
+    """Measured DIAG-PATHNEXT-409fdcbc-B: the observation before TX1 read a cut that the
+    pre-recheck observation had computed with the committed reservation, "pools= [('USD_M',
+    'USDT', '0', '0', '82.76', '0', '0')]" with the item still RESERVED, and the flat check
+    refused it. That margin is the committed reservation's own (OBSERVE-RESERVED-NOT-SENT:
+    "the reservations and their margin stay exactly as committed"). The cut's undispatched
+    margin must equal the margin its own reservations derive, and each of them must still be a
+    RESERVED never-dispatched approval; an expired one still refuses (the open
+    EXPIRY-REPUBLISHES-ECONOMIC defect). Mutant: derive no margin -> RED."""
+    reserved = _reserved()
+    pool = cast(
+        "PaperPoolLedger",
+        SimpleNamespace(segment=ContractVenue.USD_M, venue=VenueId.BINANCE, asset="USDT"),
+    )
+    (view,) = reservation_views(reserved).views
+    assert view.margin > 0
+    assert _reserved_margin(reserved, pool) == view.margin
+    assert _reserved_margin(empty_ledger(RiskBook.PAPER), pool) == Decimal(0)
+    assert _cut_reservations_still_reserved(reserved, reserved)
+    assert _cut_reservations_still_reserved(empty_ledger(RiskBook.PAPER), reserved)
+    expired = expire(reserved, _ORIGINAL.valid_until_utc_ns).ledger
+    assert not _cut_reservations_still_reserved(reserved, expired)

@@ -17,6 +17,7 @@ from pydantic import TypeAdapter
 
 from trader.config.keys import EXEC_REPORT_WAIT_MS
 from trader.execution.dispatch import AcceptanceBounds, send_window
+from trader.risk.commit_admission import same_financial_root
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
     _JOURNAL_ISSUER_CHECK,
@@ -932,6 +933,20 @@ def _journal_request(  # noqa: C901, PLR0912 -- One original pre-await actor/rec
     )
 
 
+def _journal_capture_financially_current(captured: _NativePaperJournalInput) -> bool:
+    """CONTENT-NOT-POINTER-ON-ORDER-PATH-20261122: the current Root still carries the captured
+    Root's financial content and the machine publication is still the captured one. Measured
+    (DIAG-PATHNEXT-950865ed-B): the TX2 journal check on the retained worker refused with only
+    "root_ne": a market publication on the loop replaced the Root pointer. A risk FULL changes
+    the financial content; a journal or economic FULL installs a new machine publication; both
+    still refuse."""
+    current, coordinate = captured.repository._root_and_coordinate()
+    return (
+        same_financial_root(current, captured.root)
+        and coordinate[1] == captured.machine.publication_id
+    )
+
+
 def _journal_capture_current(captured: _NativePaperJournalInput, *, caller: bool) -> None:
     kind = native_paper_journal_input_type()
     if type(captured) is not kind:
@@ -957,7 +972,7 @@ def _journal_capture_current(captured: _NativePaperJournalInput, *, caller: bool
         or owner.state.engine is None
         or owner.state.engine() is not engine
         or owner.repository is not captured.repository
-        or captured.repository._capture_root() is not captured.root
+        or not _journal_capture_financially_current(captured)
         or (caller and asyncio.current_task() is not task)
     ):
         raise InvalidCommit("PAPER_JOURNAL_CAPTURE_OWNER_OR_TASK_CHANGED")

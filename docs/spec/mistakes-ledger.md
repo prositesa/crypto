@@ -1002,3 +1002,11 @@ and must be removed, not served. The same class is still measured in `paper_fina
 (PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED for every later test once test_native_paper_contract_prices copies a
 `NativePaperContractPrices`; `__slotnames__` ['_origin'] differs from `__slots__` ('__weakref__', '_origin')); it belongs
 to that file's slice.
+
+Measured during the slice review, not an S04 defect (handed on): the one-off
+`test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation` failure `2161 == 2160`
+(DIAG-S04-2ce4f89a-A, run 01:56:51Z-02:13:51Z) is a real-clock fixture defect (lesson 3). `_NativeHttp` in
+tests/unit/ctl/test_stage_a_wiring.py recomputes `newest = now_ms // step * step - step` from the real clock on every
+kline page; the run crossed 02:00Z between the oldest and the newest H1 page, so the list held 2161 bars, opens
+2026-08-22T01:00Z to 2026-11-20T01:00Z. Fix for the stage-A test owner: capture now_ms once per `_World`/bootstrap plan
+and use it for every page.

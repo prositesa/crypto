@@ -322,6 +322,11 @@ def test_original_hub_supports_slots_and_one_property_clock_getter_over_real_htt
     monkeypatch: pytest.MonkeyPatch,
     mode: str,
 ) -> None:
+    # The Hub reads its injected clock again after the port returns (completed_mono_ns), so the
+    # Hub itself no longer counts getter calls here. The client's own rule of reading the
+    # property getter once per page is covered by
+    # test_quote_statistics_property_clock_keeps_same_epoch_and_reads_getter_once in
+    # tests/unit/binance_market/test_quote_statistics_24h_observation.py.
 
     async def scenario() -> None:
         async with _clock_protocol_hub(initial_inputs, monkeypatch, mode) as (hub, client, clock):

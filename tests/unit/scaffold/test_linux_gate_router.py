@@ -240,8 +240,14 @@ def test_a_socket_in_a_tests_tmp_path_fits_sun_path_on_the_router_as_in_a_docker
 
 
 def test_the_parts_of_a_job_are_the_legs_or_the_spot_check() -> None:
-    assert RouterJob("legs").parts() == [("A", RouterJob("pytest", "A")),
+    """router-gate (LEGENDARY-HOME-ROUTER-20261120): leg A runs exactly ``LEG_A_TESTS``, leg B the
+    FULL suite (no argument at all), each judged with its own floor."""
+    assert RouterJob("legs").parts() == [("A", RouterJob("pytest", "A", gate.LEG_A_TESTS)),
                                          ("B", RouterJob("pytest", "B"))]  # fmt: skip
+    assert dict(RouterJob("legs").floors) == {"A": gate.LEG_A_PASSED_FLOOR, "B": PASSED_FLOOR}
+    assert dict(RouterJob("pytest", "A").floors) == {"A": PASSED_FLOOR}
+    assert dict(RouterJob("pytest", "B", ("tests/x.py",)).floors) == {"B": 1}
+    assert dict(RouterJob("arm64").floors) == {}
     job = RouterJob("pytest", "B", ("tests/x.py",))
     assert job.parts() == [("B", job)]
     assert RouterJob("arm64").parts() == [("spot", RouterJob("arm64"))]
@@ -876,8 +882,11 @@ def test_both_legs_run_one_after_the_other_each_in_its_own_fresh_tree(tmp_path: 
     assert code == EXIT_GREEN
     key = gate.load_job(runs / RUN / gate.ROUTER_JOB)[2]
     assert [call[0] for call in child.calls] == [
-        gate.router_part_argv(RUN, key, RouterJob("pytest", leg), leg) for leg in "AB"
+        gate.router_part_argv(RUN, key, RouterJob("pytest", "A", gate.LEG_A_TESTS), "A"),
+        gate.router_part_argv(RUN, key, RouterJob("pytest", "B"), "B"),
     ]
+    assert child.calls[0][0][-len(gate.LEG_A_TESTS) - 1 :] == ["--", *gate.LEG_A_TESTS]
+    assert child.calls[1][0][-1] == "--"  # leg B: the whole suite, no selection
     assert [call[2] for call in child.calls] == [runs / RUN / leg for leg in "AB"]
     assert [call[1]["TMPDIR"] for call in child.calls] == [f"/data/s/{leg}/{TMP}" for leg in "AB"]
     for leg in "AB":  # each leg its own private directory (_side's /data/s)
@@ -887,7 +896,7 @@ def test_both_legs_run_one_after_the_other_each_in_its_own_fresh_tree(tmp_path: 
     assert list(result["steps"]) == [
         "snapshot", "venv", "tree-A", "install-A", "pytest-A", "tree-B", "install-B", "pytest-B",
     ]  # fmt: skip
-    assert gate.router_leg_findings(result["steps"], gate.LEGS, floor=0) == [
+    assert gate.router_leg_findings(result["steps"], dict.fromkeys(gate.LEGS, 0)) == [
         f"step pytest-{leg} wrote no pytest report (exit 0): its tests were not judged"
         for leg in "AB"
     ]
@@ -1474,6 +1483,27 @@ def test_both_complete_legs_on_the_router_are_green_only_on_aarch64(
     assert "it did not run on the router" in capsys.readouterr().out
 
 
+def test_router_gate_runs_the_full_suite_in_leg_b_and_judges_leg_a_by_its_own_floor(
+    laptop: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """LEGENDARY-HOME-ROUTER-20261120 on the router: leg A's subset at its own floor is GREEN;
+    a leg B that passed only as many tests as leg A's subset did not run the full suite: RED."""
+    subset = {**PASSING, "outcomes": {"passed": gate.LEG_A_PASSED_FLOOR}}
+    fake = _FakeRouter(_result({**_leg("A", subset), **_leg("B", FULL)}))
+    assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_GREEN
+    assert (fake.job["mode"], fake.job["args"]) == ("legs", [])  # the selection is the code's
+    job = json.loads((laptop / "summary.json").read_text("utf-8"))["job"]
+    assert job["selections"] == {"A": list(gate.LEG_A_TESTS), "B": []}
+    assert job["floors"] == {"A": gate.LEG_A_PASSED_FLOOR, "B": PASSED_FLOOR}
+    capsys.readouterr()
+    fake = _FakeRouter(_result({**_leg("A", subset), **_leg("B", subset)}))
+    assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_RED
+    assert (
+        f"step pytest-B passed {gate.LEG_A_PASSED_FLOOR} tests, fewer than {PASSED_FLOOR}"
+        in capsys.readouterr().out
+    )
+
+
 # --- the router-target-only acceptance (si-design PLAN 4.4) -------------------------------------
 def test_only_a_router_part_carries_the_one_exact_router_marker() -> None:
     """readme-answers 2026-10-29 "Tests on the router itself, never emulated": every part of a
@@ -1512,11 +1542,11 @@ def test_a_router_run_allows_no_skip_not_even_the_router_only_latency_acceptance
     summary = json.loads((laptop / "summary.json").read_text("utf-8"))
     assert summary["policy"] == {"mode": "strict", "allowed_nonwindows_skips": {}}
     assert summary["verdict"] == "RED"
-    for leg in gate.LEGS:  # router-gate: both full legs, the same refusal
+    for leg in gate.LEGS:  # router-gate: both legs (each with its own floor), the same refusal
         steps = {**_leg("A", FULL), **_leg("B", FULL)}
         steps[f"pytest-{leg}"]["report"] = {**skipped, "outcomes": {"passed": PASSED_FLOOR,
                                                                     "skipped": 1}}  # fmt: skip
-        assert gate.router_leg_findings(_result(steps)["steps"], gate.LEGS, floor=PASSED_FLOOR) == [
+        assert gate.router_leg_findings(_result(steps)["steps"], gate.LEG_FLOORS) == [
             f"skip {reason!r} in leg {leg}: 1 unapproved skips"
         ]
     ran = {**PASSING, "outcomes": {"passed": 1}}  # the router runs and passes it: GREEN
@@ -2913,7 +2943,7 @@ def test_the_job_carries_its_target_only_when_it_is_not_the_default(
     path.write_text(json.dumps({**document, "files": 1}), encoding="utf-8")
     assert gate.load_job(path) == (job, 1, KEY)
     assert RouterJob("legs", target=name).parts() == [
-        (leg, RouterJob("pytest", leg, target=name)) for leg in gate.LEGS
+        (leg, RouterJob("pytest", leg, gate.LEG_SELECTIONS[leg], target=name)) for leg in gate.LEGS
     ]
     assert RouterJob("arm64", target=name).parts() == [("spot", RouterJob("arm64", target=name))]
     for bad in ("test4", "trader-test2", "", ["test2"], None, 2):

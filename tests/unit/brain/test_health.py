@@ -300,7 +300,9 @@ def test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_r
                 assert health.facts() == HEALTHY
                 malformed = json.dumps({"not": "a forecast"})
                 parsed = json.dumps(packs.forecast_answer(packs.evidence_pack()))
-                for attempt, text in enumerate((malformed, parsed), start=1):
+                # Attempt 0, then attempt 1: the budget's repair of an invalid answer (measured:
+                # a first-attempt-1 forecast is PROV.PACING_DEFERRED, budget.py).
+                for attempt, text in enumerate((malformed, parsed)):
                     job = _decision_job(clock, connected.account, attempt)
                     future = runtime.submit(job)
                     await _sent_or_refused(channel, future)
@@ -316,7 +318,7 @@ def test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_r
                     await future
                     record = journal.replay()[-1].record
                     assert type(record) is AiCallRecord
-                    if attempt == 1:
+                    if text == malformed:
                         # Fixture qualification: the runtime's own check judged it malformed.
                         assert record.check is CheckStatus.ABSTAIN
                         assert record.check_reason is not None

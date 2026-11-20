@@ -436,21 +436,117 @@ def _cancel_original_write_after_tx2() -> Iterator[list[int]]:
         assert tuple(monitor.get_tool(index) for index in range(6)) == before
 
 
+_DECLARED_WATCHED = (
+    ("BTCUSDT", 1),
+    ("ETHUSDT", 1),
+    ("XAUUSDT", 1),
+    ("BTCUSDT_261225", 1),
+    ("BTCUSDC", 1),
+    ("BTCUSD_PERP", 2),
+)
+"""Every key the controlled native run keeps a local book and candles for (symbol, venue tag).
+
+The owner's BTCUSDT plus the hub's default reference set by role while ``book.watch_symbols``
+is empty (BTC and ETH perpetuals, gold, the BTC quarterly, BTCUSDC, the COIN-M BTC perpetual).
+Measured on DIAG-P5-SIMPLIFY-T3-A: depth and kline requests arrived for each of them. A request
+for any other symbol still fails its route; the declared universe and keys are unchanged.
+"""
+
+
+@dataclass(frozen=True, slots=True)
+class _DeclaredPricePath:
+    """One reproducible synthetic candle path per watched key; BTC keeps its original numbers.
+
+    REST history and the kline stream both come from ``bar``, so the stream bar and the REST
+    bar of the same minute are identical and every wider frame is the sum of its minutes.
+    ``contract`` (COIN-M only) makes ``q`` the base-asset volume of ``volume`` contracts.
+    """
+
+    base: Decimal
+    unit: Decimal
+    volume: Decimal
+    contract: Decimal | None = None
+
+    def bar(self, opened: int, minutes: int) -> tuple[str, str, str, str, str, str, int, str, str]:
+        minute = opened // 60_000
+        price = self.base + 30 * self.unit
+        quote = (
+            self.volume * price
+            if self.contract is None
+            else (self.volume * self.contract / price).quantize(Decimal("0.00000001"))
+        )
+        return (
+            format(self.base + minute % 71 * self.unit, "f"),
+            format(self.base + 80 * self.unit, "f"),
+            format(self.base - 10 * self.unit, "f"),
+            format(self.base + (minute + minutes - 1) % 71 * self.unit, "f"),
+            format(self.volume * minutes, "f"),
+            format(quote * minutes, "f"),
+            10 * minutes,
+            format(self.volume / 2 * minutes, "f"),
+            format(quote / 2 * minutes, "f"),
+        )
+
+
+def _declared_watched_terms() -> dict[tuple[str, int], tuple[Decimal, Decimal | None]]:
+    """Captured tick size and COIN-M contract size of every watched key."""
+    terms: dict[tuple[str, int], tuple[Decimal, Decimal | None]] = {}
+    for label, tag in (("fapi", 1), ("dapi", 2)):
+        records = cast(
+            "list[dict[str, object]]",
+            json.loads(raw_body(f"exchange_info_{label}.json"))["symbols"],
+        )
+        for record in records:
+            key = (cast("str", record["symbol"]), tag)
+            if key not in _DECLARED_WATCHED:
+                continue
+            filters = cast("list[dict[str, object]]", record["filters"])
+            price_filter = next(row for row in filters if row["filterType"] == "PRICE_FILTER")
+            tick = Decimal(cast("str", price_filter["tickSize"]))
+            contract = None if tag == 1 else Decimal(str(record["contractSize"]))
+            assert tick > 0
+            assert contract is None or contract > 0
+            terms[key] = tick, contract
+    assert set(terms) == set(_DECLARED_WATCHED)
+    return terms
+
+
+def _declared_price_paths(
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]],
+) -> dict[tuple[str, int], _DeclaredPricePath]:
+    """BTC's original path; every other watched key moves on its own tick grid near its top."""
+    paths = {("BTCUSDT", 1): _DeclaredPricePath(Decimal(82750), Decimal(1), Decimal(10))}
+    for key, (tick, contract) in _declared_watched_terms().items():
+        if key == ("BTCUSDT", 1):
+            continue
+        unit = tick * 10
+        bid = Decimal(cast("str", universe[key][0]["b"]))
+        base = (bid // unit) * unit - 13 * unit
+        assert base - 10 * unit > 0
+        paths[key] = _DeclaredPricePath(base, unit, Decimal(10), contract)
+    return paths
+
+
 @contextmanager
 def _declared_history_peer(initial: InitialInputs) -> Iterator[list[tuple[str, int, int]]]:
     """Controlled historical business DATA delivered by the real loopback HTTP peer.
 
     Original HTTP, parser, budgets, CandleKeeper and native Source issuance stay
     in place. No add_history/mark_bootstrapped or StageA replacement is used.
+    Every watched key gets its own path on its own host; ``pages`` keeps BTC's pages.
     """
     rig, _streams, _settings, _store = initial
-    path = "/fapi/v1/klines"
-    original = rig.futures.routes[path]
+    hosts = ((rig.futures, "/fapi/v1/klines", 1), (rig.coin_m, "/dapi/v1/klines", 2))
+    originals = {path: fake.routes[path] for fake, path, _tag in hosts}
+    tags = {path: tag for _fake, path, tag in hosts}
+    paths = _declared_price_paths(_declared_universe_payloads(rig.futures.server_time_ms()))
     pages: list[tuple[str, int, int]] = []
 
     def history(message: Recorded) -> Reply:
         assert message.method == "GET"
-        assert message.query["symbol"] == "BTCUSDT"
+        key = (message.query["symbol"], tags[message.path])
+        assert key in paths
+        path = paths[key]
         frame = parse_timeframe(message.query["interval"])
         assert frame is not None
         width = frame.milliseconds
@@ -462,37 +558,39 @@ def _declared_history_peer(initial: InitialInputs) -> Iterator[list[tuple[str, i
         assert first >= 0
         rows: list[list[int | str]] = []
         for opened in range(first, last + width, width):
-            minutes = width // 60_000
-            minute = opened // 60_000
             # Explicit reproducible peer price path, not a native market fact
             # until the actual original ingestion publishes it.
-            opening = 82750 + minute % 71
-            closing = 82750 + (minute + minutes - 1) % 71
+            opening, high, low, closing, volume, quote, trades, taker, taker_quote = path.bar(
+                opened, width // 60_000
+            )
             rows.append(
                 [
                     opened,
-                    str(opening),
-                    "82830",
-                    "82740",
-                    str(closing),
-                    str(10 * minutes),
+                    opening,
+                    high,
+                    low,
+                    closing,
+                    volume,
                     opened + width - 1,
-                    str(827800 * minutes),
-                    10 * minutes,
-                    str(5 * minutes),
-                    str(413900 * minutes),
+                    quote,
+                    trades,
+                    taker,
+                    taker_quote,
                     "0",
                 ]
             )
-        pages.append((frame.value, first, last))
+        if key == ("BTCUSDT", 1):
+            pages.append((frame.value, first, last))
         return json_reply(rows)
 
-    rig.futures.route(path, history)
+    for fake, path, _tag in hosts:
+        fake.route(path, history)
     try:
         yield pages
     finally:
-        rig.futures.route(path, original)
-        assert rig.futures.routes[path] is original
+        for fake, path, _tag in hosts:
+            fake.route(path, originals[path])
+            assert fake.routes[path] is originals[path]
 
 
 def _declared_universe_payloads(
@@ -733,37 +831,146 @@ def _declared_quote_statistics_peer(initial: InitialInputs) -> Iterator[None]:
 
 @dataclass(slots=True)
 class _DeclaredNativeBook:
-    """One stable synthetic exchange book; IDs are not reception/permission stamps."""
+    """One stable synthetic exchange book; IDs are not reception/permission stamps.
+
+    The REST snapshot, the diff stream, the symbol's bookTicker, its aggregate row and its
+    REST bookTicker proof all share ``baseline + revision`` and the same top.
+    """
 
     baseline: int
     bid: tuple[str, str]
     ask: tuple[str, str]
+    snapshot: dict[str, object]
+    path: _DeclaredPricePath
+    symbol: str = "BTCUSDT"
+    pair: str = "BTCUSDT"
+    tag: int = 1
     revision: int = 0
     previous_depth: int = 0
+
+    @property
+    def topics(self) -> tuple[str, str, str]:
+        lower = self.symbol.lower()
+        return f"{lower}@bookTicker", f"{lower}@depth@100ms", f"{lower}@kline_1m"
 
     def top(self, now_ms: int) -> dict[str, object]:
         return {
             "e": "bookTicker",
             "u": self.baseline + self.revision,
-            "s": "BTCUSDT",
-            "ps": "BTCUSDT",
+            "s": self.symbol,
+            "ps": self.pair,
             "b": self.bid[0],
             "B": self.bid[1],
             "a": self.ask[0],
             "A": self.ask[1],
             "T": now_ms,
             "E": now_ms,
-            "st": 1,
+            "st": self.tag,
+        }
+
+    def depth_update(self, now_ms: int) -> dict[str, object]:
+        return {
+            "e": "depthUpdate",
+            "E": now_ms,
+            "T": now_ms,
+            "s": self.symbol,
+            "ps": self.pair,
+            "U": self.baseline + self.previous_depth + 1,
+            "u": self.baseline + self.revision,
+            "pu": self.baseline + self.previous_depth,
+            "b": [],
+            "a": [],
+            "st": self.tag,
+        }
+
+    def kline(self, now_ms: int) -> dict[str, object]:
+        opened = (now_ms // 60_000 - 1) * 60_000
+        opening, high, low, closing, volume, quote, trades, taker, taker_quote = self.path.bar(
+            opened, 1
+        )
+        return {
+            "e": "kline",
+            "E": now_ms,
+            "s": self.symbol,
+            "st": self.tag,
+            "k": {
+                "t": opened,
+                "T": opened + 60_000 - 1,
+                "s": self.symbol,
+                "i": "1m",
+                "f": 1,
+                "L": trades,
+                "o": opening,
+                "c": closing,
+                "h": high,
+                "l": low,
+                "v": volume,
+                "n": trades,
+                "x": True,
+                "q": quote,
+                "V": taker,
+                "Q": taker_quote,
+                "B": "0",
+            },
         }
 
 
-def _declared_native_book(captured: dict[str, object]) -> _DeclaredNativeBook:
+def _declared_native_book(
+    captured: dict[str, object], path: _DeclaredPricePath
+) -> _DeclaredNativeBook:
     tops = json.loads(raw_body("book_tickers_fapi.json"))
     btc = next(row for row in tops if row["symbol"] == "BTCUSDT")
     baseline = max(int(cast("int", captured["lastUpdateId"])), int(btc["lastUpdateId"])) + 1
     bids = cast("list[list[str]]", captured["bids"])
     asks = cast("list[list[str]]", captured["asks"])
-    return _DeclaredNativeBook(baseline, (bids[0][0], bids[0][1]), (asks[0][0], asks[0][1]))
+    return _DeclaredNativeBook(
+        baseline, (bids[0][0], bids[0][1]), (asks[0][0], asks[0][1]), captured, path
+    )
+
+
+def _declared_watched_book(
+    top: dict[str, object], tick: Decimal, path: _DeclaredPricePath
+) -> _DeclaredNativeBook:
+    """A NEW synthetic book at one watched key's declared universe top (same prices/quantity).
+
+    As many levels per side as the captured BTC snapshot, one tick apart, so the snapshot top
+    is exactly the bookTicker top. COIN-M snapshots name their symbol and pair like the
+    captured COIN-M answer; USD-M snapshots do not, like the captured BTC answer.
+    """
+    symbol, pair, tag = cast("str", top["s"]), cast("str", top["ps"]), cast("int", top["st"])
+    quantity = cast("str", top["B"])
+    assert top["A"] == quantity
+    bid, ask = Decimal(cast("str", top["b"])), Decimal(cast("str", top["a"]))
+    levels = 100
+    assert bid - (levels - 1) * tick > 0
+    sides: dict[str, object] = {
+        "bids": [[format(bid - index * tick, "f"), quantity] for index in range(levels)],
+        "asks": [[format(ask + index * tick, "f"), quantity] for index in range(levels)],
+    }
+    snapshot = sides if tag == 1 else {"symbol": symbol, "pair": pair, **sides}
+    return _DeclaredNativeBook(
+        cast("int", top["u"]) + 1,
+        (cast("str", top["b"]), quantity),
+        (cast("str", top["a"]), quantity),
+        snapshot,
+        path,
+        symbol,
+        pair,
+        tag,
+    )
+
+
+def _declared_watched_books(
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]],
+) -> dict[tuple[str, int], _DeclaredNativeBook]:
+    paths = _declared_price_paths(universe)
+    terms = _declared_watched_terms()
+    captured = json.loads(raw_body("depth_btcusdt_l100.json"))
+    books = {("BTCUSDT", 1): _declared_native_book(captured, paths["BTCUSDT", 1])}
+    for key in _DECLARED_WATCHED[1:]:
+        books[key] = _declared_watched_book(universe[key][0], terms[key][0], paths[key])
+    assert tuple(books) == _DECLARED_WATCHED
+    return books
 
 
 def _declared_peer_quiet(active: read_cases._Active) -> bool:
@@ -775,7 +982,7 @@ class _DeclaredNativePeer:
     """Peer DATA sequencing/cadence only; all delivery still uses the original sockets."""
 
     active: read_cases._Active
-    book: _DeclaredNativeBook
+    books: dict[tuple[str, int], _DeclaredNativeBook]
     universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]]
     original_frames: Callable[[list[str], int, dict[str, int]], list[str]]
     wire_counter: int = 0
@@ -802,9 +1009,10 @@ class _DeclaredNativePeer:
             if now_mono_ns < deadline:
                 continue
             due[key] = now_mono_ns + 5 * NS_PER_S
+            book = self.books.get((cast("str", row["s"]), cast("int", row["st"])))
             update_id = (
-                self.book.baseline + self.book.revision
-                if index == 0
+                book.baseline + book.revision
+                if book is not None
                 else cast("int", row["u"]) + self.wire_counter
             )
             output.append(
@@ -840,16 +1048,17 @@ class _DeclaredNativePeer:
     def frames(self, names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:
         _identity, due = self.sockets.setdefault(id(counters), (counters, {}))
         quiet = _declared_peer_quiet(self.active)
-        self.book.previous_depth = due.get("depth_last", 0)
-        if not quiet and any(
-            name in names for name in ("!bookTicker", "btcusdt@bookTicker", "btcusdt@depth@100ms")
-        ):
-            self.book.revision += 1
+        for book in self.books.values():
+            book.previous_depth = due.get(f"depth_last:{book.symbol}", 0)
+            ticker, depth, _kline = book.topics
+            if not quiet and any(name in names for name in ("!bookTicker", ticker, depth)):
+                book.revision += 1
         before = counters.get("!bookTicker", 0)
         wires = self.original_frames(names, now_ms, counters)
         self.wire_counter += counters.get("!bookTicker", 0) - before
-        if not quiet and "btcusdt@depth@100ms" in names:
-            due["depth_last"] = self.book.revision
+        for book in self.books.values():
+            if not quiet and book.topics[1] in names:
+                due[f"depth_last:{book.symbol}"] = book.revision
         now_mono_ns = self.clock.monotonic_ns()
         if quiet:
             due["top_quiet"] = 1
@@ -871,33 +1080,99 @@ def _declared_native_bulk_route(
         rows = _declared_universe_rest_rows(
             originals, peer.universe, tag, kind, peer.wire_counter, now_ms
         )
-        if (label, kind) == ("fapi", "top"):
-            top = peer.book.top(now_ms)
-            rows = [
-                {
-                    **row,
-                    "bidPrice": top["b"],
-                    "bidQty": top["B"],
-                    "askPrice": top["a"],
-                    "askQty": top["A"],
-                    "time": now_ms,
-                    "lastUpdateId": top["u"],
-                }
-                if row["symbol"] == "BTCUSDT"
-                else row
-                for row in rows
-            ]
+        if kind == "top":
+            proofs: list[dict[str, object]] = []
+            for row in rows:
+                book = peer.books.get((cast("str", row["symbol"]), tag))
+                if book is None:
+                    proofs.append(row)
+                    continue
+                top = book.top(now_ms)
+                proofs.append(
+                    {
+                        **row,
+                        "bidPrice": top["b"],
+                        "bidQty": top["B"],
+                        "askPrice": top["a"],
+                        "askQty": top["A"],
+                        "time": now_ms,
+                        "lastUpdateId": top["u"],
+                    }
+                )
+            rows = proofs
         return json_reply(rows)
 
     return reply
 
 
+def _declared_native_depth_route(
+    initial: InitialInputs,
+    books: dict[tuple[str, int], _DeclaredNativeBook],
+    tags: dict[str, int],
+) -> Callable[[Recorded], Reply]:
+    rig = initial[0]
+
+    def depth(message: Recorded) -> Reply:
+        assert message.method == "GET"
+        key = (message.query["symbol"], tags[message.path])
+        assert key in books
+        book = books[key]
+        # Current declared snapshot of THIS synthetic stable book; these are
+        # not refreshed timestamps on any captured/native receipt.
+        now = rig.futures.server_time_ms()
+        return json_reply(
+            {
+                **book.snapshot,
+                "lastUpdateId": book.baseline + book.revision,
+                "E": now,
+                "T": now,
+            }
+        )
+
+    return depth
+
+
+def _declared_native_frame(
+    active: read_cases._Active,
+    books: dict[tuple[str, int], _DeclaredNativeBook],
+    original_frame: Callable[[str, int, int], str | None],
+) -> Callable[[str, int, int], str | None]:
+    """BTC's aggregate top plus each watched book's own bookTicker, diff and kline topics."""
+    topics: dict[str, tuple[str, _DeclaredNativeBook]] = {
+        "!bookTicker": ("top", books["BTCUSDT", 1])
+    }
+    for book in books.values():
+        ticker, update, kline = book.topics
+        topics |= {ticker: ("top", book), update: ("depth", book), kline: ("kline", book)}
+
+    def frame(name: str, now_ms: int, counter: int) -> str | None:
+        selected = topics.get(name)
+        if selected is None:
+            return original_frame(name, now_ms, counter)
+        if _declared_peer_quiet(active):
+            return None
+        kind, book = selected
+        if kind == "top":
+            data = book.top(now_ms)
+        elif kind == "depth":
+            data = book.depth_update(now_ms)
+        else:
+            data = book.kline(now_ms)
+        return json.dumps({"stream": name, "data": data})
+
+    return frame
+
+
 @contextmanager
 def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:
-    """All sixty-one declared contracts through the original socket/parser path."""
+    """All sixty-one declared contracts through the original socket/parser path.
+
+    Every watched key (``_DECLARED_WATCHED``) also gets its own book, diff stream, bookTicker
+    and kline stream on its own host.
+    """
     rig = initial[0]
-    path = "/fapi/v1/depth"
-    original_route = rig.futures.routes[path]
+    depth_hosts = ((rig.futures, "/fapi/v1/depth", 1), (rig.coin_m, "/dapi/v1/depth", 2))
+    depth_routes = {path: fake.routes[path] for fake, path, _tag in depth_hosts}
     original_frame = controlled_peer.synthetic_frame
     original_frames = controlled_peer.synthetic_frames
     universe = _declared_universe_payloads(rig.futures.server_time_ms())
@@ -906,80 +1181,12 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
         for fake, label in ((rig.futures, "fapi"), (rig.coin_m, "dapi"))
         for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex"))
     }
-    captured = json.loads(raw_body("depth_btcusdt_l100.json"))
-    book = _declared_native_book(captured)
-    peer = _DeclaredNativePeer(active, book, universe, original_frames)
-
-    def depth(message: Recorded) -> Reply:
-        assert message.method == "GET"
-        assert message.query["symbol"] == "BTCUSDT"
-        # Current declared snapshot of THIS synthetic stable book; these are
-        # not refreshed timestamps on any captured/native receipt.
-        now = rig.futures.server_time_ms()
-        return json_reply(
-            {
-                **captured,
-                "lastUpdateId": book.baseline + book.revision,
-                "E": now,
-                "T": now,
-            }
-        )
-
-    def frame(name: str, now_ms: int, counter: int) -> str | None:
-        if name not in (
-            "!bookTicker",
-            "btcusdt@bookTicker",
-            "btcusdt@depth@100ms",
-            "btcusdt@kline_1m",
-        ):
-            return original_frame(name, now_ms, counter)
-        if _declared_peer_quiet(active):
-            return None
-        if name in ("!bookTicker", "btcusdt@bookTicker"):
-            data = book.top(now_ms)
-        elif name == "btcusdt@depth@100ms":
-            data = {
-                "e": "depthUpdate",
-                "E": now_ms,
-                "T": now_ms,
-                "s": "BTCUSDT",
-                "ps": "BTCUSDT",
-                "U": book.baseline + book.previous_depth + 1,
-                "u": book.baseline + book.revision,
-                "pu": book.baseline + book.previous_depth,
-                "b": [],
-                "a": [],
-                "st": 1,
-            }
-        else:
-            opened = (now_ms // 60_000 - 1) * 60_000
-            price = str(82750 + opened // 60_000 % 71)
-            data = {
-                "e": "kline",
-                "E": now_ms,
-                "s": "BTCUSDT",
-                "st": 1,
-                "k": {
-                    "t": opened,
-                    "T": opened + 60_000 - 1,
-                    "s": "BTCUSDT",
-                    "i": "1m",
-                    "f": 1,
-                    "L": 10,
-                    "o": price,
-                    "c": price,
-                    "h": "82830",
-                    "l": "82740",
-                    "v": "10",
-                    "n": 10,
-                    "x": True,
-                    "q": "827800",
-                    "V": "5",
-                    "Q": "413900",
-                    "B": "0",
-                },
-            }
-        return json.dumps({"stream": name, "data": data})
+    books = _declared_watched_books(universe)
+    peer = _DeclaredNativePeer(active, books, universe, original_frames)
+    depth = _declared_native_depth_route(
+        initial, books, {path: tag for _fake, path, tag in depth_hosts}
+    )
+    frame = _declared_native_frame(active, books, original_frame)
 
     # Schema/data preflight only: these bytes are never installed in a Store or
     # offered as a native reception. Actual delivery below remains real I/O.
@@ -992,7 +1199,8 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
         ),
         universe,
     )
-    rig.futures.route(path, depth)
+    for fake, path, _tag in depth_hosts:
+        fake.route(path, depth)
     try:
         for fake, label, tag in ((rig.futures, "fapi", 1), (rig.coin_m, "dapi", 2)):
             for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex")):
@@ -1006,12 +1214,14 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
         ):
             yield
     finally:
-        rig.futures.route(path, original_route)
+        for fake, path, _tag in depth_hosts:
+            fake.route(path, depth_routes[path])
         for fake, label in ((rig.futures, "fapi"), (rig.coin_m, "dapi")):
             for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex")):
                 fake.route(f"/{label}/v1/{endpoint}", bulk_routes[label, kind])
                 assert fake.routes[f"/{label}/v1/{endpoint}"] is bulk_routes[label, kind]
-        assert rig.futures.routes[path] is original_route
+        for fake, path, _tag in depth_hosts:
+            assert fake.routes[path] is depth_routes[path]
         assert controlled_peer.synthetic_frame is original_frame
         assert controlled_peer.synthetic_frames is original_frames
 

@@ -35,6 +35,13 @@ In-process self-tamper defences are CANCELLED: do not add, request or review-dem
 
 Sentence-level application (P0-NO-NEW-FENCE-GUARD, 2026-11-20): docs/spec/simplify-agents-supersede.md classifies every older lesson sentence that mandates such a fence as SELF_TAMPER, MIXED or REAL. A sentence written `~~...~~ [superseded SS-nn]` is void; a sentence tagged `[partly superseded SS-nn]` stays binding except the one clause that row names; every other sentence stays binding word for word, including the REAL sentences inside lessons 56, 59, 64, 88 and 90 and those listed there for the P5 carrier's lessons, to which the same table applies when they reach main. The shared tool `_wf/claude-85437152/fence_guard.py` turns a net-new fence token in src/ or a new donor-subject test into RED (META RULE).
 
+## 1c. Working method for every assistant (user 2026-11-21, readme-answers CLAUDE-AT-98-TO-CODEX-20261121)
+
+1. Before spending budget on a costly check, rule, protection or process step, ask whether it protects a real risk (money, positions, durable data, secrets, real races, external data). If it looks unnecessary, ask the user with a measurement (its cost in failing tests, CPU or tokens) instead of optimizing or extending it. Never remove real safety on your own.
+2. Measure before changing (NO GUESSING); one fixing agent per path problem, the coordinator decides design questions and records them as named decisions in HANDOFF; ask the user only product questions (what the bot should do), with a recommendation.
+3. Keep every phase consistent with the recorded decisions: SIMPLIFY-SELF-TAMPER-FENCES-20261119, PRICE-MOVES-LIMIT-ORDERS-20261119, LEGENDARY-HOME-ROUTER-20261120, RULES-REVIEW-20261120, AI-HEALTH-PRODUCER-20261121 (quorum one brain) and the coordinator decisions in HANDOFF (validate once at the boundary, replay once per job, cheap checks first, clock at the read, fresh facts at the recheck). Older saved branches are brought in line before they merge.
+4. Pace the weekly budget: check usage on every wake-up; at 98% of the all-models window Claude hands everything to Codex in one HANDOFF entry and stops (CLAUDE-AT-98-TO-CODEX-20261121); Codex keeps its own 98% handover to Claude.
+
 ## 1b. The eight golden rules (user 2026-11-09, readme-answers AUTO-GUARDS-20261109)
 
 Each rule answers one recurring pattern of `docs/spec/mistakes-ledger.md`. Check them before every commit, run,

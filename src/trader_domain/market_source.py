@@ -5,7 +5,6 @@ operations and the existing repository's private root own source association.
 Raw host REST times remain unmapped; no capture renews a receipt or judgment.
 """
 
-from _thread import LockType
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, fields
 from decimal import Decimal
@@ -729,39 +728,21 @@ class _SourceOperations:
         invocation.ended = True
 
 
-# Native metadata only: the existing eight-position operation lease is unchanged.
-type _NativeOperationLease = tuple[
-    Callable[[], bool],
-    Callable[[], bool],
-    Callable[[], None],
-    Callable[[], None],
-    Callable[[], None],
-    Callable[[], None],
-    dict[str, Any],
-    LockType,
-]
 type _NativeQualityRun = Callable[[object, object], NativeQualityPassPublication | None]
 type _NativeQualityValidate = Callable[[object, _ProducerInvocation, _NativeQualityUpdate], bool]
-type _NativeQualityLease = Callable[
-    [object, _ProducerInvocation, _ProducerCompletion | None, object], _NativeOperationLease | None
-]
-type _NativeQualityOperations = tuple[
-    type[object], _NativeQualityRun, _NativeQualityValidate, _NativeQualityLease
-]
-_NATIVE_QUALITY_LEASE_DISCARD: Final = 4
-"""The existing native lease's off-lock discard action, not a new policy limit."""
+type _NativeQualityOperations = tuple[type[object], _NativeQualityRun, _NativeQualityValidate]
 
 
 def _make_native_quality_operation_binding() -> tuple[
-    Callable[[type[object], _NativeQualityRun, _NativeQualityValidate, _NativeQualityLease], None],
+    Callable[[type[object], _NativeQualityRun, _NativeQualityValidate], None],
     Callable[[], _NativeQualityOperations],
 ]:
     """One dependency-injection cell for the admin native quality operations.
 
-    Lower layers reach the admin-defined run/validate/lease functions without an upward
-    import. Import creates only this empty cell; reads are unavailable until the admin
-    binding installs the operations. Rebinding the same operations is idempotent; a
-    different second binding refuses.
+    Lower layers reach the admin-defined run/validate functions without an upward import.
+    Import creates only this empty cell; reads are unavailable until the admin binding installs
+    the operations. Rebinding the same operations is idempotent; a different second binding
+    refuses. The native pass lifecycle itself runs on the producer's own _SourceOperations.
     """
     binding_lock = Lock()
     operations: _NativeQualityOperations | None = None
@@ -770,20 +751,14 @@ def _make_native_quality_operation_binding() -> tuple[
         kind: type[object],
         run: _NativeQualityRun,
         validate: _NativeQualityValidate,
-        lease: _NativeQualityLease,
     ) -> None:
         nonlocal operations
         with binding_lock:
             if operations is not None:
-                if (
-                    operations[0] is kind
-                    and operations[1] is run
-                    and operations[2] is validate
-                    and operations[3] is lease
-                ):
+                if operations[0] is kind and operations[1] is run and operations[2] is validate:
                     return
                 raise RuntimeError("native quality operation metadata is already bound")
-            operations = kind, run, validate, lease
+            operations = kind, run, validate
 
     def read() -> _NativeQualityOperations:
         with binding_lock:
@@ -798,25 +773,6 @@ def _make_native_quality_operation_binding() -> tuple[
 
 _BIND_NATIVE_QUALITY_OPERATIONS, _READ_NATIVE_QUALITY_OPERATIONS = (
     _make_native_quality_operation_binding()
-)
-
-
-# SHIM-UNTIL-S17: paper_contract_prices (S05) reads the contract_price descriptor.
-_CONTRACT_SERIES_SLOTS = tuple(
-    (name, vars(OwnedSeries)[name])
-    for name in (
-        "key",
-        "timeframe",
-        "closed",
-        "count",
-        "first_open_ms",
-        "last_open_ms",
-        "gaps",
-        "incomplete",
-        "facts",
-        "original_observed_mono_ns",
-        "contract_price",
-    )
 )
 
 

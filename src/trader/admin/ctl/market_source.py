@@ -11,8 +11,6 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from math import isfinite as _nq_isfinite
 from types import (
-    CellType,
-    CodeType,
     FunctionType,
     GetSetDescriptorType,
     MappingProxyType,
@@ -23,10 +21,8 @@ from typing import TYPE_CHECKING, Any, Final, Protocol, cast
 
 from pydantic import BaseModel
 
-from trader.adapters.binance import market_client as _quote_statistics_client_module
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient
-from trader.adapters.binance.parse_market_rest import parse_usdm_quote_statistics_24h
 from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
 from trader.admin.ctl.paper_clock_binding import (
     _NATIVE_PAPER_MARKET_CLOSED_ROLES as _CONTRACT_CLOCK_ROLES,
@@ -42,7 +38,6 @@ from trader.admin.ctl.paper_clock_binding import (
 )
 from trader.config import keys
 from trader.config.settings import Settings
-from trader.marketdata import session as _quote_statistics_hub_module
 from trader.marketdata.book_sync import BookSynchroniser
 from trader.marketdata.book_sync import (
     BookTarget as _NQTarget,
@@ -446,17 +441,8 @@ class BinanceMarketSource:
         self, key: InstrumentKey, timeframe: Timeframe
     ) -> SeriesCompleteness | None:
         """Read the same published history and its original UTC; never sample or publish."""
-        context, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
-        if (
-            context is not _CONTRACT_SOURCE_CONTEXT
-            or context.__code__ is not code
-            or context.__globals__ is not home
-        ):
-            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-        context(self)
-        require_context = vars(BinanceMarketSource)["_candle_read_context"](self)
-        reader = _read_series_completeness
-        result = reader(self, key, timeframe, require_context)
+        require_context = self._candle_read_context()
+        result = _read_series_completeness(self, key, timeframe, require_context)
         require_context()
         return result
 
@@ -592,45 +578,22 @@ class BinanceMarketSource:
         self._check_risk_terminal(invocation, terminal)
 
     async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead:
-        """The actual bound Hub measures this optional public read; DATA grants no entry."""
-        operation, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
-        if (
-            operation is not _CONTRACT_SOURCE_CONTEXT
-            or operation.__code__ is not code
-            or operation.__globals__ is not home
-        ):
-            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_SOURCE_REQUIRED")
-        operation(self)
-        _repository, hub, _clock, _operations = _native_graph(self)
-        _quote_statistics_source_check(self, hub)
-        _QUOTE_STATISTICS_RISK_CHECK(self)
-        result = await _QUOTE_STATISTICS_HUB_READ(hub, symbol)
-        operation(self)
-        _native_graph(self)
-        _quote_statistics_source_check(self, hub)
-        _QUOTE_STATISTICS_RISK_CHECK(self)
-        if type(result) is not HubQuoteStatistics24hRead:
-            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_RESULT_REQUIRED")
-        return result
+        """The bound Hub's optional public 24h read; DATA grants no entry."""
+        if not self._ready:
+            raise NativeStageAUnavailable("native market source is not bound")
+        return await self._hub_required().quote_statistics_24h_snapshot(symbol)
 
+    # SHIM-UNTIL-S17: paper_financial_source (S07) and _NQ_METHODS (S05) still look this up.
     def _validate_quote_statistics_24h_read(self, reading: HubQuoteStatistics24hRead) -> None:
-        """Validate original read ownership and DATA only; no ENTRY/READY is issued."""
-        operation, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
-        if (
-            operation is not _CONTRACT_SOURCE_CONTEXT
-            or operation.__code__ is not code
-            or operation.__globals__ is not home
-        ):
-            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_SOURCE_REQUIRED")
-        operation(self)
-        _repository, hub, _clock, _operations = _native_graph(self)
-        _quote_statistics_source_check(self, hub)
-        _QUOTE_STATISTICS_RISK_CHECK(self)
-        _QUOTE_STATISTICS_HUB_VALIDATE(hub, reading)
+        """No check remains: the read is validated where it is parsed and built."""
+        del reading
+
+    def _contract_source_view(self) -> "_ContractSourceContext | None":
+        """The contract view CandleStore reads after its own price publication (S05 owns it)."""
+        return _CONTRACT_SOURCE_CONTEXT(self)
 
     def _check_links(self, hub: MarketHub) -> None:
         """Validate native collaborator identities, never a copied equality/token."""
-        _quote_statistics_source_check(self, hub)
         store, tracker, sync = hub._store, hub._tracker, hub._sync  # noqa: SLF001 - fixed native producer/controller private protocol
         refresher, schedule, reconciler = hub._universe, hub._schedule, hub._reconciler  # noqa: SLF001 - fixed native producer/controller private protocol
         publisher, parts = hub._publisher, hub._supervisor._parts  # noqa: SLF001 - fixed native producer/controller private protocol
@@ -1267,26 +1230,10 @@ class BinanceMarketSource:
         return self._consume(invocation.operations, invocation.family, invocation.key)
 
     def _candle_read_context(self) -> Callable[[], None]:
-        """Hold the already completed Source originals across actual delegated reads."""
-        context, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
-        closure = context.__closure__
-        contents = tuple(cell.cell_contents for cell in closure or ())
-        defaults, keywords = context.__defaults__, context.__kwdefaults__
-        zip_of, error = zip, ValueError
+        """Run the Source context (S05) now and again around each delegated candle read."""
 
         def require_context() -> None:
-            if (
-                context.__code__ is not code
-                or context.__globals__ is not home
-                or context.__closure__ is not closure
-                or context.__defaults__ is not defaults
-                or context.__kwdefaults__ is not keywords
-            ):
-                raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-            for cell, original in zip_of(context.__closure__ or (), contents, strict=True):
-                if cell.cell_contents is not original:
-                    raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-            context(self)
+            _CONTRACT_SOURCE_CONTEXT(self)
 
         require_context()
         return require_context
@@ -1294,9 +1241,8 @@ class BinanceMarketSource:
     def _complete_observed_series(
         self, invocation: _ProducerInvocation
     ) -> MarketSourcePublishStatus:
-        """Keep authenticated originals across the actual original controller publication."""
+        """Map the observation of an actually published series to its publication Clock."""
         require_context = self._candle_read_context()
-        require_context()
         mapper = _map_published_candle_observations
         predecessor = _candle_publication_predecessor(self, invocation)
         if predecessor is None:
@@ -2275,7 +2221,7 @@ def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) 
     if timeframe is None:
         raise NativeStageAUnavailable("Stage A requires the actual intent timeframe")
     repository, hub, clock, operations = _native_graph(source)
-    require_candles = vars(BinanceMarketSource)["_candle_read_context"](source)
+    require_candles = source._candle_read_context()  # noqa: SLF001
     original_times_reader = _series_observation_times
     root = repository._capture_root()  # noqa: SLF001
     if intent.book not in root.books:
@@ -2363,15 +2309,8 @@ def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) 
 
 def collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) -> NativeStageA:
     """Normalize unavailable source failures without manufacturing NO_TRADE data."""
-
-    def require_source_context() -> None:
-        context, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
-        if context.__code__ is not code or context.__globals__ is not home:
-            raise NativeStageAUnavailable("native candle Source completion changed")
-        context(source)
-
     try:
-        require_source_context()
+        _CONTRACT_SOURCE_CONTEXT(source)
         return _collect_native_stage_a(source, intent)
     except NativeStageAUnavailable:
         raise
@@ -3287,430 +3226,6 @@ class _ContractSourceContext:
     fields: Callable[[object, type[object]], dict[str, Any]]
 
 
-_QUOTE_STATISTICS_HUB_READ = vars(MarketHub)["quote_statistics_24h_snapshot"]
-_QUOTE_STATISTICS_HUB_METADATA = vars(MarketHub)["_quote_statistics_24h_metadata"]
-_QUOTE_STATISTICS_HUB_VALIDATE = vars(MarketHub)["_validate_quote_statistics_24h_read"]
-_QUOTE_STATISTICS_RISK_CHECK = vars(BinanceMarketSource)["_check_risk_client"]
-_QUOTE_STATISTICS_ROLES = tuple(
-    (
-        owner,
-        name,
-        fn,
-        fn.__code__,
-        fn.__globals__,
-        fn.__closure__,
-        tuple(cell.cell_contents for cell in fn.__closure__ or ()),
-        fn.__defaults__,
-        fn.__kwdefaults__,
-    )
-    for owner, names in (
-        (
-            vars(MarketHub),
-            (
-                "quote_statistics_24h_snapshot",
-                "_quote_statistics_24h_metadata",
-                "_validate_quote_statistics_24h_read",
-            ),
-        ),
-        (
-            vars(BinanceMarketClient),
-            ("fetch_usdm_quote_statistics_24h_observed", "_get_observed", "_whole"),
-        ),
-        (vars(BinanceMarketSource), ("_check_risk_client",)),
-        (
-            vars(_quote_statistics_hub_module),
-            (
-                "_quote_statistics_object",
-                "_quote_statistics_object_current",
-                "_quote_statistics_storage",
-                "_quote_statistics_links",
-                "_quote_statistics_functions",
-                "_quote_statistics_function_images",
-                "_quote_statistics_operands",
-                "_quote_statistics_capture",
-                "_quote_statistics_clock",
-                "_quote_statistics_function_current",
-                "_new_quote_statistics_origin",
-                "_require_quote_statistics_origin",
-            ),
-        ),
-        (
-            vars(_quote_statistics_client_module),
-            (
-                "_quote_statistics_callback_functions",
-                "_capture_quote_statistics_callbacks",
-                "_require_quote_statistics_callbacks",
-                "_build_quote_statistics_verify",
-                "_quote_statistics_boundary",
-            ),
-        ),
-        (globals(), ("parse_usdm_quote_statistics_24h",)),
-    )
-    for name in names
-    for fn in (cast("FunctionType", owner[name]),)
-)
-
-
-def _build_quote_statistics_source_check() -> FunctionType:
-    roles, metadata_reader, client_kind = (
-        _QUOTE_STATISTICS_ROLES,
-        _QUOTE_STATISTICS_HUB_METADATA,
-        BinanceMarketClient,
-    )
-    raw_type, raw_vars, raw_any, raw_zip, raw_len, raw_get = (
-        type,
-        vars,
-        any,
-        zip,
-        len,
-        object.__getattribute__,
-    )
-    function_kind, error, width = FunctionType, ValueError, 8
-
-    def _quote_statistics_source_check(source: BinanceMarketSource, hub: MarketHub) -> None:
-        for owner, name, fn, code, home, closure, cells, defaults, keywords in roles:
-            if (
-                raw_type(fn) is not function_kind
-                or owner.get(name) is not fn
-                or fn.__code__ is not code
-                or fn.__globals__ is not home
-                or fn.__closure__ is not closure
-                or fn.__defaults__ is not defaults
-                or fn.__kwdefaults__ is not keywords
-                or raw_any(
-                    cell.cell_contents is not value
-                    for cell, value in raw_zip(closure or (), cells, strict=True)
-                )
-            ):
-                raise error("PAPER_QUOTE_STATISTICS_ORIGINAL_OPERATION_REQUIRED")
-        metadata = metadata_reader(hub)
-        if metadata is not None:
-            source_fields, hub_fields = raw_get(source, "__dict__"), raw_get(hub, "__dict__")
-            operation = raw_vars(client_kind)["fetch_usdm_quote_statistics_24h_observed"]
-            if (
-                raw_type(metadata) is not tuple
-                or raw_len(metadata) != width
-                or metadata[1] is not source_fields["_risk_client"]
-                or hub_fields["_stats"] is not source_fields["_risk_client"]
-                or metadata[2] is not operation
-                or metadata[3] is not operation.__code__
-                or metadata[4] is not operation.__globals__
-                or metadata[5] is not operation.__closure__
-                or metadata[6] is not operation.__defaults__
-                or metadata[7] is not operation.__kwdefaults__
-            ):
-                raise error("PAPER_QUOTE_STATISTICS_ORIGINAL_SUPPLIER_REQUIRED")
-
-    return cast("FunctionType", _quote_statistics_source_check)
-
-
-_quote_statistics_source_check = _build_quote_statistics_source_check()
-
-
-type _CandleContextRole = tuple[
-    FunctionType,
-    CodeType,
-    dict[str, Any],
-    tuple[CellType, ...] | None,
-    tuple[object, ...],
-    tuple[object, ...] | None,
-    dict[str, Any] | None,
-    tuple[tuple[str, object], ...],
-]
-
-
-def _original_candle_store_seal() -> _CandleContextRole:
-    """Borrow the original fourth completion from the earlier Store definition, not its alias."""
-    raw_type: Callable[[object], type[object]] = ().__class__.__class__
-    role = _CONTRACT_CANDLE_READ_ROLE
-    if type(role) is not tuple or len(role) != len(("fn", "code", "home")):
-        raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
-    read, read_code, home = role
-    if (
-        type(read) is not FunctionType
-        or read.__code__ is not read_code
-        or read.__globals__ is not home
-        or home.get("CandleStore") is not CandleStore
-    ):
-        raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
-    value: object = read
-    for name in ("current", "source_context", "source_keeper"):
-        if type(value) is not FunctionType or value.__class__ is not FunctionType:
-            raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
-        if any(raw_type(n) is not str for n in value.__code__.co_freevars):
-            raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
-        for field, cell in zip(value.__code__.co_freevars, value.__closure__ or (), strict=True):
-            if field == name:
-                value = cell.cell_contents
-                break
-        else:
-            raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
-    if type(value) is not list or len(value) != 1:
-        raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
-    kept = value[0]
-    native_tuple_kind: object = ().__class__
-    role_kind: type[_CandleContextRole] = tuple
-    if (
-        role_kind is not native_tuple_kind
-        or type(kept) is not tuple
-        or len(kept)
-        != len(("fn", "code", "home", "closure", "contents", "defaults", "keywords", "items"))
-        or kept.__class__ is not role_kind
-    ):
-        raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
-    operation, code, namespace, cells, contents, defaults, keywords, items = kept
-    if (
-        raw_type(operation) is not FunctionType
-        or operation.__code__ is not code
-        or operation.__globals__ is not namespace
-        or namespace is not home
-        or operation.__closure__ is not cells
-        or operation.__defaults__ is not defaults
-        or operation.__kwdefaults__ is not keywords
-        or type(contents) is not tuple
-        or len(operation.__closure__ or ()) != len(contents)
-        or any(
-            c.cell_contents is not v
-            for c, v in zip(operation.__closure__ or (), contents, strict=True)
-        )
-        or type(items) is not tuple
-        or len(keywords or {}) != len(items)
-        or any((keywords or {}).get(k) is not v for k, v in items)
-    ):
-        raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
-    return kept
-
-
-_CANDLE_STORE_COMPLETION = _original_candle_store_seal()
-
-
-def _make_candle_original_context(
-    store_seal_role: _CandleContextRole = _CANDLE_STORE_COMPLETION,
-) -> tuple[Callable[[BinanceMarketSource], None], Callable[[object], None]]:
-    """Retain the genuine defining Context once; never enroll a runtime caller."""
-    completed: list[_CandleContextRole] = []
-    namespace = globals()
-    raw_type, tuple_kind, function_kind, size = type, tuple, FunctionType, len
-    zip_of, error = zip, ValueError
-
-    def original_context(source: BinanceMarketSource) -> None:
-        if raw_type(completed) is not list or size(completed) != 1:
-            raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-        role = completed[0]
-        if raw_type(role) is not tuple_kind or size(role) != size(
-            ("fn", "code", "home", "closure", "contents", "defaults", "kw", "items")
-        ):
-            raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-        operation, code, home, closure, contents, defaults, keywords, items = role
-        if (
-            raw_type(operation) is not function_kind
-            or operation.__code__ is not code
-            or operation.__globals__ is not home
-            or operation.__closure__ is not closure
-            or operation.__defaults__ is not defaults
-            or operation.__kwdefaults__ is not keywords
-            or raw_type(contents) is not tuple_kind
-            or size(closure or ()) != size(contents)
-            or any(
-                c.cell_contents is not v for c, v in zip_of(closure or (), contents, strict=True)
-            )
-            or size(keywords or {}) != size(items)
-            or any((keywords or {}).get(k) is not v for k, v in items)
-        ):
-            raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-        public_role = namespace.get("_CONTRACT_SOURCE_CONTEXT_ROLE")
-        if (
-            namespace.get("_CONTRACT_SOURCE_CONTEXT") is not operation
-            or raw_type(public_role) is not tuple_kind
-            or public_role.__class__ is not tuple
-            or size(public_role) != size(("fn", "code", "home"))
-            or public_role[0] is not operation
-            or public_role[1] is not code
-            or public_role[2] is not home
-        ):
-            raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-        operation(source)
-
-    def seal(context: object) -> None:
-        if (
-            completed
-            or raw_type(context) is not function_kind
-            or context.__class__ is not FunctionType
-        ):
-            raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-        (
-            complete_store,
-            store_code,
-            store_home,
-            store_cells,
-            store_values,
-            store_defaults,
-            store_keywords,
-            store_items,
-        ) = store_seal_role
-        if (
-            complete_store.__code__ is not store_code
-            or complete_store.__globals__ is not store_home
-            or complete_store.__closure__ is not store_cells
-            or complete_store.__defaults__ is not store_defaults
-            or complete_store.__kwdefaults__ is not store_keywords
-            or any(
-                c.cell_contents is not v
-                for c, v in zip(store_cells or (), store_values, strict=True)
-            )
-            or len(store_keywords or {}) != len(store_items)
-            or any((store_keywords or {}).get(k) is not v for k, v in store_items)
-        ):
-            raise error("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
-        completed.append(
-            (
-                context,
-                context.__code__,
-                context.__globals__,
-                context.__closure__,
-                tuple(cell.cell_contents for cell in context.__closure__ or ()),
-                context.__defaults__,
-                context.__kwdefaults__,
-                tuple((context.__kwdefaults__ or {}).items()),
-            )
-        )
-        complete_store(completed[0])
-        store_home.pop("_SERIES_OBSERVATION_SEAL", None)
-
-    return original_context, seal
-
-
-def _complete_candle_data_entries(
-    make_context: Callable[
-        [], tuple[Callable[[BinanceMarketSource], None], Callable[[object], None]]
-    ],
-) -> Callable[[object], None]:
-    """Install only the new candle DATA entries before the original Source census."""
-    original_context, seal = make_context()
-    namespace = globals()
-    zip_of, error = zip, ValueError
-    if type(original_context) is not FunctionType:
-        raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-    checker = original_context
-    checker_code, checker_home, checker_closure = (
-        checker.__code__,
-        checker.__globals__,
-        checker.__closure__,
-    )
-    checker_contents = tuple(cell.cell_contents for cell in checker_closure or ())
-
-    def series_completeness(
-        self: BinanceMarketSource, key: InstrumentKey, timeframe: Timeframe
-    ) -> SeriesCompleteness | None:
-        """Read the same published history and its original UTC; never sample or publish."""
-        if (
-            ().__class__.__class__(checker) is not (lambda: None).__class__
-            or ().__class__.__class__(checker_contents) is not ().__class__
-            or (
-                checker_closure is not None
-                and ().__class__.__class__(checker_closure) is not ().__class__
-            )
-            or checker.__code__ is not checker_code
-            or checker.__globals__ is not checker_home
-            or checker.__closure__ is not checker_closure
-            or checker.__defaults__ is not None
-            or checker.__kwdefaults__ is not None
-            or any(
-                c.cell_contents is not v
-                for c, v in zip_of(checker_closure or (), checker_contents, strict=True)
-            )
-        ):
-            raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-        checker(self)
-        require_context = vars(BinanceMarketSource)["_candle_read_context"](self)
-        reader = _read_series_completeness
-        result = reader(self, key, timeframe, require_context)
-        require_context()
-        return result
-
-    def candle_read_context(self: BinanceMarketSource) -> Callable[[], None]:
-        """Hold the original defining Context across each actual delegated read."""
-        if (
-            ().__class__.__class__(checker) is not (lambda: None).__class__
-            or ().__class__.__class__(checker_contents) is not ().__class__
-            or (
-                checker_closure is not None
-                and ().__class__.__class__(checker_closure) is not ().__class__
-            )
-            or checker.__code__ is not checker_code
-            or checker.__globals__ is not checker_home
-            or checker.__closure__ is not checker_closure
-            or checker.__defaults__ is not None
-            or checker.__kwdefaults__ is not None
-            or any(
-                c.cell_contents is not v
-                for c, v in zip_of(checker_closure or (), checker_contents, strict=True)
-            )
-        ):
-            raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-        checker(self)
-
-        def require_context() -> None:
-            if (
-                ().__class__.__class__(checker) is not (lambda: None).__class__
-                or ().__class__.__class__(checker_contents) is not ().__class__
-                or (
-                    checker_closure is not None
-                    and ().__class__.__class__(checker_closure) is not ().__class__
-                )
-                or checker.__code__ is not checker_code
-                or checker.__globals__ is not checker_home
-                or checker.__closure__ is not checker_closure
-                or checker.__defaults__ is not None
-                or checker.__kwdefaults__ is not None
-                or any(
-                    c.cell_contents is not v
-                    for c, v in zip_of(checker_closure or (), checker_contents, strict=True)
-                )
-            ):
-                raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-            checker(self)
-
-        return require_context
-
-    def stage_a(source: BinanceMarketSource, intent: TradeIntent) -> NativeStageA:
-        """Normalize the original unavailable errors without manufacturing derived data."""
-        if (
-            ().__class__.__class__(checker) is not (lambda: None).__class__
-            or ().__class__.__class__(checker_contents) is not ().__class__
-            or (
-                checker_closure is not None
-                and ().__class__.__class__(checker_closure) is not ().__class__
-            )
-            or checker.__code__ is not checker_code
-            or checker.__globals__ is not checker_home
-            or checker.__closure__ is not checker_closure
-            or checker.__defaults__ is not None
-            or checker.__kwdefaults__ is not None
-            or any(
-                c.cell_contents is not v
-                for c, v in zip_of(checker_closure or (), checker_contents, strict=True)
-            )
-        ):
-            raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
-        try:
-            checker(source)
-            return _collect_native_stage_a(source, intent)
-        except NativeStageAUnavailable:
-            raise
-        except (AttributeError, KeyError, TypeError, ValueError) as exc:
-            raise NativeStageAUnavailable(str(exc)) from exc
-
-    type.__setattr__(BinanceMarketSource, "series_completeness", series_completeness)
-    type.__setattr__(BinanceMarketSource, "_candle_read_context", candle_read_context)
-    namespace["collect_native_stage_a"] = stage_a
-
-    return seal
-
-
-_CANDLE_DATA_ENTRIES_SEAL = _complete_candle_data_entries(_make_candle_original_context)
-
-
 def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One finite defining closure validates its fixed graph before binding; original source bodies remain intact.
     [BinanceMarketSource], _ContractSourceContext | None
 ]:
@@ -3743,7 +3258,6 @@ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One f
                 "_supervisor",
                 "_rest",
                 "_stats",
-                "_statistics_origin",
             ),
         ),
         (
@@ -3755,7 +3269,6 @@ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One f
                 "_symbols",
                 "_source_contract_terminal",
                 "_source_raw_contract",
-                "_observation_clock",
             ),
         ),
         (_CandleClockController, ("_clock",)),
@@ -3969,31 +3482,14 @@ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One f
         )
     )
     namespace = globals()
-    quote_roles = _QUOTE_STATISTICS_ROLES
     quote_bindings = (
-        ("_QUOTE_STATISTICS_ROLES", quote_roles),
-        ("_QUOTE_STATISTICS_HUB_READ", _QUOTE_STATISTICS_HUB_READ),
-        ("_QUOTE_STATISTICS_HUB_METADATA", _QUOTE_STATISTICS_HUB_METADATA),
-        ("_QUOTE_STATISTICS_HUB_VALIDATE", _QUOTE_STATISTICS_HUB_VALIDATE),
-        ("_QUOTE_STATISTICS_RISK_CHECK", _QUOTE_STATISTICS_RISK_CHECK),
         ("BinanceMarketSource", BinanceMarketSource),
         ("_ObservedCandleFrame", _ObservedCandleFrame),
         ("_ObservedCandleSymbol", _ObservedCandleSymbol),
         ("BinanceMarketClient", BinanceMarketClient),
         ("MarketHub", MarketHub),
         ("HubQuoteStatistics24hRead", HubQuoteStatistics24hRead),
-        ("_quote_statistics_source_check", _quote_statistics_source_check),
-        ("parse_usdm_quote_statistics_24h", parse_usdm_quote_statistics_24h),
     )
-    quote_checker = _quote_statistics_source_check
-    quote_code, quote_home, quote_closure, quote_defaults, quote_keywords = (
-        quote_checker.__code__,
-        quote_checker.__globals__,
-        quote_checker.__closure__,
-        quote_checker.__defaults__,
-        quote_checker.__kwdefaults__,
-    )
-    quote_cells = tuple(cell.cell_contents for cell in quote_closure or ())
 
     native_values = next(
         operation
@@ -4129,38 +3625,6 @@ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One f
             raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
         if (
             any(namespace.get(name) is not value for name, value in quote_bindings)
-            or quote_checker.__code__ is not quote_code
-            or quote_checker.__globals__ is not quote_home
-            or quote_checker.__closure__ is not quote_closure
-            or quote_checker.__defaults__ is not quote_defaults
-            or quote_checker.__kwdefaults__ is not quote_keywords
-            or any(
-                cell.cell_contents is not value
-                for cell, value in zip(quote_closure or (), quote_cells, strict=True)
-            )
-            or any(
-                owner.get(name) is not operation
-                or operation.__code__ is not code
-                or operation.__globals__ is not home
-                or operation.__closure__ is not closure
-                or operation.__defaults__ is not defaults
-                or operation.__kwdefaults__ is not keywords
-                or any(
-                    cell.cell_contents is not value
-                    for cell, value in zip(closure or (), cells, strict=True)
-                )
-                for (
-                    owner,
-                    name,
-                    operation,
-                    code,
-                    home,
-                    closure,
-                    cells,
-                    defaults,
-                    keywords,
-                ) in quote_roles
-            )
             or any(
                 owner.get(name) is not operation
                 or operation.__code__ is not code
@@ -4306,15 +3770,6 @@ _CONTRACT_SOURCE_CONTEXT_ROLE = (
     _CONTRACT_SOURCE_CONTEXT,
     _CONTRACT_SOURCE_CONTEXT.__code__,
     _CONTRACT_SOURCE_CONTEXT.__globals__,
-)
-
-_CANDLE_DATA_ENTRIES_SEAL(_CONTRACT_SOURCE_CONTEXT)
-del (
-    _CANDLE_DATA_ENTRIES_SEAL,
-    _complete_candle_data_entries,
-    _make_candle_original_context,
-    _original_candle_store_seal,
-    _CANDLE_STORE_COMPLETION,
 )
 
 

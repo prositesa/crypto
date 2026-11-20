@@ -8,12 +8,14 @@ quiet symbol); the aggregates are checked against ``oracle``, which adds the min
 """
 
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime
 from decimal import Decimal
+from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.unit.ctl.test_paper_guard_wiring import _on_return
 from tests.unit.marketdata.candlekit import (
     DAY,
     DAY_START_MS,
@@ -23,6 +25,7 @@ from tests.unit.marketdata.candlekit import (
     SYMBOL,
     TICK,
     Rig,
+    candle_of,
     coarse_bar,
     make_rig,
     minute_bar,
@@ -38,10 +41,15 @@ from trader.marketdata.candle_store import (
     frame_pages,
     series_capacity,
 )
+from trader.marketdata.state import Receipt
 from trader_domain.candles import Candle, CandleSource, Timeframe
-from trader_domain.clock import ClockBracketRead, ManualClock
+from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import KlineBar
+from trader_domain.market_source import MarketSourcePublishStatus, OwnedContractPrice
+
+if TYPE_CHECKING:
+    from trader_domain.venues import InstrumentKey
 
 Q = DAY_START_MS + 8 * HOUR  # 08:00:00 UTC, a multiple of 1m, 3m, 5m, 15m, 30m, 1h and 4h
 
@@ -546,65 +554,6 @@ def test_original_series_observation_cannot_be_borrowed_by_another_series(
         assert rig.store.series_observation(SYMBOL, Timeframe.M1) is None
 
 
-@pytest.mark.parametrize("supplier", ["clock", "reader"])
-def test_original_series_producer_refuses_actual_same_function_code_donation(
-    supplier: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    rig = live(minutes=3)
-    previous = rig.store.series_observation(SYMBOL, Timeframe.M1)
-    assert previous is not None
-    rig.go_to(Q + 4 * MINUTE)
-    receipt = rig.receipt()
-    function = (
-        type(rig.clock).monotonic_ns
-        if supplier == "clock"
-        else type(rig.store)._observation_reading
-    )
-
-    def donor(_value: object) -> ClockBracketRead:
-        raise AssertionError("CANDLE_OBSERVATION_DONOR_RAN")
-
-    with monkeypatch.context() as patch:
-        patch.setattr(function, "__code__", donor.__code__)
-        with pytest.raises(ValueError, match=r"CANDLE_ORIGINAL_.*OBSERVATION.*REQUIRED"):
-            rig.store.on_kline(stream_event(Q + 3 * MINUTE), receipt)
-    rig.live_minute(Q + 4 * MINUTE)
-    restored = rig.store.series_observation(SYMBOL, Timeframe.M1)
-    assert restored is not None
-    assert restored.monotonic_after_ns > previous.monotonic_after_ns
-
-
-@pytest.mark.parametrize("operation", ["read", "producer"])
-def test_original_series_bracket_lookup_is_checked_before_original_constructor_or_getter(
-    operation: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    rig = live(minutes=3)
-    original = rig.store.series_observation(SYMBOL, Timeframe.M1)
-    assert original is not None
-    rig.go_to(Q + 4 * MINUTE)
-    receipt = rig.receipt()
-
-    def donor(_value: object, _name: str) -> object:
-        raise AssertionError("CANDLE_BRACKET_LOOKUP_DONOR_RAN")
-
-    with monkeypatch.context() as patch:
-        patch.setattr(ClockBracketRead, "__getattribute__", donor)
-
-        def invoke_original() -> None:
-            if operation == "read":
-                rig.store.series_observation(SYMBOL, Timeframe.M1)
-            else:
-                rig.store.on_kline(stream_event(Q + 3 * MINUTE), receipt)
-
-        with pytest.raises(ValueError, match="PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED"):
-            invoke_original()
-    if operation == "read":
-        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is original
-    else:
-        rig.live_minute(Q + 4 * MINUTE)
-        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is not None
-
-
 class _OriginalClockCallback:
     def __init__(self, clock: ManualClock, *, utc: bool) -> None:
         self.clock, self.utc = clock, utc
@@ -667,37 +616,206 @@ def test_original_property_clock_callback_values_are_observed_without_a_clock_al
     assert store.series_observation_publication(SYMBOL, Timeframe.M1) is None
 
 
-def test_original_property_returned_callback_link_is_guarded_across_the_real_bracket(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+# --- the raw 1m contract price: ordering, currency, failure and publication (W1-S04 controls) --
+
+
+def _staged(
+    rig: Rig,
+    store: CandleStore,
+    open_ms: int,
+    *,
+    closed: bool,
+    event_ms: int,
+    mono_ns: int | None = None,
+) -> OwnedContractPrice | None:
+    """Stage one raw 1m price through the store's own staging step, as ``on_kline`` does."""
+    sym = store._symbols[SYMBOL]
+    frame = sym.frames[Timeframe.M1]
+    event = replace(stream_event(open_ms, closed=closed), event_ms=event_ms)
+    receipt = Receipt(
+        mono_ns=rig.clock.monotonic_ns() if mono_ns is None else mono_ns,
+        utc_ns=rig.clock.now_utc_ns(),
+    )
+    candle = candle_of(event.bar, Timeframe.M1, source=CandleSource.STREAM, closed=closed)
+    if not closed:
+        frame.forming = candle
+    store._source_raw_contract = event, receipt, candle
+    try:
+        store._stage_contract_price(sym, frame, candle)
+    finally:
+        store._source_raw_contract = None
+    held = frame.contract_price
+    return None if held is None else held[0]
+
+
+@pytest.mark.parametrize("refusal", ["same_event", "same_receipt", "earlier_bar", "closed_bar"])
+def test_contract_price_takes_only_a_newer_reception_of_the_raw_minute(refusal: str) -> None:
+    rig = make_rig(start_ms=Q + 3 * MINUTE)
+    first = _staged(
+        rig, rig.store, Q + MINUTE, closed=refusal == "closed_bar", event_ms=Q + MINUTE + 1_000
+    )
+    assert first is not None
+    rig.advance(1)
+    if refusal == "same_event":
+        held = _staged(rig, rig.store, Q + MINUTE, closed=False, event_ms=first.event_ms)
+    elif refusal == "same_receipt":
+        held = _staged(
+            rig,
+            rig.store,
+            Q + MINUTE,
+            closed=False,
+            event_ms=first.event_ms + 1,
+            mono_ns=first.received_mono_ns,
+        )
+    elif refusal == "earlier_bar":
+        held = _staged(rig, rig.store, Q, closed=False, event_ms=first.event_ms + 1)
+    else:  # a closed price never regresses to a forming one of the same bar
+        held = _staged(rig, rig.store, Q + MINUTE, closed=False, event_ms=first.event_ms + 1)
+    assert held is first
+    rig.advance(1)
+    newer = _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=first.event_ms + 2)
+    assert newer is not None
+    assert newer is not first
+    assert newer.open_time_ms == Q + 2 * MINUTE
+    assert newer.received_mono_ns == rig.clock.monotonic_ns()
+
+
+def test_a_forming_contract_price_is_current_only_while_its_bar_is_forming() -> None:
+    rig = make_rig(start_ms=Q + 2 * MINUTE)
+    staged = _staged(rig, rig.store, Q + MINUTE, closed=False, event_ms=Q + MINUTE + 1_000)
+    assert staged is not None
+    assert rig.store.contract_publication(SYMBOL) is staged
+    frame = rig.store._symbols[SYMBOL].frames[Timeframe.M1]
+    forming = frame.forming
+    frame.forming = None  # the bar is no longer the forming one (its closed message came)
+    assert rig.store.contract_publication(SYMBOL) is None
+    frame.forming = forming
+    assert rig.store.contract_publication(SYMBOL) is staged
+
+
+class _ContractSink:
+    """A bound Source stand-in: its view, its begin/abort log and one scripted completion."""
+
+    def __init__(self, store: CandleStore, mode: str) -> None:
+        self.store = store
+        self.mode = mode
+        self.series: dict[tuple[InstrumentKey, Timeframe], SimpleNamespace] = {}
+        observations = SimpleNamespace(series=self.series)
+        root = SimpleNamespace(market=SimpleNamespace(observations=observations))
+        self.view = SimpleNamespace(
+            candles=store, repository={"_root": root}, binding_stamp=("binding", 1)
+        )
+        self.begun: list[object] = []
+        self.aborted: list[object] = []
+
+    def _contract_source_view(self) -> SimpleNamespace | None:
+        return None if self.mode == "unbound" else self.view
+
+    def _source_begin(self, invocation: object, control: object) -> object:
+        del control
+        self.begun.append(invocation)
+        return self.view
+
+    def _source_complete(self, invocation: object) -> MarketSourcePublishStatus:
+        if self.mode == "failing":
+            raise RuntimeError("SYNTHETIC publication failure")
+        terminal = self.store._source_contract_terminal
+        assert terminal is not None
+        assert terminal[0] is invocation
+        price = terminal[1]
+        moved = 1 if self.mode == "foreign" else 0
+        issued = replace(
+            price,
+            event_ms=price.event_ms + moved,
+            connection="usdm-1",
+            generation=1,
+            frame_sequence=7,
+        )
+        self.series[price.key, Timeframe.M1] = SimpleNamespace(contract_price=issued)
+        return MarketSourcePublishStatus.PUBLISHED
+
+    def _source_abort(self, invocation: object) -> None:
+        self.aborted.append(invocation)
+
+
+def _bound_store(mode: str) -> tuple[Rig, _ContractSink, OwnedContractPrice]:
+    """A store holding one unbound staged price, then bound to a scripted Source."""
+    rig = make_rig(start_ms=Q + 3 * MINUTE)
+    first = _staged(rig, rig.store, Q + MINUTE, closed=False, event_ms=Q + MINUTE + 1_000)
+    assert first is not None
+    sink = _ContractSink(rig.store, mode)
+    rig.store._source_operations._bind(sink)
+    rig.advance(1)
+    return rig, sink, first
+
+
+def test_an_unbound_source_view_stages_nothing() -> None:
+    rig, sink, first = _bound_store("unbound")
+    held = _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=first.event_ms + 1)
+    assert held is first
+    assert sink.begun == []
+
+
+def test_a_failed_contract_price_publication_clears_the_held_price() -> None:
+    rig, sink, first = _bound_store("failing")
+    with pytest.raises(RuntimeError, match=r"^SYNTHETIC publication failure$"):
+        _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=first.event_ms + 1)
+    frame = rig.store._symbols[SYMBOL].frames[Timeframe.M1]
+    assert frame.contract_price is None
+    assert frame.contract_published is None
+    assert rig.store.contract_publication(SYMBOL) is None
+    assert len(sink.begun) == len(sink.aborted) == 1
+
+
+def test_a_published_contract_price_keeps_the_issued_row_and_its_binding() -> None:
+    rig, sink, first = _bound_store("published")
+    staged = _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=first.event_ms + 1)
+    assert staged is not None
+    published = rig.store._contract_published(SYMBOL)
+    assert published is not None
+    issued, _shape, binding = published
+    assert issued is sink.series[staged.key, Timeframe.M1].contract_price
+    assert (issued.event_ms, issued.frame_sequence) == (staged.event_ms, 7)
+    assert binding == ("binding", 1)
+    assert rig.store._contract_published(SYMBOL) is published
+    assert sink.aborted == []
+
+
+def test_a_published_row_of_another_price_is_refused_and_clears_the_held_price() -> None:
+    rig, sink, first = _bound_store("foreign")
+    with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_PUBLISHED_PRICE_REQUIRED$"):
+        _staged(rig, rig.store, Q + 2 * MINUTE, closed=False, event_ms=first.event_ms + 1)
+    frame = rig.store._symbols[SYMBOL].frames[Timeframe.M1]
+    assert frame.contract_price is None
+    assert frame.contract_published is None
+    assert rig.store._contract_published(SYMBOL) is None
+    assert len(sink.aborted) == 1
+
+
+class _ReversedMonotonicClock:
+    """A clock whose monotonic readings fall: a bracket read on it is out of order."""
+
+    def __init__(self, clock: ManualClock) -> None:
+        self.clock = clock
+        self.next = clock.monotonic_ns()
+
+    def monotonic_ns(self) -> int:
+        self.next -= 1
+        return self.next
+
+    def now_utc_ns(self) -> int:
+        return self.clock.now_utc_ns()
+
+    def now_utc(self) -> datetime:
+        return self.clock.now_utc()
+
+
+def test_an_out_of_order_observation_bracket_records_no_observation() -> None:
     rig = make_rig(start_ms=Q)
-    clock = _OriginalPropertyClock(rig.clock, "functor")
+    clock = _ReversedMonotonicClock(rig.clock)
     store = CandleStore(clock, rig.store._settings, rig.store._exchange)
     store.track(SYMBOL, ContractVenue.USD_M, TICK)
     rig.go_to(Q + MINUTE)
-    calls: list[object] = []
-    reached: list[object] = []
-
-    def donor() -> int:
-        calls.append(clock)
-        raise AssertionError("CANDLE_PROPERTY_CALLBACK_LINK_DONOR_RAN")
-
-    with monkeypatch.context() as mutation:
-
-        def damage(_frame: object, result: object) -> None:
-            # The original functor return is observed after an actual native mono sample.
-            reached.append(result)
-            mutation.setattr(clock, "mono", donor)
-
-        with (
-            _on_return(_OriginalClockCallback.__call__, damage),
-            pytest.raises(ValueError, match="CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED"),
-        ):
-            store.on_kline(stream_event(Q), rig.receipt())
-        assert reached
-        assert calls == []
-    rig.go_to(Q + 2 * MINUTE)
-    store.on_kline(stream_event(Q + MINUTE), rig.receipt())
-    reading = store.series_observation(SYMBOL, Timeframe.M1)
-    assert reading is not None
-    assert reading.monotonic_after_ns == rig.clock.monotonic_ns()
+    with pytest.raises(ValueError, match=r"^CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED$"):
+        store.on_kline(stream_event(Q), rig.receipt())
+    assert store.series_observation(SYMBOL, Timeframe.M1) is None

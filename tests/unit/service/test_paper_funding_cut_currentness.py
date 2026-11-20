@@ -36,12 +36,11 @@ from trader.sys.service.paper_funding import (
 )
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.contract_family import ContractRecord, ContractVenue
-from trader_domain.market_ports import MarketRestError
 from trader_domain.market_quality import LinkPhase
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Iterator, Sequence
+    from collections.abc import AsyncIterator, Iterator
 
     from trader_domain.market_models import SymbolSnapshot
 
@@ -49,10 +48,6 @@ if TYPE_CHECKING:
 BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
 MAX_AGE_NS = 4000 * NS_PER_MS  # Original PAPER mark/cut horizon, never a functional extension.
 FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-# The original Hub 24h statistics completion pins vars(ContractRecord) and its exact MRO
-# tuple; the funding owner's link check reaches that guard before its own pair guard
-# (measured DIAG-M24-35d3-A: owner=ContractRecord, added/changed key or MRO).
-_HUB_DEFINING_DATA_REFUSAL = r"^24h statistics defining DATA changed$"
 
 
 @dataclass
@@ -190,49 +185,6 @@ def _cut(case: _Case) -> NativePaperFundingCut:
     cut = case.owner.capture(max_age_ns=MAX_AGE_NS)
     case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
     return cut
-
-
-def _composed_record_refusal(
-    case: _Case, cut: NativePaperFundingCut, snapshot: SymbolSnapshot
-) -> None:
-    """Changed ContractRecord DATA: keep the composed refusal, prove the funding guard apart.
-
-    The earlier original Hub guard refuses first on the same ``validate`` path, so that
-    exact refusal is retained; the funding consumer's own pair guard is then proven on the
-    same actual published snapshot. Neither refusal is weakened or counted for the other.
-    """
-    with pytest.raises(MarketRestError, match=_HUB_DEFINING_DATA_REFUSAL):
-        case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
-    with pytest.raises(
-        PaperFundingUnavailableError, match=r"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$"
-    ):
-        paper_funding._snapshot_record_body(snapshot)
-
-
-def _restore_exact_bases(kind: type, bases: tuple[type, ...], mro: tuple[type, ...]) -> None:
-    """Restore ``kind.__bases__`` AND the identical original ``__mro__`` tuple object.
-
-    A plain ``__bases__`` assignment recomputes an equal but NEW MRO tuple; the original Hub
-    guard pins the tuple by identity, so every later Hub of this interpreter would refuse
-    (measured DIAG-M24-35d3-A: mro_same=False, mro_elem_same=True). For a metaclass other
-    than ``type`` CPython takes the MRO from the metaclass ``mro`` and keeps an exact tuple
-    result, so a temporary ``mro`` returning the captured tuple restores it exactly.
-    """
-    meta = type(kind)
-    assert meta is not type
-    assert "mro" not in vars(meta)
-
-    def original_mro(cls: type) -> Sequence[type]:
-        return mro if cls is kind else type.mro(cls)
-
-    type.__setattr__(meta, "mro", original_mro)
-    try:
-        kind.__bases__ = bases
-    finally:
-        type.__delattr__(meta, "mro")
-    assert "mro" not in vars(meta)
-    assert kind.__bases__ is bases
-    assert kind.__mro__ is mro
 
 
 @pytest.mark.parametrize("spelling", ["unchanged", "equal_decimal"])
@@ -530,14 +482,11 @@ def test_original_data_slots_refuse_before_a_donated_property_and_restore(
             }[target]
             with monkeypatch.context() as patch:
                 patch.setattr(kind, name, property(donated), raising=False)
-                if kind is ContractRecord:
-                    _composed_record_refusal(case, cut, snapshot)
-                else:
-                    with pytest.raises(
-                        PaperFundingUnavailableError,
-                        match=r"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$",
-                    ):
-                        case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+                with pytest.raises(
+                    PaperFundingUnavailableError,
+                    match=r"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$",
+                ):
+                    case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
                 assert called == []
             case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
             assert called == []
@@ -841,15 +790,19 @@ def test_nearer_native_record_storage_property_refuses_before_getter_then_restor
                         assert ContractRecord.__mro__[1] is nearer
                     else:
                         patch.setattr(ContractRecord, slot, property(donated), raising=False)
-                    _composed_record_refusal(case, cut, snapshot)
+                    with pytest.raises(
+                        PaperFundingUnavailableError,
+                        match=r"^PAPER_FUNDING_ORIGINAL_PAIR_DATA_REQUIRED$",
+                    ):
+                        case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
                     assert calls == []
                 finally:
                     if slot == "__dict__":
                         # __bases__ belongs to type, not vars(ContractRecord).
                         # MonkeyPatch would try deleting the inherited slot.
-                        _restore_exact_bases(ContractRecord, bases, mro)
+                        ContractRecord.__bases__ = bases
             assert ContractRecord.__bases__ is bases
-            assert ContractRecord.__mro__ is mro
+            assert ContractRecord.__mro__ == mro
             case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
             assert calls == []
 

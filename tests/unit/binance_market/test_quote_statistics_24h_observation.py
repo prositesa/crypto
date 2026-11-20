@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from decimal import Decimal
 from hashlib import sha256
-from types import CodeType, FunctionType
+from types import CodeType
 from typing import Any
 
 import pytest
@@ -26,7 +26,6 @@ from tests.unit.binance_market.rest_support import (
 from tests.unit.binance_read.fake_exchange import Reply, error_reply
 from tests.unit.binance_read.rig import loopback_rig
 from trader.adapters.base.transport import HttpRequest, HttpResponse
-from trader.adapters.binance import market_client as client_module
 from trader.adapters.binance.endpoints import HostKind
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.adapters.binance.market_endpoints import MARKET_ENDPOINTS, USD_M_QUOTE_STATISTICS_24H
@@ -34,7 +33,6 @@ from trader.adapters.binance.parse_market_rest import parse_usdm_quote_statistic
 from trader.adapters.binance.parsing import ParseFailure
 from trader_domain.clock import NS_PER_S, Clock
 from trader_domain.contract_family import ContractVenue
-from trader_domain.market_models import QuoteStatistics24hObservation
 from trader_domain.market_ports import MarketRestError, MarketRestFault
 
 PATH = "/fapi/v1/ticker/24hr"
@@ -43,7 +41,6 @@ BODY = (
     b'{ "symbol":"BTCUSDT", "quoteVolume":"123456.2500", "lastPrice":"42.1250",'
     b' "openTime":1700000000000, "closeTime":1700086399999, "ignored":"new field" }'
 )
-_POST_INIT_DONOR_CALLS: list[str] = []
 
 
 def _payload(**changes: object) -> dict[str, object]:
@@ -95,10 +92,6 @@ def _on_original_return(code: CodeType, action: Callable[[], None]) -> Iterator[
         sys.monitoring.set_local_events(tool, code, 0)
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
         sys.monitoring.free_tool_id(tool)
-
-
-def _post_init_donor(self: object) -> None:
-    _POST_INIT_DONOR_CALLS.append(type(self).__name__)
 
 
 def test_quote_statistics_parser_retains_exact_exchange_window_and_decimals() -> None:
@@ -235,97 +228,6 @@ def test_quote_statistics_loopback_original_cooldown_is_shared_and_never_retried
     _scenario(body)
 
 
-def test_quote_statistics_parser_alias_donor_is_not_called_after_http(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    async def body(market: LoopbackMarket) -> None:
-        market.futures.route(PATH, lambda _: Reply(body=BODY))
-        calls: list[str] = []
-
-        def donor(payload: object, *, symbol: str) -> Any:
-            calls.append(symbol)
-            return parse_usdm_quote_statistics_24h(payload, symbol=symbol)
-
-        with monkeypatch.context() as patch:
-
-            def replace() -> None:
-                patch.setattr(client_module, "parse_usdm_quote_statistics_24h", donor)
-
-            with (
-                _on_original_return(BinanceMarketClient._get_observed.__code__, replace) as hits,
-                pytest.raises(MarketRestError, match="original callback metadata changed"),
-            ):
-                await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
-        assert hits == [1]
-        assert calls == []
-        assert len(market.futures.requests) == 1
-        restored = await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
-        assert restored.statistics.symbol == SYMBOL
-        assert market.used() == 2
-
-    _scenario(body)
-
-
-def test_quote_statistics_clock_donor_is_not_called_after_original_parser(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    async def body(market: LoopbackMarket) -> None:
-        market.futures.route(PATH, lambda _: Reply(body=BODY))
-        calls: list[str] = []
-        original = market.rig.clock.monotonic_ns
-
-        def donor(_self: object) -> int:
-            calls.append("mono")
-            return original()
-
-        with monkeypatch.context() as patch:
-
-            def replace() -> None:
-                patch.setattr(type(market.rig.clock), "monotonic_ns", donor)
-
-            with (
-                _on_original_return(parse_usdm_quote_statistics_24h.__code__, replace) as hits,
-                pytest.raises(MarketRestError, match="original callback metadata changed"),
-            ):
-                await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
-        assert hits == [1]
-        assert calls == []
-        restored = await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
-        assert restored.page_accepted_mono_ns >= restored.body_available_mono_ns
-        assert market.used() == 2
-
-    _scenario(body)
-
-
-def test_quote_statistics_observation_validator_code_donor_is_not_called(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    async def body(market: LoopbackMarket) -> None:
-        market.futures.route(PATH, lambda _: Reply(body=BODY))
-        _POST_INIT_DONOR_CALLS.clear()
-        with monkeypatch.context() as patch:
-
-            def replace() -> None:
-                patch.setattr(
-                    QuoteStatistics24hObservation.__post_init__,
-                    "__code__",
-                    _post_init_donor.__code__,
-                )
-
-            with (
-                _on_original_return(parse_usdm_quote_statistics_24h.__code__, replace) as hits,
-                pytest.raises(MarketRestError, match="original callback metadata changed"),
-            ):
-                await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
-        assert hits == [1]
-        assert _POST_INIT_DONOR_CALLS == []
-        restored = await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
-        assert restored.body_sha256 == sha256(BODY).hexdigest()
-        assert market.used() == 2
-
-    _scenario(body)
-
-
 def _supplied_reply(mono: int | None) -> HttpResponse:
     """Mechanical negative/ordering DATA only; never an actual transport origin."""
     return HttpResponse(
@@ -407,9 +309,6 @@ def test_quote_statistics_original_interruption_identity_is_preserved() -> None:
     asyncio.run(body())
 
 
-_PROPERTY_DONOR_CALLS: list[str] = []
-
-
 class _PropertyClock:
     """Actual injected protocol Clock; its one getter returns original fixed callback DATA."""
 
@@ -451,42 +350,6 @@ def _property_client(market: LoopbackMarket, clock: Clock) -> BinanceMarketClien
     )
 
 
-def _property_method_donor(self: _PropertyClock) -> int:
-    _PROPERTY_DONOR_CALLS.append("method")
-    return self._original.monotonic_ns()
-
-
-def _property_getter_donor(self: _PropertyClock) -> Callable[[], int]:
-    _PROPERTY_DONOR_CALLS.append("getter")
-    return self._read
-
-
-def _property_function_donor_code(held: _PropertyClock) -> CodeType:
-    def read() -> int:
-        _PROPERTY_DONOR_CALLS.append("function")
-        return held._original.monotonic_ns()
-
-    return read.__code__
-
-
-def _property_clock_subject(clock: _PropertyClock, mutation: str) -> tuple[FunctionType, CodeType]:
-    original: object
-    if mutation == "getter":
-        slot = vars(_PropertyClock)["monotonic_ns"]
-        assert isinstance(slot, property)
-        original = slot.fget
-        donor = _property_getter_donor.__code__
-    elif mutation == "method":
-        original = vars(_PropertyClock)["_read"]
-        donor = _property_method_donor.__code__
-    else:
-        original = clock._function
-        donor = _property_function_donor_code(clock)
-    assert isinstance(original, FunctionType)
-    assert len(original.__code__.co_freevars) == len(donor.co_freevars)
-    return original, donor
-
-
 @pytest.mark.parametrize("mode", ["method", "function"])
 def test_quote_statistics_property_clock_keeps_same_epoch_and_reads_getter_once(mode: str) -> None:
     async def body(market: LoopbackMarket) -> None:
@@ -503,45 +366,6 @@ def test_quote_statistics_property_clock_keeps_same_epoch_and_reads_getter_once(
         assert observed.statistics.symbol == SYMBOL
         assert len(market.futures.requests) == 1
         assert market.used() == 1
-        assert market.coin_m.requests == []
-
-    _scenario(body)
-
-
-@pytest.mark.parametrize("mutation", ["getter", "method", "function"])
-def test_quote_statistics_property_clock_callback_code_donor_is_not_called(
-    mutation: str,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    async def body(market: LoopbackMarket) -> None:
-        market.futures.route(PATH, lambda _: Reply(body=BODY))
-        clock = _PropertyClock(market.rig.clock, "function" if mutation == "function" else "method")
-        client = _property_client(market, clock)
-        original, donor = _property_clock_subject(clock, mutation)
-        _PROPERTY_DONOR_CALLS.clear()
-        with monkeypatch.context() as patch:
-
-            def replace() -> None:
-                patch.setattr(original, "__code__", donor)
-
-            with (
-                _on_original_return(BinanceMarketClient._get_observed.__code__, replace) as hits,
-                pytest.raises(MarketRestError, match="original callback metadata changed"),
-            ):
-                await client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
-        assert hits == [1]
-        assert _PROPERTY_DONOR_CALLS == []
-        assert clock.getter_calls == 1
-        assert clock.callback_calls == 0
-        assert len(market.futures.requests) == 1
-        restored = await client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
-        assert clock.getter_calls == 2
-        assert clock.callback_calls == 1
-        assert restored.statistics.symbol == SYMBOL
-        assert restored.page_accepted_mono_ns >= restored.body_available_mono_ns
-        assert restored.body_sha256 == sha256(BODY).hexdigest()
-        assert len(market.futures.requests) == 2
-        assert market.used() == 2
         assert market.coin_m.requests == []
 
     _scenario(body)

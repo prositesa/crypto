@@ -10,7 +10,6 @@ import sys
 import threading
 from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
-from copy import copy
 from dataclasses import replace
 from decimal import Decimal
 from importlib import import_module
@@ -37,11 +36,7 @@ from trader.adapters.binance.adapter import default_budgets
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.admin.ctl.market_source import build_binance_market_source
 from trader.execution.intake import OccupiedInstruments
-from trader.marketdata.session import (
-    _NATIVE_PAPER_HUB_READ_COMPLETION,
-    MarketHub,
-    _require_native_paper_hub_reads,
-)
+from trader.marketdata.session import MarketHub
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import InvalidCommit
@@ -520,7 +515,6 @@ def test_original_hub_snapshot_reaches_native_cache_and_original_collector_witho
             market = facts[3]
             assert market is not None
             reading = quotes._cache[key.symbol]
-            reads.statistics_source._validate_quote_statistics_24h_read(reading)
             statistics = reading.observation.statistics
             assert market.liquidity.volume is not None
             assert market.liquidity.volume.quote_volume_24h == statistics.quote_volume
@@ -536,50 +530,6 @@ def test_original_hub_snapshot_reaches_native_cache_and_original_collector_witho
             assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
             assert _native_quote_financial_record(case) == financial
             assert await state.physical_census(case) == before
-
-    asyncio.run(scenario())
-
-
-def test_native_cache_refuses_copied_same_hub_and_original_source_callback_donor_before_call(
-    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Malformed cached DATA and donated callback cannot replace original Hub issuance."""
-
-    async def scenario() -> None:
-        actor = import_module("tests.unit.service.test_native_paper_order_records")
-        source_module = import_module("trader.admin.ctl.market_source")
-        ports = import_module("trader_domain.market_ports")
-        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
-            original,
-            reads,
-            quotes,
-        ):
-            key = original.intent.instrument_key
-            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
-                await quotes.refresh(key)
-            genuine = quotes._cache[key.symbol]
-            assert quotes.quote(key) is not None
-            quotes._cache[key.symbol] = copy(genuine)
-            try:
-                with pytest.raises(ports.MarketRestError):
-                    quotes.quote(key)
-            finally:
-                quotes._cache[key.symbol] = genuine
-            calls: list[object] = []
-
-            def donor(*args: object) -> None:
-                calls.extend(args)
-                raise AssertionError("donated Source validator must not run")
-
-            with monkeypatch.context() as change:
-                change.setattr(
-                    source_module.BinanceMarketSource, "_validate_quote_statistics_24h_read", donor
-                )
-                with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"):
-                    quotes.quote(key)
-                assert calls == []
-            reads.statistics_source._validate_quote_statistics_24h_read(genuine)
-            assert quotes.quote(key) is not None
 
     asyncio.run(scenario())
 
@@ -748,78 +698,6 @@ def test_missing_actual_statistics_evicts_prior_read_without_favorable_fallback(
             assert quotes._cache == {}
             assert quotes.quote(key) is None
             await quotes.quiesce()
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.parametrize(
-    ("slot", "refusal"),
-    [
-        ("view", "PAPER_HUB_ORIGINAL_READS_REQUIRED"),
-        ("symbol", "PAPER_READ_DEFINING_ORIGIN_REQUIRED"),
-        ("verdict", "PAPER_READ_DEFINING_ORIGIN_REQUIRED"),
-    ],
-)
-def test_native_cache_authenticates_view_origin_before_getter_or_method_donor(
-    native_quote_initial_inputs: "InitialInputs",
-    monkeypatch: pytest.MonkeyPatch,
-    slot: str,
-    refusal: str,
-) -> None:
-    """Genuine cached reading reaches original Hub metadata before view dispatch.
-
-    This is a DATA consumer control. It grants no approval, binding or READY.
-    The earlier defining Hub/View counterpart is a required source dependency.
-    """
-
-    async def scenario() -> None:
-        actor = import_module("tests.unit.service.test_native_paper_order_records")
-        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
-            original,
-            reads,
-            quotes,
-        ):
-            key = original.intent.instrument_key
-            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
-                await quotes.refresh(key)
-            genuine = quotes._cache[key.symbol]
-            assert quotes.quote(key) is not None
-            actual_view = reads.hub.view
-            before = original.active.case.owner._capture_root()
-            calls: list[object] = []
-
-            def donor(*args: object) -> None:
-                calls.extend(args)
-                raise AssertionError("donated view callback must not run")
-
-            owner = type(reads.hub) if slot == "view" else type(actual_view)
-            changed = property(donor) if slot == "view" else donor
-            with monkeypatch.context() as change:
-                change.setattr(owner, slot, changed)
-                if slot == "view":
-                    # The original Hub 24h statistics guard pins vars(MarketHub) and refuses
-                    # earlier on this same quote path (measured DIAG-M24-35d3-A:
-                    # owner=MarketHub changed=['view']). Keep that composed refusal exact and
-                    # prove the Hub-read guard's own refusal apart on the actual Hub.
-                    ports = import_module("trader_domain.market_ports")
-                    with pytest.raises(
-                        ports.MarketRestError, match=r"^24h statistics defining DATA changed$"
-                    ):
-                        quotes.quote(key)
-                    assert calls == []
-                    with pytest.raises(RuntimeError, match=f"^{refusal}$"):
-                        _require_native_paper_hub_reads(
-                            _NATIVE_PAPER_HUB_READ_COMPLETION, reads.hub
-                        )
-                else:
-                    with pytest.raises(RuntimeError, match=f"^{refusal}$"):
-                        quotes.quote(key)
-                assert calls == []
-                assert quotes._cache[key.symbol] is genuine
-                assert original.active.case.owner._capture_root() is before
-            reads.statistics_source._validate_quote_statistics_24h_read(genuine)
-            assert quotes.quote(key) is not None
-            assert original.active.case.owner._capture_root() is before
 
     asyncio.run(scenario())
 

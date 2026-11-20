@@ -1,0 +1,521 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner tests/unit/domain/test_checked_market_copy.py::test_series_pass_mirrors_owned_series_and_candle_field_types_are_plain_classes
+FFFFFF....F.FFFFF                                                        [100%]
+=================================== FAILURES ===================================
+_ test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[instrument] _
+
+row = 'instrument'
+
+    @pytest.mark.parametrize("row", ["instrument", "schedule"])
+    def test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters(
+        row: str,
+    ) -> None:
+        world = _captured_world()
+        prepared = _prepared_row(world, row)
+        copy_row = quality_source._copy_row_pass
+        calls: list[str] = []
+    
+        class Donor:
+            def __getattribute__(self, name: str) -> object:
+                calls.append(name)
+                raise AssertionError("foreign row getter executed")
+    
+        with pytest.raises(TypeError, match="exact original instrument or schedule pass"):
+            copy_row(Donor())
+        name = "snapshot" if row == "instrument" else "schedule"
+        original = getattr(prepared, name)
+        object.__setattr__(prepared, name, Donor())
+        with pytest.raises((TypeError, ValueError)):
+>           copy_row(prepared)
+
+tests/unit/risk/test_market_source_quality_copy.py:697: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/market_source.py:1195: in _copy_row_pass
+    return _copy_instrument_pass(value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/market_source.py:1167: in _copy_instrument_pass
+    point = OwnedInstrument(
+<string>:10: in __init__
+    ???
+src/trader_domain/market_source.py:304: in __post_init__
+    _checked_fields(self)
+src/trader_domain/market_source.py:297: in _checked_fields
+    object.__setattr__(value, item.name, _typed(getattr(value, item.name), hints[item.name]))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/market_source.py:137: in _typed
+    return _clone(value)
+           ^^^^^^^^^^^^^
+src/trader_domain/market_source.py:203: in _clone
+    if isinstance(value, Enum):
+       ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.risk.test_market_source_quality_copy.test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters.<locals>.Donor object at 0x7ec542bdb9d0>
+name = '__class__'
+
+    def __getattribute__(self, name: str) -> object:
+        calls.append(name)
+>       raise AssertionError("foreign row getter executed")
+E       AssertionError: foreign row getter executed
+
+tests/unit/risk/test_market_source_quality_copy.py:689: AssertionError
+_ test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[schedule] _
+
+row = 'schedule'
+
+    @pytest.mark.parametrize("row", ["instrument", "schedule"])
+    def test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters(
+        row: str,
+    ) -> None:
+        world = _captured_world()
+        prepared = _prepared_row(world, row)
+        copy_row = quality_source._copy_row_pass
+        calls: list[str] = []
+    
+        class Donor:
+            def __getattribute__(self, name: str) -> object:
+                calls.append(name)
+                raise AssertionError("foreign row getter executed")
+    
+        with pytest.raises(TypeError, match="exact original instrument or schedule pass"):
+            copy_row(Donor())
+        name = "snapshot" if row == "instrument" else "schedule"
+        original = getattr(prepared, name)
+        object.__setattr__(prepared, name, Donor())
+        with pytest.raises((TypeError, ValueError)):
+>           copy_row(prepared)
+
+tests/unit/risk/test_market_source_quality_copy.py:697: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/market_source.py:1197: in _copy_row_pass
+    return _copy_schedule_pass(value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/market_source.py:1188: in _copy_schedule_pass
+    OwnedSchedule(schedule, cast("int", mono), value.read_time_basis, sessions)
+<string>:7: in __init__
+    ???
+src/trader_domain/market_source.py:304: in __post_init__
+    _checked_fields(self)
+src/trader_domain/market_source.py:297: in _checked_fields
+    object.__setattr__(value, item.name, _typed(getattr(value, item.name), hints[item.name]))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/market_source.py:137: in _typed
+    return _clone(value)
+           ^^^^^^^^^^^^^
+src/trader_domain/market_source.py:203: in _clone
+    if isinstance(value, Enum):
+       ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.risk.test_market_source_quality_copy.test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters.<locals>.Donor object at 0x7ec53ef53890>
+name = '__class__'
+
+    def __getattribute__(self, name: str) -> object:
+        calls.append(name)
+>       raise AssertionError("foreign row getter executed")
+E       AssertionError: foreign row getter executed
+
+tests/unit/risk/test_market_source_quality_copy.py:689: AssertionError
+_ test_original_strict_fields_refuse_foreign_getters_and_restore[foreign_nested-instrument] _
+
+subject = 'instrument', damage = 'foreign_nested'
+
+    @pytest.mark.parametrize("subject", ["instrument", "schedule"])
+    @pytest.mark.parametrize("damage", ["foreign_nested", "bool_as_int", "missing"])
+    def test_original_strict_fields_refuse_foreign_getters_and_restore(
+        subject: str, damage: str
+    ) -> None:
+        value = _instrument() if subject == "instrument" else _schedule()
+        kind = type(value)
+        calls: list[str] = []
+    
+        class Foreign:
+            def __getattribute__(self, name: str) -> object:
+                calls.append(name)
+                raise AssertionError("foreign field getter ran")
+    
+        name = (
+            ("snapshot" if subject == "instrument" else "schedule")
+            if damage == "foreign_nested"
+            else ("tracked_since_mono_ns" if subject == "instrument" else "accepted_mono_ns")
+        )
+        original = getattr(value, name)
+        if damage == "missing":
+            object.__delattr__(value, name)
+        else:
+            object.__setattr__(value, name, Foreign() if damage == "foreign_nested" else True)
+        error = ValueError if damage == "missing" else TypeError
+        try:
+            with pytest.raises(error):
+>               _copy_market_value(value, kind)
+
+tests/unit/domain/test_checked_market_copy.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/market_source.py:280: in _copy_market_value
+    return cast("T", _clone(value))
+                     ^^^^^^^^^^^^^
+src/trader_domain/market_source.py:194: in _clone
+    return cast("Callable[..., object]", kind)(**raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:10: in __init__
+    ???
+src/trader_domain/market_source.py:304: in __post_init__
+    _checked_fields(self)
+src/trader_domain/market_source.py:297: in _checked_fields
+    object.__setattr__(value, item.name, _typed(getattr(value, item.name), hints[item.name]))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/market_source.py:137: in _typed
+    return _clone(value)
+           ^^^^^^^^^^^^^
+src/trader_domain/market_source.py:203: in _clone
+    if isinstance(value, Enum):
+       ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.domain.test_checked_market_copy.test_original_strict_fields_refuse_foreign_getters_and_restore.<locals>.Foreign object at 0x7ec542995160>
+name = '__class__'
+
+    def __getattribute__(self, name: str) -> object:
+        calls.append(name)
+>       raise AssertionError("foreign field getter ran")
+E       AssertionError: foreign field getter ran
+
+tests/unit/domain/test_checked_market_copy.py:204: AssertionError
+_ test_original_strict_fields_refuse_foreign_getters_and_restore[foreign_nested-schedule] _
+
+subject = 'schedule', damage = 'foreign_nested'
+
+    @pytest.mark.parametrize("subject", ["instrument", "schedule"])
+    @pytest.mark.parametrize("damage", ["foreign_nested", "bool_as_int", "missing"])
+    def test_original_strict_fields_refuse_foreign_getters_and_restore(
+        subject: str, damage: str
+    ) -> None:
+        value = _instrument() if subject == "instrument" else _schedule()
+        kind = type(value)
+        calls: list[str] = []
+    
+        class Foreign:
+            def __getattribute__(self, name: str) -> object:
+                calls.append(name)
+                raise AssertionError("foreign field getter ran")
+    
+        name = (
+            ("snapshot" if subject == "instrument" else "schedule")
+            if damage == "foreign_nested"
+            else ("tracked_since_mono_ns" if subject == "instrument" else "accepted_mono_ns")
+        )
+        original = getattr(value, name)
+        if damage == "missing":
+            object.__delattr__(value, name)
+        else:
+            object.__setattr__(value, name, Foreign() if damage == "foreign_nested" else True)
+        error = ValueError if damage == "missing" else TypeError
+        try:
+            with pytest.raises(error):
+>               _copy_market_value(value, kind)
+
+tests/unit/domain/test_checked_market_copy.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/market_source.py:280: in _copy_market_value
+    return cast("T", _clone(value))
+                     ^^^^^^^^^^^^^
+src/trader_domain/market_source.py:194: in _clone
+    return cast("Callable[..., object]", kind)(**raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:7: in __init__
+    ???
+src/trader_domain/market_source.py:304: in __post_init__
+    _checked_fields(self)
+src/trader_domain/market_source.py:297: in _checked_fields
+    object.__setattr__(value, item.name, _typed(getattr(value, item.name), hints[item.name]))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/market_source.py:137: in _typed
+    return _clone(value)
+           ^^^^^^^^^^^^^
+src/trader_domain/market_source.py:203: in _clone
+    if isinstance(value, Enum):
+       ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.domain.test_checked_market_copy.test_original_strict_fields_refuse_foreign_getters_and_restore.<locals>.Foreign object at 0x7ec542441940>
+name = '__class__'
+
+    def __getattribute__(self, name: str) -> object:
+        calls.append(name)
+>       raise AssertionError("foreign field getter ran")
+E       AssertionError: foreign field getter ran
+
+tests/unit/domain/test_checked_market_copy.py:204: AssertionError
+_ test_original_strict_fields_refuse_foreign_getters_and_restore[bool_as_int-instrument] _
+
+subject = 'instrument', damage = 'bool_as_int'
+
+    @pytest.mark.parametrize("subject", ["instrument", "schedule"])
+    @pytest.mark.parametrize("damage", ["foreign_nested", "bool_as_int", "missing"])
+    def test_original_strict_fields_refuse_foreign_getters_and_restore(
+        subject: str, damage: str
+    ) -> None:
+        value = _instrument() if subject == "instrument" else _schedule()
+        kind = type(value)
+        calls: list[str] = []
+    
+        class Foreign:
+            def __getattribute__(self, name: str) -> object:
+                calls.append(name)
+                raise AssertionError("foreign field getter ran")
+    
+        name = (
+            ("snapshot" if subject == "instrument" else "schedule")
+            if damage == "foreign_nested"
+            else ("tracked_since_mono_ns" if subject == "instrument" else "accepted_mono_ns")
+        )
+        original = getattr(value, name)
+        if damage == "missing":
+            object.__delattr__(value, name)
+        else:
+            object.__setattr__(value, name, Foreign() if damage == "foreign_nested" else True)
+        error = ValueError if damage == "missing" else TypeError
+        try:
+>           with pytest.raises(error):
+                 ^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE TypeError
+
+tests/unit/domain/test_checked_market_copy.py:218: Failed
+_ test_original_strict_fields_refuse_foreign_getters_and_restore[bool_as_int-schedule] _
+
+subject = 'schedule', damage = 'bool_as_int'
+
+    @pytest.mark.parametrize("subject", ["instrument", "schedule"])
+    @pytest.mark.parametrize("damage", ["foreign_nested", "bool_as_int", "missing"])
+    def test_original_strict_fields_refuse_foreign_getters_and_restore(
+        subject: str, damage: str
+    ) -> None:
+        value = _instrument() if subject == "instrument" else _schedule()
+        kind = type(value)
+        calls: list[str] = []
+    
+        class Foreign:
+            def __getattribute__(self, name: str) -> object:
+                calls.append(name)
+                raise AssertionError("foreign field getter ran")
+    
+        name = (
+            ("snapshot" if subject == "instrument" else "schedule")
+            if damage == "foreign_nested"
+            else ("tracked_since_mono_ns" if subject == "instrument" else "accepted_mono_ns")
+        )
+        original = getattr(value, name)
+        if damage == "missing":
+            object.__delattr__(value, name)
+        else:
+            object.__setattr__(value, name, Foreign() if damage == "foreign_nested" else True)
+        error = ValueError if damage == "missing" else TypeError
+        try:
+>           with pytest.raises(error):
+                 ^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE TypeError
+
+tests/unit/domain/test_checked_market_copy.py:218: Failed
+_ test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-child-session] _
+
+row = 'session', damage = 'malformed-child'
+
+    @pytest.mark.parametrize("row", ["session", "series"])
+    @pytest.mark.parametrize("damage", ["missing", "malformed-child", "malformed-scalar"])
+    def test_nested_checked_copy_preserves_missing_and_malformed_original_refusal(
+        row: str,
+        damage: str,
+    ) -> None:
+        world, original = _nested_checked_original(row)
+        finance = world.finance()
+        if damage == "missing":
+            shell = object.__new__(type(original))
+            with pytest.raises(ValueError, match="original declared dataclass field is missing"):
+                quality_source._clone(shell)
+        else:
+            name = (
+                ("state" if row == "session" else "closed")
+                if damage == "malformed-child"
+                else ("received_mono_ns" if row == "session" else "count")
+            )
+            retained = getattr(original, name)
+            object.__setattr__(original, name, None if damage == "malformed-child" else True)
+            try:
+>               with pytest.raises(TypeError, match="exact original"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE TypeError
+
+tests/unit/risk/test_market_source_quality_copy.py:1148: Failed
+_ test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-scalar-session] _
+
+row = 'session', damage = 'malformed-scalar'
+
+    @pytest.mark.parametrize("row", ["session", "series"])
+    @pytest.mark.parametrize("damage", ["missing", "malformed-child", "malformed-scalar"])
+    def test_nested_checked_copy_preserves_missing_and_malformed_original_refusal(
+        row: str,
+        damage: str,
+    ) -> None:
+        world, original = _nested_checked_original(row)
+        finance = world.finance()
+        if damage == "missing":
+            shell = object.__new__(type(original))
+            with pytest.raises(ValueError, match="original declared dataclass field is missing"):
+                quality_source._clone(shell)
+        else:
+            name = (
+                ("state" if row == "session" else "closed")
+                if damage == "malformed-child"
+                else ("received_mono_ns" if row == "session" else "count")
+            )
+            retained = getattr(original, name)
+            object.__setattr__(original, name, None if damage == "malformed-child" else True)
+            try:
+>               with pytest.raises(TypeError, match="exact original"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE TypeError
+
+tests/unit/risk/test_market_source_quality_copy.py:1148: Failed
+_ test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-scalar-series] _
+
+row = 'series', damage = 'malformed-scalar'
+
+    @pytest.mark.parametrize("row", ["session", "series"])
+    @pytest.mark.parametrize("damage", ["missing", "malformed-child", "malformed-scalar"])
+    def test_nested_checked_copy_preserves_missing_and_malformed_original_refusal(
+        row: str,
+        damage: str,
+    ) -> None:
+        world, original = _nested_checked_original(row)
+        finance = world.finance()
+        if damage == "missing":
+            shell = object.__new__(type(original))
+            with pytest.raises(ValueError, match="original declared dataclass field is missing"):
+                quality_source._clone(shell)
+        else:
+            name = (
+                ("state" if row == "session" else "closed")
+                if damage == "malformed-child"
+                else ("received_mono_ns" if row == "session" else "count")
+            )
+            retained = getattr(original, name)
+            object.__setattr__(original, name, None if damage == "malformed-child" else True)
+            try:
+>               with pytest.raises(TypeError, match="exact original"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE TypeError
+
+tests/unit/risk/test_market_source_quality_copy.py:1148: Failed
+_ test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner[instrument] _
+
+row = 'instrument'
+
+    @pytest.mark.parametrize("row", ["instrument", "schedule"])
+    def test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner(
+        row: str,
+    ) -> None:
+        world = _captured_world()
+        with _watch_row_copies(row) as observed:
+            _drive_row(world, row)
+        delta = observed.delta
+        assert delta is not None
+        invocation = delta.completion.invocation
+        assert invocation.ended
+        root = world.bundle.repository._capture_root()
+        finance = world.finance()
+        assert (
+            world.source._controller._publish(world.source, invocation.expected_root, delta)
+            is MarketSourcePublishStatus.STALE
+        )
+        # Single writer: only the controller's fixed producer publishes into its Root.
+>       with pytest.raises(TypeError, match="fixed native owner"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/risk/test_market_source_quality_copy.py:626: Failed
+_ test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner[schedule] _
+
+row = 'schedule'
+
+    @pytest.mark.parametrize("row", ["instrument", "schedule"])
+    def test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner(
+        row: str,
+    ) -> None:
+        world = _captured_world()
+        with _watch_row_copies(row) as observed:
+            _drive_row(world, row)
+        delta = observed.delta
+        assert delta is not None
+        invocation = delta.completion.invocation
+        assert invocation.ended
+        root = world.bundle.repository._capture_root()
+        finance = world.finance()
+        assert (
+            world.source._controller._publish(world.source, invocation.expected_root, delta)
+            is MarketSourcePublishStatus.STALE
+        )
+        # Single writer: only the controller's fixed producer publishes into its Root.
+>       with pytest.raises(TypeError, match="fixed native owner"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/risk/test_market_source_quality_copy.py:626: Failed
+_ test_series_pass_mirrors_owned_series_and_candle_field_types_are_plain_classes _
+
+    def test_series_pass_mirrors_owned_series_and_candle_field_types_are_plain_classes() -> None:
+        # _copy_series_pass reads the pass by the OwnedSeries field names, so a field declared only
+        # on the pass would be dropped silently; bar reuse compares exact field types, so a string
+        # or generic Candle annotation would silently disable it.
+>       assert tuple(item.name for item in fields(_SeriesPassUpdate)) == _SERIES_FIELDS
+E       AssertionError: assert ('key', 'timeframe', 'closed', 'count', 'first_open_ms', 'last_open_ms', 'gaps', 'incomplete', 'facts', 'original_observed_mono_ns', 'contract_price', 'mutant_extra') == ('key', 'timeframe', 'closed', 'count', 'first_open_ms', 'last_open_ms', 'gaps', 'incomplete', 'facts', 'original_observed_mono_ns', 'contract_price')
+E         
+E         Left contains one more item: 'mutant_extra'
+E         
+E         Full diff:
+E           (
+E               'key',
+E               'timeframe',
+E               'closed',
+E               'count',
+E               'first_open_ms',
+E               'last_open_ms',
+E               'gaps',
+E               'incomplete',
+E               'facts',
+E               'original_observed_mono_ns',
+E               'contract_price',
+E         +     'mutant_extra',
+E           )
+
+tests/unit/domain/test_checked_market_copy.py:230: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[instrument]
+FAILED tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[schedule]
+FAILED tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[foreign_nested-instrument]
+FAILED tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[foreign_nested-schedule]
+FAILED tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[bool_as_int-instrument]
+FAILED tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[bool_as_int-schedule]
+FAILED tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-child-session]
+FAILED tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-scalar-session]
+FAILED tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-scalar-series]
+FAILED tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner[instrument]
+FAILED tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner[schedule]
+FAILED tests/unit/domain/test_checked_market_copy.py::test_series_pass_mirrors_owned_series_and_candle_field_types_are_plain_classes
+12 failed, 5 passed in 5.79s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T23:46:29.704056+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 163780, "steps": {"snapshot": {"exit": 0, "seconds": 65.6, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 7.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 12, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[instrument]", "kind": "failed", "fingerprint": "3e8b027d11da09cdddf24ab87d4399cc9a8bf61a18a502b0ea82c14d053e649a", "lines": ["E       AssertionError: foreign row getter executed"]}, {"id": "tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[schedule]", "kind": "failed", "fingerprint": "3e8b027d11da09cdddf24ab87d4399cc9a8bf61a18a502b0ea82c14d053e649a", "lines": ["E       AssertionError: foreign row getter executed"]}, {"id": "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[foreign_nested-instrument]", "kind": "failed", "fingerprint": "a8d004164175d6028664fb320fbc41f82f571849172dc679216241bb99f3ce3c", "lines": ["E       AssertionError: foreign field getter ran"]}, {"id": "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[foreign_nested-schedule]", "kind": "failed", "fingerprint": "a8d004164175d6028664fb320fbc41f82f571849172dc679216241bb99f3ce3c", "lines": ["E       AssertionError: foreign field getter ran"]}, {"id": "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[bool_as_int-instrument]", "kind": "failed", "fingerprint": "21b8eec058b7d2fa15aaf70bc1b8ada5245bc7d56a2caa77554d2c5d9a8d6ca4", "lines": ["E           Failed: DID NOT RAISE TypeError"]}, {"id": "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[bool_as_int-schedule]", "kind": "failed", "fingerprint": "21b8eec058b7d2fa15aaf70bc1b8ada5245bc7d56a2caa77554d2c5d9a8d6ca4", "lines": ["E           Failed: DID NOT RAISE TypeError"]}, {"id": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-child-session]", "kind": "failed", "fingerprint": "45ff7d9bd2a7c2063bd8570e49394e3c6ef81a6ac49c064455527b83fed0f7e5", "lines": ["E               Failed: DID NOT RAISE TypeError"]}, {"id": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-scalar-session]", "kind": "failed", "fingerprint": "45ff7d9bd2a7c2063bd8570e49394e3c6ef81a6ac49c064455527b83fed0f7e5", "lines": ["E               Failed: DID NOT RAISE TypeError"]}, {"id": "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-scalar-series]", "kind": "failed", "fingerprint": "45ff7d9bd2a7c2063bd8570e49394e3c6ef81a6ac49c064455527b83fed0f7e5", "lines": ["E               Failed: DID NOT RAISE TypeError"]}, {"id": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner[instrument]", "kind": "failed", "fingerprint": "d51f3ba312c2fad49d624dba92e0800938aac949561c0ffbb459ea4be27bb8f6", "lines": ["E       Failed: DID NOT RAISE TypeError"]}, {"id": "tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner[schedule]", "kind": "failed", "fingerprint": "d51f3ba312c2fad49d624dba92e0800938aac949561c0ffbb459ea4be27bb8f6", "lines": ["E       Failed: DID NOT RAISE TypeError"]}, {"id": "tests/unit/domain/test_checked_market_copy.py::test_series_pass_mirrors_owned_series_and_candle_field_types_are_plain_classes", "kind": "failed", "fingerprint": "c9e200cee71a96cbc5030cae1cae2874e7813c63f3513bc77848a457d50fa710", "lines": ["E       AssertionError: assert ('key', 'timeframe', 'closed', 'count', 'first_open_ms', 'last_open_ms', 'gaps', 'incomplete', 'facts', 'original_observed_mono_ns', 'contract_price', 'mutant_extra') == ('key', 'timeframe', 'closed', 'count', 'first_open_ms', 'last_open_ms', 'gaps', 'incomplete', 'facts', 'original_observed_mono_ns', 'contract_price')", "E", "E         Left contains one more item: 'mutant_extra'", "E", "E         Full diff:", "E           (", "E               'key',", "E               'timeframe',", "E               'closed',", "E               'count',", "E               'first_open_ms',", "E               'last_open_ms',", "E               'gaps',", "E               'incomplete',", "E               'facts',", "E               'original_observed_mono_ns',", "E               'contract_price',", "E         +     'mutant_extra',", "E           )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[instrument]
+  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[schedule]
+  - failed: tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[foreign_nested-instrument]
+  - failed: tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[foreign_nested-schedule]
+  - failed: tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[bool_as_int-instrument]
+  - failed: tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[bool_as_int-schedule]
+  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-child-session]
+  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-scalar-session]
+  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-scalar-series]
+  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner[instrument]
+  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner[schedule]
+  - failed: tests/unit/domain/test_checked_market_copy.py::test_series_pass_mirrors_owned_series_and_candle_field_types_are_plain_classes
+RED DIAG-S01R-MUT3-A: pytest-A: 13 finding(s)

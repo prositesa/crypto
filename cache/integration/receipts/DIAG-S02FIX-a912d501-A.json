@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-12/_wf/pg-a912d501",
+ "label": "DIAG-S02FIX-a912d501-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S02FIX-a912d501-A",
+  "--",
+  "tests/unit/store/test_native_store_health.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T23:21:50Z",
+  "head": "a912d501035fab54f98df5f0a09e8bbe9cc874f6",
+  "tree": "3c322da4bd1c888bd9284c13de6fecb9c27ddafb",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "801a5ad7d71beb322e043a10fb9362c6dbd19e7f22c6353115b58dc835d9ad9b"
+ },
+ "after": {
+  "utc": "2026-11-19T23:23:05Z",
+  "head": "a912d501035fab54f98df5f0a09e8bbe9cc874f6",
+  "tree": "3c322da4bd1c888bd9284c13de6fecb9c27ddafb",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "801a5ad7d71beb322e043a10fb9362c6dbd19e7f22c6353115b58dc835d9ad9b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S02FIX-a912d501-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_native_store_health.py
+..............F..                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_actual_owned_chain_failure_requires_real_repair_and_reopen ________
+
+data_dir = PosixPath('/scratch/basetemp/test_actual_owned_chain_failur0/data')
+
+    def test_actual_owned_chain_failure_requires_real_repair_and_reopen(data_dir: Path) -> None:
+        with _owner(data_dir) as owner:
+            _append(owner, "ORIGINAL")
+            path = owner.settings.path
+            with closing(sqlite3.connect(path, autocommit=True)) as foreign:
+                trigger = foreign.execute(
+                    "SELECT sql FROM sqlite_schema WHERE type='trigger' AND name='audit_log_no_update'"
+                ).fetchone()
+                assert trigger is not None
+                assert type(trigger[0]) is str
+                foreign.execute("DROP TRIGGER audit_log_no_update")
+                foreign.execute("UPDATE audit_log SET action='tampered' WHERE seq=1")
+                foreign.execute(trigger[0])  # Restore the exact original schema, not a relaxed guard.
+            with pytest.raises(AuditIntegrityError, match="AUDIT_ROW_CHANGED"):
+                owner.call(lambda writer: AuditLog(writer, owner.clock).verify_new())
+>           assert owner.health_snapshot() == (True, False)
+E           assert (True, True) == (True, False)
+E             
+E             At index 1 diff: True != False
+E             
+E             Full diff:
+E               (
+E                   True,
+E             -     False,
+E             +     True,
+E               )
+
+tests/unit/store/test_native_store_health.py:312: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_native_store_health.py::test_actual_owned_chain_failure_requires_real_repair_and_reopen
+1 failed, 16 passed in 41.34s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T23:30:42.188976+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 139536, "steps": {"snapshot": {"exit": 0, "seconds": 80.2, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 43.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 16}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_native_store_health.py::test_actual_owned_chain_failure_requires_real_repair_and_reopen", "kind": "failed", "fingerprint": "1e8a9e20bfb164e182e1367a5cb89200a6eb3879fb853ab272925872df487d3b", "lines": ["E           assert (True, True) == (True, False)", "E", "E             At index 1 diff: True != False", "E", "E             Full diff:", "E               (", "E                   True,", "E             -     False,", "E             +     True,", "E               )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/store/test_native_store_health.py::test_actual_owned_chain_failure_requires_real_repair_and_reopen
+RED DIAG-S02MUT4-c11afaf4-A: pytest-A: 2 finding(s)

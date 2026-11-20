@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-12/_wf/pg-93ea5b95",
+ "label": "DIAG-S02MUT1-93ea5b95-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S02MUT1-93ea5b95-A",
+  "--",
+  "tests/unit/store/test_native_store_health.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T23:23:40Z",
+  "head": "93ea5b95daddaad062c7fc403ab75e25cc27bdd7",
+  "tree": "c10e5337748d7923fab7c35ddabd0d69f1d2c8ff",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "bc052003a73121d62b081ead7254f938dabf01253356f242f985630593fc2cd0"
+ },
+ "after": {
+  "utc": "2026-11-19T23:25:39Z",
+  "head": "93ea5b95daddaad062c7fc403ab75e25cc27bdd7",
+  "tree": "c10e5337748d7923fab7c35ddabd0d69f1d2c8ff",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "bc052003a73121d62b081ead7254f938dabf01253356f242f985630593fc2cd0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/store/test_native_store_health.py::test_native_corruption_code_latches_integrity_and_audit_until_reopen[corrupt]",
+  "  - failed: tests/unit/store/test_native_store_health.py::test_native_corruption_code_latches_integrity_and_audit_until_reopen[notadb]",
+  "  - failed: tests/unit/store/test_native_store_health.py::test_native_corruption_code_latches_integrity_and_audit_until_reopen[corrupt-index]",
+  "RED DIAG-S02MUT1-93ea5b95-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-14/_wf/pg-943098b3",
+ "label": "DIAG-S01R-MNCAS-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01R-MNCAS-A",
+  "--",
+  "tests/unit/ctl/test_native_quality_producer.py::test_a_root_published_during_the_controller_copy_survives_the_native_install",
+  "tests/unit/ctl/test_native_quality_producer.py::test_genuine_other_root_winner_stales_native_pass_even_with_same_market_leaf"
+ ],
+ "before": {
+  "utc": "2026-11-19T23:44:13Z",
+  "head": "943098b31542697b465f898590ad9506b75a10a9",
+  "tree": "d3769c09e63a5803b0126c330269cbb037d59645",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "5c714c377d3bfb73c24975aababd59bc3ab9d5b9dbc15dd0ab65ff95dd45148c"
+ },
+ "after": {
+  "utc": "2026-11-19T23:45:39Z",
+  "head": "943098b31542697b465f898590ad9506b75a10a9",
+  "tree": "d3769c09e63a5803b0126c330269cbb037d59645",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "5c714c377d3bfb73c24975aababd59bc3ab9d5b9dbc15dd0ab65ff95dd45148c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/ctl/test_native_quality_producer.py::test_a_root_published_during_the_controller_copy_survives_the_native_install[clock]",
+  "  - failed: tests/unit/ctl/test_native_quality_producer.py::test_a_root_published_during_the_controller_copy_survives_the_native_install[closure]",
+  "RED DIAG-S01R-MNCAS-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

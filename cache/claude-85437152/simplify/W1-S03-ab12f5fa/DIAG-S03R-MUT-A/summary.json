@@ -1,0 +1,92 @@
+{
+ "label": "DIAG-S03R-MUT-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_unstarted_execution_refuses_every_entry_before_any_work",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_released_original_recovery_refuses_a_second_recovery",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_closed_execution_refuses_entries_and_keeps_its_retirement_result",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_failed_original_pre_s9_recovery_drains_the_original_task",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work"
+ ],
+ "started_utc": "2026-11-19T23:54:23.805158+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 281460,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 77.0,
+   "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}",
+   "files": 2597,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 7.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 89.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_unstarted_execution_refuses_every_entry_before_any_work",
+      "kind": "failed",
+      "fingerprint": "044f84bbfb48b3f29c10d480e0cb19649cae723ec15828a92f8cd68b18fcedc6",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'PAPER_EXECUTION_ORIGINAL_MANUAL_REQUEST_REQUIRED'",
+       "E     Actual message: 'PAPER_EXECUTION_PUBLIC_OBSERVATION_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_released_original_recovery_refuses_a_second_recovery",
+      "kind": "failed",
+      "fingerprint": "48f200bf9350b3167e9e8fa6c9764ae40c5d90663d107333e6115b6c17f57569",
+      "lines": [
+       "E   Failed: DID NOT RAISE NativePaperExecutionUnavailable"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_closed_execution_refuses_entries_and_keeps_its_retirement_result",
+      "kind": "failed",
+      "fingerprint": "48f200bf9350b3167e9e8fa6c9764ae40c5d90663d107333e6115b6c17f57569",
+      "lines": [
+       "E   Failed: DID NOT RAISE NativePaperExecutionUnavailable"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_failed_original_pre_s9_recovery_drains_the_original_task",
+      "kind": "failed",
+      "fingerprint": "00487f131c3f881368874c1901e433a334364acd1dcc7cf4758a00058f4d66ad",
+      "lines": [
+       "E   RuntimeError: actual original pre-S9 recovery failure"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

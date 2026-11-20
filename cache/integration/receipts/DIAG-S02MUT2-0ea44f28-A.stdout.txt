@@ -1,0 +1,62 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_native_store_health.py
+..........F......                                                        [100%]
+=================================== FAILURES ===================================
+_ test_native_corruption_code_latches_integrity_and_audit_until_reopen[corrupt-index] _
+
+data_dir = PosixPath('/scratch/basetemp/test_native_corruption_code_la2/data')
+code = 779, after_error = (False, False), after_append = (False, False)
+
+    @pytest.mark.parametrize(
+        ("code", "after_error", "after_append"),
+        [
+            pytest.param(sqlite3.SQLITE_CORRUPT, (False, False), (False, False), id="corrupt"),
+            pytest.param(sqlite3.SQLITE_NOTADB, (False, False), (False, False), id="notadb"),
+            # An extended result code: the latch reads its primary byte (779 & 0xFF == CORRUPT).
+            pytest.param(
+                sqlite3.SQLITE_CORRUPT_INDEX, (False, False), (False, False), id="corrupt-index"
+            ),
+            pytest.param(sqlite3.SQLITE_BUSY, (True, None), (True, True), id="busy"),
+        ],
+    )
+    def test_native_corruption_code_latches_integrity_and_audit_until_reopen(
+        data_dir: Path,
+        code: int,
+        after_error: tuple[bool | None, bool | None],
+        after_append: tuple[bool | None, bool | None],
+    ) -> None:
+        with _owner(data_dir) as owner:
+            assert owner.health_snapshot() == (True, None)
+            error = sqlite3.DatabaseError("database disk image is malformed")
+            error.sqlite_errorcode = code
+    
+            def refuse(_writer: WriterConnection) -> None:
+                raise error
+    
+            # The error passes through the Writer job's own sqlite3.Error handler.
+            with pytest.raises(sqlite3.DatabaseError) as caught:
+                owner.call(refuse)
+            assert caught.value is error
+>           assert owner.health_snapshot() == after_error
+E           assert (True, None) == (False, False)
+E             
+E             At index 0 diff: True != False
+E             
+E             Full diff:
+E               (
+E             -     False,
+E             -     False,
+E             +     True,
+E             +     None,
+E               )
+
+tests/unit/store/test_native_store_health.py:240: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_native_store_health.py::test_native_corruption_code_latches_integrity_and_audit_until_reopen[corrupt-index]
+1 failed, 16 passed in 37.23s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T23:26:01.922829+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 139800, "steps": {"snapshot": {"exit": 0, "seconds": 63.3, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 39.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 16}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_native_store_health.py::test_native_corruption_code_latches_integrity_and_audit_until_reopen[corrupt-index]", "kind": "failed", "fingerprint": "59f39eb5f12353681bcc7d6d1ddb9e548ca5da779f97d4ecebefd1e4b12e00fc", "lines": ["E           assert (True, None) == (False, False)", "E", "E             At index 0 diff: True != False", "E", "E             Full diff:", "E               (", "E             -     False,", "E             -     False,", "E             +     True,", "E             +     None,", "E               )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/store/test_native_store_health.py::test_native_corruption_code_latches_integrity_and_audit_until_reopen[corrupt-index]
+RED DIAG-S02MUT2-0ea44f28-A: pytest-A: 2 finding(s)

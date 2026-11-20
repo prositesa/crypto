@@ -1,0 +1,52 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-14/_wf/pg-40e73221",
+ "label": "DIAG-S01R-MUT3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01R-MUT3-A",
+  "--",
+  "tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters",
+  "tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore",
+  "tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal",
+  "tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner",
+  "tests/unit/domain/test_checked_market_copy.py::test_series_pass_mirrors_owned_series_and_candle_field_types_are_plain_classes"
+ ],
+ "before": {
+  "utc": "2026-11-19T23:46:23Z",
+  "head": "40e73221e57c2187f35879446bc12f05f9116b69",
+  "tree": "1311d3276b0e63bc966775e474d969a9ab477879",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "bf28d1f382cb947b48222d9e7c9f4d5024dac68ef4c79cc977c3e27a1ac67658"
+ },
+ "after": {
+  "utc": "2026-11-19T23:47:46Z",
+  "head": "40e73221e57c2187f35879446bc12f05f9116b69",
+  "tree": "1311d3276b0e63bc966775e474d969a9ab477879",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "bf28d1f382cb947b48222d9e7c9f4d5024dac68ef4c79cc977c3e27a1ac67658"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[schedule]",
+  "  - failed: tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[foreign_nested-instrument]",
+  "  - failed: tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[foreign_nested-schedule]",
+  "  - failed: tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[bool_as_int-instrument]",
+  "  - failed: tests/unit/domain/test_checked_market_copy.py::test_original_strict_fields_refuse_foreign_getters_and_restore[bool_as_int-schedule]",
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-child-session]",
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-scalar-session]",
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_nested_checked_copy_preserves_missing_and_malformed_original_refusal[malformed-scalar-series]",
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner[instrument]",
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner[schedule]",
+  "  - failed: tests/unit/domain/test_checked_market_copy.py::test_series_pass_mirrors_owned_series_and_candle_field_types_are_plain_classes",
+  "RED DIAG-S01R-MUT3-A: pytest-A: 13 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

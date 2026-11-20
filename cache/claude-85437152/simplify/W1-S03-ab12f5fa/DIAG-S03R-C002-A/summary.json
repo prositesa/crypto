@@ -1,0 +1,104 @@
+{
+ "label": "DIAG-S03R-C002-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work",
+  "failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+ ],
+ "started_utc": "2026-11-19T23:44:45.191373+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 298460,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 64.8,
+   "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}",
+   "files": 2597,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 180.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+      "kind": "failed",
+      "fingerprint": "dac99f2a51b13ad39782349ff0639d96fccb4446292cb61c0492749cd3740643",
+      "lines": [
+       "E   trader.sys.service.paper_execution.NativePaperExecutionUnavailable: PAPER_EXECUTION_PUBLIC_KEYS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "kind": "failed",
+      "fingerprint": "45a03038a71abbe3cd5de9554e3bc5ca78a2302afa2abf9408b902a1762ebe64",
+      "lines": [
+       "E   AssertionError: assert ['quiesce_economic', 'quiesce_economic', 'stop', 'quiesce', 'close'] == ['quiesce_economic', 'stop', 'quiesce', 'close']",
+       "E",
+       "E     At index 1 diff: 'quiesce_economic' != 'stop'",
+       "E     Left contains one more item: 'close'",
+       "E",
+       "E     Full diff:",
+       "E       [",
+       "E     +     'quiesce_economic',",
+       "E           'quiesce_economic',",
+       "E           'stop',",
+       "E           'quiesce',",
+       "E           'close',",
+       "E       ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

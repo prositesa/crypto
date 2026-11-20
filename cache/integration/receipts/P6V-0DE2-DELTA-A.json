@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_747d2e08-30f-6/_wf/pg-0de2073a",
+ "label": "P6V-0DE2-DELTA-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P6V-0DE2-DELTA-A",
+  "--",
+  "tests/unit/scaffold/test_linux_gate_precondition.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T23:36:22Z",
+  "head": "0de2073a2c3143e229b4e368206d48a5969ac738",
+  "tree": "90715cbef35bcaabcedc819d880a1de64ce99318",
+  "status_porcelain": [],
+  "tracked_files": 2587,
+  "tracked_index_sha256": "14658fe4744a3aa9564bbe53048a266952dd8d5906d55dae5a8bfec400441377"
+ },
+ "after": {
+  "utc": "2026-11-19T23:37:06Z",
+  "head": "0de2073a2c3143e229b4e368206d48a5969ac738",
+  "tree": "90715cbef35bcaabcedc819d880a1de64ce99318",
+  "status_porcelain": [],
+  "tracked_files": 2587,
+  "tracked_index_sha256": "14658fe4744a3aa9564bbe53048a266952dd8d5906d55dae5a8bfec400441377"
+ },
+ "scope": {
+  "base": "ac76787598",
+  "delta": true,
+  "required": [
+   "tests/unit/scaffold/test_linux_gate_precondition.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN P6V-0DE2-DELTA-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

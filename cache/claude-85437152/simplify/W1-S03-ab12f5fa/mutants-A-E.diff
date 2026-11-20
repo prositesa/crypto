@@ -1,0 +1,52 @@
+diff --git a/src/trader/sys/service/paper_execution.py b/src/trader/sys/service/paper_execution.py
+index 3185714446..06c4e06ead 100644
+--- a/src/trader/sys/service/paper_execution.py
++++ b/src/trader/sys/service/paper_execution.py
+@@ -236,8 +236,7 @@ class NativePaperExecution:
+     def _current(self, *, retiring: bool = False) -> None:
+         if asyncio.get_running_loop() is not self._loop:
+             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_LOOP_REQUIRED")
+-        if self._closed and not retiring:
+-            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_CLOSED")
++        # MUTANT-D: closed refusal dropped
+ 
+     def _is_closed(self) -> bool:
+         # Read after each await: retirement can close this owner while it is suspended.
+@@ -254,9 +253,7 @@ class NativePaperExecution:
+             self._recovery = self._loop.create_task(self._engine.resume())
+             self._requests.add(self._recovery)
+             self._recovery.add_done_callback(_task_finished)
+-        elif self._recovery not in self._requests:
+-            # Once only: a successful recovery was released; a failed one stays retained.
+-            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED")
++        # MUTANT-E: once-only recovery refusal dropped
+         recovery = self._recovery
+         await asyncio.shield(recovery)
+         self._current()
+@@ -405,7 +402,7 @@ class NativePaperExecution:
+     def _admit(self, intent: TradeIntent, deadline_ns: int) -> None:
+         self._current()
+         if (
+-            not self._started
++            False  # MUTANT-C: not self._started dropped
+             or type(intent) is not TradeIntent
+             or intent.book is not RiskBook.PAPER
+             or intent.origin is not IntentOrigin.MANUAL
+@@ -435,7 +432,7 @@ class NativePaperExecution:
+     async def _retain[T](self, operation: Coroutine[object, object, T]) -> T:
+         requests = self._requests
+         task = self._loop.create_task(operation)
+-        requests.add(task)
++        # MUTANT-B: requests.add dropped
+         # Observe logging only. The SAME ledger retains the actual Task/result
+         # until the waiting caller receives it or physical retirement drains it.
+         task.add_done_callback(_task_finished)
+@@ -546,7 +543,7 @@ class NativePaperExecution:
+             outcomes = await asyncio.gather(
+                 *(asyncio.shield(task) for task in tasks), return_exceptions=True
+             )
+-            errors.extend(value for value in outcomes if isinstance(value, BaseException))
++            del outcomes  # MUTANT-A: errors.extend dropped
+         if (
+             self._recovery is not None
+             or self._startup is not None

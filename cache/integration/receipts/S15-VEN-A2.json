@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-9/_wf/pg-a7e0be1d",
+ "label": "S15-VEN-A2",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "S15-VEN-A2",
+  "--",
+  "tests/architecture/test_venue_static.py",
+  "tests/unit/domain/test_venues.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T23:03:41Z",
+  "head": "a7e0be1d8ce440526dfd62046d6dd0edd35cab5f",
+  "tree": "5ceceae71f45816ff989f607fb741094aff04410",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "b0a623439f79825db4db11c464fa5f7edeb7e794ef898e6030f410127a9c4927"
+ },
+ "after": {
+  "utc": "2026-11-19T23:05:15Z",
+  "head": "a7e0be1d8ce440526dfd62046d6dd0edd35cab5f",
+  "tree": "5ceceae71f45816ff989f607fb741094aff04410",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "b0a623439f79825db4db11c464fa5f7edeb7e794ef898e6030f410127a9c4927"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN S15-VEN-A2: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

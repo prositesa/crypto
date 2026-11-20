@@ -1,0 +1,57 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-16/_wf/pg-ab12f5fa",
+ "label": "DIAG-S03R-AB12-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S03R-AB12-A",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+  "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work",
+  "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+  "tests/unit/service/test_default_paper_execution.py::test_unstarted_execution_refuses_every_entry_before_any_work",
+  "tests/unit/service/test_default_paper_execution.py::test_released_original_recovery_refuses_a_second_recovery",
+  "tests/unit/service/test_default_paper_execution.py::test_closed_execution_refuses_entries_and_keeps_its_retirement_result",
+  "tests/unit/service/test_default_paper_execution.py::test_failed_original_pre_s9_recovery_drains_the_original_task"
+ ],
+ "before": {
+  "utc": "2026-11-19T23:49:27Z",
+  "head": "ab12f5fa7d4312247d21c8071ae32f61a0ab1cbe",
+  "tree": "5de7ed89dbdcbffa93b2e78871ee3d937238cb10",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "cb52a504938a67d67801e379bfb2b88e306355a16d98029ed8f7988404454016"
+ },
+ "after": {
+  "utc": "2026-11-19T23:53:45Z",
+  "head": "ab12f5fa7d4312247d21c8071ae32f61a0ab1cbe",
+  "tree": "5de7ed89dbdcbffa93b2e78871ee3d937238cb10",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "cb52a504938a67d67801e379bfb2b88e306355a16d98029ed8f7988404454016"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+  "RED DIAG-S03R-AB12-A: pytest-A: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

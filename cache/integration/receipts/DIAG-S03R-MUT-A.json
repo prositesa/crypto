@@ -1,0 +1,53 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-16/_wf/mut-e655d164",
+ "label": "DIAG-S03R-MUT-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S03R-MUT-A",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_default_paper_execution.py::test_unstarted_execution_refuses_every_entry_before_any_work",
+  "tests/unit/service/test_default_paper_execution.py::test_released_original_recovery_refuses_a_second_recovery",
+  "tests/unit/service/test_default_paper_execution.py::test_closed_execution_refuses_entries_and_keeps_its_retirement_result",
+  "tests/unit/service/test_default_paper_execution.py::test_failed_original_pre_s9_recovery_drains_the_original_task",
+  "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work"
+ ],
+ "before": {
+  "utc": "2026-11-19T23:54:17Z",
+  "head": "e655d164eae9b8cb8a7b721f179fa52ea2dfe9f7",
+  "tree": "5d956801d3dd0470d34d448881364916e373ec38",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "7a6383a533d81d286fe1ca36730dc185061db15bf711bcbf6eda5b9199a50cb4"
+ },
+ "after": {
+  "utc": "2026-11-19T23:57:18Z",
+  "head": "e655d164eae9b8cb8a7b721f179fa52ea2dfe9f7",
+  "tree": "5d956801d3dd0470d34d448881364916e373ec38",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "7a6383a533d81d286fe1ca36730dc185061db15bf711bcbf6eda5b9199a50cb4"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - BTCUSDT",
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_unstarted_execution_refuses_every_entry_before_any_work",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_released_original_recovery_refuses_a_second_recovery",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_closed_execution_refuses_entries_and_keeps_its_retirement_result",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_failed_original_pre_s9_recovery_drains_the_original_task",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work",
+  "RED DIAG-S03R-MUT-A: pytest-A: 7 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

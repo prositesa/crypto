@@ -1,0 +1,58 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-7/_wf/pg-8ff19f5e",
+ "label": "DIAG-S07-8ff19f5e-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S07-8ff19f5e-A",
+  "--",
+  "tests/architecture/test_venue_static.py",
+  "tests/unit/service/test_paper_clock.py",
+  "tests/unit/service/test_native_paper_market_clock.py",
+  "tests/unit/service/test_paper_funding.py",
+  "tests/unit/service/test_paper_funding_cut_currentness.py",
+  "tests/unit/transport/test_paper_funding_provenance.py",
+  "tests/unit/service/test_native_paper_financial_source.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_primary_observed.py",
+  "tests/unit/service/test_native_paper_initial_state.py",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+  "tests/unit/service/test_native_paper_economic_operation.py",
+  "tests/unit/service/test_paper_profiles.py",
+  "tests/unit/service/test_native_paper_receiver_reads.py",
+  "tests/unit/service/test_native_paper_contract_prices.py",
+  "tests/unit/service/test_native_paper_query_lifecycle.py",
+  "tests/unit/service/test_native_paper_system_journal.py",
+  "tests/unit/service/test_native_paper_inputs.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "tests/unit/service/test_native_paper_system_settings.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T23:02:30Z",
+  "head": "8ff19f5e3738f9420e6e325a90a3822b3a6a0858",
+  "tree": "27f62c4bb5deb93d828b446df74c0b7e8ae7586a",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "0227b0b41b0e399da3fe5234276dd4af8df01f6382c4d799c68dab21858b7783"
+ },
+ "after": {
+  "utc": "2026-11-19T23:18:07Z",
+  "head": "8ff19f5e3738f9420e6e325a90a3822b3a6a0858",
+  "tree": "27f62c4bb5deb93d828b446df74c0b7e8ae7586a",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "0227b0b41b0e399da3fe5234276dd4af8df01f6382c4d799c68dab21858b7783"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit -9",
+  "  - step pytest-A wrote no pytest report (exit -9): its tests were not judged",
+  "RED DIAG-S07-8ff19f5e-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

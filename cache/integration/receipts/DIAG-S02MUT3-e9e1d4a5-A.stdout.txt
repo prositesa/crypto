@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_native_store_health.py
+............F....                                                        [100%]
+=================================== FAILURES ===================================
+______ test_known_integrity_failure_cannot_clear_without_original_reopen _______
+
+data_dir = PosixPath('/scratch/basetemp/test_known_integrity_failure_c0/data')
+
+    def test_known_integrity_failure_cannot_clear_without_original_reopen(data_dir: Path) -> None:
+        with _owner(data_dir) as owner:
+            _damage_existing_cursor(owner)
+            with pytest.raises(StoreError, match="quick_check refused"):
+                owner.call(lambda writer: writer._quick_check())
+>           assert owner.health_snapshot()[0] is False
+E           assert True is False
+
+tests/unit/store/test_native_store_health.py:251: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_native_store_health.py::test_known_integrity_failure_cannot_clear_without_original_reopen
+1 failed, 16 passed in 38.06s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T23:28:15.279165+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 139732, "steps": {"snapshot": {"exit": 0, "seconds": 69.5, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 40.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 16}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_native_store_health.py::test_known_integrity_failure_cannot_clear_without_original_reopen", "kind": "failed", "fingerprint": "d1db333a3e309bf873879b20bc3644554dc86e08d50f61f578e8b32dd57e2a98", "lines": ["E           assert True is False"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/store/test_native_store_health.py::test_known_integrity_failure_cannot_clear_without_original_reopen
+RED DIAG-S02MUT3-e9e1d4a5-A: pytest-A: 2 finding(s)

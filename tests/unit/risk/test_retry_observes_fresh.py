@@ -10,7 +10,9 @@ attempts are unchanged, and ``_ATTEMPTS`` still bounds them.
 
 from __future__ import annotations
 
+import ast
 import asyncio
+import inspect
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
@@ -140,3 +142,63 @@ def test_without_an_observation_the_recheck_attempts_are_unchanged() -> None:
     answer, calls = _run_recheck(rereads=1, observe=False)
     assert calls == ["successor", "redecide", "redecide"]
     assert answer == "prior"
+
+
+_GUARD_AGE_NS = 3_000_000_000  # the unchanged guard facts age
+
+
+def _tx1_guard(*, publishing: bool) -> tuple[str, list[str]]:
+    """TX1 (owner 20261122): measured DIAG-PATHNEXT-8860617f-B, the guard facts were 4.054 s old
+    at the retained TX1 read. A delay longer than the guard age passes between the recheck and
+    TX1; the actual ``_observe_before_entry_lease`` runs the caller's observation, which reads
+    the market's own publication time (never a restamp), and the TX1 read then judges it."""
+    calls: list[str] = []
+    market = {"now": 10_000_000_000, "published": 10_000_000_000, "observed": 10_000_000_000}
+
+    async def observation() -> None:
+        calls.append("observe")
+        market["observed"] = market["published"]
+
+    async def scenario() -> str:
+        market["now"] += _GUARD_AGE_NS + 1_000_000_000
+        if publishing:
+            market["published"] = market["now"]
+        with retry_observation(observation):
+            await engine_module._observe_before_entry_lease()
+        calls.append("tx1_read")
+        age = market["now"] - market["observed"]
+        return "REFUSED_STALE_GUARD" if age > _GUARD_AGE_NS else "PASSED"
+
+    return asyncio.run(scenario()), calls
+
+
+def test_a_delay_before_tx1_longer_than_the_guard_age_still_passes_with_its_observation() -> None:
+    verdict, calls = _tx1_guard(publishing=True)
+    assert verdict == "PASSED"
+    assert calls == ["observe", "tx1_read"]
+
+
+def test_a_genuinely_stale_market_still_refuses_at_tx1() -> None:
+    verdict, calls = _tx1_guard(publishing=False)
+    assert verdict == "REFUSED_STALE_GUARD"
+    assert calls == ["observe", "tx1_read"]
+
+
+def test_the_native_entry_preparation_observes_before_it_takes_the_lease() -> None:
+    """The actual RiskEngine.prepared_entry awaits the observation right before it enters
+    _prepare_native_paper_entry (which takes the admission lease). Mutant: drop it -> RED."""
+    tree = ast.parse(inspect.getsource(engine_module))
+    found = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == "prepared_entry"
+    ]
+    assert found
+    body = found[0].body
+    index = next(
+        i
+        for i, statement in enumerate(body)
+        if isinstance(statement, ast.AsyncWith)
+        and ast.unparse(statement.items[0].context_expr).startswith("_prepare_native_paper_entry(")
+    )
+    assert ast.unparse(body[index - 1]) == "await _observe_before_entry_lease()"

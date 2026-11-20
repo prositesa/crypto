@@ -144,6 +144,18 @@ book admission it needs itself, so the retry judges a fresh observation and neve
 start-of-submit facts. Unset (None) everywhere else: those paths are unchanged."""
 
 
+async def _observe_before_entry_lease() -> None:
+    """FRESH-FACTS-AT-RECHECK-20261121, extended to TX1 (owner 20261122): the caller's
+    production market observation runs once before the native entry preparation takes the book
+    admission lease (which the observation takes itself), so the guard facts the retained TX1
+    read judges under the lease come from it. Measured before: guard age 0.875 s at the intake,
+    1.718 s at the recheck and 4.054 s at the TX1 read against 3 s (DIAG-PATHNEXT-8860617f-B).
+    Without an observation in scope nothing runs; every limit is unchanged."""
+    observe = _RETRY_OBSERVATION.get()
+    if observe is not None:
+        await observe()
+
+
 @contextmanager
 def retry_observation(observe: Callable[[], Awaitable[object]]) -> Iterator[None]:
     """Run one evaluation with ``observe`` as its fresh observation after a Stale commit."""
@@ -3436,6 +3448,7 @@ def _build_native_paper_preparation_body(
         guard()
         if _prepare_native_paper_entry is not wrapper:
             raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        await _observe_before_entry_lease()
         async with _prepare_native_paper_entry(self, intent) as prepared:
             yield prepared
 

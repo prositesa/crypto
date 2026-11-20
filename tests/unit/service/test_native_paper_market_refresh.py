@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.service import test_native_paper_economic_currentness as currentness
 from tests.unit.service import test_native_paper_initial_state as initial_cases
 from tests.unit.service import test_native_paper_operating_recovery as recovery_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
@@ -42,7 +43,7 @@ from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.risk_state import StateStatus
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Iterator
+    from collections.abc import AsyncIterator, Callable, Iterator
     from pathlib import Path
     from types import CodeType
 
@@ -882,5 +883,182 @@ def test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or
             # The manual Native hub is stopped before its old repository closes.
             # The original public Memory-source remains alive for fresh startup.
             await _reopen_original_flat_market(case, initial_inputs, expected)
+
+    asyncio.run(scenario())
+
+
+def test_actual_market_refresh_refuses_another_real_runtime_and_keeps_saved(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """refresh_market and observe_flat_market act only for the Source's bound runtime. A second
+    real NativePaperRuntime over the same Store and Source refuses before any work and leaves
+    venue._saved unchanged. Deleting the bound-runtime check turns this RED (refresh_market then
+    refuses for the missing PRIMARY, observe_flat_market runs)."""
+
+    async def scenario() -> None:
+        async with _actual_never_primary_flat(initial_inputs, monkeypatch) as actual:
+            case = actual.original.active.case
+            venue = actual.original.plans._owned().venue
+            saved, census = venue._saved, await physical_census(case)
+            bound = case.runtime
+            assert bound._store is not None
+            other = NativePaperRuntime(
+                bound._settings,
+                bound._store,
+                bound._clock_config,
+                financial_policy=case.financial.policy,
+                financial_source=case.financial,
+            )
+            try:
+                for operation in (
+                    case.financial.refresh_market,
+                    case.financial.observe_flat_market,
+                ):
+                    with pytest.raises(
+                        NativePaperFinancialUnavailableError,
+                        match=r"^PAPER_MARKET_BOUND_CALLER_REQUIRED$",
+                    ):
+                        await operation(other, deadline_ns=_deadline(actual))
+            finally:
+                await other.close()
+            assert venue._saved is saved
+            assert await physical_census(case) == census
+            assert not case.owner._works
+
+    asyncio.run(scenario())
+
+
+@contextmanager
+def _at_first_pending_check(change: Callable[[], None]) -> Iterator[list[str]]:
+    """Run one producer change at the first original _market_pending_current, and record
+    whether the original operation constructor (_new_market_operation) is entered after it."""
+    pending = defining_source._market_pending_current.__code__
+    constructor = defining_source.NativePaperFinancialSource._new_market_operation.__code__
+    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    assert available
+    tool = available[0]
+    seen: list[str] = []
+
+    def started(actual: CodeType, offset: int) -> None:
+        del offset
+        if actual is pending and not seen:
+            seen.append("pending")
+            change()
+        elif actual is constructor:
+            seen.append("constructor")
+
+    sys.monitoring.use_tool_id(tool, "actual-market-pending-currentness")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        for code in (pending, constructor):
+            sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+        yield seen
+    finally:
+        for code in (pending, constructor):
+            sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(tool)
+
+
+@pytest.mark.parametrize("publication", ["clock", "economic"])
+def test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_new_machine(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, publication: str
+) -> None:
+    """PRICE-MOVES at _market_pending_current: a clock-only Root publication after the pending
+    capture is not a refusal (the operation is constructed), while a machine installed as an
+    economic FULL installs it refuses before any operation exists. Re-adding the Root pointer
+    check turns the clock case RED; deleting the machine CAS turns the economic case RED."""
+
+    async def scenario() -> None:
+        async with _actual_never_primary_flat(initial_inputs, monkeypatch) as actual:
+            case = actual.original.active.case
+            venue = actual.original.plans._owned().venue
+            saved, repository = venue._saved, case.owner
+            successor = currentness._SuccessorMachine(repository)
+
+            def clock_only() -> None:
+                # A clock part publication over the same financial parts, under the same lock,
+                # as OwnedClockController.probe_once installs one.
+                with repository._publication:
+                    latest = repository._root
+                    repository._root = replace(latest, clock=replace(latest.clock))
+
+            change = clock_only if publication == "clock" else successor.install
+            try:
+                with _at_first_pending_check(change) as seen:
+                    (result,) = await asyncio.gather(
+                        case.financial.observe_flat_market(
+                            case.runtime, deadline_ns=_deadline(actual)
+                        ),
+                        return_exceptions=True,
+                    )
+            finally:
+                successor.restore()
+            await case.financial.quiesce_economic()
+            if publication == "clock":
+                assert seen == ["pending", "constructor"], (seen, repr(result))
+                assert str(result) != "PAPER_MARKET_ADMISSION_CHANGED"
+            else:
+                assert seen == ["pending"], (seen, repr(result))
+                assert type(result) is NativePaperFinancialUnavailableError, repr(result)
+                assert str(result) == "PAPER_MARKET_ADMISSION_CHANGED"
+                assert venue._saved is saved
+            assert not venue._lock.locked()
+
+    asyncio.run(scenario())
+
+
+@contextmanager
+def _capture_market_operation() -> Iterator[list[defining_source._MarketOperation]]:
+    code = defining_source._market_current.__code__
+    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    assert available
+    tool = available[0]
+    captured: list[defining_source._MarketOperation] = []
+
+    def started(actual: CodeType, offset: int) -> None:
+        del offset
+        frame = sys._getframe(1)
+        assert frame.f_code is actual
+        assert actual is code
+        if not captured:
+            captured.append(frame.f_locals["operation"])
+
+    sys.monitoring.use_tool_id(tool, "actual-market-operation-capture")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+        yield captured
+    finally:
+        sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(tool)
+
+
+def test_actual_retired_market_operation_is_no_longer_issued(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Debt-registry membership is the issuance: once its own cleanup retired it, a genuine
+    market operation refuses as PAPER_MARKET_OPERATION_ORIGIN_CHANGED. Deleting the
+    issued-membership check turns this RED (its retired pending then refuses instead)."""
+
+    async def scenario() -> None:
+        async with _actual_never_primary_flat(initial_inputs, monkeypatch) as actual:
+            case = actual.original.active.case
+            with _capture_market_operation() as captured:
+                await asyncio.gather(
+                    case.financial.observe_flat_market(case.runtime, deadline_ns=_deadline(actual)),
+                    return_exceptions=True,
+                )
+            await case.financial.quiesce_economic()
+            assert len(captured) == 1, "the original market operation was never issued"
+            operation = captured[0]
+            assert type(operation) is defining_source._MarketOperation
+            assert operation.phase.reaped
+            with pytest.raises(
+                NativePaperFinancialUnavailableError,
+                match=r"^PAPER_MARKET_OPERATION_ORIGIN_CHANGED$",
+            ):
+                defining_source._market_issued(case.financial, case.paper, operation)
 
     asyncio.run(scenario())

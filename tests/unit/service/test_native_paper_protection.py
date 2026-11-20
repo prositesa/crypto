@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.service import test_native_paper_economic_currentness as currentness
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
 from tests.unit.service.test_native_paper_initial_state import physical_census
@@ -26,7 +27,11 @@ from trader.risk.memory_store import InvalidCommit
 from trader.store import Store, core_database_settings
 from trader.store.repos import paper_protection as defining_protection
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
-from trader.sys.service import paper_protection_records, paper_protection_source
+from trader.sys.service import (
+    paper_financial_source,
+    paper_protection_records,
+    paper_protection_source,
+)
 from trader.sys.service.paper_service import _providers
 from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import SystemClock
@@ -555,3 +560,40 @@ def test_actual_protection_census_ordering_checks_both_heap_phases_on_real_clock
             next(ordering)
         assert drain_refused.value is original
         assert writer.query("SELECT count(*) FROM protection_key_fixture") == [(100000,)]
+
+
+def test_actual_economic_cleanup_retires_the_protection_witness_after_the_barrier(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """SHIM-UNTIL-S10: _retain_protection_operation writes one _ECONOMIC_ORIGINS witness per
+    protection operation, and the shared _run_economic cleanup must pop it after the physical
+    barrier, or the operation and its Writer/Store graph stay reachable. A real protection TX2
+    needs a filled PRIMARY this fixture cannot reach, so the SYSTEM leverage operation runs the
+    same original cleanup with the witness written exactly as the protection Source writes it.
+    Deleting the pop turns this RED: the test holds the operation, so a weak key alone never
+    retires it."""
+
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            system_cases._actual_setting_chain(
+                active, initial_inputs, observe_cost=False
+            ) as actual,
+        ):
+            await currentness._approved_setting(actual)
+            origins = paper_financial_source._ECONOMIC_ORIGINS
+            fields = paper_financial_source._ECONOMIC_OPERATION_FIELDS
+
+            def witness(operation: paper_financial_source._EconomicOperation) -> None:
+                origins[operation] = tuple(getattr(operation, name) for name in fields)
+
+            observed = await currentness._run_setting(actual, currentness._Hooks(at_start=witness))
+            (operation,) = observed.operations
+            assert operation.phase.reaped
+            _origin, binding = paper_financial_source._economic_bound(active.case.financial)
+            assert binding.economic is not None
+            assert id(operation) not in binding.economic.issued
+            assert operation not in origins
+
+    asyncio.run(scenario())

@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -22,6 +23,7 @@ from tests.unit.ctl import test_market_loopback_hub as peer
 from tests.unit.marketdata.support import run_async
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.sys.service import paper_funding
 from trader.sys.service.paper_funding import (
     NativePaperFunding,
     NativePaperFundingCut,
@@ -34,6 +36,7 @@ from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
+    from types import CodeType
 
     from trader_domain.market_models import SymbolSnapshot
 
@@ -248,6 +251,22 @@ def test_real_same_material_rest_refresh_keeps_a_young_cut_valid(
     run_async(scenario())
 
 
+def _newer_settled_print(case: _Case, changes: list[tuple[object, str, object]]) -> None:
+    """A newer settled print for the SAME next settlement: the cadence stays consistent
+    (next - last == last - first), so only the settled-print part of the period moves."""
+    history = case.owner._origin.history[BTC]
+    first, last = history.observation.page.rows
+    step_ms = 1000
+    changes.extend(
+        (
+            (first, "funding_time_ms", first.funding_time_ms),
+            (last, "funding_time_ms", last.funding_time_ms),
+        )
+    )
+    object.__setattr__(last, "funding_time_ms", last.funding_time_ms + step_ms)
+    object.__setattr__(first, "funding_time_ms", first.funding_time_ms + 2 * step_ms)
+
+
 @contextmanager
 def _one_native_material_change(case: _Case, damage: str) -> Iterator[None]:
     root = case.source._controller._capture()
@@ -293,6 +312,8 @@ def _one_native_material_change(case: _Case, damage: str) -> Iterator[None]:
                 continue
             changes.append((mark, "next_funding_ms", mark.next_funding_ms))
             object.__setattr__(mark, "next_funding_ms", mark.next_funding_ms + period)
+    elif damage == "newer_settled_print":
+        _newer_settled_print(case, changes)
     else:
         assert damage == "record"
         raw = case.source._hub_required()._store.snapshot(BTC.symbol)
@@ -310,9 +331,10 @@ def _one_native_material_change(case: _Case, damage: str) -> Iterator[None]:
             object.__setattr__(target, field, original)
 
 
-@pytest.mark.parametrize(
-    "damage", ["generation", "connection_name", "record", "same_rates_new_period"]
-)
+_NEW_PERIOD = ("same_rates_new_period", "newer_settled_print")
+
+
+@pytest.mark.parametrize("damage", ["generation", "connection_name", "record", *_NEW_PERIOD])
 def test_moved_native_data_keeps_a_young_cut_but_a_new_settlement_period_refuses(
     monkeypatch: pytest.MonkeyPatch, damage: str
 ) -> None:
@@ -322,7 +344,7 @@ def test_moved_native_data_keeps_a_young_cut_but_a_new_settlement_period_refuses
         async with _actual_wire(monkeypatch) as case:
             cut = _cut(case)
             with _one_native_material_change(case, damage):
-                if damage == "same_rates_new_period":
+                if damage in _NEW_PERIOD:
                     with pytest.raises(
                         PaperFundingUnavailableError,
                         match=r"^PAPER_FUNDING_CUT_NO_LONGER_CURRENT$",
@@ -398,5 +420,91 @@ def test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks(
             fresh = _cut(case)
             assert fresh is not cut
             assert fresh.mono_ns > cut.mono_ns
+
+    run_async(scenario())
+
+
+def test_a_newer_hub_mark_than_the_published_root_keeps_a_young_cut_valid(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PRICE-MOVES: the hub store may hold a mark the Root has not published yet; the cut is
+    judged on the published Root and its age, never refused because the hub moved on."""
+
+    async def scenario() -> None:
+        async with _actual_wire(monkeypatch) as case:
+            cut = _cut(case)
+            store = case.source._hub_required()._store
+            raw, published = store.snapshot(BTC.symbol), _published(case)
+            assert raw is not None
+            assert raw.mark is not None
+            assert raw.mark_received_mono_ns is not None
+            assert published is not None
+            newer = replace(
+                raw,
+                mark=replace(raw.mark, event_ms=raw.mark.event_ms + 1),
+                mark_received_mono_ns=raw.mark_received_mono_ns + 1,
+            )
+            # No await until restoration: the hub cannot apply a frame in between.
+            store._snapshots[BTC.symbol] = newer
+            try:
+                assert _published(case) is published
+                assert published.mark != newer.mark
+                assert case.clock.monotonic_ns() - cut.mono_ns <= MAX_AGE_NS
+                case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+                assert case.owner.capture(max_age_ns=MAX_AGE_NS).periods == cut.periods
+            finally:
+                store._snapshots[BTC.symbol] = raw
+            case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+
+    run_async(scenario())
+
+
+@contextmanager
+def _republish_root_during_point(case: _Case) -> Iterator[list[object]]:
+    """Republish the controller's Root (same content, new identity, as every clock or market
+    publication does) while the funding owner is inside _point, after it captured the Root and
+    the clock and before its bracket read. Only that one call, on this thread."""
+    bracket = SystemClock.read_bracket.__code__
+    point = paper_funding._point.__code__
+    repository = case.source._controller._repository
+    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
+    assert available
+    tool = available[0]
+    replaced: list[object] = []
+
+    def started(actual: CodeType, offset: int) -> None:
+        del offset
+        if actual is not bracket or replaced or sys._getframe(2).f_code is not point:
+            return
+        with repository._publication:
+            before = repository._root
+            repository._root = replace(before)
+        replaced.append(before)
+
+    sys.monitoring.use_tool_id(tool, "funding-point-root-republication")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        sys.monitoring.set_local_events(tool, bracket, sys.monitoring.events.PY_START)
+        yield replaced
+    finally:
+        sys.monitoring.set_local_events(tool, bracket, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(tool)
+
+
+def test_a_root_republished_during_the_point_keeps_the_point_valid(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PRICE-MOVES: a Root republished while the point is read is not a refusal; the point keeps
+    the Root and clock it captured, and the cut stays judged by age and period."""
+
+    async def scenario() -> None:
+        async with _actual_wire(monkeypatch) as case:
+            cut = _cut(case)
+            with _republish_root_during_point(case) as replaced:
+                case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
+            assert len(replaced) == 1
+            assert case.source._controller._capture() is not replaced[0]
+            case.owner.validate(cut, max_age_ns=MAX_AGE_NS)
 
     run_async(scenario())

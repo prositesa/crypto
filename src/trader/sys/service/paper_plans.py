@@ -34,6 +34,7 @@ from trader.config.keys import (
 from trader.execution.engine import ExecEngine
 from trader.execution.intake import IntakeResult, IntentIntake
 from trader.marketdata.session import MarketHub
+from trader.risk.commit_admission import same_financial_root
 from trader.risk.engine import (
     _NATIVE_PAPER_ENTRY_PREPARATION,
     _NATIVE_PAPER_SETTING_READ_COMPLETION,
@@ -382,9 +383,13 @@ class NativePaperPlans:
         _read_operations(owner.repository)
         _original(configuration, _CONFIGURATION)
         now_mono = _MONO(owner.source.clock)
+        # PRICE-MOVES-LIMIT-ORDERS-20261119: a clock, market or quality publication during
+        # the awaited capture replaces the Root pointer without changing its financial content
+        # (measured: "root_ne= True" alone refused the first TX1 plan, NTC.STALE_MARKET_DATA);
+        # only a financial change (another decision, fill, expiry or economic FULL) refuses.
         if (
             asyncio.current_task() is not task
-            or root_capture(owner.repository) is not root
+            or not same_financial_root(root_capture(owner.repository), root)
             or _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is not configuration
             or configuration._epoch is not configuration_epoch
             or _held(owner, approved) is not held

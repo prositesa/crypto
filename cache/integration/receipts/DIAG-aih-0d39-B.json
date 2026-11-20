@@ -1,0 +1,54 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a54b5935ab09d3188/_wf/pg-0d39953a",
+ "label": "DIAG-aih-0d39-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-aih-0d39-B",
+  "--",
+  "tests/unit/brain/test_health.py",
+  "tests/unit/risk/test_ai_health_fallback.py",
+  "tests/unit/service/test_native_paper_ai_health.py",
+  "tests/unit/service/test_native_store_operating.py",
+  "tests/unit/service/test_operating_reader.py",
+  "tests/unit/config",
+  "tests/unit/ctl/test_risk_command.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T15:31:32Z",
+  "head": "0d39953abf090ae4c33b7b68b0c3c6490cea088f",
+  "tree": "bb959f72053f5189015ec7c3b51670b16b514cb1",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "afcbb6ed141b59e1f6ef8dee643eb0b4623a22113529bc30dae3c07a1933f025"
+ },
+ "after": {
+  "utc": "2026-11-20T15:37:37Z",
+  "head": "0d39953abf090ae4c33b7b68b0c3c6490cea088f",
+  "tree": "bb959f72053f5189015ec7c3b51670b16b514cb1",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "afcbb6ed141b59e1f6ef8dee643eb0b4623a22113529bc30dae3c07a1933f025"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/brain/test_health.py::test_n2_evidence_older_than_the_limit_does_not_count",
+  "  - failed: tests/unit/brain/test_health.py::test_n3_a_brain_inside_the_recover_hold_does_not_count",
+  "  - failed: tests/unit/brain/test_health.py::test_n4_a_brain_out_of_ok_does_not_count[quota]",
+  "  - failed: tests/unit/brain/test_health.py::test_n4_a_brain_out_of_ok_does_not_count[sign-in-needed]",
+  "  - failed: tests/unit/brain/test_health.py::test_n4_a_brain_out_of_ok_does_not_count[error]",
+  "  - failed: tests/unit/brain/test_health.py::test_n4_a_brain_out_of_ok_does_not_count[disabled]",
+  "  - failed: tests/unit/brain/test_health.py::test_n5_the_only_brains_malformed_answer_is_reported_until_a_parsed_one[check]",
+  "  - failed: tests/unit/brain/test_health.py::test_n5_the_only_brains_malformed_answer_is_reported_until_a_parsed_one[result]",
+  "  - failed: tests/unit/brain/test_health.py::test_n6_a_malformed_brain_beside_a_healthy_one_reports_no_malformed_fact",
+  "  - failed: tests/unit/brain/test_health.py::test_n8_a_broken_or_closed_journal_is_unknown",
+  "  - failed: tests/unit/brain/test_health.py::test_n9_only_the_account_in_effect_counts",
+  "RED DIAG-aih-0d39-B: pytest-B: 15 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

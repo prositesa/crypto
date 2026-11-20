@@ -1,0 +1,106 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_health.py -k n5_real
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores _
+
+tmp_path = PosixPath('/scratch/basetemp/test_n5_real_malformed_answer_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b2dd3fcd480>
+
+    def test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        root = status_data.provision_owned_status_files(tmp_path, monkeypatch)
+    
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with _journal(tmp_path, clock) as journal:
+                runtime = runner.owner(journal, clock, charter=True)
+                health = _producer(journal, clock)
+                async with status_data.owned_runtime(runtime, root, tmp_path) as owner_data:
+                    channel = runner.Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    await runtime.start()
+                    canary = connected.probe(clock)
+                    accepted = runtime.submit(canary)
+                    await asyncio.wait_for(channel.sent.get(), WAIT_S)
+                    runtime.receive(session, connected.answer(clock, canary))
+                    await accepted
+                    clock.advance_ns(HOLD_NS)
+                    assert health.facts() == HEALTHY
+                    malformed = json.dumps({"not": "a forecast"})
+                    parsed = json.dumps(packs.forecast_answer(packs.evidence_pack()))
+                    for attempt, text in enumerate((malformed, parsed), start=1):
+                        job = _decision_job(clock, connected.account, attempt)
+                        future = runtime.submit(job)
+                        await _sent_or_refused(channel, future)
+                        runtime.receive(
+                            session,
+                            connected.answer(
+                                clock,
+                                job,
+                                output_json=text,
+                                output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                            ),
+                        )
+                        await future
+                        record = journal.replay()[-1].record
+                        assert type(record) is AiCallRecord
+                        if attempt == 1:
+                            # Fixture qualification: the runtime's own check judged it malformed.
+                            assert record.check is CheckStatus.ABSTAIN
+                            assert record.check_reason is not None
+                            assert record.check_reason.ntc_name == NTC_MALFORMED_AI_RESPONSE
+                            assert health.facts() == MALFORMED
+                            assert AI_CODES.issubset(_with_facts(health.facts())[1])
+                        else:
+                            assert record.check is CheckStatus.PARSED
+                            assert health.facts() == HEALTHY
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_health.py:331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_health.py:306: in run
+    await _sent_or_refused(channel, future)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+channel = <tests.unit.brain.test_runtime.Channel object at 0x7b2dcf6874d0>
+future = <Future finished exception=RuntimeRefusedError('PROV.PACING_DEFERRED')>
+
+    async def _sent_or_refused(channel: runner.Channel, future: asyncio.Future[CallReceipt]) -> None:
+        """Wait for the dispatched frame; a refusal before dispatch is reported with its outcome."""
+        sent = asyncio.ensure_future(channel.sent.get())
+        try:
+            done, _ = await asyncio.wait(
+                {sent, future}, timeout=WAIT_S, return_when=asyncio.FIRST_COMPLETED
+            )
+            if sent in done:
+                return
+            if future in done:
+                outcome = "cancelled" if future.cancelled() else repr(future.exception())
+>               raise AssertionError(f"refused before dispatch: {outcome}")
+E               AssertionError: refused before dispatch: RuntimeRefusedError('PROV.PACING_DEFERRED')
+
+tests/unit/brain/test_health.py:260: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_health.py::test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores
+1 failed, 18 deselected in 4.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T15:42:39.423637+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 184460, "steps": {"snapshot": {"exit": 0, "seconds": 91.3, "tail": "{\"files\": 2612, \"directories\": 203, \"skipped\": 0}", "files": 2612, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 18, "failures": [{"id": "tests/unit/brain/test_health.py::test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores", "kind": "failed", "fingerprint": "a1258df87bd3809577ec0754daad5512e0a3c05baf319cc05657e0faf44b28a2", "lines": ["E               AssertionError: refused before dispatch: RuntimeRefusedError('PROV.PACING_DEFERRED')"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_health.py::test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores
+RED DIAG-aih-9833-B: pytest-B: 3 finding(s)

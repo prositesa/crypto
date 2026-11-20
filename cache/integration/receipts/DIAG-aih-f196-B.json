@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a54b5935ab09d3188/_wf/pg-f1963558",
+ "label": "DIAG-aih-f196-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-aih-f196-B",
+  "--",
+  "tests/unit/brain/test_health.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T15:39:08Z",
+  "head": "f1963558e5996e50bd4eb6c5790fd2ef5d33f897",
+  "tree": "55e573a3c433059539013b7ddc6b5c5eefedd81f",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "ab67f2511ba6c82bc949fb6361798537a7c0806a32913e20e2d47236aad964f4"
+ },
+ "after": {
+  "utc": "2026-11-20T15:41:14Z",
+  "head": "f1963558e5996e50bd4eb6c5790fd2ef5d33f897",
+  "tree": "55e573a3c433059539013b7ddc6b5c5eefedd81f",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "ab67f2511ba6c82bc949fb6361798537a7c0806a32913e20e2d47236aad964f4"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/brain/test_health.py::test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores",
+  "RED DIAG-aih-f196-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

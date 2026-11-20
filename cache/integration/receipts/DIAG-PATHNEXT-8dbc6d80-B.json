@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-8dbc6d80",
+ "label": "DIAG-PATHNEXT-8dbc6d80-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-PATHNEXT-8dbc6d80-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "-s",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-20T15:16:09Z",
+  "head": "8dbc6d80873d7408b9e7699e5ad6efa065b35abc",
+  "tree": "83d85e568b330d96df3b423c4a618e4a97e8d231",
+  "status_porcelain": [],
+  "tracked_files": 2608,
+  "tracked_index_sha256": "c744c252a90185e72e9dae26256bc04b0a4ace5feddb97395fe03b07384402f5"
+ },
+ "after": {
+  "utc": "2026-11-20T15:18:40Z",
+  "head": "8dbc6d80873d7408b9e7699e5ad6efa065b35abc",
+  "tree": "83d85e568b330d96df3b423c4a618e4a97e8d231",
+  "status_porcelain": [],
+  "tracked_files": 2608,
+  "tracked_index_sha256": "c744c252a90185e72e9dae26256bc04b0a4ace5feddb97395fe03b07384402f5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "RED DIAG-PATHNEXT-8dbc6d80-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

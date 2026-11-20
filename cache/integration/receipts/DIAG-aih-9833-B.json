@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a54b5935ab09d3188/_wf/pg-98330fca",
+ "label": "DIAG-aih-9833-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-aih-9833-B",
+  "--",
+  "tests/unit/brain/test_health.py",
+  "-k",
+  "n5_real"
+ ],
+ "before": {
+  "utc": "2026-11-20T15:42:34Z",
+  "head": "98330fcaa6f8cd52cb68ec6a1fad9d2a50ba8746",
+  "tree": "23b91b5d857a5bd3e69cd6505da8d23c27b240ff",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "b518ee2817d695784e25e1dcf26a169e2559b5988ea76f5ad15e040c4e4827cf"
+ },
+ "after": {
+  "utc": "2026-11-20T15:44:19Z",
+  "head": "98330fcaa6f8cd52cb68ec6a1fad9d2a50ba8746",
+  "tree": "23b91b5d857a5bd3e69cd6505da8d23c27b240ff",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "b518ee2817d695784e25e1dcf26a169e2559b5988ea76f5ad15e040c4e4827cf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/brain/test_health.py::test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores",
+  "RED DIAG-aih-9833-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

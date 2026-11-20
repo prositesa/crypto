@@ -1,0 +1,197 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_health.py
+.F.................                                                      [100%]Future exception was never retrieved
+future: <Future finished exception=RuntimeRefusedError('PROV.PACING_DEFERRED')>
+trader.agent.brain.runtime.RuntimeRefusedError: PROV.PACING_DEFERRED
+
+=================================== FAILURES ===================================
+_ test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores _
+
+fut = <coroutine object Queue.get at 0x769ea85e1a80>, timeout = 30.0
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x769ea875e210 maxsize=0 tasks=3>
+
+    async def get(self):
+        """Remove and return an item from the queue.
+    
+        If queue is empty, wait until an item is available.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        while self.empty():
+            if self._is_shutdown and self.empty():
+                raise QueueShutDown
+            getter = self._get_loop().create_future()
+            self._getters.append(getter)
+            try:
+>               await getter
+E               asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/queues.py:186: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_n5_real_malformed_answer_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x769ea8843e10>
+
+    def test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        root = status_data.provision_owned_status_files(tmp_path, monkeypatch)
+    
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with _journal(tmp_path, clock) as journal:
+                runtime = runner.owner(journal, clock, charter=True)
+                health = _producer(journal, clock)
+                async with status_data.owned_runtime(runtime, root, tmp_path) as owner_data:
+                    channel = runner.Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    await runtime.start()
+                    canary = connected.probe(clock)
+                    accepted = runtime.submit(canary)
+                    await asyncio.wait_for(channel.sent.get(), WAIT_S)
+                    runtime.receive(session, connected.answer(clock, canary))
+                    await accepted
+                    clock.advance_ns(HOLD_NS)
+                    assert health.facts() == HEALTHY
+                    malformed = json.dumps({"not": "a forecast"})
+                    parsed = json.dumps(packs.forecast_answer(packs.evidence_pack()))
+                    for attempt, text in enumerate((malformed, parsed), start=1):
+                        job = _decision_job(clock, connected.account, attempt)
+                        future = runtime.submit(job)
+                        await asyncio.wait_for(channel.sent.get(), WAIT_S)
+                        runtime.receive(
+                            session,
+                            connected.answer(
+                                clock,
+                                job,
+                                output_json=text,
+                                output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                            ),
+                        )
+                        await future
+                        record = journal.replay()[-1].record
+                        assert type(record) is AiCallRecord
+                        if attempt == 1:
+                            # Fixture qualification: the runtime's own check judged it malformed.
+                            assert record.check is CheckStatus.ABSTAIN
+                            assert record.check_reason is not None
+                            assert record.check_reason.ntc_name == NTC_MALFORMED_AI_RESPONSE
+                            assert health.facts() == MALFORMED
+                            assert AI_CODES.issubset(_with_facts(health.facts())[1])
+                        else:
+                            assert record.check is CheckStatus.PARSED
+                            assert health.facts() == HEALTHY
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_health.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_health.py:287: in run
+    await asyncio.wait_for(channel.sent.get(), WAIT_S)
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x769ea8a3b1c0>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_health.py::test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores
+1 failed, 18 passed in 35.95s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T15:39:13.716833+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 184388, "steps": {"snapshot": {"exit": 0, "seconds": 80.6, "tail": "{\"files\": 2612, \"directories\": 203, \"skipped\": 0}", "files": 2612, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 38.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 18}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_health.py::test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores", "kind": "failed", "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_health.py::test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_restores
+RED DIAG-aih-f196-B: pytest-B: 2 finding(s)

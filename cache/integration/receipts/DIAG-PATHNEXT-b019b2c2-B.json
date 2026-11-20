@@ -1,0 +1,51 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-b019b2c2",
+ "label": "DIAG-PATHNEXT-b019b2c2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-PATHNEXT-b019b2c2-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/ctl/test_native_risk_config_source.py::test_original_native_active_selection_is_detached_without_new_source_reads",
+  "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_projection_binds_original_risk_models_and_eight_control_units",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-20T21:12:37Z",
+  "head": "b019b2c23819e9992b80c120ff121c153d8301e3",
+  "tree": "1177a7386cb11ed7a67355f7012ed926581d26d5",
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "a7ce778d555c975c7c8d4cf0b2a8814ab6b7da279bb6f7c87d06ccec88fcbd1b"
+ },
+ "after": {
+  "utc": "2026-11-20T21:17:13Z",
+  "head": "b019b2c23819e9992b80c120ff121c153d8301e3",
+  "tree": "1177a7386cb11ed7a67355f7012ed926581d26d5",
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "a7ce778d555c975c7c8d4cf0b2a8814ab6b7da279bb6f7c87d06ccec88fcbd1b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "RED DIAG-PATHNEXT-b019b2c2-B: pytest-B: 7 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

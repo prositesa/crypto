@@ -1,0 +1,58 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-f7d610dc",
+ "label": "BASE2-f7d610dc-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "BASE2-f7d610dc-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+  "tests/unit/store/test_e4_migrate.py::test_actual_schema_is_strict_full_checksummed_and_idempotent",
+  "tests/unit/store/test_e4_repositories.py::test_generic_repository_allow_list_names_only_unowned_tables",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement",
+  "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+  "tests/unit/store/test_paper_protection_history.py::test_genuine_unfilled_primary_history_does_not_query_pending_or_fabricate_protection",
+  "tests/unit/store/test_risk_publication.py::test_forward_core3_keeps_original_migration_and_audit_bytes",
+  "tests/unit/paper/test_financial_schema_adapters.py::test_proxy_policy_builds_only_required_final_root_adapter",
+  "tests/unit/paper/test_financial_schema_adapters.py::test_original_final_strict_json_validation_runs_for_every_encode",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-20T21:01:52Z",
+  "head": "f7d610dc6fd886c92832b0b115152aa85b04cea7",
+  "tree": "d345097edd8fd856e808549d1efd5781904f3acc",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "0795677b125de9cddda0ed9b1cdcb56988a337572fe4fc1b7129a790bbdc4b73"
+ },
+ "after": {
+  "utc": "2026-11-20T21:05:16Z",
+  "head": "f7d610dc6fd886c92832b0b115152aa85b04cea7",
+  "tree": "d345097edd8fd856e808549d1efd5781904f3acc",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "0795677b125de9cddda0ed9b1cdcb56988a337572fe4fc1b7129a790bbdc4b73"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+  "  - failed: tests/unit/store/test_e4_migrate.py::test_actual_schema_is_strict_full_checksummed_and_idempotent[core.db]",
+  "  - failed: tests/unit/store/test_e4_repositories.py::test_generic_repository_allow_list_names_only_unowned_tables",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+  "  - failed: tests/unit/store/test_paper_protection_history.py::test_genuine_unfilled_primary_history_does_not_query_pending_or_fabricate_protection",
+  "  - failed: tests/unit/store/test_risk_publication.py::test_forward_core3_keeps_original_migration_and_audit_bytes",
+  "  - failed: tests/unit/paper/test_financial_schema_adapters.py::test_proxy_policy_builds_only_required_final_root_adapter",
+  "  - failed: tests/unit/paper/test_financial_schema_adapters.py::test_original_final_strict_json_validation_runs_for_every_encode",
+  "RED BASE2-f7d610dc-B: pytest-B: 13 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

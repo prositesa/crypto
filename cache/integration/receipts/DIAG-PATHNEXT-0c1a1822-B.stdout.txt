@@ -1,0 +1,72 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires --tb=short
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2792: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2743: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3083: in _submit_or_preserve_refusal
+    await _observe_market_as_production(chain, deadline)
+tests/unit/service/test_native_paper_order_records.py:3013: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2241: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2398: in _run_market
+    __import__('sys').stderr.write('DIAG-T obs_refresh_end ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()), ' cut_utc=' + str(outcome.value.transition.utc_ns) + chr(10))  # DIAG (temporary, to be reverted)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: TextIOWrapper.write() takes exactly one argument (2 given)
+----------------------------- Captured stderr call -----------------------------
+DIAG-T job_enter 2230858119587 1795211362831752862
+DIAG-T job_synced 2230865053961 1795211362838687037
+DIAG-T obs_refresh_start 2234514159884 1795211366487793789
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2957: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2893: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3083: in _submit_or_preserve_refusal
+    await _observe_market_as_production(chain, deadline)
+tests/unit/service/test_native_paper_order_records.py:3013: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2241: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2398: in _run_market
+    __import__('sys').stderr.write('DIAG-T obs_refresh_end ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()), ' cut_utc=' + str(outcome.value.transition.utc_ns) + chr(10))  # DIAG (temporary, to be reverted)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: TextIOWrapper.write() takes exactly one argument (2 given)
+----------------------------- Captured stderr call -----------------------------
+DIAG-T job_enter 2239959267377 1795211371930754431
+DIAG-T job_synced 2239968354362 1795211371939841426
+DIAG-T obs_refresh_start 2243694435159 1795211375665922176
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+2 failed in 24.83s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T21:47:24.245179+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 298508, "steps": {"snapshot": {"exit": 0, "seconds": 104.8, "tail": "{\"files\": 2611, \"directories\": 203, \"skipped\": 0}", "files": 2611, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 26.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "376040131e6cf733fe3fcf3e86995522a6c4f1d83eefb61d2c4ab0afd8f5b312", "lines": ["E   TypeError: TextIOWrapper.write() takes exactly one argument (2 given)"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "376040131e6cf733fe3fcf3e86995522a6c4f1d83eefb61d2c4ab0afd8f5b312", "lines": ["E   TypeError: TextIOWrapper.write() takes exactly one argument (2 given)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+RED DIAG-PATHNEXT-0c1a1822-B: pytest-B: 4 finding(s)

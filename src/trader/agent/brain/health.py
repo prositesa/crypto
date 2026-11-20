@@ -106,8 +106,8 @@ class BrainJournalHealth:
             len(entries) < self._folded or entries[self._folded - 1].record_hash != self._tip
         ):
             raise JournalBrokenError  # An append-only journal never rewrites a folded prefix.
-        suffix = entries[self._folded :]
-        if self._book is None or self._fold(suffix, self._folded):
+        accounts_changed = self._fold(entries[self._folded :], self._folded)
+        if self._book is None or accounts_changed:
             self._book = AccountBook(entries)
         self._folded, self._tip = len(entries), tip
 

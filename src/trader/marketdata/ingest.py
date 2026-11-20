@@ -30,7 +30,7 @@ for each frame; nothing here blocks, awaits or reads a clock.
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import TYPE_CHECKING, assert_never, cast
+from typing import assert_never
 
 from trader.marketdata.state import MarketStateStore, Receipt, SourceClass
 from trader_domain.market_ports import (
@@ -45,9 +45,6 @@ from trader_domain.market_ports import (
     UnknownEvent,
 )
 from trader_domain.stream_seam import StreamFrame
-
-if TYPE_CHECKING:
-    from types import FunctionType
 
 
 class FrameKind(StrEnum):
@@ -167,11 +164,7 @@ class FrameIngest:
         self._book_top_sink = book_top_sink
         self._sink_failure = sink_failure
         self._malformed_sink = malformed_sink
-        if type(self) is not FrameIngest or any(
-            vars(base).get(name) is not value
-            for base, name, value in _NATIVE_CONTRACT_INGEST_LAYOUT
-        ):
-            raise ValueError("PAPER_CONTRACT_ORIGINAL_INGEST_REQUIRED")
+        # The one kline in reception: the Source joins a raw 1m price to its serving connection.
         self._native_contract_reception: (
             tuple[KlineEvent, Receipt, StreamFrame, IngestSource] | None
         ) = None
@@ -215,15 +208,8 @@ class FrameIngest:
                 handled = _data(FrameKind.MARK, decoded.stream, source)
             case KlineEvent():
                 counters.klines += 1
-                if (
-                    type(self) is not FrameIngest
-                    or any(
-                        vars(base).get(name) is not value
-                        for base, name, value in _NATIVE_CONTRACT_INGEST_LAYOUT
-                    )
-                    or self._native_contract_reception is not None
-                ):
-                    raise RuntimeError("PAPER_CONTRACT_ORIGINAL_OR_REENTRANT_INGEST_REFUSED")
+                if self._native_contract_reception is not None:
+                    raise RuntimeError("PAPER_CONTRACT_REENTRANT_INGEST_REFUSED")
                 receipt = Receipt.from_frame(frame)
                 self._native_contract_reception = decoded, receipt, frame, source
                 try:
@@ -317,23 +303,3 @@ def _data(kind: FrameKind, stream: str, source: IngestSource) -> Handled:
     if canary:
         source.counters.canary_frames += 1
     return Handled(kind, canary=canary)
-
-
-_NATIVE_CONTRACT_INGEST_DICT = vars(FrameIngest)["__dict__"]
-_NATIVE_CONTRACT_INGEST_LAYOUT = tuple(
-    (base, name, vars(base).get(name))
-    for base in FrameIngest.__mro__
-    for name in (
-        "__dict__",
-        "__getattribute__",
-        "__getattr__",
-        "_native_contract_reception",
-        "_store",
-        "_decoder",
-    )
-)
-_NATIVE_CONTRACT_INGEST_ROLES = tuple(
-    (name, operation, operation.__code__, operation.__globals__)
-    for name in ("__init__", "handle")
-    for operation in (cast("FunctionType", vars(FrameIngest)[name]),)
-)

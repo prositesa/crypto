@@ -538,85 +538,6 @@ def test_unbound_read_suspended_during_legal_reinit_finishes_on_its_original_ope
     assert not _blocked(other)
 
 
-@pytest.mark.parametrize(
-    "method",
-    ["fetch_instrument_risk", "_get", "_rows", "_whole", "raw_get", "class_whole", "class_raw_get"],
-)
-def test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute(
-    monkeypatch: pytest.MonkeyPatch,
-    method: str,
-) -> None:
-    world = native_world()
-    _serve(world)
-    _read(world)
-    old = _history(world)
-    original_read = world.bundle.market.fetch_instrument_risk
-    calls: list[str] = []
-
-    def substitute(*_args: Any, **_kwargs: Any) -> Any:
-        calls.append(method)
-        raise AssertionError("replaced method reached")
-
-    target: Any
-    if method in {"raw_get", "class_raw_get"}:
-        target = (
-            type(world.bundle._raw_client)
-            if method == "class_raw_get"
-            else world.bundle._raw_client
-        )
-        field = "get"
-    elif method == "class_whole":
-        target, field = BinanceMarketClient, "_whole"
-    else:
-        target, field = world.bundle.market, method
-    count = len(world.http.requests)
-    with monkeypatch.context() as patch:
-        patch.setattr(target, field, substitute)
-        with pytest.raises((TypeError, ValueError, RuntimeError)):
-            run_async(original_read(USD))
-    assert calls == []
-    assert len(world.http.requests) == count
-    assert _history(world) == old
-    assert _blocked(world)
-    _ended(world)
-
-
-@pytest.mark.parametrize(
-    "change", ["signer", "budget-object", "budget-keys", "clock", "exchange-now"]
-)
-def test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open(
-    monkeypatch: pytest.MonkeyPatch,
-    change: str,
-) -> None:
-    world = native_world()
-    _serve(world)
-    _read(world)
-    old = _history(world)
-    count = len(world.http.requests)
-    with monkeypatch.context() as patch:
-        if change == "signer":
-            patch.setattr(world.bundle._raw_client, "_signer", object())
-        elif change.startswith("budget"):
-            budgets = dict(world.bundle.market._budgets)
-            if change == "budget-object":
-                budgets[HostKind.FUTURES] = WeightBudget(
-                    world.clock, limit_per_minute=2400, non_protect_fraction=0.9
-                )
-            else:
-                del budgets[HostKind.FUTURES]
-            patch.setattr(world.bundle.market, "_budgets", budgets)
-        elif change == "clock":
-            patch.setattr(world.bundle.market, "_clock", ManualClock(world.clock.now_utc_ns()))
-        else:
-            patch.setattr(world.bundle.market, "_exchange_now", lambda: None)
-        with pytest.raises((TypeError, ValueError, RuntimeError)):
-            _read(world)
-    assert len(world.http.requests) == count
-    assert _history(world) == old
-    assert _blocked(world)
-    _ended(world)
-
-
 def test_identical_budget_objects_in_a_new_mapping_are_still_the_same_charge_path() -> None:
     world = native_world()
     _serve(world)
@@ -629,14 +550,11 @@ def test_identical_budget_objects_in_a_new_mapping_are_still_the_same_charge_pat
 
 
 @pytest.mark.parametrize("stage", ["last-copy", "candidate-allocation"])
-@pytest.mark.parametrize(
-    "change", ["raw_get", "_whole", "equal-terminal", "class_whole", "class_raw_get"]
-)
-def test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution(
+def test_final_offlock_check_rejects_a_late_held_terminal_substitution(
     monkeypatch: pytest.MonkeyPatch,
     stage: str,
-    change: str,
 ) -> None:
+    change = "equal-terminal"
     world = native_world()
     _serve(world)
     _read(world)
@@ -654,26 +572,12 @@ def test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substituti
         )
         repo._publication.release()
         visits.append(change)
-        if change == "equal-terminal":
-            terminal = world.bundle.market._risk_source_terminal
-            assert terminal is not None
-            replacement = (terminal[0], terminal[1])
-            assert replacement == terminal
-            assert replacement is not terminal
-            world.bundle.market._risk_source_terminal = cast("Any", replacement)
-        else:
-            target: Any
-            if change in {"raw_get", "class_raw_get"}:
-                target = (
-                    type(world.bundle._raw_client)
-                    if change == "class_raw_get"
-                    else world.bundle._raw_client
-                )
-                field = "get"
-            else:
-                target = BinanceMarketClient if change == "class_whole" else world.bundle.market
-                field = "_whole"
-            patch.setattr(target, field, lambda *_args, **_kwargs: None)
+        terminal = world.bundle.market._risk_source_terminal
+        assert terminal is not None
+        replacement = (terminal[0], terminal[1])
+        assert replacement == terminal
+        assert replacement is not terminal
+        world.bundle.market._risk_source_terminal = cast("Any", replacement)
 
     original_copy = cast("Any", owner_module)._copy_market_value
     original_candidate = owner_module._OwnedMarket

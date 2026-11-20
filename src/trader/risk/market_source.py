@@ -5,16 +5,15 @@ Inspection keeps historical originals; private closure lineage determines their
 association. This component does not implement the complete source ENTRY fence.
 """
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from types import FunctionType, MappingProxyType
-from typing import TYPE_CHECKING, cast
+from types import MappingProxyType
+from typing import TYPE_CHECKING
 
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_quality import BookPolicy, GlobalVerdict, QualityPolicy, SymbolVerdict
 from trader_domain.market_source import (
-    _NATIVE_QUALITY_LEASE_DISCARD,
     _READ_NATIVE_QUALITY_OPERATIONS,
     MarketControlKind,
     MarketSeriesSource,
@@ -40,8 +39,6 @@ from trader_domain.market_source import (
     _ListingUpdate,
     _MarketDelta,
     _MarketUpdate,
-    _NativeOperationLease,
-    _NativeQualityOperations,
     _NativeQualityUpdate,
     _ProducerCompletion,
     _ProducerInvocation,
@@ -503,8 +500,8 @@ class OwnedMarketController:
         for patch in delta.updates:
             owned: _MarketUpdate
             if type(patch) is _SeriesPassUpdate:
-                # The one strict terminal copy of a series pass; it reuses only exactly
-                # equal bars of this owned row.
+                # The terminal's one typed series pass; it checks each field's declared
+                # type once and reuses exactly equal bars of this owned row.
                 owned = _copy_series_pass(rows.series, patch)
             elif type(patch) is _QualityPassUpdate:
                 owned = _copy_quality_update(patch)
@@ -570,6 +567,7 @@ class OwnedMarketController:
         completed = delta.completion
         updates = delta.updates
         invocation = completed.invocation
+        operations = invocation.operations
         if (
             type(updates) is not tuple
             or len(updates) != 1
@@ -577,23 +575,17 @@ class OwnedMarketController:
         ):
             return MarketSourcePublishStatus.STALE
         native_update = updates[0]
-        native_metadata = _READ_NATIVE_QUALITY_OPERATIONS()
-        native_lease = _native_completion_lease(
-            owner, invocation, completed, updates, native_metadata
-        )
+        native_validate = _READ_NATIVE_QUALITY_OPERATIONS()[2]
         if (
-            native_lease is None
-            or not native_lease[1]()
+            operations not in self._operations
+            or not operations._valid(completed)  # noqa: SLF001 - the claimed pass is still current
             or invocation.expected_root is not expected_root
         ):
             return MarketSourcePublishStatus.STALE
-        family, key = invocation.family, invocation.key
         market = expected_root.market
         if market is None:
             return MarketSourcePublishStatus.STALE
         native = market.native_quality
-        rows = market.observations
-        native_validate = native_metadata[2]
         if (
             _market_blocked(market, _SourceFamily.QUALITY, ("*",))
             or not native_validate(owner, invocation, native_update)
@@ -604,93 +596,82 @@ class OwnedMarketController:
             return MarketSourcePublishStatus.STALE
         publication = copy_native_quality_pass(native_update.publication)
         history = _copy_native_history(native_update.post_history)
-        native = _NativeQualityState(_AcceptedNativeQuality(publication, history), history)
-        native_check = native_lease[1]
-        # An ordinary row tick needs no new fence-history node. Only genuine
-        # repair resolves its own matching previously closed association.
-        fences = _compact_fences(market.fences)
-        blocked = _index_blocked(fences, family, key)
-        if blocked:
-            fences = _fence_step(
-                fences,
-                _MarketFence(
-                    family,
-                    key,
-                    None,
-                    closed=False,
-                    sequence=fences.sequence + 1,
-                    predecessor=None,
-                ),
-            )
-        candidate = _Root(
-            expected_root.head,
-            expected_root.books,
-            expected_root.receipts,
-            expected_root.contexts,
-            expected_root.records,
-            expected_root.clock,
-            _OwnedMarket(rows, fences, native),
+        accepted = _NativeQualityState(_AcceptedNativeQuality(publication, history), history)
+        candidate = _native_candidate(expected_root, invocation, accepted)
+        result = _store_native_candidate(
+            self._repository,
+            expected_root,
+            candidate,
+            completed,
+            (accepted, native_update.predecessor_history),
         )
-        result = _store_native_candidate(self._repository, expected_root, candidate, native_check)
-        _discard_native_attempt(native_lease)
+        operations._discard(completed)  # noqa: SLF001 - one consumed attempt, no retry
         return result
+
+
+def _native_candidate(
+    root: "_Root", invocation: _ProducerInvocation, accepted: _NativeQualityState
+) -> "_Root":
+    """``root`` with the accepted native pass; only its own closed scope is repaired."""
+    from trader.risk.memory_store import _Root  # noqa: PLC0415 - same-root type cycle
+
+    market = root.market
+    if market is None:
+        raise RuntimeError("bound native source child disappeared")
+    # An ordinary row tick needs no new fence-history node. Only genuine
+    # repair resolves its own matching previously closed association.
+    fences = _compact_fences(market.fences)
+    if _index_blocked(fences, invocation.family, invocation.key):
+        fences = _fence_step(
+            fences,
+            _MarketFence(
+                invocation.family,
+                invocation.key,
+                None,
+                closed=False,
+                sequence=fences.sequence + 1,
+                predecessor=None,
+            ),
+        )
+    return _Root(
+        root.head,
+        root.books,
+        root.receipts,
+        root.contexts,
+        root.records,
+        root.clock,
+        _OwnedMarket(market.observations, fences, accepted),
+    )
 
 
 def _store_native_candidate(
     repository: "NativeRiskRepository",
     expected_root: "_Root",
     candidate: "_Root",
-    native_check: Callable[[], bool],
-) -> MarketSourcePublishStatus:
-    """Copy-on-write install: the claimed invocation is current and the Root unchanged.
-
-    The candidate was built from ``expected_root``'s rows, fences and native quality, so the
-    pointer CAS under the publication lock refuses a lost update over a newer Root.
-    """
-    with repository._publication:  # noqa: SLF001 - actual same-root controller
-        if native_check() and repository._root is expected_root:  # noqa: SLF001
-            repository._root = candidate  # noqa: SLF001
-            return MarketSourcePublishStatus.PUBLISHED
-        return MarketSourcePublishStatus.STALE
-
-
-def _native_completion_lease(
-    owner: object,
-    invocation: _ProducerInvocation,
     completed: _ProducerCompletion,
-    updates: object,
-    metadata: _NativeQualityOperations,
-) -> "_NativeOperationLease | None":
-    return metadata[3](owner, invocation, completed, updates)
+    native: tuple[_NativeQualityState, _NativeQualityHistory],
+) -> MarketSourcePublishStatus:
+    """Install the accepted native pass on the latest Root, under the publication lock.
 
-
-def _discard_native_attempt(lease: "_NativeOperationLease") -> None:
-    lease[_NATIVE_QUALITY_LEASE_DISCARD]()
-
-
-# SHIM-UNTIL-S17: paper_contract_prices and admin/ctl/market_source (S05) unpack these
-# (name, function, Code, globals) rows; plain DATA, no checker here.
-_CONTRACT_FENCE_ORIGINALS = tuple(
-    (name, operation, operation.__code__, operation.__globals__)
-    for name in ("_market_blocked", "_compact_fences", "_index_blocked", "_covers")
-    for operation in (cast("FunctionType", globals()[name]),)
-)
-
-_CONTRACT_CONTROLLER_ROLES = tuple(
-    (name, operation, operation.__code__, operation.__globals__)
-    for name in ("_capture", "_publish", "_close")
-    for operation in (cast("FunctionType", vars(OwnedMarketController)[name]),)
-)
-_CONTRACT_REDUCER_ROLES = tuple(
-    (name, operation, operation.__code__, operation.__globals__)
-    for name in (
-        "_changed",
-        "_row_change",
-        "_fence_sequence",
-        "_fence_step",
-        "_compact_fences",
-        "_index_blocked",
-        "_covers",
-    )
-    for operation in (cast("FunctionType", globals()[name]),)
-)
+    The claimed invocation must still be current. When another publication replaced the Root
+    since staging (a clock sample, a price, a financial FULL), the candidate is rebuilt from that
+    latest Root under the same lock, so none of its children is lost; a newer restriction (the
+    QUALITY wildcard closed, or the native continuation blocked or replaced) refuses instead.
+    """
+    accepted, predecessor = native
+    with repository._publication:  # noqa: SLF001 - actual same-root controller
+        if not completed.invocation.operations._valid(completed):  # noqa: SLF001
+            return MarketSourcePublishStatus.STALE
+        latest = repository._root  # noqa: SLF001
+        if latest is not expected_root:
+            market = latest.market
+            if (
+                market is None
+                or market.native_quality is None
+                or market.native_quality.continuation is not predecessor
+                or _market_blocked(market, _SourceFamily.QUALITY, ("*",))
+            ):
+                return MarketSourcePublishStatus.STALE
+            candidate = _native_candidate(latest, completed.invocation, accepted)
+        repository._root = candidate  # noqa: SLF001
+        return MarketSourcePublishStatus.PUBLISHED

@@ -7,10 +7,8 @@ Source, decoder, reception, handler, producer, original CAS and lifecycle are re
 from __future__ import annotations
 
 import asyncio
-import copy
 import cProfile
 import json
-import os
 import socket
 import sys
 import threading
@@ -19,7 +17,6 @@ from asyncio import selector_events, transports
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
-from pathlib import Path
 from types import CodeType, FunctionType
 from typing import TYPE_CHECKING
 
@@ -28,7 +25,6 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from tests.unit.marketdata.support import run_async
-from tests.unit.scaffold.test_hypothesis import SEEDED_RUN_TIMEOUT_S, run_bounded
 from tests.unit.service.test_native_paper_initial_state import (
     actual_initial_case,
     initial_inputs,
@@ -36,15 +32,9 @@ from tests.unit.service.test_native_paper_initial_state import (
 )
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.adapters.paper.market import PaperMarket
-from trader.admin.ctl import market_source as original_market_source
 from trader.admin.ctl.market_source import BinanceMarketSource
-from trader.admin.ctl.paper_clock_binding import _NATIVE_PAPER_MARKET_WRAPPERS
 from trader.config.keys import DATA_MAX_AGE_MARK_MS
-from trader.marketdata.candle_store import (
-    _CONTRACT_CANDLE_ROLES,
-    M1_CAPACITY,
-    CandleStore,
-)
+from trader.marketdata.candle_store import M1_CAPACITY, CandleStore
 from trader.risk.market_source import _market_blocked
 from trader.sys.service.paper_contract_prices import (
     NativePaperContractPrices,
@@ -62,7 +52,7 @@ from trader_domain.market_source import (
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Iterator
     from types import FrameType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
@@ -76,80 +66,6 @@ DEPTH = "btcusdt@depth@100ms"
 BOOK_BASE = 10_000
 MINUTE_MS = Timeframe.M1.milliseconds
 FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-_DONATIONS: list[bool] = []
-
-
-def _donated_method(*_args: object, **_kwargs: object) -> object:
-    _DONATIONS.append(True)
-    raise AssertionError("donated method executed")
-
-
-def _closed_reader_controls(
-    source: BinanceMarketSource,
-    prices: NativePaperContractPrices,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    original = prices.latest(BTC)
-    assert original is not None
-    actual_bundle = vars(source)["_bundle"]
-    _DONATIONS.clear()
-
-    def donated_property(_source: BinanceMarketSource) -> object:
-        _DONATIONS.append(True)
-        return actual_bundle
-
-    with monkeypatch.context() as changed:
-        changed.setattr(BinanceMarketSource, "_bundle", property(donated_property), raising=False)
-        with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"):
-            prices.latest(BTC)
-    assert _DONATIONS == []
-    assert prices.latest(BTC) == original
-    operation = vars(BinanceMarketSource)["_series"]
-    code = operation.__code__
-    assert not code.co_freevars
-    assert not _donated_method.__code__.co_freevars
-    try:
-        operation.__code__ = _donated_method.__code__
-        with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"):
-            prices.latest(BTC)
-    finally:
-        operation.__code__ = code
-    assert _DONATIONS == []
-    assert prices.latest(BTC) == original
-    for name, original_wrapper in _NATIVE_PAPER_MARKET_WRAPPERS:
-        namespace = original_wrapper.__globals__
-        try:
-            namespace[name] = _donated_method
-            with pytest.raises(
-                PaperContractPriceUnavailableError,
-                match=r"^PAPER_CONTRACT_ORIGINAL_CLOCK_BINDING_REQUIRED$",
-            ):
-                prices.latest(BTC)
-        finally:
-            namespace[name] = original_wrapper
-        assert _DONATIONS == []
-        assert prices.latest(BTC) == original
-    _admin_alias_controls(prices, monkeypatch)
-
-
-def _admin_alias_controls(
-    prices: NativePaperContractPrices, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    actual = prices.latest(BTC)
-    assert actual is not None
-    for alias in ("is_native_paper_market_bundle", "native_paper_market_bundle_values"):
-        original: Callable[[object], object] = vars(original_market_source)[alias]
-
-        def donated(value: object, prior: Callable[[object], object] = original) -> object:
-            _DONATIONS.append(True)
-            return prior(value)
-
-        with monkeypatch.context() as changed:
-            changed.setattr(original_market_source, alias, donated)
-            with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"):
-                prices.latest(BTC)
-        assert _DONATIONS == []
-        assert prices.latest(BTC) == actual
 
 
 @dataclass
@@ -437,7 +353,7 @@ def _original_scalar_returns(
     source: BinanceMarketSource, prices: NativePaperContractPrices
 ) -> Iterator[list[tuple[PaperContractPrint | None, object, object]]]:
     """Observe the original completed stage; no callbacks or product guards replaced."""
-    original = _CONTRACT_CANDLE_ROLES[0][0]
+    original = CandleStore._stage_contract_price
     code = original.__code__
     monitor = sys.monitoring
     before = tuple(monitor.get_tool(index) for index in range(6))
@@ -532,6 +448,55 @@ async def _fresh(
             return value
         await asyncio.sleep(0.02)
     raise AssertionError("genuine original raw1m publication did not arrive")
+
+
+async def _series_pass_unbinds_the_served_price(
+    source: BinanceMarketSource,
+    candles: CandleStore,
+    prices: NativePaperContractPrices,
+    peer: _PeerPrice,
+    clock: SystemClock,
+    closed: PaperContractPrint,
+) -> None:
+    """A real M1 series pass replaces the Root's row while the served price is still held.
+
+    The peer resends the held closed bar with another close and the held raw E, so the
+    store replaces (or, after a minute boundary, adds) the bar and publishes the M1 series
+    pass, and its contract-price stage is not newer and installs nothing. The series pass
+    carries the store's held price, which has no serving connection; the held witness is the
+    connection-attributed price the earlier contract publication installed. The Root no longer
+    holds the served price, so nothing is served until a newer price is published.
+    """
+    restored = peer.price
+    changed = Decimal("82790.0000")
+    assert Decimal(restored) != changed
+
+    def m1_contract_price() -> tuple[Decimal, OwnedContractPrice | None]:
+        market = source._controller._capture().market
+        assert market is not None
+        row = market.observations.series[BTC, Timeframe.M1]
+        return row.closed[-1].close, row.contract_price
+
+    peer.price, peer.frozen_event_ms, peer.mode = str(changed), closed.event_ms, "closed"
+    deadline = clock.monotonic_ns() + FUNCTIONAL_NS
+    try:
+        while m1_contract_price()[0] != changed:
+            assert clock.monotonic_ns() < deadline, "the replaced closed bar never arrived"
+            await asyncio.sleep(0.02)
+    finally:
+        peer.price, peer.frozen_event_ms = restored, None
+    installed = m1_contract_price()[1]
+    held = candles._symbols[BTC.symbol].frames[Timeframe.M1].contract_price
+    witness = candles._contract_published(BTC.symbol)
+    assert held is not None
+    assert witness is not None
+    assert installed is not None
+    assert held[0].event_ms == closed.event_ms
+    assert installed is held[0]
+    assert installed.connection is None
+    assert witness[0] is not installed
+    assert witness[0].connection is not None
+    assert prices.latest(BTC) is None
 
 
 def _depth_snapshot(now_ms: int) -> dict[str, object]:
@@ -837,6 +802,9 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                             peer.mode = "closed"
                             closed = await _fresh(clock, prices)
                             assert closed.price.as_tuple() == Decimal(peer.price).as_tuple()
+                            await _series_pass_unbinds_the_served_price(
+                                source, candles, prices, peer, clock, closed
+                            )
                             peer.mode = "forming"
                             forming = await _fresh(clock, prices, closed.event_ms)
                             assert forming.price.as_tuple() == Decimal(peer.price).as_tuple()
@@ -866,7 +834,6 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                         assert actual.connection is not None
                         assert actual.generation is not None
                         assert actual.frame_sequence is not None
-                        _closed_reader_controls(source, prices, monkeypatch)
                         with pytest.raises(
                             PaperContractPriceUnavailableError,
                             match=r"^PAPER_CONTRACT_EXPECTED_SOURCE_REQUIRED$",
@@ -877,33 +844,6 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                             match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$",
                         ):
                             NativePaperContractPrices(case.public_source, clock_bundle=case.clock)
-                        for offered in (
-                            copy.copy(prices),
-                            object.__new__(NativePaperContractPrices),
-                        ):
-                            with pytest.raises(
-                                PaperContractPriceUnavailableError,
-                                match="PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED",
-                            ):
-                                offered.latest(BTC)
-                        retained_origin = object.__getattribute__(prices, "_origin")
-                        try:
-                            object.__delattr__(prices, "_origin")
-                            with pytest.raises(
-                                PaperContractPriceUnavailableError,
-                                match=r"^PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED$",
-                            ):
-                                prices.latest(BTC)
-                        finally:
-                            object.__setattr__(prices, "_origin", retained_origin)
-                        assert prices.latest(BTC) == original
-                        # Equal DATA and counter mutation cannot replace actual CAS issuance.
-                        try:
-                            object.__setattr__(owned, "contract_price", replace(actual))
-                            assert prices.latest(BTC) is None
-                        finally:
-                            object.__setattr__(owned, "contract_price", actual)
-                        assert prices.latest(BTC) == original
                         # Same raw E cannot turn a later reception into a renewed print.
                         peer.frozen_event_ms = original.event_ms
                         peer.mode = "forming"
@@ -1056,11 +996,6 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                         match=r"^PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED$",
                     ):
                         prices.latest(BTC)
-                    with pytest.raises(
-                        PaperContractPriceUnavailableError,
-                        match=r"^PAPER_CONTRACT_ORIGINAL_CONSTRUCTION_REQUIRED$",
-                    ):
-                        NativePaperContractPrices.__init__(prices, source, clock_bundle=case.clock)
             case.peer_quiet[0] = False
             case.peer_emitting[0] = True
 
@@ -1074,236 +1009,3 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                 "NATIVE_PRICE_TRANSPORT_DIAG "
                 + json.dumps(watch.report or {"grade": "UNKNOWN"}, sort_keys=True)
             )
-
-
-_PREIMPORT_CLOCK_CONTROL = r"""
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(sys.argv[1]) / "src"))
-from trader.admin.ctl import paper_clock_binding as binding
-from trader.admin.ctl.market_source import BinanceMarketSource
-
-mode = sys.argv[2]
-calls = []
-def donated(*args, **kwargs):
-    calls.append(True)
-    raise AssertionError("donated private clock wrapper executed")
-
-assert "trader.sys.service.paper_contract_prices" not in sys.modules
-if mode == "shared_code":
-    target = binding._NATIVE_PAPER_MARKET_SHARED_CURRENT
-    previous = target.__code__
-    def make_donor():
-        namespace = originals = None
-        def replacement():
-            if namespace is originals:
-                calls.append(True)
-            raise AssertionError("donated shared current executed")
-        return replacement
-    replacement = make_donor()
-    assert previous.co_freevars == replacement.__code__.co_freevars
-    target.__code__ = replacement.__code__
-    def restore():
-        target.__code__ = previous
-elif mode == "shared_cell":
-    target = binding._NATIVE_PAPER_MARKET_SHARED_CURRENT
-    cell = target.__closure__[target.__code__.co_freevars.index("namespace")]
-    previous = cell.cell_contents
-    cell.cell_contents = {}
-    def restore():
-        cell.cell_contents = previous
-else:
-    previous = vars(binding)[mode]
-    setattr(binding, mode, donated)
-    def restore():
-        setattr(binding, mode, previous)
-
-try:
-    from trader.sys.service.paper_contract_prices import (
-        NativePaperContractPrices, PaperContractPriceUnavailableError
-    )
-    shell = object.__new__(BinanceMarketSource)
-    try:
-        NativePaperContractPrices(shell, clock_bundle=object())
-    except PaperContractPriceUnavailableError as error:
-        assert str(error) == "PAPER_CONTRACT_ORIGINAL_CLOCK_BINDING_REQUIRED"
-    else:
-        raise AssertionError("changed clock wrapper authenticated itself at first import")
-    assert calls == []
-finally:
-    restore()
-
-# Restore the original guard too: a genuine import never makes a Source shell valid.
-try:
-    NativePaperContractPrices(shell, clock_bundle=object())
-except ValueError as error:
-    assert str(error) == "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
-else:
-    raise AssertionError("constructor-shaped Source was accepted")
-assert calls == []
-assert calls == []
-print("NATIVE_CONTRACT_PREIMPORT_REFUSED_DONOR_ZERO_AND_RESTORED")
-"""
-
-
-@pytest.mark.parametrize(
-    "replacement",
-    [
-        "_original_is_native_paper_market_bundle",
-        "_original_native_paper_market_bundle_values",
-        "_original_native_paper_market_owned_reader",
-        "shared_code",
-        "shared_cell",
-    ],
-)
-def test_defining_private_clock_operations_refuse_changes_before_first_price_import(
-    replacement: str,
-) -> None:
-    root = Path(__file__).resolve().parents[3]
-    result = run_bounded(
-        [
-            sys.executable,
-            "-I",
-            "-W",
-            "error",
-            "-c",
-            _PREIMPORT_CLOCK_CONTROL,
-            str(root),
-            replacement,
-        ],
-        cwd=root,
-        env=dict(os.environ),
-        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-    )
-    assert result.returncode == 0, (result.stdout, result.stderr)
-    assert result.stdout.splitlines() == [
-        "NATIVE_CONTRACT_PREIMPORT_REFUSED_DONOR_ZERO_AND_RESTORED"
-    ]
-
-
-_PREIMPORT_ADMIN_ALIAS_CONTROL = r"""
-import asyncio
-import sys
-from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-sys.path.insert(0, str(Path(sys.argv[1]) / "src"))
-import pytest
-from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.binance_read.rig import loopback_rig
-from tests.unit.ctl import test_market_loopback_hub as exchange_peer
-from trader.admin.ctl import market_source as admin
-
-alias = sys.argv[3]
-assert alias in ("is_native_paper_market_bundle", "native_paper_market_bundle_values")
-directory = Path(sys.argv[2])
-directory.mkdir()
-calls = []
-
-# The price consumer's actual first import now precedes every native graph:
-# paper_financial_source completes paper_protection_source at its EOF, and that
-# module imports paper_contract_prices. Install the donor while all three are
-# cold, immediately before that real first import.
-PRICES = "trader.sys.service.paper_contract_prices"
-route = (
-    "trader.sys.service.paper_financial_source",
-    "trader.sys.service.paper_protection_source",
-    PRICES,
-)
-assert all(name not in sys.modules for name in route)
-original = vars(admin)[alias]
-def donated(value):
-    calls.append(True)
-    return original(value)
-setattr(admin, alias, donated)
-try:
-    from tests.unit.service.test_native_paper_financial_source import actual_core
-    from tests.unit.service.test_native_paper_initial_state import actual_initial_case
-    assert all(name in sys.modules for name in route)
-    prices_module = sys.modules[PRICES]
-    assert calls == []
-finally:
-    setattr(admin, alias, original)
-assert vars(admin)[alias] is original
-# The genuine graph's own BinanceMarketSource constructor dispatches this alias,
-# so the donor returns only on the completed graph below, never during its setup.
-from trader.store.migrate import paper_database_settings
-from trader_domain.clock import SystemClock
-from trader_domain.contract_family import ContractVenue
-from trader_domain.venues import InstrumentKey
-
-with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
-    assert type(rig.clock) is SystemClock
-    with actual_core(directory, rig.clock) as (settings, store, core):
-        store.open_paper(paper_database_settings(
-            Path(settings.bootstrap.paths.data_dir),
-            busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
-        ))
-        with pytest.MonkeyPatch.context() as patch:
-            async def scenario():
-                async with actual_initial_case((rig, streams, settings, store), patch) as case:
-                    async with case.wiring.paper_runtime(case.clock) as runtime:
-                        source = runtime.hub._store._source_operations._sink
-                        assert type(source) is admin.BinanceMarketSource
-                        assert source._bundle is case.clock
-                        # The SAME module object issued by the donor-time first import.
-                        assert sys.modules.get(PRICES) is prices_module
-                        NativePaperContractPrices = prices_module.NativePaperContractPrices
-                        setattr(admin, alias, donated)
-                        try:
-                            try:
-                                NativePaperContractPrices(source, clock_bundle=case.clock)
-                            except ValueError as error:
-                                assert str(error) == "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
-                            else:
-                                raise AssertionError(
-                                    "an admin alias authenticated itself before first import"
-                                )
-                            assert calls == []
-                        finally:
-                            setattr(admin, alias, original)
-                        assert vars(admin)[alias] is original
-                        # SAME actual GR1/Clock/Source graph, never a constructor-shaped shell.
-                        # A donor adopted at first import would refuse this restored original.
-                        healthy = NativePaperContractPrices(source, clock_bundle=case.clock)
-                        try:
-                            healthy.require_source(source, clock_bundle=case.clock)
-                            key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
-                            assert healthy.latest(key) is None
-                            assert calls == []
-                        finally:
-                            healthy.close()
-            asyncio.run(scenario())
-assert calls == []
-print("NATIVE_ADMIN_ALIAS_PREIMPORT_DONOR_ZERO_GENUINE_GRAPH_RESTORED")
-"""
-
-
-@pytest.mark.parametrize(
-    "replacement", ["is_native_paper_market_bundle", "native_paper_market_bundle_values"]
-)
-def test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph(
-    tmp_path: Path, replacement: str
-) -> None:
-    root = Path(__file__).resolve().parents[3]
-    result = run_bounded(
-        [
-            sys.executable,
-            "-I",
-            "-W",
-            "error",
-            "-c",
-            _PREIMPORT_ADMIN_ALIAS_CONTROL,
-            str(root),
-            str(tmp_path / "child"),
-            replacement,
-        ],
-        cwd=root,
-        env=dict(os.environ),
-        # Original shared whole-process bound covers real GR1 setup, not a price deadline.
-        # Every original Writer/async observation call keeps its own functional 30s wait.
-        timeout_s=SEEDED_RUN_TIMEOUT_S,
-    )
-    assert result.returncode == 0, (result.stdout, result.stderr)
-    assert result.stdout.splitlines() == [
-        "NATIVE_ADMIN_ALIAS_PREIMPORT_DONOR_ZERO_GENUINE_GRAPH_RESTORED"
-    ]

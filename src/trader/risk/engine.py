@@ -2367,7 +2367,11 @@ class RiskEngine:
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
         if _moved_since(repository, original.book, seen):
             return _RETRY
-        step = self._judge(original, packet, expected)
+        __import__('trader_domain.risk_records', fromlist=['x'])._diag_begin('judge')  # DIAG
+        try:  # DIAG
+            step = self._judge(original, packet, expected)
+        finally:  # DIAG
+            __import__('trader_domain.risk_records', fromlist=['x'])._diag_end()  # DIAG
         if _moved_since(repository, original.book, seen):
             return _RETRY
         return step

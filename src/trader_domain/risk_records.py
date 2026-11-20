@@ -116,6 +116,71 @@ def plain(value: object) -> JsonValue:
     raise TypeError(f"{type(value).__name__} has no canonical JSON form")
 
 
+
+# DIAG (temporary, to be reverted): duplicate plain/hash work per step, per thread.
+import threading as _diag_threading  # noqa: E402
+import time as _diag_time  # noqa: E402
+
+_DIAG_LOCAL = _diag_threading.local()
+
+
+def _diag_begin(label: str) -> None:
+    _DIAG_LOCAL.c = {"label": label, "t0": _diag_time.perf_counter_ns(), "depth": 0, "rows": {}, "kinds": {}, "bytes": [0, 0]}
+
+
+def _diag_end() -> None:
+    c = getattr(_DIAG_LOCAL, "c", None)
+    _DIAG_LOCAL.c = None
+    if c is None:
+        return
+    import sys as _s
+
+    total = (_diag_time.perf_counter_ns() - c["t0"]) / 1e6
+    kinds = sorted(c["kinds"].items(), key=lambda kv: -kv[1][1])[:8]
+    dup = sorted(((k, v) for k, v in c["rows"].items() if v[0] > 1), key=lambda kv: -kv[1][1])[:10]
+    lines = [f"DIAG-HASH {c['label']} step_ms={total:.0f} canonical_bytes calls={c['bytes'][0]} ms={c['bytes'][1] / 1e6:.0f}"]
+    for name, (n, ns, distinct) in kinds:
+        lines.append(f"  kind {name} calls={n} distinct={len(distinct)} ms={ns / 1e6:.0f}")
+    for (oid, name, where), (n, ns) in dup:
+        lines.append(f"  dup {name} x{n} ms={ns / 1e6:.0f} at={where}")
+    _s.stderr.write(chr(10).join(lines) + chr(10))
+
+
+def _diag_plain_wrap(fn):  # type: ignore[no-untyped-def]
+    def wrapper(value):  # type: ignore[no-untyped-def]
+        c = getattr(_DIAG_LOCAL, "c", None)
+        if c is None or c["depth"] > 0:
+            if c is not None:
+                c["depth"] += 1
+                try:
+                    return fn(value)
+                finally:
+                    c["depth"] -= 1
+            return fn(value)
+        import sys as _s
+
+        f = _s._getframe(1)
+        while f is not None and f.f_code.co_filename.endswith(("risk_records.py",)):
+            f = f.f_back
+        where = "?" if f is None else f"{f.f_code.co_filename.rsplit('/', 1)[-1]}:{f.f_lineno}:{f.f_code.co_name}"
+        c["depth"] = 1
+        t = _diag_time.perf_counter_ns()
+        try:
+            return fn(value)
+        finally:
+            ns = _diag_time.perf_counter_ns() - t
+            c["depth"] = 0
+            name = type(value).__name__
+            row = c["rows"].setdefault((id(value), name, where), [0, 0])
+            row[0] += 1
+            row[1] += ns
+            kind = c["kinds"].setdefault(name, [0, 0, set()])
+            kind[0] += 1
+            kind[1] += ns
+            kind[2].add(id(value))
+
+    return wrapper
+
 def _plain_object(value: Mapping[object, object]) -> JsonObject:
     result: JsonObject = {}
     for key, item in value.items():
@@ -124,6 +189,8 @@ def _plain_object(value: Mapping[object, object]) -> JsonObject:
         result[key] = plain(item)
     return result
 
+
+plain = _diag_plain_wrap(plain)  # DIAG
 
 def plain_object(value: object) -> JsonObject:
     """``plain`` of a model or a mapping, which must give a JSON object.

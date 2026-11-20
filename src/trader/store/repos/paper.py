@@ -3036,7 +3036,14 @@ class PaperRepository:
             # this decision, including its context replay) runs once, inside the Writer job
             # below, before any write; a second identical run here only delayed the commit.
 
-        def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912, PLR0915 -- Original FULL body with explicit native configuration refusal; no algorithm move.
+        def publish(writer: WriterConnection) -> NativePaperCalculation:  # DIAG wrapper
+            __import__('trader_domain.risk_records', fromlist=['x'])._diag_begin('decision_job')  # DIAG
+            try:  # DIAG
+                return publish_body(writer)  # DIAG
+            finally:  # DIAG
+                __import__('trader_domain.risk_records', fromlist=['x'])._diag_end()  # DIAG
+
+        def publish_body(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912, PLR0915 -- DIAG renamed
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             if executable:
@@ -4531,7 +4538,14 @@ class PaperRepository:
                     methods["finish_commit"](source, proposed)
                 raise
 
-        def apply(writer: WriterConnection) -> PaperSaved:
+        def apply(writer: WriterConnection) -> PaperSaved:  # DIAG wrapper
+            __import__('trader_domain.risk_records', fromlist=['x'])._diag_begin('economic_job')  # DIAG
+            try:  # DIAG
+                return apply_body(writer)  # DIAG
+            finally:  # DIAG
+                __import__('trader_domain.risk_records', fromlist=['x'])._diag_end()  # DIAG
+
+        def apply_body(writer: WriterConnection) -> PaperSaved:  # DIAG renamed
             full: _NativeEconomicFull | None = None
             self._home(writer)
             if ports is not None:

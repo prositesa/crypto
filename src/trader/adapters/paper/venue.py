@@ -709,14 +709,10 @@ class PaperVenue:
         commits: it is that owner's clock tick.
         """
         async with _economic_lock(self):
+            clock = self._clock()  # MUTANT: clock moved back before the awaited load
             before = await self._load()
             if before is None:
-                before = await self._genesis(self._clock())
-            # A2-CLOCK-AT-READ-20261120: the operation clock is taken after every await, in
-            # the same synchronous section as the market read below, so no publication the
-            # read sees can be newer than it (a clock taken before an awaited Store read was
-            # ~0.46 s older than the live view and refused its newer top/contract prices).
-            clock = self._clock()
+                before = await self._genesis(clock)
             plan = self._plan(before, clock)
             cores, records = self._prepare(before, clock, plan)
             if (

@@ -210,7 +210,7 @@ OTHER_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
         "data.max_age_ms.depth_snapshot": 5000,
         "data.max_age_ms.instrument_spec": 3_600_000,
         "recon.account_max_age_ms": 10_000,
-        "exec.risk.max_verdict_age_ms": 5000,  # moved unchanged from the deferred table
+        "exec.risk.max_verdict_age_ms": 15_000,  # user APPROVAL-VALIDITY-15S-20261122 (was 5000)
         "exec.intent.ttl_s": 60,  # moved unchanged from the deferred table
         "risk.guard.facts_max_age_ms": 3000,  # plan amendment 8
         "risk.guard.fence_margin": D("0.02"),

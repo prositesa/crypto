@@ -2138,10 +2138,12 @@ RECON_ACCOUNT_MAX_AGE_MS: Final = _positive_int_key(
 )
 EXEC_RISK_MAX_VERDICT_AGE_MS: Final = _positive_int_key(
     "exec.risk.max_verdict_age_ms",
-    default=5000,
+    default=15_000,
     reason=(
-        "Moved unchanged from the deferred table: EX section 13, EX-03 (the report wait stays "
-        "below the shim deadline); a risk verdict is valid this long"
+        "User decision APPROVAL-VALIDITY-15S-20261122: a risk verdict (an approval) is valid "
+        "this long, 15 s (it moved from the deferred table at 5000 ms, EX section 13, EX-03); "
+        "every other freshness bound, the slippage cap and the current-state checks at commit, "
+        "TX1 and TX2 are unchanged"
     ),
 )
 EXEC_INTENT_TTL_S: Final = _positive_int_key(

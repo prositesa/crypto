@@ -338,10 +338,7 @@ def _facts_refusal(
               "top=", None if _l.top is None else (now_utc - _l.top.as_of_utc_ns) // 1_000_000,
               "volume=", None if _l.volume is None else (now_utc - _l.volume.as_of_utc_ns) // 1_000_000,
               "depth=", None if _l.depth is None else (now_utc - _l.depth.as_of_utc_ns) // 1_000_000,
-              "price_max_ms=", policy.book_terms.max_price_age_ns // 1_000_000,
-              "quality=", (now_utc - market.quality.as_of_utc_ns) // 1_000_000,
-              "global=", (now_utc - inputs.global_quality.as_of_utc_ns) // 1_000_000,
-              "verdict_max_ms=", policy.method.verdict_max_age_ms, flush=True)
+              "price_max_ms=", policy.book_terms.max_price_age_ns // 1_000_000, flush=True)
     verdict_age = policy.method.verdict_max_age_ms * NS_PER_MS
     if market is None or market.mark is None:
         return "PRICE_FACT_MISSING"

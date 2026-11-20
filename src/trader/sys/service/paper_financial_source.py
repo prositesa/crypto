@@ -2213,20 +2213,6 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"
             ) from None
-        print(  # DIAG
-            "DIAG-F flat-cut",
-            "orders=", bool(machine.orders), "dispatches=", bool(machine.dispatches),
-            "dispatch_states=", bool(machine.dispatch_states),
-            "publication_ne=", source.risk_publication_id != machine.publication_id,
-            "reservation_items=", [(str(i.phase), i.binding is None, len(i.events), len(i.conflicts)) for i in projection.reservation_ledger.items], "machine_pub=", machine.publication_id[:12], "source_pub=", source.risk_publication_id[:12],
-            "unpublished_scopes=", bool(cut.unpublished_scopes), "flows=", bool(cut.inputs.flows),
-            "settlements=", bool(cut.settlements),
-            "positions_or_working=", any(account.positions or account.working_entries for account in projection.accounts),
-            "contexts=", any(state.contexts for state in cut.states),
-            "engines_nonempty=", any(engine.quantity != 0 or engine.orders or engine.fills or engine.income for state in cut.states for engine in state.engines),
-            "pools=", [(str(pool.segment), pool.asset, str(pool.posted_margin), str(pool.pending_margin), str(pool.undispatched_reservation_margin), str(pool.isolated_debt), str(pool.unrealized_pnl)) for pool in cut.pools],
-            flush=True,
-        )
         if (
             machine.orders
             or machine.dispatches

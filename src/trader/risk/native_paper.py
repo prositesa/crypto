@@ -748,7 +748,6 @@ def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native s
     if expected.book is not RiskBook.PAPER:
         raise InvalidCommit("native PAPER decision stamp names another book")
     if expected != current:
-        print("DIAG-S native decision stamp expected!=current", expected, current, flush=True)  # DIAG
         return PaperDecisionCalculation(base, None, Stale(current), None)
     parts = _decision_parts(base, unit, request, key, content, expected, state_copy=durable_state)
     executable = parts.answer.verdict.effect is IntentEffect.RISK_INCREASING and (

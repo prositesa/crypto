@@ -1966,11 +1966,8 @@ class RiskEngine:
     async def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
         """Commit one decision unit; None when the book or the audit head moved (Stale)."""
         at = step.unit.records[-1].at_utc_ns
-        import time as _dt  # noqa: PLC0415  DIAG
-        _d0 = _dt.perf_counter_ns()  # DIAG
         try:
             outcome = await self._commit(self._repository, step.unit)
-            print("DIAG-S settle outcome=", type(outcome).__name__, "commit_ms=", (_dt.perf_counter_ns() - _d0) // 1_000_000, flush=True)  # DIAG
         except AuditWriteError:
             return self._unwritten(step.answer)
         except RequestConflict:

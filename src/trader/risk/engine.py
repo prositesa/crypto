@@ -1349,22 +1349,6 @@ class RiskEngine:
         Raises:
             TypeError: ``intent`` is not an exact, schema-valid TradeIntent.
         """
-        from trader_domain import paper_financial as _dpf  # noqa  DIAG
-        import time as _dt  # noqa
-        _db = dict(_dpf._DIAG_TOTAL)
-        _d0 = _dt.monotonic_ns()
-        try:
-            return await self._diag_evaluate(intent)
-        finally:
-            _da = _dpf._DIAG_TOTAL
-            print("DIAG-E evaluate ms=", round((_dt.monotonic_ns() - _d0) / 1e6, 1), "loop decodes=", _da["decode"] - _db["decode"],
-                  "encodes=", _da["encode"] - _db["encode"], "decode_ms=", round((_da["decode_ns"] - _db["decode_ns"]) / 1e6, 1),
-                  "encode_ms=", round((_da["encode_ns"] - _db["encode_ns"]) / 1e6, 1), flush=True)
-            for (_kind, _chain), _v in sorted(_dpf._DIAG_LOOP.items(), key=lambda kv: -kv[1])[:12]:
-                print("DIAG-E chain", _kind, _v, _chain, flush=True)
-            _dpf._DIAG_LOOP.clear()
-
-    async def _diag_evaluate(self, intent: TradeIntent) -> GateAnswer:  # DIAG
         if type(intent) is not TradeIntent:
             raise TypeError("evaluate requires a schema-valid TradeIntent")
         try:

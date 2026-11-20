@@ -7,6 +7,7 @@ Reservation coverage means a real committed reservation, not held positions.
 
 import asyncio
 import json
+import sys
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from types import FunctionType
@@ -83,6 +84,8 @@ class _NativeHttp:
     coin_m: bool = False
     listing_changed: bool = False
     mark_price: str = "100"
+    # One host time for every kline page of a bootstrap run; None reads the clock per page.
+    history_now_ms: int | None = None
 
     async def send(self, request: HttpRequest, _deadlines: Deadlines) -> HttpResponse:
         assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
@@ -129,7 +132,11 @@ class _NativeHttp:
         step = timeframe.milliseconds
         end = int(query["endTime"])
         last = (end + 1) // step * step - step
-        now_ms = self.clock.now_utc_ns() // NS_PER_MS
+        now_ms = (
+            self.clock.now_utc_ns() // NS_PER_MS
+            if self.history_now_ms is None
+            else self.history_now_ms
+        )
         newest = now_ms // step * step - step
         count = 25 if self.short_history else 400 if timeframe is Timeframe.D1 else 2160
         oldest = newest - (count - 1) * step
@@ -236,6 +243,19 @@ def _fresh_history_plan(tier: HistoryTier, bundle: Any, clock: SystemClock) -> A
     return plan_history((tier,), fresh_now_ms, uncertainty_ms=fresh_uncertainty_ms)
 
 
+async def _bootstrap_once(
+    hub: MarketHub, http: _NativeHttp, plan: Any, venues: dict[str, ContractVenue]
+) -> "HistoryReport":
+    """One bootstrap run whose kline pages share one newest bar, even across an hour."""
+    keeper = hub._candle_keeper
+    assert keeper is not None
+    http.history_now_ms = http.clock.now_utc_ns() // NS_PER_MS
+    try:
+        return await keeper._bootstrap.run(plan, venues)
+    finally:
+        http.history_now_ms = None
+
+
 def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = False) -> _World:
     clock = SystemClock()
     http = _NativeHttp(clock, short_history=short_history, coin_m=coin_m)
@@ -310,7 +330,7 @@ def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = 
                 venues[COIN_BTC.symbol] = ContractVenue.COIN_M
 
             for _ in range(2):
-                report = await hub._candle_keeper._bootstrap.run(plan, venues)
+                report = await _bootstrap_once(hub, http, plan, venues)
                 assert report.complete, (report, _history_failure_context(bundle))
                 assert report.pages_fetched > 0
                 assert report.bars_rejected == report.beyond_end == 0
@@ -330,15 +350,26 @@ def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = 
 
 
 def _forbid_live_series_reads(world: _World, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Every series field must come from the one captured Root (no torn live reads)."""
+    """Every series field must come from the one captured Root (no torn live reads).
+
+    Only the store's own stored-observation body rule (the publication time lookup) may
+    still read its coverage and facts.
+    """
     store = world.hub._candle_store
     assert store is not None
 
-    def live_read(*_args: Any, **_kwargs: Any) -> Any:
-        pytest.fail("Stage A read a live store series instead of the captured Root")
+    def guarded(name: str) -> Any:
+        original = getattr(store, name)
+
+        def live_read(*args: Any, **kwargs: Any) -> Any:
+            if sys._getframe(1).f_code.co_name != "_observation_body":
+                pytest.fail(f"Stage A read the live store {name} instead of the captured Root")
+            return original(*args, **kwargs)
+
+        return live_read
 
     for name in ("venue_of", "coverage", "series_facts", "closed"):
-        monkeypatch.setattr(store, name, live_read)
+        monkeypatch.setattr(store, name, guarded(name))
 
 
 def test_native_stage_a_uses_same_bundle_originals_and_the_captured_root_series(

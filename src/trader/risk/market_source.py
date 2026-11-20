@@ -500,8 +500,8 @@ class OwnedMarketController:
         for patch in delta.updates:
             owned: _MarketUpdate
             if type(patch) is _SeriesPassUpdate:
-                # The one strict terminal copy of a series pass; it reuses only exactly
-                # equal bars of this owned row.
+                # The terminal's one typed series pass; it checks each field's declared
+                # type once and reuses exactly equal bars of this owned row.
                 owned = _copy_series_pass(rows.series, patch)
             elif type(patch) is _QualityPassUpdate:
                 owned = _copy_quality_update(patch)

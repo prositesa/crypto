@@ -1,0 +1,104 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_health.py -k not n5_real
+..FF.............F                                                       [100%]
+=================================== FAILURES ===================================
+______________ test_p3_a_parsed_decision_refreshes_stale_evidence ______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_p3_a_parsed_decision_refr0')
+
+    def test_p3_a_parsed_decision_refreshes_stale_evidence(tmp_path: Path) -> None:
+        clock = ManualClock(old.AT_NS)
+        with _journal(tmp_path, clock) as journal:
+            brains, health = Brains(journal, clock), _producer(journal, clock)
+            brains.ready(P, ACCOUNT)
+            clock.advance_ns(MAX_AGE_NS + 1)
+>           assert health.facts() == NONE_HEALTHY
+E           AssertionError: assert AiHealthFacts(ai_available=True, malformed_ai_response=False) == AiHealthFacts(ai_available=False, malformed_ai_response=False)
+E             
+E             Matching attributes:
+E             ['malformed_ai_response']
+E             Differing attributes:
+E             ['ai_available']
+E             
+E             Drill down into differing attribute ai_available:
+E               ai_available: True != False
+
+tests/unit/brain/test_health.py:335: AssertionError
+_____________ test_n2_evidence_older_than_the_limit_does_not_count _____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_n2_evidence_older_than_th0')
+
+    def test_n2_evidence_older_than_the_limit_does_not_count(tmp_path: Path) -> None:
+        clock = ManualClock(old.AT_NS)
+        with _journal(tmp_path, clock) as journal:
+            brains, health = Brains(journal, clock), _producer(journal, clock)
+            brains.ready(P, ACCOUNT)
+            clock.advance_ns(MAX_AGE_NS)
+            assert health.facts() == HEALTHY  # Exactly at the limit still counts.
+            clock.advance_ns(1)
+>           assert health.facts() == NONE_HEALTHY
+E           AssertionError: assert AiHealthFacts(ai_available=True, malformed_ai_response=False) == AiHealthFacts(ai_available=False, malformed_ai_response=False)
+E             
+E             Matching attributes:
+E             ['malformed_ai_response']
+E             Differing attributes:
+E             ['ai_available']
+E             
+E             Drill down into differing attribute ai_available:
+E               ai_available: True != False
+
+tests/unit/brain/test_health.py:348: AssertionError
+________ test_p4_a_started_brain_service_supplies_its_journal_producer _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_p4_a_started_brain_servic0')
+
+    def test_p4_a_started_brain_service_supplies_its_journal_producer(tmp_path: Path) -> None:
+        clock = ManualClock(old.AT_NS)
+    
+        class Log:
+            def emit(self, event: str, **fields: str | int | None) -> None:
+                del event, fields
+    
+        with _journal(tmp_path, clock) as journal:
+            runtime = runner.owner(journal, clock)
+            service = BrainService(
+                runtime,
+                BrainServer(runtime, path=tmp_path / "brain.sock", socket_gid=os.getegid()),
+                journal,
+                Log(),
+            )
+            producer = ai_health_producer(build_settings(valid_bootstrap()), service)
+            assert type(producer) is BrainJournalHealth
+            assert producer.facts() == NONE_HEALTHY  # A brain service, no brain in effect yet.
+            brains = Brains(journal, clock)
+            brains.ready(P, ACCOUNT)
+            clock.advance_ns(HOLD_NS - 1)  # The registered 300 s hold is the producer's hold.
+            assert producer.facts() == NONE_HEALTHY
+            clock.advance_ns(1)
+            assert producer.facts() == HEALTHY
+            clock.advance_ns(MAX_AGE_NS - HOLD_NS + 1)  # The registered 90000 s evidence limit.
+>           assert producer.facts() == NONE_HEALTHY
+E           AssertionError: assert AiHealthFacts(ai_available=True, malformed_ai_response=False) == AiHealthFacts(ai_available=False, malformed_ai_response=False)
+E             
+E             Matching attributes:
+E             ['malformed_ai_response']
+E             Differing attributes:
+E             ['ai_available']
+E             
+E             Drill down into differing attribute ai_available:
+E               ai_available: True != False
+
+tests/unit/brain/test_health.py:510: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_health.py::test_p3_a_parsed_decision_refreshes_stale_evidence
+FAILED tests/unit/brain/test_health.py::test_n2_evidence_older_than_the_limit_does_not_count
+FAILED tests/unit/brain/test_health.py::test_p4_a_started_brain_service_supplies_its_journal_producer
+3 failed, 15 passed, 1 deselected in 6.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T18:53:39.542909+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 179488, "steps": {"snapshot": {"exit": 0, "seconds": 97.3, "tail": "{\"files\": 2612, \"directories\": 203, \"skipped\": 0}", "files": 2612, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 15}, "deselected": 1, "failures": [{"id": "tests/unit/brain/test_health.py::test_p3_a_parsed_decision_refreshes_stale_evidence", "kind": "failed", "fingerprint": "5902b7d211fef4a19bee43b5530b2e56bc342efc72d3d497aac9625c22988573", "lines": ["E           AssertionError: assert AiHealthFacts(ai_available=True, malformed_ai_response=False) == AiHealthFacts(ai_available=False, malformed_ai_response=False)", "E", "E             Matching attributes:", "E             ['malformed_ai_response']", "E             Differing attributes:", "E             ['ai_available']", "E", "E             Drill down into differing attribute ai_available:", "E               ai_available: True != False"]}, {"id": "tests/unit/brain/test_health.py::test_n2_evidence_older_than_the_limit_does_not_count", "kind": "failed", "fingerprint": "5902b7d211fef4a19bee43b5530b2e56bc342efc72d3d497aac9625c22988573", "lines": ["E           AssertionError: assert AiHealthFacts(ai_available=True, malformed_ai_response=False) == AiHealthFacts(ai_available=False, malformed_ai_response=False)", "E", "E             Matching attributes:", "E             ['malformed_ai_response']", "E             Differing attributes:", "E             ['ai_available']", "E", "E             Drill down into differing attribute ai_available:", "E               ai_available: True != False"]}, {"id": "tests/unit/brain/test_health.py::test_p4_a_started_brain_service_supplies_its_journal_producer", "kind": "failed", "fingerprint": "5902b7d211fef4a19bee43b5530b2e56bc342efc72d3d497aac9625c22988573", "lines": ["E           AssertionError: assert AiHealthFacts(ai_available=True, malformed_ai_response=False) == AiHealthFacts(ai_available=False, malformed_ai_response=False)", "E", "E             Matching attributes:", "E             ['malformed_ai_response']", "E             Differing attributes:", "E             ['ai_available']", "E", "E             Drill down into differing attribute ai_available:", "E               ai_available: True != False"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_health.py::test_p3_a_parsed_decision_refreshes_stale_evidence
+  - failed: tests/unit/brain/test_health.py::test_n2_evidence_older_than_the_limit_does_not_count
+  - failed: tests/unit/brain/test_health.py::test_p4_a_started_brain_service_supplies_its_journal_producer
+RED MUTANT-aih-m1-B: pytest-B: 4 finding(s)

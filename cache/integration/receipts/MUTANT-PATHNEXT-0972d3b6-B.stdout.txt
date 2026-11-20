@@ -1,0 +1,17 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_observe_reserved_not_sent.py --tb=line
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert Decimal('0.0') == Decimal('1241.4')
+     +  where Decimal('0.0') = _reserved_margin(ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=1, items=(ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv-1', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref='trd_01JA0000000000000000000000', direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), stop_price=Decimal('81518.60'), margin_asset='USDT', margin=Decimal('1241.4'), valid_until_utc_ns=1791619206000000000, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=None, conflicts=()),)), namespace(segment=<ContractVenue.USD_M: 'USD_M'>, venue=<VenueId.BINANCE: 'BINANCE'>, asset='USDT'))
+     +  and   Decimal('1241.4') = ReservationView(reservation_id='rsv-1', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref='trd_01JA0000000000000000000000', direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.03'), entry_price=Decimal('82760.00'), stop_price=Decimal('81518.60'), margin_asset='USDT', margin=Decimal('1241.4'), valid_until_utc_ns=1791619206000000000, dispatched=False).margin
+/work/tests/unit/service/test_observe_reserved_not_sent.py:131: AssertionError: assert Decimal('0.0') == Decimal('1241.4')
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_observe_reserved_not_sent.py::test_a_cut_computed_with_the_reservation_keeps_its_exact_margin_while_it_stays_reserved
+1 failed, 3 passed in 2.65s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T18:06:42.041652+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 152056, "steps": {"snapshot": {"exit": 0, "seconds": 103.3, "tail": "{\"files\": 2609, \"directories\": 203, \"skipped\": 0}", "files": 2609, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_observe_reserved_not_sent.py::test_a_cut_computed_with_the_reservation_keeps_its_exact_margin_while_it_stays_reserved", "kind": "failed", "fingerprint": "d774a068c431404207b0e40aa31b8fbe1c73df0e544f1da103a627765bde6d32", "lines": ["E   AssertionError: assert Decimal('0.0') == Decimal('1241.4')"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_observe_reserved_not_sent.py::test_a_cut_computed_with_the_reservation_keeps_its_exact_margin_while_it_stays_reserved
+RED MUTANT-PATHNEXT-0972d3b6-B: pytest-B: 2 finding(s)

@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a54b5935ab09d3188/_wf/mut-m1",
+ "label": "MUTANT-aih-m1-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-aih-m1-B",
+  "--",
+  "tests/unit/brain/test_health.py",
+  "-k",
+  "not n5_real"
+ ],
+ "before": {
+  "utc": "2026-11-20T18:53:36Z",
+  "head": "b9c144ab29f3739d031cde4a3a8bd923e78fc6ef",
+  "tree": "570c51ac07e1ce53829b400ac243f5d982c5c6e7",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "e7ecddae8da3ac8138d3824afd2df1b098af7de32a27419c1a6ab6bdbb2a9e11"
+ },
+ "after": {
+  "utc": "2026-11-20T18:55:28Z",
+  "head": "b9c144ab29f3739d031cde4a3a8bd923e78fc6ef",
+  "tree": "570c51ac07e1ce53829b400ac243f5d982c5c6e7",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "e7ecddae8da3ac8138d3824afd2df1b098af7de32a27419c1a6ab6bdbb2a9e11"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/brain/test_health.py::test_p3_a_parsed_decision_refreshes_stale_evidence",
+  "  - failed: tests/unit/brain/test_health.py::test_n2_evidence_older_than_the_limit_does_not_count",
+  "  - failed: tests/unit/brain/test_health.py::test_p4_a_started_brain_service_supplies_its_journal_producer",
+  "RED MUTANT-aih-m1-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-0972d3b6",
+ "label": "MUTANT-PATHNEXT-0972d3b6-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-PATHNEXT-0972d3b6-B",
+  "--",
+  "tests/unit/service/test_observe_reserved_not_sent.py",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-20T18:06:35Z",
+  "head": "0972d3b6fd085a223dad1d128c841f30acf3a6e1",
+  "tree": "22f6b79cd2d125bb9f90874b99578282db0c79c1",
+  "status_porcelain": [],
+  "tracked_files": 2608,
+  "tracked_index_sha256": "5eb8f1701166b41c36926fb90dfe4e7d349886b4bacb85646aa81c3d261a8e25"
+ },
+ "after": {
+  "utc": "2026-11-20T18:08:32Z",
+  "head": "0972d3b6fd085a223dad1d128c841f30acf3a6e1",
+  "tree": "22f6b79cd2d125bb9f90874b99578282db0c79c1",
+  "status_porcelain": [],
+  "tracked_files": 2608,
+  "tracked_index_sha256": "5eb8f1701166b41c36926fb90dfe4e7d349886b4bacb85646aa81c3d261a8e25"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_observe_reserved_not_sent.py::test_a_cut_computed_with_the_reservation_keeps_its_exact_margin_while_it_stays_reserved",
+  "RED MUTANT-PATHNEXT-0972d3b6-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

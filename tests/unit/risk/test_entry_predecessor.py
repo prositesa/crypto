@@ -46,10 +46,18 @@ _SCOPE = RiskScope.of_venue(VenueId.BINANCE)
 
 
 @dataclass(frozen=True)
+class _Profile:
+    model_fields: ClassVar[dict[str, object]] = dict.fromkeys(("latency_ns", "tick_size"))
+    latency_ns: int = 10_594_019
+    tick_size: Decimal = Decimal("0.10")
+
+
+@dataclass(frozen=True)
 class _Engine:
     model_fields: ClassVar[dict[str, object]] = dict.fromkeys(
-        ("quantity", "orders", "fills", "income", "wallet", "frame", "serial")
+        ("profile", "quantity", "orders", "fills", "income", "wallet", "frame", "serial")
     )
+    profile: _Profile = field(default_factory=_Profile)
     quantity: Decimal = Decimal(0)
     orders: tuple[object, ...] = ()
     fills: tuple[object, ...] = ()
@@ -159,3 +167,16 @@ def test_the_own_reservation_already_sent_refuses() -> None:
     then = _cut(empty_ledger(RiskBook.PAPER), _Engine(), _Pool())
     now = _cut(reserved, _Engine(), _Pool(undispatched_reservation_margin=_margin(reserved)))
     assert not _holds(then, now, sent)
+
+
+def test_an_observed_profile_latency_change_still_commits_and_a_listing_change_refuses() -> None:
+    """Measured DIAG-PATHNEXT-71e16ed2-B: the only engine profile field that moved was its
+    observed latency_ns (10594019 -> 3840471): an observation. A listing fact (tick size)
+    moving still refuses."""
+    reserved = _ledger(_OWN)
+    then = _cut(empty_ledger(RiskBook.PAPER), _Engine(), _Pool())
+    margin = _Pool(undispatched_reservation_margin=_margin(reserved))
+    faster = _cut(reserved, _Engine(profile=_Profile(latency_ns=3_840_471)), margin)
+    assert _holds(then, faster, reserved)
+    relisted = _cut(reserved, _Engine(profile=_Profile(tick_size=Decimal("0.20"))), margin)
+    assert not _holds(then, relisted, reserved)

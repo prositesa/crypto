@@ -127,7 +127,12 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.outage_model import classify_boot
 from trader_domain.paper_financial import native_paper_projection
-from trader_domain.paper_ports import PaperFillFacts, PaperSaved, encode_transition
+from trader_domain.paper_ports import (
+    PaperEngineRecord,
+    PaperFillFacts,
+    PaperSaved,
+    encode_transition,
+)
 from trader_domain.risk_book import RiskScope, _down
 from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import IntentEffect, RiskBook
@@ -597,6 +602,9 @@ budget, operation serial and observation stamps. Everything else (wallet, collat
 quantity, entry price, orders, algos, fills, income, funding ids, allocation, profile) is an
 economic fact the ENTRY's predecessor must keep."""
 
+_ENTRY_PROFILE_VOLATILE: Final = frozenset({"latency_ns"})
+"""The venue profile's observed network latency: an observation, not a listing fact."""
+
 _ENTRY_POOL_AMOUNTS: Final = (
     "seed",
     "external_flows",
@@ -626,20 +634,30 @@ def _entry_engines_unchanged(then: PaperFinancialCut, now: PaperFinancialCut) ->
         before.contexts == after.contexts
         and len(before.engines) == len(after.engines)
         and all(
-            tuple(
-                (name, getattr(left, name))
-                for name in type(left).model_fields
-                if name not in _ENTRY_ENGINE_VOLATILE
-            )
-            == tuple(
-                (name, getattr(right, name))
-                for name in type(right).model_fields
-                if name not in _ENTRY_ENGINE_VOLATILE
-            )
+            _entry_engine_economics(left) == _entry_engine_economics(right)
             for left, right in zip(before.engines, after.engines, strict=True)
         )
         for before, after in zip(then.states, now.states, strict=True)
     )
+
+
+def _entry_engine_economics(engine: PaperEngineRecord) -> tuple[tuple[str, object], ...]:
+    """An engine record without its valuation and time; its venue profile without the
+    observed latency (measured: the only profile field that moved, latency_ns 10594019 ->
+    3840471, DIAG-PATHNEXT-71e16ed2-B)."""
+    rows: list[tuple[str, object]] = []
+    for name in type(engine).model_fields:
+        if name in _ENTRY_ENGINE_VOLATILE:
+            continue
+        value = getattr(engine, name)
+        if name == "profile":
+            value = tuple(
+                (field, getattr(value, field))
+                for field in type(engine.profile).model_fields
+                if field not in _ENTRY_PROFILE_VOLATILE
+            )
+        rows.append((name, value))
+    return tuple(rows)
 
 
 def _entry_own_reservation(

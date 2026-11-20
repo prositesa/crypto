@@ -1,0 +1,978 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph --tb=short
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2792: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2743: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3086: in _submit_or_preserve_refusal
+    await chain.intake.evaluate(
+src/trader/execution/intake.py:114: in evaluate
+    result = await self._decide(intent, occupancy)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/intake.py:160: in _decide
+    await self._risk_gate.evaluate(intent)
+src/trader/risk/engine.py:1421: in evaluate
+    return await self._increase(original)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:2031: in _increase
+    await observe()
+tests/unit/service/test_native_paper_order_records.py:3013: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2241: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2397: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:721: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:661: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:108: in observation
+    raise ValueError("Phase3 market verdict does not permit current Paper matching")
+E   ValueError: Phase3 market verdict does not permit current Paper matching
+----------------------------- Captured stderr call -----------------------------
+DIAG-PROF economic_full
+   List reduced from 863 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       64    0.108    0.002    0.109    0.002 /work/src/trader_domain/paper_financial.py:2221(<genexpr>)
+       81    0.013    0.000    0.013    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+    85636    0.012    0.000    0.018    0.000 {built-in method builtins.isinstance}
+5012/4195    0.006    0.000    0.010    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+  5782/46    0.006    0.000    0.011    0.000 /work/src/trader_domain/canonical_json.py:115(_plain)
+      143    0.005    0.000    0.005    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+ 4780/163    0.005    0.000    0.016    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+       20    0.004    0.000    0.015    0.001 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+  448/365    0.004    0.000    0.016    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+  3878/13    0.004    0.000    0.014    0.001 /work/src/trader_domain/paper_financial.py:478(_numbers)
+     8382    0.003    0.000    0.005    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+      592    0.003    0.000    0.127    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+     1251    0.003    0.000    0.007    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+  5045/57    0.003    0.000    0.008    0.000 /work/src/trader_domain/risk_records.py:87(plain)
+    11128    0.003    0.000    0.003    0.000 {built-in method builtins.getattr}
+       41    0.003    0.000    0.003    0.000 /opt/venv/lib/python3.14/site-packages/pydantic/plugin/_schema_validator.py:22(create_schema_validator)
+
+
+DIAG-T job_enter 3068719834685 1795212200628912126
+DIAG-PROF decision_sync
+   List reduced from 478 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    15252    0.002    0.000    0.003    0.000 {built-in method builtins.isinstance}
+1307/1096    0.002    0.000    0.003    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+  1329/33    0.001    0.000    0.004    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+      166    0.001    0.000    0.005    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+    915/2    0.001    0.000    0.002    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+    911/1    0.001    0.000    0.003    0.003 /work/src/trader_domain/paper_financial.py:478(_numbers)
+        1    0.001    0.001    0.003    0.003 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     1937    0.001    0.000    0.001    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+      188    0.001    0.000    0.006    0.000 /work/src/trader_domain/paper_financial.py:2414(<genexpr>)
+        8    0.001    0.000    0.002    0.000 /opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py:2210(_apply_annotations)
+     2854    0.001    0.000    0.001    0.000 /work/src/trader_domain/paper_financial.py:2213(__eq__)
+     2230    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+    48/43    0.000    0.000    0.002    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     2329    0.000    0.000    0.000    0.000 {built-in method _abc._abc_instancecheck}
+     2329    0.000    0.000    0.001    0.000 <frozen abc>:117(__instancecheck__)
+ 1016/173    0.000    0.000    0.004    0.000 /work/src/trader_domain/paper_financial.py:499(<genexpr>)
+
+
+DIAG-T job_synced 3068746939858 1795212200656017308
+DIAG-T obs_refresh_start 3074254221148 1795212206163299230
+DIAG-PROF economic_full
+   List reduced from 1805 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+   770991    0.100    0.000    0.139    0.000 {built-in method builtins.isinstance}
+78859/123    0.077    0.000    0.196    0.002 /work/src/trader_domain/canonical_json.py:115(_plain)
+84319/128    0.053    0.000    0.140    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+    24611    0.047    0.000    0.129    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+34803/559    0.034    0.000    0.104    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+22196/328    0.034    0.000    0.135    0.000 /work/src/trader_domain/risk_records.py:119(_plain_object)
+   107773    0.029    0.000    0.043    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+ 30173/27    0.028    0.000    0.111    0.004 /work/src/trader_domain/paper_financial.py:478(_numbers)
+19893/16668    0.024    0.000    0.042    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+ 24695/18    0.024    0.000    0.122    0.007 /work/src/trader_domain/paper_ports.py:287(_derived_money_values)
+1476/1193    0.023    0.000    0.179    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+    24206    0.022    0.000    0.039    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+    48038    0.021    0.000    0.041    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+    19702    0.021    0.000    0.045    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+   113926    0.020    0.000    0.022    0.000 {built-in method builtins.getattr}
+    54897    0.020    0.000    0.031    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+
+
+DIAG-T obs_refresh_end 3075923401832 1795212207832479466 cut_utc=1795212206229249824
+DIAG-T decide_enter 3075936244361 1795212207845321657
+DIAG-T decide_collected 3076126161921 1795212208035239559
+DIAG-PROF judge
+   List reduced from 1524 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+1160365/1159977    0.165    0.000    0.265    0.000 {built-in method builtins.isinstance}
+125374/515    0.132    0.000    0.272    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+106478/505    0.085    0.000    0.161    0.000 /work/src/trader_domain/canonical_json.py:115(_plain)
+   104143    0.071    0.000    0.150    0.000 /usr/local/lib/python3.14/fractions.py:1021(_richcmp)
+    65282    0.058    0.000    0.121    0.000 /usr/local/lib/python3.14/fractions.py:206(__new__)
+   302125    0.052    0.000    0.100    0.000 <frozen abc>:117(__instancecheck__)
+   302125    0.048    0.000    0.049    0.000 {built-in method _abc._abc_instancecheck}
+  831/824    0.043    0.000    0.043    0.000 /usr/local/lib/python3.14/json/encoder.py:207(iterencode)
+3623/2820    0.038    0.000    0.453    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+    82349    0.035    0.000    0.085    0.000 /usr/local/lib/python3.14/fractions.py:1000(__eq__)
+    89475    0.033    0.000    0.045    0.000 /usr/local/lib/python3.14/fractions.py:361(_from_coprime_ints)
+12481/12265    0.031    0.000    0.409    0.000 {built-in method builtins.sorted}
+    28680    0.030    0.000    0.065    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+   196848    0.029    0.000    0.029    0.000 {built-in method __new__ of type object at 0x7fe773502de0}
+    31261    0.027    0.000    0.046    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+      140    0.026    0.000    0.029    0.000 /work/src/trader_domain/venue_core.py:411(_liquidity)
+
+
+DIAG-T decide_judged 3078135981393 1795212210045059305
+DIAG-INCREASE attempt 1 step _Unit
+DIAG-T settle_enter 3078137134950 1795212210046212905
+DIAG-T job_enter 3078268683606 1795212210177761090
+DIAG-PROF decision_sync
+   List reduced from 851 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    30144    0.004    0.000    0.006    0.000 {built-in method builtins.isinstance}
+  2783/33    0.003    0.000    0.009    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+   2353/2    0.003    0.000    0.005    0.002 /work/src/trader_domain/canonical_json.py:115(_plain)
+   2349/1    0.002    0.000    0.009    0.009 /work/src/trader_domain/paper_financial.py:478(_numbers)
+1307/1096    0.002    0.000    0.003    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+      925    0.002    0.000    0.005    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+     3611    0.001    0.000    0.002    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+     6799    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+        1    0.001    0.001    0.006    0.006 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+       30    0.001    0.000    0.001    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+    74/69    0.001    0.000    0.005    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+      166    0.001    0.000    0.005    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+       45    0.001    0.000    0.003    0.000 /work/src/trader/risk/market_source.py:470(_publish)
+     1927    0.001    0.000    0.002    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+      804    0.001    0.000    0.002    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+      902    0.001    0.000    0.001    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+
+
+DIAG-T job_synced 3078642052361 1795212210551129922
+DIAG-T job_moment 3079238641232 1795212211146279698
+DIAG-STALE admission GLOBAL_NO_TRADE
+DIAG-T settle_returned 3079275704030 1795212211183342764
+DIAG-INCREASE settled False
+Current thread 0x00007fe7437fe6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007fe742ffd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007fe743fff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007fe7617fa6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007fe761ffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007fe7627fc6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007fe762ffd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007fe7637fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007fe763fff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007fe772d32380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 607 in dump_python
+  File "/work/src/trader_domain/paper_financial.py", line 531 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 539 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 519 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 536 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 546 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 569 in _encode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 565 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 86 in once_by_identity
+  File "/work/src/trader_domain/paper_financial.py", line 565 in encode_financial
+  File "/work/src/trader/sys/service/paper_plans.py", line 785 in _check_owners
+  File "/work/src/trader/sys/service/paper_plans.py", line 343 in _owned
+  File "/work/src/trader/sys/service/paper_entry.py", line 255 in _owner
+  File "/work/src/trader/sys/service/paper_order_records.py", line 728 in _owned
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 5775 in _economic_actor
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 6060 in _market_pending_permission
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 6074 in _market_pending_current
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2387 in _run_market
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2792 in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+DIAG-T obs_refresh_start 3079545275969 1795212211452914336
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2957: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2893: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3086: in _submit_or_preserve_refusal
+    await chain.intake.evaluate(
+src/trader/execution/intake.py:114: in evaluate
+    result = await self._decide(intent, occupancy)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/intake.py:160: in _decide
+    await self._risk_gate.evaluate(intent)
+src/trader/risk/engine.py:1421: in evaluate
+    return await self._increase(original)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:2031: in _increase
+    await observe()
+tests/unit/service/test_native_paper_order_records.py:3013: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2241: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2397: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:721: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:661: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:108: in observation
+    raise ValueError("Phase3 market verdict does not permit current Paper matching")
+E   ValueError: Phase3 market verdict does not permit current Paper matching
+----------------------------- Captured stderr call -----------------------------
+DIAG-PROF economic_full
+   List reduced from 853 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       81    0.022    0.000    0.022    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+    85644    0.012    0.000    0.018    0.000 {built-in method builtins.isinstance}
+5012/4195    0.006    0.000    0.010    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+  5782/46    0.006    0.000    0.011    0.000 /work/src/trader_domain/canonical_json.py:115(_plain)
+ 4780/163    0.005    0.000    0.016    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+  448/365    0.004    0.000    0.015    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+       20    0.004    0.000    0.015    0.001 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+  3878/13    0.004    0.000    0.013    0.001 /work/src/trader_domain/paper_financial.py:478(_numbers)
+      6/0    0.004    0.001    0.000          {method 'poll' of 'select.poll' objects}
+     8382    0.003    0.000    0.005    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+      592    0.003    0.000    0.018    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+      143    0.003    0.000    0.003    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+     1251    0.003    0.000    0.007    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+  5045/57    0.003    0.000    0.007    0.000 /work/src/trader_domain/risk_records.py:87(plain)
+    11128    0.003    0.000    0.003    0.000 {built-in method builtins.getattr}
+       41    0.003    0.000    0.003    0.000 /opt/venv/lib/python3.14/site-packages/pydantic/plugin/_schema_validator.py:22(create_schema_validator)
+
+
+DIAG-T job_enter 3085217014039 1795212217124652252
+DIAG-PROF decision_sync
+   List reduced from 526 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    15275    0.002    0.000    0.004    0.000 {built-in method builtins.isinstance}
+1307/1096    0.002    0.000    0.003    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+  1329/33    0.001    0.000    0.004    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+    915/2    0.001    0.000    0.002    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+    911/1    0.001    0.000    0.003    0.003 /work/src/trader_domain/paper_financial.py:478(_numbers)
+      166    0.001    0.000    0.006    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+      396    0.001    0.000    0.001    0.000 /work/src/trader_domain/paper_financial.py:2224(<genexpr>)
+       30    0.001    0.000    0.001    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+    48/43    0.001    0.000    0.003    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     1937    0.001    0.000    0.001    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+        1    0.001    0.001    0.003    0.003 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     2230    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+      188    0.001    0.000    0.007    0.000 /work/src/trader_domain/paper_financial.py:2414(<genexpr>)
+     2854    0.001    0.000    0.001    0.000 /work/src/trader_domain/paper_financial.py:2213(__eq__)
+     2329    0.000    0.000    0.001    0.000 {built-in method _abc._abc_instancecheck}
+     2329    0.000    0.000    0.001    0.000 <frozen abc>:117(__instancecheck__)
+
+
+DIAG-T job_synced 3085252318416 1795212217159956393
+DIAG-T obs_refresh_start 3089284982030 1795212221192619946
+DIAG-PROF economic_full
+   List reduced from 1794 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+745816/745679    0.096    0.000    0.135    0.000 {built-in method builtins.isinstance}
+78859/123    0.079    0.000    0.147    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+84319/128    0.053    0.000    0.140    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+    24611    0.046    0.000    0.128    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+22196/328    0.034    0.000    0.136    0.000 /work/src/trader_domain/risk_records.py:119(_plain_object)
+34803/559    0.034    0.000    0.102    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+   107773    0.028    0.000    0.042    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+ 30173/27    0.028    0.000    0.109    0.004 /work/src/trader_domain/paper_financial.py:478(_numbers)
+19893/16668    0.024    0.000    0.042    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+ 24695/18    0.024    0.000    0.127    0.007 /work/src/trader_domain/paper_ports.py:287(_derived_money_values)
+    24206    0.022    0.000    0.038    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+    47260    0.021    0.000    0.040    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+    19702    0.020    0.000    0.043    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+1372/1127    0.020    0.000    0.153    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+    54897    0.020    0.000    0.031    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+       50    0.020    0.000    0.089    0.002 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+
+
+DIAG-T obs_refresh_end 3091094967285 1795212223002605478 cut_utc=1795212221266129056
+DIAG-T decide_enter 3091107984659 1795212223015622645
+DIAG-T decide_collected 3091337748339 1795212223245386460
+DIAG-PROF judge
+   List reduced from 1519 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+1159415/1159343    0.167    0.000    0.265    0.000 {built-in method builtins.isinstance}
+125374/515    0.138    0.000    0.277    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+106478/505    0.087    0.000    0.186    0.000 /work/src/trader_domain/canonical_json.py:115(_plain)
+   104143    0.070    0.000    0.148    0.000 /usr/local/lib/python3.14/fractions.py:1021(_richcmp)
+    65282    0.058    0.000    0.119    0.000 /usr/local/lib/python3.14/fractions.py:206(__new__)
+   302125    0.052    0.000    0.099    0.000 <frozen abc>:117(__instancecheck__)
+   302125    0.047    0.000    0.047    0.000 {built-in method _abc._abc_instancecheck}
+      690    0.045    0.000    0.045    0.000 /usr/local/lib/python3.14/json/encoder.py:207(iterencode)
+3623/2820    0.039    0.000    0.411    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+    82349    0.035    0.000    0.084    0.000 /usr/local/lib/python3.14/fractions.py:1000(__eq__)
+12481/12265    0.032    0.000    0.402    0.000 {built-in method builtins.sorted}
+    89475    0.032    0.000    0.044    0.000 /usr/local/lib/python3.14/fractions.py:361(_from_coprime_ints)
+    28680    0.031    0.000    0.066    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+      140    0.029    0.000    0.032    0.000 /work/src/trader_domain/venue_core.py:411(_liquidity)
+   196848    0.029    0.000    0.029    0.000 {built-in method __new__ of type object at 0x7fe773502de0}
+    31261    0.027    0.000    0.048    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+
+
+DIAG-T decide_judged 3093370025621 1795212225277663990
+DIAG-INCREASE attempt 1 step _Unit
+DIAG-T settle_enter 3093371294733 1795212225278932914
+DIAG-T job_enter 3093471434997 1795212225379072660
+DIAG-PROF decision_sync
+   List reduced from 521 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    24267    0.003    0.000    0.005    0.000 {built-in method builtins.isinstance}
+  2783/33    0.003    0.000    0.009    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+   2353/2    0.002    0.000    0.004    0.002 /work/src/trader_domain/canonical_json.py:115(_plain)
+   2349/1    0.002    0.000    0.009    0.009 /work/src/trader_domain/paper_financial.py:478(_numbers)
+      925    0.002    0.000    0.005    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+1307/1096    0.002    0.000    0.003    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+     3611    0.001    0.000    0.002    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+        1    0.001    0.001    0.006    0.006 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+       30    0.001    0.000    0.001    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+      166    0.001    0.000    0.006    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+     5131    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+      902    0.001    0.000    0.001    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+     1779    0.001    0.000    0.002    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+      804    0.001    0.000    0.002    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+     3089    0.001    0.000    0.001    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+     4023    0.001    0.000    0.001    0.000 {built-in method _abc._abc_instancecheck}
+
+
+DIAG-T job_synced 3093792975831 1795212225700613552
+DIAG-T job_moment 3094411180072 1795212226318818820
+DIAG-STALE admission GLOBAL_NO_TRADE
+DIAG-T settle_returned 3094434241838 1795212226341880354
+DIAG-INCREASE settled False
+DIAG-T obs_refresh_start 3094715352997 1795212226622990677
+__ test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] ___
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:704: in _prepare_original_primary_for_source_error
+    assert intake.answer.approval is not None, (
+E   AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='54e4cd63ada018f1e7363675fbca82b76b7ba27b0a2021bbb5943a7871a12dd4', derived_hash='71e2d410ac1d5a5ee7b785652beb6e6cfe3f429c5bf185971fc43cc09422d4b4', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='037bcf3df909019f32a185e956884ee69611dae3feb30a6e7282850f267ed3de', gates=GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))))
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='54e4cd63ada018f1e7363675fbca82b76b7ba27b0a2021bbb5943a7871a12dd4', derived_hash='71e2d410ac1d5a5ee7b785652beb6e6cfe3f429c5bf185971fc43cc09422d4b4', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='037bcf3df909019f32a185e956884ee69611dae3feb30a6e7282850f267ed3de', gates=GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='54e4cd63ada018f1e7363675fbca82b76b7ba27b0a2021bbb5943a7871a12dd4', derived_hash='71e2d410ac1d5a5ee7b785652beb6e6cfe3f429c5bf185971fc43cc09422d4b4', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='037bcf3df909019f32a185e956884ee69611dae3feb30a6e7282850f267ed3de', gates=GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.0003')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1795212234970774450), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='54e4cd63ada018f1e7363675fbca82b76b7ba27b0a2021bbb5943a7871a12dd4', derived_hash='71e2d410ac1d5a5ee7b785652beb6e6cfe3f429c5bf185971fc43cc09422d4b4', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='037bcf3df909019f32a185e956884ee69611dae3feb30a6e7282850f267ed3de', gates=GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": false, "data_unknown": false, "decision": "REJECTED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": ["NTC.STALE_MARKET_DATA"]}
+ORIGINAL_RETURN_CAUSE {"caller_task_held": true, "handled_event_overhead": "UNQUALIFIED_NOT_PERFORMANCE_OR_CURE", "handled_event_scope": "GLOBAL_EXACT_CODE_ASSOCIATED_DATA_ONLY", "handled_global_mask_restored": true, "overflow": false, "retired": true, "rows": [{"actual_task_is_held": true, "associated": true, "cache_present": true, "event_in_limit": true, "observed_present": true, "offset": 1950, "original_max_age_ns": 4000000000, "point_locals_complete": true, "receipt_in_limit": true, "return_site": 2099, "returned_last_price_as_of_ns": 1795212236096000000, "returned_last_price_present": true, "returned_quote_present": true, "returned_volume_present": true, "role": "QUOTE", "same_collector": true, "same_quote_owner": true, "signed_event_age_ns": 1992590552, "signed_receipt_age_ns": 1991150185, "validated_key_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "UNIT", "offset": 2224, "packet_calc": {"account_data_unknown": false, "account_rows": [{"in_limit": true, "maximum_ns": 10000000000, "point_values_complete": true, "signed_age_ns": 1702223725, "venue": "BINANCE"}], "accounts_overflow": false, "decision_data_unknown": false, "derived_hash_present": true, "gate_codes": ["NTC.STALE_MARKET_DATA"], "gate_note_codes": ["GUARD_FACTS_PAPER", "GUARD_PAPER_SBOX_UNAVAILABLE", "INTEGRITY_EXPLICITLY_INACTIVE"], "gate_notes_overflow": false, "gate_open": false, "gate_report_present": true, "guard_age": {"in_limit": true, "maximum_ns": 3000000000, "point_values_complete": true, "signed_age_ns": 1702223725}, "guard_present": true, "limit_set_hash_present": true, "native_paper_guard_exact": true, "packet_calc_unknown": false, "packet_derived_present": false, "packet_limits_present": true, "packet_policy_present": true, "policy_gate_codes": [], "policy_gate_codes_overflow": false, "policy_gate_present": true, "policy_hash_present": true, "stage_a_exact": true, "stage_a_present": true, "unclassified_note_count": 0}, "packet_market": {"depth_present": true, "depth_signed_age_ns": 2008081631, "global_quality_signed_age_ns": 828166109, "global_quality_state": "NO_TRADE", "last_price_present": true, "last_price_signed_age_ns": 2013178201, "liquidity_source": "MARKET_VIEW", "mark_signed_age_ns": 2646316509, "max_price_age_ns": 4000000000, "now_utc_ns": 1795212238109178201, "packet_market_unknown": false, "symbol_quality_codes": ["NTC.STALE_MARKET_DATA"], "symbol_quality_signed_age_ns": 828166787, "symbol_quality_state": "DISCONNECTED", "top_present": true, "top_signed_age_ns": 2634911478, "volume_present": true, "volume_signed_age_ns": 2013178201}, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 2411, "role": "DECIDE", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "COMMITTED", "offset": 292, "parent_increase_original_is": null, "parent_role": "settle", "return_site": 1556, "role": "COMMIT", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}], "scope": "DIAGNOSTIC_NOT_AUTHORITY_OR_ACCEPTANCE", "unknown": false}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 221343307], ["refresh_return", 222301871], ["fresh_validation_return", 839569786], ["fresh_helper_return", 839577468], ["conservation_return", 843723568], ["fault_observer_armed", 2707166612], ["before_intake", 2707217605], ["original_decide_enter", 2710476901], ["funding_capture_enter", 2819218498], ["intake_return", 4244010473], ["preparation_exit", 4244453701]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+----------------------------- Captured stderr call -----------------------------
+DIAG-PROF economic_full
+   List reduced from 853 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       81    0.013    0.000    0.013    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+    85611    0.012    0.000    0.018    0.000 {built-in method builtins.isinstance}
+5012/4195    0.006    0.000    0.010    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+  5782/46    0.006    0.000    0.011    0.000 /work/src/trader_domain/canonical_json.py:115(_plain)
+ 4780/163    0.005    0.000    0.015    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+  448/365    0.004    0.000    0.015    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+       20    0.004    0.000    0.014    0.001 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+  3878/13    0.004    0.000    0.013    0.001 /work/src/trader_domain/paper_financial.py:478(_numbers)
+      592    0.003    0.000    0.018    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+     8382    0.003    0.000    0.005    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+      143    0.003    0.000    0.003    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+     1251    0.003    0.000    0.007    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+  5045/57    0.003    0.000    0.007    0.000 /work/src/trader_domain/risk_records.py:87(plain)
+    11128    0.002    0.000    0.003    0.000 {built-in method builtins.getattr}
+       41    0.002    0.000    0.003    0.000 /opt/venv/lib/python3.14/site-packages/pydantic/plugin/_schema_validator.py:22(create_schema_validator)
+   580/56    0.002    0.000    0.007    0.000 /work/src/trader_domain/risk_records.py:119(_plain_object)
+
+
+DIAG-T job_enter 3099785377573 1795212231693015208
+DIAG-PROF decision_sync
+   List reduced from 522 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    15329    0.002    0.000    0.003    0.000 {built-in method builtins.isinstance}
+1307/1096    0.002    0.000    0.003    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+  1329/33    0.001    0.000    0.004    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+    911/1    0.001    0.000    0.003    0.003 /work/src/trader_domain/paper_financial.py:478(_numbers)
+      166    0.001    0.000    0.005    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+    915/2    0.001    0.000    0.002    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+     1937    0.001    0.000    0.001    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+        1    0.001    0.001    0.003    0.003 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+      188    0.001    0.000    0.006    0.000 /work/src/trader_domain/paper_financial.py:2414(<genexpr>)
+       30    0.001    0.000    0.001    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+     2854    0.001    0.000    0.001    0.000 /work/src/trader_domain/paper_financial.py:2213(__eq__)
+     2230    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+    48/43    0.001    0.000    0.002    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     2329    0.000    0.000    0.000    0.000 {built-in method _abc._abc_instancecheck}
+     2329    0.000    0.000    0.001    0.000 <frozen abc>:117(__instancecheck__)
+ 1016/173    0.000    0.000    0.004    0.000 /work/src/trader_domain/paper_financial.py:499(<genexpr>)
+
+
+DIAG-T job_synced 3099813228908 1795212231720866880
+DIAG-T obs_refresh_start 3104442846427 1795212236350484352
+DIAG-PROF economic_full
+   List reduced from 1546 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    102/5    0.152    0.001    0.000    0.000 {method 'poll' of 'select.epoll' objects}
+729457/729180    0.095    0.000    0.134    0.000 {built-in method builtins.isinstance}
+78859/123    0.077    0.000    0.143    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+84319/128    0.053    0.000    0.129    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+    24611    0.046    0.000    0.127    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+    46578    0.036    0.000    0.044    0.000 <string>:1(<lambda>)
+34803/559    0.034    0.000    0.104    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+22196/328    0.033    0.000    0.126    0.000 /work/src/trader_domain/risk_records.py:119(_plain_object)
+   107773    0.028    0.000    0.042    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+ 30173/27    0.028    0.000    0.118    0.004 /work/src/trader_domain/paper_financial.py:478(_numbers)
+19893/16668    0.025    0.000    0.042    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+ 24695/18    0.023    0.000    0.118    0.007 /work/src/trader_domain/paper_ports.py:287(_derived_money_values)
+    24206    0.022    0.000    0.038    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+    46578    0.021    0.000    0.065    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+ 1085/840    0.020    0.000    0.155    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+    54897    0.020    0.000    0.032    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+
+
+DIAG-T obs_refresh_end 3106064723873 1795212237972361901 cut_utc=1795212236406954476
+DIAG-T decide_enter 3106071470899 1795212237979108647
+DIAG-T decide_collected 3106257955405 1795212238165593171
+DIAG-PROF judge
+   List reduced from 1102 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+61510/202    0.066    0.000    0.134    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+436643/436632    0.054    0.000    0.071    0.000 {built-in method builtins.isinstance}
+55949/185    0.046    0.000    0.084    0.000 /work/src/trader_domain/canonical_json.py:115(_plain)
+      185    0.019    0.000    0.019    0.000 /usr/local/lib/python3.14/json/encoder.py:207(iterencode)
+    80/46    0.015    0.000    0.279    0.006 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+  903/543    0.013    0.000    0.191    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+    15628    0.013    0.000    0.023    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+    42262    0.012    0.000    0.018    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+    10904    0.011    0.000    0.024    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+       52    0.010    0.000    0.011    0.000 /work/src/trader_domain/venue_core.py:411(_liquidity)
+     1044    0.010    0.000    0.018    0.000 /opt/venv/lib/python3.14/site-packages/pydantic/fields.py:228(__init__)
+ 2403/200    0.009    0.000    0.127    0.001 /work/src/trader_domain/risk_records.py:119(_plain_object)
+    43850    0.008    0.000    0.008    0.000 {built-in method _abc._abc_instancecheck}
+    43850    0.008    0.000    0.016    0.000 <frozen abc>:117(__instancecheck__)
+    16398    0.007    0.000    0.014    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+    15860    0.007    0.000    0.013    0.000 /usr/local/lib/python3.14/typing.py:2495(get_origin)
+
+
+DIAG-T decide_judged 3106925547096 1795212238833185093
+DIAG-INCREASE attempt 1 step _Unit
+DIAG-T settle_enter 3106926850737 1795212238834488397
+DIAG-T job_enter 3106976430195 1795212238884067466
+DIAG-PROF decision_sync
+   List reduced from 815 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    27410    0.004    0.000    0.005    0.000 {built-in method builtins.isinstance}
+   2353/2    0.003    0.000    0.005    0.002 /work/src/trader_domain/canonical_json.py:115(_plain)
+  2783/33    0.003    0.000    0.008    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+   2349/1    0.002    0.000    0.009    0.009 /work/src/trader_domain/paper_financial.py:478(_numbers)
+      925    0.002    0.000    0.005    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+1307/1096    0.002    0.000    0.003    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+     3611    0.001    0.000    0.002    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+     8220    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+      371    0.001    0.000    0.003    0.000 /usr/local/lib/python3.14/dataclasses.py:1782(_replace)
+       30    0.001    0.000    0.001    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+        1    0.001    0.001    0.005    0.005 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+      440    0.001    0.000    0.002    0.000 /work/src/trader_domain/market_quality.py:499(__post_init__)
+      166    0.001    0.000    0.005    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+    48/43    0.001    0.000    0.004    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+      804    0.001    0.000    0.002    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+     1779    0.001    0.000    0.002    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+
+
+DIAG-T job_synced 3107043110456 1795212238950748419
+DIAG-T settle_returned 3107604144034 1795212239511781464
+DIAG-INCREASE settled True
+_ test_default_service_restores_actual_completed_not_sent_from_same_physical_database _
+tests/unit/service/test_native_paper_service.py:508: in test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+    completed = asyncio.run(_completed_service_predecessor(initial_inputs, monkeypatch))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_service.py:487: in _completed_service_predecessor
+    await operating_cases._complete_actual_not_sent(chain)
+tests/unit/service/test_native_paper_operating_recovery.py:393: in _complete_actual_not_sent
+    await actor_cases._submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3086: in _submit_or_preserve_refusal
+    await chain.intake.evaluate(
+src/trader/execution/intake.py:114: in evaluate
+    result = await self._decide(intent, occupancy)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/intake.py:160: in _decide
+    await self._risk_gate.evaluate(intent)
+src/trader/risk/engine.py:1421: in evaluate
+    return await self._increase(original)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:2031: in _increase
+    await observe()
+tests/unit/service/test_native_paper_order_records.py:3013: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2241: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2397: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:721: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:661: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:108: in observation
+    raise ValueError("Phase3 market verdict does not permit current Paper matching")
+E   ValueError: Phase3 market verdict does not permit current Paper matching
+----------------------------- Captured stderr call -----------------------------
+DIAG-PROF economic_full
+   List reduced from 847 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    85601    0.012    0.000    0.017    0.000 {built-in method builtins.isinstance}
+5012/4195    0.006    0.000    0.010    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+  5782/46    0.006    0.000    0.011    0.000 /work/src/trader_domain/canonical_json.py:115(_plain)
+      6/0    0.005    0.001    0.000          {method 'poll' of 'select.poll' objects}
+ 4780/163    0.005    0.000    0.015    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+  3878/13    0.004    0.000    0.013    0.001 /work/src/trader_domain/paper_financial.py:478(_numbers)
+       20    0.004    0.000    0.014    0.001 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+  448/365    0.004    0.000    0.014    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     8382    0.003    0.000    0.005    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+      592    0.003    0.000    0.018    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+       81    0.003    0.000    0.003    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+      143    0.003    0.000    0.003    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+     1251    0.003    0.000    0.007    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+  5045/57    0.003    0.000    0.007    0.000 /work/src/trader_domain/risk_records.py:87(plain)
+       41    0.002    0.000    0.003    0.000 /opt/venv/lib/python3.14/site-packages/pydantic/plugin/_schema_validator.py:22(create_schema_validator)
+    11128    0.002    0.000    0.003    0.000 {built-in method builtins.getattr}
+
+
+DIAG-T job_enter 3112165991040 1795212244071370348
+DIAG-PROF decision_sync
+   List reduced from 514 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    15261    0.002    0.000    0.003    0.000 {built-in method builtins.isinstance}
+1307/1096    0.002    0.000    0.003    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+  1329/33    0.001    0.000    0.004    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+    911/1    0.001    0.000    0.003    0.003 /work/src/trader_domain/paper_financial.py:478(_numbers)
+      166    0.001    0.000    0.005    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+    915/2    0.001    0.000    0.002    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+       30    0.001    0.000    0.001    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+     1937    0.001    0.000    0.001    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+        1    0.001    0.001    0.003    0.003 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+    48/43    0.001    0.000    0.002    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+      188    0.001    0.000    0.006    0.000 /work/src/trader_domain/paper_financial.py:2414(<genexpr>)
+     2230    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+     2854    0.001    0.000    0.001    0.000 /work/src/trader_domain/paper_financial.py:2213(__eq__)
+     2329    0.000    0.000    0.000    0.000 {built-in method _abc._abc_instancecheck}
+     2329    0.000    0.000    0.001    0.000 <frozen abc>:117(__instancecheck__)
+ 1016/173    0.000    0.000    0.004    0.000 /work/src/trader_domain/paper_financial.py:499(<genexpr>)
+
+
+DIAG-T job_synced 3112194170663 1795212244099550183
+DIAG-T obs_refresh_start 3115932870759 1795212247838250226
+DIAG-PROF economic_full
+   List reduced from 1794 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+749572/748167    0.098    0.000    0.143    0.000 {built-in method builtins.isinstance}
+78859/123    0.077    0.000    0.175    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+84319/128    0.054    0.000    0.245    0.002 /work/src/trader_domain/risk_records.py:87(plain)
+    24611    0.047    0.000    0.129    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+34803/559    0.035    0.000    0.107    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+22196/328    0.033    0.000    0.241    0.001 /work/src/trader_domain/risk_records.py:119(_plain_object)
+ 30173/27    0.029    0.000    0.134    0.005 /work/src/trader_domain/paper_financial.py:478(_numbers)
+   107773    0.028    0.000    0.042    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+19893/16668    0.026    0.000    0.044    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+ 24695/18    0.024    0.000    0.113    0.006 /work/src/trader_domain/paper_ports.py:287(_derived_money_values)
+    24206    0.022    0.000    0.039    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+1372/1005    0.021    0.000    0.171    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+47260/47016    0.021    0.000    0.040    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+    19702    0.020    0.000    0.044    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+    54897    0.020    0.000    0.032    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+   110568    0.020    0.000    0.021    0.000 {built-in method builtins.getattr}
+
+
+DIAG-T obs_refresh_end 3117473893262 1795212249379272960 cut_utc=1795212247893772401
+DIAG-T decide_enter 3117485708051 1795212249391087195
+DIAG-T decide_collected 3117674623882 1795212249580003221
+DIAG-PROF judge
+   List reduced from 1519 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+1159413/1159201    0.166    0.000    0.264    0.000 {built-in method builtins.isinstance}
+125374/515    0.134    0.000    0.271    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+106478/505    0.086    0.000    0.373    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+   104143    0.071    0.000    0.150    0.000 /usr/local/lib/python3.14/fractions.py:1021(_richcmp)
+    65282    0.058    0.000    0.120    0.000 /usr/local/lib/python3.14/fractions.py:206(__new__)
+   302125    0.052    0.000    0.099    0.000 <frozen abc>:117(__instancecheck__)
+   302125    0.047    0.000    0.047    0.000 {built-in method _abc._abc_instancecheck}
+      678    0.042    0.000    0.042    0.000 /usr/local/lib/python3.14/json/encoder.py:207(iterencode)
+3623/2820    0.038    0.000    0.411    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+    82349    0.035    0.000    0.084    0.000 /usr/local/lib/python3.14/fractions.py:1000(__eq__)
+    89475    0.033    0.000    0.045    0.000 /usr/local/lib/python3.14/fractions.py:361(_from_coprime_ints)
+12481/12265    0.031    0.000    0.391    0.000 {built-in method builtins.sorted}
+    28680    0.030    0.000    0.065    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+   196848    0.029    0.000    0.029    0.000 {built-in method __new__ of type object at 0x7fe773502de0}
+      140    0.028    0.000    0.031    0.000 /work/src/trader_domain/venue_core.py:411(_liquidity)
+    31261    0.027    0.000    0.047    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+
+
+DIAG-T decide_judged 3119698244854 1795212251603624293
+DIAG-INCREASE attempt 1 step _Unit
+DIAG-T settle_enter 3119699158496 1795212251604537845
+DIAG-T job_enter 3119782527440 1795212251687906829
+DIAG-PROF decision_sync
+   List reduced from 738 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    30645    0.004    0.000    0.006    0.000 {built-in method builtins.isinstance}
+  2783/33    0.003    0.000    0.008    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+   2353/2    0.002    0.000    0.004    0.002 /work/src/trader_domain/canonical_json.py:115(_plain)
+   2349/1    0.002    0.000    0.009    0.009 /work/src/trader_domain/paper_financial.py:478(_numbers)
+      925    0.002    0.000    0.005    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+1307/1096    0.002    0.000    0.003    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+     3611    0.001    0.000    0.002    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+     7311    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+      166    0.001    0.000    0.005    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+       30    0.001    0.000    0.001    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+  170/165    0.001    0.000    0.006    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     2023    0.001    0.000    0.002    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+      902    0.001    0.000    0.001    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+  737/447    0.001    0.000    0.002    0.000 /work/src/trader_domain/market_source.py:121(_typed)
+     3089    0.001    0.000    0.001    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+        1    0.001    0.001    0.005    0.005 /usr/local/lib/python3.14/asyncio/selector_events.py:1007(_read_ready__data_received)
+
+
+DIAG-T job_synced 3120113018093 1795212252018397546
+DIAG-T job_moment 3120692069243 1795212252597449229
+DIAG-STALE admission GLOBAL_NO_TRADE
+DIAG-T settle_returned 3120713352113 1795212252618731935
+DIAG-INCREASE settled False
+DIAG-T obs_refresh_start 3120979354729 1795212252884734411
+___ test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph ___
+tests/unit/service/test_native_paper_operating_recovery.py:523: in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+    completed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:520: in scenario
+    key = await _complete_actual_not_sent(chain)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:393: in _complete_actual_not_sent
+    await actor_cases._submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3086: in _submit_or_preserve_refusal
+    await chain.intake.evaluate(
+src/trader/execution/intake.py:114: in evaluate
+    result = await self._decide(intent, occupancy)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/intake.py:160: in _decide
+    await self._risk_gate.evaluate(intent)
+src/trader/risk/engine.py:1421: in evaluate
+    return await self._increase(original)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:2031: in _increase
+    await observe()
+tests/unit/service/test_native_paper_order_records.py:3013: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2241: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2397: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:721: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:661: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:108: in observation
+    raise ValueError("Phase3 market verdict does not permit current Paper matching")
+E   ValueError: Phase3 market verdict does not permit current Paper matching
+----------------------------- Captured stderr call -----------------------------
+DIAG-PROF economic_full
+   List reduced from 853 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       81    0.015    0.000    0.015    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+    85629    0.012    0.000    0.018    0.000 {built-in method builtins.isinstance}
+5012/4195    0.006    0.000    0.010    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+  5782/46    0.006    0.000    0.011    0.000 /work/src/trader_domain/canonical_json.py:115(_plain)
+ 4780/163    0.005    0.000    0.015    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+  448/365    0.004    0.000    0.016    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+       20    0.004    0.000    0.015    0.001 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+  3878/13    0.004    0.000    0.013    0.001 /work/src/trader_domain/paper_financial.py:478(_numbers)
+      143    0.003    0.000    0.003    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+      592    0.003    0.000    0.018    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+     8382    0.003    0.000    0.005    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+     1251    0.003    0.000    0.007    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+  5045/57    0.003    0.000    0.007    0.000 /work/src/trader_domain/risk_records.py:87(plain)
+       41    0.003    0.000    0.003    0.000 /opt/venv/lib/python3.14/site-packages/pydantic/plugin/_schema_validator.py:22(create_schema_validator)
+    11128    0.003    0.000    0.003    0.000 {built-in method builtins.getattr}
+     8092    0.002    0.000    0.004    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+
+
+DIAG-T job_enter 3126019180162 1795212257924559527
+DIAG-PROF decision_sync
+   List reduced from 522 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    15335    0.002    0.000    0.004    0.000 {built-in method builtins.isinstance}
+1307/1096    0.002    0.000    0.003    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+    911/1    0.001    0.000    0.004    0.004 /work/src/trader_domain/paper_financial.py:478(_numbers)
+  1329/33    0.001    0.000    0.004    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+       30    0.001    0.000    0.001    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+      166    0.001    0.000    0.005    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+    915/2    0.001    0.000    0.002    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+     1937    0.001    0.000    0.001    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+      188    0.001    0.000    0.006    0.000 /work/src/trader_domain/paper_financial.py:2414(<genexpr>)
+     2230    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+        1    0.001    0.001    0.003    0.003 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     2854    0.001    0.000    0.001    0.000 /work/src/trader_domain/paper_financial.py:2213(__eq__)
+     2329    0.001    0.000    0.001    0.000 {built-in method _abc._abc_instancecheck}
+    48/43    0.001    0.000    0.002    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     2329    0.000    0.000    0.001    0.000 <frozen abc>:117(__instancecheck__)
+ 1016/173    0.000    0.000    0.004    0.000 /work/src/trader_domain/paper_financial.py:499(<genexpr>)
+
+
+DIAG-T job_synced 3126049981652 1795212257955360987
+DIAG-T obs_refresh_start 3129650356032 1795212261555735315
+DIAG-PROF economic_full
+   List reduced from 1794 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+745900/745878    0.097    0.000    0.136    0.000 {built-in method builtins.isinstance}
+78859/123    0.077    0.000    0.145    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+84319/128    0.053    0.000    0.152    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+    24611    0.047    0.000    0.129    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+34803/559    0.034    0.000    0.105    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+22196/328    0.034    0.000    0.131    0.000 /work/src/trader_domain/risk_records.py:119(_plain_object)
+ 30173/27    0.028    0.000    0.133    0.005 /work/src/trader_domain/paper_financial.py:478(_numbers)
+   107773    0.028    0.000    0.042    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+19893/16668    0.025    0.000    0.042    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+ 24695/18    0.023    0.000    0.140    0.008 /work/src/trader_domain/paper_ports.py:287(_derived_money_values)
+    24206    0.022    0.000    0.039    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+1372/1127    0.021    0.000    0.161    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+       50    0.021    0.000    0.102    0.002 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+47260/47226    0.021    0.000    0.041    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+    19702    0.020    0.000    0.044    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+    54897    0.020    0.000    0.031    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+
+
+DIAG-T obs_refresh_end 3131186361935 1795212263091742246 cut_utc=1795212261619927753
+DIAG-T decide_enter 3131199531382 1795212263104910758
+DIAG-T decide_collected 3131404836617 1795212263310216136
+DIAG-PROF judge
+   List reduced from 1519 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+1159244/1159192    0.167    0.000    0.265    0.000 {built-in method builtins.isinstance}
+125374/515    0.133    0.000    0.549    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+106478/505    0.088    0.000    0.237    0.000 /work/src/trader_domain/canonical_json.py:115(_plain)
+   104143    0.070    0.000    0.149    0.000 /usr/local/lib/python3.14/fractions.py:1021(_richcmp)
+    65282    0.061    0.000    0.123    0.000 /usr/local/lib/python3.14/fractions.py:206(__new__)
+   302125    0.051    0.000    0.099    0.000 <frozen abc>:117(__instancecheck__)
+   302125    0.047    0.000    0.048    0.000 {built-in method _abc._abc_instancecheck}
+      679    0.044    0.000    0.044    0.000 /usr/local/lib/python3.14/json/encoder.py:207(iterencode)
+3623/2820    0.039    0.000    0.410    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+    82349    0.035    0.000    0.084    0.000 /usr/local/lib/python3.14/fractions.py:1000(__eq__)
+12481/12265    0.034    0.000    0.412    0.000 {built-in method builtins.sorted}
+    89475    0.032    0.000    0.044    0.000 /usr/local/lib/python3.14/fractions.py:361(_from_coprime_ints)
+    28680    0.031    0.000    0.067    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+   196848    0.029    0.000    0.029    0.000 {built-in method __new__ of type object at 0x7fe773502de0}
+      140    0.027    0.000    0.030    0.000 /work/src/trader_domain/venue_core.py:411(_liquidity)
+    31261    0.027    0.000    0.047    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+
+
+DIAG-T decide_judged 3133428887850 1795212265334267835
+DIAG-INCREASE attempt 1 step _Unit
+DIAG-T settle_enter 3133429971522 1795212265335351255
+DIAG-T job_enter 3133516621206 1795212265422000665
+DIAG-PROF decision_sync
+   List reduced from 527 to 16 due to restriction <16>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    24284    0.003    0.000    0.005    0.000 {built-in method builtins.isinstance}
+  2783/33    0.003    0.000    0.008    0.000 /work/src/trader_domain/paper_financial.py:495(_has_proxy)
+   2353/2    0.002    0.000    0.004    0.002 /work/src/trader_domain/canonical_json.py:115(_plain)
+   2349/1    0.002    0.000    0.009    0.009 /work/src/trader_domain/paper_financial.py:478(_numbers)
+      925    0.002    0.000    0.005    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+1307/1096    0.002    0.000    0.003    0.000 /work/src/trader_domain/paper_financial.py:2237(_codec_definition)
+        1    0.001    0.001    0.005    0.005 {method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     3611    0.001    0.000    0.002    0.000 /usr/local/lib/python3.14/dataclasses.py:1477(is_dataclass)
+      166    0.001    0.000    0.005    0.000 /work/src/trader_domain/paper_financial.py:2286(_codec_class_definition)
+     5131    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+      902    0.001    0.000    0.001    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+      804    0.001    0.000    0.002    0.000 /work/src/trader_domain/venue_core.py:43(_money)
+    48/43    0.001    0.000    0.004    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+     3089    0.001    0.000    0.001    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+     4023    0.001    0.000    0.001    0.000 {built-in method _abc._abc_instancecheck}
+     1779    0.001    0.000    0.001    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+
+
+DIAG-T job_synced 3133827699954 1795212265733079469
+DIAG-T job_moment 3134392856448 1795212266298236430
+DIAG-STALE admission GLOBAL_NO_TRADE
+DIAG-T settle_returned 3134415405934 1795212266320785125
+DIAG-INCREASE settled False
+DIAG-T obs_refresh_start 3134670784942 1795212266576164464
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+FAILED tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+5 failed in 78.45s (0:01:18)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T22:01:22.802908+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 367508, "steps": {"snapshot": {"exit": 0, "seconds": 102.8, "tail": "{\"files\": 2611, \"directories\": 203, \"skipped\": 0}", "files": 2611, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 80.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8", "lines": ["E   ValueError: Phase3 market verdict does not permit current Paper matching"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8", "lines": ["E   ValueError: Phase3 market verdict does not permit current Paper matching"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]", "kind": "failed", "fingerprint": "5fbce80f5edea9690466a82283f9788639f6a47b334f877587948be2c20630d6", "lines": ["E   AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, ", "E   assert None is not None", "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved", "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"]}, {"id": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database", "kind": "failed", "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8", "lines": ["E   ValueError: Phase3 market verdict does not permit current Paper matching"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph", "kind": "failed", "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8", "lines": ["E   ValueError: Phase3 market verdict does not permit current Paper matching"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+  - failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+RED DIAG-PATHNEXT-6f4c0b83-B: pytest-B: 7 finding(s)

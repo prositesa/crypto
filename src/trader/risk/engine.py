@@ -2393,18 +2393,7 @@ class RiskEngine:
         __import__('sys').stderr.write('DIAG-T decide_collected ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
         if _moved_since(repository, original.book, seen):
             return _RETRY
-        _diag_p = __import__('cProfile').Profile()  # DIAG (temporary, to be reverted)
-        try:  # DIAG
-            _diag_p.enable()  # DIAG
-            _diag_p_on = True  # DIAG
-        except ValueError:  # DIAG
-            _diag_p_on = False  # DIAG
         step = self._judge(original, packet, expected)
-        if _diag_p_on:  # DIAG
-            _diag_p.disable()  # DIAG
-            _diag_s = __import__('io').StringIO()  # DIAG
-            __import__('pstats').Stats(_diag_p, stream=_diag_s).sort_stats('tottime').print_stats(16)  # DIAG
-            __import__('sys').stderr.write('DIAG-PROF judge' + chr(10) + chr(10).join(line[:170] for line in _diag_s.getvalue().splitlines()[3:30]) + chr(10))  # DIAG
         __import__('sys').stderr.write('DIAG-T decide_judged ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
         if _moved_since(repository, original.book, seen):
             return _RETRY

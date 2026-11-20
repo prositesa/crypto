@@ -742,6 +742,25 @@ class _EconomicContractPrices:
         return source._economic_contract_price(key)
 
 
+def _unit_pool_prices(policy: PaperFinancialPolicy, utc_ns: int) -> tuple[PaperPoolPrice, ...]:
+    """Every policy pool's declared accounting-unit price at one input cut.
+
+    derive_financial requires each pool price at the inputs' own utc_ns. The unit price is
+    the policy's (its hash is checked against the previous cut), never an observed receipt,
+    so each transition states it at its own cut, as GENESIS does.
+    """
+    return tuple(
+        PaperPoolPrice(
+            venue=row.venue,
+            pool_id=row.pool_id,
+            usd_price=row.usd_price,
+            utc_ns=utc_ns,
+            source=_UNIT_SOURCE,
+        )
+        for row in policy.pools
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class _Prepared:
     proposed: PaperTransition
@@ -3725,7 +3744,7 @@ class NativePaperFinancialSource:
             else "NATIVE_ORIGINAL_PRIMARY_SENT_OPERATION"
             if operation.setting is None
             else "NATIVE_ORIGINAL_SYSTEM_SETTING_SENT_OPERATION",
-            prices=previous.prices,
+            prices=_unit_pool_prices(origin.policy, proposed.utc_ns),
             funding=cut.forecasts,
             intents=previous.intents if existing else (*previous.intents, financial),
             reservation_ledger=projection.reservation_ledger,
@@ -3770,7 +3789,7 @@ class NativePaperFinancialSource:
         inputs = PaperFinancialInputs(
             utc_ns=cut.utc_ns,
             source="NATIVE_ORIGINAL_MARKET_REFRESH",
-            prices=previous.prices,
+            prices=_unit_pool_prices(origin.policy, cut.utc_ns),
             funding=cut.forecasts,
             intents=previous.intents,
             reservation_ledger=projection.reservation_ledger,
@@ -4410,16 +4429,7 @@ class NativePaperFinancialSource:
         inputs = PaperFinancialInputs(
             utc_ns=cut.utc_ns,
             source="NATIVE_CORE_AND_PUBLIC_FUNDING_GENESIS",
-            prices=tuple(
-                PaperPoolPrice(
-                    venue=row.venue,
-                    pool_id=row.pool_id,
-                    usd_price=row.usd_price,
-                    utc_ns=cut.utc_ns,
-                    source=_UNIT_SOURCE,
-                )
-                for row in origin.policy.pools
-            ),
+            prices=_unit_pool_prices(origin.policy, cut.utc_ns),
             funding=cut.forecasts,
             intents=(),
             reservation_ledger=ReservationLedger(RiskBook.PAPER),

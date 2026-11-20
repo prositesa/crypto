@@ -2148,6 +2148,7 @@ def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProject
         raise FinancialError("NATIVE_PAPER_EXACT_SOURCE_REQUIRED")
     checked = source
     cut, policy = checked.validated_originals()
+    cut = decode_financial(checked.cut_json.encode("utf-8"))  # MUTANT: re-validates in process
     cores = _engines(policy, cut.states, cut.inputs.utc_ns)
     expected = {row.profile.key for row in policy.instruments}
     if set(cores) != expected or cut.account_graph.book is not RiskBook.PAPER:

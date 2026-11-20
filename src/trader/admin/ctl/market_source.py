@@ -589,7 +589,13 @@ class BinanceMarketSource:
         del reading
 
     def _contract_source_view(self) -> "_ContractSourceContext | None":
-        """The contract view CandleStore reads after its own price publication (S05 owns it)."""
+        """The contract view CandleStore stages and records against (S05 owns the context).
+
+        None until the bind completes: the bind captures the pre-existing DATA first, so no raw
+        contract price is staged against a Source that is not exposed yet.
+        """
+        if not self._ready:
+            return None
         return _CONTRACT_SOURCE_CONTEXT(self)
 
     def _check_links(self, hub: MarketHub) -> None:

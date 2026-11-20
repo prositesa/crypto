@@ -1378,6 +1378,17 @@ def test_original_completeness_accessor_keeps_unknown_history_unknown() -> None:
     assert world.repository._capture_root() is root
 
 
+def test_a_source_that_is_not_bound_offers_no_contract_view_to_the_candle_store() -> None:
+    # The CandleStore stages a raw 1m price only against a bound Source (W1-S04 kept rule).
+    world = _world(history=False)
+    assert world.source._ready
+    world.source._ready = False
+    try:
+        assert world.source._contract_source_view() is None
+    finally:
+        world.source._ready = True
+
+
 # CND-01 exercises actual native producer returns, not a fabricated publication.
 def _read_original_hourly_history(world: _World) -> "HistoryReport":
     keeper = world.hub._candle_keeper

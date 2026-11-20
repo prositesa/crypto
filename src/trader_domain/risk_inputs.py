@@ -2058,12 +2058,12 @@ class NativePaperSource(_Input):
             policy_hash,
         )
 
+        # decode_financial already requires cut_json to be the cut's exact canonical encoding.
         cut = decode_financial(self.cut_json.encode("utf-8"))
         policy = PaperFinancialPolicy.model_validate_json(self.policy_json, strict=True)
         if (
             type(self.version) is not int
             or type(cut) is not PaperFinancialCut
-            or encode_financial(cut).decode("utf-8") != self.cut_json
             or encode_financial(policy).decode("utf-8") != self.policy_json
             or cut.policy_sha256 != policy_hash(policy)
             or cut.unpublished_scopes

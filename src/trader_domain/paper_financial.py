@@ -568,7 +568,9 @@ def decode_financial(data: bytes) -> PaperFinancialCut:
     if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
         raise FinancialError("PAPER_FINANCIAL_CANONICAL_BYTES_REQUIRED")
     value = TypeAdapter(PaperFinancialCut).validate_json(data, strict=True)
-    if encode_financial(value) != data:
+    # The decoded value must re-encode to exactly these bytes. encode_financial would also
+    # validate the bytes it produced; when they equal ``data`` that is the validation just done.
+    if _codec_data(value) != data:
         raise FinancialError("PAPER_FINANCIAL_INPUT_NORMALIZED")
     return value
 

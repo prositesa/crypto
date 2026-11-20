@@ -15,7 +15,7 @@ import asyncio
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, cast
 
-from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
+from trader.adapters.base.transport import httpx2_transport as transport_package
 from trader.admin.ctl.clock_service import (
     BinanceClockBundle,
     DurableBinanceClockBundle,
@@ -28,7 +28,7 @@ from trader.admin.ctl.paper_clock_binding import (
     native_paper_market_owned_reader,
 )
 from trader.risk.market_source import _market_blocked
-from trader_domain.clock import NS_PER_MS, ClockOffsetSnapshot, SystemClock
+from trader_domain.clock import NS_PER_MS, Clock, ClockOffsetSnapshot, SystemClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.market_models import DataSource, SymbolSnapshot
 from trader_domain.market_quality import LinkPhase
@@ -38,6 +38,7 @@ from trader_domain.usdm_funding_history import UsdFundingHistoryObservation
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
+    from trader.adapters.base.transport.protocol import HttpTransport
     from trader.adapters.binance.client import ReadClient
     from trader.adapters.binance.market_client import BinanceMarketClient
     from trader.marketdata.session import MarketHub
@@ -74,7 +75,7 @@ class _Origin:
     clock: SystemClock
     client: BinanceMarketClient
     raw: ReadClient
-    transport: Httpx2Transport
+    transport: HttpTransport
     reader: _OwnedExchangeTime
     keys: tuple[InstrumentKey, ...]
     history: dict[InstrumentKey, _History] = field(default_factory=dict)
@@ -109,8 +110,21 @@ def _bundle_reader(
     return cast("BinanceClockBundle | DurableBinanceClockBundle", bundle)._reader
 
 
+def _transport_state(transport: object) -> tuple[Clock, bool]:
+    """The transport's clock and closed flag, read by the transport package's own readonly
+    role: no concrete transport class is imported or named outside its package (h3)."""
+    try:
+        return transport_package._original_paper_funding_transport_state(transport)
+    except TypeError as error:
+        raise PaperFundingUnavailableError(
+            "PAPER_FUNDING_ORIGINAL_PUBLIC_OWNERS_REQUIRED"
+        ) from error
+    except ValueError as error:
+        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_GRAPH_CHANGED") from error
+
+
 def _check(origin: _Origin) -> None:
-    if origin.transport._closed:
+    if _transport_state(origin.transport)[1]:
         raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_GRAPH_CHANGED")
 
 
@@ -268,8 +282,7 @@ class NativePaperFunding:
         # reader's clock, so both must be owned by the bundle's one repository.
         if (
             type(reader) is not _OwnedExchangeTime
-            or type(transport) is not Httpx2Transport
-            or transport._clock is not bundle._clock
+            or _transport_state(transport)[0] is not bundle._clock
             or raw._signer is not None
             or reader._owner._repository is not bundle._repository
             or reader._owner is not bundle._repository._clock_controller

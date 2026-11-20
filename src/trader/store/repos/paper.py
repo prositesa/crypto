@@ -51,8 +51,9 @@ from typing import TYPE_CHECKING, Any, Final, cast
 
 from pydantic import TypeAdapter
 
+from trader.risk.commit_admission import commit_admission, commit_moment
 from trader.risk.durable_repository import native_method_matches
-from trader.risk.memory_store import PreparedDecision
+from trader.risk.memory_store import PreparedDecision, Stale
 from trader.risk.native_paper import (
     NativePaperBackend,
     NativePaperCalculation,
@@ -200,6 +201,8 @@ if TYPE_CHECKING:
         PaperFinancialPolicy,
         PaperFinancialSource,
     )
+    from trader_domain.risk_ports import GateAnswer
+    from trader_domain.risk_replay import DecisionContextV3
     from trader_domain.risk_reservations import ReservationLedger
 
     class _NativeEconomicVenue(Protocol):
@@ -322,6 +325,17 @@ def _reproduces(base: JsonObject, change: list[JsonValue], digest: str) -> bool:
     except AuditIntegrityError:
         return False
     return sha256(canonical_json(rebuilt).encode("ascii")).hexdigest() == digest
+
+
+class _CommitAdmissionStale(Exception):  # noqa: N818 -- A no-effect refusal signal, not an error.
+    """Raised inside a DECISION FULL transaction when the commit-time content admission
+    refuses; the empty transaction rolls back and the Writer returns Stale DATA."""
+
+
+def _require_admitted(reason: str | None) -> None:
+    """Refuse the DECISION FULL (no write) when the content admission names a reason."""
+    if reason is not None:
+        raise _CommitAdmissionStale(reason)
 
 
 @dataclass(frozen=True, slots=True)
@@ -2935,7 +2949,7 @@ class PaperRepository:
             or work._backend is not self._native_backend  # noqa: SLF001 -- Exact original native owner/work custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ORIGINAL_WORK_REQUIRED")
-        prewrite_stale = NativePaperWork.check_prewrite(work)
+        work.check(caller=False)
         self._verify_native_owner()
         if work._kind is NativePaperWorkKind.SYSTEM:  # noqa: SLF001 -- Distinct issued no-order SYSTEM work.
             if (
@@ -2986,7 +3000,7 @@ class PaperRepository:
                     unit.answer.approval is not None or unit.answer.protection_approval is not None
                 )
             )
-        if executable and not prewrite_stale:
+        if executable:
             if type(configured) is not NativePaperConfigurationOwner:
                 raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
             deadline = work._deadline_ns  # noqa: SLF001
@@ -3012,12 +3026,25 @@ class PaperRepository:
                 or source.reservation_ledger != work._before.books[RiskBook.PAPER].ledger  # noqa: SLF001 -- Exact original native owner/work custody.
             ):
                 raise RepositoryConflictError("PAPER_NATIVE_CURRENT_ROOT_CHANGED")
-            if prewrite_stale or NativePaperWork.check_prewrite(work):
-                stale = NativePaperWork.stale_decision(work)
+
+            def stale() -> PaperDecisionCalculation:
+                """No transaction, FULL or receipt: the engine collects again (bounded)."""
                 if self._fingerprint(writer) != before:
                     raise RepositoryConflictError("PAPER_NATIVE_NO_EFFECT_STALE_WRITER_CHANGED")
                 work._publication, work._cut = current, cut  # noqa: SLF001 -- Same actual Writer return, with no transaction/FULL/receipt.
-                return stale
+                latest = work._owner._capture_root()  # noqa: SLF001 -- Current stamp for the retry.
+                return PaperDecisionCalculation(
+                    work._before,  # noqa: SLF001 -- Same immutable issued predecessor.
+                    None,
+                    Stale(work._owner._current(latest, RiskBook.PAPER)),  # noqa: SLF001
+                    None,
+                )
+
+            # An ECONOMIC or JOURNAL FULL since issuance moved the durable financial
+            # coordinate (the Root's financial fields can stay): a real race, decided again.
+            if work._kind is NativePaperWorkKind.DECISION and work.coordinate_moved():  # noqa: SLF001
+                return stale()
+            admission: tuple[DecisionContextV3, GateAnswer] | None = None
             if work._kind is NativePaperWorkKind.EXPIRY:  # noqa: SLF001 -- Actual immutable issued kind.
                 work._issued()  # noqa: SLF001 -- Validate original registered clock cut before calculation.
                 expiry = work._capture.expiry  # noqa: SLF001
@@ -3088,12 +3115,15 @@ class PaperRepository:
                 decision = work.unit()
                 if type(decision) is not PreparedDecision:
                     raise RepositoryError("PAPER_NATIVE_ORIGINAL_DECISION_UNIT_REQUIRED")
-                calculated = prepare_native_paper_decision(
+                decided = prepare_native_paper_decision(
                     work._before,  # noqa: SLF001 -- Original issued native work custody.
                     decision,
                     source,
                     parent=work._owner._digest,  # noqa: SLF001
                 )
+                if decided.context is not None:
+                    admission = decided.context, decision.answer
+                calculated = decided
             else:
                 raise RepositoryError("PAPER_NATIVE_PUBLICATION_KIND_REQUIRED")
             if calculated.after is not None:
@@ -3144,66 +3174,82 @@ class PaperRepository:
                         else None
                     ),
                 )
-                with writer.transaction():
-                    work.check(caller=False)
-                    if work._kind is NativePaperWorkKind.STATE:  # noqa: SLF001
-                        if initial_ports is None or financial is None:
-                            raise RepositoryError("PAPER_NATIVE_INITIAL_SOURCE_REQUIRED")
-                        _NATIVE_FLAT_PORTS_CANONICAL(initial_ports)
-                        operating = work._capture.operating_state  # noqa: SLF001 -- Same issued STATE cut, rechecked before FULL.
-                        if operating is not None:
-                            for name, fn, code, namespace, bound in tuple.__getitem__(
-                                initial_ports, 4
-                            ):
-                                if (
-                                    type(fn) is not FunctionType
-                                    or fn.__code__ is not code
-                                    or fn.__globals__ is not namespace
-                                    or (
-                                        vars(tuple.__getitem__(initial_ports, 0)).get(name)
-                                        if bound
-                                        else namespace.get(name)
-                                    )
-                                    is not fn
+                try:
+                    with writer.transaction():
+                        work.check(caller=False)
+                        if work._kind is NativePaperWorkKind.STATE:  # noqa: SLF001
+                            if initial_ports is None or financial is None:
+                                raise RepositoryError("PAPER_NATIVE_INITIAL_SOURCE_REQUIRED")
+                            _NATIVE_FLAT_PORTS_CANONICAL(initial_ports)
+                            operating = work._capture.operating_state  # noqa: SLF001 -- Same issued STATE cut, rechecked before FULL.
+                            if operating is not None:
+                                for name, fn, code, namespace, bound in tuple.__getitem__(
+                                    initial_ports, 4
                                 ):
-                                    raise RepositoryError(
-                                        "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
-                                    )
-                            dict(tuple.__getitem__(initial_ports, 3))["operating_state_unit"](
-                                financial.source, operating, work, writer
+                                    if (
+                                        type(fn) is not FunctionType
+                                        or fn.__code__ is not code
+                                        or fn.__globals__ is not namespace
+                                        or (
+                                            vars(tuple.__getitem__(initial_ports, 0)).get(name)
+                                            if bound
+                                            else namespace.get(name)
+                                        )
+                                        is not fn
+                                    ):
+                                        raise RepositoryError(
+                                            "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
+                                        )
+                                dict(tuple.__getitem__(initial_ports, 3))["operating_state_unit"](
+                                    financial.source, operating, work, writer
+                                )
+                            else:
+                                dict(tuple.__getitem__(initial_ports, 3))["initial_state_unit"](
+                                    financial.source,
+                                    work._initial_state,  # noqa: SLF001 -- Original Source-issued work/cut.
+                                    work,
+                                    writer,
+                                )
+                        if executable:
+                            if type(configured) is not NativePaperConfigurationOwner:
+                                raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
+                            configured.check_executable(work)
+                        if admission is not None:
+                            # PRICE-MOVES-LIMIT-ORDERS-20261119: the CURRENT Root the Writer sees
+                            # inside this FULL unit, one owned corrected moment, by content.
+                            latest = work._owner._capture_root()  # noqa: SLF001
+                            moment = commit_moment(
+                                latest,
+                                work._owner._clock_controller._clock,  # noqa: SLF001 -- Same owned Clock.
                             )
-                        else:
-                            dict(tuple.__getitem__(initial_ports, 3))["initial_state_unit"](
-                                financial.source,
-                                work._initial_state,  # noqa: SLF001 -- Original Source-issued work/cut.
-                                work,
-                                writer,
+                            _require_admitted(
+                                commit_admission(admission[0], admission[1], latest, moment)
                             )
-                    if executable:
-                        if type(configured) is not NativePaperConfigurationOwner:
-                            raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
-                        configured.check_executable(work)
-                    captured = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
-                    if (
-                        self._fingerprint(writer) != before
-                        or self.owner is not owner
-                        or self.financial is not financial
-                        or owner.clock is not clock
-                        or self._risk_publication is not current
-                        or self._financial_cut is not cut
-                    ):
-                        raise RepositoryConflictError("PAPER_NATIVE_PUBLICATION_CAPTURE_CHANGED")
-                    sequences = journal.append_records_pending(writer, value)
-                    value = value.model_copy(update={"risk_audit_sequences": sequences})
-                    publication_id = journal.publish_pending(writer, value, cut)
-                    machine_after = journal.preview_machine(value)
-                    checkpoint = native_paper_machine_snapshot_type()(
-                        publication_id,
-                        sha256(raw).hexdigest(),
-                        machine_after.dispatches,
-                        machine_after.orders,
-                        machine_after.dispatch_states,
-                    )
+                        captured = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                        if (
+                            self._fingerprint(writer) != before
+                            or self.owner is not owner
+                            or self.financial is not financial
+                            or owner.clock is not clock
+                            or self._risk_publication is not current
+                            or self._financial_cut is not cut
+                        ):
+                            raise RepositoryConflictError(
+                                "PAPER_NATIVE_PUBLICATION_CAPTURE_CHANGED"
+                            )
+                        sequences = journal.append_records_pending(writer, value)
+                        value = value.model_copy(update={"risk_audit_sequences": sequences})
+                        publication_id = journal.publish_pending(writer, value, cut)
+                        machine_after = journal.preview_machine(value)
+                        checkpoint = native_paper_machine_snapshot_type()(
+                            publication_id,
+                            sha256(raw).hexdigest(),
+                            machine_after.dispatches,
+                            machine_after.orders,
+                            machine_after.dispatch_states,
+                        )
+                except _CommitAdmissionStale:
+                    return stale()
                 # Context return proves actual FULL. Issue/account BEFORE any
                 # fallible replay, caller observation, expiry or cancellation.
                 receipt = _issue_native_paper_commit(
@@ -3225,7 +3271,8 @@ class PaperRepository:
         # Only return from the original Writer call establishes physical completion.
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
-        if executable and not NativePaperWork.check_returned(work, result, caller=False):
+        if executable:
+            NativePaperWork.check_returned(work, result, caller=False)
             if type(configured) is not NativePaperConfigurationOwner:
                 raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
             deadline = work._deadline_ns  # noqa: SLF001

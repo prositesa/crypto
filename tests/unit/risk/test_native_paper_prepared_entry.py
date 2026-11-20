@@ -13,7 +13,7 @@ import sys
 import weakref
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import CellType, CodeType, FunctionType, MethodType, ModuleType
 
@@ -136,13 +136,24 @@ def test_paper_preparation_retains_actual_audited_refusal_without_new_publicatio
 
 
 def test_paper_prepared_historical_data_is_distinct_from_current_root(
-    financial_case: _FinancialCase,
+    financial_case: _FinancialCase, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The lease is judged by content (PRICE-MOVES-LIMIT-ORDERS-20261119): a clock-only
+    successor of the same financial Root keeps it, an invalidated clock still refuses.
+
+    Mutant: restore the Root pointer comparison and the clock-only row turns RED; drop the
+    invalidation check and the last row turns RED.
+    """
+
     async def scenario() -> None:
         async with _native_case(financial_case) as (_, repository, engine, intent):
             answer = await engine.evaluate(intent)
             async with engine.prepare_paper_entry(intent) as prepared:
                 before = repository._capture_root()
+                with monkeypatch.context() as patch:
+                    patch.setattr(repository, "_root", replace(before, clock=replace(before.clock)))
+                    prepared.check_current()
+                assert repository._capture_root() is before
                 repository.clock_source().invalidate()
                 assert repository._capture_root() is not before
                 assert prepared.answer == answer

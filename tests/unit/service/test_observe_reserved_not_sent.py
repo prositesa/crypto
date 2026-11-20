@@ -1,0 +1,89 @@
+"""OBSERVE-RESERVED-NOT-SENT-20261121: the flat market observation covers committed reservations.
+
+After the intake commits an approved decision, the book holds its reservation but no PRIMARY
+order yet. The measured refusal (DIAG-PATHNEXT-a80202b3-B) was only ``reservation_items= 1``;
+every other part of the empty cut was empty. The flat path's refusal-only check now accepts a
+book whose only non-empty part is committed, never-dispatched reservations, and still refuses a
+reservation that was dispatched (an order left), as well as every other non-flat part.
+"""
+
+from __future__ import annotations
+
+from typing import cast
+
+import pytest
+from pydantic import TypeAdapter
+
+from tests.unit.risk.input_support import make_reservation
+from tests.unit.risk.test_paper_native_inputs import native_source
+from trader.risk.native_paper import NativePaperMachineSnapshot
+from trader.sys.service.paper_financial_source import (
+    NativePaperFinancialSource,
+    NativePaperFinancialUnavailableError,
+)
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.risk_book import RiskScope
+from trader_domain.risk_inputs import NativePaperSourceV2
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationLedger,
+    ReservationPhase,
+    ReservationSpec,
+    empty_ledger,
+    mark_dispatched,
+    reserve,
+)
+from trader_domain.venues import VenueId
+
+_PUBLICATION = "b" * 64
+_ORIGINAL = make_reservation()
+_SPEC = ReservationSpec(_ORIGINAL, RiskScope.of_venue(VenueId.BINANCE))
+
+
+def _source(ledger: ReservationLedger) -> NativePaperSourceV2:
+    raw = canonical_bytes(loads_strict(TypeAdapter(ReservationLedger).dump_json(ledger)))
+    return NativePaperSourceV2(
+        version=2,
+        economic_source=native_source(),
+        economic_event_id="a" * 64,
+        economic_audit_sequence=1,
+        risk_publication_id=_PUBLICATION,
+        risk_revision=0,
+        risk_audit_head="0" * 64,
+        risk_ledger_json=raw.decode("ascii"),
+    )
+
+
+def _check(ledger: ReservationLedger) -> None:
+    machine = NativePaperMachineSnapshot(_PUBLICATION, "c" * 64, (), (), ())
+    NativePaperFinancialSource._check_flat_market_source(
+        cast("NativePaperFinancialSource", object()), _source(ledger), machine
+    )
+
+
+def _reserved() -> ReservationLedger:
+    ledger = reserve(empty_ledger(RiskBook.PAPER), _SPEC).ledger
+    (item,) = ledger.items
+    assert item.phase is ReservationPhase.RESERVED
+    return ledger
+
+
+def test_a_book_with_only_a_committed_undispatched_reservation_is_observed_flat() -> None:
+    _check(empty_ledger(RiskBook.PAPER))
+    _check(_reserved())
+
+
+def test_a_dispatched_reservation_is_still_refused_by_the_flat_path() -> None:
+    binding = OrderBinding(_ORIGINAL.book, _ORIGINAL.key, _ORIGINAL.trade_ref, "primary-0")
+    event = ReservationEvent(ReservationEventKind.DISPATCH, "dispatch", binding, None, "a" * 64)
+    dispatched = mark_dispatched(_reserved(), _ORIGINAL.reservation_id, event)
+    assert dispatched.changed
+    (item,) = dispatched.ledger.items
+    assert item.phase is ReservationPhase.DISPATCHED
+    with pytest.raises(
+        NativePaperFinancialUnavailableError, match="PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"
+    ):
+        _check(dispatched.ledger)

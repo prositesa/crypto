@@ -2997,9 +2997,10 @@ def _assert_installed_checkpoint_origin(
     assert chain.active.case.owner._capture_root() is root
 
 
-def _published_mark_reception(chain: _ControlledManualChain) -> int | None:
+def _published_mark_reception(
+    chain: _ControlledManualChain, source: original_market_source.BinanceMarketSource
+) -> int | None:
     """The Source root's own reception time of the intent key's stream mark (what funding reads)."""
-    source = chain.plans._owned().market
     root = source._controller._repository._capture_root()
     market = root.market
     row = (
@@ -3011,13 +3012,15 @@ def _published_mark_reception(chain: _ControlledManualChain) -> int | None:
 async def _resume_declared_peer(chain: _ControlledManualChain) -> None:
     """Resume the quiet declared peer and wait for its next published mark (bounded)."""
     case = chain.active.case
-    before = _published_mark_reception(chain)
+    # The plans' owner check encodes the policy; read the actual market source once.
+    source = chain.plans._owned().market
+    before = _published_mark_reception(chain, source)
     case.peer_quiet[0] = False
     case.peer_emitting[0] = True
     clock = case.paper.owner.clock
     cutoff = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
     while True:
-        received = _published_mark_reception(chain)
+        received = _published_mark_reception(chain, source)
         if received is not None and (before is None or received > before):
             return
         assert clock.monotonic_ns() < cutoff, "the resumed peer published no new stream mark"

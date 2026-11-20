@@ -2038,6 +2038,25 @@ class VenueAuthorization(_Input):
         )
 
 
+class _ValidatedOriginals:
+    """The immutable cut and policy a source was validated with; copies share them.
+
+    They are frozen validated values, so a deep copy of the source shares them instead of
+    copying a large cut again (VALIDATE-AT-BOUNDARY-20261121).
+    """
+
+    __slots__ = ("cut", "policy")
+
+    def __init__(self, cut: object, policy: object) -> None:
+        self.cut, self.policy = cut, policy
+
+    def __copy__(self) -> "_ValidatedOriginals":
+        return self
+
+    def __deepcopy__(self, memo: dict[int, object]) -> "_ValidatedOriginals":
+        return self
+
+
 class NativePaperSource(_Input):
     """Canonical committed PAPER originals; a value is never native issuer authority."""
 
@@ -2046,8 +2065,7 @@ class NativePaperSource(_Input):
     policy_json: StrictStr
     # VALIDATE-AT-BOUNDARY-20261121: the cut and policy this source was validated with where
     # it entered (decoded, received or constructed); in-process consumers use these.
-    _validated_cut: object | None = PrivateAttr(default=None)
-    _validated_policy: object | None = PrivateAttr(default=None)
+    _validated: _ValidatedOriginals | None = PrivateAttr(default=None)
 
     @field_validator("version", mode="before")
     @classmethod
@@ -2083,7 +2101,7 @@ class NativePaperSource(_Input):
             or cut.unpublished_scopes
         ):
             raise ValueError("native PAPER requires canonical same-policy committed originals")
-        self._validated_cut, self._validated_policy = cut, policy
+        self._validated = _ValidatedOriginals(cut, policy)
         return self
 
     def validated_originals(self) -> "tuple[_OriginalCut, _OriginalPolicy]":
@@ -2092,12 +2110,14 @@ class NativePaperSource(_Input):
         A source that never passed its validator (built without validation) is validated here
         first, so a consumer never reads unvalidated originals.
         """
-        cut, policy = self._validated_cut, self._validated_policy
-        if cut is None or policy is None:
+        held = self._validated
+        if held is None:
             checked = type(self).model_validate_json(self.model_dump_json(), strict=True)
-            cut, policy = checked._validated_cut, checked._validated_policy  # noqa: SLF001
-            self._validated_cut, self._validated_policy = cut, policy
-        return cast("tuple[_OriginalCut, _OriginalPolicy]", (cut, policy))
+            held = checked._validated  # noqa: SLF001
+            self._validated = held
+        if held is None:
+            raise ValueError("native PAPER source has no validated originals")
+        return cast("tuple[_OriginalCut, _OriginalPolicy]", (held.cut, held.policy))
 
     @property
     def sha256(self) -> str:

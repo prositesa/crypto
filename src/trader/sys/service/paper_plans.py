@@ -358,6 +358,7 @@ class NativePaperPlans:
             or now_mono < owner.state.last_mono
             or now_mono >= deadline_ns
         ):
+            print("DIAG-PL inputs return None #1 line", 361, flush=True)  # DIAG
             return None
         owner.state.last_mono = now_mono
         held = _held(owner, approved)
@@ -368,12 +369,14 @@ class NativePaperPlans:
             or (approved.book, approved.venue, key.intent_id)
             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
         ):
+            print("DIAG-PL inputs return None #2 line", 372, flush=True)  # DIAG
             return None
         read, capture, root_capture = _plan_read_operations(owner.repository)
         root = root_capture(owner.repository)
         configuration = _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER)
         snapshot = read(owner.repository, RiskBook.PAPER)
         if snapshot is None or type(configuration) is not NativePaperConfigurationOwner:
+            print("DIAG-PL inputs return None #3 line", 379, flush=True)  # DIAG
             return None
         _original(configuration, _CONFIGURATION)
         configuration_epoch = configuration._epoch
@@ -391,9 +394,11 @@ class NativePaperPlans:
             or now_mono < owner.state.last_mono
             or now_mono >= deadline_ns
         ):
+            print("DIAG-PL inputs return None #4 task_ne=", asyncio.current_task() is not task, "root_ne=", root_capture(owner.repository) is not root, "config_ne=", _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is not configuration, "epoch_ne=", configuration._epoch is not configuration_epoch, "held_ne=", _held(owner, approved) is not held, "mono_back=", now_mono < owner.state.last_mono, "deadline=", now_mono >= deadline_ns, flush=True)  # DIAG
             return None
         planned = _build_planned(owner, approved, key, held, now_mono, deadline_ns)
         if planned is None:
+            print("DIAG-PL inputs return None #5 line", 401, flush=True)  # DIAG
             return None
         owner.state.last_mono = planned.facts.now_mono_ns
         owner.state.planned[task] = planned
@@ -882,6 +887,7 @@ def _build_planned(
 ) -> _Planned | None:
     active = _active(owner)
     if active is None:
+        print("DIAG-PL build return None #1 line", 890, flush=True)  # DIAG
         return None
     configuration, view = active
     if view.activation is None:
@@ -889,6 +895,7 @@ def _build_planned(
     spec = _INSTRUMENT(OwnedInstruments(_REPOSITORY_MARKET(owner.repository)), approved.key)
     profile = next((row for row in owner.venue.settings.profiles if row.key == approved.key), None)
     if spec is None or profile is None or not _profile_matches(profile, spec):
+        print("DIAG-PL build return None #2 line", 898, flush=True)  # DIAG
         return None
     selection = view.activation.selection
     cap = owner.source.policy.ceilings.max_slippage_bps.get(approved.family)
@@ -897,9 +904,11 @@ def _build_planned(
         or profile.taker_fee != selection.taker_rate
         or cap is None
     ):
+        print("DIAG-PL build return None #3 line", 907, flush=True)  # DIAG
         return None
     prices = _prices(owner, approved, before)
     if prices is None:
+        print("DIAG-PL build return None #4 line", 911, flush=True)  # DIAG
         return None
     end = _MONO(owner.source.clock)
     _check_owners(owner)
@@ -909,6 +918,7 @@ def _build_planned(
         or _held(owner, approved) is not held
         or _CONFIGURATION_CAPTURE(configuration) != view
     ):
+        print("DIAG-PL build return None #5 line", 921, flush=True)  # DIAG
         return None
     if held.answer is None:
         raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ANSWER_CHANGED")

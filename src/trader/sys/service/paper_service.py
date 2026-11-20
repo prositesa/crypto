@@ -1621,7 +1621,7 @@ def _complete_service_birth(
     native_any, native_len, native_zip = any, len, zip
     return_error = NativePaperServiceUnavailableError
 
-    def construct_child(
+    def construct_child(  # noqa: PLR0913 -- Original inputs plus the AI-health port.
         parent: object,
         settings: Settings,
         store: ExecutionStoreRuntime,

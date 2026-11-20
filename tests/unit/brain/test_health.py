@@ -303,7 +303,7 @@ def test_n5_real_malformed_answer_counts_against_its_brain_and_the_next_parsed_r
                         assert record.check_reason is not None
                         assert record.check_reason.ntc_name == NTC_MALFORMED_AI_RESPONSE
                         assert health.facts() == MALFORMED
-                        assert AI_CODES <= _with_facts(health.facts())[1]
+                        assert AI_CODES.issubset(_with_facts(health.facts())[1])
                     else:
                         assert record.check is CheckStatus.PARSED
                         assert health.facts() == HEALTHY
@@ -422,9 +422,7 @@ def test_n6_a_malformed_brain_beside_a_healthy_one_reports_no_malformed_fact(
         brains.ready(P, ACCOUNT)
         brains.ready(CODEX, C)
         clock.advance_ns(HOLD_NS)
-        brains.answer(
-            CODEX, C, check=CheckStatus.ABSTAIN, check_reason=BrainReason.INVALID_OUTPUT
-        )
+        brains.answer(CODEX, C, check=CheckStatus.ABSTAIN, check_reason=BrainReason.INVALID_OUTPUT)
         assert health.facts() == HEALTHY
 
 
@@ -463,6 +461,15 @@ def test_n9_only_the_account_in_effect_counts(tmp_path: Path) -> None:
 # --- composition and the G07 decision ------------------------------------------------------------
 
 
+def test_the_codes_and_verdicts_read_here_are_the_documented_values() -> None:
+    """Independent pins (GLOSSARY 2.12, risk plan D-03) of the subject constants used above."""
+    assert RiskCode.AI_UNAVAILABLE.value == "NTC.AI_UNAVAILABLE"
+    assert RiskCode.MALFORMED_AI_RESPONSE.value == "NTC.MALFORMED_AI_RESPONSE"
+    assert VerdictDecision.APPROVED.value == "APPROVED"
+    assert VerdictDecision.APPROVED_CLIPPED.value == "APPROVED_CLIPPED"
+    assert VerdictDecision.REJECTED.value == "REJECTED"
+
+
 def test_n1_no_brain_is_unknown_and_blocks_every_risk_increasing_order_but_not_a_close() -> None:
     settings = build_settings(valid_bootstrap())
     producer = ai_health_producer(settings, None)
@@ -471,7 +478,7 @@ def test_n1_no_brain_is_unknown_and_blocks_every_risk_increasing_order_but_not_a
     assert facts == UNKNOWN
     decision, codes = _with_facts(facts)
     assert decision is VerdictDecision.REJECTED  # The MANUAL entry stops too (G07/RK-81).
-    assert AI_CODES <= codes
+    assert AI_CODES.issubset(codes)
     assert _close_with_facts(facts) == (VerdictDecision.APPROVED, ())
 
 

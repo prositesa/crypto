@@ -1,4 +1,4 @@
-"""PAPER operating facts carry exactly the injected AI-health producer (AI-HEALTH-PRODUCER-20261121).
+"""PAPER operating facts carry exactly the injected AI-health producer (AI-HEALTH-PRODUCER).
 
 The real NativePaperService factory path (actual Core, loopback public market) is the same as
 test_native_paper_inputs; only the producer differs. The default stays unknown (None, None).
@@ -6,9 +6,7 @@ test_native_paper_inputs; only the producer differs. The default stays unknown (
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import pytest
+from typing import TYPE_CHECKING
 
 from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as peer
@@ -22,6 +20,11 @@ from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader.sys.service.paper_service import NativePaperService
 from trader_domain.ai_health import AiHealthFacts
 from trader_domain.clock import SystemClock
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    import pytest
 
 
 class _FixedAiHealth:

@@ -148,8 +148,10 @@ class BrainJournalHealth:
             key = (provider, activation.account_id)
             provider_row = self._states.get((provider, None))
             row = self._states.get(key)
-            if row is None or row.state not in _HEALTHY_STATES or (
-                provider_row is not None and provider_row.state not in _HEALTHY_STATES
+            if (
+                row is None
+                or row.state not in _HEALTHY_STATES
+                or (provider_row is not None and provider_row.state not in _HEALTHY_STATES)
             ):
                 continue
             good = self._good.get(key)

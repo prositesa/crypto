@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from threading import get_ident
 from typing import TYPE_CHECKING
 
+from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.risk_replay import _decode_replayed_context as _full_decode
 
 if TYPE_CHECKING:
@@ -57,7 +58,10 @@ def _publish_job_replay_scope() -> Iterator[None]:
     frame = _JobFrame(get_ident())
     frame.token = _JOB.set(frame)
     try:
-        yield
+        # VALIDATE-SOURCE-ONCE-PER-JOB-20261120: the same job validates each distinct
+        # financial cut/policy byte string and encodes each immutable cut once.
+        with financial_job_scope():
+            yield
     finally:
         frame.active = False
         frame.entries.clear()

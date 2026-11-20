@@ -39,6 +39,7 @@ from trader_domain.exchange_models import (
     Side,
 )
 from trader_domain.exec_ids import DispatchKey
+from trader_domain.financial_job_scope import once_by_bytes, once_by_identity
 from trader_domain.guard_wire import CanaryFacts, RegisteredAuthority
 from trader_domain.paper_cash import (
     USD,
@@ -559,12 +560,24 @@ def copy_financial_inputs(value: PaperFinancialInputs) -> PaperFinancialInputs:
 def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
     if type(value) not in (PaperFinancialCut, PaperFinancialPolicy):
         raise FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_ROOT_REQUIRED")
+    # One canonical encoding per immutable object inside one publish job
+    # (VALIDATE-SOURCE-ONCE-PER-JOB-20261120); the full encode and check outside a job.
+    return once_by_identity("encode_financial", value, lambda: _encode_financial_full(value))
+
+
+def _encode_financial_full(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
     data = _codec_data(value)
     TypeAdapter(type(value)).validate_json(data, strict=True)
     return data
 
 
 def decode_financial(data: bytes) -> PaperFinancialCut:
+    # Each exact durable byte string is decoded and checked once inside one publish job
+    # (VALIDATE-SOURCE-ONCE-PER-JOB-20261120); the full decode outside a job.
+    return once_by_bytes("decode_financial", data, lambda: _decode_financial_full(data))
+
+
+def _decode_financial_full(data: bytes) -> PaperFinancialCut:
     if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
         raise FinancialError("PAPER_FINANCIAL_CANONICAL_BYTES_REQUIRED")
     value = TypeAdapter(PaperFinancialCut).validate_json(data, strict=True)

@@ -120,6 +120,7 @@ from trader_domain.exchange_models import (
     Symbol,
     SymbolStatus,
 )
+from trader_domain.financial_job_scope import once_by_bytes
 from trader_domain.market_models import MAX_INT64, SessionType
 from trader_domain.market_quality import (
     DataState,
@@ -2060,7 +2061,13 @@ class NativePaperSource(_Input):
 
         # decode_financial already requires cut_json to be the cut's exact canonical encoding.
         cut = decode_financial(self.cut_json.encode("utf-8"))
-        policy = PaperFinancialPolicy.model_validate_json(self.policy_json, strict=True)
+        # One validation per exact policy text inside one publish job (VALIDATE-SOURCE-ONCE-
+        # PER-JOB-20261120); its canonical re-encoding below is checked as before.
+        policy = once_by_bytes(
+            "native_policy",
+            self.policy_json,
+            lambda: PaperFinancialPolicy.model_validate_json(self.policy_json, strict=True),
+        )
         if (
             type(self.version) is not int
             or type(cut) is not PaperFinancialCut

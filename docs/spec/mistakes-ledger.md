@@ -981,3 +981,25 @@ Rule: before removing a call, search tests/ for every monkeypatch of that callab
 `classmethod(`) and move each REAL hook to the call that still runs at the same point; a test that writes a frozen
 value through object.__setattr__ or __dict__ and expects a later hop to notice is SELF_TAMPER and retires with the
 copy.
+
+### 2026-11-20 W1-S01b review: mixed forgery tests retired whole, so kept invariants lost their only controls
+
+W1-S01b kept the pass invariants of QualityPassPublication and NativeQualityPassPublication (one evaluation time
+for the global verdict and every row's provisional and final verdict, the global clock state bound to the
+retained estimate, no repeated instrument or (venue, symbol), rows as an exact tuple) but retired
+test_forged_original_graph_cannot_replace_any_component (23 cases) and
+test_original_terminal_quality_codec_still_refuses_damaged_store_data whole. Their outer cases were the only tests
+that reached those checks (through the removed copy_quality_pass rebuild), so a mutant deleting any of them
+survived the suite (review finding, medium). Fix 12f57bcb34: construction-time controls that build a NEW
+publication from real producer values with dataclasses.replace (no object.__setattr__), plus positive rebuilds;
+DIAG-S01BR-12f57bcb-A GREEN, 70 passed. Five local, never-pushed mutant commits, each removing one legacy check and
+one native check (disjoint classes), turned exactly their own cases RED and nothing else: MA 2 failed, 68 passed;
+MB 4 failed, 66 passed; MC 4 failed, 66 passed; MD 4 failed, 66 passed; ME 2 failed, 68 passed (all 16 negative
+cases killed; receipts DIAG-S01BR-MUT{A..E}-*-A, PROVEN_CLEAN_AND_UNCHANGED). The slice also retired 20 test
+functions (72 cases) without listing them; the exact list with reasons and the W1-S01 KEEP overrides is now
+.cache/claude-85437152/simplify/W1-S01b/RETIRED-TESTS.json.
+
+Rule: before retiring a test classified SELF_TAMPER, list every REAL check its cases reach and find another test
+that still reaches each one; if none does, rebuild that case at construction time from real values
+(dataclasses.replace) and prove it with one mutant per check before the retirement lands. Name every retired
+function with its reason in the slice evidence, so a later retirement census does not count it twice.

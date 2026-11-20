@@ -859,6 +859,12 @@ def test_session_close_failure_never_replaces_the_calibration_error_in_flight(
         with pytest.raises(ExchangeReadError) as caught:
             await bundle.service.calibrate_adapter()
         assert caught.value.outcome.http_status == 429
+        notes = [
+            note
+            for note in getattr(caught.value, "__notes__", ())
+            if note.startswith("CLOCK_SESSION_CLOSE_SECONDARY:")
+        ]
+        assert notes == [f"CLOCK_SESSION_CLOSE_SECONDARY:{type(close_error).__name__}"]
         assert len(closes) == 1
         assert service._provider._operation.get() is None
         assert service._provider._reading.get() is False
@@ -868,6 +874,58 @@ def test_session_close_failure_never_replaces_the_calibration_error_in_flight(
     assert len(parts.transport.sessions) == 1
     assert parts.transport.sessions[0].closed
     assert bundle.repository.clock_source().capture().snapshot.samples == ()
+    assert not parts.transport.closed
+
+
+def _handled_caller_error() -> None:
+    raise LookupError("synthetic error the caller has already handled")
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_session_close_failure_after_success_propagates_inside_a_callers_handler(
+    monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+) -> None:
+    """Mutant: read the in-flight error with sys.exception(); the caller's handled
+    LookupError then counts as in flight and this round's close failure is lost."""
+    parts = _parts(sessions=True, count=1)
+    bundle = _bundle(parts)
+    assert isinstance(parts.transport, ScriptedSessionTransport)
+    original_open = parts.transport.open_session
+    error = (
+        asyncio.CancelledError("synthetic close cancellation")
+        if cancel
+        else RuntimeError("synthetic close failure")
+    )
+
+    def open_session(origin: str) -> HttpSession:
+        session = original_open(origin)
+        original_close = session.aclose
+
+        async def close() -> None:
+            await original_close()
+            raise error
+
+        monkeypatch.setattr(session, "aclose", close)
+        return session
+
+    monkeypatch.setattr(parts.transport, "open_session", open_session)
+
+    async def scenario() -> None:
+        reached = False
+        try:
+            _handled_caller_error()
+        except LookupError:
+            with pytest.raises(type(error)) as caught:
+                await bundle.service.calibrate_adapter()
+            reached = True
+            assert caught.value is error
+            assert not getattr(caught.value, "__notes__", ())
+        assert reached
+        assert bundle.repository.clock_source().capture().snapshot.samples
+
+    _run(scenario())
+    assert len(parts.transport.sessions) == 1
+    assert parts.transport.sessions[0].closed
     assert not parts.transport.closed
 
 

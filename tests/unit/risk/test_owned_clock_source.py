@@ -5,9 +5,11 @@ an event loop. These are component/CAS proofs, not runtime-writer closure,
 source authentication, current ENTRY permission or durable restoration.
 """
 
+import copy
 from asyncio import CancelledError
 from collections.abc import Callable, Coroutine, Generator
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import datetime
 from fractions import Fraction
 from threading import Event, Lock, get_ident
@@ -1011,3 +1013,89 @@ def test_exact_committed_retry_and_genuine_close_do_not_consume_new_clock_eviden
         assert closing._capture_root() is winner
     finally:
         coroutine.close()
+
+
+def test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller() -> None:
+    """Mutant: drop ``self._published = owned`` in probe_once; the probed clock then reads False."""
+    clock = ControlledClock()
+    source = ControlledSource(clock)
+    repo, case = _financial(clock, source)
+    controller = repo.clock_source()
+    require = memory_store._require_owned_clock_publication
+    initial = repo._capture_root().clock
+    assert require(controller, repo, initial) is True
+    memory_store._require_owned_clock_controller(controller, repo)
+
+    _install(repo)
+    probed = repo._capture_root().clock
+    assert probed is not initial
+    assert require(controller, repo, probed) is True
+    assert require(controller, repo, initial) is False
+
+    # A financial commit carries the same clock publication forward.
+    committed = repo.commit(_unit(repo, case))
+    assert isinstance(committed, Committed)
+    assert repo._capture_root().clock is probed
+    assert require(controller, repo, probed) is True
+
+    controller.invalidate()
+    invalidated = repo._capture_root().clock
+    assert invalidated is not probed
+    assert invalidated.snapshot.invalidated
+    assert require(controller, repo, invalidated) is True
+    assert require(controller, repo, probed) is False
+
+    # A stale probe (lost-update CAS) publishes nothing and keeps the current clock.
+    source.suspend = True
+    coroutine = controller.probe_once()
+    try:
+        assert coroutine.send(None) is MARKER
+        controller.invalidate()
+        current = repo._capture_root().clock
+        assert isinstance(_finish(coroutine), ClockInstallStale)
+    finally:
+        coroutine.close()
+    assert repo._capture_root().clock is current
+    assert require(controller, repo, current) is True
+    assert require(controller, repo, invalidated) is False
+
+
+def test_owned_clock_publication_refuses_copies_foreign_owners_and_wrong_kinds() -> None:
+    """Equal copies read False; a foreign owner or a wrong kind raises InvalidCommit."""
+    clock = ControlledClock()
+    source = ControlledSource(clock)
+    repo = _empty(clock, source)
+    controller = repo.clock_source()
+    require = memory_store._require_owned_clock_publication
+    _install(repo)
+    current = repo._capture_root().clock
+    assert require(controller, repo, current) is True
+
+    assert replace(current) == current
+    assert require(controller, repo, replace(current)) is False
+    assert require(controller, repo, copy.copy(current)) is False
+
+    other_clock = ControlledClock()
+    other = _empty(other_clock, ControlledSource(other_clock))
+    with pytest.raises(InvalidCommit, match="original controller owner required"):
+        require(controller, other, current)
+    with pytest.raises(InvalidCommit, match="original controller owner required"):
+        memory_store._require_owned_clock_controller(controller, other)
+    with pytest.raises(InvalidCommit, match="original controller owner required"):
+        require(other.clock_source(), repo, current)
+    with pytest.raises(InvalidCommit, match="exact original publication required"):
+        require(controller, repo, ClockSourceView(current.source, current.snapshot))
+    with pytest.raises(InvalidCommit, match="exact original publication required"):
+        require(controller, repo, current.snapshot)
+
+    class _Subclass(memory_store.OwnedClockController):
+        pass
+
+    subclassed = object.__new__(_Subclass)
+    vars(subclassed).update(vars(controller))
+    for wrong in (subclassed, object(), repo):
+        with pytest.raises(InvalidCommit, match="exact original controller required"):
+            require(wrong, repo, current)
+        with pytest.raises(InvalidCommit, match="exact original controller required"):
+            memory_store._require_owned_clock_controller(wrong, repo)
+    assert require(controller, repo, current) is True

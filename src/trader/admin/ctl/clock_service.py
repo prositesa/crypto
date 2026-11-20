@@ -6,7 +6,6 @@ grants no current ENTRY, source authentication or durable recovery authority.
 Supplied transport/clock/budgets are borrowed; only probe sessions are owned.
 """
 
-import sys
 from asyncio import Lock, current_task
 from collections.abc import Callable, Mapping
 from contextvars import ContextVar, Token
@@ -365,6 +364,8 @@ class _BinanceClockService:
         async with self._measurement:
             token = self._provider.begin()
             session = None
+            # This call's own in-flight error, never a caller's handled one.
+            subject: BaseException | None = None
             try:
                 session = self._open_session()
                 probe = _TimeProbe(lambda: self._read_time(session))
@@ -374,17 +375,23 @@ class _BinanceClockService:
                     await probe.warm_up()
                 self._provider.activate(probe)
                 report = await self._round()
+            except BaseException as error:
+                subject = error
+                raise
             finally:
-                # A close failure never replaces an error already in flight.
-                subject = sys.exception()
+                # A close failure never replaces an error already in flight; it
+                # stays recorded on that error as the secondary cleanup cause.
                 self._provider.pause()
                 try:
                     if session is not None:
                         try:
                             await session.aclose()
-                        except BaseException:
+                        except BaseException as failure:
                             if subject is None:
                                 raise
+                            subject.add_note(
+                                f"CLOCK_SESSION_CLOSE_SECONDARY:{type(failure).__name__}"
+                            )
                 finally:
                     self._provider.end(token)
             if report.installed + report.stale_candidates == 0 and probe.last_error is not None:

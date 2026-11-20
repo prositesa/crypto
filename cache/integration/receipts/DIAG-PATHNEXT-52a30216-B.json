@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-52a30216",
+ "label": "DIAG-PATHNEXT-52a30216-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-PATHNEXT-52a30216-B",
+  "--",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "-s",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-20T14:48:42Z",
+  "head": "52a30216410fe6d2e00efbc44e96cbe7922e2b33",
+  "tree": "8f79683fd5e261cc22ace26d0be10b5ecd74b557",
+  "status_porcelain": [],
+  "tracked_files": 2608,
+  "tracked_index_sha256": "901742c09d969ab38c0da80d8e58bacbcaffc05e37d9ddf6a0f1708852e639ce"
+ },
+ "after": {
+  "utc": "2026-11-20T14:50:40Z",
+  "head": "52a30216410fe6d2e00efbc44e96cbe7922e2b33",
+  "tree": "8f79683fd5e261cc22ace26d0be10b5ecd74b557",
+  "status_porcelain": [],
+  "tracked_files": 2608,
+  "tracked_index_sha256": "901742c09d969ab38c0da80d8e58bacbcaffc05e37d9ddf6a0f1708852e639ce"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "RED DIAG-PATHNEXT-52a30216-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

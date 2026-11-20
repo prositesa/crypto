@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database -s --tb=short
+DIAG-B bound runtime_ne= False economic_none= True caller_none= False loop_ne= False operations= None issued= None market_pending= None failures= None setting_results= None
+F
+=================================== FAILURES ===================================
+_ test_default_service_restores_actual_completed_not_sent_from_same_physical_database _
+tests/unit/service/test_native_paper_service.py:506: in test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+    completed = asyncio.run(_completed_service_predecessor(initial_inputs, monkeypatch))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_service.py:485: in _completed_service_predecessor
+    await operating_cases._complete_actual_not_sent(chain)
+tests/unit/service/test_native_paper_operating_recovery.py:393: in _complete_actual_not_sent
+    await actor_cases._submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3066: in _submit_or_preserve_refusal
+    await _observe_market_as_production(chain, deadline)
+tests/unit/service/test_native_paper_order_records.py:3011: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2170: in observe_flat_market
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_BOUND_CALLER_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_BOUND_CALLER_REQUIRED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+1 failed in 15.64s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T14:48:46.729825+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 282592, "steps": {"snapshot": {"exit": 0, "seconds": 92.9, "tail": "{\"files\": 2609, \"directories\": 203, \"skipped\": 0}", "files": 2609, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 17.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database", "kind": "failed", "fingerprint": "c6589704e190d44b47999a09efc2131d3b7030f337122427e3538d1af714730d", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_BOUND_CALLER_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+RED DIAG-PATHNEXT-52a30216-B: pytest-B: 3 finding(s)

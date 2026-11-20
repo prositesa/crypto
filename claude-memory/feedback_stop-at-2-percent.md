@@ -1,6 +1,6 @@
 ---
 name: feedback_stop-at-2-percent
-description: "Weekly quota: at 98% hand EVERYTHING to Codex in one HANDOFF entry and stop (HANDOVER-AT-98-20261112); reverse since 2026-11-17: Codex at 98% hands everything to Claude, who carries all work for ~a week"
+description: "Weekly quota: since 2026-11-21 (CLAUDE-AT-98-TO-CODEX) Claude at 98% hands everything to Codex in one HANDOFF entry and stops; Codex keeps its own 98% handover to Claude"
 metadata:
   node_type: memory
   type: feedback
@@ -32,3 +32,5 @@ User 2026-11-17 (readme-answers CODEX-HANDOVER-AT-98-TO-CLAUDE-20261117), the RE
 Launch kit (2026-11-18): after the 2026-11-19 reset start from .cache/claude-85437152/launch-20261119/LAUNCH_QUEUE.md and the HANDOFF line "LAUNCH QUEUE FOR THE WEEKLY RESET"; first read the overnight shard3 router and x86 gate baselines of main ef714de8a0.
 
 User 2026-11-19 (LATEST, readme-answers BUDGET-LIMIT-100-20261119): «فك حد الرصيد إلى ١٠٠٪؜». Claude no longer stops at 98%: work until the weekly window is used up, committing and recording every finished piece continuously so nothing is lost when it ends. Codex keeps its own 98% handover.
+
+User 2026-11-21 (LATEST, readme-answers CLAUDE-AT-98-TO-CODEX-20261121, supersedes BUDGET-LIMIT-100 for Claude): «لما تكون ٩٨٪ سلم كل شي لكوديكس وتاكد انه يمشي مثل ما تسوي انت يسالني عن الاشياء الهبله ... وتاكد ان شغله يتوافق بالمراحل مع اللي انت سويته». At 98% of the weekly all-models window: push everything, write ONE 'TO CODEX: CLAUDE AT 98%, CODEX CONTINUES ALL' entry in HANDOFF (replacing the STANDING HANDOVER NOTE), stop workflows/jobs, stop. Codex follows AGENTS.md section 1c (ask the user about costly checks that look unnecessary; stay consistent with the recorded decisions). Check get_usage on every wake-up.

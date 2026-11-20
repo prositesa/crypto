@@ -709,7 +709,9 @@ class PaperVenue:
         commits: it is that owner's clock tick.
         """
         async with _economic_lock(self):
+            print("DIAG-Q", 'ven.start', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             before = await self._load()
+            print("DIAG-Q", 'ven.loaded', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             if before is None:
                 before = await self._genesis(self._clock())
             # A2-CLOCK-AT-READ-20261120: the operation clock is taken after every await, in
@@ -727,8 +729,10 @@ class PaperVenue:
             ):
                 return self._saved
             revision = 0 if self._saved is None else self._saved.revision
+            print("DIAG-Q", 'ven.prepared', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             identity = f"MARKET:{revision}:{clock.now_utc_ns()}"
             digest = sha256(encode_state(before)).hexdigest()
+            print("DIAG-Q", 'ven.digested', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             return await self._persist(
                 before,
                 cores,

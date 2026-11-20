@@ -3006,6 +3006,7 @@ async def _observe_market_as_production(chain: _ControlledManualChain, deadline:
     OBSERVE-RESERVED-NOT-SENT-20261121 control: the observation refreshes the market only; the
     book's reservations (a committed, not yet dispatched approval included) stay exactly as
     committed, never changed, released or invented."""
+    print("DIAG-Q", "helper.observe_start", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
     case = chain.active.case
     machine = case.owner.machine_snapshot()
     before = case.owner.read(RiskBook.PAPER)
@@ -3017,7 +3018,9 @@ async def _observe_market_as_production(chain: _ControlledManualChain, deadline:
     assert before is not None
     assert after is not None
     assert after.ledger == before.ledger
+    print("DIAG-Q", "helper.observed", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
     await _refresh_reads_as_production(chain, deadline)
+    print("DIAG-Q", "helper.reads_refreshed", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
 
 
 async def _refresh_reads_as_production(chain: _ControlledManualChain, deadline: int) -> None:
@@ -3083,12 +3086,15 @@ async def _submit_or_preserve_refusal(
         await _observe_market_as_production(chain, deadline)
         # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation.
         with retry_observation(partial(_observe_market_as_production, chain, deadline)):
+            print("DIAG-Q", 'helper.evaluate_start', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             await chain.intake.evaluate(
                 chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
             )
+            print("DIAG-Q", 'helper.evaluated', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
             # observation right before the engine's recheck (and before each of its re-reads).
             await _observe_market_as_production(chain, deadline)
+            print("DIAG-Q", 'helper.recheck_start', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     finally:
         case.peer_quiet[0] = True

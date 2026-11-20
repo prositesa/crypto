@@ -919,7 +919,7 @@ def _kept_contract_price(held: object, item: object, hint: object) -> object:
     no longer the row's object and the first PAPER observation refused it. Any other value,
     including None (the held bar moved on), takes the declared type check as before.
     """
-    if type(held) is OwnedContractPrice and type(item) is OwnedContractPrice:
+    if False and type(held) is OwnedContractPrice and type(item) is OwnedContractPrice:  # MUTANT
         mine = tuple(getattr(held, name) for name in _CONTRACT_SCALARS)
         theirs = tuple(getattr(item, name) for name in _CONTRACT_SCALARS)
         if (

@@ -42,6 +42,7 @@ from trader.risk.memory_store import (
 from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
 from trader.risk.stage_a import DecisionBars, StageACapture, capture_stage_a_from_context
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _owned_reading
+from trader_domain.ai_health import AiHealthFacts, AiHealthPort
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractFamily, SessionGroup
 from trader_domain.exchange_models import MarginType
@@ -1333,6 +1334,8 @@ class _Read:
     markets: tuple[MarketFacts, ...] = ()
     funding: tuple[FundingSample, ...] = ()
     operating: OperatingFacts | None = None
+    ai: AiHealthFacts | None = None
+    """The AI-health producer's facts, read only when ``operating`` is unknown."""
     quality: GlobalQuality | None = None
     outcomes: tuple[TradeOutcome, ...] = ()
     live_authorization: LiveAuthorization | None = None
@@ -1363,12 +1366,13 @@ def _inputs(
     moment (L0 reads None as failing), never a favorable default."""
     operating = read.operating
     if operating is None:
+        ai = read.ai
         operating = OperatingFacts(
             as_of_utc_ns=now_utc_ns,
-            ai_available=None,
+            ai_available=None if ai is None else ai.ai_available,
             db_ok=None,
             audit_ok=None,
-            malformed_ai_response=None,
+            malformed_ai_response=None if ai is None else ai.malformed_ai_response,
         )
     quality = read.quality
     if quality is None:
@@ -1497,10 +1501,14 @@ class RiskCollector:
         settlement: SettlementReader | None = None,
         native_paper: NativePaperReader | None = None,
         operating_guard: Callable[[OperatingReader], None] | None = None,
+        ai_health: AiHealthPort | None = None,
     ) -> None:
         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
         ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
-        ``aggregate`` and ``aggregate_facts`` form the AGGREGATE scope (class docstring)."""
+        ``aggregate`` and ``aggregate_facts`` form the AGGREGATE scope (class docstring).
+        ``ai_health`` is the service's AI-health producer: when ``operating`` answers unknown its
+        two AI facts still come from it (AI-HEALTH-PRODUCER-20261121); without one they stay
+        unknown."""
         if not is_native_repository(repository):
             raise TypeError("the collector reads one exact memory repository")
         if not all(
@@ -1532,6 +1540,7 @@ class RiskCollector:
         )
         self._operating = operating
         self._operating_guard = operating_guard
+        self._ai_health = ai_health
         self._clock = clock
         self._terms = terms
         self._offline = offline_limits
@@ -2003,6 +2012,11 @@ class RiskCollector:
         global_facts = self._operating.operating()
         if self._operating_guard is not None:
             self._operating_guard(self._operating)
+        ai = (
+            self._ai_health.facts()
+            if global_facts is None and self._ai_health is not None
+            else None
+        )
         quality = self._operating.global_quality()
         outcomes = () if self._outcomes is None else tuple(self._outcomes.outcomes(book))
         source = self._authorization
@@ -2037,6 +2051,7 @@ class RiskCollector:
             settlement=settlement,
             settlement_limits=self._terms.settlement_limits,
             operating=global_facts,
+            ai=ai,
             quality=quality,
             outcomes=outcomes,
             live_authorization=consent,

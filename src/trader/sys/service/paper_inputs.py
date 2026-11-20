@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import sys
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import FunctionType, MappingProxyType, ModuleType
 from typing import TYPE_CHECKING, NoReturn, cast
 
@@ -33,6 +33,7 @@ from trader.risk.paper_prepared import _RuntimeMetadata
 from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL
 from trader.store.runtime import _NATIVE_OPERATING_STORE_HEALTH_DEFINITION, ExecutionStoreRuntime
 from trader.sys.service import paper_financial_source, paper_runtime
+from trader_domain.ai_health import AiHealthPort, UnknownAiHealth
 from trader_domain.clock import NS_PER_MS
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_inputs import (
@@ -90,6 +91,8 @@ class NativePaperInputParts:
     keys: tuple[InstrumentKey, ...]
     clock: SystemClock
     policy: PaperFinancialPolicy
+    ai_health: AiHealthPort = field(default_factory=UnknownAiHealth)
+    """The service's one AI-health producer (AI-HEALTH-PRODUCER-20261121); unknown by default."""
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -944,16 +947,15 @@ class _Operating:
         ):
             return None
         now = RepositoryClock(state.repository).now_utc_ns()
-        return (
-            None
-            if now is None
-            else OperatingFacts(
-                as_of_utc_ns=now,
-                ai_available=None,
-                db_ok=_known((snapshot[2][0], snapshot[4][0])),
-                audit_ok=_known((snapshot[2][1], snapshot[4][1])),
-                malformed_ai_response=None,
-            )
+        if now is None:
+            return None
+        ai = parts.ai_health.facts()
+        return OperatingFacts(
+            as_of_utc_ns=now,
+            ai_available=ai.ai_available,
+            db_ok=_known((snapshot[2][0], snapshot[4][0])),
+            audit_ok=_known((snapshot[2][1], snapshot[4][1])),
+            malformed_ai_response=ai.malformed_ai_response,
         )
 
     def global_quality(self) -> GlobalQuality:
@@ -1210,6 +1212,7 @@ class NativePaperInputs:
                 )
             },
             operating=_Operating(parts),
+            ai_health=parts.ai_health,
             clock=clock,
             terms=policy_terms_from_settings(parts.settings),
             offline_limits=RiskLimitSet.from_values(parts.settings.values, status=status),

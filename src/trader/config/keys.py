@@ -544,6 +544,16 @@ AI_OUTAGE_FLATTEN_AFTER_S: Final = int_key(
     default=14_400,
     source="AI_AGENT.md: used only when position_policy is FLATTEN_AFTER",
 )
+AI_AAL_RECOVER_HOLD_S: Final = int_key(
+    "ai.aal.recover_hold_s",
+    default=300,
+    source="AI_AGENT.md AG-14, GL O-01: a brain counts only after it was READY this long",
+)
+AI_HEALTH_EVIDENCE_MAX_AGE_S: Final = int_key(
+    "ai.health.evidence_max_age_s",
+    default=90_000,
+    source="readme-answers AI-HEALTH-PRODUCER-20261121: age limit of a brain's last good answer",
+)
 
 # --- notifications, UI, setup, triggers, exchange --------------------------------------------
 NOTIFY_TOAST_ENABLED: Final = bool_key(
@@ -2215,6 +2225,8 @@ STEP_1B_KEYS: Final[tuple[AnyKey, ...]] = (
     *PLAN_CLASS_KEYS,
     AI_OUTAGE_POSITION_POLICY,
     AI_OUTAGE_FLATTEN_AFTER_S,
+    AI_AAL_RECOVER_HOLD_S,
+    AI_HEALTH_EVIDENCE_MAX_AGE_S,
     NOTIFY_TOAST_ENABLED,
     NOTIFY_TELEGRAM_ENABLED,
     NOTIFY_EMAIL_ENABLED,

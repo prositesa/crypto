@@ -99,6 +99,8 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "sec.audit.full_verify_interval_h",
     "sec.log.failed_episode_retention_h",
     "ai_outage.flatten_after_s",
+    "ai.aal.recover_hold_s",  # AI-HEALTH-PRODUCER-20261121: seconds
+    "ai.health.evidence_max_age_s",  # AI-HEALTH-PRODUCER-20261121: seconds
     "setup.step",
     "runtime.db.busy_timeout_ms",
     "runtime.db.wal_autocheckpoint_pages",

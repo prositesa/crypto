@@ -2032,6 +2032,7 @@ class RiskEngine:
 
     async def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
         """Commit one decision unit; None when the book or the audit head moved (Stale)."""
+        __import__('sys').stderr.write('DIAG-T settle_enter ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
         at = step.unit.records[-1].at_utc_ns
         try:
             outcome = await self._commit(self._repository, step.unit)
@@ -2042,6 +2043,7 @@ class RiskEngine:
         except Exception:  # noqa: BLE001 - a refused unit is a recorded fault
             fault = self._evaluate_fault(original, "publication")
             return await self._record(original, _Plain(fault, at, step.citations, step.under))
+        __import__('sys').stderr.write('DIAG-T settle_returned ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
         if isinstance(outcome, Committed):
             return outcome.receipt.answer
         if isinstance(outcome, CashBudgetRejected):
@@ -2364,6 +2366,7 @@ class RiskEngine:
                 await repository.expire_due_async(original.book)
         else:
             self._expire(original.book)
+        __import__('sys').stderr.write('DIAG-T decide_enter ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
         stage = "snapshot"
         seen: object = None
         try:
@@ -2387,9 +2390,11 @@ class RiskEngine:
             if stage != "snapshot" and _moved_since(repository, original.book, seen):
                 return _RETRY
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
+        __import__('sys').stderr.write('DIAG-T decide_collected ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
         if _moved_since(repository, original.book, seen):
             return _RETRY
         step = self._judge(original, packet, expected)
+        __import__('sys').stderr.write('DIAG-T decide_judged ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
         if _moved_since(repository, original.book, seen):
             return _RETRY
         return step

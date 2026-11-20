@@ -3040,6 +3040,7 @@ class PaperRepository:
             # below, before any write; a second identical run here only delayed the commit.
 
         def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912, PLR0915 -- Original FULL body with explicit native configuration refusal; no algorithm move.
+            __import__('sys').stderr.write('DIAG-T job_enter ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             if executable:
@@ -3053,6 +3054,7 @@ class PaperRepository:
             before = self._fingerprint(writer)
             self._sync(writer, self._financial_scopes)
             trusted = self._trust
+            __import__('sys').stderr.write('DIAG-T job_synced ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
                 raise RepositoryError("PAPER_NATIVE_CURRENT_PUBLICATION_REQUIRED")
@@ -3269,6 +3271,7 @@ class PaperRepository:
                         if admission is not None or entry_admission is not None:
                             # PRICE-MOVES-LIMIT-ORDERS-20261119: the CURRENT Root the Writer sees
                             # inside this FULL unit, one owned corrected moment, by content.
+                            __import__('sys').stderr.write('DIAG-T job_moment ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
                             latest = work._owner._capture_root()  # noqa: SLF001
                             moment = commit_moment(
                                 latest,

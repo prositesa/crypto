@@ -1280,14 +1280,25 @@ class ConnectionSupervisor:
         """Tick once per watchdog tick; a late tick or a clock step distrusts everything."""
         guard = ResumeGuard()
         guard.prime(self._clock.monotonic_ns(), self._clock.now_utc_ns())
-        while True:
-            await self._waiter.wait_until(self._clock.monotonic_ns() + WATCHDOG_TICK_NS)
-            finding = guard.tick(self._clock.monotonic_ns(), self._clock.now_utc_ns())
-            if finding is not None:
-                try:
-                    self._resumed(finding)
-                except Exception as error:  # noqa: BLE001 - the guard must outlive a bug it meets
-                    self._crashes.record(f"resume guard: {type(error).__name__}")
+        _dlate: list[int] = []  # DIAG
+        try:
+            while True:
+                _dtarget = self._clock.monotonic_ns() + WATCHDOG_TICK_NS
+                await self._waiter.wait_until(_dtarget)
+                _dlate.append(self._clock.monotonic_ns() - _dtarget)  # DIAG
+                finding = guard.tick(self._clock.monotonic_ns(), self._clock.now_utc_ns())
+                if finding is not None:
+                    print("DIAG-I LATE", finding.kind.value, "wall_ms=", finding.wall_delta_ns // NS_PER_MS, flush=True)  # DIAG
+                    try:
+                        self._resumed(finding)
+                    except Exception as error:  # noqa: BLE001 - the guard must outlive a bug it meets
+                        self._crashes.record(f"resume guard: {type(error).__name__}")
+        finally:
+            if _dlate:  # DIAG
+                _ds = sorted(_dlate)
+                print("DIAG-G loop lag ticks=", len(_ds), "max_ms=", round(_ds[-1] / 1e6, 1),
+                      "p99_ms=", round(_ds[min(len(_ds) - 1, int(len(_ds) * 0.99))] / 1e6, 1),
+                      "p50_ms=", round(_ds[len(_ds) // 2] / 1e6, 1), flush=True)
 
     def _resumed(self, finding: ResumeFinding) -> None:
         """The machine slept or the loop stalled: invalidate the store, end every link."""

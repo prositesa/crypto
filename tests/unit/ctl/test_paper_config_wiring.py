@@ -1318,7 +1318,7 @@ def test_actual_native_projection_binds_original_risk_models_and_eight_control_u
     assert controls.depth_snapshot_max_age_ns == 5000 * NS_PER_MS
     assert controls.instrument_max_age_ns == 3_600_000 * NS_PER_MS
     assert controls.account_max_age_ns == 10_000 * NS_PER_MS
-    assert controls.execution_verdict_max_age_ns == 5000 * NS_PER_MS
+    assert controls.execution_verdict_max_age_ns == 15_000 * NS_PER_MS
     assert controls.intent_ttl_ns == 60 * NS_PER_S
     load = owner._load
     assert load is not None

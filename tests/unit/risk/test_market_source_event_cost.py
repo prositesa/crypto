@@ -14,8 +14,10 @@ copy (DIAG-P5COST3-P1-A: 50 and 263 ms) and the packed observation image (DIAG-P
 30 and 113 ms) it copies only the new bar and unpacks the history once. The in-process
 self-tamper fences (compiled class plans, role checks, the quality-copy origin and the nested
 clone wrapper) were cancelled by the user decision SIMPLIFY-SELF-TAMPER-FENCES-20261119
-(slice W1-S01): no plan check and no role-check generator runs per event any more; the strict
-detached copies (_typed), the single construction of each owned row and the bar reuse stay.
+(slice W1-S01): no plan check and no role-check generator runs per event any more. Under the
+coordinator decision OQ1 (slice W1-S01b, validate once) the terminal no longer copies or
+re-validates frozen values: _typed checks each owned field's own declared type once and returns
+the same value; the single construction of each owned row and the bar reuse stay.
 A changed count is a reviewed cost change, never a grant and never a relaxed guard.
 """
 
@@ -55,11 +57,11 @@ if TYPE_CHECKING:
 
 MONITOR_NAME = "market-source-event-cost"
 ARRAY_SYMBOLS = 3
-# Code starts of one applied top and of one three-symbol mark frame after the fences were
-# cancelled (measured, Docker leg A, DIAG-S01-MUTCAS-A: 535 and 1603; with the fences they
-# were 884 and 2647). The summary counts above them were unchanged by the removal.
-TOP_STARTS = 535
-MARK_STARTS = 1603
+# Code starts of one applied top and of one three-symbol mark frame after validate once
+# (measured, Docker leg A, DIAG-S01B-98098643-A: 145 and 427; with the strict copies they were
+# 535 and 1603 (DIAG-S01-MUTCAS-A), with the fences 884 and 2647).
+TOP_STARTS = 145
+MARK_STARTS = 427
 
 
 @contextmanager
@@ -156,10 +158,11 @@ def test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs() ->
     first = _applied_top(world, 101)
     second = _applied_top(world, 102)
     assert first == second
-    # One strict copy of the changed instrument row (81 _typed calls, one OwnedInstrument
-    # construction) and one row-key hash for the changed row itself; no fence runs.
+    # One construction of the changed instrument row with its own field checks (12 _typed
+    # calls, none recursing into the snapshot; 81 with the strict copy) and one row-key hash
+    # for the changed row itself; no fence runs.
     assert _summary(first) == {
-        "typed": 81,
+        "typed": 12,
         "type_hints": 0,
         "instrument_constructors": 1,
         "row_key_hashes": 1,
@@ -176,9 +179,9 @@ def test_mark_array_frame_cost_is_one_check_set_per_applied_symbol() -> None:
     first = _applied_marks(world, symbols)
     second = _applied_marks(world, symbols)
     assert first == second
-    # One strict row copy per applied symbol.
+    # One owned row construction per applied symbol (36 _typed calls; 249 with the copy).
     assert _summary(first) == {
-        "typed": 249,
+        "typed": 36,
         "type_hints": 0,
         "instrument_constructors": 3,
         "row_key_hashes": 3,
@@ -337,24 +340,25 @@ def test_one_series_bar_copies_only_its_new_bar_and_unpacks_the_history_once() -
         assert all(bar is not after.closed[-1] for bar in current)
         measured[held] = (_series_summary(first), sum(first.values()))
         assert world.finance() == finance
-    # One terminal copy; 42 strict copies (the scalar fields,
-    # the key and the one new bar with its 16 fields); no hint resolution and no OwnedSeries
-    # constructor; one unpack of every held bar plus the copy of the new bar.
+    # One terminal series pass; 16 declared type checks (the scalar fields, the key and the
+    # one new bar, none recursing into a value; 42 strict copies before validate once); no hint
+    # resolution and no OwnedSeries constructor; one unpack of every held bar and no copy of
+    # the new bar (measured, DIAG-S01B-98098643-A).
     assert {held: summary for held, (summary, _total) in measured.items()} == {
         100: {
             "series_copies": 1,
-            "typed": 42,
+            "typed": 16,
             "type_hints": 0,
             "owned_series_constructors": 0,
-            "candle_constructors": 103,
+            "candle_constructors": 102,
             "unpacked_bars": 102,
         },
         400: {
             "series_copies": 1,
-            "typed": 42,
+            "typed": 16,
             "type_hints": 0,
             "owned_series_constructors": 0,
-            "candle_constructors": 403,
+            "candle_constructors": 402,
             "unpacked_bars": 402,
         },
     }

@@ -17,7 +17,6 @@ from trader.marketdata.state import SourceClass
 from trader.risk import market_source as source_module
 from trader.risk.memory_store import Committed, Stale
 from trader_domain import market_source as domain_market_source
-from trader_domain.contract_family import ContractRecord
 from trader_domain.market_source import (
     MarketControlKind,
     MarketSourceFrame,
@@ -120,21 +119,22 @@ def test_a_real_financial_winner_during_terminal_original_copy_stales_source_wit
     world = native_world()
     world.load()
     repo = world.bundle.repository
-    original = ContractRecord.model_validate
+    # The genuine winner commits inside the terminal row construction, off the publication lock.
+    original = domain_market_source._copy_instrument_pass
     winner: list[tuple[object, ...]] = []
 
-    def validate(_cls: type[ContractRecord], /, value: Any, **kwargs: Any) -> ContractRecord:
+    def terminal_copy(value: Any) -> Any:
         if not winner:
-            # Mark before genuine financial work, so recursive validation cannot
+            # Mark before genuine financial work, so a second row cannot
             # manufacture a second winner or a fake record.
             winner.append(())
             assert repo._publication.acquire(blocking=False), "copy executed under publication lock"
             repo._publication.release()
             world.financial_commit()
             winner[0] = world.finance()
-        return original(value, **kwargs)
+        return original(value)
 
-    monkeypatch.setattr(ContractRecord, "model_validate", classmethod(validate))
+    monkeypatch.setattr(domain_market_source, "_copy_instrument_pass", terminal_copy)
     _top(world)
     assert winner
     assert winner[0] == world.finance()
@@ -154,18 +154,19 @@ def test_a_fence_closure_published_between_staging_and_cas_survives_the_row_inst
     repo = world.bundle.repository
     sibling = "ETHUSDT"
     finance = world.finance()
-    original = ContractRecord.model_validate
+    # The closure is published inside the terminal row construction, off the publication lock.
+    original = domain_market_source._copy_instrument_pass
     closed: list[bool] = []
 
-    def validate(_cls: type[ContractRecord], /, value: Any, **kwargs: Any) -> ContractRecord:
+    def terminal_copy(value: Any) -> Any:
         if not closed:
             closed.append(True)
             assert repo._publication.acquire(blocking=False), "copy executed under publication lock"
             repo._publication.release()
             world.source.writer.close_control(MarketControlKind.LINK_LOST, symbols=(sibling,))
-        return original(value, **kwargs)
+        return original(value)
 
-    monkeypatch.setattr(ContractRecord, "model_validate", classmethod(validate))
+    monkeypatch.setattr(domain_market_source, "_copy_instrument_pass", terminal_copy)
     _top(world)
     assert closed == [True]
     market = repo._capture_root().market

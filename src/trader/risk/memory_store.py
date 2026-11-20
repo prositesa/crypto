@@ -2321,7 +2321,6 @@ class OwnedClockController:
                 owned,
                 latest.market,
             )
-            self._published = owned
         return returned
 
 

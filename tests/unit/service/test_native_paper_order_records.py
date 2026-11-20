@@ -2992,6 +2992,33 @@ def _assert_installed_checkpoint_origin(
     assert chain.active.case.owner._capture_root() is root
 
 
+def _published_mark_reception(chain: _ControlledManualChain) -> int | None:
+    """The Source root's own reception time of the intent key's stream mark (what funding reads)."""
+    source = chain.plans._owned().market
+    root = source._controller._repository._capture_root()
+    market = root.market
+    row = (
+        None if market is None else market.observations.instruments.get(chain.intent.instrument_key)
+    )
+    return None if row is None else row.snapshot.mark_received_mono_ns
+
+
+async def _resume_declared_peer(chain: _ControlledManualChain) -> None:
+    """Resume the quiet declared peer and wait for its next published mark (bounded)."""
+    case = chain.active.case
+    before = _published_mark_reception(chain)
+    case.peer_quiet[0] = False
+    case.peer_emitting[0] = True
+    clock = case.paper.owner.clock
+    cutoff = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    while True:
+        received = _published_mark_reception(chain)
+        if received is not None and (before is None or received > before):
+            return
+        assert clock.monotonic_ns() < cutoff, "the resumed peer published no new stream mark"
+        await asyncio.sleep(0.01)
+
+
 async def _submit_or_preserve_refusal(
     chain: _ControlledManualChain, deadline: int, calls: list[int]
 ) -> NoReturn:
@@ -3001,16 +3028,25 @@ async def _submit_or_preserve_refusal(
     # intake never answered (RISK.STATE_NOT_RESTORED, H5-02) and only rechecks a prior answer.
     # Without that observation the native GR1 guard facts are as old as the last MARKET
     # transition and the risk gate answers CALC_FAILURE (guard facts stale).
+    # The exchange keeps pushing while production submits: the chain's quiet test peer is
+    # resumed first, so the observation, the intake and the engine's recheck read marks
+    # inside their freshness bounds (a peer stopped before them left the funding mark 3.28 s
+    # old against its 3 s bound in the intake collection). It is quiet again afterwards.
     case = chain.active.case
-    machine = case.owner.machine_snapshot()
-    if not machine.orders and not machine.dispatches and not machine.dispatch_states:
-        await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
-    else:
-        await case.financial.refresh_market(case.runtime, deadline_ns=deadline)
-    await chain.intake.evaluate(
-        chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
-    )
-    report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+    await _resume_declared_peer(chain)
+    try:
+        machine = case.owner.machine_snapshot()
+        if not machine.orders and not machine.dispatches and not machine.dispatch_states:
+            await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+        else:
+            await case.financial.refresh_market(case.runtime, deadline_ns=deadline)
+        await chain.intake.evaluate(
+            chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
+        )
+        report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+    finally:
+        case.peer_quiet[0] = True
+        case.peer_emitting[0] = False
     state = None if report.order_state is None else report.order_state.value
     code = None if report.code is None else report.code.value
     pytest.fail(

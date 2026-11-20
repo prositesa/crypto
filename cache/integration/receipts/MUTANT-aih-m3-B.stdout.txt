@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_health.py -k not n5_real
+.F................                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_p2_one_healthy_brain_is_enough_beside_a_quota_brain ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_p2_one_healthy_brain_is_e0')
+
+    def test_p2_one_healthy_brain_is_enough_beside_a_quota_brain(tmp_path: Path) -> None:
+        clock = ManualClock(old.AT_NS)
+        with _journal(tmp_path, clock) as journal:
+            brains, health = Brains(journal, clock), _producer(journal, clock)
+            brains.ready(P, ACCOUNT)
+            brains.ready(CODEX, C)
+            brains.state(CODEX, C, ProviderBookState.QUOTA)
+            clock.advance_ns(HOLD_NS)
+>           assert health.facts() == HEALTHY
+E           AssertionError: assert AiHealthFacts(ai_available=False, malformed_ai_response=False) == AiHealthFacts(ai_available=True, malformed_ai_response=False)
+E             
+E             Matching attributes:
+E             ['malformed_ai_response']
+E             Differing attributes:
+E             ['ai_available']
+E             
+E             Drill down into differing attribute ai_available:
+E               ai_available: False != True
+
+tests/unit/brain/test_health.py:326: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_health.py::test_p2_one_healthy_brain_is_enough_beside_a_quota_brain
+1 failed, 17 passed, 1 deselected in 5.26s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T18:57:25.855834+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 179020, "steps": {"snapshot": {"exit": 0, "seconds": 112.1, "tail": "{\"files\": 2612, \"directories\": 203, \"skipped\": 0}", "files": 2612, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 17}, "deselected": 1, "failures": [{"id": "tests/unit/brain/test_health.py::test_p2_one_healthy_brain_is_enough_beside_a_quota_brain", "kind": "failed", "fingerprint": "d0991413a68fde9226699c9a539ac933024dbe40adf2e4cb525791c7bdd5de0e", "lines": ["E           AssertionError: assert AiHealthFacts(ai_available=False, malformed_ai_response=False) == AiHealthFacts(ai_available=True, malformed_ai_response=False)", "E", "E             Matching attributes:", "E             ['malformed_ai_response']", "E             Differing attributes:", "E             ['ai_available']", "E", "E             Drill down into differing attribute ai_available:", "E               ai_available: False != True"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_health.py::test_p2_one_healthy_brain_is_enough_beside_a_quota_brain
+RED MUTANT-aih-m3-B: pytest-B: 2 finding(s)

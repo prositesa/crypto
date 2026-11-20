@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a54b5935ab09d3188/_wf/mut-m2",
+ "label": "MUTANT-aih-m2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-aih-m2-B",
+  "--",
+  "tests/unit/brain/test_health.py",
+  "-k",
+  "not n5_real"
+ ],
+ "before": {
+  "utc": "2026-11-20T18:55:30Z",
+  "head": "b11ab6457f9bf1e816ca8405c5a61b4b3f90a3eb",
+  "tree": "4d90d5a47f8abf63dde8d3c8faddbf0d15cab6d4",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "a4d9dbca214705d3b083339417cd2ac35805b575cb072a56e3f5b2e1a576edc8"
+ },
+ "after": {
+  "utc": "2026-11-20T18:57:20Z",
+  "head": "b11ab6457f9bf1e816ca8405c5a61b4b3f90a3eb",
+  "tree": "4d90d5a47f8abf63dde8d3c8faddbf0d15cab6d4",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "a4d9dbca214705d3b083339417cd2ac35805b575cb072a56e3f5b2e1a576edc8"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/brain/test_health.py::test_n7_the_local_model_alone_never_makes_ai_available",
+  "RED MUTANT-aih-m2-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_journal_capture_content.py tests/unit/risk/test_entry_predecessor.py --tb=short
+.F.........                                                              [100%]
+=================================== FAILURES ===================================
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2957: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2893: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3091: in _submit_or_preserve_refusal
+    await _observe_market_as_production(chain, deadline)
+tests/unit/service/test_native_paper_order_records.py:3013: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2241: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2396: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:721: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:661: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:64: in observation
+    raise ValueError("exact original native contract-price publication required")
+E   ValueError: exact original native contract-price publication required
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+1 failed, 10 passed in 49.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T19:13:15.139862+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 303120, "steps": {"snapshot": {"exit": 0, "seconds": 113.5, "tail": "{\"files\": 2611, \"directories\": 203, \"skipped\": 0}", "files": 2611, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 52.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 10}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "b2022c0d42dcea09b2a6fe8cd1281a44be2af17a799590b4c44946ca2f8d1036", "lines": ["E   ValueError: exact original native contract-price publication required"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+RED PATHNEXT-d110c5a7-B: pytest-B: 2 finding(s)

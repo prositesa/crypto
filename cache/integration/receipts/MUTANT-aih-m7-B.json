@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a54b5935ab09d3188/_wf/mut-m7",
+ "label": "MUTANT-aih-m7-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-aih-m7-B",
+  "--",
+  "tests/unit/brain/test_health.py",
+  "-k",
+  "not n5_real"
+ ],
+ "before": {
+  "utc": "2026-11-20T19:05:06Z",
+  "head": "ef59af38c16fd9c8f6263b277fecb9f03d157fc5",
+  "tree": "cc1361bd013c9f45d4f5e4a70903b190370b5ce7",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "58637ef63b678516a9f975393e5045ad63d3501d082c055095d25b32bbf5372f"
+ },
+ "after": {
+  "utc": "2026-11-20T19:07:08Z",
+  "head": "ef59af38c16fd9c8f6263b277fecb9f03d157fc5",
+  "tree": "cc1361bd013c9f45d4f5e4a70903b190370b5ce7",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "58637ef63b678516a9f975393e5045ad63d3501d082c055095d25b32bbf5372f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/brain/test_health.py::test_p1_real_canary_counts_after_the_recover_hold_and_opens_the_ai_gate",
+  "  - failed: tests/unit/brain/test_health.py::test_n3_a_brain_inside_the_recover_hold_does_not_count",
+  "  - failed: tests/unit/brain/test_health.py::test_p4_a_started_brain_service_supplies_its_journal_producer",
+  "RED MUTANT-aih-m7-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

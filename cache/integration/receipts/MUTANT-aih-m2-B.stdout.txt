@@ -1,0 +1,36 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_health.py -k not n5_real
+............F.....                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_n7_the_local_model_alone_never_makes_ai_available ____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_n7_the_local_model_alone_0')
+
+    def test_n7_the_local_model_alone_never_makes_ai_available(tmp_path: Path) -> None:
+        clock = ManualClock(old.AT_NS)
+        with _journal(tmp_path, clock) as journal:
+            brains, health = Brains(journal, clock), _producer(journal, clock)
+            brains.ready(LOCAL, D)
+            clock.advance_ns(HOLD_NS)
+            brains.answer(LOCAL, D)
+>           assert health.facts() == NONE_HEALTHY
+E           AssertionError: assert AiHealthFacts(ai_available=True, malformed_ai_response=False) == AiHealthFacts(ai_available=False, malformed_ai_response=False)
+E             
+E             Matching attributes:
+E             ['malformed_ai_response']
+E             Differing attributes:
+E             ['ai_available']
+E             
+E             Drill down into differing attribute ai_available:
+E               ai_available: True != False
+
+tests/unit/brain/test_health.py:436: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_health.py::test_n7_the_local_model_alone_never_makes_ai_available
+1 failed, 17 passed, 1 deselected in 5.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T18:55:34.296785+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 180452, "steps": {"snapshot": {"exit": 0, "seconds": 97.0, "tail": "{\"files\": 2612, \"directories\": 203, \"skipped\": 0}", "files": 2612, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 17}, "deselected": 1, "failures": [{"id": "tests/unit/brain/test_health.py::test_n7_the_local_model_alone_never_makes_ai_available", "kind": "failed", "fingerprint": "5902b7d211fef4a19bee43b5530b2e56bc342efc72d3d497aac9625c22988573", "lines": ["E           AssertionError: assert AiHealthFacts(ai_available=True, malformed_ai_response=False) == AiHealthFacts(ai_available=False, malformed_ai_response=False)", "E", "E             Matching attributes:", "E             ['malformed_ai_response']", "E             Differing attributes:", "E             ['ai_available']", "E", "E             Drill down into differing attribute ai_available:", "E               ai_available: True != False"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_health.py::test_n7_the_local_model_alone_never_makes_ai_available
+RED MUTANT-aih-m2-B: pytest-B: 2 finding(s)

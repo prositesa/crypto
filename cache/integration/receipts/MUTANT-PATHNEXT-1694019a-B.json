@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-1694019a",
+ "label": "MUTANT-PATHNEXT-1694019a-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-PATHNEXT-1694019a-B",
+  "--",
+  "tests/unit/service/test_journal_capture_content.py",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-20T19:11:03Z",
+  "head": "1694019a71785f6df53b2814d1fa2ee1175910cc",
+  "tree": "09d2ba9ee0e5b5467dab6418dd4efc8b029f6b6e",
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "874682be05e13dc9fc74a081ee115fb2f8c80a1cd35ad6764d47176fdc1c660a"
+ },
+ "after": {
+  "utc": "2026-11-20T19:12:54Z",
+  "head": "1694019a71785f6df53b2814d1fa2ee1175910cc",
+  "tree": "09d2ba9ee0e5b5467dab6418dd4efc8b029f6b6e",
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "874682be05e13dc9fc74a081ee115fb2f8c80a1cd35ad6764d47176fdc1c660a"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_journal_capture_content.py::test_a_volatile_root_replacement_still_proceeds",
+  "RED MUTANT-PATHNEXT-1694019a-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

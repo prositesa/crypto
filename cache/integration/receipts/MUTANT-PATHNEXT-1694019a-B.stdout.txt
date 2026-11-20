@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_journal_capture_content.py --tb=line
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert False
+     +  where False = _journal_capture_financially_current(namespace(repository=namespace(_root_and_coordinate=<function _captured.<locals>.<lambda> at 0x71f6a45c26c0>), root=namespace(head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', books={}, receipts={}, contexts={}, records={}), machine=namespace(publication_id='pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp')))
+     +    where namespace(repository=namespace(_root_and_coordinate=<function _captured.<locals>.<lambda> at 0x71f6a45c26c0>), root=namespace(head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', books={}, receipts={}, contexts={}, records={}), machine=namespace(publication_id='pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp')) = _captured(namespace(head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', books={}, receipts={}, contexts={}, records={}), ('p' * 64))
+     +      where namespace(head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', books={}, receipts={}, contexts={}, records={}) = _root()
+/work/tests/unit/service/test_journal_capture_content.py:46: AssertionError: assert False
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_journal_capture_content.py::test_a_volatile_root_replacement_still_proceeds
+1 failed, 2 passed in 2.45s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T19:11:10.570549+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 154008, "steps": {"snapshot": {"exit": 0, "seconds": 97.7, "tail": "{\"files\": 2611, \"directories\": 203, \"skipped\": 0}", "files": 2611, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_journal_capture_content.py::test_a_volatile_root_replacement_still_proceeds", "kind": "failed", "fingerprint": "7c203deeebf1297bfe031bb7ae9fda0370dd87cff5cdbd8147fb8247e15ded5a", "lines": ["E   AssertionError: assert False"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_journal_capture_content.py::test_a_volatile_root_replacement_still_proceeds
+RED MUTANT-PATHNEXT-1694019a-B: pytest-B: 2 finding(s)

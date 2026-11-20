@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a54b5935ab09d3188/_wf/pg-fa912131",
+ "label": "PRE-aih-fa91-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-aih-fa91-A",
+  "--",
+  "tests/unit/brain/test_health.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T19:09:29Z",
+  "head": "fa912131507df45ecd61266f461445fc2681f606",
+  "tree": "e74565c7e7a1f3dc2547e202a16a3d3733c53ce9",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "9b13f6806c68553c4f832a72b1437aeb4890726231db9e82bda89c7ebe734456"
+ },
+ "after": {
+  "utc": "2026-11-20T19:11:23Z",
+  "head": "fa912131507df45ecd61266f461445fc2681f606",
+  "tree": "e74565c7e7a1f3dc2547e202a16a3d3733c53ce9",
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "9b13f6806c68553c4f832a72b1437aeb4890726231db9e82bda89c7ebe734456"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-aih-fa91-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

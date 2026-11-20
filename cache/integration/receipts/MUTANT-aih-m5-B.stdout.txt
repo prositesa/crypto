@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_health.py -k not n5_real
+...........F......                                                       [100%]
+=================================== FAILURES ===================================
+___ test_n6_a_malformed_brain_beside_a_healthy_one_reports_no_malformed_fact ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_n6_a_malformed_brain_besi0')
+
+    def test_n6_a_malformed_brain_beside_a_healthy_one_reports_no_malformed_fact(
+        tmp_path: Path,
+    ) -> None:
+        clock = ManualClock(old.AT_NS)
+        with _journal(tmp_path, clock) as journal:
+            brains, health = Brains(journal, clock), _producer(journal, clock)
+            brains.ready(P, ACCOUNT)
+            brains.ready(CODEX, C)
+            clock.advance_ns(HOLD_NS)
+            brains.answer(CODEX, C, check=CheckStatus.ABSTAIN, check_reason=BrainReason.INVALID_OUTPUT)
+>           assert health.facts() == HEALTHY
+E           AssertionError: assert AiHealthFacts(ai_available=True, malformed_ai_response=True) == AiHealthFacts(ai_available=True, malformed_ai_response=False)
+E             
+E             Matching attributes:
+E             ['ai_available']
+E             Differing attributes:
+E             ['malformed_ai_response']
+E             
+E             Drill down into differing attribute malformed_ai_response:
+E               malformed_ai_response: True != False
+
+tests/unit/brain/test_health.py:426: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_health.py::test_n6_a_malformed_brain_beside_a_healthy_one_reports_no_malformed_fact
+1 failed, 17 passed, 1 deselected in 5.45s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T19:01:23.900085+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 180324, "steps": {"snapshot": {"exit": 0, "seconds": 99.1, "tail": "{\"files\": 2612, \"directories\": 203, \"skipped\": 0}", "files": 2612, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 17}, "deselected": 1, "failures": [{"id": "tests/unit/brain/test_health.py::test_n6_a_malformed_brain_beside_a_healthy_one_reports_no_malformed_fact", "kind": "failed", "fingerprint": "27313e0a45f62439906b99675dee4a6ad99a70a4e9665ffcbf585aed8ef2db1f", "lines": ["E           AssertionError: assert AiHealthFacts(ai_available=True, malformed_ai_response=True) == AiHealthFacts(ai_available=True, malformed_ai_response=False)", "E", "E             Matching attributes:", "E             ['ai_available']", "E             Differing attributes:", "E             ['malformed_ai_response']", "E", "E             Drill down into differing attribute malformed_ai_response:", "E               malformed_ai_response: True != False"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_health.py::test_n6_a_malformed_brain_beside_a_healthy_one_reports_no_malformed_fact
+RED MUTANT-aih-m5-B: pytest-B: 2 finding(s)

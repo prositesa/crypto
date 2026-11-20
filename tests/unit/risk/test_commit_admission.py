@@ -10,7 +10,9 @@ Every test names the mutant of the predicate that turns it RED (lesson 81). Desi
 facts, (f) a re-materialized pass with identical verdict content commits, (g) a price move
 within the slippage cap commits, (h) beyond it refuses, (i) a fact older than its maximum age
 refuses. (e) configuration/limits are the Store's ``check_executable`` content equality, and
-(j)/(k) the native Work/accounting checks: both live in the functional receiver tests.
+(j)/(k) the native Work/accounting checks: both live in the functional receiver tests. The
+judge's own fact ages (funding cut, volume, depth, integrity, guard bound) each have a row, and
+the native PAPER pass-winner branch of the current quality and the RISK_LISTING fence too.
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ from trader.risk.commit_admission import (
     current_restriction,
     same_financial_root,
 )
+from trader.risk.market_source import _FenceIndex, _FencePoint
 from trader.risk.memory_store import _Root
 from trader_domain.clock import NS_PER_MS, ClockOffsetState
 from trader_domain.exchange_models import Side
@@ -45,9 +48,10 @@ from trader_domain.market_quality import (
     SymbolVerdict,
     aggregate_symbol,
 )
-from trader_domain.market_source import OwnedInvalidation
+from trader_domain.market_source import MarketControlKind, OwnedInvalidation, _SourceFamily
 from trader_domain.risk_evaluate import evaluate
-from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.risk_inputs import IntegrityFact
+from trader_domain.risk_intent import IntentAction, IntentEffect, RiskBook
 
 if TYPE_CHECKING:
     from decimal import Decimal
@@ -307,7 +311,10 @@ def test_a_changed_kill_state_or_aged_guard_facts_are_stale() -> None:
     root = _root(case, state=latched)
     assert _admit(case, answer, root, _moment(case)) == "KILL_STATE_CHANGED"
     assert current_restriction(_context(case), answer, root, _moment(case)) == "KILL_STATE_CHANGED"
-    aged_guard = _context(case, max_guard_age_ns=0)
+    policy = case[5]
+    assert policy.guard is not None
+    edge = case[1].now_utc_ns - policy.max_guard_age_ns
+    aged_guard = _context(case, guard=replace(policy.guard, as_of_ns=edge))
     assert commit_admission(aged_guard, answer, _root(case), _moment(case)) == "GUARD_FACTS_AGED"
     # The decision-time guard age belongs to the commit, not to its later dispatch (mutant:
     # judge the guard age in current_restriction -> RED).
@@ -407,3 +414,158 @@ def test_same_financial_root_compares_content_and_ignores_volatile_children() ->
     )
     for change in changes:
         assert not same_financial_root(base, replace(base, **change))
+
+
+def _with_market(case: EngineCase, **liquidity: Any) -> EngineCase:
+    """The case with the intent instrument's liquidity facts changed (``integrity`` is a market
+    field, the rest are liquidity fields)."""
+    intent, inputs = case[0], case[1]
+    integrity = liquidity.pop("integrity", None)
+    markets = tuple(
+        row.model_copy(
+            update={
+                "liquidity": row.liquidity.model_copy(update=liquidity),
+                **({} if integrity is None else {"integrity": integrity}),
+            }
+        )
+        if row.key == intent.instrument_key
+        else row
+        for row in inputs.markets
+    )
+    return (intent, inputs.model_copy(update={"markets": markets}), *case[2:])
+
+
+@pytest.mark.parametrize("fact", ["funding", "volume", "depth", "bound", "integrity"])
+def test_a_judged_fact_older_than_the_judges_own_age_at_the_commit_is_stale(fact: str) -> None:
+    """(1) Each fact sits exactly at its own maximum age at the decision (the judge accepted it)
+    and one millisecond past it at the commit: Stale, with the judge's own age term.
+
+    Mutants: drop ``_funding_refusal`` (funding RED), drop the volume or depth age from
+    ``_liquidity_refusal`` (volume/depth RED), drop the bound age from ``_guard_refusal`` (bound
+    RED), drop the integrity age (integrity RED)."""
+    case, answer = _case()
+    intent, inputs, policy = case[0], case[1], case[5]
+    now = inputs.now_utc_ns
+    market = inputs.market(intent.instrument_key)
+    spec = inputs.instrument(intent.instrument_key)
+    gate = policy.gate_policy
+    assert market is not None
+    assert spec is not None
+    assert gate is not None
+    assert not spec.family.is_delivery
+    assert market.liquidity.volume is not None
+    assert market.liquidity.depth is not None
+    assert policy.guard_leverage is not None
+    price_age, guard_age = policy.book_terms.max_price_age_ns, policy.max_guard_age_ns
+    if fact == "funding":
+        funding = tuple(
+            row.model_copy(update={"as_of_utc_ns": now - guard_age}) for row in policy.funding
+        )
+        context, expected = _context(case, funding=funding), "FUNDING_FACT_AGED"
+    elif fact == "volume":
+        volume = market.liquidity.volume.model_copy(update={"as_of_utc_ns": now - price_age})
+        context, expected = _context(_with_market(case, volume=volume)), "LIQUIDITY_FACT_AGED"
+    elif fact == "depth":
+        depth_age = gate.depth_snapshot_max_age_ns
+        depth = market.liquidity.depth.model_copy(update={"as_of_utc_ns": now - depth_age})
+        context, expected = _context(_with_market(case, depth=depth)), "LIQUIDITY_FACT_AGED"
+    elif fact == "bound":
+        bound = policy.guard_leverage.model_copy(update={"as_of_utc_ns": now - guard_age})
+        context, expected = _context(case, guard_leverage=bound), "GUARD_FACTS_AGED"
+    else:
+        integrity_age = 4_000 * NS_PER_MS
+        active = replace(gate, integrity_enabled=True, integrity_max_age_ns=integrity_age)
+        current = IntegrityFact(
+            symbol=intent.instrument_key.symbol, flagged=False, as_of_utc_ns=now
+        )
+        fresh = _context(_with_market(case, integrity=current), gate_policy=active)
+        assert commit_admission(fresh, answer, _root(case), _moment(case)) is None
+        old = current.model_copy(update={"as_of_utc_ns": now - integrity_age})
+        context = _context(_with_market(case, integrity=old), gate_policy=active)
+        expected = "INTEGRITY_FACT_AGED"
+    assert commit_admission(context, answer, _root(case), _moment(case)) == expected
+    # The dispatch-time restriction never re-judges a decision-time age.
+    assert current_restriction(context, answer, _root(case), _moment(case)) is None
+
+
+def _protection_case(case: EngineCase) -> EngineCase:
+    """The case as a MOVE_PROTECTION widening with no book top (the judge's ``liquidity`` and
+    ``integrity`` exempt it)."""
+    moved = case[0].model_copy(update={"action": IntentAction.MOVE_PROTECTION})
+    no_top = _with_market(case, top=None)
+    return (moved, *no_top[1:])
+
+
+def test_a_protection_widening_needs_no_book_top_and_is_never_a_dispatch_restriction() -> None:
+    """A protection widening is judged by the judge's own rule: no liquidity age (the judge
+    skips ``liquidity`` for MOVE_PROTECTION), and ``current_restriction`` never judges a
+    ``protection_approval`` (OQ6: NO_TRADE never blocks a protective stop).
+
+    Mutants: apply the liquidity ages to MOVE_PROTECTION (first row RED); judge every
+    executable answer in ``current_restriction`` (the last two rows RED)."""
+    case, answer = _case()
+    widening = cast(
+        "GateAnswer",
+        SimpleNamespace(verdict=answer.verdict, approval=None, protection_approval=object()),
+    )
+    protection = _protection_case(case)
+    assert _admit(protection, widening, _root(case), _moment(case)) is None
+    # The same missing top on an entry is Stale: the exemption is the action's, not the answer's.
+    entry_no_top = _with_market(case, top=None)
+    assert _admit(entry_no_top, answer, _root(case), _moment(case)) == "PRICE_FACT_AGED"
+    closed = _root(case, feed=global_verdict(GlobalState.NO_TRADE))
+    assert current_restriction(_context(case), answer, closed, _moment(case)) == "GLOBAL_NO_TRADE"
+    assert current_restriction(_context(protection), widening, closed, _moment(case)) is None
+    assert current_restriction(_context(protection), widening, closed, None) is None
+
+
+def _native_winner(case: EngineCase, *, final: SymbolVerdict, provisional: SymbolVerdict) -> Any:
+    """A native PAPER pass winner newer than the legacy verdicts, its symbol row's ``final`` and
+    ``provisional`` verdicts given (``_quality_now`` must read ``final``)."""
+    key = case[0].instrument_key
+    feed = global_verdict(GlobalState.OK, monotonic_ns=NOW + NS_PER_MS)
+    row = SimpleNamespace(
+        snapshot=SimpleNamespace(record=SimpleNamespace(symbol=key.symbol, venue=key.segment)),
+        final=final,
+        provisional=provisional,
+    )
+    return SimpleNamespace(
+        last_winner=SimpleNamespace(publication=SimpleNamespace(rows=(row,), global_verdict=feed))
+    )
+
+
+def test_the_native_pass_winner_decides_when_it_is_newer_than_the_legacy_verdicts() -> None:
+    """Native PAPER publishes its pass winner: its symbol row's FINAL verdict decides (the
+    legacy verdicts are older and open in both rows).
+
+    Mutants: drop the native candidate (closed row RED); read ``provisional`` instead of
+    ``final`` (both rows RED)."""
+    case, answer = _case()
+    later = global_verdict(GlobalState.OK, monotonic_ns=NOW + NS_PER_MS)
+    opened = _symbol(later)
+    shut = _symbol(later, state=DataState.STALE)
+    moment = _moment(case, after_ns=2 * NS_PER_MS)
+    closed = _root(case)
+    closed.market.native_quality = _native_winner(case, final=shut, provisional=opened)
+    assert _admit(case, answer, closed, moment) == "SYMBOL_GATE_CLOSED"
+    assert current_restriction(_context(case), answer, closed, moment) == "SYMBOL_GATE_CLOSED"
+    open_root = _root(case)
+    open_root.market.native_quality = _native_winner(case, final=opened, provisional=shut)
+    assert _admit(case, answer, open_root, moment) is None
+
+
+def test_a_closed_risk_listing_fence_is_stale() -> None:
+    """A closed RISK_LISTING fence of the intent's segment refuses; the same scope reopened
+    commits (mutants: drop the fence check -> first rows RED; refuse any fence -> last RED)."""
+    case, answer = _case()
+    segment = (case[0].instrument_key.segment.value,)
+    key = (_SourceFamily.RISK_LISTING, segment)
+    shut = _FencePoint(closed=True, cause=MarketControlKind.LISTING_CHANGED, sequence=1)
+    closed = _root(case)
+    closed.market.fences = _FenceIndex(MappingProxyType({key: shut}), 1)
+    assert _admit(case, answer, closed, _moment(case)) == "LISTING_CLOSED"
+    assert current_restriction(_context(case), answer, closed, _moment(case)) == "LISTING_CLOSED"
+    reopened = _root(case)
+    repair = _FencePoint(closed=False, cause=None, sequence=2)
+    reopened.market.fences = _FenceIndex(MappingProxyType({key: repair}), 2)
+    assert _admit(case, answer, reopened, _moment(case)) is None

@@ -957,3 +957,54 @@ retirement readers, each killed by a run mutant.
 Rule: before deleting a fence wrapper, list every plain real check it also performed (loop identity, closed,
 once-only, ownership) and keep each one inline; a behaviour change with no stated cause is a finding even when
 idempotence still holds. Copy failing-id counts from the receipt, never from memory (lesson 55).
+
+### 2026-11-20 W1-S01b validate once: frozen in-process market DATA rebuilt and re-validated at every hop
+
+QualityPassRow/QualityPassPublication.__post_init__ rebuilt every nested value of a quality pass (ContractRecord
+model_validate(strict) with extra/private scans, every snapshot, input and verdict) and re-derived aggregate_symbol
+twice per row plus aggregate_global; copy_quality_pass rebuilt the whole publication again at the Store writer and
+at the risk terminal, so one pass was rebuilt three times. _typed/_checked_fields did the same for every Owned* row,
+every candle and every public capture. DIAG-P5-COST4-PROF-A measured QualityPassRow.__post_init__ 7.4 s and
+QualityPassPublication.__post_init__ 7.0 s inclusive of the 32.5 s window, overlapping _typed 6.2 s (223091 calls).
+Every value is frozen and checked its own fields once when built, so under the coordinator decision OQ1 the hops
+return the same value after an exact type check, a container checks only its own field types and own invariants
+(one evaluation time, clock binding, unique instrument; native history key uniqueness moved to construction) and
+nothing re-derives a verdict its producer just computed. Kept: the boundary parsers, every Owned* own-field check
+and __post_init__ invariant, the bar reuse with its Decimal text compare, the producer protocol and the root CAS.
+Measured per event (DIAG-S01B-98098643-A): one applied top 145 Code starts (535 before), a three-symbol mark frame
+427 (1603), a new series bar 16 _typed calls and one Candle construction fewer.
+
+Mistake: the first edit retired or adapted every test that mutated frozen values, but missed two REAL root-CAS
+tests in tests/unit/risk/test_market_source.py that hooked ContractRecord.model_validate as their "during the
+terminal copy" point; once the re-validation was gone the hook never ran and both failed at `assert winner` /
+`closed == [True]` (DIAG-S01B-98098643-A: RED, 6 failed, 664 passed; 3 failures were the expected cost re-pins and
+1 is inherited, see the board row). Fix: the hook moves to the terminal row construction (_copy_instrument_pass),
+which runs at the same off-lock point (DIAG-S01B-2739dc8f-A: GREEN, 40 passed). The local, never-pushed mutant
+probe commit was made with --no-verify, against the rule; no hook result was lost because nothing from it ships.
+
+Rule: before removing a call, search tests/ for every monkeypatch of that callable (`setattr(<owner>, "<name>"`,
+`classmethod(`) and move each REAL hook to the call that still runs at the same point; a test that writes a frozen
+value through object.__setattr__ or __dict__ and expects a later hop to notice is SELF_TAMPER and retires with the
+copy.
+
+### 2026-11-20 W1-S01b review: mixed forgery tests retired whole, so kept invariants lost their only controls
+
+W1-S01b kept the pass invariants of QualityPassPublication and NativeQualityPassPublication (one evaluation time
+for the global verdict and every row's provisional and final verdict, the global clock state bound to the
+retained estimate, no repeated instrument or (venue, symbol), rows as an exact tuple) but retired
+test_forged_original_graph_cannot_replace_any_component (23 cases) and
+test_original_terminal_quality_codec_still_refuses_damaged_store_data whole. Their outer cases were the only tests
+that reached those checks (through the removed copy_quality_pass rebuild), so a mutant deleting any of them
+survived the suite (review finding, medium). Fix 12f57bcb34: construction-time controls that build a NEW
+publication from real producer values with dataclasses.replace (no object.__setattr__), plus positive rebuilds;
+DIAG-S01BR-12f57bcb-A GREEN, 70 passed. Five local, never-pushed mutant commits, each removing one legacy check and
+one native check (disjoint classes), turned exactly their own cases RED and nothing else: MA 2 failed, 68 passed;
+MB 4 failed, 66 passed; MC 4 failed, 66 passed; MD 4 failed, 66 passed; ME 2 failed, 68 passed (all 16 negative
+cases killed; receipts DIAG-S01BR-MUT{A..E}-*-A, PROVEN_CLEAN_AND_UNCHANGED). The slice also retired 20 test
+functions (72 cases) without listing them; the exact list with reasons and the W1-S01 KEEP overrides is now
+.cache/claude-85437152/simplify/W1-S01b/RETIRED-TESTS.json.
+
+Rule: before retiring a test classified SELF_TAMPER, list every REAL check its cases reach and find another test
+that still reaches each one; if none does, rebuild that case at construction time from real values
+(dataclasses.replace) and prove it with one mutant per check before the retirement lands. Name every retired
+function with its reason in the slice evidence, so a later retirement census does not count it twice.

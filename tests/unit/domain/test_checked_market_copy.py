@@ -1,7 +1,9 @@
-"""Full native DATA copies at the measured checked-value boundary.
+"""The checked-value hop at the measured terminal boundary: validate once, never copy.
 
-Real original constructors are counted without replacing a program function.
-These controls qualify copying and detachment, never currentness or ENTRY.
+Real original constructors are counted without replacing a program function. Every
+owned value checked its own fields when it was built and is frozen afterwards (user
+decision OQ1), so the hop returns the same value and constructs nothing. These controls
+qualify that cost, never currentness or ENTRY.
 """
 
 import json
@@ -107,7 +109,7 @@ def _count_original_constructor(kind: type[object]) -> Iterator[list[int]]:
 
 @pytest.mark.parametrize("subject", ["instrument", "schedule"])
 @pytest.mark.parametrize("wrapped", [False, True])
-def test_checked_copy_detaches_full_values_with_exact_original_constructor_count(
+def test_checked_hop_returns_the_same_frozen_value_and_constructs_nothing(
     subject: str, wrapped: bool
 ) -> None:
     value: OwnedInstrument | OwnedSchedule
@@ -127,100 +129,9 @@ def test_checked_copy_detaches_full_values_with_exact_original_constructor_count
         terminal = TradingSchedule
     with _count_original_constructor(terminal) as count:
         copied = _copy_market_value(offered, type(offered))
-    # The original checked constructor alone validates and detaches the complete value.
-    assert count[0] == 1
-    assert type(copied) is type(offered)
-    assert copied == offered
-    assert copied is not offered
-
-
-def test_original_and_independent_capture_cannot_mutate_each_others_contract_or_mark() -> None:
-    value = _instrument()
-    copied = _copy_market_value(value, OwnedInstrument)
-    expected_record = copied.snapshot.record.model_dump_json()
-    expected_mark = copied.snapshot.mark
-    assert expected_mark is not None
-    assert expected_mark.funding_rate is not None
-    expected_mark_record = expected_mark.to_record()
-    expected_rate = expected_mark.funding_rate.as_tuple()
-    value.snapshot.record.__dict__["tick_size"] = Decimal(999)
-    assert value.snapshot.mark is not None
-    object.__setattr__(value.snapshot.mark, "mark", Decimal(1))
-    assert copied.snapshot.record.model_dump_json() == expected_record
-    held_mark = copied.snapshot.mark
-    assert held_mark is not None
-    assert held_mark.funding_rate is not None
-    assert held_mark.to_record() == expected_mark_record
-    assert held_mark.funding_rate.as_tuple() == expected_rate
-    public = _copy_market_value(copied, OwnedInstrument)
-    public.snapshot.record.__dict__["margin_asset"] = "OTHER"
-    assert public.snapshot.mark is not None
-    object.__setattr__(public.snapshot.mark, "event_ms", 2_000)
-    assert copied.snapshot.record.model_dump_json() == expected_record
-    assert held_mark.to_record() == expected_mark_record
-
-
-def test_full_147_session_schedule_and_receipts_are_detached_in_both_directions() -> None:
-    value = _schedule()
-    copied = _copy_market_value(value, OwnedSchedule)
-    before = tuple(state.to_record() for state in copied.schedule.sessions)
-    selected = tuple(state.state.to_record() for state in copied.selected_sessions)
-    object.__setattr__(value.schedule.sessions[0], "start_ms", 1)
-    object.__setattr__(value.selected_sessions[0].state, "event_ms", 123)
-    assert tuple(state.to_record() for state in copied.schedule.sessions) == before
-    assert tuple(state.state.to_record() for state in copied.selected_sessions) == selected
-    public = _copy_market_value(copied, OwnedSchedule)
-    object.__setattr__(public.schedule.sessions[-1], "end_ms", 2)
-    assert tuple(state.to_record() for state in copied.schedule.sessions) == before
-    assert copied.accepted_mono_ns == 7_000
-    assert copied.read_time_basis is OriginalTimeBasis.HOST_UTC_UNMAPPED
-
-
-def test_61_distinct_contract_values_keep_every_declared_original_without_sharing() -> None:
-    values = tuple(_instrument(f"ASSET{index}USDT") for index in range(61))
-    copies = tuple(_copy_market_value(value, OwnedInstrument) for value in values)
-    assert len(copies) == len(values) == 61
-    for original, copied in zip(values, copies, strict=True):
-        assert copied == original
-        assert (
-            copied.snapshot.record.model_dump_json() == original.snapshot.record.model_dump_json()
-        )
-        assert copied.snapshot.record is not original.snapshot.record
-        assert copied.snapshot.mark is not original.snapshot.mark
-
-
-@pytest.mark.parametrize("subject", ["instrument", "schedule"])
-@pytest.mark.parametrize("damage", ["foreign_nested", "bool_as_int", "missing"])
-def test_original_strict_fields_refuse_foreign_getters_and_restore(
-    subject: str, damage: str
-) -> None:
-    value = _instrument() if subject == "instrument" else _schedule()
-    kind = type(value)
-    calls: list[str] = []
-
-    class Foreign:
-        def __getattribute__(self, name: str) -> object:
-            calls.append(name)
-            raise AssertionError("foreign field getter ran")
-
-    name = (
-        ("snapshot" if subject == "instrument" else "schedule")
-        if damage == "foreign_nested"
-        else ("tracked_since_mono_ns" if subject == "instrument" else "accepted_mono_ns")
-    )
-    original = getattr(value, name)
-    if damage == "missing":
-        object.__delattr__(value, name)
-    else:
-        object.__setattr__(value, name, Foreign() if damage == "foreign_nested" else True)
-    error = ValueError if damage == "missing" else TypeError
-    try:
-        with pytest.raises(error):
-            _copy_market_value(value, kind)
-        assert calls == []
-    finally:
-        object.__setattr__(value, name, original)
-    assert _copy_market_value(value, kind) == value
+    # The value checked its fields when it was built; the hop rebuilds nothing.
+    assert count[0] == 0
+    assert copied is offered
 
 
 def test_series_pass_mirrors_owned_series_and_candle_field_types_are_plain_classes() -> None:

@@ -1,8 +1,10 @@
-"""Original Store-to-Root copy baseline, not latency or ENTRY acceptance.
+"""Original Store-to-Root publication baseline, not latency or ENTRY acceptance.
 
 The full captured catalogue enters the original HTTP parser and registered
 producer. Monitoring only counts original synchronous Code; it supplies no
-publication, completion, Clock, Source owner or permission.
+publication, completion, Clock, Source owner or permission. Every published value
+is frozen and checked its own fields once when it was built (validate once, OQ1):
+the terminal hops return the same values, so nothing here forges or detaches them.
 """
 
 from __future__ import annotations
@@ -20,7 +22,6 @@ import pytest
 from tests.unit.binance_market.rest_support import raw_body
 from tests.unit.binance_read.scripted import response
 from tests.unit.ctl.market_source_support import BTC, NativeWorld, native_world
-from tests.unit.domain.candle_support import FETCH_MS, candles_of
 from tests.unit.marketdata.support import receipt_at, run_async, top_event
 from trader.admin.ctl import market_source as bridge
 from trader.marketdata.refresh import SCHEDULE_STREAM
@@ -28,10 +29,13 @@ from trader.marketdata.state import ApplyResult, SourceClass
 from trader.risk import market_source as owned_source
 from trader_domain import market_source as quality_source
 from trader_domain import quality_publication as quality
-from trader_domain.contract_family import ContractRecord, ContractVenue
+from trader_domain.contract_family import ContractVenue
 from trader_domain.market_ports import SessionEvent
-from trader_domain.market_quality import BarLookup, SeriesFacts
-from trader_domain.market_source import MarketSourcePublishStatus, _SourceFamily
+from trader_domain.market_source import (
+    MarketSourcePublishStatus,
+    _copy_quality_update,
+    _SourceFamily,
+)
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
@@ -41,7 +45,7 @@ if TYPE_CHECKING:
     from trader_domain.market_quality import SymbolVerdict
 
 
-ORIGINAL_WINDOW_COPIES = 1
+ORIGINAL_WINDOW_COPIES = 0
 MAX_WINDOW_COPIES = 64
 MONITOR_NAME = "quality-copy-original-baseline"
 
@@ -163,7 +167,7 @@ def _final(publication: quality.QualityPassPublication) -> SymbolVerdict:
     return next(row.final for row in publication.rows if row.snapshot.record.symbol == BTC)
 
 
-def test_original_captured_quality_pass_has_two_full_copies_before_root_install() -> None:
+def test_original_captured_quality_pass_installs_without_a_terminal_copy() -> None:
     world = _captured_world()
     finance = world.finance()
     with _watch_copies() as observed:
@@ -186,20 +190,20 @@ def test_genuine_financial_winner_during_terminal_quality_copy_is_not_rebased(
 ) -> None:
     world = _captured_world()
     repository = world.bundle.repository
-    original = ContractRecord.model_validate
+    original = _copy_quality_update  # the same function the terminal imports by name
     winner: list[tuple[object, ...]] = []
     with _watch_copies() as observed:
 
-        def validate(_cls: type[ContractRecord], /, value: Any, **kwargs: Any) -> ContractRecord:
+        def terminal_copy(value: object) -> Any:
             if observed.terminal and not winner:
                 winner.append(())
                 assert repository._publication.acquire(blocking=False)
                 repository._publication.release()
                 world.financial_commit()
                 winner[0] = world.finance()
-            return original(value, **kwargs)
+            return original(value)
 
-        monkeypatch.setattr(ContractRecord, "model_validate", classmethod(validate))
+        monkeypatch.setattr(owned_source, "_copy_quality_update", terminal_copy)
         world.hub._publisher.run_pass()
     assert winner
     assert observed.returns == [MarketSourcePublishStatus.STALE]
@@ -208,90 +212,6 @@ def test_genuine_financial_winner_during_terminal_quality_copy_is_not_rebased(
     assert world.finance() == winner[0]
     frame = world.capture()
     assert frame.quality is None
-
-
-def test_producer_and_two_public_captures_keep_independent_quality_graphs() -> None:
-    world = _captured_world()
-    world.hub._publisher.run_pass()
-    first, second, pristine = world.capture(), world.capture(), world.capture()
-    assert first.quality is not None
-    assert second.quality is not None
-    producer = world.hub._store._quality.publication
-    assert producer is not None
-    root = world.bundle.repository._capture_root()
-    assert root.market is not None
-    private = root.market.observations
-    assert private.quality is not None
-    assert dict(private.legacy_verdicts)[BTC] is not _final(private.quality)
-    assert private.legacy_global is not private.quality.global_verdict
-    gate = _final(second.quality).gate_open
-    object.__setattr__(_final(producer), "gate_open", not gate)
-    object.__setattr__(_final(first.quality), "gate_open", not gate)
-    object.__setattr__(first.legacy_global, "clock_state", None)
-    assert second == pristine == world.capture()
-    assert _final(second.quality).gate_open is gate
-
-
-@pytest.mark.parametrize("damage", ["publication", "row"])
-def test_foreign_quality_candidate_refuses_before_any_donated_getter(damage: str) -> None:
-    world = _captured_world()
-    finance = world.finance()
-    called: list[str] = []
-    injected = []
-
-    class Donor:
-        def __getattribute__(self, name: str) -> object:
-            if not name.startswith("__"):
-                called.append(name)
-                raise AssertionError("foreign quality getter executed")
-            return object.__getattribute__(self, name)
-
-    def corrupt() -> None:
-        candidate = world.hub._store._quality_candidate
-        assert type(candidate) is quality.QualityPassPublication
-        injected.append(candidate)
-        if damage == "publication":
-            world.hub._store._quality_candidate = cast("quality.QualityPassPublication", Donor())
-        else:
-            object.__setattr__(candidate, "rows", (Donor(),))
-
-    expected = "QualityPassPublication" if damage == "publication" else "QualityPassRow"
-    with pytest.raises(TypeError, match=f"an exact {expected} is required"), _watch_copies(corrupt):
-        world.hub._publisher.run_pass()
-    assert len(injected) == 1
-    assert called == []
-    assert world.finance() == finance
-    assert world.capture().quality is None
-    store = world.hub._store
-    assert store._quality_candidate is None
-    assert store._quality_source_invocation is not None
-    assert store._quality_source_invocation.aborted
-    assert store._quality_source_invocation.ended
-    assert store._source_operations._active == 0
-    assert all(slot.pending is None for slot in store._source_operations._slots.values())
-    assert store._source_operations._slots[(_SourceFamily.QUALITY, ("PASS",))].closed
-
-
-@pytest.mark.parametrize("damage", ["duplicate-row", "strict-bool"])
-def test_original_terminal_quality_codec_still_refuses_damaged_store_data(damage: str) -> None:
-    world = _captured_world()
-    finance = world.finance()
-
-    def corrupt() -> None:
-        candidate = world.hub._store._quality_candidate
-        assert type(candidate) is quality.QualityPassPublication
-        if damage == "duplicate-row":
-            object.__setattr__(candidate, "rows", (*candidate.rows, candidate.rows[0]))
-        else:
-            object.__setattr__(candidate.rows[0].final, "gate_open", "true")
-
-    with pytest.raises((TypeError, ValueError)), _watch_copies(corrupt):
-        world.hub._publisher.run_pass()
-    assert world.finance() == finance
-    assert world.capture().quality is None
-    assert world.hub._store._quality_candidate is None
-    assert world.hub._store._source_operations._active == 0
-    assert all(slot.pending is None for slot in world.hub._store._source_operations._slots.values())
 
 
 def test_actual_store_invocation_winner_does_not_publish_the_displaced_candidate() -> None:
@@ -515,47 +435,24 @@ def _row_points(world: NativeWorld, row: str) -> tuple[object, object, object]:
     return rows.schedule, rows.schedule.schedule, world.hub._schedule._source_schedule
 
 
-def _assert_row_detachment(world: NativeWorld, row: str) -> None:
-    point, detached, original = _row_points(world, row)
-    assert detached == original
-    assert detached is not original
+def _assert_row_publication(world: NativeWorld, row: str) -> None:
+    point, published, original = _row_points(world, row)
+    assert published == original
     first, second = world.capture(), world.capture()
     if row == "instrument":
         public1 = next(item for item in first.instruments if item.snapshot.record.symbol == BTC)
         public2 = next(item for item in second.instruments if item.snapshot.record.symbol == BTC)
-        expected = world.source._instrument(BTC)
-        assert point == expected
-        assert point is not expected
+        assert point == world.source._instrument(BTC)
         assert public1 == public2 == point
-        assert public1 is not public2
-        assert public1 is not point
-        assert public1.snapshot is not public2.snapshot
-        assert public1.snapshot is not detached
-        snapshot = world.hub._store.snapshot(BTC)
-        assert snapshot is not None
-        top = snapshot.top
-        assert top is not None
-        assert public1.snapshot.top is not None
-        previous_bid = public1.snapshot.top.bid
-        object.__setattr__(top, "bid", top.bid + 1)
-        assert public1.snapshot.top.bid == previous_bid
-        assert cast("Any", detached).top.bid == previous_bid
     else:
         assert first.schedule is not None
         assert second.schedule is not None
         assert first.schedule == second.schedule == point
-        assert first.schedule is not second.schedule
-        assert first.schedule is not point
-        assert first.schedule.schedule is not second.schedule.schedule
         assert point == world.source._schedule()
-        previous = cast("Any", original).fetched_utc_ns
-        object.__setattr__(original, "fetched_utc_ns", previous + 1)
-        assert cast("Any", detached).fetched_utc_ns == previous
-        assert first.schedule.schedule.fetched_utc_ns == previous
 
 
 @pytest.mark.parametrize("row", ["instrument", "schedule"])
-def test_actual_row_producer_copies_once_at_terminal_and_detaches_every_public_graph(
+def test_actual_row_producer_constructs_once_at_terminal_and_publishes_equal_graphs(
     row: str,
 ) -> None:
     world = _captured_world()
@@ -573,7 +470,7 @@ def test_actual_row_producer_copies_once_at_terminal_and_detaches_every_public_g
     assert not observed.unexpected
     assert not observed.active
     assert sys.monitoring.get_tool(observed.tool) is None
-    _assert_row_detachment(world, row)
+    _assert_row_publication(world, row)
     assert world.finance() == finance
 
 
@@ -839,7 +736,6 @@ def _watch_original_owned_hint_calls(kind: type[object]) -> Iterator[list[type[o
         monitor.set_local_events(tool, code, previous_mask)
         monitor.register_callback(tool, monitor.events.PY_START, previous)
         monitor.free_tool_id(tool)
-        assert vars(quality_source)["get_type_hints"] is function
         assert function.__code__ is code
 
 
@@ -872,14 +768,14 @@ def test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_reso
     assert world.hub._schedule._counters.applied == applied
     assert copies.windows == [(1, MarketSourcePublishStatus.PUBLISHED)]
     assert not copies.unexpected
-    _assert_row_detachment(world, row)
+    _assert_row_publication(world, row)
     assert world.finance() == finance
     assert kind.__annotations__ is annotations
     assert fresh == annotations
 
 
 @pytest.mark.parametrize("row", ["instrument", "schedule"])
-def test_actual_owned_fresh_annotations_keep_strict_nested_fields_and_missing_shell_refusal(
+def test_actual_owned_fresh_annotations_keep_strict_own_fields_and_missing_shell_refusal(
     row: str,
 ) -> None:
     world = _captured_world()
@@ -897,55 +793,16 @@ def test_actual_owned_fresh_annotations_keep_strict_nested_fields_and_missing_sh
     healthy = cast("Callable[..., object]", kind)(**kwargs)
     assert healthy == original
     assert healthy is not original
-    field_name = "snapshot" if row == "instrument" else "schedule"
-    assert getattr(healthy, field_name) is not getattr(original, field_name)
 
 
 @pytest.mark.parametrize(
-    "kind_name",
-    [
-        "BookTop",
-        "MarkPriceTick",
-        "SessionState",
-        "SymbolSnapshot",
-        "TradingSchedule",
-        "ConnectionFacts",
-        "BookView",
-        "BookFacts",
-        "RestProof",
-        "Candle",
-        "CandleGap",
-        "SeriesFacts",
-        "InstrumentKey",
-        "OwnedListing",
-        "OwnedRiskListing",
-        "OwnedSchedule",
-        "OwnedSession",
-        "OwnedInstrument",
-        "OwnedConnection",
-        "OwnedBook",
-        "OwnedSeries",
-        "OwnedContractPrice",
-        "OwnedInvalidation",
-        "MarketSourceFrame",
-        "_ListingUpdate",
-        "_RiskListingUpdate",
-        "_ScheduleUpdate",
-        "_InstrumentUpdate",
-        "_ConnectionUpdate",
-        "_BookUpdate",
-        "_SeriesUpdate",
-        "_SeriesContractPriceUpdate",
-        "_WatchUpdate",
-        "_SeriesBindingUpdate",
-        "_QualityUpdate",
-        "_InvalidationUpdate",
-    ],
+    "kind",
+    quality_source._CheckedValue.__subclasses__(),
+    ids=lambda kind: kind.__name__,
 )
-def test_all_original_clone_dataclasses_have_fresh_complete_resolved_own_hints(
-    kind_name: str,
+def test_all_checked_owned_classes_have_fresh_complete_resolved_own_hints(
+    kind: type[object],
 ) -> None:
-    kind = cast("type[object]", vars(quality_source)[kind_name])
     original = kind.__annotations__
     fresh = dict(original)
     complete = get_type_hints(kind)
@@ -976,7 +833,7 @@ def test_original_book_level_alias_is_not_expanded_by_full_hint_resolution() -> 
 
 
 @pytest.mark.parametrize("row", ["instrument", "schedule"])
-def test_actual_nested_row_clone_avoids_hint_resolution_without_skipping_strict_copy(
+def test_actual_nested_row_publication_avoids_hint_resolution(
     row: str,
 ) -> None:
     world = _captured_world()
@@ -998,158 +855,5 @@ def test_actual_nested_row_clone_avoids_hint_resolution_without_skipping_strict_
     assert not copies.unexpected
     assert not copies.active
     assert world.hub._schedule._counters.applied == applied
-    _assert_row_detachment(world, row)
-    assert world.finance() == finance
-
-
-def _nested_checked_original(
-    row: str,
-) -> tuple[NativeWorld, quality_source.OwnedSession | quality_source.OwnedSeries]:
-    world = _captured_world()
-    if row == "session":
-        _drive_row(world, "schedule")
-        schedule = world.capture().schedule
-        assert schedule is not None
-        assert schedule.selected_sessions
-        return world, schedule.selected_sessions[0]
-    assert row == "series"
-    bars = tuple(
-        candle for candle in candles_of("btcusdt_1m", closed_before_ms=FETCH_MS) if candle.closed
-    )
-    assert bars
-    first, last = bars[0], bars[-1]
-    facts = SeriesFacts(
-        timeframe=first.timeframe,
-        latest_closed_open_ms=last.open_time_ms,
-        lookup=BarLookup.NOT_ASKED,
-        hole_since_mono_ns=None,
-        rest_mismatch=False,
-    )
-    # Complete captured closed-bar DATA, never a Source or readiness grant.
-    return world, quality_source.OwnedSeries(
-        key=InstrumentKey(ContractVenue.USD_M, first.symbol),
-        timeframe=first.timeframe,
-        closed=bars,
-        count=len(bars),
-        first_open_ms=first.open_time_ms,
-        last_open_ms=last.open_time_ms,
-        gaps=(),
-        incomplete=False,
-        facts=facts,
-        original_observed_mono_ns=world.clock.monotonic_ns(),
-    )
-
-
-def _nested_checked_children(
-    value: quality_source.OwnedSession | quality_source.OwnedSeries,
-) -> tuple[object, ...]:
-    if type(value) is quality_source.OwnedSession:
-        return (value.state,)
-    assert type(value) is quality_source.OwnedSeries
-    return value.closed
-
-
-@contextmanager
-def _watch_nested_checked_constructors(
-    outer: type[object],
-    inner: type[object],
-) -> Iterator[dict[str, int]]:
-    codes = tuple(vars(kind)["__init__"].__code__ for kind in (outer, inner))
-    assert codes[0] is not codes[1]
-    counts = {"outer": 0, "inner": 0}
-    owner = get_ident()
-    monitor = sys.monitoring
-    tool = next((i for i in range(5, -1, -1) if monitor.get_tool(i) is None), None)
-    assert tool is not None
-    monitor.use_tool_id(tool, "nested-strict-copy-constructor-count")
-    assert monitor.get_events(tool) == 0
-    assert all(monitor.get_local_events(tool, code) == 0 for code in codes)
-
-    def entered(code: CodeType, _offset: int) -> None:
-        if get_ident() == owner:
-            if code is codes[0]:
-                counts["outer"] += 1
-            elif code is codes[1]:
-                counts["inner"] += 1
-
-    previous = monitor.register_callback(tool, monitor.events.PY_START, entered)
-    try:
-        for code in codes:
-            monitor.set_local_events(tool, code, monitor.events.PY_START)
-        yield counts
-    finally:
-        for code in codes:
-            monitor.set_local_events(tool, code, 0)
-        monitor.register_callback(tool, monitor.events.PY_START, previous)
-        monitor.free_tool_id(tool)
-
-
-@pytest.mark.parametrize("row", ["session", "series"])
-def test_nested_checked_copy_calls_same_strict_constructor_once_and_detaches_every_child(
-    row: str,
-) -> None:
-    world, original = _nested_checked_original(row)
-    finance = world.finance()
-    children = _nested_checked_children(original)
-    assert children
-    kind, child_kind = type(original), type(children[0])
-    # The unchanged old generic recipe is the counterfactual, with the SAME
-    # original helpers and constructor; no fenced callable is replaced.
-    with _watch_nested_checked_constructors(kind, child_kind) as before:
-        hints = dict(kind.__annotations__)
-        raw = {
-            item.name: quality_source._typed(getattr(original, item.name), hints[item.name])
-            for item in fields(kind)
-        }
-        baseline = cast("Callable[..., Any]", kind)(**raw)
-    assert before == {"outer": 1, "inner": 2 * len(children)}
-    with _watch_nested_checked_constructors(kind, child_kind) as after:
-        copied = cast("Any", quality_source._clone(original))
-    assert after == {"outer": 1, "inner": len(children)}
-    assert baseline == copied == original
-    assert baseline is not copied
-    assert copied is not original
-    copied_children = _nested_checked_children(copied)
-    assert len(copied_children) == len(children)
-    assert all(
-        result is not retained and type(result) is type(retained) and result == retained
-        for result, retained in zip(copied_children, children, strict=True)
-    )
-    # A second independent copy still owns its own complete detached graph.
-    again = cast("Any", quality_source._clone(original))
-    assert all(
-        left is not right
-        for left, right in zip(copied_children, _nested_checked_children(again), strict=True)
-    )
-    assert world.finance() == finance
-
-
-@pytest.mark.parametrize("row", ["session", "series"])
-@pytest.mark.parametrize("damage", ["missing", "malformed-child", "malformed-scalar"])
-def test_nested_checked_copy_preserves_missing_and_malformed_original_refusal(
-    row: str,
-    damage: str,
-) -> None:
-    world, original = _nested_checked_original(row)
-    finance = world.finance()
-    if damage == "missing":
-        shell = object.__new__(type(original))
-        with pytest.raises(ValueError, match="original declared dataclass field is missing"):
-            quality_source._clone(shell)
-    else:
-        name = (
-            ("state" if row == "session" else "closed")
-            if damage == "malformed-child"
-            else ("received_mono_ns" if row == "session" else "count")
-        )
-        retained = getattr(original, name)
-        object.__setattr__(original, name, None if damage == "malformed-child" else True)
-        try:
-            with pytest.raises(TypeError, match="exact original"):
-                quality_source._clone(original)
-        finally:
-            object.__setattr__(original, name, retained)
-    copied = quality_source._clone(original)
-    assert copied == original
-    assert copied is not original
+    _assert_row_publication(world, row)
     assert world.finance() == finance

@@ -1,8 +1,9 @@
 """Legacy whole-pass association, not corrected judgment time or source authority.
 
-The real publisher and captured listing produce the positive graphs. Forgery cases change
-those detached originals only after construction, so constructor repair cannot hide the
-new copy boundary. No test promises transactional hysteresis or cross-thread ownership.
+The real publisher and captured listing produce the positive graphs. Every value is frozen
+and checked its own fields once when it was built (validate once, OQ1): the copy hops return
+the same value, so no test forges a frozen value after construction. No test promises
+transactional hysteresis or cross-thread ownership.
 """
 
 from dataclasses import fields, replace
@@ -12,6 +13,7 @@ from typing import Any
 import pytest
 
 import trader.marketdata.publisher as publisher_module
+import trader.marketdata.state as state_module
 from tests.unit.marketdata.support import estimate, make_settings
 from tests.unit.marketdata.test_publisher import (
     BTC,
@@ -31,7 +33,6 @@ from trader_domain.market_quality import (
     Admission,
     GlobalVerdict,
     InputVerdict,
-    Reason,
     SymbolVerdict,
     aggregate_global,
     aggregate_symbol,
@@ -41,6 +42,7 @@ from trader_domain.quality_publication import (
     QualityPassPublication,
     QualityPassRow,
     QualityPublicationStatus,
+    copy_quality_pass,
 )
 
 
@@ -175,7 +177,7 @@ def test_legacy_time_keeps_exact_signed_split_floor_not_new_corrected_arithmetic
     assert expected != (host + offset) // NS_PER_MS
     assert time.judgment_utc_ns is None
     assert time.estimate == supplied
-    assert time.estimate is not supplied
+    assert time.estimate is supplied
 
 
 @pytest.mark.parametrize("mode", ["missing", "no-sample", "uncertain", "alarm"])
@@ -400,128 +402,6 @@ def test_rejected_control_does_not_clear_previous_association(operation: str) ->
     assert world.store.capture_quality_pass() == original
 
 
-@pytest.mark.parametrize(
-    "forgery",
-    [
-        "bool-time",
-        "wrong-time",
-        "duplicate-row",
-        "rows-list",
-        "wrong-symbol",
-        "wrong-family",
-        "wrong-session",
-        "final-aggregate",
-        "provisional-aggregate",
-        "global-aggregate",
-        "clock-binding",
-        "missing-book-judged",
-        "missing-snapshot-time",
-        "missing-record-default",
-        "record-extra",
-        "record-number-string",
-        "record-enum-string",
-        "record-subclass",
-        "input-tuple-list",
-        "input-bool-evidence",
-        "requirements-int",
-        "missing-estimate",
-        "estimate-bool",
-    ],
-)
-def test_forged_original_graph_cannot_replace_any_component(forgery: str) -> None:
-    world, original = _published()
-    supplied = world.store.capture_quality_pass()
-    assert supplied is not None
-    outer = {
-        "bool-time",
-        "wrong-time",
-        "duplicate-row",
-        "rows-list",
-        "wrong-symbol",
-        "wrong-family",
-        "wrong-session",
-        "final-aggregate",
-        "provisional-aggregate",
-        "global-aggregate",
-        "clock-binding",
-    }
-    if forgery in outer:
-        _forge_association(supplied, forgery)
-    else:
-        _forge_native_original(supplied, forgery)
-    before = _legacy(world)
-    writer = world.store._begin_quality_pass()
-    with pytest.raises((ValueError, TypeError)):
-        writer.publish(supplied)
-    assert world.store.capture_quality_pass() == original
-    assert _legacy(world) == before
-
-
-def _forge_association(supplied: QualityPassPublication, forgery: str) -> None:
-    row = _named(supplied)
-    if forgery == "bool-time":
-        object.__setattr__(supplied.time, "evaluation_mono_ns", True)
-    elif forgery == "wrong-time":
-        object.__setattr__(row.final, "as_of_mono_ns", row.final.as_of_mono_ns + 1)
-    elif forgery == "duplicate-row":
-        object.__setattr__(supplied, "rows", (*supplied.rows, row))
-    elif forgery == "rows-list":
-        object.__setattr__(supplied, "rows", list(supplied.rows))
-    elif forgery == "wrong-symbol":
-        object.__setattr__(row.final, "symbol", ETH)
-    elif forgery == "wrong-family":
-        object.__setattr__(row.final, "family", _named(supplied, "BTCUSD_PERP").final.family)
-    elif forgery == "wrong-session":
-        object.__setattr__(
-            row.final, "session_group", _named(supplied, "XAUUSDT").final.session_group
-        )
-    elif forgery == "final-aggregate":
-        object.__setattr__(row.final, "gate_open", not row.final.gate_open)
-    elif forgery == "provisional-aggregate":
-        object.__setattr__(row.provisional, "book_judged", not row.provisional.book_judged)
-    elif forgery == "global-aggregate":
-        object.__setattr__(supplied.global_verdict, "floor_reasons", (Reason.INPUT_MISSING,))
-    elif forgery == "clock-binding":
-        object.__setattr__(supplied.time.estimate, "state", ClockOffsetState.DEGRADED)
-    else:
-        raise AssertionError(f"unknown association forgery {forgery}")
-
-
-def _forge_native_original(supplied: QualityPassPublication, forgery: str) -> None:
-    row = _named(supplied)
-    if forgery == "missing-book-judged":
-        object.__delattr__(row.final, "book_judged")
-    elif forgery == "missing-snapshot-time":
-        object.__delattr__(row.snapshot, "session_received_mono_ns")
-    elif forgery == "missing-record-default":
-        del row.snapshot.record.__dict__["contract_value"]
-        row.snapshot.record.__pydantic_fields_set__.discard("contract_value")
-    elif forgery == "record-extra":
-        row.snapshot.record.__dict__["new_source_field"] = 1
-    elif forgery == "record-number-string":
-        row.snapshot.record.__dict__["tick_size"] = str(row.snapshot.record.tick_size)
-    elif forgery == "record-enum-string":
-        row.snapshot.record.__dict__["venue"] = row.snapshot.record.venue.value
-    elif forgery == "record-subclass":
-
-        class UnexpectedRecord(ContractRecord):
-            pass
-
-        different_type = UnexpectedRecord.model_validate(row.snapshot.record.model_dump())
-        object.__setattr__(row.snapshot, "record", different_type)
-    elif forgery == "input-tuple-list":
-        object.__setattr__(row, "inputs", list(row.inputs))
-    elif forgery == "input-bool-evidence":
-        object.__setattr__(row.inputs[0], "evidence", (("new-number", True),))
-    elif forgery == "requirements-int":
-        object.__setattr__(row.requirements, "book", 0)
-    elif forgery == "missing-estimate":
-        object.__delattr__(supplied.time.estimate, "sample_age_ns")
-    else:
-        assert forgery == "estimate-bool"
-        object.__setattr__(supplied.time.estimate, "samples_held", True)
-
-
 @pytest.mark.parametrize("field", ["evaluation_mono_ns", "later_host_utc_ns", "present_ms"])
 @pytest.mark.parametrize("value", [True, "17", Decimal(17)])
 def test_legacy_time_rejects_coercible_original_scalar(field: str, value: object) -> None:
@@ -544,77 +424,71 @@ def test_public_data_classes_are_required_frozen_slots_and_keyword_only() -> Non
         QualityPassPublication(publication.time, publication.rows, publication.global_verdict)  # type: ignore[call-arg]
 
 
-def test_input_and_two_outward_graphs_are_detached_from_legacy_getters() -> None:
-    world, supplied = _published()
-    writer = world.store._begin_quality_pass()
-    assert writer.publish(supplied) is QualityPublicationStatus.ASSOCIATED
-    first = world.store.capture_quality_pass()
-    second = world.store.capture_quality_pass()
-    assert first is not None
-    assert second is not None
-    scalar = _named(second).snapshot.record.tick_size
-    original_gate = _named(second).final.gate_open
-    _named(supplied).snapshot.record.__dict__["tick_size"] = Decimal(123)
-    object.__setattr__(supplied.time.estimate, "offset_ns", 456)
-    object.__setattr__(_named(supplied).final, "gate_open", not original_gate)
-    assert world.store.capture_quality_pass() == second
-    _named(first).snapshot.record.__dict__["tick_size"] = Decimal(999)
-    object.__setattr__(first.time.estimate, "offset_ns", 789)
-    object.__setattr__(_named(first).inputs[0], "since_mono_ns", 0)
-    assert _named(second).snapshot.record.tick_size == scalar
-    assert world.store.capture_quality_pass() == second
-    legacy = world.store.stored_verdict(BTC)
-    global_legacy = world.store.stored_global_verdict()
-    assert legacy is not None
-    assert global_legacy is not None
-    object.__setattr__(legacy, "gate_open", not original_gate)
-    object.__setattr__(global_legacy, "clock_state", None)
-    assert _named(second).final.gate_open == original_gate
-    assert world.store.capture_quality_pass() == second
-    object.__setattr__(_named(first).final, "gate_open", original_gate)
-    assert legacy.gate_open is not original_gate
+def _later(verdict: SymbolVerdict) -> SymbolVerdict:
+    return replace(verdict, as_of_mono_ns=verdict.as_of_mono_ns + 1)
 
 
-def test_actual_publisher_original_record_graph_does_not_alias_private_capture(
-    monkeypatch: pytest.MonkeyPatch,
+def _broken_pass(original: QualityPassPublication, case: str) -> dict[str, Any]:
+    """New construction input from real values that breaks exactly one pass invariant."""
+    rows = original.rows
+    first = rows[0]
+    cases: dict[str, dict[str, Any]] = {
+        "repeated-row": {"rows": (*rows, first)},
+        "row-final-time": {"rows": (replace(first, final=_later(first.final)), *rows[1:])},
+        "row-provisional-time": {
+            "rows": (replace(first, provisional=_later(first.provisional)), *rows[1:])
+        },
+        "global-time": {
+            "global_verdict": replace(
+                original.global_verdict, as_of_mono_ns=original.global_verdict.as_of_mono_ns + 1
+            )
+        },
+        "rows-list": {"rows": list(rows)},
+    }
+    return cases[case]
+
+
+def test_construction_from_the_unchanged_real_fields_rebuilds_an_equal_pass() -> None:
+    _, original = _published()
+    assert len(original.rows) == len(TRADING) + 1
+    rebuilt = QualityPassPublication(
+        time=original.time, rows=original.rows, global_verdict=original.global_verdict
+    )
+    assert rebuilt == original
+    assert copy_quality_pass(rebuilt) is rebuilt
+
+
+@pytest.mark.parametrize(
+    ("case", "error", "message"),
+    [
+        ("repeated-row", ValueError, "a producing instrument repeats"),
+        ("row-final-time", ValueError, "a symbol judgment has another original time"),
+        ("row-provisional-time", ValueError, "a symbol judgment has another original time"),
+        ("global-time", ValueError, "the global judgment has another original time"),
+        ("rows-list", TypeError, "an exact tuple is required"),
+    ],
+)
+def test_construction_refuses_a_pass_that_breaks_one_invariant(
+    case: str, error: type[Exception], message: str
 ) -> None:
-    world = make_world()
-    world.healthy()
-    # A fresh original graph avoids poisoning cached captured-listing fixtures.
-    snapshots = tuple(
-        replace(s, record=ContractRecord.model_validate_json(s.record.model_dump_json()))
-        for s in world.store.snapshots()
-    )
-    monkeypatch.setattr(world.store, "snapshots", lambda: snapshots)
-    world.pass_()
-    before = world.store.capture_quality_pass()
-    assert before is not None
-    next(s for s in snapshots if s.record.symbol == BTC).record.__dict__["tick_size"] = Decimal(123)
-    assert world.store.capture_quality_pass() == before
+    _, original = _published()
+    changes = _broken_pass(original, case)
+    with pytest.raises(error, match=message):
+        replace(original, **changes)
 
 
-def test_original_decimal_encodings_and_framework_cached_properties_are_preserved() -> None:
-    world, supplied = _published()
-    record = _named(supplied).snapshot.record
-    original = record.tick_size
-    parts = original.as_tuple()
-    assert isinstance(parts.exponent, int)
-    precise = Decimal((parts.sign, (*parts.digits, 0), parts.exponent - 1))
-    assert precise == original
-    assert precise.as_tuple() != original.as_tuple()
-    record.__dict__["min_price"] = Decimal("-0E-8")
-    record.__dict__["tick_size"] = precise
-    # Classification properties may populate caches; they are not extra source fields.
-    assert record.family is _named(supplied).final.family
-    assert record.status is not None
-    assert (
-        world.store._begin_quality_pass().publish(supplied) is QualityPublicationStatus.ASSOCIATED
-    )
-    result = world.store.capture_quality_pass()
-    assert result is not None
-    copied = _named(result).snapshot.record
-    assert copied.min_price.as_tuple() == Decimal("-0E-8").as_tuple()
-    assert copied.tick_size.as_tuple() == precise.as_tuple()
+@pytest.mark.parametrize("state", [None, *ClockOffsetState])
+def test_construction_binds_the_global_clock_state_to_the_retained_estimate(
+    state: ClockOffsetState | None,
+) -> None:
+    _, original = _published()
+    retained = None if original.time.estimate is None else original.time.estimate.state
+    verdict = replace(original.global_verdict, clock_state=state)
+    if state is retained:
+        assert replace(original, global_verdict=verdict) == original
+    else:
+        with pytest.raises(ValueError, match="differs from the retained estimate"):
+            replace(original, global_verdict=verdict)
 
 
 @pytest.mark.parametrize(
@@ -722,20 +596,18 @@ def test_private_writer_detects_copy_time_reentrancy_after_all_validation(
 ) -> None:
     world, supplied = _published()
     writer = world.store._begin_quality_pass()
-    original_validate = ContractRecord.model_validate
+    original_copy = copy_quality_pass  # the same function the writer imports by name
     did_control = False
 
-    def validating(
-        cls: type[ContractRecord], /, value: Any, *args: Any, **kwargs: Any
-    ) -> ContractRecord:
+    def copying(value: object) -> QualityPassPublication:
         nonlocal did_control
-        assert cls is ContractRecord
         if not did_control:
             did_control = True
             world.store.mark_connection_down("dstream/market")
-        return original_validate(value, *args, **kwargs)
+        return original_copy(value)
 
-    monkeypatch.setattr(ContractRecord, "model_validate", classmethod(validating))
+    # The writer's copy hop is the copy-time point; the real control runs inside it.
+    monkeypatch.setattr(state_module, "copy_quality_pass", copying)
     status = writer.publish(supplied)
     assert did_control
     assert status is QualityPublicationStatus.INVALIDATED_DURING_PASS
@@ -772,13 +644,12 @@ def test_copy_failure_retains_latest_reentrant_legacy_publication_not_initial_po
     replacement_row = _named(original, ETH).final
     error = RuntimeError("copy failed after actual reentrant legacy replacement")
 
-    def validating(cls: type[ContractRecord], /, *args: object, **kwargs: object) -> Any:
-        assert cls is ContractRecord
-        del args, kwargs
+    def copying(value: object) -> Any:
+        del value
         world.store.publish_verdicts({ETH: replacement_row}, replacement_global)
         raise error
 
-    monkeypatch.setattr(ContractRecord, "model_validate", classmethod(validating))
+    monkeypatch.setattr(state_module, "copy_quality_pass", copying)
     with pytest.raises(RuntimeError) as caught:
         writer.publish(original)
     assert caught.value is error

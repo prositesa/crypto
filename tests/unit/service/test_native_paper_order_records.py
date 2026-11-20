@@ -883,8 +883,16 @@ class _DeclaredNativeBook:
             "st": self.tag,
         }
 
-    def kline(self, now_ms: int) -> dict[str, object]:
-        opened = (now_ms // 60_000 - 1) * 60_000
+    def kline(self, now_ms: int, counter: int) -> dict[str, object]:
+        """The stream's kline: the current minute's forming bar (``x`` false), as the exchange
+        pushes it during the minute, alternating with the previous minute's closed bar.
+
+        The forming bar's close-so-far is the raw 1m contract price PaperMarket reads; a stream
+        that only repeated the closed bar REST history already holds never published one. Both
+        bars come from ``path.bar``, so a forming bar equals the closed bar of its minute later.
+        """
+        forming = counter % 2 == 1
+        opened = (now_ms // 60_000 - (0 if forming else 1)) * 60_000
         opening, high, low, closing, volume, quote, trades, taker, taker_quote = self.path.bar(
             opened, 1
         )
@@ -906,7 +914,7 @@ class _DeclaredNativeBook:
                 "l": low,
                 "v": volume,
                 "n": trades,
-                "x": True,
+                "x": not forming,
                 "q": quote,
                 "V": taker,
                 "Q": taker_quote,
@@ -1157,7 +1165,7 @@ def _declared_native_frame(
         elif kind == "depth":
             data = book.depth_update(now_ms)
         else:
-            data = book.kline(now_ms)
+            data = book.kline(now_ms, counter)
         return json.dumps({"stream": name, "data": data})
 
     return frame

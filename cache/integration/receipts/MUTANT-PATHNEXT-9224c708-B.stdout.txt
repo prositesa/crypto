@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_judge_validates_once.py --tb=short
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_the_judge_validates_each_durable_byte_string_once_and_only_inside_itself _
+tests/unit/risk/test_judge_validates_once.py:41: in test_the_judge_validates_each_durable_byte_string_once_and_only_inside_itself
+    assert builds == ["validated"]
+E   AssertionError: assert ['validated', 'validated', 'validated'] == ['validated']
+E     
+E     Left contains 2 more items, first extra item: 'validated'
+E     
+E     Full diff:
+E       [
+E           'validated',
+E     +     'validated',
+E     +     'validated',
+E       ]
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_judge_validates_once.py::test_the_judge_validates_each_durable_byte_string_once_and_only_inside_itself
+1 failed in 1.62s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T12:43:03.910355+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 134256, "steps": {"snapshot": {"exit": 0, "seconds": 89.5, "tail": "{\"files\": 2607, \"directories\": 203, \"skipped\": 0}", "files": 2607, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_judge_validates_once.py::test_the_judge_validates_each_durable_byte_string_once_and_only_inside_itself", "kind": "failed", "fingerprint": "5df77fb1fa65b39cca65e045a5991ff272c96b52b52e306800c038abc2622b04", "lines": ["E   AssertionError: assert ['validated', 'validated', 'validated'] == ['validated']", "E", "E     Left contains 2 more items, first extra item: 'validated'", "E", "E     Full diff:", "E       [", "E           'validated',", "E     +     'validated',", "E     +     'validated',", "E       ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/risk/test_judge_validates_once.py::test_the_judge_validates_each_durable_byte_string_once_and_only_inside_itself
+RED MUTANT-PATHNEXT-9224c708-B: pytest-B: 3 finding(s)

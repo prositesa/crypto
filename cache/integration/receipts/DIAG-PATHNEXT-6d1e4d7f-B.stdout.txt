@@ -1,0 +1,156 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires -s --tb=short
+DIAG-W writer job core.db trader.store.runtime ExecutionStoreRuntime.startup_call.<locals>.loaned ms= 215.7 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.initialize_native_risk.<locals>.initialize ms= 314.1 depth= 1
+DIAG-P publish NativePaperWorkKind.STATE checked 0 ms
+DIAG-P publish NativePaperWorkKind.STATE synced 8 ms
+DIAG-P publish NativePaperWorkKind.STATE captured 30 ms
+DIAG-P publish NativePaperWorkKind.STATE calculated 54 ms
+DIAG-P publish NativePaperWorkKind.STATE admitted 61 ms
+DIAG-P publish NativePaperWorkKind.STATE full 108 ms
+DIAG-P publish NativePaperWorkKind.STATE resynced 235 ms
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 235.9 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_configuration.<locals>.publish ms= 274.7 depth= 1
+DIAG-S paper verdict BTCUSDT FRESH own= FRESH status= PASS gate_open= True book_judged= True tail= evidence=(('deviation_cbps', 270),), enter_hold_ms=0), InputVerdict(kind=<InputKind.BOOK: 'BOOK'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=2164495499831, evidence=(('resyncs', 0), ('mismatch_streak', 0), ('verify_age_ms', 135)), enter_hold_ms=0), InputVerdict(kind=<InputKind.CANDLES: 'CANDLES'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=2164495499831, evidence=(('frames', 3),), enter_hold_ms=0)), reasons=(), gate_open=True, ntc_codes=(), as_of_mono_ns=2165569525504, book_judged=True)
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 393.7 depth= 1
+DIAG-T attempt 0 decide_ms= 1112 step= _Unit
+DIAG-P publish NativePaperWorkKind.DECISION checked 326 ms
+DIAG-P publish NativePaperWorkKind.DECISION synced 344 ms
+DIAG-P publish NativePaperWorkKind.DECISION captured 356 ms
+DIAG-S stale-branch coordinate_moved= False observed_ne= False
+DIAG-P publish NativePaperWorkKind.DECISION calculated 1213 ms
+DIAG-P publish NativePaperWorkKind.DECISION admission 1228 ms
+DIAG-T commit ages_ms decided_at_to_commit= 2281 mark= 3395 top= 2338 volume= 3584 depth= 3577 price_max_ms= 4000
+DIAG-S commit_admission reason= VERDICT_FACT_AGED
+DIAG-P publish NativePaperWorkKind.DECISION stale 1238 ms
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 1239.1 depth= 1
+DIAG-S settle outcome= Stale commit_ms= 1332
+DIAG-T attempt 1 decide_ms= 248 step= _Unit
+DIAG-P publish NativePaperWorkKind.DECISION checked 0 ms
+DIAG-P publish NativePaperWorkKind.DECISION synced 17 ms
+DIAG-P publish NativePaperWorkKind.DECISION captured 48 ms
+DIAG-S stale-branch coordinate_moved= False observed_ne= False
+DIAG-P publish NativePaperWorkKind.DECISION calculated 73 ms
+DIAG-P publish NativePaperWorkKind.DECISION admitted 75 ms
+DIAG-P publish NativePaperWorkKind.DECISION full 119 ms
+DIAG-P publish NativePaperWorkKind.DECISION resynced 500 ms
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 501.0 depth= 1
+DIAG-S settle outcome= Committed commit_ms= 527
+DIAG-E evaluate ms= 3222.3 loop decodes= 1 encodes= 1 decode_ms= 16.8 encode_ms= 3.6
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_financial_source.py:restore_initial_state:4567 < paper_runtime.py:restore_initial_risk:725 < test_native_paper_read_data.py:_active_case:54 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2732 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205 < test_native_paper_order_records.py:test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation:2789 < python.py:pytest_pyfunc_call:167
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:__init__:330 < test_native_paper_order_records.py:_controlled_manual_chain:2598 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2733 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205 < test_native_paper_order_records.py:test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation:2789 < python.py:pytest_pyfunc_call:167
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry_publication.py:__init__:82 < test_native_paper_order_records.py:_controlled_manual_chain:2606 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2733 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205 < test_native_paper_order_records.py:test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation:2789
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:__init__:171 < test_native_paper_order_records.py:_controlled_manual_chain:2609 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2733 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205 < test_native_paper_order_records.py:test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation:2789
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:__init__:172 < test_native_paper_order_records.py:_controlled_manual_chain:2612 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2733 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < test_native_paper_order_records.py:_controlled_manual_chain:2614 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2733 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205 < test_native_paper_order_records.py:test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation:2789 < python.py:pytest_pyfunc_call:167
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_order_records.py:bind_engine:194 < test_native_paper_order_records.py:_controlled_manual_chain:2634 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2733 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:bind_engine:196 < test_native_paper_order_records.py:_controlled_manual_chain:2634 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2733 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_order_records.py:bind_engine:202 < test_native_paper_order_records.py:_controlled_manual_chain:2634 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2733 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205 < test_native_paper_order_records.py:test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation:2789
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_financial_source.py:bind_entry:1898 < test_native_paper_order_records.py:_economic_entry:2681 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:_controlled_manual_chain:2636 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2733 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:bind_entry:1919 < test_native_paper_order_records.py:_economic_entry:2681 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:_controlled_manual_chain:2636 < contextlib.py:__aenter__:214 < test_native_paper_order_records.py:scenario:2733 < events.py:_run:94 < base_events.py:_run_once:2062
+DIAG-E chain encode 1 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < test_native_paper_order_records.py:_resume_declared_peer:3026 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3054 < test_native_paper_order_records.py:scenario:2740 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205 < test_native_paper_order_records.py:test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation:2789 < python.py:pytest_pyfunc_call:167
+DIAG-S paper verdict BTCUSDT FRESH own= FRESH status= PASS gate_open= True book_judged= True tail= evidence=(('deviation_cbps', 270),), enter_hold_ms=0), InputVerdict(kind=<InputKind.BOOK: 'BOOK'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=2164495499831, evidence=(('resyncs', 0), ('mismatch_streak', 0), ('verify_age_ms', 136)), enter_hold_ms=0), InputVerdict(kind=<InputKind.CANDLES: 'CANDLES'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=2164495499831, evidence=(('frames', 3),), enter_hold_ms=0)), reasons=(), gate_open=True, ntc_codes=(), as_of_mono_ns=2169740820621, book_judged=True)
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 410.0 depth= 1
+DIAG-G loop lag ticks= 6 max_ms= 984.4 p99_ms= 984.4 p50_ms= 63.8
+DIAG-G loop lag ticks= 12 max_ms= 534.4 p99_ms= 534.4 p50_ms= 6.8
+FDIAG-W writer job core.db trader.store.runtime ExecutionStoreRuntime.startup_call.<locals>.loaned ms= 186.1 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.initialize_native_risk.<locals>.initialize ms= 320.3 depth= 1
+DIAG-P publish NativePaperWorkKind.STATE checked 0 ms
+DIAG-P publish NativePaperWorkKind.STATE synced 8 ms
+DIAG-P publish NativePaperWorkKind.STATE captured 28 ms
+DIAG-P publish NativePaperWorkKind.STATE calculated 45 ms
+DIAG-P publish NativePaperWorkKind.STATE admitted 52 ms
+DIAG-P publish NativePaperWorkKind.STATE full 95 ms
+DIAG-P publish NativePaperWorkKind.STATE resynced 218 ms
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 218.8 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_configuration.<locals>.publish ms= 289.9 depth= 1
+DIAG-S paper verdict BTCUSDT FRESH own= FRESH status= PASS gate_open= True book_judged= True tail= , evidence=(('deviation_cbps', 270),), enter_hold_ms=0), InputVerdict(kind=<InputKind.BOOK: 'BOOK'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=2177879716186, evidence=(('resyncs', 0), ('mismatch_streak', 0), ('verify_age_ms', 1)), enter_hold_ms=0), InputVerdict(kind=<InputKind.CANDLES: 'CANDLES'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=2177879716186, evidence=(('frames', 3),), enter_hold_ms=0)), reasons=(), gate_open=True, ntc_codes=(), as_of_mono_ns=2178932366621, book_judged=True)
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 384.0 depth= 1
+DIAG-T attempt 0 decide_ms= 1313 step= _Unit
+DIAG-P publish NativePaperWorkKind.DECISION checked 342 ms
+DIAG-P publish NativePaperWorkKind.DECISION synced 358 ms
+DIAG-P publish NativePaperWorkKind.DECISION captured 371 ms
+DIAG-S stale-branch coordinate_moved= False observed_ne= False
+DIAG-P publish NativePaperWorkKind.DECISION calculated 1123 ms
+DIAG-P publish NativePaperWorkKind.DECISION admission 1140 ms
+DIAG-T commit ages_ms decided_at_to_commit= 2416 mark= 3469 top= 2614 volume= 3713 depth= 3709 price_max_ms= 4000
+DIAG-S commit_admission reason= VERDICT_FACT_AGED
+DIAG-P publish NativePaperWorkKind.DECISION stale 1151 ms
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 1152.6 depth= 1
+DIAG-S settle outcome= Stale commit_ms= 1269
+DIAG-T attempt 1 decide_ms= 259 step= _Unit
+DIAG-P publish NativePaperWorkKind.DECISION checked 0 ms
+DIAG-P publish NativePaperWorkKind.DECISION synced 15 ms
+DIAG-P publish NativePaperWorkKind.DECISION captured 46 ms
+DIAG-S stale-branch coordinate_moved= False observed_ne= False
+DIAG-P publish NativePaperWorkKind.DECISION calculated 65 ms
+DIAG-P publish NativePaperWorkKind.DECISION admitted 66 ms
+DIAG-P publish NativePaperWorkKind.DECISION full 115 ms
+DIAG-P publish NativePaperWorkKind.DECISION resynced 484 ms
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 485.0 depth= 1
+DIAG-S settle outcome= Committed commit_ms= 513
+DIAG-E evaluate ms= 3357.7 loop decodes= 1 encodes= 1 decode_ms= 17.5 encode_ms= 2.4
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_market_pending_permission:5987 < paper_financial_source.py:_market_pending_current:6001 < paper_financial_source.py:_run_market:2312 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_market_pending_current:6002 < paper_financial_source.py:_run_market:2312 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_market_pending_permission:5987 < paper_financial_source.py:_market_pending_current:6001 < paper_financial_source.py:_run_market:2320 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_market_pending_current:6002 < paper_financial_source.py:_run_market:2320 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_market_pending_permission:5987 < paper_financial_source.py:_market_pending_current:6001 < paper_financial_source.py:_new_market_operation:2234 < paper_financial_source.py:_run_market:2321 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_market_pending_current:6002 < paper_financial_source.py:_new_market_operation:2234 < paper_financial_source.py:_run_market:2321 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_new_market_operation:2245 < paper_financial_source.py:_run_market:2321 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_market_pending_permission:5987 < paper_financial_source.py:_new_market_operation:2251 < paper_financial_source.py:_run_market:2321 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_new_market_operation:2253 < paper_financial_source.py:_run_market:2321 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_market_pending_permission:5987 < paper_financial_source.py:_new_market_operation:2271 < paper_financial_source.py:_run_market:2321 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_market_current:6056 < paper_financial_source.py:_run_market:2328 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < paper_entry.py:_owner:255 < paper_order_records.py:_owned:727 < paper_financial_source.py:_economic_actor:5702 < paper_financial_source.py:_market_current:6056 < paper_financial_source.py:_physical_operation_current:6087 < paper_financial_source.py:check_economic_lock:2025 < venue.py:_economic_lock:134 < contextlib.py:__aenter__:214 < venue.py:refresh:711 < paper_financial_source.py:_run_market:2329 < events.py:_run:94
+DIAG-S paper verdict BTCUSDT FRESH own= FRESH status= PASS gate_open= True book_judged= True tail= evidence=(('deviation_cbps', 270),), enter_hold_ms=0), InputVerdict(kind=<InputKind.BOOK: 'BOOK'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=2177879716186, evidence=(('resyncs', 0), ('mismatch_streak', 0), ('verify_age_ms', 137)), enter_hold_ms=0), InputVerdict(kind=<InputKind.CANDLES: 'CANDLES'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=2177879716186, evidence=(('frames', 3),), enter_hold_ms=0)), reasons=(), gate_open=True, ntc_codes=(), as_of_mono_ns=2183205695957, book_judged=True)
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 416.1 depth= 1
+DIAG-G loop lag ticks= 6 max_ms= 1169.6 p99_ms= 1169.6 p50_ms= 30.9
+DIAG-G loop lag ticks= 11 max_ms= 536.6 p99_ms= 536.6 p50_ms= 5.8
+F
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2789: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2740: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3069: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2954: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2890: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3069: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+2 failed in 34.27s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T12:45:30.877374+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 281732, "steps": {"snapshot": {"exit": 0, "seconds": 89.5, "tail": "{\"files\": 2607, \"directories\": 203, \"skipped\": 0}", "files": 2607, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 36.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+RED DIAG-PATHNEXT-6d1e4d7f-B: pytest-B: 4 finding(s)

@@ -2151,22 +2151,6 @@ class NativePaperFinancialSource:
             or economic.failures
             or economic.setting_results
         ):
-            print(  # DIAG
-                "DIAG-B bound",
-                "runtime_ne=", runtime is not binding.runtime(),
-                "economic_none=", economic is None,
-                "caller_none=", caller is None,
-                "loop_ne=", asyncio.get_running_loop() is not binding.loop,
-                "operations=", None if economic is None else len(economic.operations),
-                "issued=", None if economic is None else len(economic.issued),
-                "market_pending=", None if economic is None else len(economic.market_pending),
-                "failures=", None if economic is None else [repr(f)[:300] for f in economic.failures],
-                "setting_results=", None if economic is None else len(economic.setting_results),
-                flush=True,
-            )
-            import traceback as _dtb  # noqa: PLC0415  DIAG
-            for _df in ([] if economic is None else economic.failures):  # DIAG
-                print("DIAG-B failure-tb", [f"{f.filename.rsplit('/', 1)[-1]}:{f.name}:{f.lineno}" for f in _dtb.extract_tb(_df.__traceback__)][-12:], flush=True)
             raise NativePaperFinancialUnavailableError("PAPER_MARKET_BOUND_CALLER_REQUIRED")
         owner, engine, methods = _economic_actor(economic, source=self)
         repository = owner.repository

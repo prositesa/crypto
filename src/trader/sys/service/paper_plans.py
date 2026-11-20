@@ -722,13 +722,7 @@ def _plan_read_operations(
     The census also holds the physical-accounting originals since 419a7396a3 (six rows); a
     plan reads with ``read``, ``capture_source_async`` and ``_capture_root`` only.
     """
-    named = dict(
-        zip(
-            (row[0] for row in _NATIVE_PAPER_READ_ORIGINALS),
-            _read_operations(repository),
-            strict=True,
-        )
-    )
+    named = {operation.__name__: operation for operation in _read_operations(repository)}
     return named["read"], named["capture_source_async"], named["_capture_root"]
 
 

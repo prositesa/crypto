@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-26/_wf/pg-2739dc8f",
+ "label": "DIAG-S01B-2739dc8f-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01B-2739dc8f-A",
+  "--",
+  "tests/unit/risk/test_market_source_event_cost.py",
+  "tests/unit/risk/test_market_source.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T01:26:09Z",
+  "head": "2739dc8f8a463b08b328a53020346ae1166451e4",
+  "tree": "bb4b9fe714b8fc55c89c20fb57137848ad9b1a24",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "86777dbf32f98988dc7684bf416a0ef5528368aec0a8cc42e55e65cf814dddd9"
+ },
+ "after": {
+  "utc": "2026-11-20T01:27:37Z",
+  "head": "2739dc8f8a463b08b328a53020346ae1166451e4",
+  "tree": "bb4b9fe714b8fc55c89c20fb57137848ad9b1a24",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "86777dbf32f98988dc7684bf416a0ef5528368aec0a8cc42e55e65cf814dddd9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S01B-2739dc8f-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

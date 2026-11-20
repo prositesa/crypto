@@ -1,0 +1,107 @@
+{
+ "label": "DIAG-S07R-MUT-ccd6ddd6",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_refuses_another_real_runtime_and_keeps_saved",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_new_machine[clock]",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_new_machine[economic]",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_retired_market_operation_is_no_longer_issued",
+  "failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_moved_native_data_keeps_a_young_cut_but_a_new_settlement_period_refuses[newer_settled_print]",
+  "failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_a_newer_hub_mark_than_the_published_root_keeps_a_young_cut_valid",
+  "failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_a_root_republished_during_the_point_keeps_the_point_valid"
+ ],
+ "started_utc": "2026-11-20T01:25:13.087993+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 284932,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 64.1,
+   "tail": "{\"files\": 2600, \"directories\": 203, \"skipped\": 0}",
+   "files": 2600,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 74.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7
+    },
+    "deselected": 22,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_refuses_another_real_runtime_and_keeps_saved",
+      "kind": "failed",
+      "fingerprint": "a59bdb836f3de957744a7a6c0c575e452f82f24b52d1e06b234c174e9a0c970f",
+      "lines": [
+       "E   AssertionError:"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_new_machine[clock]",
+      "kind": "failed",
+      "fingerprint": "747957aec17cf9be3db05718229376ac4259ea65b86e99e6c61390646df27f1c",
+      "lines": [
+       "E   AssertionError: (['pending'], \"NativePaperFinancialUnavailableError('PAPER_MARKET_ADMISSION_CHANGED')\")"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_new_machine[economic]",
+      "kind": "failed",
+      "fingerprint": "96216c004a6e1125aa2d3bc97b01bcc5e6302684b2b94f90a314b00c4abd49e2",
+      "lines": [
+       "E   AssertionError: (['pending', 'constructor'], \"ValueError('exact original native contract-price publication required')\")"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_retired_market_operation_is_no_longer_issued",
+      "kind": "failed",
+      "fingerprint": "a59bdb836f3de957744a7a6c0c575e452f82f24b52d1e06b234c174e9a0c970f",
+      "lines": [
+       "E   AssertionError:"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_moved_native_data_keeps_a_young_cut_but_a_new_settlement_period_refuses[newer_settled_print]",
+      "kind": "failed",
+      "fingerprint": "4be8ee20b21a9a476b268f301803b9b28485d028d91a29bd4a09d52ebd18c728",
+      "lines": [
+       "E   Failed: DID NOT RAISE PaperFundingUnavailableError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_a_newer_hub_mark_than_the_published_root_keeps_a_young_cut_valid",
+      "kind": "failed",
+      "fingerprint": "7d9a25e8f3281d345a1d2123ab15508ee304936fb7c305acc31746a7821cd66f",
+      "lines": [
+       "E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_NATIVE_STREAM_ESTIMATE_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_a_root_republished_during_the_point_keeps_the_point_valid",
+      "kind": "failed",
+      "fingerprint": "b923439fcfe605cc305d7042ee344d63122bcd77a79a0d32ae2fce7e8aeab07d",
+      "lines": [
+       "E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

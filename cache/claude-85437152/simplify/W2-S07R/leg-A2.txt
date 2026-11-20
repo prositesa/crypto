@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short -k pending_check or retired_market_operation or another_real_runtime tests/unit/service/test_native_paper_market_refresh.py
+....                                                                     [100%]
+4 passed, 13 deselected in 68.43s (0:01:08)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T01:23:06.928258+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 273156, "steps": {"snapshot": {"exit": 0, "seconds": 33.2, "tail": "{\"files\": 2600, \"directories\": 203, \"skipped\": 0}", "files": 2600, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 71.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 13, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-S07R-3ac78f75-A2: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 3ac78f750 DIAG-S07R-3ac78f75-A2 (DIAGNOSTIC, not qualifying)
+EXIT=0

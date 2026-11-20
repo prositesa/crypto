@@ -1,0 +1,50 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-21/_wf/mut-ccd6ddd6",
+ "label": "DIAG-S07R-MUT-ccd6ddd6",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S07R-MUT-ccd6ddd6",
+  "--",
+  "--tb=line",
+  "-k",
+  "pending_check or retired_market_operation or another_real_runtime or newer_settled_print or newer_hub_mark or republished_during",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_paper_funding_cut_currentness.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T01:25:07Z",
+  "head": "ccd6ddd6ed57afa38d59735db909476bfd489502",
+  "tree": "a3a5954a6fc3c4065f943c6455c3fe1f7130c48b",
+  "status_porcelain": [],
+  "tracked_files": 2599,
+  "tracked_index_sha256": "04b1e9b04463144dedba5f1e5305243d40fd687c5fdcc80349a2a2ad8d30ce92"
+ },
+ "after": {
+  "utc": "2026-11-20T01:27:36Z",
+  "head": "ccd6ddd6ed57afa38d59735db909476bfd489502",
+  "tree": "a3a5954a6fc3c4065f943c6455c3fe1f7130c48b",
+  "status_porcelain": [],
+  "tracked_files": 2599,
+  "tracked_index_sha256": "04b1e9b04463144dedba5f1e5305243d40fd687c5fdcc80349a2a2ad8d30ce92"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_refuses_another_real_runtime_and_keeps_saved",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_new_machine[clock]",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_new_machine[economic]",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_retired_market_operation_is_no_longer_issued",
+  "  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_moved_native_data_keeps_a_young_cut_but_a_new_settlement_period_refuses[newer_settled_print]",
+  "  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_a_newer_hub_mark_than_the_published_root_keeps_a_young_cut_valid",
+  "  - failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_a_root_republished_during_the_point_keeps_the_point_valid",
+  "RED DIAG-S07R-MUT-ccd6ddd6: pytest-A: 9 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

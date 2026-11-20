@@ -14,3 +14,4 @@ Index only (loaded every session). Current status, owners and next steps: docs/H
 - [Errors become rules](feedback_errors-become-rules.md) — every defect class found gets one rule in AGENTS.md section 4 in the same commit as its fix; diagnose before fixing
 - [Live sync with Codex](feedback_live-sync.md) — live coordination when other assistants work; the later SOLO-NO-CLAUDE-POLL exception suspends watcher/poll/ACK while they are stopped
 - [Never archive sessions](feedback_never-archive-sessions.md) — never archive, clear or delete any conversation/session, and never offer to (user 2026-11-09)
+- [Question over-engineering](feedback_question-overengineering.md) — challenge a costly check's premise before optimizing it; proportionate protection on a home router

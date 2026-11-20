@@ -1,0 +1,51 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-26/_wf/mut-9745395a",
+ "label": "DIAG-S01B-MUT-9745395a-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01B-MUT-9745395a-A",
+  "--",
+  "tests/unit/marketdata/test_native_quality_inputs.py",
+  "tests/unit/domain/test_checked_market_copy.py",
+  "tests/unit/risk/test_market_source.py",
+  "tests/unit/risk/test_market_source_quality_copy.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T01:37:43Z",
+  "head": "9745395a2ac7a6f36c0db41cd0d440007f52c3af",
+  "tree": "8015a778fe5ef6b2b6c6962115afaba095ef54ff",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "34d2ff561e97f9bbd7225eb9f7b7249b395c787bcfc00e5eec2acde7a2e3e805"
+ },
+ "after": {
+  "utc": "2026-11-20T01:39:16Z",
+  "head": "9745395a2ac7a6f36c0db41cd0d440007f52c3af",
+  "tree": "8015a778fe5ef6b2b6c6962115afaba095ef54ff",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "34d2ff561e97f9bbd7225eb9f7b7249b395c787bcfc00e5eec2acde7a2e3e805"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/domain/test_checked_market_copy.py::test_checked_hop_returns_the_same_frozen_value_and_constructs_nothing[True-instrument]",
+  "  - failed: tests/unit/domain/test_checked_market_copy.py::test_checked_hop_returns_the_same_frozen_value_and_constructs_nothing[True-schedule]",
+  "  - failed: tests/unit/risk/test_market_source.py::test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields[source-BINANCE]",
+  "  - failed: tests/unit/risk/test_market_source.py::test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields[store_epoch-True]",
+  "  - failed: tests/unit/risk/test_market_source.py::test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields[series_source-ABSENT]",
+  "  - failed: tests/unit/risk/test_market_source.py::test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields[quality_policy-bad4]",
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[instrument]",
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_terminal_row_strict_codec_rejects_bool_and_foreign_payload_without_getters[schedule]",
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_actual_malformed_row_terminal_aborts_staged_invocation_and_fresh_producer_recovers",
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_keep_strict_own_fields_and_missing_shell_refusal[instrument]",
+  "  - failed: tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_keep_strict_own_fields_and_missing_shell_refusal[schedule]",
+  "RED DIAG-S01B-MUT-9745395a-A: pytest-A: 15 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

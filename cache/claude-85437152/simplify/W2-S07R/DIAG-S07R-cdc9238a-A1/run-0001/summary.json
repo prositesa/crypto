@@ -1,0 +1,813 @@
+{
+ "label": "DIAG-S07R-cdc9238a-A1",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[worker]",
+  "failed: tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[operation]",
+  "failed: tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_is_never_judged_by_the_primary_dispatch_restriction",
+  "failed: tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_new_machine[clock]",
+  "failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes",
+  "failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan",
+  "failed: tests/unit/service/test_native_paper_protection.py::test_actual_economic_cleanup_retires_the_protection_witness_after_the_barrier",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[code]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[getter]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[code]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_store_replay_requires_defining_completion_before_first_import_donor",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_context_originals_refuse_before_first_consumer_donor[closure]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_property]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_subclass]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_history]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[missing_pair]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_saved]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[instance]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[class]",
+  "failed: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "failed: tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work",
+  "failed: tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+  "failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+  "failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+ ],
+ "started_utc": "2026-11-20T00:39:02.837396+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 350428,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.0,
+   "tail": "{\"files\": 2600, \"directories\": 203, \"skipped\": 0}",
+   "files": 2600,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 2153.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 53,
+     "passed": 500
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[worker]",
+      "kind": "failed",
+      "fingerprint": "8ad36e508972dfab40d241cf0b91ac26c18264bcd6178b0636d9ebb5f5f57370",
+      "lines": [
+       "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[operation]",
+      "kind": "failed",
+      "fingerprint": "c2af725788a4cbad8332ddecaa2ab344aa4940d4c3c51c37e2562c841800fe96",
+      "lines": [
+       "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_is_never_judged_by_the_primary_dispatch_restriction",
+      "kind": "failed",
+      "fingerprint": "f03a73c9fdf1cf36037da2cbb225ad9d11521395aa0f17ba23417c5b1dcfa0ee",
+      "lines": [
+       "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+      "kind": "failed",
+      "fingerprint": "2a23a23344b8df336242b6a3ea422b6c6707f3f76ab2f47bc087a3783b717319",
+      "lines": [
+       "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+      "kind": "failed",
+      "fingerprint": "2b4e1bf3ada116ab0b5a07af72e2d21656ce5e8eb44db4a0ea55b1ae06590faa",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+      "kind": "failed",
+      "fingerprint": "5186def1675ff5c7fee013b53549582d0ace2075eebe7b91785a9ed410c4a06a",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+      "kind": "failed",
+      "fingerprint": "e633a1036cdf0a02da735058488dfc2e6f40ec5adca3140cccede3d684fc47e7",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "kind": "failed",
+      "fingerprint": "e1b7f5ac335f8720b483e42a50b91874265c23a4daddbdda1ace48e1f04513ee",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+      "kind": "failed",
+      "fingerprint": "1989808fdbec0706db8d4de6b7aa9d9dc00667fc350e071131a5de26ce093e62",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+      "kind": "failed",
+      "fingerprint": "b2022c0d42dcea09b2a6fe8cd1281a44be2af17a799590b4c44946ca2f8d1036",
+      "lines": [
+       "E   ValueError: exact original native contract-price publication required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+      "kind": "failed",
+      "fingerprint": "b2022c0d42dcea09b2a6fe8cd1281a44be2af17a799590b4c44946ca2f8d1036",
+      "lines": [
+       "E   ValueError: exact original native contract-price publication required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+      "kind": "failed",
+      "fingerprint": "b2022c0d42dcea09b2a6fe8cd1281a44be2af17a799590b4c44946ca2f8d1036",
+      "lines": [
+       "E   ValueError: exact original native contract-price publication required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+      "kind": "failed",
+      "fingerprint": "b2022c0d42dcea09b2a6fe8cd1281a44be2af17a799590b4c44946ca2f8d1036",
+      "lines": [
+       "E   ValueError: exact original native contract-price publication required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_new_machine[clock]",
+      "kind": "failed",
+      "fingerprint": "fbc04def525412468c1359dc3061e57734044d542c9ffb5c8597df17b81b1fab",
+      "lines": [
+       "E   trader.risk.memory_store.InvalidCommit: owned Clock genuine current producer publication required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes",
+      "kind": "failed",
+      "fingerprint": "55ab047541facd6edd9ef61ffe644751c524a62b1b50b726f2fdba2a0263645c",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan",
+      "kind": "failed",
+      "fingerprint": "55ab047541facd6edd9ef61ffe644751c524a62b1b50b726f2fdba2a0263645c",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_protection.py::test_actual_economic_cleanup_retires_the_protection_witness_after_the_barrier",
+      "kind": "failed",
+      "fingerprint": "d920bf9402576a67b22359ff0a4e19761e1a37fae80174be174a00e816a5cd3c",
+      "lines": [
+       "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[code]",
+      "kind": "failed",
+      "fingerprint": "1b841d49ec564362d98acdeea3dd312f12986f4fde44474451454b944033b3a8",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):",
+       "E       File \"<string>\", line N, in <module>",
+       "E         importlib.import_module(\"trader.sys.service.paper_plans\")",
+       "E         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"/usr/local/lib/python3.14/importlib/__init__.py\", line N, in import_module",
+       "E         return _bootstrap._gcd_import(name[level:], package, level)",
+       "E                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _gcd_import",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load_unlocked",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _load_unlocked",
+       "E       File \"<frozen importlib._bootstrap_external>\", line N, in exec_module",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _call_with_frames_removed",
+       "E       File \"/work/src/trader/sys/service/paper_plans.py\", line N, in <module>",
+       "E         _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)",
+       "E         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"/work/src/trader/risk/paper_prepared.py\", line N, in check",
+       "E         not _runtime_metadata_issued(self)",
+       "E             ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+       "E       File \"/work/src/trader/risk/paper_prepared.py\", line N, in contains",
+       "E         surface_check(surface)",
+       "E         ~~~~~~~~~~~~~^^^^^^^^^",
+       "E       File \"/work/src/trader/risk/paper_prepared.py\", line N, in check",
+       "E         raise InvalidCommit(\"PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED\")",
+       "E     trader.risk.memory_store.InvalidCommit: PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED",
+       "E",
+       "E     During handling of the above exception, another exception occurred:",
+       "E",
+       "E     Traceback (most recent call last):",
+       "E       File \"<string>\", line N, in <module>",
+       "E         assert str(failure) == \"PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED\"",
+       "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E     AssertionError",
+       "E     ')",
+       "E   assert 1 == 0",
+       "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\nroot = Path(sys.argv[1])\\nsys.path.insert(0, str(root / \"src\"))\\nmode = sys.argv[2]\\nruntime = importlib.import_module(\"trader.sys.service.paper_runtime\")\\nprepared = importlib.import_module(\"trader.risk.paper_prepared\")\\nfrom trader.risk.memory_sto"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[getter]",
+      "kind": "failed",
+      "fingerprint": "1cb15154af22d9a121d04edc2c8955045029a9aeb78f09b0c5a3369a1c3fcec2",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):",
+       "E       File \"<string>\", line N, in <module>",
+       "E         importlib.import_module(\"trader.sys.service.paper_plans\")",
+       "E         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"/usr/local/lib/python3.14/importlib/__init__.py\", line N, in import_module",
+       "E         return _bootstrap._gcd_import(name[level:], package, level)",
+       "E                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _gcd_import",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load_unlocked",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _load_unlocked",
+       "E       File \"<frozen importlib._bootstrap_external>\", line N, in exec_module",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _call_with_frames_removed",
+       "E       File \"/work/src/trader/sys/service/paper_plans.py\", line N, in <module>",
+       "E         from trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS as _SEGMENT_LOCAL_FUNCTIONS",
+       "E       File \"/work/src/trader/admin/ctl/virtual_account.py\", line N, in <module>",
+       "E         from trader.risk.engine import RiskEngine",
+       "E       File \"/work/src/trader/risk/engine.py\", line N, in <module>",
+       "E         _NATIVE_PAPER_ENTRY_PREPARATION = _complete_native_paper_entry_engine()",
+       "E       File \"/work/src/trader/risk/paper_prepared.py\", line N, in complete",
+       "E         or (actual_native_current(), False)[1]",
+       "E             ~~~~~~~~~~~~~~~~~~~~~^^",
+       "E       File \"/work/src/trader/risk/native_paper.py\", line N, in preparation_current",
+       "E         raise InvalidCommit(\"PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED\")",
+       "E     trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED",
+       "E",
+       "E     During handling of the above exception, another exception occurred:",
+       "E",
+       "E     Traceback (most recent call last):",
+       "E       File \"<string>\", line N, in <module>",
+       "E         assert str(failure) == \"PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED\"",
+       "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E     AssertionError",
+       "E     ')",
+       "E   assert 1 == 0",
+       "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\nroot = Path(sys.argv[1])\\nsys.path.insert(0, str(root / \"src\"))\\nmode = sys.argv[2]\\nruntime = importlib.import_module(\"trader.sys.service.paper_runtime\")\\nprepared = importlib.import_module(\"trader.risk.paper_prepared\")\\nfrom trader.risk.memory_sto"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[code]",
+      "kind": "failed",
+      "fingerprint": "b8bbea8bb994695344aa5e65ee7e49a425a786d84c7ccbe9696f28545d7271c9",
+      "lines": [
+       "E   AssertionError:",
+       "E   - PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED",
+       "E   ?                    ^ ^^^   ^^ ^^",
+       "E   + PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED",
+       "E   ?                   +++ ^ ^   ^^^ ^^^^"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution",
+      "kind": "failed",
+      "fingerprint": "434efae0cb465158737d888e11add890c5e50b1f24ae418afd538482271ddeb9",
+      "lines": [
+       "E   AssertionError: ('BEFORE_WORKER_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope]",
+      "kind": "failed",
+      "fingerprint": "37df5ef71ff867ecd4fa339c99d1643eb353ee09c58501e0ef014682ed899a84",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):",
+       "E       File \"<string>\", line N, in <module>",
+       "E         settings._definitions()",
+       "E         ~~~~~~~~~~~~~~~~~~~~~^^",
+       "E       File \"/work/src/trader/sys/service/paper_settings.py\", line N, in _definitions",
+       "E         _require_native_paper_setting_envelope(_NATIVE_PAPER_SETTING_ENVELOPE_COMPLETION)",
+       "E         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"/work/src/trader_domain/exec_plan.py\", line N, in require",
+       "E         raise ValueError(\"PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION\")",
+       "E     ValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION",
+       "E     ')",
+       "E   assert 1 == 0",
+       "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot = Path(sys.argv[1])\\nsys.path.insert(0, str(root / \"src\"))\\nproducer, moment, mutation = sys.argv[2:]\\nmodule_name, getter_name, role_name, completion_name = {\\n    \"envelope\": (\"trader_domain.exec_plan\", \"_native_paper_setting_envelope\",\\n  "
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5]",
+      "kind": "failed",
+      "fingerprint": "f1d7d75c0cc32b223cfd5fc5ee1b53619c806e04818a3fb587011578706a28fc",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):",
+       "E       File \"<string>\", line N, in <module>",
+       "E         settings._definitions()",
+       "E         ~~~~~~~~~~~~~~~~~~~~~^^",
+       "E       File \"/work/src/trader/sys/service/paper_settings.py\", line N, in _definitions",
+       "E         _require_native_paper_setting_check(_NATIVE_PAPER_SETTING_CHECK_COMPLETION)",
+       "E         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"/work/src/trader_domain/risk_evaluate.py\", line N, in require",
+       "E         raise ValueError(\"PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION\")",
+       "E     ValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION",
+       "E     ')",
+       "E   assert 1 == 0",
+       "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot = Path(sys.argv[1])\\nsys.path.insert(0, str(root / \"src\"))\\nproducer, moment, mutation = sys.argv[2:]\\nmodule_name, getter_name, role_name, completion_name = {\\n    \"envelope\": (\"trader_domain.exec_plan\", \"_native_paper_setting_envelope\",\\n  "
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer]",
+      "kind": "failed",
+      "fingerprint": "69bde625f5de0a4672b8cc82dd734adc66aa9becf6c238e51a0e187b2e1ff499",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):",
+       "E       File \"<string>\", line N, in <module>",
+       "E         settings._definitions()",
+       "E         ~~~~~~~~~~~~~~~~~~~~~^^",
+       "E       File \"/work/src/trader/sys/service/paper_settings.py\", line N, in _definitions",
+       "E         _require_native_paper_settings_writer(_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION)",
+       "E         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"/work/src/trader/execution/settings_writes.py\", line N, in require",
+       "E         raise ValueError(\"PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION\")",
+       "E     ValueError: PAPER_SETTINGS_UNISSUED_DEFINING_COMPLETION",
+       "E     ')",
+       "E   assert 1 == 0",
+       "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot = Path(sys.argv[1])\\nsys.path.insert(0, str(root / \"src\"))\\nproducer, moment, mutation = sys.argv[2:]\\nmodule_name, getter_name, role_name, completion_name = {\\n    \"envelope\": (\"trader_domain.exec_plan\", \"_native_paper_setting_envelope\",\\n  "
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect",
+      "kind": "failed",
+      "fingerprint": "6c574b420b99384969e1c19bf757adfabf8220d27dac29b2b0755c9a80a82851",
+      "lines": [
+       "E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias]",
+      "kind": "failed",
+      "fingerprint": "6c574b420b99384969e1c19bf757adfabf8220d27dac29b2b0755c9a80a82851",
+      "lines": [
+       "E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code]",
+      "kind": "failed",
+      "fingerprint": "6c574b420b99384969e1c19bf757adfabf8220d27dac29b2b0755c9a80a82851",
+      "lines": [
+       "E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property]",
+      "kind": "failed",
+      "fingerprint": "6c574b420b99384969e1c19bf757adfabf8220d27dac29b2b0755c9a80a82851",
+      "lines": [
+       "E   trader.risk.inputs.CollectorUnavailable: native PAPER source lacks configured venue read ports"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_store_replay_requires_defining_completion_before_first_import_donor",
+      "kind": "failed",
+      "fingerprint": "d868fb393c7ff9687bf5e2856f11e3cee39df1dec1eab768a3ba9ebe5f9b9ae9",
+      "lines": [
+       "E   subprocess.TimeoutExpired: Command '['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\nfrom types import SimpleNamespace\\n\\nroot = Path(sys.argv[1])\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\nproducer = importlib.import_module(\"trader_domain.risk_evaluate\")\\noriginal_getter = producer._native_paper_setting_check\\noriginal_role = "
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+      "kind": "failed",
+      "fingerprint": "d76dd925ebdf0207c061fbb8322a7c5c245d844a67534e836a8259b8f96ffd45",
+      "lines": [
+       "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', <VerdictDecision.REJECTED: 'REJECTED'>, ('RISK.CALC_FAILURE',))",
+       "E   assert None is not None"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+      "kind": "failed",
+      "fingerprint": "77e9f3b881601db08b0e85b77c0f98c2403aa6fdd0a0fd778263de78c7bf41ac",
+      "lines": [
+       "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data",
+      "kind": "failed",
+      "fingerprint": "5a9c568cd9cfba8f464c0e101aa4d81b2f988640554198ec667810b084b7cdb4",
+      "lines": [
+       "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+      "kind": "failed",
+      "fingerprint": "3eb3a6690488bc93cff2cc43b9330de618f6d0c7bed05411c1e25bb5b53b3e6b",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_context_originals_refuse_before_first_consumer_donor[closure]",
+      "kind": "failed",
+      "fingerprint": "4ee5e208a2c7a8246869e7fd64db94f27206c6c408faab2cd22e65ce7b117591",
+      "lines": [
+       "E   AssertionError: Traceback (most recent call last):",
+       "E       File \"<string>\", line N, in <module>",
+       "E         importlib.import_module(consumer)",
+       "E         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^",
+       "E       File \"/usr/local/lib/python3.14/importlib/__init__.py\", line N, in import_module",
+       "E         return _bootstrap._gcd_import(name[level:], package, level)",
+       "E                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _gcd_import",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load_unlocked",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _load_unlocked",
+       "E       File \"<frozen importlib._bootstrap_external>\", line N, in exec_module",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _call_with_frames_removed",
+       "E       File \"/work/src/trader/sys/service/paper_settings.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_order_records import _NATIVE_PAPER_JOURNAL_ISSUER",
+       "E       File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_entry import (",
+       "E         ...<3 lines>...",
+       "E         )",
+       "E       File \"/work/src/trader/sys/service/paper_entry.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_entry_publication import (",
+       "E             _OWNERS as _PUBLICATIONS,",
+       "E         )",
+       "E       File \"/work/src/trader/sys/service/paper_entry_publication.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_plans import _PLAN_OWNED, NativePaperPlans",
+       "E       File \"/work/src/trader/sys/service/paper_plans.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_financial_source import (  # noqa: E402 -- Original Plan fences precede Source completion.",
+       "E         ...<4 lines>...",
+       "E         )",
+       "E       File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in <module>",
+       "E         from trader.sys.service import paper_recovery",
+       "E       File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in <module>",
+       "E         _recovery_declaration_issuer = _native_paper_issuer()",
+       "E       File \"/work/src/trader/risk/native_paper.py\", line N, in _native_paper_issuer",
+       "E         candidate.canonical()",
+       "E         ~~~~~~~~~~~~~~~~~~~^^",
+       "E       File \"/work/src/trader/risk/native_paper.py\", line N, in canonical",
+       "E         raise InvalidCommit(\"PAPER_SYSTEM_ORIGINAL_CONTEXT_CLOSURE_REQUIRED\")",
+       "E     trader.risk.memory_store.InvalidCommit: PAPER_SYSTEM_ORIGINAL_CONTEXT_CLOSURE_REQUIRED",
+       "E",
+       "E   assert 1 == 0",
+       "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, directory, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\nsource = importlib.import_module(\"trader.store.repos.paper\")\\nfrom trader.store.migrate import paper_database_settings\\nfrom trader.store.writer_t"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_property]",
+      "kind": "failed",
+      "fingerprint": "80c01116c0f65a00c91e966eabbdeac0fbec49036a2a609bba99527a247df6cd",
+      "lines": [
+       "E   AssertionError: Traceback (most recent call last):",
+       "E       File \"<string>\", line N, in <module>",
+       "E         importlib.import_module(consumer)",
+       "E         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^",
+       "E       File \"/usr/local/lib/python3.14/importlib/__init__.py\", line N, in import_module",
+       "E         return _bootstrap._gcd_import(name[level:], package, level)",
+       "E                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _gcd_import",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load_unlocked",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _load_unlocked",
+       "E       File \"<frozen importlib._bootstrap_external>\", line N, in exec_module",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _call_with_frames_removed",
+       "E       File \"/work/src/trader/sys/service/paper_settings.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_order_records import _NATIVE_PAPER_JOURNAL_ISSUER",
+       "E       File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_entry import (",
+       "E         ...<3 lines>...",
+       "E         )",
+       "E       File \"/work/src/trader/sys/service/paper_entry.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_entry_publication import (",
+       "E             _OWNERS as _PUBLICATIONS,",
+       "E         )",
+       "E       File \"/work/src/trader/sys/service/paper_entry_publication.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_plans import _PLAN_OWNED, NativePaperPlans",
+       "E       File \"/work/src/trader/sys/service/paper_plans.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_financial_source import (  # noqa: E402 -- Original Plan fences precede Source completion.",
+       "E         ...<4 lines>...",
+       "E         )",
+       "E       File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in <module>",
+       "E         from trader.sys.service import paper_recovery",
+       "E       File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in <module>",
+       "E         _recovery_declaration_issuer = _native_paper_issuer()",
+       "E       File \"/work/src/trader/risk/native_paper.py\", line N, in _native_paper_issuer",
+       "E         candidate.canonical()",
+       "E         ~~~~~~~~~~~~~~~~~~~^^",
+       "E       File \"/work/src/trader/risk/native_paper.py\", line N, in canonical",
+       "E         raise InvalidCommit(\"native PAPER original economic operation changed\")",
+       "E     trader.risk.memory_store.InvalidCommit: native PAPER original economic operation changed",
+       "E",
+       "E   assert 1 == 0",
+       "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, directory, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\nsource = importlib.import_module(\"trader.store.repos.paper\")\\nfrom trader.store.migrate import paper_database_settings\\nfrom trader.store.writer_t"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_subclass]",
+      "kind": "failed",
+      "fingerprint": "0d5551fbe7ec400fc14769c70bf8a384c519f1a571dfff2fe4fbd5ed260314c1",
+      "lines": [
+       "E   AssertionError: Traceback (most recent call last):",
+       "E       File \"<string>\", line N, in <module>",
+       "E         importlib.import_module(consumer)",
+       "E         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^",
+       "E       File \"/usr/local/lib/python3.14/importlib/__init__.py\", line N, in import_module",
+       "E         return _bootstrap._gcd_import(name[level:], package, level)",
+       "E                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _gcd_import",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _find_and_load_unlocked",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _load_unlocked",
+       "E       File \"<frozen importlib._bootstrap_external>\", line N, in exec_module",
+       "E       File \"<frozen importlib._bootstrap>\", line N, in _call_with_frames_removed",
+       "E       File \"/work/src/trader/sys/service/paper_settings.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_order_records import _NATIVE_PAPER_JOURNAL_ISSUER",
+       "E       File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_entry import (",
+       "E         ...<3 lines>...",
+       "E         )",
+       "E       File \"/work/src/trader/sys/service/paper_entry.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_entry_publication import (",
+       "E             _OWNERS as _PUBLICATIONS,",
+       "E         )",
+       "E       File \"/work/src/trader/sys/service/paper_entry_publication.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_plans import _PLAN_OWNED, NativePaperPlans",
+       "E       File \"/work/src/trader/sys/service/paper_plans.py\", line N, in <module>",
+       "E         from trader.sys.service.paper_financial_source import (  # noqa: E402 -- Original Plan fences precede Source completion.",
+       "E         ...<4 lines>...",
+       "E         )",
+       "E       File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in <module>",
+       "E         from trader.sys.service import paper_recovery",
+       "E       File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in <module>",
+       "E         _recovery_declaration_issuer = _native_paper_issuer()",
+       "E       File \"/work/src/trader/risk/native_paper.py\", line N, in _native_paper_issuer",
+       "E         candidate.canonical()",
+       "E         ~~~~~~~~~~~~~~~~~~~^^",
+       "E       File \"/work/src/trader/risk/native_paper.py\", line N, in canonical",
+       "E         raise InvalidCommit(\"native PAPER original economic operation changed\")",
+       "E     trader.risk.memory_store.InvalidCommit: native PAPER original economic operation changed",
+       "E",
+       "E   assert 1 == 0",
+       "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, directory, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\nsource = importlib.import_module(\"trader.store.repos.paper\")\\nfrom trader.store.migrate import paper_database_settings\\nfrom trader.store.writer_t"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+      "kind": "failed",
+      "fingerprint": "ff19ad93c920af513b104a76213809b8e6cbe52c7557f4c798ea71eac29041c4",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_history]",
+      "kind": "failed",
+      "fingerprint": "c72ef9153d7db4a29a62844a32fd99d9846dc951ce5015b1b2deff42b1543962",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[missing_pair]",
+      "kind": "failed",
+      "fingerprint": "82b8ce17842f6f32cc8be81b74d6e86fb222482ace273010e60d30586837aa0a",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_saved]",
+      "kind": "failed",
+      "fingerprint": "77ad54bd65e0e9d799c9b8127fce7a9efbbc548a3d60ba83cc6ed10d01dcf27c",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+      "kind": "failed",
+      "fingerprint": "ffa284a752f6b4085fd7aba6088426d8b5d1f38f7a55794fe984ebcc7e4ce401",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+      "kind": "failed",
+      "fingerprint": "6acc3cd63dd678e4e08a834a3b501efa9216c666af54fe29af39661f21f895b7",
+      "lines": [
+       "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[instance]",
+      "kind": "failed",
+      "fingerprint": "0465e8764cae95971b4d6c1db3280c899614746ad3a9ee3050b6e9347cf22637",
+      "lines": [
+       "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[class]",
+      "kind": "failed",
+      "fingerprint": "56f8352d60611598c66da25864bcc15ff3bb95b7e1b3ba6e1a842f91893a6aef",
+      "lines": [
+       "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+      "kind": "failed",
+      "fingerprint": "16283481c1cd967ca6de09691044caac5bde6524be983f66f24ee5c15f7e126b",
+      "lines": [
+       "E   AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_",
+       "E   assert None is not None"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work",
+      "kind": "failed",
+      "fingerprint": "b2022c0d42dcea09b2a6fe8cd1281a44be2af17a799590b4c44946ca2f8d1036",
+      "lines": [
+       "E   ValueError: exact original native contract-price publication required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+      "kind": "failed",
+      "fingerprint": "b2022c0d42dcea09b2a6fe8cd1281a44be2af17a799590b4c44946ca2f8d1036",
+      "lines": [
+       "E   ValueError: exact original native contract-price publication required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "kind": "failed",
+      "fingerprint": "b2022c0d42dcea09b2a6fe8cd1281a44be2af17a799590b4c44946ca2f8d1036",
+      "lines": [
+       "E   ValueError: exact original native contract-price publication required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+      "kind": "failed",
+      "fingerprint": "060d6b6f23085a038b424ed538e7e5cef0234fad95c6d0270ee51851b425eee6",
+      "lines": [
+       "E   AssertionError:",
+       "E   - market publication is stale or from another monotonic chronology",
+       "E   + future native market event"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

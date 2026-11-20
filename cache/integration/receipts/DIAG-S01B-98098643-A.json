@@ -1,0 +1,63 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-26/_wf/pg-98098643",
+ "label": "DIAG-S01B-98098643-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01B-98098643-A",
+  "--",
+  "tests/unit/marketdata/test_quality_publication.py",
+  "tests/unit/risk/test_market_source_quality_copy.py",
+  "tests/unit/domain/test_checked_market_copy.py",
+  "tests/unit/risk/test_market_source.py",
+  "tests/unit/risk/test_market_source_event_cost.py",
+  "tests/unit/marketdata/test_native_quality_inputs.py",
+  "tests/unit/marketdata/test_owned_source_values.py",
+  "tests/unit/ctl/test_native_quality_producer.py",
+  "tests/unit/ctl/test_risk_instrument_source.py",
+  "tests/unit/ctl/test_native_quality_operation_binding.py",
+  "tests/unit/marketdata/test_publisher.py",
+  "tests/unit/marketdata/test_connection_publication_order.py",
+  "tests/unit/ctl/test_market_source_wiring.py",
+  "tests/unit/ctl/test_stage_a_wiring.py",
+  "tests/unit/marketdata/test_view.py",
+  "tests/unit/marketdata/test_state_tops.py",
+  "tests/unit/marketdata/test_candle_store_stream.py",
+  "tests/unit/service/test_native_paper_contract_prices.py",
+  "tests/unit/service/test_paper_funding_cut_currentness.py",
+  "tests/unit/marketdata/test_hub_verdicts.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T01:08:41Z",
+  "head": "98098643fe0501d76e4b0bf564f916851a6eba2a",
+  "tree": "d2fa937c38d23c853b9cf4f564ee155794fec1bc",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "7e564cdbfb5396e5a0890a6efea1146f5030e200ef61fd58b1444be22f36561a"
+ },
+ "after": {
+  "utc": "2026-11-20T01:15:25Z",
+  "head": "98098643fe0501d76e4b0bf564f916851a6eba2a",
+  "tree": "d2fa937c38d23c853b9cf4f564ee155794fec1bc",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "7e564cdbfb5396e5a0890a6efea1146f5030e200ef61fd58b1444be22f36561a"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+  "  - failed: tests/unit/risk/test_market_source.py::test_a_fence_closure_published_between_staging_and_cas_survives_the_row_install",
+  "  - failed: tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs",
+  "  - failed: tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol",
+  "  - failed: tests/unit/risk/test_market_source_event_cost.py::test_one_series_bar_copies_only_its_new_bar_and_unpacks_the_history_once",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "RED DIAG-S01B-98098643-A: pytest-A: 7 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

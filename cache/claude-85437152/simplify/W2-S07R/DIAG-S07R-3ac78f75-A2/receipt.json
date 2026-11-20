@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-21/_wf/pg-3ac78f75",
+ "label": "DIAG-S07R-3ac78f75-A2",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S07R-3ac78f75-A2",
+  "--",
+  "--tb=short",
+  "-k",
+  "pending_check or retired_market_operation or another_real_runtime",
+  "tests/unit/service/test_native_paper_market_refresh.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T01:23:01Z",
+  "head": "3ac78f750c63d0c66dd8f623e4a8a123e46f42cb",
+  "tree": "61bf45e3d162d11e3e48c645c5c829083485bc25",
+  "status_porcelain": [],
+  "tracked_files": 2599,
+  "tracked_index_sha256": "472d9b640e84a52278321c2491331caae76eef9991435bdc0bb95155a1c74f41"
+ },
+ "after": {
+  "utc": "2026-11-20T01:24:54Z",
+  "head": "3ac78f750c63d0c66dd8f623e4a8a123e46f42cb",
+  "tree": "61bf45e3d162d11e3e48c645c5c829083485bc25",
+  "status_porcelain": [],
+  "tracked_files": 2599,
+  "tracked_index_sha256": "472d9b640e84a52278321c2491331caae76eef9991435bdc0bb95155a1c74f41"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S07R-3ac78f75-A2: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

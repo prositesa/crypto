@@ -3323,7 +3323,7 @@ class PaperRepository:
                     # prefix (no other connection committed: data_version unchanged); the
                     # unchanged sync verifies every new row once instead of replaying the whole
                     # history again (measured 1063-1077 ms after a decision FULL).
-                    self._trust = _Trust(weakref.ref(writer), after)
+                    self._trust = None
                 else:
                     self._trust = None
                 self._sync(writer, self._financial_scopes)

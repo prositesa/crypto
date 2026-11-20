@@ -2129,8 +2129,10 @@ def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProject
     The financial cut's complete committed scope is a data/reconciliation fact,
     not native RiskState RESTORED, a Guard registration or an executable ENTRY.
     """
+    # VALIDATE-AT-BOUNDARY-20261121: the source is an immutable value validated where it
+    # entered; it is not dumped and re-validated here just to check it again.
     if type(source) is NativePaperSourceV2:
-        checked_v2 = NativePaperSourceV2.model_validate_json(source.model_dump_json(), strict=True)
+        checked_v2 = source
         economic = native_paper_projection(checked_v2.economic_source)
         accounts_v2 = tuple(
             PaperAccountState.model_validate_json(
@@ -2144,9 +2146,8 @@ def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProject
         )
     if type(source) is not NativePaperSource:
         raise FinancialError("NATIVE_PAPER_EXACT_SOURCE_REQUIRED")
-    checked = NativePaperSource.model_validate_json(source.model_dump_json(), strict=True)
-    cut = decode_financial(checked.cut_json.encode("utf-8"))
-    policy = PaperFinancialPolicy.model_validate_json(checked.policy_json, strict=True)
+    checked = source
+    cut, policy = checked.validated_originals()
     cores = _engines(policy, cut.states, cut.inputs.utc_ns)
     expected = {row.profile.key for row in policy.instruments}
     if set(cores) != expected or cut.account_graph.book is not RiskBook.PAPER:

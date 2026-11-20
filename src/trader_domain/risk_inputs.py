@@ -89,6 +89,7 @@ from pydantic import (
     ConfigDict,
     Field,
     FieldSerializationInfo,
+    PrivateAttr,
     SerializerFunctionWrapHandler,
     StrictBool,
     StrictInt,
@@ -159,6 +160,8 @@ from trader_domain.venues import (
 )
 
 if TYPE_CHECKING:
+    from trader_domain.paper_financial import PaperFinancialCut as _OriginalCut
+    from trader_domain.paper_financial import PaperFinancialPolicy as _OriginalPolicy
     from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_records import RiskCheckRecord
     from trader_domain.risk_reservations import ReservationLedger
@@ -2041,6 +2044,10 @@ class NativePaperSource(_Input):
     version: Literal[1]
     cut_json: StrictStr
     policy_json: StrictStr
+    # VALIDATE-AT-BOUNDARY-20261121: the cut and policy this source was validated with where
+    # it entered (decoded, received or constructed); in-process consumers use these.
+    _validated_cut: object | None = PrivateAttr(default=None)
+    _validated_policy: object | None = PrivateAttr(default=None)
 
     @field_validator("version", mode="before")
     @classmethod
@@ -2076,7 +2083,21 @@ class NativePaperSource(_Input):
             or cut.unpublished_scopes
         ):
             raise ValueError("native PAPER requires canonical same-policy committed originals")
+        self._validated_cut, self._validated_policy = cut, policy
         return self
+
+    def validated_originals(self) -> "tuple[_OriginalCut, _OriginalPolicy]":
+        """The cut and policy validated when this immutable source entered.
+
+        A source that never passed its validator (built without validation) is validated here
+        first, so a consumer never reads unvalidated originals.
+        """
+        cut, policy = self._validated_cut, self._validated_policy
+        if cut is None or policy is None:
+            checked = type(self).model_validate_json(self.model_dump_json(), strict=True)
+            cut, policy = checked._validated_cut, checked._validated_policy  # noqa: SLF001
+            self._validated_cut, self._validated_policy = cut, policy
+        return cast("tuple[_OriginalCut, _OriginalPolicy]", (cut, policy))
 
     @property
     def sha256(self) -> str:
@@ -2257,10 +2278,10 @@ class NativePaperSourceV2(_Input):
     def _original_bytes(self) -> Self:
         from trader_domain.paper_financial import (  # noqa: PLC0415 - pure late model dependency
             _reservation_prefix,
-            decode_financial,
         )
 
-        cut = decode_financial(self.economic_source.cut_json.encode("ascii"))
+        # The economic source was validated when it entered (VALIDATE-AT-BOUNDARY-20261121).
+        cut, _policy = self.economic_source.validated_originals()
         _reservation_prefix(cut.inputs.reservation_ledger, self.reservation_ledger)
         _ = self.evaluation_ledger
         return self
@@ -2660,7 +2681,12 @@ class RiskInputs(_Input):
         plans retain their contract order. Revalidation also catches forged model_copy
         duplicates instead of choosing the first account, mapping or position.
         """
-        return type(self).model_validate(self.model_dump(exclude_computed_fields=True))
+        data = self.model_dump(exclude_computed_fields=True)
+        if self.native_paper is not None:
+            # VALIDATE-AT-BOUNDARY-20261121: the native source is an immutable value validated
+            # where it entered; it re-enters as that object, not as a dump to decode again.
+            data["native_paper"] = self.native_paper
+        return type(self).model_validate(data)
 
     @model_validator(mode="after")
     def _one_per_instrument_and_venue(self) -> Self:

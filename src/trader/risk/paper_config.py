@@ -2685,6 +2685,17 @@ class NativePaperConfigurationOwner:
                 and observed.coordinate != work._coordinate  # noqa: SLF001
             )
         ):
+            try:  # DIAG
+                _dnow = _NATIVE_MONOTONIC(clock)
+                print("DIAG-X check_executable", {"clock_system": type(clock) is SystemClock, "observed": observed is not None,
+                      "record": record is not None, "record_same": None if observed is None else observed.record is record,
+                      "root_same": None if observed is None else same_financial_root(observed.root, work._before),
+                      "epoch_same": None if observed is None else observed.epoch is self._epoch,
+                      "remaining_ms": None if observed is None else (observed.deadline_ns - _dnow) / 1e6,
+                      "kind": getattr(work._kind, "value", None),
+                      "coord_same": None if observed is None else observed.coordinate == work._coordinate}, flush=True)
+            except Exception as _dexc:  # noqa
+                print("DIAG-X failed", repr(_dexc), flush=True)
             raise PaperConfigurationUnavailable("native executable configuration read unavailable")
         unit = work.unit()
         self._match_record(record)

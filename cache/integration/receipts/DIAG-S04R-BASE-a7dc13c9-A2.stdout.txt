@@ -1,0 +1,1290 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_contract_prices.py tests/unit/service/test_default_paper_execution.py
+NATIVE_LOOP_CALLBACK_PROFILE {"cap_reached": true, "eligible_callbacks": 670, "foreign_ignored": 222, "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED", "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance", "right_censored": false, "rows": [{"calls": 14739, "filename": "/work/src/trader_domain/market_source.py", "function": "_clone", "inclusive_s": 0.23414932900000002, "recursive": 14029, "self_s": 0.01187401}, {"calls": 3, "filename": "/work/src/trader/marketdata/session.py", "function": "_run_publisher", "inclusive_s": 0.215308559, "recursive": 1, "self_s": 0.00032615700000000004}, {"calls": 3, "filename": "/work/src/trader/marketdata/publisher.py", "function": "run_pass", "inclusive_s": 0.19419887700000002, "recursive": 1, "self_s": 0.0005885280000000001}, {"calls": 180, "filename": "/work/src/trader_domain/market_source.py", "function": "__post_init__", "inclusive_s": 0.186202008, "recursive": 10, "self_s": 0.000249191}, {"calls": 180, "filename": "/work/src/trader_domain/market_source.py", "function": "_checked_fields", "inclusive_s": 0.18287239300000002, "recursive": 10, "self_s": 0.001043019}, {"calls": 21909, "filename": "/work/src/trader_domain/market_source.py", "function": "_typed", "inclusive_s": 0.179246284, "recursive": 21273, "self_s": 0.019101238}, {"calls": 520, "filename": "<string>", "function": "__init__", "inclusive_s": 0.166110168, "recursive": 0, "self_s": 0.0005422360000000001}, {"calls": 520, "filename": "/work/src/trader_domain/quality_publication.py", "function": "__post_init__", "inclusive_s": 0.165537562, "recursive": 0, "self_s": 0.0018386790000000002}, {"calls": 11376, "filename": "/work/src/trader_domain/quality_publication.py", "function": "_tuple", "inclusive_s": 0.16504484600000002, "recursive": 9670, "self_s": 0.010431084}, {"calls": 28619, "filename": "/work/src/trader_domain/quality_publication.py", "function": "<genexpr>", "inclusive_s": 0.163252751, "recursive": 22163, "self_s": 0.005300114000000001}, {"calls": 6, "filename": "<string>", "function": "__init__", "inclusive_s": 0.144306727, "recursive": 0, "self_s": 3.1436e-05}, {"calls": 6, "filename": "/work/src/trader_domain/quality_publication.py", "function": "__post_init__", "inclusive_s": 0.144275291, "recursive": 0, "self_s": 0.00085108}, {"calls": 163, "filename": "/work/src/trader_domain/market_source.py", "function": "_model_fields", "inclusive_s": 0.12004877700000001, "recursive": 90, "self_s": 0.10263712600000001}, {"calls": 45, "filename": "/work/src/trader/marketdata/session.py", "function": "_guard", "inclusive_s": 0.11960057, "recursive": 36, "self_s": 5.6052000000000005e-05}, {"calls": 27, "filename": "/work/src/trader/marketdata/session.py", "function": "job", "inclusive_s": 0.11953954800000001, "recursive": 20, "self_s": 3.3613000000000005e-05}, {"calls": 390, "filename": "/work/src/trader_domain/quality_publication.py", "function": "_row", "inclusive_s": 0.117138535, "recursive": 0, "self_s": 0.000435933}, {"calls": 2, "filename": "/work/src/trader/marketdata/state.py", "function": "publish", "inclusive_s": 0.11369725200000001, "recursive": 0, "self_s": 0.000236994}, {"calls": 1, "filename": "/usr/local/lib/python3.14/socketserver.py", "function": "shutdown_request", "inclusive_s": 0.100246206, "recursive": 0, "self_s": 1.404e-06}, {"calls": 1, "filename": "/usr/local/lib/python3.14/socketserver.py", "function": "close_request", "inclusive_s": 0.10024480200000001, "recursive": 0, "self_s": 1.2523e-05}, {"calls": 2, "filename": "/usr/local/lib/python3.14/socket.py", "function": "close", "inclusive_s": 0.10019216900000001, "recursive": 0, "self_s": 0.100111351}], "tools_restored": true, "window_limit": 256, "windows": 256}
+NATIVE_PRICE_TRANSPORT_DIAG {"alive_open_loop_excluded": 0, "allocation_sites": [{"count": 47, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", "function": "connect_tcp", "line": 2848}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_sockets.py", "function": "try_connect", "line": 199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", "function": "_run_coro", "line": 327}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "open_tcp_connection", "line": 445}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "connect", "line": 524}, {"filename": "/work/src/trader/adapters/base/transport/ws_transport.py", "function": "_open", "line": 640}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_accept_connection2", "line": 234}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 205}, {"filename": "/work/tests/unit/ctl/test_market_loopback_hub.py", "function": "_run", "line": 282}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "run", "line": 1024}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "_bootstrap_inner", "line": 1082}]}], "allocation_sites_are_not_unclosed_object_identity": true, "allocation_sites_limit": 8, "contexts": 55, "deallocator_events": 47, "grade": "METADATA_ONLY", "incomplete": false, "overflow": false, "tools_restored": true, "unclosed_rows": []}
+F.......FFFFFFFFFFFFFFFFFFFFFFF.                                         [100%]
+=================================== FAILURES ===================================
+_ test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage _
+tests/unit/service/test_native_paper_contract_prices.py:1099: in test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_contract_prices.py:1047: in scenario
+    with pytest.raises(ValueError, match=r"^future native market event$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - market publication is stale or from another monotonic chronology
+E   + future native market event
+___ test_service_constructs_same_preview_primary_without_starting_or_writing ___
+tests/unit/service/test_default_paper_execution.py:337: in test_service_constructs_same_preview_primary_without_starting_or_writing
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:311: in scenario
+    async with _owner_case(tmp_path, monkeypatch) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+________ test_owner_start_uses_actual_native_hub_and_all_selected_keys _________
+tests/unit/service/test_default_paper_execution.py:364: in test_owner_start_uses_actual_native_hub_and_all_selected_keys
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:344: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_____ test_cancelled_start_observer_retains_actual_hub_task_until_released _____
+tests/unit/service/test_default_paper_execution.py:391: in test_cancelled_start_observer_retains_actual_hub_task_until_released
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:371: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+______ test_original_market_call_is_outside_read_scope_and_before_intake _______
+tests/unit/service/test_default_paper_execution.py:417: in test_original_market_call_is_outside_read_scope_and_before_intake
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:398: in scenario
+    async with _owner_case(tmp_path, monkeypatch) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_ test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner _
+tests/unit/service/test_default_paper_execution.py:487: in test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:469: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_ test_real_market_observer_cancel_keeps_worker_and_close_until_original_release _
+tests/unit/service/test_default_paper_execution.py:560: in test_real_market_observer_cancel_keeps_worker_and_close_until_original_release
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:533: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_ test_all_selected_keys_reach_original_watch_without_reference_pair_selection _
+tests/unit/service/test_default_paper_execution.py:604: in test_all_selected_keys_reach_original_watch_without_reference_pair_selection
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:595: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_______ test_real_events_remain_dirty_while_original_market_lock_is_held _______
+tests/unit/service/test_default_paper_execution.py:630: in test_real_events_remain_dirty_while_original_market_lock_is_held
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:611: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_____ test_empty_original_selection_refuses_before_hub_start_and_restores ______
+tests/unit/service/test_default_paper_execution.py:655: in test_empty_original_selection_refuses_before_hub_start_and_restores
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:637: in scenario
+    async with _owner_case(tmp_path, monkeypatch) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_ test_actual_service_primary_submit_has_original_answer_and_unchanged_parent __
+tests/unit/service/test_default_paper_execution.py:684: in test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:662: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_____ test_original_settings_preparation_uses_same_retained_intake_parent ______
+tests/unit/service/test_default_paper_execution.py:725: in test_original_settings_preparation_uses_same_retained_intake_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:691: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+____________ test_issued_request_ledger_retains_actual_pending_work ____________
+tests/unit/service/test_default_paper_execution.py:753: in test_issued_request_ledger_retains_actual_pending_work
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:732: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+____ test_detached_request_failure_remains_until_original_close_consumes_it ____
+tests/unit/service/test_default_paper_execution.py:831: in test_detached_request_failure_remains_until_original_close_consumes_it
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:826: in scenario
+    await _detached_failure_scenario(tmp_path, monkeypatch, failure, ledgers)
+tests/unit/service/test_default_paper_execution.py:791: in _detached_failure_scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+________ test_two_actual_selected_keys_start_and_publish_without_subset ________
+src/trader/sys/service/paper_service.py:809: in _close_runtime
+    await _runtime_operation(runtime, "close")(runtime)
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:653: in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:694: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:630: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:4123: in bootstrap
+    await _FUNDING["refresh"](
+src/trader/sys/service/paper_funding.py:688: in refresh
+    snapshot = _snapshot(origin, key, point)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_funding.py:474: in _snapshot
+    raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 809, in _close_runtime
+    await _runtime_operation(runtime, "close")(runtime)
+  File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    raise self._failure
+  File "/work/src/trader/sys/service/paper_service.py", line 825, in _close
+    await asyncio.shield(task)
+  File "/work/src/trader/sys/service/paper_service.py", line 653, in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 630, in restore
+    physical.result()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 4123, in bootstrap
+    await _FUNDING["refresh"](
+    ...<4 lines>...
+    )
+  File "/work/src/trader/sys/service/paper_funding.py", line 688, in refresh
+    snapshot = _snapshot(origin, key, point)
+  File "/work/src/trader/sys/service/paper_funding.py", line 474, in _snapshot
+    raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
+trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 864, in test_two_actual_selected_keys_start_and_publish_without_subset
+  |     run_async(scenario())
+  |     ~~~~~~~~~^^^^^^^^^^^^
+  |   File "/work/tests/unit/marketdata/support.py", line 150, in run_async
+  |     return asyncio.run(coroutine)
+  |            ~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 846, in scenario
+  |     async with _owner_case(tmp_path, monkeypatch, declared=True, two_keys=True) as (
+  |                ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 214, in __aenter__
+  |     return await anext(self.gen)
+  |            ^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 111, in _owner_case
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 889, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 876, in _close
+  |     raise BaseExceptionGroup("PAPER service retirement failures", errors)
+  | ExceptionGroup: PAPER service retirement failures (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 809, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 825, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 653, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 630, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4123, in bootstrap
+    |     await _FUNDING["refresh"](
+    |     ...<4 lines>...
+    |     )
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 688, in refresh
+    |     snapshot = _snapshot(origin, key, point)
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 474, in _snapshot
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 809, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 825, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 653, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 630, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4123, in bootstrap
+    |     await _FUNDING["refresh"](
+    |     ...<4 lines>...
+    |     )
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 688, in refresh
+    |     snapshot = _snapshot(origin, key, point)
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 474, in _snapshot
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED
+    +------------------------------------
+__ test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication __
+tests/unit/service/test_default_paper_execution.py:1034: in test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1018: in scenario
+    runtime = await service.start()
+              ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:708: in start
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_ test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED] _
+tests/unit/service/test_default_paper_execution.py:1143: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9
+    run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1042: in _leave_original_restart_row
+    async with _owner_case(directory, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_ test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT] _
+tests/unit/service/test_default_paper_execution.py:1143: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9
+    run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1042: in _leave_original_restart_row
+    async with _owner_case(directory, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+________ test_failed_original_pre_s9_recovery_drains_the_original_task _________
+tests/unit/service/test_default_paper_execution.py:1221: in test_failed_original_pre_s9_recovery_drains_the_original_task
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1208: in scenario
+    await _failed_recovery_scenario(tmp_path, monkeypatch, failure, found)
+tests/unit/service/test_default_paper_execution.py:1194: in _failed_recovery_scenario
+    await service.start()
+src/trader/sys/service/paper_service.py:708: in start
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+_________ test_unstarted_execution_refuses_every_entry_before_any_work _________
+tests/unit/service/test_default_paper_execution.py:1268: in test_unstarted_execution_refuses_every_entry_before_any_work
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1242: in scenario
+    async with _owner_case(tmp_path, monkeypatch) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+__________ test_released_original_recovery_refuses_a_second_recovery ___________
+tests/unit/service/test_default_paper_execution.py:1290: in test_released_original_recovery_refuses_a_second_recovery
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1275: in scenario
+    async with _owner_case(tmp_path, monkeypatch) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+____ test_closed_execution_refuses_entries_and_keeps_its_retirement_result _____
+tests/unit/service/test_default_paper_execution.py:1321: in test_closed_execution_refuses_entries_and_keeps_its_retirement_result
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1297: in scenario
+    async with _owner_case(tmp_path, monkeypatch) as (_service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+____ test_failed_actual_start_drains_borrowers_and_preserves_original_error ____
+tests/unit/service/test_default_paper_execution.py:1441: in test_failed_actual_start_drains_borrowers_and_preserves_original_error
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1438: in scenario
+    await _failed_start_retirement_scenario(tmp_path, monkeypatch, failure)
+tests/unit/service/test_default_paper_execution.py:1395: in _failed_start_retirement_scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+__________ test_cancelled_close_observer_retains_original_drain_task ___________
+tests/unit/service/test_default_paper_execution.py:1475: in test_cancelled_close_observer_retains_original_drain_task
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1448: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:889: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:874: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:825: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:666: in _start
+    await self._stage_inputs(inputs, runtime, repository)
+src/trader/sys/service/paper_service.py:608: in _stage_inputs
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2601: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:224: in bind_protection
+    source_module._economic_prices(economic)
+src/trader/sys/service/paper_financial_source.py:6460: in _economic_prices
+    raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+FAILED tests/unit/service/test_default_paper_execution.py::test_service_constructs_same_preview_primary_without_starting_or_writing
+FAILED tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+FAILED tests/unit/service/test_default_paper_execution.py::test_cancelled_start_observer_retains_actual_hub_task_until_released
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_market_call_is_outside_read_scope_and_before_intake
+FAILED tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner
+FAILED tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release
+FAILED tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection
+FAILED tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held
+FAILED tests/unit/service/test_default_paper_execution.py::test_empty_original_selection_refuses_before_hub_start_and_restores
+FAILED tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent
+FAILED tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work
+FAILED tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it
+FAILED tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+FAILED tests/unit/service/test_default_paper_execution.py::test_failed_original_pre_s9_recovery_drains_the_original_task
+FAILED tests/unit/service/test_default_paper_execution.py::test_unstarted_execution_refuses_every_entry_before_any_work
+FAILED tests/unit/service/test_default_paper_execution.py::test_released_original_recovery_refuses_a_second_recovery
+FAILED tests/unit/service/test_default_paper_execution.py::test_closed_execution_refuses_entries_and_keeps_its_retirement_result
+FAILED tests/unit/service/test_default_paper_execution.py::test_failed_actual_start_drains_borrowers_and_preserves_original_error
+FAILED tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task
+24 failed, 8 passed in 147.30s (0:02:27)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T03:49:40.180049+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 306772, "steps": {"snapshot": {"exit": 0, "seconds": 92.1, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 149.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 24, "passed": 8}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage", "kind": "failed", "fingerprint": "060d6b6f23085a038b424ed538e7e5cef0234fad95c6d0270ee51851b425eee6", "lines": ["E   AssertionError:", "E   - market publication is stale or from another monotonic chronology", "E   + future native market event"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_service_constructs_same_preview_primary_without_starting_or_writing", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_cancelled_start_observer_retains_actual_hub_task_until_released", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_market_call_is_outside_read_scope_and_before_intake", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_empty_original_selection_refuses_before_hub_start_and_restores", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset", "kind": "failed", "fingerprint": "8ad260da16a0de7ec18014a38fa70c908cf4afba0f36bf0649de691218f792ce", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_failed_original_pre_s9_recovery_drains_the_original_task", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_unstarted_execution_refuses_every_entry_before_any_work", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_released_original_recovery_refuses_a_second_recovery", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_closed_execution_refuses_entries_and_keeps_its_retirement_result", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_failed_actual_start_drains_borrowers_and_preserves_original_error", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task", "kind": "failed", "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+  - failed: tests/unit/service/test_default_paper_execution.py::test_service_constructs_same_preview_primary_without_starting_or_writing
+  - failed: tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+  - failed: tests/unit/service/test_default_paper_execution.py::test_cancelled_start_observer_retains_actual_hub_task_until_released
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_market_call_is_outside_read_scope_and_before_intake
+  - failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner
+  - failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release
+  - failed: tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection
+  - failed: tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held
+  - failed: tests/unit/service/test_default_paper_execution.py::test_empty_original_selection_refuses_before_hub_start_and_restores
+  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent
+  - failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work
+  - failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it
+  - failed: tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+  - failed: tests/unit/service/test_default_paper_execution.py::test_failed_original_pre_s9_recovery_drains_the_original_task
+  - failed: tests/unit/service/test_default_paper_execution.py::test_unstarted_execution_refuses_every_entry_before_any_work
+  - failed: tests/unit/service/test_default_paper_execution.py::test_released_original_recovery_refuses_a_second_recovery
+  - failed: tests/unit/service/test_default_paper_execution.py::test_closed_execution_refuses_entries_and_keeps_its_retirement_result
+  - failed: tests/unit/service/test_default_paper_execution.py::test_failed_actual_start_drains_borrowers_and_preserves_original_error
+  - failed: tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task
+RED DIAG-S04R-BASE-a7dc13c9-A2: pytest-A: 25 finding(s)

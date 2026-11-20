@@ -1,0 +1,57 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22/_wf/pg-b1eb76b4",
+ "label": "DIAG-S05BR-b1eb-L14-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05BR-b1eb-L14-A",
+  "--",
+  "--tb=short",
+  "tests/unit/risk/test_r10_benchmark_context.py",
+  "tests/unit/risk/test_r10_gate_contracts.py",
+  "tests/unit/risk/test_r10_mutation_controls.py",
+  "tests/unit/risk/test_r10_numeric_context.py",
+  "tests/unit/risk/test_r10_record_golden.py",
+  "tests/unit/risk/test_r10_replay_context.py",
+  "tests/unit/risk/test_r11_context_v2.py",
+  "tests/unit/risk/test_r9_contracts.py",
+  "tests/unit/risk/test_reason_codes.py",
+  "tests/unit/risk/test_records.py",
+  "tests/unit/risk/test_reservation_factory.py",
+  "tests/unit/risk/test_reservations.py",
+  "tests/unit/risk/test_risk_aggregate.py",
+  "tests/unit/risk/test_risk_cash.py",
+  "tests/unit/risk/test_risk_math_golden.py",
+  "tests/unit/risk/test_risk_math_properties.py",
+  "tests/unit/risk/test_scope_leaf.py",
+  "tests/unit/risk/test_settlement.py",
+  "tests/unit/risk/test_sizing.py",
+  "tests/unit/risk/test_slice_ledger.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T03:42:48Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "after": {
+  "utc": "2026-11-20T03:45:14Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S05BR-b1eb-L14-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

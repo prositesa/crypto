@@ -1,0 +1,50 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-35/_wf/pg-a7dc13c9",
+ "label": "DIAG-S04R-BASE-a7dc13c9-A2",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S04R-BASE-a7dc13c9-A2",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_native_paper_contract_prices.py",
+  "tests/unit/service/test_default_paper_execution.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T03:49:35Z",
+  "head": "a7dc13c9eb649fcd994bc02f8802bf6864c2f7ce",
+  "tree": "4270f683486ada078dd8d1f260fbe0fbd16b37ec",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e1e76ad4fcc7bef97c26da532b8b2c70fef57d77236670be90da03f756352a56"
+ },
+ "after": {
+  "utc": "2026-11-20T03:53:44Z",
+  "head": "a7dc13c9eb649fcd994bc02f8802bf6864c2f7ce",
+  "tree": "4270f683486ada078dd8d1f260fbe0fbd16b37ec",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e1e76ad4fcc7bef97c26da532b8b2c70fef57d77236670be90da03f756352a56"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_failed_original_pre_s9_recovery_drains_the_original_task",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_unstarted_execution_refuses_every_entry_before_any_work",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_released_original_recovery_refuses_a_second_recovery",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_closed_execution_refuses_entries_and_keeps_its_retirement_result",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_failed_actual_start_drains_borrowers_and_preserves_original_error",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+  "RED DIAG-S04R-BASE-a7dc13c9-A2: pytest-A: 25 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,171 @@
+{
+ "label": "DIAG-S07R-38bd8f50-MR",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary"
+ ],
+ "started_utc": "2026-11-20T00:14:07.667388+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 313832,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 28.5,
+   "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}",
+   "files": 2597,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 169.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 13
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+      "kind": "failed",
+      "fingerprint": "20b7e8e0fd025efdc645ba34df9f512a4d9b784bdc07d38ca5fad11063b150e0",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+      "kind": "failed",
+      "fingerprint": "c446487f80a02c66bd2a6a4c8ca8f8a30d9f81e6941636fe609738e27c342459",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+      "kind": "failed",
+      "fingerprint": "3e9c952eaaa161e5e797224bfced47be164d8349da257a413fcc3052db855853",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "kind": "failed",
+      "fingerprint": "16afd509f19f7f67e0fdd0d3bd61a21401fa27242bc9960a31898bb644e5395d",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+      "kind": "failed",
+      "fingerprint": "fd5fe6db1dd467f50b033d9437ef110263d7cc375a32d217bc61d7b6c82b005c",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+      "kind": "failed",
+      "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+      "kind": "failed",
+      "fingerprint": "78cc12774bb20d66e14de2f182ba8b3bf15f5c0b4cb1c8df860c86a162e012e3",
+      "lines": [
+       "E   trader_domain.paper_financial.FinancialError: PAPER_FINANCIAL_POOL_PRICE_TIME_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+      "kind": "failed",
+      "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+      "kind": "failed",
+      "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

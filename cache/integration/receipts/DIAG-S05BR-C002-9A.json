@@ -1,0 +1,56 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22/_wf/pg-c0025ed9",
+ "label": "DIAG-S05BR-C002-9A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05BR-C002-9A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]",
+  "tests/unit/service/test_native_paper_read_deadline.py::test_defining_native_read_original_refuses_preimport_donor_before_binding",
+  "tests/unit/service/test_native_paper_read_deadline.py::test_actual_held_read_retains_original_work_until_physical_retirement[root]"
+ ],
+ "before": {
+  "utc": "2026-11-20T00:11:24Z",
+  "head": "c0025ed99b06384deaf5658d26d92537566daf8c",
+  "tree": "254983ddb540097f2f6f33db12b6b71e3f45c4fa",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "f27d2e692e6c17a32364e1ca01eaaea443790c600f0775bf70d5f94a507538a9"
+ },
+ "after": {
+  "utc": "2026-11-20T00:15:15Z",
+  "head": "c0025ed99b06384deaf5658d26d92537566daf8c",
+  "tree": "254983ddb540097f2f6f33db12b6b71e3f45c4fa",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "f27d2e692e6c17a32364e1ca01eaaea443790c600f0775bf70d5f94a507538a9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]",
+  "  - failed: tests/unit/service/test_native_paper_read_deadline.py::test_defining_native_read_original_refuses_preimport_donor_before_binding",
+  "  - failed: tests/unit/service/test_native_paper_read_deadline.py::test_actual_held_read_retains_original_work_until_physical_retirement[root]",
+  "RED DIAG-S05BR-C002-9A: pytest-A: 11 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

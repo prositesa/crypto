@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-16/_wf/pg-ab12f5fa",
+ "label": "DIAG-S03R-AB12-A4",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S03R-AB12-A4",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_default_paper_execution.py::test_original_market_call_is_outside_read_scope_and_before_intake",
+  "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_duplicate_construction_never_calls_donated_funding_constructor",
+  "tests/unit/service/test_native_paper_protection.py::test_actual_source_rejects_unissued_checkpoint_before_fields"
+ ],
+ "before": {
+  "utc": "2026-11-20T00:29:43Z",
+  "head": "ab12f5fa7d4312247d21c8071ae32f61a0ab1cbe",
+  "tree": "5de7ed89dbdcbffa93b2e78871ee3d937238cb10",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "cb52a504938a67d67801e379bfb2b88e306355a16d98029ed8f7988404454016"
+ },
+ "after": {
+  "utc": "2026-11-20T00:31:57Z",
+  "head": "ab12f5fa7d4312247d21c8071ae32f61a0ab1cbe",
+  "tree": "5de7ed89dbdcbffa93b2e78871ee3d937238cb10",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "cb52a504938a67d67801e379bfb2b88e306355a16d98029ed8f7988404454016"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S03R-AB12-A4: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

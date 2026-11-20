@@ -1,0 +1,368 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_refuses_copies_foreign_owners_and_wrong_kinds tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[False] tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[True] tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[False] tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[True]
+FFFF..                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller _
+
+    def test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller() -> None:
+        """Mutant: drop ``self._published = owned`` in probe_once; the probed clock then reads False."""
+        clock = ControlledClock()
+        source = ControlledSource(clock)
+        repo, case = _financial(clock, source)
+        controller = repo.clock_source()
+        require = memory_store._require_owned_clock_publication
+        initial = repo._capture_root().clock
+        assert require(controller, repo, initial) is True
+        memory_store._require_owned_clock_controller(controller, repo)
+    
+        _install(repo)
+        probed = repo._capture_root().clock
+        assert probed is not initial
+>       assert require(controller, repo, probed) is True
+E       AssertionError: assert False is True
+E        +  where False = <function _require_owned_clock_publication at 0x781ea7984d50>(<trader.risk.memory_store.OwnedClockController object at 0x781ea53ba510>, <trader.risk.memory_store.MemoryRiskRepository object at 0x781ea53b9fd0>, _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(OffsetSample(offset_ns=2499998, rtt_ns=3, uncertainty_ns=500002, anchor_utc_ns=1700000000000000003, anchor_mono_ns=1000000003, server_time_ms=1700000000002),), invalidated=False)))
+
+tests/unit/risk/test_owned_clock_source.py:1032: AssertionError
+__ test_owned_clock_publication_refuses_copies_foreign_owners_and_wrong_kinds __
+
+    def test_owned_clock_publication_refuses_copies_foreign_owners_and_wrong_kinds() -> None:
+        """Equal copies read False; a foreign owner or a wrong kind raises InvalidCommit."""
+        clock = ControlledClock()
+        source = ControlledSource(clock)
+        repo = _empty(clock, source)
+        controller = repo.clock_source()
+        require = memory_store._require_owned_clock_publication
+        _install(repo)
+        current = repo._capture_root().clock
+>       assert require(controller, repo, current) is True
+E       AssertionError: assert False is True
+E        +  where False = <function _require_owned_clock_publication at 0x781ea7984d50>(<trader.risk.memory_store.OwnedClockController object at 0x781ea5449d10>, <trader.risk.memory_store.MemoryRiskRepository object at 0x781ea5449bd0>, _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(OffsetSample(offset_ns=2499998, rtt_ns=3, uncertainty_ns=500002, anchor_utc_ns=1700000000000000003, anchor_mono_ns=1000000003, server_time_ms=1700000000002),), invalidated=False)))
+
+tests/unit/risk/test_owned_clock_source.py:1072: AssertionError
+_ test_session_close_failure_never_replaces_the_calibration_error_in_flight[False] _
+
+self = <trader.admin.ctl.clock_service._BinanceClockService object at 0x781ea52f0590>
+
+    async def calibrate_adapter(self) -> OffsetEstimate:
+        self._provider.reject_reentry()
+        async with self._measurement:
+            token = self._provider.begin()
+            session = None
+            # This call's own in-flight error, never a caller's handled one.
+            subject: BaseException | None = None
+            try:
+                session = self._open_session()
+                probe = _TimeProbe(lambda: self._read_time(session))
+                # Keep the context incomplete throughout connection setup and
+                # warm-up. Reentrant source use cannot borrow a half-built round.
+                if session is not None:
+>                   await probe.warm_up()
+
+src/trader/admin/ctl/clock_service.py:375: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/adapters/binance/adapter.py:271: in warm_up
+    await self._read_time()
+src/trader/admin/ctl/clock_service.py:345: in _read_time
+    payload = await self._client.get(SERVER_TIME, via=session)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/binance/client.py:263: in get
+    return self._interpret(operation, budget, ticket, response, endpoint)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.binance.client.ReadClient object at 0x781ea53bbb60>
+operation = 'server_time'
+budget = <trader.adapters.binance.budget.WeightBudget object at 0x781ea53bb4d0>
+ticket = Ticket(number=1, lane=<Lane.RECON: 'RECON'>, weight=1, admitted_mono_ns=1000000000)
+response = HttpResponse(status=429, body_bytes=43)
+endpoint = ReadEndpoint(name='server_time', path='/fapi/v1/time', host=<HostKind.FUTURES: 'FUTURES'>, signed=False, weight_with_s...cap=<ResponseCap.TIME: 'TIME'>, source='BX-TIME-03', evidence=<EvidenceTag.VERIFIED: 'V'>, weight_header_reliable=True)
+
+    def _interpret(
+        self,
+        operation: str,
+        budget: WeightBudget,
+        ticket: Ticket,
+        response: HttpResponse,
+        endpoint: ReadEndpoint,
+    ) -> object:
+        status_wait_s = self._apply_status_consequences(budget, response)
+        try:
+            budget.record_response(
+                ticket,
+                extract_rate_limit_headers(response),
+                weight_header_reliable=endpoint.weight_header_reliable,
+            )
+            decoded = _lenient_decode(response.body)
+            code, message = _error_fields(decoded, response.body)
+            outcome = classify_read_outcome(
+                http_status=response.status, exchange_code=code, message=message
+            )
+        except Exception:  # noqa: BLE001
+            # Whatever a hostile header or body makes the readers raise (SAFE-02 found
+            # ``decimal.InvalidOperation`` and ``ValueError``) is an answer that cannot be read.
+            # The text of the exception is not kept (it could carry part of the answer).
+            raise ExchangeReadError(
+                operation, _with_wait(_unreadable_outcome(response.status), status_wait_s)
+            ) from None
+        class_wait_s = self._apply_class_consequences(budget, response, outcome)
+        # At most one of the two waits exists: the class path runs only for a status the first
+        # path did not handle. The outcome carries it so the report can say how long to hold off
+        # (SAFE-03): the budget is forgotten when this process ends.
+        outcome = _with_wait(outcome, status_wait_s if status_wait_s is not None else class_wait_s)
+        if not outcome.data_trustworthy:
+>           raise ExchangeReadError(operation, outcome)
+E           trader_domain.outcomes.ExchangeReadError: server_time: RATE_LIMITED (http:429)
+
+src/trader/adapters/binance/client.py:414: ExchangeReadError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x781ea5533230>
+cancel = False
+
+    @pytest.mark.parametrize("cancel", [False, True])
+    def test_session_close_failure_never_replaces_the_calibration_error_in_flight(
+        monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+    ) -> None:
+        """Mutant: re-raise every close failure; the close error then replaces the 429."""
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        assert isinstance(parts.transport, ScriptedSessionTransport)
+        original_open = parts.transport.open_session
+        close_error = (
+            asyncio.CancelledError("synthetic close cancellation")
+            if cancel
+            else RuntimeError("synthetic close failure")
+        )
+        closes: list[HttpSession] = []
+    
+        def open_session(origin: str) -> HttpSession:
+            session = original_open(origin)
+            original_close = session.aclose
+    
+            async def close() -> None:
+                closes.append(session)
+                await original_close()
+                raise close_error
+    
+            monkeypatch.setattr(session, "aclose", close)
+            return session
+    
+        monkeypatch.setattr(parts.transport, "open_session", open_session)
+        parts.transport.on(TIME, response(fixtures.error_body(-1003), status=429))
+    
+        async def scenario() -> None:
+            with pytest.raises(ExchangeReadError) as caught:
+                await bundle.service.calibrate_adapter()
+            assert caught.value.outcome.http_status == 429
+            notes = [
+                note
+                for note in getattr(caught.value, "__notes__", ())
+                if note.startswith("CLOCK_SESSION_CLOSE_SECONDARY:")
+            ]
+            assert notes == [f"CLOCK_SESSION_CLOSE_SECONDARY:{type(close_error).__name__}"]
+            assert len(closes) == 1
+            assert service._provider._operation.get() is None
+            assert service._provider._reading.get() is False
+    
+>       _run(scenario())
+
+tests/unit/ctl/test_clock_service.py:872: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:155: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/ctl/test_clock_service.py:860: in scenario
+    await bundle.service.calibrate_adapter()
+src/trader/admin/ctl/clock_service.py:388: in calibrate_adapter
+    await session.aclose()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def close() -> None:
+        closes.append(session)
+        await original_close()
+>       raise close_error
+E       RuntimeError: synthetic close failure
+
+tests/unit/ctl/test_clock_service.py:850: RuntimeError
+_ test_session_close_failure_never_replaces_the_calibration_error_in_flight[True] _
+
+self = <trader.admin.ctl.clock_service._BinanceClockService object at 0x781ea544b610>
+
+    async def calibrate_adapter(self) -> OffsetEstimate:
+        self._provider.reject_reentry()
+        async with self._measurement:
+            token = self._provider.begin()
+            session = None
+            # This call's own in-flight error, never a caller's handled one.
+            subject: BaseException | None = None
+            try:
+                session = self._open_session()
+                probe = _TimeProbe(lambda: self._read_time(session))
+                # Keep the context incomplete throughout connection setup and
+                # warm-up. Reentrant source use cannot borrow a half-built round.
+                if session is not None:
+>                   await probe.warm_up()
+
+src/trader/admin/ctl/clock_service.py:375: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/adapters/binance/adapter.py:271: in warm_up
+    await self._read_time()
+src/trader/admin/ctl/clock_service.py:345: in _read_time
+    payload = await self._client.get(SERVER_TIME, via=session)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/binance/client.py:263: in get
+    return self._interpret(operation, budget, ticket, response, endpoint)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.binance.client.ReadClient object at 0x781ea5449f90>
+operation = 'server_time'
+budget = <trader.adapters.binance.budget.WeightBudget object at 0x781ea544a490>
+ticket = Ticket(number=1, lane=<Lane.RECON: 'RECON'>, weight=1, admitted_mono_ns=1000000000)
+response = HttpResponse(status=429, body_bytes=43)
+endpoint = ReadEndpoint(name='server_time', path='/fapi/v1/time', host=<HostKind.FUTURES: 'FUTURES'>, signed=False, weight_with_s...cap=<ResponseCap.TIME: 'TIME'>, source='BX-TIME-03', evidence=<EvidenceTag.VERIFIED: 'V'>, weight_header_reliable=True)
+
+    def _interpret(
+        self,
+        operation: str,
+        budget: WeightBudget,
+        ticket: Ticket,
+        response: HttpResponse,
+        endpoint: ReadEndpoint,
+    ) -> object:
+        status_wait_s = self._apply_status_consequences(budget, response)
+        try:
+            budget.record_response(
+                ticket,
+                extract_rate_limit_headers(response),
+                weight_header_reliable=endpoint.weight_header_reliable,
+            )
+            decoded = _lenient_decode(response.body)
+            code, message = _error_fields(decoded, response.body)
+            outcome = classify_read_outcome(
+                http_status=response.status, exchange_code=code, message=message
+            )
+        except Exception:  # noqa: BLE001
+            # Whatever a hostile header or body makes the readers raise (SAFE-02 found
+            # ``decimal.InvalidOperation`` and ``ValueError``) is an answer that cannot be read.
+            # The text of the exception is not kept (it could carry part of the answer).
+            raise ExchangeReadError(
+                operation, _with_wait(_unreadable_outcome(response.status), status_wait_s)
+            ) from None
+        class_wait_s = self._apply_class_consequences(budget, response, outcome)
+        # At most one of the two waits exists: the class path runs only for a status the first
+        # path did not handle. The outcome carries it so the report can say how long to hold off
+        # (SAFE-03): the budget is forgotten when this process ends.
+        outcome = _with_wait(outcome, status_wait_s if status_wait_s is not None else class_wait_s)
+        if not outcome.data_trustworthy:
+>           raise ExchangeReadError(operation, outcome)
+E           trader_domain.outcomes.ExchangeReadError: server_time: RATE_LIMITED (http:429)
+
+src/trader/adapters/binance/client.py:414: ExchangeReadError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x781ea5532d70>
+cancel = True
+
+    @pytest.mark.parametrize("cancel", [False, True])
+    def test_session_close_failure_never_replaces_the_calibration_error_in_flight(
+        monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+    ) -> None:
+        """Mutant: re-raise every close failure; the close error then replaces the 429."""
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        assert isinstance(parts.transport, ScriptedSessionTransport)
+        original_open = parts.transport.open_session
+        close_error = (
+            asyncio.CancelledError("synthetic close cancellation")
+            if cancel
+            else RuntimeError("synthetic close failure")
+        )
+        closes: list[HttpSession] = []
+    
+        def open_session(origin: str) -> HttpSession:
+            session = original_open(origin)
+            original_close = session.aclose
+    
+            async def close() -> None:
+                closes.append(session)
+                await original_close()
+                raise close_error
+    
+            monkeypatch.setattr(session, "aclose", close)
+            return session
+    
+        monkeypatch.setattr(parts.transport, "open_session", open_session)
+        parts.transport.on(TIME, response(fixtures.error_body(-1003), status=429))
+    
+        async def scenario() -> None:
+            with pytest.raises(ExchangeReadError) as caught:
+                await bundle.service.calibrate_adapter()
+            assert caught.value.outcome.http_status == 429
+            notes = [
+                note
+                for note in getattr(caught.value, "__notes__", ())
+                if note.startswith("CLOCK_SESSION_CLOSE_SECONDARY:")
+            ]
+            assert notes == [f"CLOCK_SESSION_CLOSE_SECONDARY:{type(close_error).__name__}"]
+            assert len(closes) == 1
+            assert service._provider._operation.get() is None
+            assert service._provider._reading.get() is False
+    
+>       _run(scenario())
+
+tests/unit/ctl/test_clock_service.py:872: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:155: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/ctl/test_clock_service.py:860: in scenario
+    await bundle.service.calibrate_adapter()
+src/trader/admin/ctl/clock_service.py:388: in calibrate_adapter
+    await session.aclose()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def close() -> None:
+        closes.append(session)
+        await original_close()
+>       raise close_error
+E       asyncio.exceptions.CancelledError: synthetic close cancellation
+
+tests/unit/ctl/test_clock_service.py:850: CancelledError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller
+FAILED tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_refuses_copies_foreign_owners_and_wrong_kinds
+FAILED tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[False]
+FAILED tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[True]
+4 failed, 2 passed in 4.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T00:24:54.371678+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 175916, "steps": {"snapshot": {"exit": 0, "seconds": 86.4, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 6.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller", "kind": "failed", "fingerprint": "e215b63d86ba33c2ce47610765babddbfe41eaa6e4812a2131cc26f53dc52f1f", "lines": ["E       AssertionError: assert False is True", "E        +  where False = <function _require_owned_clock_publication at 0x?>(<trader.risk.memory_store.OwnedClockController object at 0x?>, <trader.risk.memory_store.MemoryRiskRepository object at 0x?>, _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertai"]}, {"id": "tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_refuses_copies_foreign_owners_and_wrong_kinds", "kind": "failed", "fingerprint": "e215b63d86ba33c2ce47610765babddbfe41eaa6e4812a2131cc26f53dc52f1f", "lines": ["E       AssertionError: assert False is True", "E        +  where False = <function _require_owned_clock_publication at 0x?>(<trader.risk.memory_store.OwnedClockController object at 0x?>, <trader.risk.memory_store.MemoryRiskRepository object at 0x?>, _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertai"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[False]", "kind": "failed", "fingerprint": "c38768cc81a5e0ce65d78497ce2d40df3bbeb1f30c78cbdc0908abffed411036", "lines": ["E           trader_domain.outcomes.ExchangeReadError: server_time: RATE_LIMITED (http:429)", "E       RuntimeError: synthetic close failure"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[True]", "kind": "failed", "fingerprint": "9a9a9e6e58fd5a8b87d9f36973d64bf56fe3af247dd88908625d90351b02ec0f", "lines": ["E           trader_domain.outcomes.ExchangeReadError: server_time: RATE_LIMITED (http:429)", "E       asyncio.exceptions.CancelledError: synthetic close cancellation"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller
+  - failed: tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_refuses_copies_foreign_owners_and_wrong_kinds
+  - failed: tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[False]
+  - failed: tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[True]
+RED DIAG-S05BR-MUT1-A: pytest-A: 5 finding(s)

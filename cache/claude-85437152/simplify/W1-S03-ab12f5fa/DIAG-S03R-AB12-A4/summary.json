@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-S03R-AB12-A4",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-20T00:29:47.880545+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 260580,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 87.0,
+   "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}",
+   "files": 2597,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 39.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

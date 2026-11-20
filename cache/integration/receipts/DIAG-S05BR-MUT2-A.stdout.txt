@@ -1,0 +1,417 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_refuses_copies_foreign_owners_and_wrong_kinds tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[False] tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[True] tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[False] tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[True]
+F.FFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller _
+
+    def test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller() -> None:
+        """Mutant: drop ``self._published = owned`` in probe_once; the probed clock then reads False."""
+        clock = ControlledClock()
+        source = ControlledSource(clock)
+        repo, case = _financial(clock, source)
+        controller = repo.clock_source()
+        require = memory_store._require_owned_clock_publication
+        initial = repo._capture_root().clock
+        assert require(controller, repo, initial) is True
+        memory_store._require_owned_clock_controller(controller, repo)
+    
+        _install(repo)
+        probed = repo._capture_root().clock
+        assert probed is not initial
+        assert require(controller, repo, probed) is True
+        assert require(controller, repo, initial) is False
+    
+        # A financial commit carries the same clock publication forward.
+        committed = repo.commit(_unit(repo, case))
+        assert isinstance(committed, Committed)
+        assert repo._capture_root().clock is probed
+        assert require(controller, repo, probed) is True
+    
+        controller.invalidate()
+        invalidated = repo._capture_root().clock
+        assert invalidated is not probed
+        assert invalidated.snapshot.invalidated
+>       assert require(controller, repo, invalidated) is True
+E       AssertionError: assert False is True
+E        +  where False = <function _require_owned_clock_publication at 0x75c7f67e8d50>(<trader.risk.memory_store.OwnedClockController object at 0x75c7f4456510>, <trader.risk.memory_store.MemoryRiskRepository object at 0x75c7f4455fd0>, _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)))
+
+tests/unit/risk/test_owned_clock_source.py:1045: AssertionError
+_ test_session_close_failure_never_replaces_the_calibration_error_in_flight[False] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75c7f44f76f0>
+cancel = False
+
+    @pytest.mark.parametrize("cancel", [False, True])
+    def test_session_close_failure_never_replaces_the_calibration_error_in_flight(
+        monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+    ) -> None:
+        """Mutant: re-raise every close failure; the close error then replaces the 429."""
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        assert isinstance(parts.transport, ScriptedSessionTransport)
+        original_open = parts.transport.open_session
+        close_error = (
+            asyncio.CancelledError("synthetic close cancellation")
+            if cancel
+            else RuntimeError("synthetic close failure")
+        )
+        closes: list[HttpSession] = []
+    
+        def open_session(origin: str) -> HttpSession:
+            session = original_open(origin)
+            original_close = session.aclose
+    
+            async def close() -> None:
+                closes.append(session)
+                await original_close()
+                raise close_error
+    
+            monkeypatch.setattr(session, "aclose", close)
+            return session
+    
+        monkeypatch.setattr(parts.transport, "open_session", open_session)
+        parts.transport.on(TIME, response(fixtures.error_body(-1003), status=429))
+    
+        async def scenario() -> None:
+            with pytest.raises(ExchangeReadError) as caught:
+                await bundle.service.calibrate_adapter()
+            assert caught.value.outcome.http_status == 429
+            notes = [
+                note
+                for note in getattr(caught.value, "__notes__", ())
+                if note.startswith("CLOCK_SESSION_CLOSE_SECONDARY:")
+            ]
+            assert notes == [f"CLOCK_SESSION_CLOSE_SECONDARY:{type(close_error).__name__}"]
+            assert len(closes) == 1
+            assert service._provider._operation.get() is None
+            assert service._provider._reading.get() is False
+    
+>       _run(scenario())
+
+tests/unit/ctl/test_clock_service.py:872: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:155: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        with pytest.raises(ExchangeReadError) as caught:
+            await bundle.service.calibrate_adapter()
+        assert caught.value.outcome.http_status == 429
+        notes = [
+            note
+            for note in getattr(caught.value, "__notes__", ())
+            if note.startswith("CLOCK_SESSION_CLOSE_SECONDARY:")
+        ]
+>       assert notes == [f"CLOCK_SESSION_CLOSE_SECONDARY:{type(close_error).__name__}"]
+E       AssertionError: assert [] == ['CLOCK_SESSION_CLOSE_SECONDARY:RuntimeError']
+E         
+E         Right contains one more item: 'CLOCK_SESSION_CLOSE_SECONDARY:RuntimeError'
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     'CLOCK_SESSION_CLOSE_SECONDARY:RuntimeError',
+E         - ]
+
+tests/unit/ctl/test_clock_service.py:867: AssertionError
+_ test_session_close_failure_never_replaces_the_calibration_error_in_flight[True] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75c7f44f7bb0>
+cancel = True
+
+    @pytest.mark.parametrize("cancel", [False, True])
+    def test_session_close_failure_never_replaces_the_calibration_error_in_flight(
+        monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+    ) -> None:
+        """Mutant: re-raise every close failure; the close error then replaces the 429."""
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        service = cast("native._BinanceClockService", bundle.service)
+        assert isinstance(parts.transport, ScriptedSessionTransport)
+        original_open = parts.transport.open_session
+        close_error = (
+            asyncio.CancelledError("synthetic close cancellation")
+            if cancel
+            else RuntimeError("synthetic close failure")
+        )
+        closes: list[HttpSession] = []
+    
+        def open_session(origin: str) -> HttpSession:
+            session = original_open(origin)
+            original_close = session.aclose
+    
+            async def close() -> None:
+                closes.append(session)
+                await original_close()
+                raise close_error
+    
+            monkeypatch.setattr(session, "aclose", close)
+            return session
+    
+        monkeypatch.setattr(parts.transport, "open_session", open_session)
+        parts.transport.on(TIME, response(fixtures.error_body(-1003), status=429))
+    
+        async def scenario() -> None:
+            with pytest.raises(ExchangeReadError) as caught:
+                await bundle.service.calibrate_adapter()
+            assert caught.value.outcome.http_status == 429
+            notes = [
+                note
+                for note in getattr(caught.value, "__notes__", ())
+                if note.startswith("CLOCK_SESSION_CLOSE_SECONDARY:")
+            ]
+            assert notes == [f"CLOCK_SESSION_CLOSE_SECONDARY:{type(close_error).__name__}"]
+            assert len(closes) == 1
+            assert service._provider._operation.get() is None
+            assert service._provider._reading.get() is False
+    
+>       _run(scenario())
+
+tests/unit/ctl/test_clock_service.py:872: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:155: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        with pytest.raises(ExchangeReadError) as caught:
+            await bundle.service.calibrate_adapter()
+        assert caught.value.outcome.http_status == 429
+        notes = [
+            note
+            for note in getattr(caught.value, "__notes__", ())
+            if note.startswith("CLOCK_SESSION_CLOSE_SECONDARY:")
+        ]
+>       assert notes == [f"CLOCK_SESSION_CLOSE_SECONDARY:{type(close_error).__name__}"]
+E       AssertionError: assert [] == ['CLOCK_SESSION_CLOSE_SECONDARY:CancelledError']
+E         
+E         Right contains one more item: 'CLOCK_SESSION_CLOSE_SECONDARY:CancelledError'
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     'CLOCK_SESSION_CLOSE_SECONDARY:CancelledError',
+E         - ]
+
+tests/unit/ctl/test_clock_service.py:867: AssertionError
+_ test_session_close_failure_after_success_propagates_inside_a_callers_handler[False] _
+
+    async def scenario() -> None:
+        reached = False
+        try:
+>           _handled_caller_error()
+
+tests/unit/ctl/test_clock_service.py:916: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _handled_caller_error() -> None:
+>       raise LookupError("synthetic error the caller has already handled")
+E       LookupError: synthetic error the caller has already handled
+
+tests/unit/ctl/test_clock_service.py:881: LookupError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75c7f691f410>
+cancel = False
+
+    @pytest.mark.parametrize("cancel", [False, True])
+    def test_session_close_failure_after_success_propagates_inside_a_callers_handler(
+        monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+    ) -> None:
+        """Mutant: read the in-flight error with sys.exception(); the caller's handled
+        LookupError then counts as in flight and this round's close failure is lost."""
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        assert isinstance(parts.transport, ScriptedSessionTransport)
+        original_open = parts.transport.open_session
+        error = (
+            asyncio.CancelledError("synthetic close cancellation")
+            if cancel
+            else RuntimeError("synthetic close failure")
+        )
+    
+        def open_session(origin: str) -> HttpSession:
+            session = original_open(origin)
+            original_close = session.aclose
+    
+            async def close() -> None:
+                await original_close()
+                raise error
+    
+            monkeypatch.setattr(session, "aclose", close)
+            return session
+    
+        monkeypatch.setattr(parts.transport, "open_session", open_session)
+    
+        async def scenario() -> None:
+            reached = False
+            try:
+                _handled_caller_error()
+            except LookupError:
+                with pytest.raises(type(error)) as caught:
+                    await bundle.service.calibrate_adapter()
+                reached = True
+                assert caught.value is error
+                assert not getattr(caught.value, "__notes__", ())
+            assert reached
+            assert bundle.repository.clock_source().capture().snapshot.samples
+    
+>       _run(scenario())
+
+tests/unit/ctl/test_clock_service.py:926: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:155: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        reached = False
+        try:
+            _handled_caller_error()
+        except LookupError:
+>           with pytest.raises(type(error)) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE RuntimeError
+
+tests/unit/ctl/test_clock_service.py:918: Failed
+_ test_session_close_failure_after_success_propagates_inside_a_callers_handler[True] _
+
+    async def scenario() -> None:
+        reached = False
+        try:
+>           _handled_caller_error()
+
+tests/unit/ctl/test_clock_service.py:916: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _handled_caller_error() -> None:
+>       raise LookupError("synthetic error the caller has already handled")
+E       LookupError: synthetic error the caller has already handled
+
+tests/unit/ctl/test_clock_service.py:881: LookupError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75c7f43868b0>
+cancel = True
+
+    @pytest.mark.parametrize("cancel", [False, True])
+    def test_session_close_failure_after_success_propagates_inside_a_callers_handler(
+        monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+    ) -> None:
+        """Mutant: read the in-flight error with sys.exception(); the caller's handled
+        LookupError then counts as in flight and this round's close failure is lost."""
+        parts = _parts(sessions=True, count=1)
+        bundle = _bundle(parts)
+        assert isinstance(parts.transport, ScriptedSessionTransport)
+        original_open = parts.transport.open_session
+        error = (
+            asyncio.CancelledError("synthetic close cancellation")
+            if cancel
+            else RuntimeError("synthetic close failure")
+        )
+    
+        def open_session(origin: str) -> HttpSession:
+            session = original_open(origin)
+            original_close = session.aclose
+    
+            async def close() -> None:
+                await original_close()
+                raise error
+    
+            monkeypatch.setattr(session, "aclose", close)
+            return session
+    
+        monkeypatch.setattr(parts.transport, "open_session", open_session)
+    
+        async def scenario() -> None:
+            reached = False
+            try:
+                _handled_caller_error()
+            except LookupError:
+                with pytest.raises(type(error)) as caught:
+                    await bundle.service.calibrate_adapter()
+                reached = True
+                assert caught.value is error
+                assert not getattr(caught.value, "__notes__", ())
+            assert reached
+            assert bundle.repository.clock_source().capture().snapshot.samples
+    
+>       _run(scenario())
+
+tests/unit/ctl/test_clock_service.py:926: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_clock_service.py:155: in _run
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        reached = False
+        try:
+            _handled_caller_error()
+        except LookupError:
+>           with pytest.raises(type(error)) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CancelledError
+
+tests/unit/ctl/test_clock_service.py:918: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller
+FAILED tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[False]
+FAILED tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[True]
+FAILED tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[False]
+FAILED tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[True]
+5 failed, 1 passed in 5.20s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T00:26:47.443324+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 173692, "steps": {"snapshot": {"exit": 0, "seconds": 82.9, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 7.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller", "kind": "failed", "fingerprint": "726842af48fe42b8d373b5e118203ed6bf498c27120c586f63a1080f26d940c9", "lines": ["E       AssertionError: assert False is True", "E        +  where False = <function _require_owned_clock_publication at 0x?>(<trader.risk.memory_store.OwnedClockController object at 0x?>, <trader.risk.memory_store.MemoryRiskRepository object at 0x?>, _OwnedClock(source=<VenueId.BINANCE: 'BINANCE'>, snapshot=ClockOffsetSnapshot(policy=ClockOffsetPolicy(sample_count=8, offset_alarm_ms=500, resync_interval_s=300, max_sample_age_s=900, max_uncertai"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[False]", "kind": "failed", "fingerprint": "73d9ad5afcb53948fca3243750632c4a2bcf13d13bccada83eb3ed015c94b3a0", "lines": ["E       AssertionError: assert [] == ['CLOCK_SESSION_CLOSE_SECONDARY:RuntimeError']", "E", "E         Right contains one more item: 'CLOCK_SESSION_CLOSE_SECONDARY:RuntimeError'", "E", "E         Full diff:", "E         + []", "E         - [", "E         -     'CLOCK_SESSION_CLOSE_SECONDARY:RuntimeError',", "E         - ]"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[True]", "kind": "failed", "fingerprint": "85c74dfe8f4c2e89176e84ff181082eab412f02da0bb98508a3c2f9c708f2565", "lines": ["E       AssertionError: assert [] == ['CLOCK_SESSION_CLOSE_SECONDARY:CancelledError']", "E", "E         Right contains one more item: 'CLOCK_SESSION_CLOSE_SECONDARY:CancelledError'", "E", "E         Full diff:", "E         + []", "E         - [", "E         -     'CLOCK_SESSION_CLOSE_SECONDARY:CancelledError',", "E         - ]"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[False]", "kind": "failed", "fingerprint": "15744e6816c15cbe16eafab8d2ef6a593d7161dad8cab80794cd31a0fca10ba5", "lines": ["E       LookupError: synthetic error the caller has already handled", "E           Failed: DID NOT RAISE RuntimeError"]}, {"id": "tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[True]", "kind": "failed", "fingerprint": "af2bf8de3d24c3ec6b64b1c21ae923506830e4e5a908d2f547d42369c1b062ea", "lines": ["E       LookupError: synthetic error the caller has already handled", "E           Failed: DID NOT RAISE CancelledError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller
+  - failed: tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[False]
+  - failed: tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[True]
+  - failed: tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[False]
+  - failed: tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[True]
+RED DIAG-S05BR-MUT2-A: pytest-A: 6 finding(s)

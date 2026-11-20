@@ -1,0 +1,48 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22/_wf/pg-9e45aedb",
+ "label": "DIAG-S05BR-MUT2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05BR-MUT2-A",
+  "--",
+  "tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller",
+  "tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_refuses_copies_foreign_owners_and_wrong_kinds",
+  "tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[False]",
+  "tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[True]",
+  "tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[False]",
+  "tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[True]"
+ ],
+ "before": {
+  "utc": "2026-11-20T00:26:41Z",
+  "head": "9e45aedb89e2f8ae34aa18492fabf6ebc60ea5cf",
+  "tree": "f39ea6ff162a4e0d739bd39603b64b1cce36db0c",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "bd21b9596ca2dea70ae3a8ba10422683d738c6e9d51ea7f7a962b1d5c89ddb8e"
+ },
+ "after": {
+  "utc": "2026-11-20T00:28:21Z",
+  "head": "9e45aedb89e2f8ae34aa18492fabf6ebc60ea5cf",
+  "tree": "f39ea6ff162a4e0d739bd39603b64b1cce36db0c",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "bd21b9596ca2dea70ae3a8ba10422683d738c6e9d51ea7f7a962b1d5c89ddb8e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/risk/test_owned_clock_source.py::test_owned_clock_publication_is_only_the_current_install_of_this_owners_controller",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[False]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_session_close_failure_never_replaces_the_calibration_error_in_flight[True]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[False]",
+  "  - failed: tests/unit/ctl/test_clock_service.py::test_session_close_failure_after_success_propagates_inside_a_callers_handler[True]",
+  "RED DIAG-S05BR-MUT2-A: pytest-A: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

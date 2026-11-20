@@ -105,13 +105,6 @@ class PaperMarket:
             or not verdict.gate_open
             or not verdict.book_judged
         ):
-            print("DIAG-V verdict", key.symbol, "now_mono=", self.clock.monotonic_ns(),
-                  "mark_rx=", snapshot.mark_received_mono_ns, "top_rx=", snapshot.top_received_mono_ns,
-                  {"status": getattr(verdict.status, "value", verdict.status), "state": getattr(verdict.state, "value", verdict.state),
-                   "as_of_mono": verdict.as_of_mono_ns, "provisional": verdict.provisional, "excluded": verdict.excluded,
-                   "gate_open": verdict.gate_open, "book_judged": verdict.book_judged,
-                   "reasons": [getattr(r, "value", r) for r in verdict.reasons], "codes": [getattr(c, "value", c) for c in verdict.ntc_codes],
-                   "inputs": [(i.kind.value, i.state.value, i.status.value, [r.value for r in i.reasons], i.evidence) for i in verdict.inputs]}, flush=True)  # DIAG
             raise ValueError("Phase3 market verdict does not permit current Paper matching")
         if prior.mark_event_ms is not None and mark.event_ms < prior.mark_event_ms:
             raise ValueError("mark publication regressed across committed state")

@@ -3319,8 +3319,39 @@ class PaperRepository:
             # REPLAY-ONCE-PER-PUBLISH-20261120: inside this one Writer job each durable
             # receipt/context's original replay is verified once and reused; the scope's
             # entries are discarded when the job returns.
-            with _publish_job_replay_scope():
-                return publish(writer)
+            import sys as _ds  # noqa  DIAG
+            import threading as _dth  # noqa
+            import time as _dt  # noqa
+            _dwriter = _dth.get_ident()
+            _dmain = _dth.main_thread().ident
+            _dstop = _dth.Event()
+            _dseen: dict = {}
+
+            def _dsample() -> None:
+                while not _dstop.wait(0.1):
+                    frames = _ds._current_frames()
+                    for _who, _tid in (("loop", _dmain), ("writer", _dwriter)):
+                        _f = frames.get(_tid)
+                        _c = []
+                        while _f is not None and len(_c) < 3:
+                            _c.append(f"{_f.f_code.co_filename.rsplit('/', 1)[-1]}:{_f.f_code.co_name}:{_f.f_lineno}")
+                            _f = _f.f_back
+                        _k = (_who, " < ".join(_c))
+                        _dseen[_k] = _dseen.get(_k, 0) + 1
+
+            _dsampler = _dth.Thread(target=_dsample, daemon=True)
+            _d0 = _dt.monotonic_ns()
+            _dsampler.start()
+            try:
+                with _publish_job_replay_scope():
+                    return publish(writer)
+            finally:
+                _dstop.set()
+                _dsampler.join()
+                _dms = (_dt.monotonic_ns() - _d0) / 1e6
+                print("DIAG-T publish_job ms=", round(_dms, 1), "samples:", flush=True)
+                for (_who, _k), _v in sorted(_dseen.items(), key=lambda kv: -kv[1])[:16]:
+                    print("DIAG-T", _who, _v, _k, flush=True)
 
         result = owner.call(publish_job)
         # Only return from the original Writer call establishes physical completion.

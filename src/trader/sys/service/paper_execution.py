@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import weakref
+from functools import partial
 from typing import TYPE_CHECKING, Never
 
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
@@ -17,6 +18,7 @@ from trader.execution.engine import ExecEngine, ExecTiming
 from trader.execution.intake import IntentIntake, OccupiedInstruments
 from trader.marketdata.events import EventSubscription, MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+from trader.risk.engine import retry_observation
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_inputs
@@ -461,7 +463,10 @@ class NativePaperExecution:
         async with self._lock:
             self._admit(intent, deadline_ns)
             await self._observe_market(deadline_ns)
-            await self._intake.evaluate(intent, self._occupancy.occupied(intent))
+            # FRESH-FACTS-AT-RECHECK-20261121: a Stale commit inside the evaluation is retried
+            # on this same production observation, taken afresh (risk engine retry).
+            with retry_observation(partial(self._observe_market, deadline_ns)):
+                await self._intake.evaluate(intent, self._occupancy.occupied(intent))
             # FRESH-FACTS-AT-RECHECK-20261121: the engine rechecks the answer against the
             # CURRENT state, so it gets a fresh market observation (the same production step),
             # not the facts of the start-of-submit observation; every limit is unchanged.

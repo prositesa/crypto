@@ -10,6 +10,7 @@ import threading
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
+from functools import partial
 from itertools import pairwise
 from types import FunctionType, GetSetDescriptorType, MemberDescriptorType
 from typing import TYPE_CHECKING, cast
@@ -49,7 +50,7 @@ from trader.marketdata.history import PagingWorker, SeriesJob
 from trader.marketdata.publisher import VerdictPublisher
 from trader.risk import market_source as copy_callers
 from trader.risk import native_paper as native_module
-from trader.risk.engine import RiskEngine
+from trader.risk.engine import RiskEngine, retry_observation
 from trader.risk.inputs import (
     GuardSources,
     MarketQuote,
@@ -3063,9 +3064,11 @@ async def _submit_or_preserve_refusal(
     await _resume_declared_peer(chain)
     try:
         await _observe_market_as_production(chain, deadline)
-        await chain.intake.evaluate(
-            chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
-        )
+        # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation.
+        with retry_observation(partial(_observe_market_as_production, chain, deadline)):
+            await chain.intake.evaluate(
+                chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
+            )
         # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
         # observation right before the engine's recheck.
         await _observe_market_as_production(chain, deadline)

@@ -22,8 +22,9 @@ Nothing here sends, dispatches or reads a host clock, id or random source.
 """
 
 import sys
-from collections.abc import AsyncIterator, Callable, Mapping
-from contextlib import asynccontextmanager, suppress
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping
+from contextlib import asynccontextmanager, contextmanager, suppress
+from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from types import FunctionType, ModuleType
 from typing import TYPE_CHECKING, Annotated, Final, Protocol, runtime_checkable
@@ -133,6 +134,25 @@ head, or any root replaced during an increase's collection): not a risk limit or
 journals a reduction. Guard, paper configuration, clock and market publications replace the
 root without moving the book's stamp, so an increase whose collection overlaps one is collected
 again: a publisher faster than one collection can starve increases (refused, never approved)."""
+
+_RETRY_OBSERVATION: Final[ContextVar[Callable[[], Awaitable[object]] | None]] = ContextVar(
+    "risk_retry_observation", default=None
+)
+"""FRESH-FACTS-AT-RECHECK-20261121: the caller's production market observation, set only for
+the duration of one evaluation. After a Stale commit the next attempt first runs it, outside the
+book admission it needs itself, so the retry judges a fresh observation and never the
+start-of-submit facts. Unset (None) everywhere else: those paths are unchanged."""
+
+
+@contextmanager
+def retry_observation(observe: Callable[[], Awaitable[object]]) -> Iterator[None]:
+    """Run one evaluation with ``observe`` as its fresh observation after a Stale commit."""
+    token = _RETRY_OBSERVATION.set(observe)
+    try:
+        yield
+    finally:
+        _RETRY_OBSERVATION.reset(token)
+
 
 _UNREAD_MOMENT: Final = 0
 """The record time of a verdict made before any decision moment was read (a request or
@@ -1931,37 +1951,49 @@ class RiskEngine:
         except InvalidCommit:
             # An unconfigured book has no chain to record on; not an audit failure.
             return self._evaluate_fault(original, "book")
-        async with lease:
-            last: _Unit | None = None
-            for _attempt in range(_ATTEMPTS):
-                step = await self._decide(original)
-                if isinstance(step, _Plain):
-                    return await self._record(original, step)
-                if isinstance(step, _Unit):
-                    last = step
-                    settled = (
-                        await self._publish_reduction(original, step)
-                        if step.reducing
-                        else await self._settle(original, step)
-                    )
-                    if settled is not None:
-                        return settled
-                # Moved or Stale: the book, the root or the audit head moved; decide again.
-            if last is None:
-                plain = _Plain(
-                    self._evaluate_fault(original, "publication-attempts"),
-                    _UNREAD_MOMENT,
-                    _Citations(),
-                )
-                return await self._record(original, plain)
-            if last.reducing:
-                # INV-20: a reduction (a tightening seen under the lock) is never refused.
-                lost = "the publication lost every bounded race"
-                return self._journaled(original, last.answer, _final(last), lost)
-            # The latest decided unit's moment and citations: the facts it was judged on.
-            fault = self._evaluate_fault(original, "publication-attempts")
-            at = last.unit.records[-1].at_utc_ns
-            return await self._record(original, _Plain(fault, at, last.citations))
+        observe = _RETRY_OBSERVATION.get()
+        last: _Unit | None = None
+        attempts = 0
+        while True:
+            async with lease:
+                while attempts < _ATTEMPTS:
+                    attempts += 1
+                    step = await self._decide(original)
+                    if isinstance(step, _Plain):
+                        return await self._record(original, step)
+                    if isinstance(step, _Unit):
+                        last = step
+                        settled = (
+                            await self._publish_reduction(original, step)
+                            if step.reducing
+                            else await self._settle(original, step)
+                        )
+                        if settled is not None:
+                            return settled
+                        if observe is not None and not step.reducing and attempts < _ATTEMPTS:
+                            break  # Stale: a fresh observation first (below), then decide again.
+                    # Moved or Stale: the book, the root or the audit head moved; decide again.
+                else:
+                    if last is None:
+                        plain = _Plain(
+                            self._evaluate_fault(original, "publication-attempts"),
+                            _UNREAD_MOMENT,
+                            _Citations(),
+                        )
+                        return await self._record(original, plain)
+                    if last.reducing:
+                        # INV-20: a reduction (a tightening seen under the lock) is never refused.
+                        lost = "the publication lost every bounded race"
+                        return self._journaled(original, last.answer, _final(last), lost)
+                    # The latest decided unit's moment and citations: the facts it was judged on.
+                    fault = self._evaluate_fault(original, "publication-attempts")
+                    at = last.unit.records[-1].at_utc_ns
+                    return await self._record(original, _Plain(fault, at, last.citations))
+            # FRESH-FACTS-AT-RECHECK-20261121: the increase's commit was Stale (the facts it was
+            # judged on aged or moved), so the next attempt judges a fresh production
+            # observation, never the start-of-submit facts. It runs outside this book's
+            # admission, which the observation takes itself; _ATTEMPTS still bounds the races.
+            await observe()
 
     async def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
         """Commit one decision unit; None when the book or the audit head moved (Stale)."""

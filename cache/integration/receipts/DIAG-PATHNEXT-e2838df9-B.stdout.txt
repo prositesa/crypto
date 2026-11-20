@@ -1,0 +1,127 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2784: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2735: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3016: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {}
+DIAG-B2 hub store= 124238846292864 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 803775688890
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 803775688890 store= 124238846292864
+DIAG-C5 observe ok kind= STATE wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.806419 elapsed_ms= 374.778803
+DIAG-C5 observe ok kind= NativePaperConfigurationWork wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29999.90926 elapsed_ms= 298.594857
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.843991 elapsed_ms= 99.358257
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165226332) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 808618126004 store= 124238851699280
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 124238851699280 tracked= 808618126004
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165226378) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 803775688890 store= 124238846292864
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 124238846292864 tracked= 803775688890
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165226332) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165227347) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 808618126004 store= 124238851699280
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 124238851699280 tracked= 808618126004
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165227390) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 803775688890 store= 124238846292864
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165227347) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165227347) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165227347) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165227347) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165227347) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165227347) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165228555) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165228555) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 803775688890 store= 124238846292864
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165228555) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165228555) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165228555) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165229566) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 803775688890 store= 124238846292864
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165228555) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165229765) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165229765) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165229765) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165229765) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 808618126004 store= 124238851699280
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29996.420271 elapsed_ms= 106.800346
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29898.249725 elapsed_ms= 99.465559
+DIAG-M flat done read_wait_ms= 30000.0 elapsed_ms= 1383.566117 error= None
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.821974 elapsed_ms= 166.356162
+DIAG-F forecast CURRENT_PAIR key= BTCUSDT {'rows_ok': True, 'next_eq_history': True, 'period_ok': True, 'event_in_period': True, 'next_future': True, 'received_age_ms': 3284.26236, 'event_age_ms': 3364.063348, 'max_age_ms': 3000.0, 'obs_order': True}
+DIAG-C risk._evaluate_fault stage= collection caller= _decide:2328 exc= PaperFundingUnavailableError('PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE')
+DIAG-C fault-tb ['engine.py:_decide:2315', 'inputs.py:collect:1556', 'inputs.py:_collect:1625', 'inputs.py:_read:2012', 'inputs.py:_instrument:2065', 'test_native_paper_order_records.py:funding:2063', 'paper_funding.py:capture:394', 'paper_funding.py:<genexpr>:394', 'paper_funding.py:_forecast:255']
+DIAG-C5 observe ok kind= DECISION wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.842762 elapsed_ms= 770.487406
+DIAG-C exec._answered refusal= None answer= ('REJECTED', ['RISK.CALC_FAILURE'], False)
+DIAG-C exec.submit preconditions code= RISK.CALC_FAILURE
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2949: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2885: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3016: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 17, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 8}
+DIAG-B2 hub store= 124238848201168 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 817030742929
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'BTCUSDT': (None, None, None), 'ETHUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'STREAM', False, 'APPLIED'): 17, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 8}
+DIAG-B2 hub store= 124238848201168 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 817030742929
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 817030742929 store= 124238848201168
+DIAG-C5 observe ok kind= STATE wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.864822 elapsed_ms= 377.113026
+DIAG-C5 observe ok kind= NativePaperConfigurationWork wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29999.906644 elapsed_ms= 317.099178
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.909859 elapsed_ms= 103.039485
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165239812) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165239857) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 817030742929 store= 124238848201168
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165239812) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165240826) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165240870) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 817030742929 store= 124238848201168
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165240826) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165240826) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165240826) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165240826) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165241943) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795165241951) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 817030742929 store= 124238848201168
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165241943) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165241943) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165241943) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165241943) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 822118848507 store= 124237798679232
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795165241943) links= SymbolLinks(top='fstream/public', mark='fstream/market', book='fstream/public') tracked= 822118848507 store= 124237798679232
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.844244 elapsed_ms= 664.954156
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29901.270188 elapsed_ms= 98.285784
+DIAG-M flat done read_wait_ms= 30000.0 elapsed_ms= 1178.315098 error= None
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.902925 elapsed_ms= 154.975985
+DIAG-F forecast CURRENT_PAIR key= BTCUSDT {'rows_ok': True, 'next_eq_history': True, 'period_ok': True, 'event_in_period': True, 'next_future': True, 'received_age_ms': 3280.352885, 'event_age_ms': 3373.643179, 'max_age_ms': 3000.0, 'obs_order': True}
+DIAG-C risk._evaluate_fault stage= collection caller= _decide:2328 exc= PaperFundingUnavailableError('PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE')
+DIAG-C fault-tb ['engine.py:_decide:2315', 'inputs.py:collect:1556', 'inputs.py:_collect:1625', 'inputs.py:_read:2012', 'inputs.py:_instrument:2065', 'test_native_paper_order_records.py:funding:2063', 'paper_funding.py:capture:394', 'paper_funding.py:<genexpr>:394', 'paper_funding.py:_forecast:255']
+DIAG-C5 observe ok kind= DECISION wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.850755 elapsed_ms= 718.360829
+DIAG-C exec._answered refusal= None answer= ('REJECTED', ['RISK.CALC_FAILURE'], False)
+DIAG-C exec.submit preconditions code= RISK.CALC_FAILURE
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+2 failed in 33.38s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T08:58:42.697971+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 339072, "steps": {"snapshot": {"exit": 0, "seconds": 87.8, "tail": "{\"files\": 2602, \"directories\": 203, \"skipped\": 0}", "files": 2602, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 36.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+RED DIAG-PATHNEXT-e2838df9-B: pytest-B: 4 finding(s)

@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/paper/test_venue.py::test_refresh_reads_a_publication_received_while_it_loads_its_state
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_refresh_reads_a_publication_received_while_it_loads_its_state ______
+tests/unit/paper/test_venue.py:478: in test_refresh_reads_a_publication_received_while_it_loads_its_state
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_venue.py:470: in scenario
+    saved = await r.venue.refresh()
+            ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:717: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:661: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:85: in observation
+    raise ValueError("market publication is stale or from another monotonic chronology")
+E   ValueError: market publication is stale or from another monotonic chronology
+=========================== short test summary info ============================
+FAILED tests/unit/paper/test_venue.py::test_refresh_reads_a_publication_received_while_it_loads_its_state
+1 failed in 1.79s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T08:50:04.412965+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 136384, "steps": {"snapshot": {"exit": 0, "seconds": 83.1, "tail": "{\"files\": 2602, \"directories\": 203, \"skipped\": 0}", "files": 2602, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/paper/test_venue.py::test_refresh_reads_a_publication_received_while_it_loads_its_state", "kind": "failed", "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f", "lines": ["E   ValueError: market publication is stale or from another monotonic chronology"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/paper/test_venue.py::test_refresh_reads_a_publication_received_while_it_loads_its_state
+RED MUTANT-A2-6399f40d-B: pytest-B: 3 finding(s)

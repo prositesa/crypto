@@ -1,0 +1,225 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+src/trader/sys/service/paper_financial_source.py:2172: in observe_flat_market
+    outcome = await asyncio.shield(task)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_native_paper_order_records.py:2784: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2735: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3007: in _submit_or_preserve_refusal
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2171: in observe_flat_market
+    async with asyncio.timeout(remaining):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {}
+DIAG-B2 hub store= 130795751060352 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 403266366159
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 403266366159 store= 130795751060352
+DIAG-C5 observe ok kind= STATE wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.792338 elapsed_ms= 680.873161
+DIAG-C5 observe ok kind= NativePaperConfigurationWork wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29999.909709 elapsed_ms= 340.610848
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.851689 elapsed_ms= 103.372206
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795164826466) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 408732388652 store= 130795756679760
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 130795756679760 tracked= 408732388652
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795164826547) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 403266366159 store= 130795751060352
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 130795751060352 tracked= 403266366159
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795164826466) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 408732388652 store= 130795756679760
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795164827479) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 408732388652 store= 130795756679760
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 130795756679760 tracked= 408732388652
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795164827559) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 403266366159 store= 130795751060352
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795164827479) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 408732388652 store= 130795756679760
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29996.98527 elapsed_ms= 108.617161
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29910.542065 elapsed_ms= 105.828005
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('REST', 1795164835022) links= SymbolLinks(top=None, mark=None, book=None) tracked= 403266366159 store= 130795751060352
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= None store= 130795751060352 tracked= 403266366159
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('REST', 1795164835443) links= SymbolLinks(top='fstream/public', mark=None, book=None) tracked= 408732388652 store= 130795756679760
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= None store= 130795756679760 tracked= 408732388652
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('REST', 1795164846041) links= SymbolLinks(top=None, mark=None, book=None) tracked= 403266366159 store= 130795751060352
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= None store= 130795751060352 tracked= 403266366159
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('REST', 1795164846447) links= SymbolLinks(top=None, mark=None, book=None) tracked= 408732388652 store= 130795756679760
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('REST', 1795164857052) links= SymbolLinks(top=None, mark=None, book=None) tracked= 403266366159 store= 130795751060352
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('REST', 1795164857461) links= SymbolLinks(top=None, mark=None, book=None) tracked= 408732388652 store= 130795756679760
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('REST', 1795164868051) links= SymbolLinks(top=None, mark=None, book=None) tracked= 403266366159 store= 130795751060352
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('REST', 1795164868469) links= SymbolLinks(top=None, mark=None, book=None) tracked= 408732388652 store= 130795756679760
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x000076f530ff96c0 [Thread-30] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000076f513fff6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000076f531ffb6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000076f5327fc6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader/store/connection.py", line 727 in transaction
+  File "/usr/local/lib/python3.14/contextlib.py", line 148 in __exit__
+  File "/work/src/trader/store/repos/paper.py", line 4517 in apply
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000076f532ffd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000076f5337fe6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000076f533fff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000076f5409636c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000076f5411646c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000076f54b98e380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2784 in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2949: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2885: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3016: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'REST', True, 'APPLIED'): 6, ('BTCUSDT', 'REST', True, 'REGRESSION'): 2, ('BTCUSDT', 'STREAM', False, 'APPLIED'): 14, ('ETHUSDT', 'REST', True, 'APPLIED'): 8, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 4}
+DIAG-B2 hub store= 130795741607440 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 461602614035
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'REST', True, 'APPLIED'): 6, ('BTCUSDT', 'REST', True, 'REGRESSION'): 2, ('BTCUSDT', 'STREAM', False, 'APPLIED'): 14, ('ETHUSDT', 'REST', True, 'APPLIED'): 8, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 4}
+DIAG-B2 hub store= 130795741607440 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 461602614035
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {('BTCUSDT', 'REST', True, 'APPLIED'): 6, ('BTCUSDT', 'REST', True, 'REGRESSION'): 2, ('BTCUSDT', 'STREAM', False, 'APPLIED'): 14, ('ETHUSDT', 'REST', True, 'APPLIED'): 8, ('ETHUSDT', 'STREAM', False, 'APPLIED'): 4}
+DIAG-B2 hub store= 130795741607440 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 461602614035
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 461602614035 store= 130795741607440
+DIAG-C5 observe ok kind= STATE wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.379351 elapsed_ms= 366.554129
+DIAG-C5 observe ok kind= NativePaperConfigurationWork wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29999.903049 elapsed_ms= 301.369639
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.88561 elapsed_ms= 101.073347
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795164884303) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 466558953998 store= 130795447732080
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795164884334) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 461602614035 store= 130795741607440
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795164884303) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 466558953998 store= 130795447732080
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795164885396) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 466558953998 store= 130795447732080
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795164885396) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 461602614035 store= 130795741607440
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795164885396) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 466558953998 store= 130795447732080
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.856599 elapsed_ms= 100.239151
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29907.537381 elapsed_ms= 109.094343
+DIAG-C5 observe ok kind= READ wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.904784 elapsed_ms= 162.974419
+DIAG-C risk._evaluate_fault stage= collection caller= _decide:2328 exc= PaperFundingUnavailableError('PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE')
+DIAG-C fault-tb ['engine.py:_decide:2315', 'inputs.py:collect:1556', 'inputs.py:_collect:1625', 'inputs.py:_read:2012', 'inputs.py:_instrument:2065', 'test_native_paper_order_records.py:funding:2063', 'paper_funding.py:capture:383', 'paper_funding.py:<genexpr>:383', 'paper_funding.py:_forecast:244']
+DIAG-C5 observe ok kind= DECISION wait_ms= 30000 job_wait_ms= 30000 deadline_minus_start_ms= 29998.825531 elapsed_ms= 750.65436
+DIAG-C exec._answered refusal= None answer= ('REJECTED', ['RISK.CALC_FAILURE'], False)
+DIAG-C exec.submit preconditions code= RISK.CALC_FAILURE
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+2 failed in 76.34s (0:01:16)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T08:52:11.052251+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 277892, "steps": {"snapshot": {"exit": 0, "seconds": 79.8, "tail": "{\"files\": 2602, \"directories\": 203, \"skipped\": 0}", "files": 2602, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 78.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+RED DIAG-PATHNEXT-3a22a1a4-B: pytest-B: 4 finding(s)

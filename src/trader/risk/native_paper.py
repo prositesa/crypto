@@ -611,6 +611,31 @@ def prepare_native_paper_entry(
     if type(context) is not DecisionContextV3:
         raise InvalidCommit("native PAPER entry requires its original v3 context")
     supplied = context.payload.decision.inputs.native_paper
+    try:  # DIAG
+        _dthen = supplied.economic_source.validated_originals()[0]
+        _dnow = source.economic_source.validated_originals()[0]
+
+        def _dflat(prefix: str, x: object, y: object, out: list[str], depth: int = 0) -> None:
+            if x == y:
+                return
+            fx = getattr(type(x), "model_fields", None)
+            if fx is not None and type(x) is type(y) and depth < 4:
+                for name in fx:
+                    _dflat(prefix + "." + name, getattr(x, name), getattr(y, name), out, depth + 1)
+                return
+            if isinstance(x, tuple) and isinstance(y, tuple) and len(x) == len(y) and depth < 4:
+                for i, (ix, iy) in enumerate(zip(x, y, strict=True)):
+                    _dflat(prefix + f"[{i}]", ix, iy, out, depth + 1)
+                return
+            out.append(prefix + " then=" + repr(x)[:120] + " now=" + repr(y)[:120])
+
+        _dout: list[str] = []
+        _dflat("cut", _dthen, _dnow, _dout)
+        print("DIAG-EC economic diffs", len(_dout), flush=True)
+        for _dline in _dout[:40]:
+            print("DIAG-EC  ", _dline, flush=True)
+    except Exception as _dexc:  # noqa: BLE001  DIAG
+        print("DIAG-EC failed", repr(_dexc)[:300], flush=True)
     if type(supplied) is not NativePaperSourceV2 or canonical_bytes(
         supplied.economic_source.model_dump()
     ) != canonical_bytes(source.economic_source.model_dump()):

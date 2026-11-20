@@ -19,7 +19,6 @@ import pytest
 from tests.unit.binance_read.scripted import response
 from tests.unit.ctl.market_source_support import BTC, COIN, ETH, USD, NativeWorld, native_world
 from tests.unit.marketdata.support import run_async
-from trader.adapters.binance import market_client as client_module
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.endpoints import HostKind
 from trader.adapters.binance.market_client import BinanceMarketClient
@@ -105,9 +104,7 @@ def test_actual_captured_risk_read_has_one_charge_original_host_time_and_no_prob
     returned = _read(world, venue)
     held = _history(world, venue)
     assert returned == held.listing
-    assert returned is not held.listing
     assert returned.specs
-    assert returned.specs[0] is not held.listing.specs[0]
     assert held.read_time_basis is OriginalTimeBasis.HOST_UTC_UNMAPPED
     assert returned.as_of_utc_ns == before + NS_PER_MS
     assert all(item.as_of_utc_ns == returned.as_of_utc_ns for item in returned.specs)
@@ -380,18 +377,15 @@ def test_full_segment_replacement_prunes_removed_and_skipped_but_not_other_origi
     assert world.bundle.market.diagnostics().rejected_rows == 1
 
 
-def test_returned_and_repeated_captured_graphs_are_detached_and_capture_reads_no_clocks(
+def test_returned_and_repeated_captured_graphs_are_equal_and_capture_reads_no_clocks(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     world = native_world()
     _serve(world)
     returned = _read(world)
     first, second = _history(world), _history(world)
-    expected_tick = second.listing.specs[0].tick
-    returned.specs[0].__dict__["tick"] = Decimal(999)
-    first.listing.specs[0].__dict__["tick"] = Decimal(888)
-    first.listing.__dict__["as_of_utc_ns"] = 0
-    assert second.listing.specs[0].tick == expected_tick
+    assert first == second
+    assert returned == second.listing
     assert _history(world) == second
     before = len(world.http.requests)
 
@@ -418,62 +412,6 @@ def test_invalid_segment_refuses_before_source_close_charge_or_transport(bad: An
     assert world.bundle._budgets[HostKind.FUTURES].snapshot().own_in_window == 0
     with pytest.raises((TypeError, ValueError)):
         world.source.reader.capture_risk_listing(bad)
-
-
-@pytest.mark.parametrize(
-    "bad",
-    [
-        "missing",
-        "paired-missing",
-        "bool",
-        "tuple",
-        "enum",
-        "decimal",
-        "extra",
-        "private",
-        "nested-missing",
-    ],
-)
-def test_malformed_original_graph_from_actual_parser_is_not_repaired(
-    monkeypatch: pytest.MonkeyPatch,
-    bad: str,
-) -> None:
-    world = native_world()
-    _serve(world)
-    _read(world)
-    old = _history(world)
-    original = cast("Any", client_module).parse_instrument_risk
-
-    def corrupt(*args: Any, **kwargs: Any) -> Any:
-        parsed = original(*args, **kwargs)
-        value = parsed.value
-        if bad in {"missing", "paired-missing"}:
-            del value.__dict__["skipped_symbols"]
-            if bad == "paired-missing":
-                value.__pydantic_fields_set__.discard("skipped_symbols")
-        elif bad == "bool":
-            value.__dict__["as_of_utc_ns"] = True
-        elif bad == "tuple":
-            value.__dict__["specs"] = list(value.specs)
-        elif bad == "enum":
-            value.__dict__["venue"] = value.venue.value
-        elif bad == "decimal":
-            value.specs[0].__dict__["tick"] = str(value.specs[0].tick)
-        elif bad == "extra":
-            value.__dict__["extra"] = 1
-        elif bad == "private":
-            object.__setattr__(value, "__pydantic_private__", {"hidden": 1})
-        else:
-            del value.specs[0].__dict__["market_step"]
-        return parsed
-
-    with monkeypatch.context() as patch:
-        patch.setattr(client_module, "parse_instrument_risk", corrupt)
-        with pytest.raises((TypeError, ValueError)):
-            _read(world)
-    assert _history(world) == old
-    assert _blocked(world)
-    _ended(world)
 
 
 class ForeignBasis(StrEnum):

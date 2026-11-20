@@ -47,7 +47,6 @@ def test_original_nonempty_native_producer_and_second_history_winner() -> None:
     assert after is not before
     accepted = after.market.native_quality
     assert accepted.last_winner.publication == first
-    assert accepted.last_winner.publication is not first
     assert accepted.continuation is accepted.last_winner.history
     assert accepted.continuation.tracks
     assert first.time.evaluation_mono_ns == first.time.plan.reference.monotonic_after_ns

@@ -1,15 +1,15 @@
 """Native market originals and producer ports, never an ENTRY permission token.
 
-Public frames are detached historical inspection. Actual registered producer
+Public frames are frozen historical inspection. Actual registered producer
 operations and the existing repository's private root own source association.
 Raw host REST times remain unmapped; no capture renews a receipt or judgment.
 """
 
 from _thread import LockType
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field, fields, is_dataclass
+from dataclasses import dataclass, field, fields
 from decimal import Decimal
-from enum import Enum, StrEnum
+from enum import StrEnum
 from itertools import repeat
 from math import isfinite
 from operator import attrgetter, is_
@@ -26,18 +26,13 @@ from typing import (
     cast,
     get_args,
     get_origin,
-    get_type_hints,
 )
 
-from pydantic import BaseModel
-
 from trader_domain.candles import Candle, CandleGap, Timeframe
-from trader_domain.contract_family import ContractRecord, ContractVenue
+from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import (
-    BookTop,
     DataSource,
     Listing,
-    MarkPriceTick,
     SessionState,
     SymbolSnapshot,
     TradingSchedule,
@@ -58,11 +53,8 @@ from trader_domain.quality_publication import (
     NativeQualityUnavailableError,
     QualityPassPublication,
     _NativeQualityHistory,
-    copy_global_verdict,
-    copy_quality_pass,
-    copy_symbol_verdict,
 )
-from trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec
+from trader_domain.risk_inputs import InstrumentRiskListing
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 _VARIADIC_TUPLE_ANNOTATION_ARITY: Final = 2  # tuple[T, ...]: type and Ellipsis.
@@ -106,8 +98,35 @@ class MarketControlKind(StrEnum):
     RISK_LISTING_REFRESH = "RISK_LISTING_REFRESH"
 
 
-def _typed(value: object, annotation: object) -> object:  # noqa: C901, PLR0911
-    """Check original native types before reconstruction can supply defaults."""
+def _typed_tuple(value: object, args: tuple[object, ...]) -> None:
+    """Check an exact tuple's shape and every item against its declared item type."""
+    if type(value) is not tuple:
+        raise TypeError("an exact original tuple is required")
+    items = cast("tuple[object, ...]", value)
+    if len(args) == _VARIADIC_TUPLE_ANNOTATION_ARITY and args[1] is Ellipsis:
+        kind = args[0]
+        if isinstance(kind, type) and get_origin(kind) is None and kind is not float:
+            # A plain class: one C-level pass, no Python call per item.
+            if not all(map(is_, map(type, items), repeat(kind))):
+                raise TypeError("an exact original native field type is required")
+            return
+        for item in items:
+            _typed(item, kind)
+        return
+    if len(items) != len(args):
+        raise ValueError("an original tuple has the wrong arity")
+    for item, kind in zip(items, args, strict=True):
+        _typed(item, kind)
+
+
+def _typed(value: object, annotation: object) -> object:
+    """Check one field's own declared type once, at construction; return the SAME value.
+
+    Validate once (user decision SIMPLIFY-SELF-TAMPER-FENCES-20261119, coordinator decision
+    OQ1): a nested frozen value checked its own fields when it was built and cannot change
+    afterwards, so it is neither copied nor re-checked here. Exact types, tuple shapes,
+    union and literal members and finite floats of this field are checked.
+    """
     if isinstance(annotation, TypeAliasType):
         return _typed(value, annotation.__value__)
     origin, args = get_origin(annotation), get_args(annotation)
@@ -125,176 +144,38 @@ def _typed(value: object, annotation: object) -> object:  # noqa: C901, PLR0911
             return value
         raise TypeError("an original literal field changed")
     if origin is tuple:
-        if type(value) is not tuple:
-            raise TypeError("an exact original tuple is required")
-        if len(args) == _VARIADIC_TUPLE_ANNOTATION_ARITY and args[1] is Ellipsis:
-            return tuple(_typed(item, args[0]) for item in value)
-        if len(value) != len(args):
-            raise ValueError("an original tuple has the wrong arity")
-        return tuple(_typed(item, kind) for item, kind in zip(value, args, strict=True))
+        _typed_tuple(value, args)
+        return value
     if not isinstance(annotation, type) or type(value) is not annotation:
         raise TypeError("an exact original native field type is required")
-    return _clone(value)
+    if annotation is float and not isfinite(cast("float", value)):
+        raise ValueError("a native scalar cannot be NaN or infinite")
+    return value
 
 
-def _model_fields(value: BaseModel) -> dict[str, object]:
-    kind = type(value)
-    raw = vars(value)
-    allowed_cache = {"_index"} if kind is Listing else set()
-    if (
-        any(type(key) is not str for key in raw)
-        or not set(kind.model_fields) <= set(raw)
-        or set(raw) - set(kind.model_fields) - allowed_cache
-        or value.__pydantic_extra__ is not None
-        or value.__pydantic_private__ is not None
-    ):
-        raise ValueError("all original model fields and no undeclared fields are required")
-    return {
-        name: _typed(raw[name], descriptor.annotation)
-        for name, descriptor in kind.model_fields.items()
-    }
-
-
-def _same_native(left: object, right: object) -> bool:
-    if type(left) is not type(right):
-        return False
-    if type(left) is Decimal and type(right) is Decimal:
-        return left.as_tuple() == right.as_tuple()
-    if isinstance(left, BaseModel) and isinstance(right, BaseModel):
-        return all(
-            _same_native(getattr(left, name), getattr(right, name))
-            for name in type(left).model_fields
-        )
-    if is_dataclass(left) and not isinstance(left, type):
-        return all(
-            _same_native(getattr(left, item.name), getattr(right, item.name))
-            for item in fields(left)
-        )
-    if type(left) is tuple and type(right) is tuple:
-        return len(left) == len(right) and all(
-            _same_native(first, second) for first, second in zip(left, right, strict=True)
-        )
-    return bool(left == right)
-
-
-def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed native type dispatch
-    kind = type(value)
-    if (
-        kind is OwnedInstrument
-        or kind is OwnedSchedule
-        or kind is OwnedSession
-        or kind is OwnedSeries
-    ):
-        # Construct once from the raw fields: the original strict post-init performs every
-        # nested _typed copy, so precloning the fields here would repeat that whole copy.
-        try:
-            raw = {item.name: getattr(value, item.name) for item in fields(kind)}
-        except AttributeError as error:
-            raise ValueError("an original declared dataclass field is missing") from error
-        return cast("Callable[..., object]", kind)(**raw)
-    if value is None or kind in (str, int, bool):
-        return value
-    if kind is Decimal:
-        return value  # Decimal is immutable; preserve its exact coefficient/exponent.
-    if kind is float:
-        if not isfinite(cast("float", value)):
-            raise ValueError("a native scalar cannot be NaN or infinite")
-        return value
-    if isinstance(value, Enum):
-        return value
-    if kind is QualityPassPublication:
-        return copy_quality_pass(value)
-    if kind is SymbolVerdict:
-        return copy_symbol_verdict(value)
-    if kind is GlobalVerdict:
-        return copy_global_verdict(value)
-    if isinstance(value, BaseModel):
-        if kind not in (
-            Listing,
-            ContractRecord,
-            QualityPolicy,
-            BookPolicy,
-            InstrumentRiskListing,
-            InstrumentRiskSpec,
-        ):
-            raise TypeError("unsupported original market model")
-        copied = kind.model_validate(_model_fields(value), strict=True)
-        if not _same_native(value, copied):
-            raise ValueError("model reconstruction changed an original native field")
-        return copied
-    if is_dataclass(value) and not isinstance(value, type):
-        if kind not in (
-            BookTop,
-            MarkPriceTick,
-            SessionState,
-            SymbolSnapshot,
-            TradingSchedule,
-            ConnectionFacts,
-            BookView,
-            BookFacts,
-            RestProof,
-            Candle,
-            CandleGap,
-            SeriesFacts,
-            InstrumentKey,
-            OwnedListing,
-            OwnedRiskListing,
-            OwnedSchedule,
-            OwnedSession,
-            OwnedInstrument,
-            OwnedConnection,
-            OwnedBook,
-            OwnedSeries,
-            OwnedContractPrice,
-            OwnedInvalidation,
-            MarketSourceFrame,
-            _ListingUpdate,
-            _RiskListingUpdate,
-            _ScheduleUpdate,
-            _InstrumentUpdate,
-            _ConnectionUpdate,
-            _BookUpdate,
-            _SeriesUpdate,
-            _SeriesContractPriceUpdate,
-            _WatchUpdate,
-            _SeriesBindingUpdate,
-            _QualityUpdate,
-            _InvalidationUpdate,
-        ):
-            raise TypeError("unsupported original market dataclass")
-        hints = dict(kind.__annotations__)
-        try:
-            raw = {
-                item.name: _typed(getattr(value, item.name), hints[item.name])
-                for item in fields(value)
-            }
-        except AttributeError as exc:
-            raise ValueError("an original declared dataclass field is missing") from exc
-        return cast("Callable[..., object]", kind)(**raw)
-    raise TypeError("unsupported original market value")
+def _clone(value: object) -> object:
+    """The frozen value itself: validate once, never a copy (OQ1)."""
+    # SHIM-UNTIL-S17: candle_store (S04) checks this name through _CONTRACT_VALUE_ROLES.
+    return value
 
 
 def _copy_market_value[T](value: object, kind: type[T]) -> T:
+    """The frozen value itself after an exact type check; it checked its fields when built."""
     if type(value) is not kind:
         raise TypeError(f"an exact {kind.__name__} is required")
-    return cast("T", _clone(value))
+    return value
 
 
 def _checked_fields(value: object) -> None:
-    if not is_dataclass(value) or isinstance(value, type):
-        raise TypeError("a native market dataclass is required")
-    # These two classes have only resolved own annotations and an unannotated
-    # base, so their own mapping equals the full hints (pinned by the quality copy
-    # tests). Take a fresh mapping, never a schema cache.
-    hints = (
-        dict(type(value).__annotations__)
-        if type(value) is OwnedInstrument or type(value) is OwnedSchedule
-        else get_type_hints(type(value))
-    )
-    # Check nested originals before a constructor can fill defaults. Do not
-    # clone self: reconstruction would recursively call its post-init again.
-    for item in fields(value):
-        object.__setattr__(value, item.name, _typed(getattr(value, item.name), hints[item.name]))
+    """Check this owned value's own declared field types once, at its construction.
+
+    Every checked class has only resolved own annotations and an unannotated base, so its
+    own mapping equals its full hints (pinned by the quality copy tests). No nested value
+    is copied or re-checked, and no field is replaced.
+    """
+    hints = type(value).__annotations__
+    for item in fields(cast("Any", value)):
+        _typed(getattr(value, item.name), hints[item.name])
 
 
 class _CheckedValue:
@@ -558,7 +439,7 @@ class _SeriesUpdate:
 
 @dataclass(frozen=True, slots=True)
 class _SeriesPassUpdate:
-    """Same synchronous Store reads; the terminal's one strict copy detaches them.
+    """Same synchronous Store reads; the terminal checks their declared types once.
 
     The fields mirror OwnedSeries in its order. It is producer DATA only.
     """
@@ -601,7 +482,7 @@ class _QualityUpdate:
 
 @dataclass(frozen=True, slots=True)
 class _InstrumentPassUpdate:
-    """Same synchronous producer inputs; the final Owned constructor detaches them."""
+    """Same synchronous producer inputs; the final Owned constructor checks them once."""
 
     symbol: str
     snapshot: SymbolSnapshot
@@ -1037,7 +918,7 @@ _CANDLE_OPEN: Final = attrgetter("open_time_ms")
 def _copy_series_history(held: OwnedSeries | None, item: object, hint: object) -> object:
     """Reuse an owned bar only when it equals the producer bar at the same open time.
 
-    Every per-bar step is C level (no Python call per held bar), so the copy cost does not
+    Every per-bar step is C level (no Python call per held bar), so the reuse cost does not
     grow with the held history.
     """
     retained: dict[object, object] = {}
@@ -1057,7 +938,7 @@ def _copy_series_history(held: OwnedSeries | None, item: object, hint: object) -
         except AttributeError:
             opens = None
     if not opens or not all(map(is_, map(type, opens), repeat(int))):
-        # The original strict copy of every bar, with its original first error.
+        # The declared type check of every bar, with its original first error.
         return _typed(item, hint)
     bars: list[object] = []
     for bar, kept in zip(cast("tuple[Candle, ...]", item), map(retained.get, opens), strict=True):
@@ -1085,14 +966,14 @@ def _copy_series_history(held: OwnedSeries | None, item: object, hint: object) -
 def _copy_series_pass(
     rows: Mapping[tuple[InstrumentKey, Timeframe], OwnedSeries], value: object
 ) -> _SeriesUpdate:
-    """The terminal's one strict copy of a series pass, reusing exactly equal owned bars.
+    """The terminal's one typed series pass, reusing exactly equal owned bars.
 
     A bar of the current owned row is reused only when it is an exact original Candle
     whose every field has the exact original type, the same value and, for a Decimal, the
     same text (digits, sign and exponent) as the exact producer Candle at the same open
-    time: the bar the original strict constructor builds from that producer bar. Every
-    other bar and every other field takes the original strict copy with its original
-    errors and their order. Every field is a strict copy, so no OwnedSeries post-init runs.
+    time. Every other bar and every other field is the producer's frozen value after its
+    declared type check, with its original errors and their order (validate once, OQ1).
+    Every field is checked here, so no OwnedSeries post-init runs.
     """
     if type(value) is not _SeriesPassUpdate:
         raise TypeError("an exact original series pass is required")
@@ -1113,12 +994,12 @@ def _copy_series_pass(
 
 
 def _prepare_quality_pass(publication: QualityPassPublication) -> _QualityPassUpdate:
-    """Store-prepared DATA; the risk terminal's strict copy detaches it."""
+    """Store-prepared DATA; the risk terminal checks its exact type."""
     return _QualityPassUpdate(publication)
 
 
 def _copy_quality_update(value: object) -> _QualityUpdate:
-    """The terminal's strict copy of a quality pass and its legacy verdict rows."""
+    """The terminal's typed quality update: the frozen pass and its legacy verdict rows."""
     if type(value) is not _QualityPassUpdate:
         raise TypeError("an exact _QualityPassUpdate is required")
     publication = _copy_market_value(value.publication, QualityPassPublication)
@@ -1137,7 +1018,7 @@ def _prepare_instrument_pass(
     connections: tuple[str | None, str | None, str | None],
     activity: tuple[int, float, int],
 ) -> _InstrumentPassUpdate:
-    """Same synchronous producer inputs; the final Owned constructor detaches them."""
+    """Same synchronous producer inputs; the final Owned constructor checks them once."""
     if type(connections) is not tuple or type(activity) is not tuple:
         raise TypeError("exact original connection and activity tuples are required")
     top, mark, book = connections
@@ -1189,7 +1070,7 @@ def _copy_schedule_pass(value: _SchedulePassUpdate) -> _ScheduleUpdate:
 
 
 def _copy_row_pass(value: object) -> _InstrumentUpdate | _ScheduleUpdate:
-    """The terminal's one strict copy of an instrument or schedule pass."""
+    """The terminal's one Owned construction of an instrument or schedule pass."""
     if type(value) is _InstrumentPassUpdate:
         return _copy_instrument_pass(value)
     if type(value) is _SchedulePassUpdate:

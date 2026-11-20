@@ -692,7 +692,7 @@ def test_native_quality_is_closed_before_the_first_clock_callback_and_failure(
     assert world.hub._store.capture_quality_pass() == old_local
 
 
-def test_history_capture_is_detached_and_does_not_read_or_rejudge_current_time(
+def test_history_capture_does_not_read_or_rejudge_current_time(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     world = native_world()
@@ -710,7 +710,6 @@ def test_history_capture_is_detached_and_does_not_read_or_rejudge_current_time(
     first, second = world.capture(), world.capture()
     assert first == second == before
     assert first is not second
-    assert first.quality is not second.quality
 
 
 def test_native_candle_binding_requires_exact_original_source_and_retained_handler() -> None:

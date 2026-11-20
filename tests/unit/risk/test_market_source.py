@@ -6,7 +6,6 @@ certificate, current-source replay, durable restoration or source authentication
 
 import sys
 from dataclasses import fields, replace
-from fractions import Fraction
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -23,7 +22,6 @@ from trader_domain.market_source import (
     MarketControlKind,
     MarketSourceFrame,
     MarketSourcePublishStatus,
-    OwnedListing,
     _SourceFamily,
 )
 from trader_domain.venues import InstrumentKey
@@ -285,10 +283,10 @@ def test_copy_failure_before_source_swap_never_installs_the_candidate(
     world.load()
     repo = world.bundle.repository
     finance, clock = world.finance(), repo._capture_root().clock
-    # An instrument update is copied through the raw pass
+    # An instrument update is built through the raw pass
     # (_copy_row_pass -> _copy_instrument_pass), not _copy_market_value.
-    # Fail inside that actual copy at its first model field read.
-    original = domain_market_source._model_fields
+    # Fail inside that actual construction at its own field check.
+    original = domain_market_source._checked_fields
     copy_code = domain_market_source._copy_instrument_pass.__code__
     failures: list[str] = []
 
@@ -303,7 +301,7 @@ def test_copy_failure_before_source_swap_never_installs_the_candidate(
         failures.append(type(value).__name__)
         raise ValueError("source-copy-failure")
 
-    monkeypatch.setattr(domain_market_source, "_model_fields", fail)
+    monkeypatch.setattr(domain_market_source, "_checked_fields", fail)
     with pytest.raises(ValueError, match="source-copy-failure"):
         _top(world)
     assert len(failures) == 1
@@ -319,72 +317,6 @@ def test_every_public_frame_field_is_required_even_when_its_value_is_nullable(fi
     del values[field]
     with pytest.raises(TypeError):
         MarketSourceFrame(**values)
-
-
-@pytest.mark.parametrize("forgery", ["missing", "paired", "extra", "bool", "fraction"])
-def test_original_policy_fields_are_checked_before_default_repair(forgery: str) -> None:
-    frame = native_world().capture()
-    policy = frame.quality_policy
-    name = next(name for name, value in vars(policy).items() if type(value) is int)
-    if forgery in {"missing", "paired"}:
-        policy.__dict__.pop(name)
-        if forgery == "paired":
-            policy.__pydantic_fields_set__.discard(name)
-    elif forgery == "extra":
-        policy.__dict__["undeclared"] = 1
-    else:
-        policy.__dict__[name] = True if forgery == "bool" else Fraction(1)
-    with pytest.raises((TypeError, ValueError)):
-        replace(frame)
-
-
-@pytest.mark.parametrize("forgery", ["missing", "bool", "enum", "extra"])
-def test_original_listing_graph_is_not_silently_repaired(forgery: str) -> None:
-    world = native_world()
-    world.load()
-    row = world.capture().listings[0]
-    listing = row.listing
-    if forgery == "missing":
-        listing.__dict__.pop("fetched_utc_ns")
-        listing.__pydantic_fields_set__.discard("fetched_utc_ns")
-    elif forgery == "extra":
-        listing.__dict__["extra"] = 1
-    elif forgery == "bool":
-        listing.__dict__["fetched_utc_ns"] = True
-    else:
-        listing.__dict__["venue"] = listing.venue.value
-    with pytest.raises((TypeError, ValueError)):
-        OwnedListing(listing, row.accepted_mono_ns, row.read_time_basis)
-
-
-def test_caller_and_two_outward_captures_have_independent_nested_originals() -> None:
-    world = native_world()
-    world.load()
-    _top(world)
-    first, second, pristine = world.capture(), world.capture(), world.capture()
-    first.quality_policy.__dict__["max_age_top_ms"] = 1
-    first.listings[0].listing.records[0].__dict__["symbol"] = "FORGED"
-    snapshot = next(
-        item.snapshot for item in first.instruments if item.snapshot.record.symbol == BTC
-    )
-    assert snapshot.top is not None
-    object.__setattr__(snapshot, "top", None)
-    assert second == pristine == world.capture()
-    assert first != pristine
-
-
-def test_mutating_the_actual_local_producer_graph_does_not_rewrite_owned_history() -> None:
-    world = native_world()
-    world.load()
-    _top(world)
-    pristine = world.capture()
-    actual = world.hub._store.snapshot(BTC)
-    assert actual is not None
-    assert actual.top is not None
-    actual.record.__dict__["symbol"] = "FORGED"
-    object.__setattr__(actual, "top", None)
-    world.hub._policy.__dict__["max_age_top_ms"] = 1
-    assert world.capture() == pristine
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,140 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation -s --tb=short
+DIAG-W writer job core.db trader.store.runtime ExecutionStoreRuntime.startup_call.<locals>.loaned ms= 184.4 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.initialize_native_risk.<locals>.initialize ms= 300.1 depth= 1
+DIAG-Q pnd.start 1269823 retained-job_0
+DIAG-Q pnd.checked 1269824 retained-job_0
+DIAG-P publish NativePaperWorkKind.STATE checked 0 ms
+DIAG-P publish NativePaperWorkKind.STATE synced 8 ms
+DIAG-P publish NativePaperWorkKind.STATE captured 28 ms
+DIAG-P publish NativePaperWorkKind.STATE calculated 50 ms
+DIAG-P publish NativePaperWorkKind.STATE admitted 57 ms
+DIAG-P publish NativePaperWorkKind.STATE full 90 ms
+DIAG-P publish NativePaperWorkKind.STATE resynced 205 ms
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 205.6 depth= 1
+DIAG-Q pnd.job_returned 1270031 retained-job_0
+DIAG-Q pnd.end 1270031 retained-job_0
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_configuration.<locals>.publish ms= 275.2 depth= 1
+DIAG-S paper verdict BTCUSDT FRESH own= FRESH status= PASS gate_open= True book_judged= True tail= , evidence=(('deviation_cbps', 270),), enter_hold_ms=0), InputVerdict(kind=<InputKind.BOOK: 'BOOK'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=1272487370414, evidence=(('resyncs', 0), ('mismatch_streak', 0), ('verify_age_ms', 1)), enter_hold_ms=0), InputVerdict(kind=<InputKind.CANDLES: 'CANDLES'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=1272487370414, evidence=(('frames', 3),), enter_hold_ms=0)), reasons=(), gate_open=True, ntc_codes=(), as_of_mono_ns=1273510025698, book_judged=True)
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 381.7 depth= 1
+DIAG-Q dec.start 1274328 MainThread
+DIAG-Q dec.collect 1274331 MainThread
+DIAG-C2 collect native= True preview_guard= False reason= '' facts= PaperNativeGuardFacts ceiling= True now= 1795177948550026338 as_of= 1795177947795778234 age_ns= 754248104 max_age_ns= 3000000000 ceiling_sha_eq= True stage_a= True sel_guard= True sel_origin= True sel_note= native PAPER same-cut GR1
+DIAG-Q dec.collected 1274535 MainThread
+DIAG-Q dec.bound 1274535 MainThread
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1267026338 top_age= 172513285 price_max= 4000000000 depth_age= 1262870956 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1267026338 top_age= 172513285 price_max= 4000000000 depth_age= 1262870956 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1267026338 top_age= 172513285 price_max= 4000000000 depth_age= 1262870956 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1267026338 top_age= 172513285 price_max= 4000000000 depth_age= 1262870956 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-Q dec.judged 1276093 MainThread
+DIAG-T attempt 0 decide_ms= 1765 step= _Unit
+DIAG-Q ca.start 1276094 MainThread
+DIAG-Q ca.work_built 1276105 MainThread
+DIAG-Q pnd.start 1276142 retained-job_0
+DIAG-Q pnd.checked 1276163 retained-job_0
+DIAG-Q pnd.pre_generation 1276171 retained-job_0
+DIAG-Q pnd.pre_executable 1276181 retained-job_0
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1267026338 top_age= 172513285 price_max= 4000000000 depth_age= 1262870956 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-Q pnd.post_executable 1276701 retained-job_0
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1267026338 top_age= 172513285 price_max= 4000000000 depth_age= 1262870956 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-P publish NativePaperWorkKind.DECISION checked 327 ms
+DIAG-P publish NativePaperWorkKind.DECISION synced 342 ms
+DIAG-P publish NativePaperWorkKind.DECISION captured 353 ms
+DIAG-S stale-branch coordinate_moved= False observed_ne= False
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1267026338 top_age= 172513285 price_max= 4000000000 depth_age= 1262870956 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-P publish NativePaperWorkKind.DECISION calculated 1063 ms
+DIAG-P publish NativePaperWorkKind.DECISION admission 1078 ms
+DIAG-T commit ages_ms decided_at_to_commit= 3313 mark= 4387 top= 3486 volume= 4580 depth= 4576 price_max_ms= 4000
+DIAG-S commit_admission reason= PRICE_FACT_AGED
+DIAG-P publish NativePaperWorkKind.DECISION stale 1089 ms
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 1089.8 depth= 1
+DIAG-Q pnd.job_returned 1277791 retained-job_0
+DIAG-Q pnd.end 1277798 retained-job_0
+DIAG-Q ca.published 1277802 MainThread
+DIAG-S settle outcome= Stale commit_ms= 1710
+DIAG-Q dec.start 1277804 MainThread
+DIAG-Q dec.collect 1277807 MainThread
+DIAG-C2 collect native= True preview_guard= False reason= '' facts= PaperNativeGuardFacts ceiling= True now= 1795177952030097613 as_of= 1795177947795778234 age_ns= 4234319379 max_age_ns= 3000000000 ceiling_sha_eq= True stage_a= True sel_guard= False sel_origin= False sel_note= guard facts: PAPER unavailable (stale)
+DIAG-Q dec.collected 1278017 MainThread
+DIAG-Q dec.bound 1278018 MainThread
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= None top_age= 62948267 price_max= 4000000000 depth_age= 4742942231 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-C _GateRun.run sites= ['guard:1686'] codes= ['RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'] notes= ['guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)']
+DIAG-C _verdict ['_increase:1962', '_decide:2357', '_judge:2396', 'evaluate:1012', '_evaluate_increasing:1160'] codes= ['RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'] notes= ('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)') exc= None
+DIAG-Q dec.judged 1278056 MainThread
+DIAG-T attempt 1 decide_ms= 252 step= _Unit
+DIAG-Q ca.start 1278057 MainThread
+DIAG-Q ca.work_built 1278064 MainThread
+DIAG-Q pnd.start 1278080 retained-job_0
+DIAG-Q pnd.checked 1278082 retained-job_0
+DIAG-P publish NativePaperWorkKind.DECISION checked 0 ms
+DIAG-P publish NativePaperWorkKind.DECISION synced 14 ms
+DIAG-P publish NativePaperWorkKind.DECISION captured 44 ms
+DIAG-S stale-branch coordinate_moved= False observed_ne= False
+DIAG-P publish NativePaperWorkKind.DECISION calculated 62 ms
+DIAG-P publish NativePaperWorkKind.DECISION admitted 64 ms
+DIAG-P publish NativePaperWorkKind.DECISION full 241 ms
+DIAG-P publish NativePaperWorkKind.DECISION resynced 615 ms
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 615.8 depth= 1
+DIAG-Q pnd.job_returned 1278707 retained-job_0
+DIAG-Q pnd.end 1278707 retained-job_0
+DIAG-Q ca.published 1278710 MainThread
+DIAG-S settle outcome= Committed commit_ms= 655
+DIAG-E evaluate ms= 4385.4 loop decodes= 29 encodes= 58 decode_ms= 433.7 encode_ms= 129.6
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2105 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2511 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3057
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2116 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2511 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3057
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2117 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2511 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2105 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2511 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3057
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2116 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2511 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3057
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2117 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2511 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2105 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2511 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2116 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2511 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2117 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2511 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2105 < risk_replay.py:to_bytes:1064 < engine.py:_record_of:2513 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3057 < test_native_paper_order_records.py:scenario:2740
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2116 < risk_replay.py:to_bytes:1064 < engine.py:_record_of:2513 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3057 < test_native_paper_order_records.py:scenario:2740
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2117 < risk_replay.py:to_bytes:1064 < engine.py:_record_of:2513 < engine.py:_unit:2451 < engine.py:_judge:2407 < engine.py:_decide:2357 < engine.py:_increase:1962 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3057
+DIAG-S paper verdict BTCUSDT LAGGING own= FRESH status= WARN gate_open= True book_judged= True tail= _ms=0), InputVerdict(kind=<InputKind.BOOK: 'BOOK'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=1272487370414, evidence=(('resyncs', 0), ('mismatch_streak', 0), ('verify_age_ms', 78)), enter_hold_ms=0), InputVerdict(kind=<InputKind.CANDLES: 'CANDLES'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=1272487370414, evidence=(('frames', 3),), enter_hold_ms=0)), reasons=(<Reason.LAG_ABOVE_WARN: 'MD-05.LAG_ABOVE_WARN'>,), gate_open=True, ntc_codes=(), as_of_mono_ns=1278168849117, book_judged=True)
+DIAG-G loop lag ticks= 6 max_ms= 1638.8 p99_ms= 1638.8 p50_ms= 6.5
+DIAG-G loop lag ticks= 11 max_ms= 985.2 p99_ms= 985.2 p50_ms= 5.1
+F
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2789: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2740: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3062: in _submit_or_preserve_refusal
+    await _observe_market_as_production(chain, deadline)
+tests/unit/service/test_native_paper_order_records.py:3005: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2178: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2329: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:721: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:661: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:109: in observation
+    raise ValueError("Phase3 market verdict does not permit current Paper matching")
+E   ValueError: Phase3 market verdict does not permit current Paper matching
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+1 failed in 20.62s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T12:30:17.842770+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 284792, "steps": {"snapshot": {"exit": 0, "seconds": 111.6, "tail": "{\"files\": 2606, \"directories\": 203, \"skipped\": 0}", "files": 2606, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 23.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8", "lines": ["E   ValueError: Phase3 market verdict does not permit current Paper matching"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+RED DIAG-PATHNEXT-3b52a92a-B: pytest-B: 3 finding(s)

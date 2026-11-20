@@ -1,0 +1,48 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_fresh_facts_at_recheck.py --tb=short
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_recheck_after_a_slow_judge_uses_a_fresh_observation ___________
+tests/unit/service/test_fresh_facts_at_recheck.py:76: in test_recheck_after_a_slow_judge_uses_a_fresh_observation
+    assert calls == ["admit", "observe", "evaluate", "observe", "recheck"]
+E   AssertionError: assert ['admit', 'observe', 'evaluate', 'recheck'] == ['admit', 'observe', 'evaluate', 'observe', 'recheck']
+E     
+E     At index 3 diff: 'recheck' != 'observe'
+E     Right contains one more item: 'recheck'
+E     
+E     Full diff:
+E       [
+E           'admit',
+E           'observe',
+E           'evaluate',
+E     -     'observe',
+E           'recheck',
+E       ]
+__________ test_a_genuinely_stale_market_still_refuses_at_the_recheck __________
+tests/unit/service/test_fresh_facts_at_recheck.py:82: in test_a_genuinely_stale_market_still_refuses_at_the_recheck
+    assert calls == ["admit", "observe", "evaluate", "observe", "recheck"]
+E   AssertionError: assert ['admit', 'observe', 'evaluate', 'recheck'] == ['admit', 'observe', 'evaluate', 'observe', 'recheck']
+E     
+E     At index 3 diff: 'recheck' != 'observe'
+E     Right contains one more item: 'recheck'
+E     
+E     Full diff:
+E       [
+E           'admit',
+E           'observe',
+E           'evaluate',
+E     -     'observe',
+E           'recheck',
+E       ]
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_fresh_facts_at_recheck.py::test_recheck_after_a_slow_judge_uses_a_fresh_observation
+FAILED tests/unit/service/test_fresh_facts_at_recheck.py::test_a_genuinely_stale_market_still_refuses_at_the_recheck
+2 failed in 2.34s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T12:17:27.605632+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 152100, "steps": {"snapshot": {"exit": 0, "seconds": 97.6, "tail": "{\"files\": 2606, \"directories\": 203, \"skipped\": 0}", "files": 2606, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_fresh_facts_at_recheck.py::test_recheck_after_a_slow_judge_uses_a_fresh_observation", "kind": "failed", "fingerprint": "db47500fc1c162a79d3bd61ce526b9b986464fd999af2c44f503b6c2d0c3b305", "lines": ["E   AssertionError: assert ['admit', 'observe', 'evaluate', 'recheck'] == ['admit', 'observe', 'evaluate', 'observe', 'recheck']", "E", "E     At index 3 diff: 'recheck' != 'observe'", "E     Right contains one more item: 'recheck'", "E", "E     Full diff:", "E       [", "E           'admit',", "E           'observe',", "E           'evaluate',", "E     -     'observe',", "E           'recheck',", "E       ]"]}, {"id": "tests/unit/service/test_fresh_facts_at_recheck.py::test_a_genuinely_stale_market_still_refuses_at_the_recheck", "kind": "failed", "fingerprint": "db47500fc1c162a79d3bd61ce526b9b986464fd999af2c44f503b6c2d0c3b305", "lines": ["E   AssertionError: assert ['admit', 'observe', 'evaluate', 'recheck'] == ['admit', 'observe', 'evaluate', 'observe', 'recheck']", "E", "E     At index 3 diff: 'recheck' != 'observe'", "E     Right contains one more item: 'recheck'", "E", "E     Full diff:", "E       [", "E           'admit',", "E           'observe',", "E           'evaluate',", "E     -     'observe',", "E           'recheck',", "E       ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_fresh_facts_at_recheck.py::test_recheck_after_a_slow_judge_uses_a_fresh_observation
+  - failed: tests/unit/service/test_fresh_facts_at_recheck.py::test_a_genuinely_stale_market_still_refuses_at_the_recheck
+RED MUTANT-PATHNEXT-d934e811-B: pytest-B: 4 finding(s)

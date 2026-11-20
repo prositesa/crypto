@@ -1,0 +1,213 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_default_paper_execution.py tests/unit/service/test_native_paper_order_records.py tests/unit/paper/test_validate_at_boundary.py tests/unit/paper/test_financial_job_scope.py tests/unit/risk/test_snapshot_replay_scope.py tests/unit/store/test_paper_commit_admission_placement.py
+.........FF.F..FF.................FF.............................        [100%]
+=================================== FAILURES ===================================
+_ test_actual_service_primary_submit_has_original_answer_and_unchanged_parent __
+tests/unit/service/test_default_paper_execution.py:620: in test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:607: in scenario
+    assert held.answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='17f687bd760ec84a72d7ae6cfcd9989291a6b4b839c42420accdfc036bbe7841', derived_hash='30a163ea37792f09cad26573f70c5d0d50b5087b451222f0847899dc289199c8', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='0e7abee0e7fa712e67b45362452b2783c5247b09167c96bf3ebc3b8b35b0d7e2', gates=GateReport(codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='17f687bd760ec84a72d7ae6cfcd9989291a6b4b839c42420accdfc036bbe7841', derived_hash='30a163ea37792f09cad26573f70c5d0d50b5087b451222f0847899dc289199c8', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='0e7abee0e7fa712e67b45362452b2783c5247b09167c96bf3ebc3b8b35b0d7e2', gates=GateReport(codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1795175840575563994), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='17f687bd760ec84a72d7ae6cfcd9989291a6b4b839c42420accdfc036bbe7841', derived_hash='30a163ea37792f09cad26573f70c5d0d50b5087b451222f0847899dc289199c8', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='0e7abee0e7fa712e67b45362452b2783c5247b09167c96bf3ebc3b8b35b0d7e2', gates=GateReport(codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+_____ test_original_settings_preparation_uses_same_retained_intake_parent ______
+tests/unit/service/test_default_paper_execution.py:661: in test_original_settings_preparation_uses_same_retained_intake_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:634: in scenario
+    outcome = await service.prepare_settings(intent, deadline_ns=deadline)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:801: in prepare_settings
+    return await owner.prepare_settings(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:479: in prepare_settings
+    return await self._retain(self._prepare_settings(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:443: in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:486: in _prepare_settings
+    return await self._settings.prepare(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_settings.py:218: in prepare
+    inputs = await records.begin_settings(intent, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:255: in begin_settings
+    await read(owner.state.plans, intent, deadline_ns=deadline_ns),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_plans.py:427: in setting_inputs
+    raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED")
+E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED
+____ test_detached_request_failure_remains_until_original_close_consumes_it ____
+tests/unit/service/test_default_paper_execution.py:767: in test_detached_request_failure_remains_until_original_close_consumes_it
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:762: in scenario
+    await _detached_failure_scenario(tmp_path, monkeypatch, failure, ledgers)
+tests/unit/service/test_default_paper_execution.py:727: in _detached_failure_scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:221: in __aexit__
+    await anext(self.gen)
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:890: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:875: in _close
+    raise errors[0]
+tests/unit/service/test_default_paper_execution.py:748: in _detached_failure_scenario
+    await asyncio.shield(retained)
+src/trader/sys/service/paper_execution.py:474: in _evaluate
+    await self._observe_market(deadline_ns)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2181: in observe_flat_market
+    return outcome.value
+tests/unit/service/test_default_paper_execution.py:706: in returned
+    raise error
+E   RuntimeError: actual detached original MARKET failure
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 RuntimeError exception in shielded future
+future: <Task finished name='Task-842' coro=<NativePaperExecution._evaluate() done, defined at /work/src/trader/sys/service/paper_execution.py:471> exception=RuntimeError('actual detached original MARKET failure')>
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_execution.py", line 474, in _evaluate
+    await self._observe_market(deadline_ns)
+  File "/work/src/trader/sys/service/paper_execution.py", line 396, in _observe_market
+    result = await self._financial.observe_flat_market(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self._runtime, deadline_ns=deadline_ns
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2181, in observe_flat_market
+    return outcome.value
+  File "/work/tests/unit/service/test_default_paper_execution.py", line 706, in returned
+    raise error
+RuntimeError: actual detached original MARKET failure
+_ test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED] _
+tests/unit/service/test_default_paper_execution.py:1079: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9
+    run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:985: in _leave_original_restart_row
+    pytest.raises(asyncio.CancelledError),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE CancelledError
+_ test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT] _
+tests/unit/service/test_default_paper_execution.py:1079: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9
+    run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:985: in _leave_original_restart_row
+    pytest.raises(asyncio.CancelledError),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE CancelledError
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2789: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2740: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3060: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2954: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2890: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3060: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent
+FAILED tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+7 failed, 58 passed in 303.23s (0:05:03)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T11:55:02.244366+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 1307744, "steps": {"snapshot": {"exit": 0, "seconds": 29.9, "tail": "{\"files\": 2605, \"directories\": 203, \"skipped\": 0}", "files": 2605, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 311.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 58}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent", "kind": "failed", "fingerprint": "365c48e9e3863b4c292907402e06a6c56aae37653c1a6dd8aada9e88dc619f3e", "lines": ["E   AssertionError: assert None is not None", "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED", "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent", "kind": "failed", "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7", "lines": ["E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it", "kind": "failed", "fingerprint": "964a7da70d75445d81e6ac5cfc4d436aad156a16dbc4f5ec776f4350a3b8e153", "lines": ["E   RuntimeError: actual detached original MARKET failure"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]", "kind": "failed", "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3", "lines": ["E   Failed: DID NOT RAISE CancelledError"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]", "kind": "failed", "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3", "lines": ["E   Failed: DID NOT RAISE CancelledError"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent
+  - failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+RED PATHNEXT-2bbd72c0-B: pytest-B: 8 finding(s)

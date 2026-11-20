@@ -1,0 +1,116 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires -s --tb=short
+DIAG-S paper verdict BTCUSDT SymbolVerdict(symbol='BTCUSDT', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, session_group=<SessionGroup.NONE: 'NONE'>, state=<DataState.FRESH: 'FRESH'>, own_state=<DataState.FRESH: 'FRESH'>, excluded=False, provisional=False, inputs=(InputVerdict(kind=<InputKind.CONNECTION: 'CONNECTION'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=611303647474, evidence=(('silence_ms', 939), ('limit_ms', 3000)), enter_hold_ms=0), InputVerdict(kind=<InputKind.MARK: 'MARK'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=610302456099, evidence=(('age_ms', 930), ('limit_ms', 4000)), enter_hold_ms=0), InputVerdict(kind=<InputKind.BOOK_TOP: 'BOOK_TOP'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=611303647474, evidence=(('silence_ms', 93
+DIAG-C2 collect native= True preview_guard= False reason= '' facts= PaperNativeGuardFacts ceiling= True now= 1795177287696233014 as_of= 1795177286809170278 age_ns= 887062736 max_age_ns= 3000000000 ceiling_sha_eq= True stage_a= True sel_guard= True sel_origin= True sel_note= native PAPER same-cut GR1
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1509233014 top_age= 170209252 price_max= 4000000000 depth_age= 1504141224 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1509233014 top_age= 170209252 price_max= 4000000000 depth_age= 1504141224 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1509233014 top_age= 170209252 price_max= 4000000000 depth_age= 1504141224 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1509233014 top_age= 170209252 price_max= 4000000000 depth_age= 1504141224 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1509233014 top_age= 170209252 price_max= 4000000000 depth_age= 1504141224 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1509233014 top_age= 170209252 price_max= 4000000000 depth_age= 1504141224 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-S stale-branch coordinate_moved= False observed_ne= False
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1509233014 top_age= 170209252 price_max= 4000000000 depth_age= 1504141224 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-S commit_admission reason= LIQUIDITY_FACT_AGED
+DIAG-S settle outcome= Stale commit_ms= 1868
+DIAG-C2 collect native= True preview_guard= False reason= '' facts= PaperNativeGuardFacts ceiling= True now= 1795177291543940006 as_of= 1795177286809170278 age_ns= 4734769728 max_age_ns= 3000000000 ceiling_sha_eq= True stage_a= True sel_guard= False sel_origin= False sel_note= guard facts: PAPER unavailable (stale)
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= None top_age= 189381284 price_max= 4000000000 depth_age= 5351848216 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-C _GateRun.run sites= ['guard:1686'] codes= ['RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'] notes= ['guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)']
+DIAG-C _verdict ['_increase:1944', '_decide:2334', '_judge:2372', 'evaluate:1012', '_evaluate_increasing:1160'] codes= ['RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'] notes= ('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)') exc= None
+DIAG-S stale-branch coordinate_moved= False observed_ne= False
+DIAG-S settle outcome= Committed commit_ms= 581
+DIAG-S paper verdict BTCUSDT SymbolVerdict(symbol='BTCUSDT', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, session_group=<SessionGroup.NONE: 'NONE'>, state=<DataState.LAGGING: 'LAGGING'>, own_state=<DataState.FRESH: 'FRESH'>, excluded=False, provisional=False, inputs=(InputVerdict(kind=<InputKind.CONNECTION: 'CONNECTION'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=611303647474, evidence=(('silence_ms', 10), ('limit_ms', 3000)), enter_hold_ms=0), InputVerdict(kind=<InputKind.MARK: 'MARK'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=610302456099, evidence=(('age_ms', 738), ('limit_ms', 4000)), enter_hold_ms=0), InputVerdict(kind=<InputKind.BOOK_TOP: 'BOOK_TOP'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=611303647474, evidence=(('silence_ms',
+FDIAG-S paper verdict BTCUSDT SymbolVerdict(symbol='BTCUSDT', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, session_group=<SessionGroup.NONE: 'NONE'>, state=<DataState.FRESH: 'FRESH'>, own_state=<DataState.FRESH: 'FRESH'>, excluded=False, provisional=False, inputs=(InputVerdict(kind=<InputKind.CONNECTION: 'CONNECTION'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=626606426374, evidence=(('silence_ms', 1071), ('limit_ms', 3000)), enter_hold_ms=0), InputVerdict(kind=<InputKind.MARK: 'MARK'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=625606148381, evidence=(('age_ms', 117), ('limit_ms', 4000)), enter_hold_ms=0), InputVerdict(kind=<InputKind.BOOK_TOP: 'BOOK_TOP'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=626606426374, evidence=(('silence_ms', 1
+DIAG-C2 collect native= True preview_guard= False reason= '' facts= PaperNativeGuardFacts ceiling= True now= 1795177302824312314 as_of= 1795177301948552837 age_ns= 875759477 max_age_ns= 3000000000 ceiling_sha_eq= True stage_a= True sel_guard= True sel_origin= True sel_note= native PAPER same-cut GR1
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1410312314 top_age= 66900854 price_max= 4000000000 depth_age= 1403722049 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1410312314 top_age= 66900854 price_max= 4000000000 depth_age= 1403722049 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1410312314 top_age= 66900854 price_max= 4000000000 depth_age= 1403722049 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1410312314 top_age= 66900854 price_max= 4000000000 depth_age= 1403722049 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1410312314 top_age= 66900854 price_max= 4000000000 depth_age= 1403722049 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1410312314 top_age= 66900854 price_max= 4000000000 depth_age= 1403722049 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-S stale-branch coordinate_moved= False observed_ne= False
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= 1410312314 top_age= 66900854 price_max= 4000000000 depth_age= 1403722049 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-S commit_admission reason= PRICE_FACT_AGED
+DIAG-S settle outcome= Stale commit_ms= 1994
+DIAG-C2 collect native= True preview_guard= False reason= '' facts= PaperNativeGuardFacts ceiling= True now= 1795177307031779836 as_of= 1795177301948552837 age_ns= 5083226999 max_age_ns= 3000000000 ceiling_sha_eq= True stage_a= True sel_guard= False sel_origin= False sel_note= guard facts: PAPER unavailable (stale)
+DIAG-L liquidity BTCUSDT source= MARKET_VIEW admissible= True volume_age= None top_age= 182046244 price_max= 4000000000 depth_age= 5611189571 depth_max= 5000000000 band= 0.005 onboard_ms= 1567965300000
+DIAG-C _GateRun.run sites= ['guard:1686'] codes= ['NTC.ABNORMAL_LATENCY', 'RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'] notes= ['guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)']
+DIAG-C _verdict ['_increase:1944', '_decide:2334', '_judge:2372', 'evaluate:1012', '_evaluate_increasing:1160'] codes= ['NTC.ABNORMAL_LATENCY', 'RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'] notes= ('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)') exc= None
+DIAG-S stale-branch coordinate_moved= False observed_ne= False
+DIAG-S settle outcome= Committed commit_ms= 606
+DIAG-S paper verdict BTCUSDT SymbolVerdict(symbol='BTCUSDT', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, session_group=<SessionGroup.NONE: 'NONE'>, state=<DataState.LAGGING: 'LAGGING'>, own_state=<DataState.FRESH: 'FRESH'>, excluded=False, provisional=False, inputs=(InputVerdict(kind=<InputKind.CONNECTION: 'CONNECTION'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=626606426374, evidence=(('silence_ms', 38), ('limit_ms', 3000)), enter_hold_ms=0), InputVerdict(kind=<InputKind.MARK: 'MARK'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=625606148381, evidence=(('age_ms', 601), ('limit_ms', 4000)), enter_hold_ms=0), InputVerdict(kind=<InputKind.BOOK_TOP: 'BOOK_TOP'>, state=<DataState.FRESH: 'FRESH'>, status=<VerdictStatus.PASS: 'PASS'>, reasons=(), since_mono_ns=626606426374, evidence=(('silence_ms',
+F
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2789: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2740: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3062: in _submit_or_preserve_refusal
+    await _observe_market_as_production(chain, deadline)
+tests/unit/service/test_native_paper_order_records.py:3005: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2178: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2329: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:721: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:661: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:109: in observation
+    raise ValueError("Phase3 market verdict does not permit current Paper matching")
+E   ValueError: Phase3 market verdict does not permit current Paper matching
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2954: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2890: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3062: in _submit_or_preserve_refusal
+    await _observe_market_as_production(chain, deadline)
+tests/unit/service/test_native_paper_order_records.py:3005: in _observe_market_as_production
+    await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+src/trader/sys/service/paper_financial_source.py:2178: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2329: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:721: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:661: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:109: in observation
+    raise ValueError("Phase3 market verdict does not permit current Paper matching")
+E   ValueError: Phase3 market verdict does not permit current Paper matching
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+2 failed in 37.95s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T12:19:48.656590+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 299732, "steps": {"snapshot": {"exit": 0, "seconds": 78.8, "tail": "{\"files\": 2606, \"directories\": 203, \"skipped\": 0}", "files": 2606, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 40.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8", "lines": ["E   ValueError: Phase3 market verdict does not permit current Paper matching"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8", "lines": ["E   ValueError: Phase3 market verdict does not permit current Paper matching"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+RED DIAG-PATHNEXT-94313334-B: pytest-B: 4 finding(s)

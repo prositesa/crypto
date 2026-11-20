@@ -87,12 +87,13 @@ async def _owner_case(
                     else (service_cases.BTC,),
                 )
                 try:
-                    runtime = await service.start()
-                    if runtime is None:
-                        startup = service._startup
-                        assert type(startup) is asyncio.Task
-                        runtime = await asyncio.shield(startup)
-                        assert service._startup is startup
+                    with _extra_key_startup_marks(rig, monkeypatch) if two_keys else nullcontext():
+                        runtime = await service.start()
+                        if runtime is None:
+                            startup = service._startup
+                            assert type(startup) is asyncio.Task
+                            runtime = await asyncio.shield(startup)
+                            assert service._startup is startup
                     assert type(runtime) is NativePaperRuntime
                     assert service.runtime is runtime
                     owner = service._execution
@@ -113,38 +114,87 @@ async def _owner_case(
 
 @contextmanager
 def _extra_key_profile(rig: object) -> Iterator[None]:
+    """ETHUSDT's settled funding history: the same USD-M schedule and prints as BTCUSDT.
+
+    The exchange settles every USD-M perpetual at the same times, so ETH's history is the
+    BTC route's own rows with the symbol replaced; its stream mark's next funding time is
+    BTC's (``_eth_shares_btc_funding``). Two independently drawn anchors could never meet
+    the funding forecast's period rule.
+    """
     from tests.unit.binance_read.rig import LoopbackRig  # noqa: PLC0415
 
     assert type(rig) is LoopbackRig
     path = "/fapi/v1/fundingRate"
     previous = rig.futures.routes[path]
-    anchor = rig.futures.server_time_ms() - 60_000
 
     def funding(message: Recorded) -> Reply:
+        reply = previous(message)
         if message.query.get("symbol") != "ETHUSDT":
-            return previous(message)
-        return json_reply(
-            [
-                {
-                    "symbol": "ETHUSDT",
-                    "fundingTime": anchor - peer.HOUR_MS,
-                    "fundingRate": "0.0001",
-                    "rateType": "Regular",
-                },
-                {
-                    "symbol": "ETHUSDT",
-                    "fundingTime": anchor,
-                    "fundingRate": "0.0001",
-                    "rateType": "Regular",
-                },
-            ]
-        )
+            return reply
+        rows = json.loads(reply.body)
+        assert {row["symbol"] for row in rows} == {"BTCUSDT"}
+        return json_reply([{**row, "symbol": "ETHUSDT"} for row in rows])
 
     rig.futures.route(path, funding)
     try:
         yield
     finally:
         rig.futures.route(path, previous)
+
+
+def _eth_shares_btc_funding(wires: list[str], eth_mark: dict[str, object]) -> list[str]:
+    """Every mark array carries ETHUSDT with BTCUSDT's next funding time, as the exchange does.
+
+    A missing ETH row (the base peer's array holds BTC only) gets ``eth_mark`` at the frame's
+    event time; a present one keeps its own prices. BTC's row is never changed.
+    """
+    output: list[str] = []
+    for wire in wires:
+        document = json.loads(wire)
+        if document["stream"] not in ("!markPrice@arr@1s", "!markPrice@arr"):
+            output.append(wire)
+            continue
+        rows = document["data"]
+        btc = [row for row in rows if (row["s"], row["st"]) == ("BTCUSDT", 1)]
+        assert len(btc) == 1
+        eth = [row for row in rows if (row["s"], row["st"]) == ("ETHUSDT", 1)]
+        if not eth:
+            rows.append({**eth_mark, "E": btc[0]["E"]})
+            eth = rows[-1:]
+        for row in eth:
+            row["T"] = btc[0]["T"]
+        output.append(json.dumps(document))
+    return output
+
+
+@contextmanager
+def _extra_key_startup_marks(
+    initial_rig: object, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[None]:
+    """ETHUSDT's stream mark during service.start(), before the declared peer is installed.
+
+    The base loopback peer's mark array holds BTCUSDT only; the exchange's holds every listed
+    contract. The funding bootstrap of each selected key needs that key's published stream
+    mark, so the second key is added to the array here (removed before the declared peer,
+    whose own expansion supplies it afterwards).
+    """
+    from tests.unit.binance_read.rig import LoopbackRig  # noqa: PLC0415
+
+    assert type(initial_rig) is LoopbackRig
+    _top, eth_mark = actor_cases._declared_universe_payloads(initial_rig.futures.server_time_ms())[
+        "ETHUSDT", 1
+    ]
+    original = peer.synthetic_frame
+
+    def frame(name: str, now: int, counter: int) -> str | None:
+        wire = original(name, now, counter)
+        if wire is None:
+            return None
+        return _eth_shares_btc_funding([wire], eth_mark)[0]
+
+    with monkeypatch.context() as mutation:
+        mutation.setattr(peer, "synthetic_frame", frame)
+        yield
 
 
 @contextmanager
@@ -278,7 +328,7 @@ def _extra_key_market(
         revision[0] += 1
         result = original_frames(names, now, counters)
         sockets[id(counters)] = (counters, revision[0])
-        return _same_eth_aggregate(result, revision[0])
+        return _eth_shares_btc_funding(_same_eth_aggregate(result, revision[0]), mark)
 
     with monkeypatch.context() as mutation:
         for path in previous:

@@ -918,3 +918,37 @@ Rule: a guard earns a place on a per-event path only when it protects external i
 Review follow-up (W1-S01 repair, 2026-11-20): the slice rewrote the native install's lost-update CAS (`_store_native_candidate`) without a control that fails when the CAS is dropped. The only native root-race test raced at `_READ_BRACKET`, where the ctl early-out refuses before `_publish_native` runs, and it still passed under the mutant that drops `repository._root is expected_root`. Retiring the donation half of the replay test also left the kept single-writer owner refusal of `_publish` with no test. Fix: a native control publishes a clock invalidation or a fence closure during the controller copy, after every earlier check (DIAG-S01R-MNCAS-A on that mutant: RED, 2 failed, 2 passed; both new cases fail at `produce_native_quality() is None`, the old race test passes); the foreign-owner assertion is restored; a plain test pins the series-pass field mirror that the removed build-time series fence asserted (DIAG-S01R-MUT3-A, mutants _typed exact type + owner check + an extra pass field: RED, 12 failed, 5 passed, each failure attributed to its own mutant).
 
 Rule: when a slice rewrites a kept guard or CAS, or deletes part of a test, every kept guard keeps one test that a mutant of exactly that guard turns RED, on a path where no earlier check refuses first. Search tests/ for the guard's message before deleting its last assertion.
+
+### 2026-11-20 W1-S03 execution metadata: a definition image walked on every market event
+
+NativePaperExecution re-checked the Code/globals/closure/defaults of every function of 17 classes, all module
+bindings and 24 builtins (_execution_metadata), plus a 19-collaborator weak witness, an instance-dict retirement
+anchor and ~33 inline resume guards, on every public call and after every market event; paper_service reached it
+through a capsule (_service_execution_operation). DIAG-P5-COST4-PROF-A measured _current/_owner_current at 2.37 s
+inclusive (7.3% of the 32.5 s startup window) before _start_market was reached. Under
+SIMPLIFY-SELF-TAMPER-FENCES-20261119 all of it is removed with its donor-subject tests. Kept as plain code: the
+running-loop identity and closed/retiring refusal, one retained retirement Task (self._closing, excluded from
+pending and from its own gather), composition joins checked once at construction, the weak-owner, native-clock,
+usable-for-signing and occupancy origin-conflict refusals, the market observation loop and the _admit gate.
+
+Rule: a bool field re-read after an await is narrowed by mypy (warn_unreachable) to its pre-await value; read it
+through a small non-narrowing method (_is_closed) instead of a tuple-wrapping trick, and never drop the post-await
+check to silence the unreachable error. A MIXED test keeps its REAL half with a real fault (a failed original
+recovery Task), not a donated field.
+
+### 2026-11-20 W1-S03 review repair: a removed fence wrapper took plain real checks with it
+
+Removing _owner_current from _NativeUncertainty.uncertainty_ns and _NativeOccupancy.occupied also removed the
+running-loop and closed/retiring check that the wrapper performed through _current, and removing the resume guard of
+recover_before_s9 also removed its once-only refusal after a released successful recovery
+(PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED). Neither change was listed, although the report claimed the loop
+identity was kept at every guard point. An exact-type self-tamper check (PAPER_SERVICE_ORIGINAL_EXECUTION_REQUIRED)
+and a dead _bound field survived in the edited code, the mutants of the new controls were described but never run,
+and the report counted 12 failing execution ids where its own receipt listed 13. Repair: owner._current(retiring=True)
+restored in both adapters, the once-only refusal restored as one plain elif, the exact-type check and _bound removed,
+and REAL controls added for the unstarted _admit refusal, the once-only recovery and the closed refusal with its
+retirement readers, each killed by a run mutant.
+
+Rule: before deleting a fence wrapper, list every plain real check it also performed (loop identity, closed,
+once-only, ownership) and keep each one inline; a behaviour change with no stated cause is a finding even when
+idempotence still holds. Copy failing-id counts from the receipt, never from memory (lesson 55).

@@ -78,7 +78,7 @@ if TYPE_CHECKING:
     from trader_domain.risk_intent import TradeIntent
 
     class _ExecutionMarket(Protocol):
-        hub: object
+        hub: MarketHub
 
 
 class NativePaperServiceUnavailableError(ValueError):
@@ -621,7 +621,7 @@ class NativePaperService:
         staged = _staged_service_inputs(self)
         if staged is None:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_STAGED_INPUTS_REQUIRED")
-        await _service_execution_operation("recover")(staged[2])
+        await staged[2].recover_before_s9()
         _service_inputs(self)
 
     async def _start(self) -> NativePaperRuntime | None:  # noqa: C901 -- One original preparation/runtime/S9/activation lifetime; no retry or alternate authority path.
@@ -773,41 +773,31 @@ class NativePaperService:
         owner = _service_execution_owner(self)
         if owner is None:
             return None
-        state: tuple[bool, int] = _service_execution_operation("state")(owner)
-        return state
+        return owner.state()
 
     async def start_execution(self) -> None:
         """Start the SAME native Hub and actual paired MARKET before admission."""
         _service_inputs(self)
-        owner = _service_execution_owner(self, required=True)
-        await _service_execution_operation("start")(owner)
+        owner = _required_service_execution(self)
+        await owner.start()
 
     async def submit(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
         """Run one retained original PRIMARY request through this service's actors."""
         _service_inputs(self)
-        owner = _service_execution_owner(self, required=True)
-        result: ExecutionReport = await _service_execution_operation("submit")(
-            owner, intent, deadline_ns=deadline_ns
-        )
-        return result
+        owner = _required_service_execution(self)
+        return await owner.submit(intent, deadline_ns=deadline_ns)
 
     async def evaluate(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:
         """Collect through the owned intake after an actual paired MARKET observation."""
         _service_inputs(self)
-        owner = _service_execution_owner(self, required=True)
-        result: IntakeResult = await _service_execution_operation("evaluate")(
-            owner, intent, deadline_ns=deadline_ns
-        )
-        return result
+        owner = _required_service_execution(self)
+        return await owner.evaluate(intent, deadline_ns=deadline_ns)
 
     async def prepare_settings(self, intent: TradeIntent, *, deadline_ns: int) -> SettingsOutcome:
         """Prepare settings with the original records and the SAME retained parent."""
         _service_inputs(self)
-        owner = _service_execution_owner(self, required=True)
-        result: SettingsOutcome = await _service_execution_operation("prepare_settings")(
-            owner, intent, deadline_ns=deadline_ns
-        )
-        return result
+        owner = _required_service_execution(self)
+        return await owner.prepare_settings(intent, deadline_ns=deadline_ns)
 
     async def _close_runtime(self, errors: list[BaseException]) -> None:
         runtime = self._runtime
@@ -955,8 +945,12 @@ def _service_quote_inputs(
     _store, _parts, wiring = _providers()
     if wiring.operations["native_source"](wiring.declaration, market) is not source:
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_EXECUTION_MARKET_REQUIRED")
-    execution = _service_execution_operation("construct")(
-        runtime, preview, _raw_storage(owner)["_clock"], financial, market.hub
+    execution = paper_execution.NativePaperExecution(
+        runtime,
+        preview,
+        cast("NativePaperClockBundle", _raw_storage(owner)["_clock"]),
+        financial,
+        market.hub,
     )
     _raw_storage(owner)["_staged_inputs"] = (quotes, preview, execution)
     return runtime
@@ -982,15 +976,7 @@ def _staged_service_inputs(
     _store, _parts, wiring = _providers()
     if wiring.operations["native_source"](wiring.declaration, market) is not preview.parts.market:
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_EXECUTION_MARKET_REQUIRED")
-    _service_execution_operation("require")(
-        execution,
-        raw.get("_runtime"),
-        preview,
-        raw.get("_clock"),
-        raw.get("_financial"),
-        market.hub,
-        retiring=retiring,
-    )
+    execution._current(retiring=retiring)  # noqa: SLF001 -- Same loop; closed unless retiring.
     return quotes, preview, execution
 
 
@@ -1030,128 +1016,34 @@ def _execution_market_present(value: object) -> TypeGuard[_ExecutionMarket]:
     return value is not None
 
 
-def _service_execution_owner(
-    owner: NativePaperService, *, required: bool = False
-) -> NativePaperExecution | None:
+def _service_execution_owner(owner: NativePaperService) -> NativePaperExecution | None:
     _service_inputs(owner)
     owner._current()  # noqa: SLF001 -- Actual original service lifetime.
-    raw = _raw_storage(owner)
-    execution = raw.get("_execution")
+    # Only _publish_service_inputs writes _execution, from the service's own staged tuple.
+    return cast("NativePaperExecution | None", _raw_storage(owner).get("_execution"))
+
+
+def _required_service_execution(owner: NativePaperService) -> NativePaperExecution:
+    execution = _service_execution_owner(owner)
     if execution is None:
-        if required:
-            raise NativePaperServiceUnavailableError("PAPER_SERVICE_EXECUTION_REQUIRED")
-        return None
-    _service_execution_operation("require")(
-        execution,
-        raw.get("_runtime"),
-        raw.get("_preview_inputs"),
-        raw.get("_clock"),
-        raw.get("_financial"),
-        None if raw.get("_market") is None else cast("MarketRuntime", owner._market).hub,  # noqa: SLF001 -- Same original conditional lookup.
-    )
-    if type(execution) is not paper_execution.NativePaperExecution:
-        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_EXECUTION_REQUIRED")
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_EXECUTION_REQUIRED")
     return execution
 
 
 async def _close_service_execution(owner: NativePaperService, errors: list[BaseException]) -> None:
     _service_inputs(owner)
     staged = _staged_service_inputs(owner, retiring=True)
-    execution = _raw_storage(owner).get("_execution") if staged is None else staged[2]
+    execution = (
+        cast("NativePaperExecution | None", _raw_storage(owner).get("_execution"))
+        if staged is None
+        else staged[2]
+    )
     if execution is not None:
         try:
-            retained: tuple[BaseException, ...] = await _service_execution_operation("drain")(
-                execution
-            )
-            errors.extend(retained)
+            errors.extend(await execution.drain())
         except BaseException as failure:
             errors.append(failure)
             raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
-
-
-def _complete_service_execution_operations() -> Callable[[str], FunctionType]:
-    module = paper_execution
-    namespace = vars(module)
-    actual = vars(module)["_EXECUTION_API"]
-    captured_functions: list[tuple[str, FunctionType]] = []
-    for name, candidate in actual:
-        value: object = candidate
-        if type(value) is not FunctionType:
-            raise NativePaperServiceUnavailableError("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
-        captured_functions.append((name, value))
-    functions = tuple(captured_functions)
-    roles = tuple(
-        (
-            fn,
-            fn.__code__,
-            fn.__globals__,
-            fn.__closure__,
-            tuple(c.cell_contents for c in fn.__closure__ or ()),
-            fn.__defaults__,
-            fn.__kwdefaults__,
-            tuple((fn.__kwdefaults__ or {}).items()),
-        )
-        for _name, fn in functions
-    )
-    checker_candidate: object = vars(module)["_execution_metadata"]
-    if type(checker_candidate) is not FunctionType:
-        raise NativePaperServiceUnavailableError("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
-    checker = checker_candidate
-    checker_role = (
-        checker,
-        checker.__code__,
-        checker.__globals__,
-        checker.__closure__,
-        tuple(c.cell_contents for c in checker.__closure__ or ()),
-        checker.__defaults__,
-        checker.__kwdefaults__,
-    )
-    error = NativePaperServiceUnavailableError
-
-    def operation(selected: str) -> FunctionType:
-        if paper_execution is not module or vars(module) is not namespace:
-            raise error("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
-        fn, code, home, cells, values, defaults, keywords = checker_role
-        if (
-            namespace.get("_execution_metadata") is not fn
-            or fn.__code__ is not code
-            or fn.__globals__ is not home
-            or fn.__closure__ is not cells
-            or fn.__defaults__ is not defaults
-            or fn.__kwdefaults__ is not keywords
-            or len(fn.__closure__ or ()) != len(values)
-            or any(
-                c.cell_contents is not v for c, v in zip(fn.__closure__ or (), values, strict=True)
-            )
-            or namespace.get("_EXECUTION_API") is not actual
-        ):
-            raise error("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
-        checker()
-        for fn, code, home, cells, values, defaults, keywords, items in roles:
-            if (
-                fn.__code__ is not code
-                or fn.__globals__ is not home
-                or fn.__closure__ is not cells
-                or fn.__defaults__ is not defaults
-                or fn.__kwdefaults__ is not keywords
-                or len(fn.__closure__ or ()) != len(values)
-                or any(
-                    c.cell_contents is not v
-                    for c, v in zip(fn.__closure__ or (), values, strict=True)
-                )
-                or len(fn.__kwdefaults__ or {}) != len(items)
-                or any((fn.__kwdefaults__ or {}).get(k) is not v for k, v in items)
-            ):
-                raise error("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
-        for name, fn in functions:
-            if name == selected:
-                return fn
-        raise error("PAPER_SERVICE_EXECUTION_OPERATION_REQUIRED")
-
-    return operation
-
-
-_service_execution_operation = _complete_service_execution_operations()
 
 
 def _native_input_roles(
@@ -1921,7 +1813,6 @@ def _complete_service_lifetime() -> tuple[
         ("_publish_service_inputs", _publish_service_inputs),
         ("_staged_service_inputs", _staged_service_inputs),
         ("_execution_market_present", _execution_market_present),
-        ("_service_execution_operation", _service_execution_operation),
         ("_close_service_execution", _close_service_execution),
         ("_service_execution_owner", _service_execution_owner),
         ("construct_native_paper_inputs", construct_native_paper_inputs),
@@ -2593,7 +2484,6 @@ def _complete_native_paper_service() -> tuple[
         ("_publish_service_inputs", _publish_service_inputs),
         ("_staged_service_inputs", _staged_service_inputs),
         ("_execution_market_present", _execution_market_present),
-        ("_service_execution_operation", _service_execution_operation),
         ("_close_service_execution", _close_service_execution),
         ("_service_execution_owner", _service_execution_owner),
         ("construct_native_paper_inputs", construct_native_paper_inputs),

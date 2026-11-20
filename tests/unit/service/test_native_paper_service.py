@@ -1166,16 +1166,6 @@ def test_closed_service_consumer_origin_refuses_before_constructor_and_restores_
     assert result.returncode == 0, (result.stdout, result.stderr)
 
 
-def test_service_execution_factory_metadata_is_held_before_first_owner() -> None:
-    operation = paper_service._service_execution_operation
-    original = operation("construct")
-    assert type(original) is FunctionType
-    assert original is operation("construct")
-    assert type(operation("start")) is FunctionType
-    assert type(operation("close")) is FunctionType
-    assert type(operation("require")) is FunctionType
-
-
 class _BirthParent:
     """Only native identity is used; observable Python hooks must stay untouched."""
 

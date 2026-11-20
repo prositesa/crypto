@@ -1606,17 +1606,20 @@ def native_paper_guard_facts(
 
 
 def native_guard_record(facts: PaperNativeGuardFacts) -> JsonObject:
-    """Canonical source-driven operands; reject reflective mutation of derived facts."""
+    """Canonical source-driven operands of facts derived by PaperNativeGuardFacts itself.
+
+    The facts were derived from this source and canary when they were constructed; no
+    second derivation re-checks them against reflective in-process mutation
+    (SIMPLIFY-SELF-TAMPER-FENCES-20261119). native_guard_from_record still rederives a
+    stored record and refuses one that is not its canonical original.
+    """
     if type(facts) is not PaperNativeGuardFacts:
         raise TypeError("an exact native PAPER guard is required")
-    fresh = PaperNativeGuardFacts(facts.source, facts.canary)
-    if any(getattr(facts, item.name) != getattr(fresh, item.name) for item in fields(facts)):
-        raise ValueError("native PAPER guard differs from its original derived source")
     return plain_object(
         {
-            "version": fresh.source.version,
-            "source": fresh.source.model_dump(),
-            "canary": None if fresh.canary is None else _paper_projection(fresh.canary),
+            "version": facts.source.version,
+            "source": facts.source.model_dump(),
+            "canary": None if facts.canary is None else _paper_projection(facts.canary),
         }
     )
 

@@ -950,14 +950,15 @@ class _PayloadV3(_Stored):
             or self.decision.policy.guard_wire is not None
         ):
             raise ValueError("v3 requires the complete same-cut PAPER inputs")
-        original = native_guard_from_record(self.original_guard_record)
+        # The two records must be equal; one derivation then stands for both (the same
+        # record derives the same facts), and native_guard_from_record already refuses a
+        # record that is not the canonical record of its own derivation.
+        if self.original_guard_record != self.guard_record:
+            raise ValueError("v3 native guard and account sources differ")
         guard = native_guard_from_record(self.guard_record)
-        if (
-            native_guard_record(original) != self.original_guard_record
-            or native_guard_record(guard) != self.guard_record
-            or self.original_guard_record != self.guard_record
-            or self.guard_record.get("source") != plain_object(self.native_paper)
-        ):
+        if native_guard_record(guard) != self.guard_record or self.guard_record.get(
+            "source"
+        ) != plain_object(self.native_paper):
             raise ValueError("v3 native guard and account sources differ")
         if (self.aggregate is None) != (self.aggregate_states is None):
             raise ValueError("v3 aggregate context requires its exact state slots")

@@ -677,20 +677,6 @@ def test_independent_guard_hash_preserves_source1_and_matches_explicit_source2()
     assert _guard_snapshot_sha256(old) == sha256(canonical_bytes(expected)).hexdigest()
 
 
-@pytest.mark.parametrize("changed", ["derived", "foreign", "version"])
-def test_independent_source2_guard_hash_refuses_tampered_or_foreign_data(changed: str) -> None:
-    source = _source()
-    guard = native_paper_guard_facts(source, None)
-    if changed == "derived":
-        object.__setattr__(guard, "facts_seq", guard.facts_seq + 1)
-    elif changed == "foreign":
-        object.__setattr__(guard, "source", object())
-    else:
-        object.__setattr__(guard.source, "version", True)
-    with pytest.raises((ValueError, TypeError, AttributeError)):
-        _guard_snapshot_sha256(guard)
-
-
 def test_native_genesis_uses_original_gr1_capital_and_stays_unrestored() -> None:
     source = native_source()
     original = source.model_dump_json()

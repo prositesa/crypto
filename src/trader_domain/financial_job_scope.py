@@ -91,3 +91,35 @@ def once_by_identity[T](kind: str, value: object, build: Callable[[], T]) -> T:
     result = build()
     frame.entries[key] = (value, result)
     return result
+
+
+def once_by_bytes_detached[T](
+    kind: str, data: bytes | str, build: Callable[[], T], detach: Callable[[T], T]
+) -> T:
+    """``once_by_bytes`` for a validated value that still holds mutable parts.
+
+    DECODE-ONCE-PER-JOB-20261122: the job validates the byte value once and keeps that
+    pristine object; EVERY return, the first included, is ``detach(pristine)``, an
+    independent copy, so no caller can change what a later caller receives. A copy that
+    fails or is not independent is never returned: the full original ``build()`` runs
+    instead. Outside a job ``build()`` is returned as it is, with no extra copy.
+    """
+    frame = _active()
+    if frame is None or type(data) not in (bytes, str):
+        return build()
+    key = (kind, data)
+    found = frame.entries.get(key)
+    if found is None:
+        pristine = build()  # A failed build raises and stores nothing.
+        frame.entries[key] = (data, pristine)
+    else:
+        pristine = cast("T", found[1])
+    try:
+        detached = detach(pristine)
+    except Exception:  # noqa: BLE001 - never expose the pristine object after a failed copy
+        frame.entries.pop(key, None)
+        return build()
+    if detached is pristine:
+        frame.entries.pop(key, None)
+        return build()
+    return detached

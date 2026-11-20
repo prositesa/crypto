@@ -17,6 +17,7 @@ one stores neither, so every earlier context keeps its bytes and its hash.
 """
 
 from contextlib import suppress
+from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
 from typing import Annotated, Final, Literal, Self
@@ -35,6 +36,7 @@ from pydantic import (
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.financial_job_scope import once_by_bytes_detached
 from trader_domain.guard_wire import CeilingView, GuardFacts, decode, encode
 from trader_domain.paper_config import paper_fee_model_from_record, paper_fee_model_record
 from trader_domain.risk_book import BookTerms
@@ -1209,9 +1211,30 @@ class DecisionContextV3(_Stored):
 def decode_decision_context(
     data: bytes, *, expected_context_hash: str
 ) -> DecisionContextV2 | DecisionContextV3:
-    """Decode only explicit complete-context versions; never retry a malformed version."""
+    """Decode only explicit complete-context versions; never retry a malformed version.
+
+    DECODE-ONCE-PER-JOB-20261122: inside one job (a Writer publish job or one synchronous
+    risk judge) each exact (bytes, expected hash) pair is fully decoded and checked once;
+    every caller gets an independent deep copy of that checked context (it holds mutable
+    JSON objects). Measured DIAG-PATHNEXT-b0096a03-B: one decision job decoded the same
+    context bytes five times (``from_bytes`` x5). Outside a job each call is the full decode.
+    """
     if type(data) is not bytes:
         raise ValueError("decision context requires canonical bytes")
+    if type(expected_context_hash) is not str:
+        return _decode_decision_context_full(data, expected_context_hash=expected_context_hash)
+    return once_by_bytes_detached(
+        "decision_context/" + expected_context_hash,
+        data,
+        lambda: _decode_decision_context_full(data, expected_context_hash=expected_context_hash),
+        deepcopy,
+    )
+
+
+def _decode_decision_context_full(
+    data: bytes, *, expected_context_hash: str
+) -> DecisionContextV2 | DecisionContextV3:
+    """The original complete decode and check of one context byte value."""
     record = loads_strict(data)
     if not isinstance(record, dict) or not isinstance(record.get("payload"), dict):
         raise TypeError("decision context envelope is malformed")

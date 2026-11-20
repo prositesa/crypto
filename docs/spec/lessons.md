@@ -22,8 +22,7 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
   through the Core writer imports `FUNCTIONAL_JOURNAL_WAIT_MS` from `tests/support/journal_wait.py`; the product's 500 ms wait stays
   only where the timeout itself is the subject, with a deterministic block (a 500 ms wait on a FULL-sync COMMIT turns gates RED under
   load: the DB_WRITE_FAILED class); (2) before moving, renaming or splitting product code, run `tests/hardening` (h1-h5 pin exact
-  source text) and fix or report what breaks in the same PR; (3) test a read path with a real clock at production-sized data, not
-  only ManualClock and a few hundred rows, so it stays within its product budget.
+  source text) and fix or report what breaks in the same PR; (3) replaced by RULES-REVIEW-20261120 #334 (the performance rule at the end of this file).
 - Lessons of 2026-11-07, and the rule that keeps this list growing (user «هاذي المشاكل والأخطاء اللي تكتشفونها
   تعلموها عشان ماتعيدونها»): every defect class an assistant finds gets one short rule here, in the same commit as its
   fix, and every assistant reads this list at session start. (4) Any real-clock caller deadline in a functional test
@@ -52,9 +51,8 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
   owner, task and job of each occurrence, and deduplicates only an exactly repeated debt: distinct tasks or jobs,
   cancellation uncertainty and the original effect, retry and incident history are never merged away.
   (14) Final in-memory boundary (Root, 2026-11-07): publishing a permission is serialized with the immediate in-memory
-  reduction it allows; a history read or one sink's prefix lock does not fence another sink. The short in-memory lock
-  never waits on the database or other I/O, and a test proves STOP at the final publication boundary with the actual
-  owners, not stand-ins.
+  reduction it allows; a history read or one sink's prefix lock does not fence another sink. [Short-lock part replaced by
+  RULES-REVIEW-20261120 #333.] A test proves STOP at the final publication boundary with the actual owners, not stand-ins.
   (15) A file an agent writes for another assistant (a design, signatures, a delta) is checked at its canonical path
   the moment the agent ends: an agent in an isolated worktree cannot write the canonical `.cache`, so the coordinator
   copies the file there and announces path and sha256 in HANDOFF at once (the E17 SIGNATURES.md sat two hours in a
@@ -77,11 +75,11 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
   (22) A DATA fixture moved to another book or venue regenerates EVERY bound identifier through the original codecs and validates the complete original constructor before native dispatch; replacing scope alone leaves client IDs/lineage foreign. Preserve the refused fixture and rerun only unexecuted cases (Guard-group PAPER fixture, 2026-11-07).
   (23) Source-proof preparation reads the actual typed catalogue/constructor first: only RUN/EQUIVALENT rows carry mutation anchors, and module origins can be project tests as well as src. Validate the complete proposed edit and every affected source before writing. Put multi-line generated proof code in a parsed file rather than a shell-escaped inline command. Preserve preparation refusals; no native dispatch or readiness follows a failed proof. Preflight the existing constructor complexity budget before adding guards: keep NEW optional-input validation in a small dedicated helper rather than adding a new lint waiver. In controls, narrow a protocol-typed collaborator to its actual concrete type before inspecting concrete private fields; never suppress the type failure. Never autofix RUF100 under a restricted --select that excludes existing suppressed codes: it can delete valid original noqa clauses. Use the full configured rules and preserve the original comments and suppressions with an exact recovery proof before freezing source.
   (24) Validated DATA may be reconstructed by the original API: assert its full canonical content/equality at that boundary, while checking actual owner/Task/receipt identity separately. Read the consumed constructor before asserting packet object identity; a DATA clone is never a replacement owner or a reason to weaken custody guards (dispatch TX2 and captured ReadSet fixtures).
-  (25) Deliver each actual completed occurrence to its already-waiting observers before the next await; a later handler cancellation must not erase earlier completed results. Retain results only for live calls, never replay effects or keep an unbounded completion cache.
-  (26) A finite batch revalidates its captured original owner references before every next handler after an await. Ownership refusal is outside the per-job retry catcher: retain all unfinished original work and never retry a borrowed replacement.
+  (25) replaced by RULES-REVIEW-20261120 #333 (the concurrency rule at the end of this file).
+  (26) A finite batch revalidates its captured original owner references before every next handler after an await. [Retry part replaced by RULES-REVIEW-20261120 #333.]
   (27) A newly introduced await invalidates prior observations of current guards. Recheck the original clock/config/owner predicates at the actual continuation and before handoff, without renewing the original horizon; a completed SENT claim remains SENT and is never settled with CREATED-only O2.
   (28) Before pruning a source directory, compare the actual tracked inventory and each consumed fixture. Keep tracked app/project files; exclude only the identified local metadata and generated worktrees. A directory name alone does not establish that all its contents are disposable or non-source.
-  (29) Native financial metadata reads never wait on a lock spanning FULL Store I/O. Publish one coherent immutable finalized root/digest under a short no-I/O lock, including clock/market root assignments. A prior finalized view is detached DATA, never permission to bypass the original final CAS, actual Store head, native custody or current-admission checks. Controller write publication and post-COMMIT physical finalization remain separate obligations.
+  (29) replaced by RULES-REVIEW-20261120 #333 and #334 (the concurrency and performance rules at the end of this file).
   (30) Inbox acknowledgement consumes ONLY the immutable full snapshot actually read and answered; never refetch at ACK or let another poll overwrite that pending set. Serialize short state updates, preserve later arrivals as unread, and treat Git fetch/show failure as an error, never an empty inbox. Read full addressed lines, not truncated previews.
   (31) Equal derived state or verdicts do not authenticate the full original observation. Bind complete originally selected evidence (prices, classification and read metadata included), reusing the original selector rather than copying its priority. A field omitted from a reduced state can still affect durable rows. Fixtures consume the actual original selected evidence, not a separately reconstructed equivalent outcome.
   (32) Equal position business fields do not erase provenance. A genuine reported flat position must supersede a derived POSITION_ABSENT row with an ordinary audited successor, even when values match. Decide from the verified original row/audit linkage, never a caller flag; ordinary identical reported rows stay no-op, missing reports never imply zero or deletion.
@@ -91,11 +89,11 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
   (34) Updating current HANDOFF status asserts exactly one match for every affected Now, board, summary and priority-queue entry, then checks that no superseded current claim survives. A missed prefix or silent zero-match replacement is a failed update, not a published result; preserve the latest shared bytes before fixing it.
   (35) A native corrected UTC cut is not comparable with a raw host UTC reading as an authority check. Preserve the exact captured cut and its strict storage bounds in row primitives; the actual Source authenticates its original Clock/controller/epoch and deadline. Never reject a valid positive exchange offset or replace source proof with a raw-host future-time fence.
   (36) A shared development venv can still import the canonical checkout when a tool runs in a task worktree. Qualify the actual module/source origin and set the tool process task source explicitly for import-graph checks; the working directory alone proves nothing. Preserve the failed/foreign-source result and never call it a product pass or replay native work to diagnose it.
-  (37) A separately retained asyncio Task transports SystemExit/KeyboardInterrupt as an explicit error outcome after its original finally; its observer rethrows the SAME error after truthful owned cleanup. Task.exception() alone cannot prevent process interrupts escaping the event loop. Isolate actual interrupt controls in bounded process sessions and preserve unconfirmed resource debt. Retain the actual first process interrupt before an original finally can replace it, and retain distinct secondary close failures without reporting a failed close as retirement.
+  (37) replaced by RULES-REVIEW-20261120 #333 (the concurrency rule at the end of this file).
   (38) ~~Original-method checks compare against function references captured at trusted module initialization, never fresh mutable class attributes that can compare a replacement to itself. Require actual owner binding; class-level replacement controls accompany the original instance replacement controls.~~ [superseded SS-02]
   (39) A fixture helper that creates directories without exist_ok is not idempotent. Construct shared Settings once for multiple real runtimes, preserving the original assertions and runtime/Store identities; never hide FileExistsError with a broader fixture cleanup.
   (40) ~~Inventory every actually consumed method in an original-function fence, including synchronous invalidation. Capturing a subset does not protect a dynamic call omitted from that subset; qualify the exposed path with real owner class-replacement refusal and unchanged original positive behavior.~~ [superseded SS-03]
-  (41) Before calling a fixture from an async test/helper, trace its real helper calls for asyncio.run. Create such a fixture synchronously before entering the running loop and pass its actual objects into the coroutine; never nest asyncio.run, replace the real owner with a mock, or count a setup error as a product failure. Run the cheap async-fixture AST check against the actual task source before native execution.
+  (41) [Fixture part replaced by RULES-REVIEW-20261120 #333.] Run the cheap async-fixture AST check against the actual task source before native execution.
   (42) A Runtime property may construct a fresh repository facade on each access. Read its getter before
   asserting identity: compare Engine/System ports to the original retained native composition's instance,
   and compare distinct legitimate facades by their actual Writer/Clock metadata. A setup identity failure
@@ -183,8 +181,8 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
   Starting a market hub schedules its jobs, not listing readiness. A functional native test must observe the actual universe listing before watch, assert the accepted WatchResult and resulting candle tracking, then add history. Instrument risk-listing metadata is not universe membership; never repair unknown membership or tracking by hand.
   Before asserting a native negative error, trace the actual ownership boundary used by that operation. Execution and retirement may intentionally have distinct exact refusal codes; update only the mismatched test literal and retain every before-getter/no-effect oracle instead of broadening the exception or regex. [partly superseded SS-16]
   (61) When durable admission requires the HUMAN record to be the current journal tip, validate
-  and retain its INTENT before local cleanup can append state. Retire previous operations before
-  registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep
+  and retain its INTENT before local cleanup can append state. [Retire-before-register part replaced by
+  RULES-REVIEW-20261120 #333.] Keep
   exact HUMAN/INTENT lineage and UNKNOWN handling on real cleanup failure; never relax the tip
   check or infer physical completion from publication.
   (62) When a real producer adds an audited action, integrate its consumer with the complete original
@@ -205,9 +203,7 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
   A negative must prove its intended guard, not pass through a later unrelated refusal. Assert the
   original guard-specific error; if that error occurs at multiple sites, prove the actual original
   code object and fixed causal sequence in the exception. Keep genuine positive and physical joins.
-  A callback already on the original Writer reads that same captured connection directly; never
-  submit a bounded synchronous wait to its own Writer. Preserve the off-thread functional wait,
-  actual append-before-abort observation, rollback, restart and idempotence oracles.
+  [Writer self-wait part replaced by RULES-REVIEW-20261120 #333.]
   Authenticate the current committed QUERY effect's exact original receipt independently from its
   earliest historical reception. A valid older same-boot, same-fill Source note is not a conflict:
   validate every matching original note, retain the minimum original time only, and keep the current
@@ -219,21 +215,14 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
   that composed refusal with a finite source-qualified error set and separately prove the original
   owned primitive's exact causal error using actual physical inputs. Never weaken the supplier,
   reset its cache, substitute an audit/row or count an unrelated earlier refusal as downstream proof.
-  Trace properties as real operations: a native owner getter may itself issue a bounded Writer
-  call. Capture the genuine port before entering its callback, then use that same captured owner
-  and connection for identity checks instead of invoking the public getter from its own Writer.
-  (63) A production deadline includes the CPU work before its physical write. Measure the original
-  full-capacity path and remove avoidable per-byte Python work without skipping any authenticated
-  bytes. An equivalent bounded native byte scan must retain whole-tail corruption, empty-tail,
-  chain, custody and post-fsync deadline checks. Host CPU measurements are diagnostics only;
-  qualify the unchanged production deadline on Linux and target hardware before claiming repair.
+  [Getter Writer-call part replaced by RULES-REVIEW-20261120 #333.]
+  (63) replaced by RULES-REVIEW-20261120 #334 (the performance rule at the end of this file).
   (64) Startup consumes the actual native SYSTEM recovery, not a second journal facade or
   a readiness flag. Bind each sealed actor to the SAME captured journal used by its OMS, await
-  every original actor recovery before Source or venue startup, and retain the one startup task
-  through observer cancellation. Recheck the sealed actor set, owners and original methods after
+  every original actor recovery before Source or venue startup. [Startup-task part replaced by
+  RULES-REVIEW-20261120 #333.] Recheck the sealed actor set, owners and original methods after
   awaits; a missing result, error or cancelled operation is never an empty successful recovery. [partly superseded SS-05]
-  Cancellation controls must name the exact post-await owner refusal and retain the actual native
-  job through physical retirement; a broad exception type alone does not prove that causal fence.
+  [Startup-task cancellation-control part replaced by RULES-REVIEW-20261120 #333.]
   (65) Preserve distinct order-type filters from the actual listing. A MARKET quantity rule
   must not replace the original general LOT rules or clamp a valid LIMIT order. Extend the
   explicit profile with complete native facts, retain old wire bytes when those new facts are
@@ -261,10 +250,7 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
   (/proc/<pid>/syscall: x86_64 128, aarch64 137) and the block by the mask the process reads back after the
   wait: during rt_sigtimedwait the kernel removes the awaited signals from the SigBlk /proc reports, so a SigBlk
   poll never sees them (SI9 workshop idle, measured SigBlk 0 with wchan do_sigtimedwait, 2026-11-09).
-  (71) A test that starts a subprocess with pipes closes both pipes in its finally on every path. A pipe left
-  open by one failed test surfaces as an unraisable ResourceWarning (unclosed BufferedReader fd N) in whichever
-  later test collects it, so one RED appears as unrelated leg-specific failures; read those fd numbers first
-  and fix the leaking test, never the test that happened to collect it.
+  (71) replaced by RULES-REVIEW-20261120 #333 (the concurrency rule at the end of this file).
   (72) Assert on a test fake by what it actually records. When the product moves a declaration earlier
   (ServiceSpec built before the first filesystem effect), a fake that records construction is no spawn count:
   assert real effects through the fake's own effect record (forks) and pin the declarations separately. A
@@ -385,7 +371,7 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
 
 (85) A diagnostic reporter preserves an already active subject exception even if fallback output fails. Capture the active exception before reporting; reporting failure without a subject still fails, and best-effort fallback suppression applies only while the original exception is active. Exercise closed-output ValueError and restored output using actual stdlib streams; never replace or hide the original failure.
 
-- Owned helper cleanup requires observed pipe EOF from the original process report in addition to original session/reap/group-empty and archived-byte proof. Missing or non-True EOF is HOLD; closing local handles is not EOF. Fully drained failed work may be cleaned under its separate release without promoting the work to success.
+- Owned helper cleanup: replaced by RULES-REVIEW-20261120 #333 (the concurrency rule at the end of this file); its pipe-EOF, reap and empty-group proofs are dropped.
 
 - Before synchronizing workflow templates and generated helpers, compare the WHOLE module. Preserve empty template inputs and refusing template __main__ guards; equal function ASTs do not mean equal modules. Apply the narrow fix while retaining original generation substitutions and bind checks to actual helper paths.
 
@@ -419,7 +405,7 @@ Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 
 
 2026-11-14 portal import and declaring-property lessons: Keep package ownership plan literals when replacing __init__ documentation. Module import must not run a validation statement or a policy donor; qualify immutable fallback response bytes against the original declaring policy in the real owner constructor before fields/native effects, retain those original operands after drift, and preserve existing refusal/healthy controls. [partly superseded SS-09] This records the HTTP72c repair after its original commit, not same-fix-commit credit; original NORMAL66 RED and the failed/new/affected8 receipt remain separate. ~~A consumed property needs the original declaring descriptor, fget object and CodeType checked BEFORE getter execution; the same class or returned Clock identity cannot prove its producer.~~ [superseded SS-09] Clock repair source is currently under independent review; no runtime result is claimed by this rule.
 
-2026-11-17 Core fixture and retained-absence lessons: An async fixture opens and closes a real synchronous Core/Store context through retained off-loop work. Observer cancellation must drain the same worker and close the same manager once before propagation; keep the original Store off-loop guard, assertions, DATA and functional budgets. This fixture lesson follows the already-recorded fix75c8f6b4b6; it is not retroactive same-fix-commit credit. ~~A binding census and its validation use the SAME missing-value sentinel: absence is distinct from an explicit None or donated global. Fix a mismatched default, never remove the protected name, learn a new expected value or treat absence as permission.~~ [superseded SS-10] When many cases fail at one shared startup boundary, run one existing healthy control after the concrete repair before dispatching the other failed cases; preserve every earlier failure and passing receipt.
+2026-11-17 Core fixture and retained-absence lessons: [Async fixture drain part replaced by RULES-REVIEW-20261120 #333.] ~~A binding census and its validation use the SAME missing-value sentinel: absence is distinct from an explicit None or donated global. Fix a mismatched default, never remove the protected name, learn a new expected value or treat absence as permission.~~ [superseded SS-10] When many cases fail at one shared startup boundary, run one existing healthy control after the concrete repair before dispatching the other failed cases; preserve every earlier failure and passing receipt.
 
 ~~Recheck the retained source and its defining operations at each actual fact consumption: a constructor-only fence does not protect a later dynamic callback lookup.~~ [superseded SS-11] A refusal-only read guard carries no health, approval or new authority.
 
@@ -467,7 +453,7 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 
 - A native metadata derivative preserves every original config value including created/history except its explicitly selected field, then recomputes the real content-addressed graph. Never claim BuildKit history or Docker inspection for a Python transform. Snapshot source hashes are DATA tied by the original governed transport, not a replacement Git or permission authority. Native workflow deadlines use an owned Timer/Event with cancellation and join; do not add a banned raw-clock API or a Windows qualification prerequisite.
 
-- A file-shape refusal must not block before it can inspect the descriptor: preserve original Linux O_NONBLOCK on nofollow input opens, then reject FIFOs/devices with the original fstat. A successful bounded operation rechecks the SAME expiry Event after the original Timer is physically cancelled/joined; late expiry cannot become success, and original body/cleanup failures must still propagate. Causal controls use actual FIFO/syscall and actual Timer lifetimes, not substituted results.
+- File-shape refusal note (FIFO, O_NONBLOCK, Timer): removed from the rules by RULES-REVIEW-20261120 #321; it stays as a test in the code.
 
 - Temporary parallel worktrees must not multiply Git fsmonitor daemons without a measured resource budget. Keep canonical CRYPTO core.fsmonitor=false, including new worktrees; do not re-enable overrides automatically. Repair only registered worktrees whose verified common Git directory belongs to this repository, preserving original values and before/effect/after receipts. Use Git own status/stop only for a verified running daemon and verify absence; an already absent daemon needs no stop. Keep timeout exit UNKNOWN even if a later same-owner postcheck verifies current absence. Never use PID killing, deletions, index resets or sync-lock overrides. Resource pressure is not proof of a product failure cause.
 
@@ -481,8 +467,12 @@ PR prose newline custody (2026-11-14): normalize API-provided CRLF prose to LF b
 
 Literal selector preparation (2026-11-14): validate every supplied parameter ID against the actual runner support before creating its label/worktree; a function-name AST match alone is insufficient. When every parameter of a function is in the original failed report, a grouped function selector is allowed only after frozen literal decorator expansion proves exactly the same failed case set; retain partially failed functions as exact IDs. Preserve pre-dispatch refusals as preparation evidence with zero test execution, then correct only selector metadata without replaying passed cases or changing product/test bodies.
 
-- CLI artifact staging cleanup (Phase7, 2026-11-17): record the bounded creation obligation before fallible identity reads; an unknown inode stays explicit debt and is never blindly deleted. Across atomic rename, reconcile the same recorded inode under stage/final names before cleanup. Preserve the original failure through file/directory/lock/root retirement, attempt every owned close once, and emit no successful CLI result before retirement resolves; closed fixed-field HOLD/UNKNOWN carries remaining cleanup or durability uncertainty. Tests exercise the actual overridden read/write/lock paths and post-syscall failure boundaries.
+- CLI artifact staging (Phase7, 2026-11-17; simplified by RULES-REVIEW-20261120 #325): write the artifact to a temporary file, then rename it into place, and clean up only our own temporary file. No inode tracking and no HOLD/UNKNOWN states.
 
 - Independent test oracles (Phase8, 2026-11-17): never derive a fixture, expected row or boundary from the subject constant/function it guards without an independent literal or recomputation and an executed biting control. The shared pre-gate now checks added direct constant/private-size uses through its source-pinned AST helper; explicit enum identity uses are distinct from serialized values. Only reachable collected pins count. This narrow static check supplements integrated review and runtime tests; it does not prove dynamic purity or phase acceptance.
 
 - A static oracle guard must distinguish an actual invocation input from an expected result. Any finite exception binds the exact producer, independent consuming controls, import reference and AST site; a path/name-only or generic control-flow exemption is insufficient. Preserve the refusal and make a changed producer/consumer lose that proof.
+
+- Concurrency, cancellation and cleanup (RULES-REVIEW-20261120 #333, user 2026-11-20; replaces lessons (14) short-lock part, (25), (26) retry part, (29), (37), (41) fixture part, (61) retire-before-register part, (62) Writer self-wait and getter Writer-call parts, (64) startup-task parts, (71), the Owned helper cleanup note and the 2026-11-17 async fixture drain): (1) No lock is held while waiting on the database or other I/O. (2) Cancellation finishes its cleanup and never loses a result that already completed. (3) Errors are never swallowed, SystemExit and KeyboardInterrupt included. (4) Every child process is closed, its pipes in a finally on every path.
+
+- Performance (RULES-REVIEW-20261120 #334, user 2026-11-20; replaces lessons (3), (29) and (63)): measure on the router at real size before saying 'faster', and never hold a lock while waiting for the database.

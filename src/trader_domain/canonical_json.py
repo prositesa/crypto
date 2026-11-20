@@ -154,25 +154,6 @@ def canonical_bytes(value: object) -> bytes:
     return text.encode("ascii")
 
 
-
-_diag_canonical_bytes = canonical_bytes  # DIAG (temporary, to be reverted)
-
-
-def canonical_bytes(value: object) -> bytes:  # type: ignore[no-redef]  # DIAG
-    import time as _t
-
-    from trader_domain import risk_records as _rr
-
-    c = getattr(_rr._DIAG_LOCAL, "c", None) if hasattr(_rr, "_DIAG_LOCAL") else None
-    if c is None:
-        return _diag_canonical_bytes(value)
-    t = _t.perf_counter_ns()
-    try:
-        return _diag_canonical_bytes(value)
-    finally:
-        c["bytes"][0] += 1
-        c["bytes"][1] += _t.perf_counter_ns() - t
-
 def canonical_sha256(value: object) -> str:
     """The lower-case hex SHA-256 of ``canonical_bytes(value)``."""
     return hashlib.sha256(canonical_bytes(value)).hexdigest()

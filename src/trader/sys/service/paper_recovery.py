@@ -237,28 +237,6 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
     # terminal order never substitutes for the actual receiver/effect closure.
     reservations = reservation_views(projection.reservation_ledger)
     has_filled_history = any(engine.fills for row in saved_states for engine in row.engines)
-    import sys as _diag_sys  # noqa: PLC0415 -- DIAG (temporary, to be reverted)
-
-    _diag_sys.stderr.write(
-        "DIAG-CLOSED "
-        + repr(
-            {
-                "filled": has_filled_history,
-                "views": [(v.reservation_id if hasattr(v, "reservation_id") else type(v).__name__) for v in reservations.views][:4],
-                "blocks": reservations.blocks_new_increases,
-                "positions": [len(a.positions) for a in projection.accounts],
-                "working": [len(a.working_entries) for a in projection.accounts],
-                "engine_qty": [str(e.quantity) for row in saved_states for e in row.engines if e.quantity != 0][:4],
-                "pools": [
-                    (str(pool.posted_margin), str(pool.pending_margin), str(pool.undispatched_reservation_margin), str(pool.isolated_debt), str(pool.unrealized_pnl))
-                    for pool in cut.pools
-                ],
-                "ledger": [(i.spec.original.reservation_id[-8:], i.phase.value, str(i.retained_units)) for i in projection.reservation_ledger.items][:4],
-                "cut_ledger": [(i.spec.original.reservation_id[-8:], i.phase.value) for i in cut.inputs.reservation_ledger.items][:4],
-            }
-        )[:1500]
-        + chr(10)
-    )
     if has_filled_history:
         _joined_nonflat_census(observed, projection)
     elif (

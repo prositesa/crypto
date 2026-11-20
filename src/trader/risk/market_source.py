@@ -231,11 +231,6 @@ def _changed(rows: _MarketRows, update: _MarketUpdate) -> _MarketRows:  # noqa: 
         if update.value is not None and update.value.key != update.key:
             raise ValueError("book original belongs to another native key")
         return replace(rows, books=_row_change(rows.books, update.key, update.value))
-    if type(update) is _SeriesUpdate and update.timeframe is Timeframe.M1:  # DIAG (temporary, to be reverted)
-        _diag_old = rows.series.get((update.key, Timeframe.M1))
-        _diag_new = update.value
-        if (None if _diag_old is None else _diag_old.contract_price) is not (None if _diag_new is None else _diag_new.contract_price):
-            __import__('sys').stderr.write('DIAG-SERIES-M1 replaces contract_price old=' + repr(None if _diag_old is None or _diag_old.contract_price is None else (_diag_old.contract_price.open_time_ms, _diag_old.contract_price.event_ms)) + ' new=' + repr(None if _diag_new is None or _diag_new.contract_price is None else (_diag_new.contract_price.open_time_ms, _diag_new.contract_price.event_ms)) + ' mono=' + str(__import__('time').monotonic_ns()) + chr(10))
     if type(update) is _SeriesUpdate:
         if update.value is not None and (update.value.key, update.value.timeframe) != (
             update.key,

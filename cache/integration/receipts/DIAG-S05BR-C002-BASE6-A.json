@@ -1,0 +1,63 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22/_wf/pg-c0025ed9",
+ "label": "DIAG-S05BR-C002-BASE6-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05BR-C002-BASE6-A",
+  "--",
+  "--tb=short",
+  "tests/unit/risk/test_engine_boundaries.py",
+  "tests/unit/risk/test_engine_budget_caps.py",
+  "tests/unit/risk/test_engine_budget_controls.py",
+  "tests/unit/risk/test_engine_execution_caps.py",
+  "tests/unit/risk/test_engine_family_gates.py",
+  "tests/unit/risk/test_engine_final_controls.py",
+  "tests/unit/risk/test_engine_gate_properties.py",
+  "tests/unit/risk/test_engine_gates.py",
+  "tests/unit/risk/test_engine_limit_properties.py",
+  "tests/unit/risk/test_engine_mutation_guards.py",
+  "tests/unit/risk/test_fresh_replay_derivation.py",
+  "tests/unit/risk/test_fv_options.py",
+  "tests/unit/risk/test_guard_selection.py",
+  "tests/unit/risk/test_hardening_arithmetic.py",
+  "tests/unit/risk/test_hardening_bypass.py",
+  "tests/unit/risk/test_inputs.py",
+  "tests/unit/risk/test_intent_schema.py",
+  "tests/unit/risk/test_kill_switch.py",
+  "tests/unit/risk/test_kr12_aggregate.py",
+  "tests/unit/risk/test_kr12_composition.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T05:18:20Z",
+  "head": "c0025ed99b06384deaf5658d26d92537566daf8c",
+  "tree": "254983ddb540097f2f6f33db12b6b71e3f45c4fa",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "f27d2e692e6c17a32364e1ca01eaaea443790c600f0775bf70d5f94a507538a9"
+ },
+ "after": {
+  "utc": "2026-11-20T05:21:16Z",
+  "head": "c0025ed99b06384deaf5658d26d92537566daf8c",
+  "tree": "254983ddb540097f2f6f33db12b6b71e3f45c4fa",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "f27d2e692e6c17a32364e1ca01eaaea443790c600f0775bf70d5f94a507538a9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/risk/test_hardening_bypass.py::test_h1_concurrent_add_legs_and_an_interleaved_recheck_never_jointly_breach",
+  "  - failed: tests/unit/risk/test_hardening_bypass.py::test_h1_a_replayed_add_answers_its_record_and_a_new_trigger_is_a_conflict",
+  "  - failed: tests/unit/risk/test_hardening_bypass.py::test_h1_dry_run_leaks_no_reservation_and_counts_the_stored_one",
+  "  - failed: tests/unit/risk/test_hardening_bypass.py::test_h1_a_provider_that_leaves_a_reservation_uncounted_is_refused",
+  "  - failed: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+  "RED DIAG-S05BR-C002-BASE6-A: pytest-A: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

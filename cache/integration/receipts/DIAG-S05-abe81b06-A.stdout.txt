@@ -1,0 +1,807 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_native_quality_producer.py tests/unit/ctl/test_native_quality_operation_binding.py tests/unit/ctl/test_native_quality_pass_construction.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/ctl/test_risk_instrument_source.py tests/unit/ctl/test_market_source_wiring.py tests/unit/service/test_native_paper_contract_prices.py tests/unit/marketdata/test_candle_store_stream.py tests/unit/marketdata/test_ingest.py tests/unit/marketdata/test_publisher.py tests/unit/risk/test_market_source.py tests/unit/risk/test_market_source_event_cost.py tests/unit/risk/test_market_source_quality_copy.py tests/unit/service/test_native_stage_a_account.py tests/unit/service/test_paper_profiles.py tests/unit/service/test_native_paper_inputs.py tests/unit/service/test_runtime_inputs.py tests/architecture/test_import_contracts.py tests/architecture/test_risk_static.py tests/unit/ctl/test_market_loopback_hub.py
+............................................F........................... [  7%]
+...........................................................NATIVE_LOOP_CALLBACK_PROFILE {"cap_reached": true, "eligible_callbacks": 1372, "foreign_ignored": 246, "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED", "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance", "right_censored": false, "rows": [{"calls": 41, "filename": "/work/src/trader/marketdata/session.py", "function": "_guard", "inclusive_s": 0.020035794000000003, "recursive": 1, "self_s": 6.1266e-05}, {"calls": 22, "filename": "/work/src/trader/marketdata/session.py", "function": "job", "inclusive_s": 0.019015380000000002, "recursive": 1, "self_s": 7.560100000000001e-05}, {"calls": 3, "filename": "/work/src/trader/marketdata/session.py", "function": "_run_publisher", "inclusive_s": 0.016765386, "recursive": 1, "self_s": 3.7124e-05}, {"calls": 3, "filename": "/work/src/trader/marketdata/publisher.py", "function": "run_pass", "inclusive_s": 0.016669929, "recursive": 1, "self_s": 0.000364261}, {"calls": 22, "filename": "/work/src/trader/marketdata/supervisor.py", "function": "_read", "inclusive_s": 0.016126092, "recursive": 0, "self_s": 0.000407413}, {"calls": 63, "filename": "/work/src/trader_domain/market_source.py", "function": "_complete", "inclusive_s": 0.014166496, "recursive": 0, "self_s": 9.899500000000001e-05}, {"calls": 63, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_source_complete", "inclusive_s": 0.013765094, "recursive": 0, "self_s": 0.000311671}, {"calls": 34, "filename": "/work/src/trader/marketdata/ingest.py", "function": "handle", "inclusive_s": 0.009719710000000001, "recursive": 0, "self_s": 0.0002574}, {"calls": 130, "filename": "/work/src/trader/marketdata/publisher.py", "function": "_work_for", "inclusive_s": 0.009420852, "recursive": 0, "self_s": 0.000416044}, {"calls": 260, "filename": "/work/src/trader_domain/market_quality.py", "function": "aggregate_symbol", "inclusive_s": 0.008951028, "recursive": 0, "self_s": 0.00131918}, {"calls": 122, "filename": "/work/src/trader/marketdata/publisher.py", "function": "_inputs", "inclusive_s": 0.006428276, "recursive": 0, "self_s": 0.0006284810000000001}, {"calls": 2, "filename": "/work/src/trader/marketdata/state.py", "function": "publish", "inclusive_s": 0.006181042, "recursive": 0, "self_s": 5.2764000000000005e-05}, {"calls": 2, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "publish", "inclusive_s": 0.006105925000000001, "recursive": 0, "self_s": 4.5380000000000004e-06}, {"calls": 53, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_consume", "inclusive_s": 0.004545473, "recursive": 0, "self_s": 0.000122667}, {"calls": 244, "filename": "/work/src/trader_domain/market_quality.py", "function": "_finish_symbol", "inclusive_s": 0.0043478990000000006, "recursive": 0, "self_s": 0.0011304960000000001}, {"calls": 36, "filename": "/work/src/trader/marketdata/supervisor.py", "function": "_complete_source_connection", "inclusive_s": 0.004336228, "recursive": 0, "self_s": 3.3322000000000004e-05}, {"calls": 53, "filename": "/work/src/trader/risk/market_source.py", "function": "_publish", "inclusive_s": 0.004312784, "recursive": 0, "self_s": 0.000794483}, {"calls": 15, "filename": "/work/src/trader/marketdata/state.py", "function": "apply_mark", "inclusive_s": 0.003871268, "recursive": 0, "self_s": 0.000147216}, {"calls": 466, "filename": "/usr/local/lib/python3.14/dataclasses.py", "function": "replace", "inclusive_s": 0.0036655100000000003, "recursive": 0, "self_s": 0.00040106200000000004}, {"calls": 15, "filename": "/work/src/trader/marketdata/state.py", "function": "_apply_one_mark", "inclusive_s": 0.0036324660000000004, "recursive": 0, "self_s": 0.00012012200000000001}], "tools_restored": true, "window_limit": 256, "windows": 256}
+NATIVE_PRICE_TRANSPORT_DIAG {"alive_open_loop_excluded": 0, "allocation_sites": [{"count": 104, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", "function": "connect_tcp", "line": 2848}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_sockets.py", "function": "try_connect", "line": 199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", "function": "_run_coro", "line": 327}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 6, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "open_tcp_connection", "line": 445}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "connect", "line": 524}, {"filename": "/work/src/trader/adapters/base/transport/ws_transport.py", "function": "_open", "line": 640}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 6, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_accept_connection2", "line": 234}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 205}, {"filename": "/work/tests/unit/ctl/test_market_loopback_hub.py", "function": "_run", "line": 282}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "run", "line": 1024}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "_bootstrap_inner", "line": 1082}]}], "allocation_sites_are_not_unclosed_object_identity": true, "allocation_sites_limit": 8, "contexts": 116, "deallocator_events": 104, "grade": "METADATA_ONLY", "incomplete": false, "overflow": false, "tools_restored": true, "unclosed_rows": []}
+F............ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+.........F.............................................................. [ 50%]
+........................................................................ [ 57%]
+......F................................................................. [ 65%]
+........................................................................ [ 72%]
+........................................................................ [ 79%]
+........................................................................ [ 86%]
+........................................................................ [ 93%]
+............................................................             [100%]
+=================================== FAILURES ===================================
+_ test_native_stage_a_uses_same_bundle_originals_and_the_captured_root_series __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7836808450f0>
+
+    def test_native_stage_a_uses_same_bundle_originals_and_the_captured_root_series(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        world = _world()
+        repository = world.repository
+        before = repository._capture_root()
+        native_rows = before.market.observations.series
+        assert native_rows[BTC, Timeframe.H1].original_observed_mono_ns is not None
+        readings = []
+    
+        def observe(_frame: Any, reading: Any) -> None:
+            readings.append(reading)
+    
+        _forbid_live_series_reads(world, monkeypatch)
+        with _on_return(SystemClock.read_bracket, observe):
+>           sample = world.source.collect_stage_a(world.intent())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_stage_a_wiring.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/ctl/market_source.py:269: in collect_stage_a
+    return collect_native_stage_a(self, intent)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/market_source.py:1818: in collect_native_stage_a
+    return _collect_native_stage_a(source, intent)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/market_source.py:1778: in _collect_native_stage_a
+    original_times = _series_observation_times(source, root, observations, first)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/market_source.py:1634: in _series_observation_times
+    original = store.series_observation_publication(key.symbol, frame)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/candle_store.py:529: in series_observation_publication
+    reading = self._read_observation(symbol, timeframe)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/candle_store.py:759: in _read_observation
+    body = self._observation_body(symbol, timeframe)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/candle_store.py:722: in _observation_body
+    coverage, facts = self.coverage(symbol, timeframe), self.series_facts(symbol)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_args = ('BTCUSDT', <Timeframe.H1: '1h'>), _kwargs = {}
+
+    def live_read(*_args: Any, **_kwargs: Any) -> Any:
+>       pytest.fail("Stage A read a live store series instead of the captured Root")
+E       Failed: Stage A read a live store series instead of the captured Root
+
+tests/unit/ctl/test_stage_a_wiring.py:338: Failed
+_ test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7836860bb340>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x783686112850>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78367fd5fcb0>
+capsys = <_pytest.capture.CaptureFixture object at 0x78367fc9f770>
+
+    def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage(  # noqa: PLR0915 -- One genuine native lifecycle preserves same-owner before/after custody witnesses.
+        initial_inputs: InitialInputs,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        async def scenario() -> None:  # noqa: PLR0915 -- One genuine native lifecycle shares setup, before/after witnesses and physical retirement.
+            async with actual_initial_case(initial_inputs, monkeypatch) as case:
+                before_financial = await case.paper.native_flat_history()
+                before_physical = await physical_census(case)
+                peer = _PeerPrice()
+                original_peer = exchange_peer.synthetic_frame
+                original_frames = exchange_peer.synthetic_frames
+    
+                def external_frame(name: str, now_ms: int, counter: int) -> str | None:
+                    if name == KLINE:
+                        return peer.frame(now_ms)
+                    if name == DEPTH:
+                        return _depth_frame(now_ms, counter)
+                    return original_peer(name, now_ms, counter)
+    
+                def external_frames(
+                    names: list[str], now_ms: int, counters: dict[str, int]
+                ) -> list[str]:
+                    return _align_peer_book_tops(original_frames(names, now_ms, counters), counters)
+    
+                with monkeypatch.context() as external:
+                    external.setattr(exchange_peer, "synthetic_frame", external_frame)
+                    external.setattr(exchange_peer, "synthetic_frames", external_frames)
+                    initial_inputs[0].futures.respond(
+                        "/fapi/v1/depth",
+                        _depth_snapshot(initial_inputs[0].clock.now_utc_ns() // NS_PER_MS),
+                    )
+                    case.peer_quiet[0] = False
+                    case.peer_emitting[0] = True
+                    async with case.wiring.paper_runtime(case.clock) as runtime:
+                        source = runtime.hub._store._source_operations._sink
+                        assert type(source) is BinanceMarketSource
+                        assert source._bundle is case.clock
+                        await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
+                        await runtime.hub.start()
+                        listing_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+                        while runtime.hub.view.symbol(BTC.symbol) is None:
+                            assert runtime.clock.monotonic_ns() < listing_deadline
+                            await asyncio.sleep(0.02)
+                        watched = runtime.hub.watch((BTC.symbol,))
+                        assert BTC.symbol in (*watched.added, *watched.already)
+                        assert not watched.unknown
+                        assert not watched.not_trading
+                        assert not watched.over_limit
+                        book_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+                        with _profile_loop_callbacks(capsys):
+                            while runtime.hub.view.book(BTC.symbol, None) is None:
+                                if runtime.clock.monotonic_ns() >= book_deadline:
+                                    report = _book_wait_report(
+                                        runtime, expected_origin=initial_inputs[0].futures.origin
+                                    )
+                                    report["actual_rest_depth_requests"] = len(
+                                        initial_inputs[0].futures.requests_for("/fapi/v1/depth")
+                                    )
+                                    with capsys.disabled():
+                                        print(  # noqa: T201 -- Fixed book counters and protocol words only.
+                                            "NATIVE_BOOK_WAIT_DIAG "
+                                            + json.dumps(report, sort_keys=True)
+                                        )
+                                assert runtime.clock.monotonic_ns() < book_deadline
+                                await asyncio.sleep(0.02)
+                        candles = runtime.hub._candle_store
+                        assert type(candles) is CandleStore
+                        assert candles.venue_of(BTC.symbol) is ContractVenue.USD_M
+                        clock = runtime.clock
+                        assert type(clock) is SystemClock
+                        prices = NativePaperContractPrices(source, clock_bundle=case.clock)
+                        try:
+                            prices.require_source(source, clock_bundle=case.clock)
+                            assert prices.latest(BTC) is None
+                            candles.add_history(
+                                BTC.symbol, Timeframe.M1, _history(clock.now_utc_ns() // NS_PER_MS)
+                            )
+                            # A real registered history operation is never a live price receipt.
+                            assert prices.latest(BTC) is None
+                            with _original_scalar_returns(source, prices) as observed:
+                                peer.mode = "closed"
+                                closed = await _fresh(clock, prices)
+                                assert closed.price.as_tuple() == Decimal(peer.price).as_tuple()
+                                peer.mode = "forming"
+                                forming = await _fresh(clock, prices, closed.event_ms)
+                                assert forming.price.as_tuple() == Decimal(peer.price).as_tuple()
+                                assert forming.received_mono_ns > closed.received_mono_ns
+                                current_market = source._controller._capture().market
+                                assert current_market is not None
+                                row = current_market.observations.series[BTC, Timeframe.M1]
+                                assert row.contract_price is not None
+                                assert not row.contract_price.closed
+                                assert len(row.closed) == M1_CAPACITY
+                                assert all(bar.closed for bar in row.closed)
+                                assert any(
+                                    value is not None and before is after
+                                    for value, before, after in observed
+                                )
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            original = prices.latest(BTC)
+                            assert original is not None
+                            root = source._controller._capture()
+                            assert root.market is not None
+                            owned = root.market.observations.series[BTC, Timeframe.M1]
+                            actual = owned.contract_price
+                            assert type(actual) is OwnedContractPrice
+                            assert actual.event_ms == original.event_ms
+                            assert actual.received_mono_ns == original.received_mono_ns
+                            assert actual.connection is not None
+                            assert actual.generation is not None
+                            assert actual.frame_sequence is not None
+                            with pytest.raises(
+                                PaperContractPriceUnavailableError,
+                                match=r"^PAPER_CONTRACT_EXPECTED_SOURCE_REQUIRED$",
+                            ):
+                                prices.require_source(case.public_source, clock_bundle=case.clock)
+                            with pytest.raises(
+                                PaperContractPriceUnavailableError,
+                                match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$",
+                            ):
+                                NativePaperContractPrices(case.public_source, clock_bundle=case.clock)
+                            # Same raw E cannot turn a later reception into a renewed print.
+                            peer.frozen_event_ms = original.event_ms
+                            peer.mode = "forming"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            duplicate = prices.latest(BTC)
+                            assert (
+                                duplicate is None
+                                or duplicate.received_mono_ns == original.received_mono_ns
+                            )
+                            peer.frozen_event_ms = None
+                            peer.mode = "forming"
+                            original = await _fresh(clock, prices, original.event_ms)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            # Valid-looking event/Receipt DATA outside actual ingress grants nothing.
+                            raw = candles._symbols[BTC.symbol].frames[Timeframe.M1].contract_price
+                            assert raw is not None
+                            naked_event = replace(raw[1], event_ms=original.event_ms + 1)
+                            naked_receipt = replace(
+                                raw[2], mono_ns=clock.monotonic_ns(), utc_ns=clock.now_utc_ns()
+                            )
+                            assert (
+                                runtime.hub._supervisor._shared.ingest._native_contract_reception
+                                is None
+                            )
+                            candles.on_kline(naked_event, naked_receipt)
+                            assert prices.latest(BTC) is None
+                            peer.mode = "forming"
+                            original = await _fresh(clock, prices, naked_event.event_ms)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            # Handler ABA does not resurrect the older native print.
+                            handler = runtime.hub._owned_kline_handler
+                            before_direct_change = prices.latest(BTC)
+                            assert before_direct_change is not None
+                            try:
+                                runtime.hub._store._kline_handler = None
+                                with pytest.raises(
+                                    ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"
+                                ):
+                                    prices.latest(BTC)
+                            finally:
+                                runtime.hub._store._kline_handler = handler
+                            assert prices.latest(BTC) == before_direct_change
+                            runtime.hub.set_kline_handler(None)
+                            missing_market = source._controller._capture().market
+                            assert missing_market is not None
+                            assert (
+                                missing_market.observations.series_source
+                                is MarketSeriesSource.DIAGNOSTIC_ONLY
+                            )
+                            assert prices.latest(BTC) is None
+                            runtime.hub.set_kline_handler(handler)
+                            restored_market = source._controller._capture().market
+                            assert restored_market is not None
+                            assert (
+                                restored_market.observations.series_source is MarketSeriesSource.NATIVE
+                            )
+                            assert prices.latest(BTC) is None
+                            try:
+                                runtime.hub._store._kline_handler = None
+                                with pytest.raises(
+                                    ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"
+                                ):
+                                    prices.latest(BTC)
+                            finally:
+                                runtime.hub._store._kline_handler = handler
+                            assert prices.latest(BTC) is None
+                            peer.mode = "forming"
+                            recovered = await _fresh(clock, prices, original.event_ms)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            assert recovered.received_mono_ns > original.received_mono_ns
+                            # Original PaperMarket owns age/future refusal, with the actual native view.
+                            saved = before_financial.latest[0]
+                            assert saved is not None
+                            prior = next(
+                                row for row in saved.transition.state.engines if row.profile.key == BTC
+                            )
+                            market_reader = PaperMarket(
+                                runtime.hub.view, clock, runtime.exchange_time, prices
+                            )
+                            maximum_age = initial_inputs[2].get(DATA_MAX_AGE_MARK_MS) * NS_PER_MS
+                            assert maximum_age == 4_000_000_000
+                            await asyncio.sleep(
+                                maximum_age / 1_000_000_000 + exchange_peer.PUSH_EVERY_S
+                            )
+                            aged = prices.latest(BTC)
+                            assert aged is not None
+                            assert aged.received_mono_ns == recovered.received_mono_ns
+                            with pytest.raises(
+                                ValueError,
+                                match=(
+                                    r"^market publication is stale or "
+                                    r"from another monotonic chronology$"
+                                ),
+                            ):
+                                market_reader.observation(
+                                    prior.profile,
+                                    prior,
+                                    market_reader.capture_clock(),
+                                    max_age_ns=maximum_age,
+                                )
+                            peer.frozen_event_ms = clock.now_utc_ns() // NS_PER_MS + 60_000
+                            peer.mode = "forming"
+                            future = await _fresh(clock, prices, recovered.event_ms)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            assert future.event_ms * NS_PER_MS > clock.now_utc_ns()
+                            with pytest.raises(ValueError, match=r"^future native market event$"):
+                                market_reader.observation(
+                                    prior.profile,
+                                    prior,
+                                    market_reader.capture_clock(),
+                                    max_age_ns=maximum_age,
+                                )
+                            # Reset the actual lineage through its original history invalidation.
+                            candles.request_recheck((BTC.symbol,))
+                            peer.frozen_event_ms = None
+                            peer.mode = "forming"
+                            recovered = await _fresh(clock, prices)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            # Fresh PRICE repairs only its key; history stays closed for recheck.
+                            candles.request_recheck((BTC.symbol,))
+                            assert prices.latest(BTC) is None
+                            peer.mode = "forming"
+                            refreshed = await _fresh(clock, prices, recovered.event_ms)
+                            market = source._controller._capture().market
+                            assert market is not None
+                            assert _market_blocked(market, _SourceFamily.SERIES, (BTC.symbol, "1m"))
+                            assert not _market_blocked(
+                                market, _SourceFamily.SERIES, (BTC.symbol, "CONTRACT_PRICE")
+                            )
+                            assert refreshed.received_mono_ns > recovered.received_mono_ns
+                            assert prices.latest(InstrumentKey(ContractVenue.USD_M, "ETHUSDT")) is None
+                            assert candles.untrack(BTC.symbol)
+                            assert prices.latest(BTC) is None
+                            assert (
+                                await case.paper.native_flat_history()
+                            ).financial == before_financial.financial
+                            assert (await physical_census(case))[1:] == before_physical[1:]
+                        finally:
+                            peer.mode = "quiet"
+                            prices.close()
+                        with pytest.raises(
+                            PaperContractPriceUnavailableError,
+                            match=r"^PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED$",
+                        ):
+                            prices.latest(BTC)
+                case.peer_quiet[0] = False
+                case.peer_emitting[0] = True
+    
+        watch = _TransportWatch()
+        try:
+            with _transport_diagnostics(watch):
+>               run_async(scenario())
+
+tests/unit/service/test_native_paper_contract_prices.py:953: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:  # noqa: PLR0915 -- One genuine native lifecycle shares setup, before/after witnesses and physical retirement.
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            before_financial = await case.paper.native_flat_history()
+            before_physical = await physical_census(case)
+            peer = _PeerPrice()
+            original_peer = exchange_peer.synthetic_frame
+            original_frames = exchange_peer.synthetic_frames
+    
+            def external_frame(name: str, now_ms: int, counter: int) -> str | None:
+                if name == KLINE:
+                    return peer.frame(now_ms)
+                if name == DEPTH:
+                    return _depth_frame(now_ms, counter)
+                return original_peer(name, now_ms, counter)
+    
+            def external_frames(
+                names: list[str], now_ms: int, counters: dict[str, int]
+            ) -> list[str]:
+                return _align_peer_book_tops(original_frames(names, now_ms, counters), counters)
+    
+            with monkeypatch.context() as external:
+                external.setattr(exchange_peer, "synthetic_frame", external_frame)
+                external.setattr(exchange_peer, "synthetic_frames", external_frames)
+                initial_inputs[0].futures.respond(
+                    "/fapi/v1/depth",
+                    _depth_snapshot(initial_inputs[0].clock.now_utc_ns() // NS_PER_MS),
+                )
+                case.peer_quiet[0] = False
+                case.peer_emitting[0] = True
+                async with case.wiring.paper_runtime(case.clock) as runtime:
+                    source = runtime.hub._store._source_operations._sink
+                    assert type(source) is BinanceMarketSource
+                    assert source._bundle is case.clock
+                    await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
+                    await runtime.hub.start()
+                    listing_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+                    while runtime.hub.view.symbol(BTC.symbol) is None:
+                        assert runtime.clock.monotonic_ns() < listing_deadline
+                        await asyncio.sleep(0.02)
+                    watched = runtime.hub.watch((BTC.symbol,))
+                    assert BTC.symbol in (*watched.added, *watched.already)
+                    assert not watched.unknown
+                    assert not watched.not_trading
+                    assert not watched.over_limit
+                    book_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+                    with _profile_loop_callbacks(capsys):
+                        while runtime.hub.view.book(BTC.symbol, None) is None:
+                            if runtime.clock.monotonic_ns() >= book_deadline:
+                                report = _book_wait_report(
+                                    runtime, expected_origin=initial_inputs[0].futures.origin
+                                )
+                                report["actual_rest_depth_requests"] = len(
+                                    initial_inputs[0].futures.requests_for("/fapi/v1/depth")
+                                )
+                                with capsys.disabled():
+                                    print(  # noqa: T201 -- Fixed book counters and protocol words only.
+                                        "NATIVE_BOOK_WAIT_DIAG "
+                                        + json.dumps(report, sort_keys=True)
+                                    )
+                            assert runtime.clock.monotonic_ns() < book_deadline
+                            await asyncio.sleep(0.02)
+                    candles = runtime.hub._candle_store
+                    assert type(candles) is CandleStore
+                    assert candles.venue_of(BTC.symbol) is ContractVenue.USD_M
+                    clock = runtime.clock
+                    assert type(clock) is SystemClock
+                    prices = NativePaperContractPrices(source, clock_bundle=case.clock)
+                    try:
+                        prices.require_source(source, clock_bundle=case.clock)
+                        assert prices.latest(BTC) is None
+                        candles.add_history(
+                            BTC.symbol, Timeframe.M1, _history(clock.now_utc_ns() // NS_PER_MS)
+                        )
+                        # A real registered history operation is never a live price receipt.
+                        assert prices.latest(BTC) is None
+                        with _original_scalar_returns(source, prices) as observed:
+                            peer.mode = "closed"
+                            closed = await _fresh(clock, prices)
+                            assert closed.price.as_tuple() == Decimal(peer.price).as_tuple()
+                            peer.mode = "forming"
+                            forming = await _fresh(clock, prices, closed.event_ms)
+                            assert forming.price.as_tuple() == Decimal(peer.price).as_tuple()
+                            assert forming.received_mono_ns > closed.received_mono_ns
+                            current_market = source._controller._capture().market
+                            assert current_market is not None
+                            row = current_market.observations.series[BTC, Timeframe.M1]
+                            assert row.contract_price is not None
+                            assert not row.contract_price.closed
+                            assert len(row.closed) == M1_CAPACITY
+                            assert all(bar.closed for bar in row.closed)
+                            assert any(
+                                value is not None and before is after
+                                for value, before, after in observed
+                            )
+                        peer.mode = "quiet"
+                        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                        original = prices.latest(BTC)
+                        assert original is not None
+                        root = source._controller._capture()
+                        assert root.market is not None
+                        owned = root.market.observations.series[BTC, Timeframe.M1]
+                        actual = owned.contract_price
+                        assert type(actual) is OwnedContractPrice
+                        assert actual.event_ms == original.event_ms
+                        assert actual.received_mono_ns == original.received_mono_ns
+                        assert actual.connection is not None
+                        assert actual.generation is not None
+                        assert actual.frame_sequence is not None
+                        with pytest.raises(
+                            PaperContractPriceUnavailableError,
+                            match=r"^PAPER_CONTRACT_EXPECTED_SOURCE_REQUIRED$",
+                        ):
+                            prices.require_source(case.public_source, clock_bundle=case.clock)
+                        with pytest.raises(
+                            PaperContractPriceUnavailableError,
+                            match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$",
+                        ):
+                            NativePaperContractPrices(case.public_source, clock_bundle=case.clock)
+                        # Same raw E cannot turn a later reception into a renewed print.
+                        peer.frozen_event_ms = original.event_ms
+                        peer.mode = "forming"
+                        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                        peer.mode = "quiet"
+                        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                        duplicate = prices.latest(BTC)
+                        assert (
+                            duplicate is None
+                            or duplicate.received_mono_ns == original.received_mono_ns
+                        )
+                        peer.frozen_event_ms = None
+                        peer.mode = "forming"
+                        original = await _fresh(clock, prices, original.event_ms)
+                        peer.mode = "quiet"
+                        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                        # Valid-looking event/Receipt DATA outside actual ingress grants nothing.
+                        raw = candles._symbols[BTC.symbol].frames[Timeframe.M1].contract_price
+                        assert raw is not None
+                        naked_event = replace(raw[1], event_ms=original.event_ms + 1)
+                        naked_receipt = replace(
+                            raw[2], mono_ns=clock.monotonic_ns(), utc_ns=clock.now_utc_ns()
+                        )
+                        assert (
+                            runtime.hub._supervisor._shared.ingest._native_contract_reception
+                            is None
+                        )
+                        candles.on_kline(naked_event, naked_receipt)
+                        assert prices.latest(BTC) is None
+                        peer.mode = "forming"
+                        original = await _fresh(clock, prices, naked_event.event_ms)
+                        peer.mode = "quiet"
+                        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                        # Handler ABA does not resurrect the older native print.
+                        handler = runtime.hub._owned_kline_handler
+                        before_direct_change = prices.latest(BTC)
+                        assert before_direct_change is not None
+                        try:
+                            runtime.hub._store._kline_handler = None
+                            with pytest.raises(
+                                ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"
+                            ):
+                                prices.latest(BTC)
+                        finally:
+                            runtime.hub._store._kline_handler = handler
+                        assert prices.latest(BTC) == before_direct_change
+                        runtime.hub.set_kline_handler(None)
+                        missing_market = source._controller._capture().market
+                        assert missing_market is not None
+                        assert (
+                            missing_market.observations.series_source
+                            is MarketSeriesSource.DIAGNOSTIC_ONLY
+                        )
+                        assert prices.latest(BTC) is None
+                        runtime.hub.set_kline_handler(handler)
+                        restored_market = source._controller._capture().market
+                        assert restored_market is not None
+                        assert (
+                            restored_market.observations.series_source is MarketSeriesSource.NATIVE
+                        )
+                        assert prices.latest(BTC) is None
+                        try:
+                            runtime.hub._store._kline_handler = None
+                            with pytest.raises(
+                                ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"
+                            ):
+                                prices.latest(BTC)
+                        finally:
+                            runtime.hub._store._kline_handler = handler
+                        assert prices.latest(BTC) is None
+                        peer.mode = "forming"
+                        recovered = await _fresh(clock, prices, original.event_ms)
+                        peer.mode = "quiet"
+                        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                        assert recovered.received_mono_ns > original.received_mono_ns
+                        # Original PaperMarket owns age/future refusal, with the actual native view.
+                        saved = before_financial.latest[0]
+                        assert saved is not None
+                        prior = next(
+                            row for row in saved.transition.state.engines if row.profile.key == BTC
+                        )
+                        market_reader = PaperMarket(
+                            runtime.hub.view, clock, runtime.exchange_time, prices
+                        )
+                        maximum_age = initial_inputs[2].get(DATA_MAX_AGE_MARK_MS) * NS_PER_MS
+                        assert maximum_age == 4_000_000_000
+                        await asyncio.sleep(
+                            maximum_age / 1_000_000_000 + exchange_peer.PUSH_EVERY_S
+                        )
+                        aged = prices.latest(BTC)
+                        assert aged is not None
+                        assert aged.received_mono_ns == recovered.received_mono_ns
+                        with pytest.raises(
+                            ValueError,
+                            match=(
+                                r"^market publication is stale or "
+                                r"from another monotonic chronology$"
+                            ),
+                        ):
+                            market_reader.observation(
+                                prior.profile,
+                                prior,
+                                market_reader.capture_clock(),
+                                max_age_ns=maximum_age,
+                            )
+                        peer.frozen_event_ms = clock.now_utc_ns() // NS_PER_MS + 60_000
+                        peer.mode = "forming"
+                        future = await _fresh(clock, prices, recovered.event_ms)
+                        peer.mode = "quiet"
+                        await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                        assert future.event_ms * NS_PER_MS > clock.now_utc_ns()
+>                       with pytest.raises(ValueError, match=r"^future native market event$"):
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                       AssertionError: 
+E                       - market publication is stale or from another monotonic chronology
+E                       + future native market event
+
+tests/unit/service/test_native_paper_contract_prices.py:906: AssertionError
+_ test_real_service_close_drains_issued_scope_after_preview_field_replacement __
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_service_close_drains0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78367d9910f0>
+
+    def test_real_service_close_drains_issued_scope_after_preview_field_replacement(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:
+            async with _factory_case(tmp_path, monkeypatch) as service:
+                preview, runtime = service.preview_inputs, service.runtime
+                assert preview is not None
+                assert runtime is not None
+                snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+                assert snapshot is not None
+                issued_pending = preview._pending
+                with _collection_and_drain_entered() as (collect_entered, drain_entered):
+                    async with _held_actual_paper_writer(runtime):
+                        collect = asyncio.create_task(
+                            preview.collect(_closing_intent(), snapshot.stamp)
+                        )
+                        await _wait_subject_event(collect_entered, collect)
+                        assert issued_pending
+                        object.__setattr__(preview, "_pending", {})
+                        service._preview_inputs = None
+                        closing = asyncio.create_task(service.close())
+                        await _wait_subject_event(drain_entered, closing)
+                        assert not closing.done()
+                        assert issued_pending
+                    packet = await collect
+                    await closing
+                assert packet.policy is None
+                assert issued_pending == {}
+                assert service._runtime is None
+                assert service._closed
+    
+>       run_async(scenario())
+
+tests/unit/service/test_native_paper_inputs.py:819: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            issued_pending = preview._pending
+            with _collection_and_drain_entered() as (collect_entered, drain_entered):
+                async with _held_actual_paper_writer(runtime):
+                    collect = asyncio.create_task(
+                        preview.collect(_closing_intent(), snapshot.stamp)
+                    )
+                    await _wait_subject_event(collect_entered, collect)
+                    assert issued_pending
+                    object.__setattr__(preview, "_pending", {})
+                    service._preview_inputs = None
+                    closing = asyncio.create_task(service.close())
+                    await _wait_subject_event(drain_entered, closing)
+                    assert not closing.done()
+                    assert issued_pending
+                packet = await collect
+                await closing
+            assert packet.policy is None
+            assert issued_pending == {}
+>           assert service._runtime is None
+E           assert <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x78367d97eba0> is None
+E            +  where <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x78367d97eba0> = <trader.sys.service.paper_service.NativePaperService object at 0x78367c15b4d0>._runtime
+
+tests/unit/service/test_native_paper_inputs.py:816: AssertionError
+___________________ test_the_real_tree_keeps_every_contract ____________________
+
+real_tree_run = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate.../work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n')
+
+    def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -> None:
+>       assert real_tree_run.returncode == 0, real_tree_run.output
+E       AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E         
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 812 files, 8621 dependencies.
+E         --------------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: credential backends stay within the admin package KEPT
+E         AR-D-01: core sub-packages form no import cycle BROKEN
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-B-01: cipher and KDF primitives stay in admin KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database BROKEN
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         AR-B-10: the Core brain stays within its declared import boundary KEPT
+E         AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E         AR-P-10: plans import only their own package and L0 ports KEPT
+E         AR-P-10: only the service composes intelligence and plans KEPT
+E         
+E         Contracts: 29 kept, 3 broken.
+E         
+E         
+E         ----------------
+E         Broken contracts
+E         ----------------
+E         
+E         AR-D-01: core sub-packages form no import cycle
+E         -----------------------------------------------
+E         
+E         No cycles are allowed in trader.
+E         It could be made acyclic by removing 1 dependency:
+E         
+E         - .risk -> .store (1 import)
+E         
+E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).
+E         
+E         AR-P-04: the risk engine imports no other core package and no satellite
+E         -----------------------------------------------------------------------
+E         
+E         trader.risk is not allowed to import trader.store:
+E         
+E         -   trader.risk.paper_prepared -> trader.store.runtime (l.37)
+E         
+E         
+E         AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.
+E         
+E         AR-P-05: simulation and paper never reach Binance or a database
+E         ---------------------------------------------------------------
+E         
+E         trader.adapters.paper is not allowed to import sqlite3:
+E         
+E         -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)
+E             trader.risk.native_paper -> trader.risk.paper_prepared (l.155, l.3466, l.3872, l.4514, l.4525, l.4777)
+E             trader.risk.paper_prepared -> trader.store.runtime (l.37)
+E             trader.store.runtime -> sqlite3 (l.11)
+E         
+E         
+E         P5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.
+E         
+E         LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E         
+E       assert 1 == 0
+E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'BROKEN', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'BROKEN', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'KEPT'}, files=812, edges=8621, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 812 files, 8621 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle BROKEN\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database BROKEN\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 29 kept, 3 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-D-01: core sub-packages form no import cycle\n-----------------------------------------------\n\nNo cycles are allowed in trader.\nIt could be made acyclic by removing 1 dependency:\n\n- .risk -> .store (1 import)\n\nAR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).\n\nAR-P-04: the risk engine imports no other core package and no satellite\n-----------------------------------------------------------------------\n\ntrader.risk is not allowed to import trader.store:\n\n-   trader.risk.paper_prepared -> trader.store.runtime (l.37)\n\n\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\n\nAR-P-05: simulation and paper never reach Binance or a database\n---------------------------------------------------------------\n\ntrader.adapters.paper is not allowed to import sqlite3:\n\n-   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.155, l.3466, l.3872, l.4514, l.4525, l.4777)\n    trader.risk.paper_prepared -> trader.store.runtime (l.37)\n    trader.store.runtime -> sqlite3 (l.11)\n\n\nP5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+
+tests/architecture/test_import_contracts.py:172: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_the_captured_root_series
+FAILED tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+FAILED tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_issued_scope_after_preview_field_replacement
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+4 failed, 992 passed in 546.40s (0:09:06)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T04:56:53.047887+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 430516, "steps": {"snapshot": {"exit": 0, "seconds": 32.0, "tail": "{\"files\": 2602, \"directories\": 203, \"skipped\": 0}", "files": 2602, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 550.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 992}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_the_captured_root_series", "kind": "failed", "fingerprint": "2ff66ab8d61674ad04aa56235bf8e950e5f7a28c5c55c673e08d0488c1c13ac9", "lines": ["E       Failed: Stage A read a live store series instead of the captured Root"]}, {"id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage", "kind": "failed", "fingerprint": "dd140888db5585df608dd44f273f03d7cff990d478794f9492744fbf0ad2a18c", "lines": ["E                       AssertionError:", "E                       - market publication is stale or from another monotonic chronology", "E                       + future native market event"]}, {"id": "tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_issued_scope_after_preview_field_replacement", "kind": "failed", "fingerprint": "26379edc44c156c910b8260c34e08161e1c51415e969042d307db6a506a48200", "lines": ["E           assert <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?> is None", "E            +  where <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?> = <trader.sys.service.paper_service.NativePaperService object at 0x?>._runtime"]}, {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "562dd4c14c2e049720da75356c2dd7d1ee5b92a67bc5af54618d4aec0544c0f1", "lines": ["E       AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"tra", "E", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 812 files, 8621 dependencies.", "E         --------------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: credential backends stay within the admin package KEPT", "E         AR-D-01: core sub-packages form no import cycle BROKEN", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-B-01: cipher and KDF primitives stay in admin KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database BROKEN", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E         AR-B-10: the Core brain stays within its declared import boundary KEPT", "E         AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E         AR-P-10: plans import only their own package and L0 ports KEPT", "E         AR-P-10: only the service composes intelligence and plans KEPT", "E", "E         Contracts: 29 kept, 3 broken.", "E", "E", "E         ----------------", "E         Broken contracts", "E         ----------------", "E", "E         AR-D-01: core sub-packages form no import cycle", "E         -----------------------------------------------", "E", "E         No cycles are allowed in trader.", "E         It could be made acyclic by removing 1 dependency:", "E", "E         - .risk -> .store (1 import)", "E", "E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).", "E", "E         AR-P-04: the risk engine imports no other core package and no satellite", "E         -----------------------------------------------------------------------", "E", "E         trader.risk is not allowed to import trader.store:", "E", "E         -   trader.risk.paper_prepared -> trader.store.runtime (l.37)", "E", "E", "E         AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satelli", "E", "E         AR-P-05: simulation and paper never reach Binance or a database", "E         ---------------------------------------------------------------", "E", "E         trader.adapters.paper is not allowed to import sqlite3:", "E", "E         -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)", "E             trader.risk.native_paper -> trader.risk.paper_prepared (l.155, l.3466, l.3872, l.4514, l.4525, l.4777)", "E             trader.risk.paper_prepared -> trader.store.runtime (l.37)", "E             trader.store.runtime -> sqlite3 (l.11)", "E", "E"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_the_captured_root_series
+  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+  - failed: tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_issued_scope_after_preview_field_replacement
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+RED DIAG-S05-abe81b06-A: pytest-A: 5 finding(s)

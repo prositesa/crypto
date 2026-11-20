@@ -1,0 +1,53 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22/_wf/pg-b1eb76b4",
+ "label": "DIAG-S05BR-b1eb-L16-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05BR-b1eb-L16-A",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_native_paper_system_settings.py",
+  "tests/unit/store/test_paper_primary_effect_completion.py",
+  "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+  "tests/unit/store/test_paper_primary_effect_index.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T04:11:10Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "after": {
+  "utc": "2026-11-20T05:14:15Z",
+  "head": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+  "tree": "98d88301fb0efdd5001a07ceec268e517a2daced",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "e6a1a5af1fee73d6f2432206ef4d449a8d57ff41bf68dab9ad6e48604c5101b0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+  "RED DIAG-S05BR-b1eb-L16-A: pytest-A: 16 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

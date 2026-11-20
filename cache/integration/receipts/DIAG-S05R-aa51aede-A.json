@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-37/_wf/pg-aa51aede",
+ "label": "DIAG-S05R-aa51aede-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S05R-aa51aede-A",
+  "--",
+  "tests/unit/ctl/test_stage_a_wiring.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T05:14:52Z",
+  "head": "aa51aedeba07475c860c5280de3107de729dbf33",
+  "tree": "aa68ce3c5d31de20618a085c22ea1b8220aeaf50",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "849a24e60436205dee6de69b2f993d1afd9c3cd98df099ddf6fd3fe729c2ec8b"
+ },
+ "after": {
+  "utc": "2026-11-20T05:16:18Z",
+  "head": "aa51aedeba07475c860c5280de3107de729dbf33",
+  "tree": "aa68ce3c5d31de20618a085c22ea1b8220aeaf50",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "849a24e60436205dee6de69b2f993d1afd9c3cd98df099ddf6fd3fe729c2ec8b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S05R-aa51aede-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -2974,8 +2974,10 @@ class PaperRepository:
             or work._backend is not self._native_backend  # noqa: SLF001 -- Exact original native owner/work custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ORIGINAL_WORK_REQUIRED")
+        print("DIAG-Q", 'pnd.start', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
         work.check(caller=False)
         self._verify_native_owner()
+        print("DIAG-Q", 'pnd.checked', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
         if work._kind is NativePaperWorkKind.SYSTEM:  # noqa: SLF001 -- Distinct issued no-order SYSTEM work.
             if (
                 PaperRepository is not _PAPER_JOURNAL_CLASS
@@ -3031,8 +3033,11 @@ class PaperRepository:
             deadline = work._deadline_ns  # noqa: SLF001
             if deadline is None:
                 raise RepositoryError("PAPER_NATIVE_CONFIGURATION_HORIZON_REQUIRED")
+            print("DIAG-Q", 'pnd.pre_generation', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
             configured.check_generation(deadline_ns=deadline)
+            print("DIAG-Q", 'pnd.pre_executable', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
             configured.check_executable(work)
+            print("DIAG-Q", 'pnd.post_executable', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
 
         def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912, PLR0915 -- Original FULL body with explicit native configuration refusal; no algorithm move.
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
@@ -3338,6 +3343,7 @@ class PaperRepository:
                 return publish(writer)
 
         result = owner.call(publish_job)
+        print("DIAG-Q", 'pnd.job_returned', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
         # Only return from the original Writer call establishes physical completion.
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -3350,6 +3356,7 @@ class PaperRepository:
                 raise RepositoryError("PAPER_NATIVE_CONFIGURATION_HORIZON_REQUIRED")
             configured.check_generation(deadline_ns=deadline)
             work.check(caller=False)
+        print("DIAG-Q", 'pnd.end', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
         return result
 
     def _capture_native_work(self, work: NativePaperWork) -> NativePaperSourceV2:

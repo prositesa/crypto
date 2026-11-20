@@ -3052,7 +3052,18 @@ class PaperRepository:
                     raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
                 configured.check_executable(work)
             before = self._fingerprint(writer)
+            _diag_sp = __import__('cProfile').Profile()  # DIAG (temporary, to be reverted)
+            try:  # DIAG
+                _diag_sp.enable()  # DIAG
+                _diag_sp_on = True  # DIAG
+            except ValueError:  # DIAG
+                _diag_sp_on = False  # DIAG
             self._sync(writer, self._financial_scopes)
+            if _diag_sp_on:  # DIAG
+                _diag_sp.disable()  # DIAG
+                _diag_s = __import__('io').StringIO()  # DIAG
+                __import__('pstats').Stats(_diag_sp, stream=_diag_s).sort_stats('tottime').print_stats(16)  # DIAG
+                __import__('sys').stderr.write('DIAG-PROF decision_sync' + chr(10) + chr(10).join(line[:170] for line in _diag_s.getvalue().splitlines()[3:30]) + chr(10))  # DIAG
             trusted = self._trust
             __import__('sys').stderr.write('DIAG-T job_synced ' + str(__import__('time').monotonic_ns()) + ' ' + str(__import__('time').time_ns()) + chr(10))  # DIAG (temporary, to be reverted)
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
@@ -4541,6 +4552,22 @@ class PaperRepository:
                 raise
 
         def apply(writer: WriterConnection) -> PaperSaved:
+            _diag_ep = __import__('cProfile').Profile()  # DIAG (temporary, to be reverted)
+            try:  # DIAG
+                _diag_ep.enable()  # DIAG
+                _diag_ep_on = True  # DIAG
+            except ValueError:  # DIAG
+                _diag_ep_on = False  # DIAG
+            try:
+                return apply_body(writer)
+            finally:
+                if _diag_ep_on:  # DIAG
+                    _diag_ep.disable()  # DIAG
+                    _diag_s = __import__('io').StringIO()  # DIAG
+                    __import__('pstats').Stats(_diag_ep, stream=_diag_s).sort_stats('tottime').print_stats(16)  # DIAG
+                    __import__('sys').stderr.write('DIAG-PROF economic_full' + chr(10) + chr(10).join(line[:170] for line in _diag_s.getvalue().splitlines()[3:30]) + chr(10))  # DIAG
+
+        def apply_body(writer: WriterConnection) -> PaperSaved:
             full: _NativeEconomicFull | None = None
             self._home(writer)
             if ports is not None:

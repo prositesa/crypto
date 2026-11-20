@@ -5,6 +5,9 @@ The deployed caller must be installed/bound by ROOT. Python ports below are
 composition seams, not authentication proofs: synthetic unit observations never
 establish a native UID, selfcheck, LIVE posture or runtime readiness. This module
 accepts no key, provider, shell, source-path or arbitrary command argument.
+The one named exception is the B10 CLI intake: a provider word from the closed
+CLI_PROVIDERS table, whose bundle is stored as DATA for the root installer and is
+never unpacked, installed or executed here.
 """
 
 from __future__ import annotations
@@ -55,6 +58,20 @@ _PREFIX_PROBE: Final = (
     "raise SystemExit(0 if pathlib.Path(sys.prefix).resolve()=="
     "pathlib.Path(sys.argv[1]).resolve() else 78)"
 )
+# B10 deploy-side CLI bundle intake (brain PLAN B10 "CLI bundles"). Deploy only receives and
+# records bytes; the root installer verifies, unpacks and owns the installed truth.
+# The intake child of RELEASES is neither a stage nor a release version, so _records skips it.
+CLI_INTAKE: Final = "cli-intake"
+# Closed provider table; Phase 8 extends exactly this set in the same hunk.
+CLI_PROVIDERS: Final = frozenset({"claude_cli"})
+# The builder's fixed gzip envelope, scripts/deploy/verify_claude_bundle.py GZIP_HEADER.
+CLI_GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
+CLI_PENDING: Final = "ROOT_INSTALL_PENDING"
+CLI_BUNDLE: Final = "bundle.tar.gz"
+CLI_RECORD: Final = "record.json"
+_CLI_FIELDS: Final = frozenset(
+    {"v", "provider", "version", "bundle_sha256", "bundle_bytes", "state"}
+)
 
 
 class ReleaseError(ValueError):
@@ -69,6 +86,12 @@ def _hash(value: object) -> str:
 
 def _version(value: object) -> str:
     return rm.flat_name(rm.release_version(value))
+
+
+def _cli_provider(value: object) -> str:
+    if type(value) is not str or value not in CLI_PROVIDERS:
+        raise ReleaseError("CLI_PROVIDER_REFUSED")
+    return value
 
 
 def command(text: object) -> tuple[str, ...]:
@@ -86,6 +109,7 @@ def command(text: object) -> tuple[str, ...]:
         ("logs",),
         ("backup",),
         ("pair",),
+        ("cli-list",),
     ):
         return words
     if words[0] == "have" and 1 < len(words) <= rm.MAX_MEMBERS + 1:
@@ -101,6 +125,10 @@ def command(text: object) -> tuple[str, ...]:
         and re.fullmatch(r"[1-9][0-9]{0,2}", words[2])
         and int(words[2]) <= MAX_RECORDS
     ):
+        return words
+    if len(words) == TRIPLE and words[0] == "cli-install":
+        _cli_provider(words[1])
+        _version(words[2])
         return words
     raise ReleaseError("COMMAND_REFUSED")
 
@@ -531,6 +559,128 @@ def _binary_hash(candidate: Directory) -> str:
             child.close()
 
 
+def _cli_child(parent: Directory, name: str) -> Directory | None:
+    """Open an existing fixed intake child; a link, file or foreign owner is refused."""
+    return parent.child(name) if name in parent.names() else None
+
+
+def _cli_make(parent: Directory, name: str) -> Directory:
+    found = _cli_child(parent, name)
+    if found is not None:
+        return found
+    created = parent.create(name)
+    try:
+        os.fsync(parent.fd)
+    except BaseException:
+        created.close()
+        raise
+    return created
+
+
+def _cli_record(candidate: Directory, provider: str, version: str) -> dict[str, object]:
+    """One published intake directory: the closed record and its bundle's owned size."""
+    if candidate.names() != sorted((CLI_BUNDLE, CLI_RECORD)):
+        raise ReleaseError("CLI_INTAKE_CHANGED")
+    row = rm.json_object(candidate.read(CLI_RECORD, rm.MAX_MANIFEST), rm.MAX_MANIFEST)
+    if (
+        set(row) != _CLI_FIELDS
+        or type(row["v"]) is not int
+        or row["v"] != 1
+        or row["provider"] != provider
+        or row["version"] != version
+        or row["state"] != CLI_PENDING
+    ):
+        raise ReleaseError("CLI_RECORD_REFUSED")
+    _hash(row["bundle_sha256"])
+    size = rm.integer(row["bundle_bytes"], len(CLI_GZIP_HEADER) + 1, rm.MAX_BUNDLE)
+    info = os.stat(CLI_BUNDLE, dir_fd=candidate.fd, follow_symlinks=False)
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_uid != candidate.owner
+        or info.st_nlink != 1
+        or info.st_mode & 0o022
+        or info.st_size != size
+    ):
+        raise ReleaseError("CLI_INTAKE_CHANGED")
+    return row
+
+
+def _cli_existing(
+    versions: Directory, provider: str, version: str, bundle_hash: str
+) -> dict[str, object]:
+    """The same bytes are idempotent; other bytes for this provider and version are refused."""
+    candidate = versions.child(version)
+    try:
+        row = _cli_record(candidate, provider, version)
+        if row["bundle_sha256"] != bundle_hash:
+            raise ReleaseError("CLI_VERSION_COLLISION")
+        if rm.digest(candidate.read(CLI_BUNDLE, rm.MAX_BUNDLE)) != bundle_hash:
+            raise ReleaseError("CLI_INTAKE_CHANGED")
+        return row
+    finally:
+        candidate.close()
+
+
+def _cli_write(versions: Directory, provider: str, version: str, data: bytes) -> dict[str, object]:
+    """Write bundle and record once into a fresh stage, then publish it by no-replace rename."""
+    row: dict[str, object] = {
+        "v": 1,
+        "provider": provider,
+        "version": version,
+        "bundle_sha256": rm.digest(data),
+        "bundle_bytes": len(data),
+        "state": CLI_PENDING,
+    }
+    name = "stage-" + secrets.token_hex(16)
+    stage = versions.create(name)
+    identity = stage.identity
+    try:
+        stage.write(CLI_BUNDLE, data)
+        content = (json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+        stage.write(CLI_RECORD, content)
+        os.fsync(stage.fd)
+    except BaseException:
+        stage.close()
+        _remove(versions, name, identity)
+        raise
+    finally:
+        stage.close()
+    try:
+        _rename_new(versions, name, version)
+    except ReleaseError:
+        _remove(versions, name, identity)
+        raise
+    return row
+
+
+def _cli_rows(
+    intake: Directory,
+    provider: str,
+    bundles: list[dict[str, object]],
+    incomplete: list[dict[str, object]],
+) -> None:
+    versions = intake.child(provider)
+    try:
+        for name in versions.names():
+            if _STAGE.fullmatch(name) is not None:
+                incomplete.append(
+                    {
+                        "provider": provider,
+                        "name": name,
+                        "state": "HOLD",
+                        "reason": "UNPUBLISHED_INTAKE",
+                    }
+                )
+                continue
+            candidate = versions.child(_version(name))
+            try:
+                bundles.append({**_cli_record(candidate, provider, name), "installed": "UNKNOWN"})
+            finally:
+                candidate.close()
+    finally:
+        versions.close()
+
+
 @dataclass(slots=True)
 class Receiver:
     root: Directory
@@ -843,6 +993,43 @@ class Receiver:
                     candidate.close()
         return {"have": wanted, "scope": "ARTIFACT_BYTES_ONLY"}
 
+    def cli_install(self, provider: str, version: str, data: bytes) -> dict[str, object]:
+        """Record one CLI bundle for the root installer; never unpack, install or run it."""
+        provider, version = _cli_provider(provider), _version(version)
+        if type(data) is not bytes or len(data) > rm.MAX_BUNDLE:
+            raise ReleaseError("INPUT_LIMIT")
+        if len(data) <= len(CLI_GZIP_HEADER) or not data.startswith(CLI_GZIP_HEADER):
+            raise ReleaseError("CLI_BUNDLE_REFUSED")
+        bundle_hash = rm.digest(data)
+        with self.root.lock():
+            intake = _cli_make(self.root, CLI_INTAKE)
+            try:
+                versions = _cli_make(intake, provider)
+                try:
+                    if version in versions.names():
+                        row = _cli_existing(versions, provider, version, bundle_hash)
+                        return {**row, "installed": "UNKNOWN", "intake": "ALREADY_RECEIVED"}
+                    row = _cli_write(versions, provider, version, data)
+                    return {**row, "installed": "UNKNOWN", "intake": "RECEIVED"}
+                finally:
+                    versions.close()
+            finally:
+                intake.close()
+
+    def cli_listing(self) -> dict[str, object]:
+        """Intake records only; the root side owns installed truth, so it stays UNKNOWN."""
+        bundles: list[dict[str, object]] = []
+        incomplete: list[dict[str, object]] = []
+        with self.root.lock():
+            intake = _cli_child(self.root, CLI_INTAKE)
+            if intake is not None:
+                try:
+                    for provider in intake.names():
+                        _cli_rows(intake, _cli_provider(provider), bundles, incomplete)
+                finally:
+                    intake.close()
+        return {"cli_bundles": bundles, "installed": "UNKNOWN", "incomplete_intake": incomplete}
+
 
 def native_root() -> Directory:
     if sys.platform != "linux" or os.geteuid() != DEPLOY_UID or RELEASE_GROUP not in os.getgroups():
@@ -871,12 +1058,18 @@ def main() -> int:
             result = receiver.listing()
         elif words[0] == "have":
             result = receiver.have(words[1:])
+        elif words[0] == "cli-install":
+            result = receiver.cli_install(words[1], words[2], read_bundle(sys.stdin.buffer))
+        elif words == ("cli-list",):
+            result = receiver.cli_listing()
         else:
             result = {"state": "HOLD", "reason": "NATIVE_RUNTIME_VERB_UNAVAILABLE"}
         output = json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n"
         if len(output.encode("utf-8")) > rm.MAX_MANIFEST:
             raise ReleaseError("RESULT_LIMIT")
         sys.stdout.write(output)
+        if result.get("state") == CLI_PENDING:
+            return 78
         return 78 if result.get("state") in {"STAGED", "HOLD"} else 0
     except (OSError, ValueError, subprocess.SubprocessError):
         sys.stdout.write('{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}\n')

@@ -1066,3 +1066,58 @@ tests/unit/ctl/test_stage_a_wiring.py recomputes `newest = now_ms // step * step
 kline page; the run crossed 02:00Z between the oldest and the newest H1 page, so the list held 2161 bars, opens
 2026-08-22T01:00Z to 2026-11-20T01:00Z. Fix for the stage-A test owner: capture now_ms once per `_World`/bootstrap plan
 and use it for every page.
+
+### 2026-11-20 W1-S05: the native quality lease and the Stage A/candle pointer checks refused decisions because the Root moved
+
+Mistake: three layers re-authenticated the market source's own objects on the hot paths and, mixed into them, refused
+work whenever ANY publication had replaced the whole Root. (1) The native quality pass ran on an eight-slot lease
+whose two predicates re-compared the namespace images of `_SourceOperations`, `OwnedMarketController` and three
+repository classes, raw `__dict__` sizes and held C-descriptor readers/writers, on every check; the raw capture read
+every producer field through held descriptors with exact-type and dict key-type scans, and re-ran `_check_links`.
+On top, the pass dropped itself (returned None, QUALITY left closed) when `controller._capture()` was not the Root
+captured at begin, and the install was a pointer CAS: a clock sample or a financial FULL landing during the pass
+lost it. (2) The ~600-line contract source context re-checked about 15 census groups (class layouts of 18 classes,
+the Code/closure of about 50 functions, builtins `hash`, clock aliases, controller/reducer/ingest/candle roles) on
+every contract price, every candle mapping and every Stage A. (3) Stage A re-read each series from the live
+CandleStore and required it to equal the captured Root row, compared producer revisions start to end, re-read the
+configuration through `repository._capture_root() is root`, and refused when the final `repository._root` was not the
+captured Root; the candle mapping and the completeness accessor refused on the same pointer tests.
+
+Measured cost: DIAG4 (32.5 s window) `_NativeQualityPass.publish` 2.94 s inclusive (9.0%); the lease predicates'
+namespace images are a measured part of it (the split was not measured separately). The old control
+`test_genuine_other_root_winner_stales_native_pass_even_with_same_market_leaf[clock|financial]` shows the second
+cost: a clock invalidation or a financial FULL during the pass made it return None with the winner unchanged.
+
+Fix (SIMPLIFY-SELF-TAMPER-FENCES-20261119 + PRICE-MOVES-LIMIT-ORDERS-20261119, W1-S05): the lease, the census and
+the Stage A/candle fences are removed; the pass runs on its producer's own `_SourceOperations` (begin, current,
+stage/claim/valid, complete, abort, end). Pointer refusals become content checks: the pass stays the one current
+invocation with the same native continuation and an open QUALITY wildcard; the native install is rebuilt on the
+latest Root under the publication lock when another publication replaced it (no lost update; a newer QUALITY closure
+or blocked continuation refuses, critic finding S01/S05); Stage A takes every series field from the one captured Root
+and bounds it by the existing bar-close age (`data.max_age_ms.bar_close`, MD-13: a Root series that lacks a bar
+already due refuses), and keeps the configuration/method, chronology and bar-closure rules. Kept as plain code: the
+install CAS under the lock, the unsigned risk client and shared budgets (once, at bind), clock bundle readiness,
+bind-once, `_scope_valid`, the risk active check, the risk terminal currency, `_series_source`, the contract-price
+serving-connection currency, capture bounds, the candle projection with its publication snapshot.
+
+Checks (diagnostic legs, not qualifying; receipts PROVEN_CLEAN_AND_UNCHANGED in .cache/integration/receipts): pre-gate
+GREEN (static) on abe81b0655 and aa51aedeba, base c0025ed99b, fence guard GREEN net_new=0. DIAG-S05-abe81b06-A (20
+files): RED, 4 failed, 992 passed. One failure was this slice's own new oracle (it also forbade the CandleStore's
+stored-observation body rule, candle_store.py:722), fixed in aa51aedeba; DIAG-S05R-aa51aede-A (test_stage_a_wiring):
+GREEN, 42 passed. The other three are inherited and fail identically on earlier bases: test_import_contracts
+(trader.risk.paper_prepared -> trader.store.runtime l.37, not touched here), test_native_paper_inputs::
+test_real_service_close_drains_issued_scope_after_preview_field_replacement (service._runtime is not None; same line
+in PRE-P5INT-f4c7-A, DIAG-R22BASE-71df-A, DIAG-S03R-AB12-A19) and test_native_paper_contract_prices::
+test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage ('market publication is stale' vs
+'future native market event', the load-bound f4c7 id, also in DIAG-S01B-98098643-A).
+
+In-slice mistake: the first captured-Root oracle patched the store's coverage/series_facts outright; the publication
+time lookup legitimately reads them through `_observation_body`. A negative test oracle must name the forbidden
+caller, not the whole method, when the product keeps another rule that reads the same method.
+The W1-S04 hand-on (the stage-A kline fixture's 2161 == 2160 across an hour boundary, lesson 3) is fixed here:
+`_NativeHttp` takes one host time per bootstrap run.
+
+Rule: a currency check compares what a decision depends on (the claimed invocation, the native continuation, a
+closure, a due bar, the configured method), never the identity of the whole Root: any clock sample, price or
+financial FULL replaces the Root, so a pointer test refuses for volatile data. A copy-on-write install keeps its
+lost-update protection by rebuilding from the latest Root under the same lock, not by refusing.

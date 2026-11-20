@@ -941,7 +941,10 @@ def _journal_capture_financially_current(captured: _NativePaperJournalInput) -> 
     the financial content; a journal or economic FULL installs a new machine publication; both
     still refuse."""
     current, coordinate = captured.repository._root_and_coordinate()
-    return current is captured.root and coordinate[1] == captured.machine.publication_id
+    return (
+        same_financial_root(current, captured.root)
+        and coordinate[1] == captured.machine.publication_id
+    )
 
 
 def _journal_capture_current(captured: _NativePaperJournalInput, *, caller: bool) -> None:

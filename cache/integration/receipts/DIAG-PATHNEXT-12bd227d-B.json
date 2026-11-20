@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-d29",
+ "label": "DIAG-PATHNEXT-12bd227d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-PATHNEXT-12bd227d-B",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires"
+ ],
+ "before": {
+  "utc": "2026-11-20T11:43:17Z",
+  "head": "12bd227d18eff98bd14d61425465e155566ca637",
+  "tree": "9d3722998c994be48b075470dd2c7a1726c6a0a0",
+  "status_porcelain": [],
+  "tracked_files": 2604,
+  "tracked_index_sha256": "11bca0743ab4535e4fe677b9d92b665ea52c498b9344380061b653950c108725"
+ },
+ "after": {
+  "utc": "2026-11-20T11:45:20Z",
+  "head": "12bd227d18eff98bd14d61425465e155566ca637",
+  "tree": "9d3722998c994be48b075470dd2c7a1726c6a0a0",
+  "status_porcelain": [],
+  "tracked_files": 2604,
+  "tracked_index_sha256": "11bca0743ab4535e4fe677b9d92b665ea52c498b9344380061b653950c108725"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "RED DIAG-PATHNEXT-12bd227d-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

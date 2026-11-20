@@ -1,0 +1,85 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2954: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2890: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3060: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+----------------------------- Captured stdout call -----------------------------
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {}
+DIAG-B2 hub store= 134968581731872 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 2987422609519
+DIAG-B funding key= BTCUSDT instrument_present= True keys= ['BTCUSDT'] rows= {'ETHUSDT': (None, None, None), 'BTCUSDT': (None, None, None)} connections= {} store_marks= {}
+DIAG-B2 hub store= 134968581731872 snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 2987422609519
+DIAG-W writer job core.db trader.store.runtime ExecutionStoreRuntime.startup_call.<locals>.loaned ms= 219.0 depth= 1
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= None links= SymbolLinks(top=None, mark=None, book=None) tracked= 2987422609519 store= 134968581731872
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.initialize_native_risk.<locals>.initialize ms= 315.0 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 240.1 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_configuration.<locals>.publish ms= 293.1 depth= 1
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175110210) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2991963522106 store= 134968585467728
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 134968585467728 tracked= 2991963522106
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175110348) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2987422609519 store= 134968581731872
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 134968581731872 tracked= 2987422609519
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795175110210) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2991963522106 store= 134968585467728
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175111225) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2991963522106 store= 134968585467728
+DIAG-B2 apply_mark ETHUSDT result= APPLIED connection= fstream/market store= 134968585467728 tracked= 2991963522106
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175111364) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2987422609519 store= 134968581731872
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795175111225) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 2991963522106 store= 134968585467728
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175113020) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2987422609519 store= 134968581731872
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175113060) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 2991963522106 store= 134968585467728
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 390.4 depth= 1
+DIAG-C2 collect native= True preview_guard= False reason= '' facts= PaperNativeGuardFacts ceiling= True now= 1795175114099409178 as_of= 1795175113356611786 age_ns= 742797392 max_age_ns= 3000000000 ceiling_sha_eq= True stage_a= True sel_guard= True sel_origin= True sel_note= native PAPER same-cut GR1
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175114054) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2987422609519 store= 134968581731872
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175115161) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2987422609519 store= 134968581731872
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175114104) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 2991963522106 store= 134968585467728
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175115207) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 2991963522106 store= 134968585467728
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175116348) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2987422609519 store= 134968581731872
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175116348) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 2991963522106 store= 134968585467728
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore.apply_book_top snapshot= True mark= ('STREAM', 1795175116348) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 2991963522106 store= 134968585467728
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 1091.7 depth= 1
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175117483) links= SymbolLinks(top=None, mark='fstream/market', book=None) tracked= 2987422609519 store= 134968581731872
+DIAG-B2 instrument_updates ETHUSDT callsite= MarketStateStore._apply_one_mark snapshot= True mark= ('STREAM', 1795175117487) links= SymbolLinks(top='fstream/public', mark='fstream/market', book=None) tracked= 2991963522106 store= 134968585467728
+DIAG-C2 collect native= True preview_guard= False reason= '' facts= PaperNativeGuardFacts ceiling= True now= 1795175117551296938 as_of= 1795175113356611786 age_ns= 4194685152 max_age_ns= 3000000000 ceiling_sha_eq= True stage_a= True sel_guard= False sel_origin= False sel_note= guard facts: PAPER unavailable (stale)
+DIAG-C _GateRun.run sites= ['guard:1669'] codes= ['RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'] notes= ['guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)']
+DIAG-C _verdict ['_increase:1960', '_decide:2347', '_judge:2385', 'evaluate:1012', '_evaluate_increasing:1160'] codes= ['RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'] notes= ('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)') exc= None
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 475.4 depth= 1
+DIAG-E evaluate ms= 4187.5 loop decodes= 29 encodes= 58 decode_ms= 547.8 encode_ms= 125.7
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2105 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2500 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3051
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2116 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2500 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3051
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2117 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2500 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2105 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2500 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3051
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2116 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2500 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3051
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2117 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2500 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2105 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2500 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2116 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2500 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2117 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2500 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2105 < risk_replay.py:to_bytes:1064 < engine.py:_record_of:2502 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3051 < test_native_paper_order_records.py:scenario:2890
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2116 < risk_replay.py:to_bytes:1064 < engine.py:_record_of:2502 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3051 < test_native_paper_order_records.py:scenario:2890
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2117 < risk_replay.py:to_bytes:1064 < engine.py:_record_of:2502 < engine.py:_unit:2440 < engine.py:_judge:2396 < engine.py:_decide:2347 < engine.py:_increase:1960 < engine.py:_diag_evaluate:1387 < engine.py:evaluate:1360 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3051
+DIAG-C exec._answered refusal= None answer= ('REJECTED', ['RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'], False)
+DIAG-C exec.submit preconditions code= RISK.CALC_FAILURE
+DIAG-G loop lag ticks= 6 max_ms= 1563.9 p99_ms= 1563.9 p50_ms= 9.2
+DIAG-G loop lag ticks= 11 max_ms= 1057.8 p99_ms= 1057.8 p50_ms= 6.6
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+1 failed in 20.20s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T11:43:22.676210+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 264424, "steps": {"snapshot": {"exit": 0, "seconds": 92.7, "tail": "{\"files\": 2605, \"directories\": 203, \"skipped\": 0}", "files": 2605, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 22.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+RED DIAG-PATHNEXT-12bd227d-B: pytest-B: 3 finding(s)

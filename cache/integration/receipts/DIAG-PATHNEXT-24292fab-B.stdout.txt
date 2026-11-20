@@ -1,0 +1,1061 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset tests/unit/paper/test_validate_at_boundary.py tests/unit/paper/test_financial_job_scope.py
+FF...F..                                                                 [100%]
+=================================== FAILURES ===================================
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2954: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2890: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3057: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+----------------------------- Captured stdout call -----------------------------
+DIAG-W writer job core.db trader.store.runtime ExecutionStoreRuntime.startup_call.<locals>.loaned ms= 198.1 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.initialize_native_risk.<locals>.initialize ms= 365.6 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 232.1 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_configuration.<locals>.publish ms= 286.3 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 406.6 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 6802.1 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 532.6 depth= 1
+DIAG-E evaluate ms= 10119.1 loop decodes= 29 encodes= 58 decode_ms= 567.5 encode_ms= 136.9
+DIAG-E chain encode 7 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < test_native_paper_order_records.py:_published_mark_reception:3002 < test_native_paper_order_records.py:_resume_declared_peer:3020 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3041 < test_native_paper_order_records.py:scenario:2890 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205 < test_native_paper_order_records.py:test_actual_manual_created_only_o2_after_original_horizon_expires:2954
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2070 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2081 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2082 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2070 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2081 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2082 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2070 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2081 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2082 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2070 < risk_replay.py:to_bytes:1064 < engine.py:_record_of:2494 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048 < test_native_paper_order_records.py:scenario:2890
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2081 < risk_replay.py:to_bytes:1064 < engine.py:_record_of:2494 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048 < test_native_paper_order_records.py:scenario:2890
+DIAG-G loop lag ticks= 11 max_ms= 1757.9 p99_ms= 1757.9 p50_ms= 8.9
+DIAG-G loop lag ticks= 16 max_ms= 1453.1 p99_ms= 1453.1 p50_ms= 22.8
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007058797fa6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000705878ff96c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 333 in call
+  File "/work/src/trader/store/repos/paper.py", line 3325 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2483 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 984 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 868 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070585bfff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070587a7fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/fractions.py", line 445 in denominator
+  File "/usr/local/lib/python3.14/fractions.py", line 1033 in _richcmp
+  File "/usr/local/lib/python3.14/fractions.py", line 1045 in __lt__
+  File "/work/src/trader_domain/risk_stats.py", line 1104 in _fhs_tail
+  File "/work/src/trader_domain/risk_stats.py", line 1216 in _used_parts
+  File "/work/src/trader_domain/risk_stats.py", line 1329 in fits
+  File "/work/src/trader_domain/risk_stats.py", line 1335 in max_add_under_cvar
+  File "/work/src/trader_domain/risk_evaluate.py", line 3127 in _caps
+  File "/work/src/trader_domain/risk_evaluate.py", line 3719 in _sized_at
+  File "/work/src/trader_domain/risk_evaluate.py", line 3704 in search
+  File "/work/src/trader_domain/risk_evaluate.py", line 4096 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1198 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 1004 in evaluate
+  File "/work/src/trader_domain/risk_replay.py", line 1094 in checked_answer
+  File "/work/src/trader_domain/risk_replay.py", line 1202 in _replay_checked
+  File "/work/src/trader_domain/risk_replay.py", line 1242 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 191 in _job_decode
+  File "/work/src/trader/risk/replay_scope.py", line 139 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader/risk/durable_state.py", line 478 in decode_step
+  File "/work/src/trader/risk/durable_state.py", line 907 in _encode_book_step
+  File "/work/src/trader/risk/native_paper.py", line 323 in encode_paper_step
+  File "/work/src/trader/risk/native_paper.py", line 803 in prepare_native_paper_decision
+  File "/work/src/trader/store/repos/paper.py", line 3165 in publish
+  File "/work/src/trader/store/repos/paper.py", line 3323 in publish_job
+  File "/work/src/trader/store/writer_thread.py", line 131 in _work
+  File "/work/src/trader/store/writer_thread.py", line 156 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070587affd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070587b7fe6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070587bfff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000705888ada6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007058892db6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000705893a15380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2954 in test_actual_manual_created_only_o2_after_original_horizon_expires
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2789: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2740: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3057: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+----------------------------- Captured stdout call -----------------------------
+DIAG-W writer job core.db trader.store.runtime ExecutionStoreRuntime.startup_call.<locals>.loaned ms= 202.6 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.initialize_native_risk.<locals>.initialize ms= 341.9 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 229.7 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_configuration.<locals>.publish ms= 279.6 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 413.5 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 6803.3 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 468.2 depth= 1
+DIAG-E evaluate ms= 10220.8 loop decodes= 29 encodes= 58 decode_ms= 476.1 encode_ms= 141.8
+DIAG-E chain encode 7 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < test_native_paper_order_records.py:_published_mark_reception:3002 < test_native_paper_order_records.py:_resume_declared_peer:3020 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3041 < test_native_paper_order_records.py:scenario:2740 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205 < test_native_paper_order_records.py:test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation:2789
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2070 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2081 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2082 < risk_replay.py:to_bytes:1064 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2070 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2081 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2082 < risk_replay.py:from_bytes:1072 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2070 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2081 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2082 < risk_replay.py:to_bytes:1064 < risk_replay.py:from_bytes:1073 < risk_replay.py:cited_record:1168 < engine.py:_record_of:2492 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160
+DIAG-E chain decode 2 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2070 < risk_replay.py:to_bytes:1064 < engine.py:_record_of:2494 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048 < test_native_paper_order_records.py:scenario:2740
+DIAG-E chain encode 2 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2081 < risk_replay.py:to_bytes:1064 < engine.py:_record_of:2494 < engine.py:_unit:2432 < engine.py:_judge:2388 < engine.py:_decide:2339 < engine.py:_increase:1952 < engine.py:_diag_evaluate:1384 < engine.py:evaluate:1357 < intake.py:_decide:160 < intake.py:evaluate:114 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3048 < test_native_paper_order_records.py:scenario:2740
+DIAG-G loop lag ticks= 12 max_ms= 1725.6 p99_ms= 1725.6 p50_ms= 7.3
+DIAG-G loop lag ticks= 17 max_ms= 1249.0 p99_ms= 1249.0 p50_ms= 6.1
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007058796fa6c0 [Thread-89] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070585bfff6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 333 in call
+  File "/work/src/trader/store/repos/paper.py", line 3325 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2483 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 984 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 868 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070585b7fe6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070587a7fc6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/canonical_json.py", line 159 in canonical_sha256
+  File "/work/src/trader_domain/risk_records.py", line 160 in content_hash
+  File "/work/src/trader_domain/risk_ceilings.py", line 1679 in guard_snapshot_hash
+  File "/work/src/trader_domain/risk_evaluate.py", line 409 in policy_hash
+  File "/work/src/trader_domain/risk_verify.py", line 1044 in _policy_hash
+  File "/work/src/trader_domain/risk_verify.py", line 2111 in _shape
+  File "/work/src/trader_domain/risk_verify.py", line 2207 in run
+  File "/work/src/trader_domain/risk_verify.py", line 2948 in verify_approval
+  File "/work/src/trader_domain/risk_replay.py", line 1131 in checked_answer
+  File "/work/src/trader_domain/risk_replay.py", line 1202 in _replay_checked
+  File "/work/src/trader_domain/risk_replay.py", line 1242 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 196 in _job_decode
+  File "/work/src/trader/risk/replay_scope.py", line 139 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader/risk/durable_state.py", line 478 in decode_step
+  File "/work/src/trader/risk/durable_state.py", line 907 in _encode_book_step
+  File "/work/src/trader/risk/native_paper.py", line 323 in encode_paper_step
+  File "/work/src/trader/risk/native_paper.py", line 803 in prepare_native_paper_decision
+  File "/work/src/trader/store/repos/paper.py", line 3165 in publish
+  File "/work/src/trader/store/repos/paper.py", line 3323 in publish_job
+  File "/work/src/trader/store/writer_thread.py", line 131 in _work
+  File "/work/src/trader/store/writer_thread.py", line 156 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070587affd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000705889adc6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000070587b7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007058892db6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000705888ada6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000705893a15380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2789 in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_______ test_in_process_consumers_never_decode_a_validated_source_again ________
+tests/unit/paper/test_validate_at_boundary.py:60: in test_in_process_consumers_never_decode_a_validated_source_again
+    assert calls == []
+E   assert [b'{"account_graph":{"as_of_ns":1791619201000000000,"book":"PAPER","facts_seq":1,"fast_latch_total":false,"registered_authorities":{},"total_latch":false,"venues":[{"daily_latch":false,"day_start_equity_usd":{"book":"PAPER","dimensions":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1]],"kind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"drawdown_rest_until_ns":null,"fast_latch":false,"fast_realized_pnl_usd":{"book":"PAPER","dimensions":[["USD",1]],"nodes":[{"dimensions":[["USD",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"hwm_nav":{"book":"PAPER","dimensions":[["USD",1],["nav:BINANCE",-1]],"nodes":[{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD/NAV:BINANCE","utc_ns":1791619201000000000,"version":1},"nav_units":{"book":"PAPER","dimensions":[["nav:BINANCE",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"},{"kind":"DIV","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"NAV:BINANCE","utc_ns":1791619201000000000,"version":1},"pending_entries":[],"pools":[{"coin_collateral":false,"margin_balance":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"pool_id":"USD_M:USDT","usd_price":"1","wallet_balance":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1}}],"positions":[],"reference_capital_usd":{"book":"PAPER","dimensions":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1]],"kind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"venue":"BINANCE"}]},"day_start_utc_ns":1791590400000000000,"fill_ids":[],"genesis_utc_ns":1791619201000000000,"income_ids":[],"inputs":{"day_openings":[],"flows":[],"funding":[{"key":{"segment":"USD_M","symbol":"BTCUSDT"},"last_rate":"0","predicted_rate":"0","source":"PUBLIC-NATIVE-ZERO-FUNDING","utc_ns":1791619201000000000}],"intents":[],"prices":[{"pool_id":"USD_M:USDT","source":"PUBLIC-NATIVE-USD-PAR","usd_price":"1","utc_ns":1791619201000000000,"venue":"BINANCE"}],"registered_authorities":{},"reservation_ledger":{"book":"PAPER","items":[],"revision":0},"source":"PUBLIC-NATIVE-PAPER-CALCULATION","utc_ns":1791619201000000000},"instruments":[{"isolated_debt":"0","key":{"segment":"USD_M","symbol":"BTCUSDT"},"posted_collateral":"0","signed_collateral":"20"}],"policy_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","pools":[{"asset":"USDT","available_cash_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"SUB","left":4,"right":5},{"kind":"SUB","left":6,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"commissions_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"external_flows_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"funding_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"isolated_debt_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"pending_margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"pool_id":"USD_M:USDT","posted_margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"realized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"seed_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"segment":"USD_M","undispatched_reservation_margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"unrealized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"usd_price":"1","venue":"BINANCE","wallet_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1}}],"previous_sha256":"0000000000000000000000000000000000000000000000000000000000000000","revision":1,"settlements":[],"states":[{"calibration":"UNCALIBRATED","contexts":[],"engines":[{"algos":[],"book_update_id":null,"budget":[],"captured_utc_ns":1791619201000000000,"collateral":"20","contract_event_ms":null,"entry_price":null,"fills":[],"frame":null,"funding_ids":[],"income":[],"last_time_ns":1791619201000000000,"leverage":10,"mark_event_ms":null,"orders":[],"profile":{"brackets":{"as_of_utc_ns":null,"basis":"NOTIONAL","source":"SYNTHETIC_PAPER","symbol":"BTCUSDT","tiers":[{"cap":"50000","cum":"0","floor":"0","maint_margin_ratio":"0.010","max_leverage":20},{"cap":"250000","cum":"500","floor":"50000","maint_margin_ratio":"0.020","max_leverage":10},{"cap":"1000000","cum":"8000","floor":"250000","maint_margin_ratio":"0.050","max_leverage":5}],"venue":"USD_M"},"capabilities":{"ack_semantics":"SYNC_STATE","algo_params_verified":true,"algo_push":true,"algo_query_by_id":true,"amend":true,"attached_stop":false,"close_position_stop":"VERIFIED","conditional_store":"SEPARATE_ALGO","dead_man":false,"gtd":true,"margin_mode_scope":"PER_SYMBOL","post_only_tif":"GTX","preplaced_stop":"UNPROVEN","price_band":true,"qty_unit":"BASE","scope":{"book":"PAPER","segment":"USD_M","venue_id":"BINANCE"}},"commission_asset":"USDT","contract_value":"1","family":"CRYPTO_PERPETUAL","fee_source":"P5-8-PUBLIC-SYNTHETIC","funding_source":"EXPLICIT-SCRIPT","key":{"segment":"USD_M","symbol":"BTCUSDT"},"latency_ns":0,"liquidation_fee":"0.0125","liquidation_model":"SYNTHETIC_PAPER_ISOLATED","maker_fee":"0.0002","margin_asset":"USDT","market_take_bound":"0.05","maximum_quantity":"1000","minimum_notional":"0","minimum_quantity":"0.001","percent_price_down":"0.9","percent_price_up":"1.1","price_tick":"0.01","profile_id":"E10-PUBLIC-SYNTHETIC-V1","qty_unit":"BASE","quantity_step":"0.001","taker_fee":"0.0005","trigger_protect":"0.05"},"quantity":"0","serial":0,"wallet":"10000"}],"fill_model_version":1,"format_version":1,"scope":{"book":"PAPER","segment":"USD_M","venue_id":"BINANCE"},"wire_counter":0}],"transition_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unpublished_scopes":[],"version":1}', b'{"account_graph":{"as_of_ns":1791619201000000000,"book":"PAPER","facts_seq":1,"fast_latch_total":false,"registered_authorities":{},"total_latch":false,"venues":[{"daily_latch":false,"day_start_equity_usd":{"book":"PAPER","dimensions":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1]],"kind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"drawdown_rest_until_ns":null,"fast_latch":false,"fast_realized_pnl_usd":{"book":"PAPER","dimensions":[["USD",1]],"nodes":[{"dimensions":[["USD",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"hwm_nav":{"book":"PAPER","dimensions":[["USD",1],["nav:BINANCE",-1]],"nodes":[{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD/NAV:BINANCE","utc_ns":1791619201000000000,"version":1},"nav_units":{"book":"PAPER","dimensions":[["nav:BINANCE",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"},{"kind":"DIV","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"NAV:BINANCE","utc_ns":1791619201000000000,"version":1},"pending_entries":[],"pools":[{"coin_collateral":false,"margin_balance":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"pool_id":"USD_M:USDT","usd_price":"1","wallet_balance":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1}}],"positions":[],"reference_capital_usd":{"book":"PAPER","dimensions":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1]],"kind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"venue":"BINANCE"}]},"day_start_utc_ns":1791590400000000000,"fill_ids":[],"genesis_utc_ns":1791619201000000000,"income_ids":[],"inputs":{"day_openings":[],"flows":[],"funding":[{"key":{"segment":"USD_M","symbol":"BTCUSDT"},"last_rate":"0","predicted_rate":"0","source":"PUBLIC-NATIVE-ZERO-FUNDING","utc_ns":1791619201000000000}],"intents":[],"prices":[{"pool_id":"USD_M:USDT","source":"PUBLIC-NATIVE-USD-PAR","usd_price":"1","utc_ns":1791619201000000000,"venue":"BINANCE"}],"registered_authorities":{},"reservation_ledger":{"book":"PAPER","items":[],"revision":0},"source":"PUBLIC-NATIVE-PAPER-CALCULATION","utc_ns":1791619201000000000},"instruments":[{"isolated_debt":"0","key":{"segment":"USD_M","symbol":"BTCUSDT"},"posted_collateral":"0","signed_collateral":"20"}],"policy_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","pools":[{"asset":"USDT","available_cash_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"SUB","left":4,"right":5},{"kind":"SUB","left":6,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"commissions_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"external_flows_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"funding_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"isolated_debt_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"pending_margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"pool_id":"USD_M:USDT","posted_margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"realized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"seed_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"segment":"USD_M","undispatched_reservation_margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"unrealized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"usd_price":"1","venue":"BINANCE","wallet_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1}}],"previous_sha256":"0000000000000000000000000000000000000000000000000000000000000000","revision":1,"settlements":[],"states":[{"calibration":"UNCALIBRATED","contexts":[],"engines":[{"algos":[],"book_update_id":null,"budget":[],"captured_utc_ns":1791619201000000000,"collateral":"20","contract_event_ms":null,"entry_price":null,"fills":[],"frame":null,"funding_ids":[],"income":[],"last_time_ns":1791619201000000000,"leverage":10,"mark_event_ms":null,"orders":[],"profile":{"brackets":{"as_of_utc_ns":null,"basis":"NOTIONAL","source":"SYNTHETIC_PAPER","symbol":"BTCUSDT","tiers":[{"cap":"50000","cum":"0","floor":"0","maint_margin_ratio":"0.010","max_leverage":20},{"cap":"250000","cum":"500","floor":"50000","maint_margin_ratio":"0.020","max_leverage":10},{"cap":"1000000","cum":"8000","floor":"250000","maint_margin_ratio":"0.050","max_leverage":5}],"venue":"USD_M"},"capabilities":{"ack_semantics":"SYNC_STATE","algo_params_verified":true,"algo_push":true,"algo_query_by_id":true,"amend":true,"attached_stop":false,"close_position_stop":"VERIFIED","conditional_store":"SEPARATE_ALGO","dead_man":false,"gtd":true,"margin_mode_scope":"PER_SYMBOL","post_only_tif":"GTX","preplaced_stop":"UNPROVEN","price_band":true,"qty_unit":"BASE","scope":{"book":"PAPER","segment":"USD_M","venue_id":"BINANCE"}},"commission_asset":"USDT","contract_value":"1","family":"CRYPTO_PERPETUAL","fee_source":"P5-8-PUBLIC-SYNTHETIC","funding_source":"EXPLICIT-SCRIPT","key":{"segment":"USD_M","symbol":"BTCUSDT"},"latency_ns":0,"liquidation_fee":"0.0125","liquidation_model":"SYNTHETIC_PAPER_ISOLATED","maker_fee":"0.0002","margin_asset":"USDT","market_take_bound":"0.05","maximum_quantity":"1000","minimum_notional":"0","minimum_quantity":"0.001","percent_price_down":"0.9","percent_price_up":"1.1","price_tick":"0.01","profile_id":"E10-PUBLIC-SYNTHETIC-V1","qty_unit":"BASE","quantity_step":"0.001","taker_fee":"0.0005","trigger_protect":"0.05"},"quantity":"0","serial":0,"wallet":"10000"}],"fill_model_version":1,"format_version":1,"scope":{"book":"PAPER","segment":"USD_M","venue_id":"BINANCE"},"wire_counter":0}],"transition_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unpublished_scopes":[],"version":1}', b'{"account_graph":{"as_of_ns":1791619201000000000,"book":"PAPER","facts_seq":1,"fast_latch_total":false,"registered_authorities":{},"total_latch":false,"venues":[{"daily_latch":false,"day_start_equity_usd":{"book":"PAPER","dimensions":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1]],"kind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"drawdown_rest_until_ns":null,"fast_latch":false,"fast_realized_pnl_usd":{"book":"PAPER","dimensions":[["USD",1]],"nodes":[{"dimensions":[["USD",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"hwm_nav":{"book":"PAPER","dimensions":[["USD",1],["nav:BINANCE",-1]],"nodes":[{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD/NAV:BINANCE","utc_ns":1791619201000000000,"version":1},"nav_units":{"book":"PAPER","dimensions":[["nav:BINANCE",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"},{"kind":"DIV","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"NAV:BINANCE","utc_ns":1791619201000000000,"version":1},"pending_entries":[],"pools":[{"coin_collateral":false,"margin_balance":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"pool_id":"USD_M:USDT","usd_price":"1","wallet_balance":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1}}],"positions":[],"reference_capital_usd":{"book":"PAPER","dimensions":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1]],"kind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"venue":"BINANCE"}]},"day_start_utc_ns":1791590400000000000,"fill_ids":[],"genesis_utc_ns":1791619201000000000,"income_ids":[],"inputs":{"day_openings":[],"flows":[],"funding":[{"key":{"segment":"USD_M","symbol":"BTCUSDT"},"last_rate":"0","predicted_rate":"0","source":"PUBLIC-NATIVE-ZERO-FUNDING","utc_ns":1791619201000000000}],"intents":[],"prices":[{"pool_id":"USD_M:USDT","source":"PUBLIC-NATIVE-USD-PAR","usd_price":"1","utc_ns":1791619201000000000,"venue":"BINANCE"}],"registered_authorities":{},"reservation_ledger":{"book":"PAPER","items":[],"revision":0},"source":"PUBLIC-NATIVE-PAPER-CALCULATION","utc_ns":1791619201000000000},"instruments":[{"isolated_debt":"0","key":{"segment":"USD_M","symbol":"BTCUSDT"},"posted_collateral":"0","signed_collateral":"20"}],"policy_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","pools":[{"asset":"USDT","available_cash_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"SUB","left":4,"right":5},{"kind":"SUB","left":6,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"commissions_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"external_flows_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"funding_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"isolated_debt_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"pending_margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"pool_id":"USD_M:USDT","posted_margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"realized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"seed_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"segment":"USD_M","undispatched_reservation_margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"unrealized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"usd_price":"1","venue":"BINANCE","wallet_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1}}],"previous_sha256":"0000000000000000000000000000000000000000000000000000000000000000","revision":1,"settlements":[],"states":[{"calibration":"UNCALIBRATED","contexts":[],"engines":[{"algos":[],"book_update_id":null,"budget":[],"captured_utc_ns":1791619201000000000,"collateral":"20","contract_event_ms":null,"entry_price":null,"fills":[],"frame":null,"funding_ids":[],"income":[],"last_time_ns":1791619201000000000,"leverage":10,"mark_event_ms":null,"orders":[],"profile":{"brackets":{"as_of_utc_ns":null,"basis":"NOTIONAL","source":"SYNTHETIC_PAPER","symbol":"BTCUSDT","tiers":[{"cap":"50000","cum":"0","floor":"0","maint_margin_ratio":"0.010","max_leverage":20},{"cap":"250000","cum":"500","floor":"50000","maint_margin_ratio":"0.020","max_leverage":10},{"cap":"1000000","cum":"8000","floor":"250000","maint_margin_ratio":"0.050","max_leverage":5}],"venue":"USD_M"},"capabilities":{"ack_semantics":"SYNC_STATE","algo_params_verified":true,"algo_push":true,"algo_query_by_id":true,"amend":true,"attached_stop":false,"close_position_stop":"VERIFIED","conditional_store":"SEPARATE_ALGO","dead_man":false,"gtd":true,"margin_mode_scope":"PER_SYMBOL","post_only_tif":"GTX","preplaced_stop":"UNPROVEN","price_band":true,"qty_unit":"BASE","scope":{"book":"PAPER","segment":"USD_M","venue_id":"BINANCE"}},"commission_asset":"USDT","contract_value":"1","family":"CRYPTO_PERPETUAL","fee_source":"P5-8-PUBLIC-SYNTHETIC","funding_source":"EXPLICIT-SCRIPT","key":{"segment":"USD_M","symbol":"BTCUSDT"},"latency_ns":0,"liquidation_fee":"0.0125","liquidation_model":"SYNTHETIC_PAPER_ISOLATED","maker_fee":"0.0002","margin_asset":"USDT","market_take_bound":"0.05","maximum_quantity":"1000","minimum_notional":"0","minimum_quantity":"0.001","percent_price_down":"0.9","percent_price_up":"1.1","price_tick":"0.01","profile_id":"E10-PUBLIC-SYNTHETIC-V1","qty_unit":"BASE","quantity_step":"0.001","taker_fee":"0.0005","trigger_protect":"0.05"},"quantity":"0","serial":0,"wallet":"10000"}],"fill_model_version":1,"format_version":1,"scope":{"book":"PAPER","segment":"USD_M","venue_id":"BINANCE"},"wire_counter":0}],"transition_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unpublished_scopes":[],"version":1}'] == []
+E     
+E     Left contains 3 more items, first extra item: b'{"account_graph":{"as_of_ns":1791619201000000000,"book":"PAPER","facts_seq":1,"fast_latch_total":false,"registered_a...sition_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unpublished_scopes":[],"version":1}'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     b'{"account_graph":{"as_of_ns":1791619201000000000,"book":"PAPER","facts_s'
+E     +     b'eq":1,"fast_latch_total":false,"registered_authorities":{},"total_latch"'
+E     +     b':false,"venues":[{"daily_latch":false,"day_start_equity_usd":{"book":"PA'
+E     +     b'PER","dimensions":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"componen'
+E     +     b't_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"nat'
+E     +     b'ive_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c2985'
+E     +     b'6932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED"'
+E     +     b',"source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","pa'
+E     +     b'rt":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":'
+E     +     b'[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874'
+E     +     b'fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"s'
+E     +     b'ource_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":17916192010000000'
+E     +     b'00,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":['
+E     +     b'["USD",1]],"kind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha25'
+E     +     b'6":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","u'
+E     +     b'nit":"USD","utc_ns":1791619201000000000,"version":1},"drawdown_rest_unti'
+E     +     b'l_ns":null,"fast_latch":false,"fast_realized_pnl_usd":{"book":"PAPER","d'
+E     +     b'imensions":[["USD",1]],"nodes":[{"dimensions":[["USD",1]],"kind":"ZERO"}'
+E     +     b'],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061'
+E     +     b'c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"hwm_n'
+E     +     b'av":{"book":"PAPER","dimensions":[["USD",1],["nav:BINANCE",-1]],"nodes":'
+E     +     b'[{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"}],"root_sha25'
+E     +     b'6":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","u'
+E     +     b'nit":"USD/NAV:BINANCE","utc_ns":1791619201000000000,"version":1},"nav_un'
+E     +     b'its":{"book":"PAPER","dimensions":[["nav:BINANCE",1]],"nodes":[{"kind":"'
+E     +     b'VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions"'
+E     +     b':[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6'
+E     +     b'f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_'
+E     +     b'id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD'
+E     +     b'T"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NA'
+E     +     b'TIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1'
+E     +     b'","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f'
+E     +     b'875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_u'
+E     +     b'tc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"r'
+E     +     b'ight":1},{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"},{"ki'
+E     +     b'nd":"DIV","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f'
+E     +     b'74adb33d588bcfa0e405a26436061c82240617","unit":"NAV:BINANCE","utc_ns":17'
+E     +     b'91619201000000000,"version":1},"pending_entries":[],"pools":[{"coin_coll'
+E     +     b'ateral":false,"margin_balance":{"book":"PAPER","dimensions":[["asset:USD'
+E     +     b'T",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATI'
+E     +     b'VE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix'
+E     +     b'_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f63'
+E     +     b'6a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201'
+E     +     b'000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET'
+E     +     b':USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000",'
+E     +     b'"prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061'
+E     +     b'c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":17916192'
+E     +     b'01000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"V'
+E     +     b'ALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["ass'
+E     +     b'et:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458'
+E     +     b'c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"U'
+E     +     b'SD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind'
+E     +     b'":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZER'
+E     +     b'O"},{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e'
+E     +     b'6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1'
+E     +     b'791619201000000000,"version":1},"pool_id":"USD_M:USDT","usd_price":"1","'
+E     +     b'wallet_balance":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":'
+E     +     b'[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimen'
+E     +     b'sions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874'
+E     +     b'fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"s'
+E     +     b'ource_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit'
+E     +     b'":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT"'
+E     +     b',"dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256"'
+E     +     b':"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sig'
+E     +     b'n":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"un'
+E     +     b'it":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"'
+E     +     b'component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"n'
+E     +     b'ative_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29'
+E     +     b'856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","'
+E     +     b'source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":'
+E     +     b'2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e'
+E     +     b'405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"versi'
+E     +     b'on":1}}],"positions":[],"reference_capital_usd":{"book":"PAPER","dimensi'
+E     +     b'ons":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_U'
+E     +     b'SD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"'
+E     +     b'10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded7'
+E     +     b'3a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_'
+E     +     b'ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"compone'
+E     +     b'nt_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["'
+E     +     b'asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458'
+E     +     b'c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GE'
+E     +     b'NESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"US'
+E     +     b'D/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1]],"k'
+E     +     b'ind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314b'
+E     +     b'cb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","u'
+E     +     b'tc_ns":1791619201000000000,"version":1},"venue":"BINANCE"}]},"day_start_'
+E     +     b'utc_ns":1791590400000000000,"fill_ids":[],"genesis_utc_ns":1791619201000'
+E     +     b'000000,"income_ids":[],"inputs":{"day_openings":[],"flows":[],"funding":'
+E     +     b'[{"key":{"segment":"USD_M","symbol":"BTCUSDT"},"last_rate":"0","predicte'
+E     +     b'd_rate":"0","source":"PUBLIC-NATIVE-ZERO-FUNDING","utc_ns":1791619201000'
+E     +     b'000000}],"intents":[],"prices":[{"pool_id":"USD_M:USDT","source":"PUBLIC'
+E     +     b'-NATIVE-USD-PAR","usd_price":"1","utc_ns":1791619201000000000,"venue":"B'
+E     +     b'INANCE"}],"registered_authorities":{},"reservation_ledger":{"book":"PAPE'
+E     +     b'R","items":[],"revision":0},"source":"PUBLIC-NATIVE-PAPER-CALCULATION","'
+E     +     b'utc_ns":1791619201000000000},"instruments":[{"isolated_debt":"0","key":{'
+E     +     b'"segment":"USD_M","symbol":"BTCUSDT"},"posted_collateral":"0","signed_co'
+E     +     b'llateral":"20"}],"policy_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c2985693'
+E     +     b'2cff02ded73a13f875248f636a","pools":[{"asset":"USDT","available_cash_ter'
+E     +     b'ms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VA'
+E     +     b'LUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["as'
+E     +     b'set:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c545'
+E     +     b'8c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"P'
+E     +     b'UBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{'
+E     +     b'"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions'
+E     +     b'":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bc'
+E     +     b'b1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source'
+E     +     b'_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}}'
+E     +     b',{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id'
+E     +     b'":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount'
+E     +     b'":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02d'
+E     +     b'ed73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_n'
+E     +     b's":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3}'
+E     +     b',{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"SUB","left":4,'
+E     +     b'"right":5},{"kind":"SUB","left":6,"right":5}],"root_sha256":"04dd3314bcb'
+E     +     b'1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","ut'
+E     +     b'c_ns":1791619201000000000,"version":1},"commissions_terms":{"book":"PAPE'
+E     +     b'R","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT"'
+E     +     b',1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d58'
+E     +     b'8bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000'
+E     +     b',"version":1},"external_flows_terms":{"book":"PAPER","dimensions":[["ass'
+E     +     b'et:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"'
+E     +     b'root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82'
+E     +     b'240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"funding'
+E     +     b'_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimen'
+E     +     b'sions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50'
+E     +     b'e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns'
+E     +     b'":1791619201000000000,"version":1},"isolated_debt_terms":{"book":"PAPER"'
+E     +     b',"dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1'
+E     +     b']],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588b'
+E     +     b'cfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"'
+E     +     b'version":1},"margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1'
+E     +     b']],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-S'
+E     +     b'EED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha'
+E     +     b'256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a",'
+E     +     b'"sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":17916192010000'
+E     +     b'00000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD'
+E     +     b'_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","pre'
+E     +     b'fix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c822'
+E     +     b'40617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":179161920100'
+E     +     b'0000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE'
+E     +     b'","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:U'
+E     +     b'SDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c225'
+E     +     b'8cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M'
+E     +     b':BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"A'
+E     +     b'DD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},'
+E     +     b'{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309'
+E     +     b'f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":17916'
+E     +     b'19201000000000,"version":1},"pending_margin_terms":{"book":"PAPER","dime'
+E     +     b'nsions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"ki'
+E     +     b'nd":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e4'
+E     +     b'05a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"versio'
+E     +     b'n":1},"pool_id":"USD_M:USDT","posted_margin_terms":{"book":"PAPER","dime'
+E     +     b'nsions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"ki'
+E     +     b'nd":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e4'
+E     +     b'05a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"versio'
+E     +     b'n":1},"realized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1'
+E     +     b']],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha25'
+E     +     b'6":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","u'
+E     +     b'nit":"USDT","utc_ns":1791619201000000000,"version":1},"seed_terms":{"boo'
+E     +     b'k":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","par'
+E     +     b't":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT"'
+E     +     b',1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3'
+E     +     b'b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NAT'
+E     +     b'IVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}}],"root_sha'
+E     +     b'256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617",'
+E     +     b'"unit":"USDT","utc_ns":1791619201000000000,"version":1},"segment":"USD_M'
+E     +     b'","undispatched_reservation_margin_terms":{"book":"PAPER","dimensions":['
+E     +     b'["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO'
+E     +     b'"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a264360'
+E     +     b'61c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"un'
+E     +     b'realized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nod'
+E     +     b'es":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04d'
+E     +     b'd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"U'
+E     +     b'SDT","utc_ns":1791619201000000000,"version":1},"usd_price":"1","venue":"'
+E     +     b'BINANCE","wallet_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],'
+E     +     b'"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED'
+E     +     b'","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256'
+E     +     b'":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","si'
+E     +     b'gn":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":17916192010000000'
+E     +     b'00,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:'
+E     +     b'BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix'
+E     +     b'_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c822406'
+E     +     b'17","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":179161920100000'
+E     +     b'0000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","'
+E     +     b'part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT'
+E     +     b'",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc'
+E     +     b'3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BT'
+E     +     b'CUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD"'
+E     +     b',"left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d5'
+E     +     b'88bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":179161920100000000'
+E     +     b'0,"version":1}}],"previous_sha256":"000000000000000000000000000000000000'
+E     +     b'0000000000000000000000000000","revision":1,"settlements":[],"states":[{"'
+E     +     b'calibration":"UNCALIBRATED","contexts":[],"engines":[{"algos":[],"book_u'
+E     +     b'pdate_id":null,"budget":[],"captured_utc_ns":1791619201000000000,"collat'
+E     +     b'eral":"20","contract_event_ms":null,"entry_price":null,"fills":[],"frame'
+E     +     b'":null,"funding_ids":[],"income":[],"last_time_ns":1791619201000000000,"'
+E     +     b'leverage":10,"mark_event_ms":null,"orders":[],"profile":{"brackets":{"as'
+E     +     b'_of_utc_ns":null,"basis":"NOTIONAL","source":"SYNTHETIC_PAPER","symbol":'
+E     +     b'"BTCUSDT","tiers":[{"cap":"50000","cum":"0","floor":"0","maint_margin_ra'
+E     +     b'tio":"0.010","max_leverage":20},{"cap":"250000","cum":"500","floor":"500'
+E     +     b'00","maint_margin_ratio":"0.020","max_leverage":10},{"cap":"1000000","cu'
+E     +     b'm":"8000","floor":"250000","maint_margin_ratio":"0.050","max_leverage":5'
+E     +     b'}],"venue":"USD_M"},"capabilities":{"ack_semantics":"SYNC_STATE","algo_p'
+E     +     b'arams_verified":true,"algo_push":true,"algo_query_by_id":true,"amend":tr'
+E     +     b'ue,"attached_stop":false,"close_position_stop":"VERIFIED","conditional_s'
+E     +     b'tore":"SEPARATE_ALGO","dead_man":false,"gtd":true,"margin_mode_scope":"P'
+E     +     b'ER_SYMBOL","post_only_tif":"GTX","preplaced_stop":"UNPROVEN","price_band'
+E     +     b'":true,"qty_unit":"BASE","scope":{"book":"PAPER","segment":"USD_M","venu'
+E     +     b'e_id":"BINANCE"}},"commission_asset":"USDT","contract_value":"1","family'
+E     +     b'":"CRYPTO_PERPETUAL","fee_source":"P5-8-PUBLIC-SYNTHETIC","funding_sourc'
+E     +     b'e":"EXPLICIT-SCRIPT","key":{"segment":"USD_M","symbol":"BTCUSDT"},"laten'
+E     +     b'cy_ns":0,"liquidation_fee":"0.0125","liquidation_model":"SYNTHETIC_PAPER'
+E     +     b'_ISOLATED","maker_fee":"0.0002","margin_asset":"USDT","market_take_bound'
+E     +     b'":"0.05","maximum_quantity":"1000","minimum_notional":"0","minimum_quant'
+E     +     b'ity":"0.001","percent_price_down":"0.9","percent_price_up":"1.1","price_'
+E     +     b'tick":"0.01","profile_id":"E10-PUBLIC-SYNTHETIC-V1","qty_unit":"BASE","q'
+E     +     b'uantity_step":"0.001","taker_fee":"0.0005","trigger_protect":"0.05"},"qu'
+E     +     b'antity":"0","serial":0,"wallet":"10000"}],"fill_model_version":1,"format'
+E     +     b'_version":1,"scope":{"book":"PAPER","segment":"USD_M","venue_id":"BINANC'
+E     +     b'E"},"wire_counter":0}],"transition_sha256":"04dd3314bcb1d50e9e6309f89f74'
+E     +     b'adb33d588bcfa0e405a26436061c82240617","unpublished_scopes":[],"version":'
+E     +     b'1}',
+E     +     b'{"account_graph":{"as_of_ns":1791619201000000000,"book":"PAPER","facts_s'
+E     +     b'eq":1,"fast_latch_total":false,"registered_authorities":{},"total_latch"'
+E     +     b':false,"venues":[{"daily_latch":false,"day_start_equity_usd":{"book":"PA'
+E     +     b'PER","dimensions":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"componen'
+E     +     b't_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"nat'
+E     +     b'ive_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c2985'
+E     +     b'6932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED"'
+E     +     b',"source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","pa'
+E     +     b'rt":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":'
+E     +     b'[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874'
+E     +     b'fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"s'
+E     +     b'ource_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":17916192010000000'
+E     +     b'00,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":['
+E     +     b'["USD",1]],"kind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha25'
+E     +     b'6":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","u'
+E     +     b'nit":"USD","utc_ns":1791619201000000000,"version":1},"drawdown_rest_unti'
+E     +     b'l_ns":null,"fast_latch":false,"fast_realized_pnl_usd":{"book":"PAPER","d'
+E     +     b'imensions":[["USD",1]],"nodes":[{"dimensions":[["USD",1]],"kind":"ZERO"}'
+E     +     b'],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061'
+E     +     b'c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"hwm_n'
+E     +     b'av":{"book":"PAPER","dimensions":[["USD",1],["nav:BINANCE",-1]],"nodes":'
+E     +     b'[{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"}],"root_sha25'
+E     +     b'6":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","u'
+E     +     b'nit":"USD/NAV:BINANCE","utc_ns":1791619201000000000,"version":1},"nav_un'
+E     +     b'its":{"book":"PAPER","dimensions":[["nav:BINANCE",1]],"nodes":[{"kind":"'
+E     +     b'VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions"'
+E     +     b':[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6'
+E     +     b'f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_'
+E     +     b'id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD'
+E     +     b'T"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NA'
+E     +     b'TIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1'
+E     +     b'","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f'
+E     +     b'875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_u'
+E     +     b'tc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"r'
+E     +     b'ight":1},{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"},{"ki'
+E     +     b'nd":"DIV","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f'
+E     +     b'74adb33d588bcfa0e405a26436061c82240617","unit":"NAV:BINANCE","utc_ns":17'
+E     +     b'91619201000000000,"version":1},"pending_entries":[],"pools":[{"coin_coll'
+E     +     b'ateral":false,"margin_balance":{"book":"PAPER","dimensions":[["asset:USD'
+E     +     b'T",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATI'
+E     +     b'VE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix'
+E     +     b'_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f63'
+E     +     b'6a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201'
+E     +     b'000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET'
+E     +     b':USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000",'
+E     +     b'"prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061'
+E     +     b'c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":17916192'
+E     +     b'01000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"V'
+E     +     b'ALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["ass'
+E     +     b'et:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458'
+E     +     b'c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"U'
+E     +     b'SD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind'
+E     +     b'":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZER'
+E     +     b'O"},{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e'
+E     +     b'6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1'
+E     +     b'791619201000000000,"version":1},"pool_id":"USD_M:USDT","usd_price":"1","'
+E     +     b'wallet_balance":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":'
+E     +     b'[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimen'
+E     +     b'sions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874'
+E     +     b'fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"s'
+E     +     b'ource_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit'
+E     +     b'":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT"'
+E     +     b',"dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256"'
+E     +     b':"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sig'
+E     +     b'n":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"un'
+E     +     b'it":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"'
+E     +     b'component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"n'
+E     +     b'ative_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29'
+E     +     b'856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","'
+E     +     b'source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":'
+E     +     b'2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e'
+E     +     b'405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"versi'
+E     +     b'on":1}}],"positions":[],"reference_capital_usd":{"book":"PAPER","dimensi'
+E     +     b'ons":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_U'
+E     +     b'SD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"'
+E     +     b'10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded7'
+E     +     b'3a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_'
+E     +     b'ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"compone'
+E     +     b'nt_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["'
+E     +     b'asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458'
+E     +     b'c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GE'
+E     +     b'NESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"US'
+E     +     b'D/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1]],"k'
+E     +     b'ind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314b'
+E     +     b'cb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","u'
+E     +     b'tc_ns":1791619201000000000,"version":1},"venue":"BINANCE"}]},"day_start_'
+E     +     b'utc_ns":1791590400000000000,"fill_ids":[],"genesis_utc_ns":1791619201000'
+E     +     b'000000,"income_ids":[],"inputs":{"day_openings":[],"flows":[],"funding":'
+E     +     b'[{"key":{"segment":"USD_M","symbol":"BTCUSDT"},"last_rate":"0","predicte'
+E     +     b'd_rate":"0","source":"PUBLIC-NATIVE-ZERO-FUNDING","utc_ns":1791619201000'
+E     +     b'000000}],"intents":[],"prices":[{"pool_id":"USD_M:USDT","source":"PUBLIC'
+E     +     b'-NATIVE-USD-PAR","usd_price":"1","utc_ns":1791619201000000000,"venue":"B'
+E     +     b'INANCE"}],"registered_authorities":{},"reservation_ledger":{"book":"PAPE'
+E     +     b'R","items":[],"revision":0},"source":"PUBLIC-NATIVE-PAPER-CALCULATION","'
+E     +     b'utc_ns":1791619201000000000},"instruments":[{"isolated_debt":"0","key":{'
+E     +     b'"segment":"USD_M","symbol":"BTCUSDT"},"posted_collateral":"0","signed_co'
+E     +     b'llateral":"20"}],"policy_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c2985693'
+E     +     b'2cff02ded73a13f875248f636a","pools":[{"asset":"USDT","available_cash_ter'
+E     +     b'ms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VA'
+E     +     b'LUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["as'
+E     +     b'set:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c545'
+E     +     b'8c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"P'
+E     +     b'UBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{'
+E     +     b'"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions'
+E     +     b'":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bc'
+E     +     b'b1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source'
+E     +     b'_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}}'
+E     +     b',{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id'
+E     +     b'":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount'
+E     +     b'":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02d'
+E     +     b'ed73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_n'
+E     +     b's":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3}'
+E     +     b',{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"SUB","left":4,'
+E     +     b'"right":5},{"kind":"SUB","left":6,"right":5}],"root_sha256":"04dd3314bcb'
+E     +     b'1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","ut'
+E     +     b'c_ns":1791619201000000000,"version":1},"commissions_terms":{"book":"PAPE'
+E     +     b'R","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT"'
+E     +     b',1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d58'
+E     +     b'8bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000'
+E     +     b',"version":1},"external_flows_terms":{"book":"PAPER","dimensions":[["ass'
+E     +     b'et:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"'
+E     +     b'root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82'
+E     +     b'240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"funding'
+E     +     b'_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimen'
+E     +     b'sions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50'
+E     +     b'e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns'
+E     +     b'":1791619201000000000,"version":1},"isolated_debt_terms":{"book":"PAPER"'
+E     +     b',"dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1'
+E     +     b']],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588b'
+E     +     b'cfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"'
+E     +     b'version":1},"margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1'
+E     +     b']],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-S'
+E     +     b'EED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha'
+E     +     b'256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a",'
+E     +     b'"sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":17916192010000'
+E     +     b'00000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD'
+E     +     b'_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","pre'
+E     +     b'fix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c822'
+E     +     b'40617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":179161920100'
+E     +     b'0000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE'
+E     +     b'","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:U'
+E     +     b'SDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c225'
+E     +     b'8cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M'
+E     +     b':BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"A'
+E     +     b'DD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},'
+E     +     b'{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309'
+E     +     b'f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":17916'
+E     +     b'19201000000000,"version":1},"pending_margin_terms":{"book":"PAPER","dime'
+E     +     b'nsions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"ki'
+E     +     b'nd":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e4'
+E     +     b'05a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"versio'
+E     +     b'n":1},"pool_id":"USD_M:USDT","posted_margin_terms":{"book":"PAPER","dime'
+E     +     b'nsions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"ki'
+E     +     b'nd":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e4'
+E     +     b'05a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"versio'
+E     +     b'n":1},"realized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1'
+E     +     b']],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha25'
+E     +     b'6":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","u'
+E     +     b'nit":"USDT","utc_ns":1791619201000000000,"version":1},"seed_terms":{"boo'
+E     +     b'k":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","par'
+E     +     b't":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT"'
+E     +     b',1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3'
+E     +     b'b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NAT'
+E     +     b'IVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}}],"root_sha'
+E     +     b'256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617",'
+E     +     b'"unit":"USDT","utc_ns":1791619201000000000,"version":1},"segment":"USD_M'
+E     +     b'","undispatched_reservation_margin_terms":{"book":"PAPER","dimensions":['
+E     +     b'["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO'
+E     +     b'"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a264360'
+E     +     b'61c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"un'
+E     +     b'realized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nod'
+E     +     b'es":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04d'
+E     +     b'd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"U'
+E     +     b'SDT","utc_ns":1791619201000000000,"version":1},"usd_price":"1","venue":"'
+E     +     b'BINANCE","wallet_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],'
+E     +     b'"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED'
+E     +     b'","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256'
+E     +     b'":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","si'
+E     +     b'gn":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":17916192010000000'
+E     +     b'00,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:'
+E     +     b'BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix'
+E     +     b'_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c822406'
+E     +     b'17","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":179161920100000'
+E     +     b'0000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","'
+E     +     b'part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT'
+E     +     b'",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc'
+E     +     b'3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BT'
+E     +     b'CUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD"'
+E     +     b',"left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d5'
+E     +     b'88bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":179161920100000000'
+E     +     b'0,"version":1}}],"previous_sha256":"000000000000000000000000000000000000'
+E     +     b'0000000000000000000000000000","revision":1,"settlements":[],"states":[{"'
+E     +     b'calibration":"UNCALIBRATED","contexts":[],"engines":[{"algos":[],"book_u'
+E     +     b'pdate_id":null,"budget":[],"captured_utc_ns":1791619201000000000,"collat'
+E     +     b'eral":"20","contract_event_ms":null,"entry_price":null,"fills":[],"frame'
+E     +     b'":null,"funding_ids":[],"income":[],"last_time_ns":1791619201000000000,"'
+E     +     b'leverage":10,"mark_event_ms":null,"orders":[],"profile":{"brackets":{"as'
+E     +     b'_of_utc_ns":null,"basis":"NOTIONAL","source":"SYNTHETIC_PAPER","symbol":'
+E     +     b'"BTCUSDT","tiers":[{"cap":"50000","cum":"0","floor":"0","maint_margin_ra'
+E     +     b'tio":"0.010","max_leverage":20},{"cap":"250000","cum":"500","floor":"500'
+E     +     b'00","maint_margin_ratio":"0.020","max_leverage":10},{"cap":"1000000","cu'
+E     +     b'm":"8000","floor":"250000","maint_margin_ratio":"0.050","max_leverage":5'
+E     +     b'}],"venue":"USD_M"},"capabilities":{"ack_semantics":"SYNC_STATE","algo_p'
+E     +     b'arams_verified":true,"algo_push":true,"algo_query_by_id":true,"amend":tr'
+E     +     b'ue,"attached_stop":false,"close_position_stop":"VERIFIED","conditional_s'
+E     +     b'tore":"SEPARATE_ALGO","dead_man":false,"gtd":true,"margin_mode_scope":"P'
+E     +     b'ER_SYMBOL","post_only_tif":"GTX","preplaced_stop":"UNPROVEN","price_band'
+E     +     b'":true,"qty_unit":"BASE","scope":{"book":"PAPER","segment":"USD_M","venu'
+E     +     b'e_id":"BINANCE"}},"commission_asset":"USDT","contract_value":"1","family'
+E     +     b'":"CRYPTO_PERPETUAL","fee_source":"P5-8-PUBLIC-SYNTHETIC","funding_sourc'
+E     +     b'e":"EXPLICIT-SCRIPT","key":{"segment":"USD_M","symbol":"BTCUSDT"},"laten'
+E     +     b'cy_ns":0,"liquidation_fee":"0.0125","liquidation_model":"SYNTHETIC_PAPER'
+E     +     b'_ISOLATED","maker_fee":"0.0002","margin_asset":"USDT","market_take_bound'
+E     +     b'":"0.05","maximum_quantity":"1000","minimum_notional":"0","minimum_quant'
+E     +     b'ity":"0.001","percent_price_down":"0.9","percent_price_up":"1.1","price_'
+E     +     b'tick":"0.01","profile_id":"E10-PUBLIC-SYNTHETIC-V1","qty_unit":"BASE","q'
+E     +     b'uantity_step":"0.001","taker_fee":"0.0005","trigger_protect":"0.05"},"qu'
+E     +     b'antity":"0","serial":0,"wallet":"10000"}],"fill_model_version":1,"format'
+E     +     b'_version":1,"scope":{"book":"PAPER","segment":"USD_M","venue_id":"BINANC'
+E     +     b'E"},"wire_counter":0}],"transition_sha256":"04dd3314bcb1d50e9e6309f89f74'
+E     +     b'adb33d588bcfa0e405a26436061c82240617","unpublished_scopes":[],"version":'
+E     +     b'1}',
+E     +     b'{"account_graph":{"as_of_ns":1791619201000000000,"book":"PAPER","facts_s'
+E     +     b'eq":1,"fast_latch_total":false,"registered_authorities":{},"total_latch"'
+E     +     b':false,"venues":[{"daily_latch":false,"day_start_equity_usd":{"book":"PA'
+E     +     b'PER","dimensions":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"componen'
+E     +     b't_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"nat'
+E     +     b'ive_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c2985'
+E     +     b'6932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED"'
+E     +     b',"source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","pa'
+E     +     b'rt":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":'
+E     +     b'[["USD",1],["asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874'
+E     +     b'fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"s'
+E     +     b'ource_id":"GENESIS:PUBLIC-NATIVE-SEED","source_utc_ns":17916192010000000'
+E     +     b'00,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":['
+E     +     b'["USD",1]],"kind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha25'
+E     +     b'6":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","u'
+E     +     b'nit":"USD","utc_ns":1791619201000000000,"version":1},"drawdown_rest_unti'
+E     +     b'l_ns":null,"fast_latch":false,"fast_realized_pnl_usd":{"book":"PAPER","d'
+E     +     b'imensions":[["USD",1]],"nodes":[{"dimensions":[["USD",1]],"kind":"ZERO"}'
+E     +     b'],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061'
+E     +     b'c82240617","unit":"USD","utc_ns":1791619201000000000,"version":1},"hwm_n'
+E     +     b'av":{"book":"PAPER","dimensions":[["USD",1],["nav:BINANCE",-1]],"nodes":'
+E     +     b'[{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"}],"root_sha25'
+E     +     b'6":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","u'
+E     +     b'nit":"USD/NAV:BINANCE","utc_ns":1791619201000000000,"version":1},"nav_un'
+E     +     b'its":{"book":"PAPER","dimensions":[["nav:BINANCE",1]],"nodes":[{"kind":"'
+E     +     b'VALUE","part":{"component_id":"SEED_USD:PUBLIC-NATIVE-SEED","dimensions"'
+E     +     b':[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6'
+E     +     b'f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_'
+E     +     b'id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USD'
+E     +     b'T"}},{"kind":"VALUE","part":{"component_id":"USD_INDEX:GENESIS:PUBLIC-NA'
+E     +     b'TIVE-SEED","dimensions":[["USD",1],["asset:USDT",-1]],"native_amount":"1'
+E     +     b'","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f'
+E     +     b'875248f636a","sign":1,"source_id":"GENESIS:PUBLIC-NATIVE-SEED","source_u'
+E     +     b'tc_ns":1791619201000000000,"unit":"USD/USDT"}},{"kind":"MUL","left":0,"r'
+E     +     b'ight":1},{"dimensions":[["USD",1],["nav:BINANCE",-1]],"kind":"ONE"},{"ki'
+E     +     b'nd":"DIV","left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f'
+E     +     b'74adb33d588bcfa0e405a26436061c82240617","unit":"NAV:BINANCE","utc_ns":17'
+E     +     b'91619201000000000,"version":1},"pending_entries":[],"pools":[{"coin_coll'
+E     +     b'ateral":false,"margin_balance":{"book":"PAPER","dimensions":[["asset:USD'
+E     +     b'T",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATI'
+E     +     b'VE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix'
+E     +     b'_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f63'
+E     +     b'6a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201'
+E     +     b'000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET'
+E     +     b':USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000",'
+E     +     b'"prefix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061'
+E     +     b'c82240617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":17916192'
+E     +     b'01000000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"V'
+E     +     b'ALUE","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["ass'
+E     +     b'et:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458'
+E     +     b'c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"U'
+E     +     b'SD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind'
+E     +     b'":"ADD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZER'
+E     +     b'O"},{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e'
+E     +     b'6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1'
+E     +     b'791619201000000000,"version":1},"pool_id":"USD_M:USDT","usd_price":"1","'
+E     +     b'wallet_balance":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":'
+E     +     b'[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimen'
+E     +     b'sions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874'
+E     +     b'fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"s'
+E     +     b'ource_id":"PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit'
+E     +     b'":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT"'
+E     +     b',"dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256"'
+E     +     b':"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sig'
+E     +     b'n":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"un'
+E     +     b'it":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"'
+E     +     b'component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"n'
+E     +     b'ative_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29'
+E     +     b'856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","'
+E     +     b'source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":'
+E     +     b'2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e'
+E     +     b'405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"versi'
+E     +     b'on":1}}],"positions":[],"reference_capital_usd":{"book":"PAPER","dimensi'
+E     +     b'ons":[["USD",1]],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED_U'
+E     +     b'SD:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT",1]],"native_amount":"'
+E     +     b'10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded7'
+E     +     b'3a13f875248f636a","sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_'
+E     +     b'ns":1791619201000000000,"unit":"USDT"}},{"kind":"VALUE","part":{"compone'
+E     +     b'nt_id":"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED","dimensions":[["USD",1],["'
+E     +     b'asset:USDT",-1]],"native_amount":"1","prefix_sha256":"a2874fd1cd6f4c5458'
+E     +     b'c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"GE'
+E     +     b'NESIS:PUBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"US'
+E     +     b'D/USDT"}},{"kind":"MUL","left":0,"right":1},{"dimensions":[["USD",1]],"k'
+E     +     b'ind":"ZERO"},{"kind":"ADD","left":2,"right":3}],"root_sha256":"04dd3314b'
+E     +     b'cb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USD","u'
+E     +     b'tc_ns":1791619201000000000,"version":1},"venue":"BINANCE"}]},"day_start_'
+E     +     b'utc_ns":1791590400000000000,"fill_ids":[],"genesis_utc_ns":1791619201000'
+E     +     b'000000,"income_ids":[],"inputs":{"day_openings":[],"flows":[],"funding":'
+E     +     b'[{"key":{"segment":"USD_M","symbol":"BTCUSDT"},"last_rate":"0","predicte'
+E     +     b'd_rate":"0","source":"PUBLIC-NATIVE-ZERO-FUNDING","utc_ns":1791619201000'
+E     +     b'000000}],"intents":[],"prices":[{"pool_id":"USD_M:USDT","source":"PUBLIC'
+E     +     b'-NATIVE-USD-PAR","usd_price":"1","utc_ns":1791619201000000000,"venue":"B'
+E     +     b'INANCE"}],"registered_authorities":{},"reservation_ledger":{"book":"PAPE'
+E     +     b'R","items":[],"revision":0},"source":"PUBLIC-NATIVE-PAPER-CALCULATION","'
+E     +     b'utc_ns":1791619201000000000},"instruments":[{"isolated_debt":"0","key":{'
+E     +     b'"segment":"USD_M","symbol":"BTCUSDT"},"posted_collateral":"0","signed_co'
+E     +     b'llateral":"20"}],"policy_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c2985693'
+E     +     b'2cff02ded73a13f875248f636a","pools":[{"asset":"USDT","available_cash_ter'
+E     +     b'ms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VA'
+E     +     b'LUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["as'
+E     +     b'set:USDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c545'
+E     +     b'8c2258cc3b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"P'
+E     +     b'UBLIC-NATIVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}},{'
+E     +     b'"kind":"VALUE","part":{"component_id":"WALLET:USD_M:BTCUSDT","dimensions'
+E     +     b'":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256":"04dd3314bc'
+E     +     b'b1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","sign":1,"source'
+E     +     b'_id":"USD_M:BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}}'
+E     +     b',{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","part":{"component_id'
+E     +     b'":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount'
+E     +     b'":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02d'
+E     +     b'ed73a13f875248f636a","sign":-1,"source_id":"USD_M:BTCUSDT","source_utc_n'
+E     +     b's":1791619201000000000,"unit":"USDT"}},{"kind":"ADD","left":2,"right":3}'
+E     +     b',{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},{"kind":"SUB","left":4,'
+E     +     b'"right":5},{"kind":"SUB","left":6,"right":5}],"root_sha256":"04dd3314bcb'
+E     +     b'1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","ut'
+E     +     b'c_ns":1791619201000000000,"version":1},"commissions_terms":{"book":"PAPE'
+E     +     b'R","dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT"'
+E     +     b',1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d58'
+E     +     b'8bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000'
+E     +     b',"version":1},"external_flows_terms":{"book":"PAPER","dimensions":[["ass'
+E     +     b'et:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"'
+E     +     b'root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82'
+E     +     b'240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"funding'
+E     +     b'_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"dimen'
+E     +     b'sions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50'
+E     +     b'e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns'
+E     +     b'":1791619201000000000,"version":1},"isolated_debt_terms":{"book":"PAPER"'
+E     +     b',"dimensions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1'
+E     +     b']],"kind":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588b'
+E     +     b'cfa0e405a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"'
+E     +     b'version":1},"margin_terms":{"book":"PAPER","dimensions":[["asset:USDT",1'
+E     +     b']],"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-S'
+E     +     b'EED","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha'
+E     +     b'256":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a",'
+E     +     b'"sign":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":17916192010000'
+E     +     b'00000,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD'
+E     +     b'_M:BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","pre'
+E     +     b'fix_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c822'
+E     +     b'40617","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":179161920100'
+E     +     b'0000000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE'
+E     +     b'","part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:U'
+E     +     b'SDT",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c225'
+E     +     b'8cc3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M'
+E     +     b':BTCUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"A'
+E     +     b'DD","left":2,"right":3},{"dimensions":[["asset:USDT",1]],"kind":"ZERO"},'
+E     +     b'{"kind":"ADD","left":4,"right":5}],"root_sha256":"04dd3314bcb1d50e9e6309'
+E     +     b'f89f74adb33d588bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":17916'
+E     +     b'19201000000000,"version":1},"pending_margin_terms":{"book":"PAPER","dime'
+E     +     b'nsions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"ki'
+E     +     b'nd":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e4'
+E     +     b'05a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"versio'
+E     +     b'n":1},"pool_id":"USD_M:USDT","posted_margin_terms":{"book":"PAPER","dime'
+E     +     b'nsions":[["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"ki'
+E     +     b'nd":"ZERO"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e4'
+E     +     b'05a26436061c82240617","unit":"USDT","utc_ns":1791619201000000000,"versio'
+E     +     b'n":1},"realized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1'
+E     +     b']],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha25'
+E     +     b'6":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","u'
+E     +     b'nit":"USDT","utc_ns":1791619201000000000,"version":1},"seed_terms":{"boo'
+E     +     b'k":"PAPER","dimensions":[["asset:USDT",1]],"nodes":[{"kind":"VALUE","par'
+E     +     b't":{"component_id":"SEED:PUBLIC-NATIVE-SEED","dimensions":[["asset:USDT"'
+E     +     b',1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc3'
+E     +     b'b9f3c29856932cff02ded73a13f875248f636a","sign":1,"source_id":"PUBLIC-NAT'
+E     +     b'IVE-SEED","source_utc_ns":1791619201000000000,"unit":"USDT"}}],"root_sha'
+E     +     b'256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617",'
+E     +     b'"unit":"USDT","utc_ns":1791619201000000000,"version":1},"segment":"USD_M'
+E     +     b'","undispatched_reservation_margin_terms":{"book":"PAPER","dimensions":['
+E     +     b'["asset:USDT",1]],"nodes":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO'
+E     +     b'"}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a264360'
+E     +     b'61c82240617","unit":"USDT","utc_ns":1791619201000000000,"version":1},"un'
+E     +     b'realized_pnl_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],"nod'
+E     +     b'es":[{"dimensions":[["asset:USDT",1]],"kind":"ZERO"}],"root_sha256":"04d'
+E     +     b'd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617","unit":"U'
+E     +     b'SDT","utc_ns":1791619201000000000,"version":1},"usd_price":"1","venue":"'
+E     +     b'BINANCE","wallet_terms":{"book":"PAPER","dimensions":[["asset:USDT",1]],'
+E     +     b'"nodes":[{"kind":"VALUE","part":{"component_id":"SEED:PUBLIC-NATIVE-SEED'
+E     +     b'","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix_sha256'
+E     +     b'":"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a","si'
+E     +     b'gn":1,"source_id":"PUBLIC-NATIVE-SEED","source_utc_ns":17916192010000000'
+E     +     b'00,"unit":"USDT"}},{"kind":"VALUE","part":{"component_id":"WALLET:USD_M:'
+E     +     b'BTCUSDT","dimensions":[["asset:USDT",1]],"native_amount":"10000","prefix'
+E     +     b'_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c822406'
+E     +     b'17","sign":1,"source_id":"USD_M:BTCUSDT","source_utc_ns":179161920100000'
+E     +     b'0000,"unit":"USDT"}},{"kind":"ADD","left":0,"right":1},{"kind":"VALUE","'
+E     +     b'part":{"component_id":"GENESIS:USD_M:BTCUSDT","dimensions":[["asset:USDT'
+E     +     b'",1]],"native_amount":"10000","prefix_sha256":"a2874fd1cd6f4c5458c2258cc'
+E     +     b'3b9f3c29856932cff02ded73a13f875248f636a","sign":-1,"source_id":"USD_M:BT'
+E     +     b'CUSDT","source_utc_ns":1791619201000000000,"unit":"USDT"}},{"kind":"ADD"'
+E     +     b',"left":2,"right":3}],"root_sha256":"04dd3314bcb1d50e9e6309f89f74adb33d5'
+E     +     b'88bcfa0e405a26436061c82240617","unit":"USDT","utc_ns":179161920100000000'
+E     +     b'0,"version":1}}],"previous_sha256":"000000000000000000000000000000000000'
+E     +     b'0000000000000000000000000000","revision":1,"settlements":[],"states":[{"'
+E     +     b'calibration":"UNCALIBRATED","contexts":[],"engines":[{"algos":[],"book_u'
+E     +     b'pdate_id":null,"budget":[],"captured_utc_ns":1791619201000000000,"collat'
+E     +     b'eral":"20","contract_event_ms":null,"entry_price":null,"fills":[],"frame'
+E     +     b'":null,"funding_ids":[],"income":[],"last_time_ns":1791619201000000000,"'
+E     +     b'leverage":10,"mark_event_ms":null,"orders":[],"profile":{"brackets":{"as'
+E     +     b'_of_utc_ns":null,"basis":"NOTIONAL","source":"SYNTHETIC_PAPER","symbol":'
+E     +     b'"BTCUSDT","tiers":[{"cap":"50000","cum":"0","floor":"0","maint_margin_ra'
+E     +     b'tio":"0.010","max_leverage":20},{"cap":"250000","cum":"500","floor":"500'
+E     +     b'00","maint_margin_ratio":"0.020","max_leverage":10},{"cap":"1000000","cu'
+E     +     b'm":"8000","floor":"250000","maint_margin_ratio":"0.050","max_leverage":5'
+E     +     b'}],"venue":"USD_M"},"capabilities":{"ack_semantics":"SYNC_STATE","algo_p'
+E     +     b'arams_verified":true,"algo_push":true,"algo_query_by_id":true,"amend":tr'
+E     +     b'ue,"attached_stop":false,"close_position_stop":"VERIFIED","conditional_s'
+E     +     b'tore":"SEPARATE_ALGO","dead_man":false,"gtd":true,"margin_mode_scope":"P'
+E     +     b'ER_SYMBOL","post_only_tif":"GTX","preplaced_stop":"UNPROVEN","price_band'
+E     +     b'":true,"qty_unit":"BASE","scope":{"book":"PAPER","segment":"USD_M","venu'
+E     +     b'e_id":"BINANCE"}},"commission_asset":"USDT","contract_value":"1","family'
+E     +     b'":"CRYPTO_PERPETUAL","fee_source":"P5-8-PUBLIC-SYNTHETIC","funding_sourc'
+E     +     b'e":"EXPLICIT-SCRIPT","key":{"segment":"USD_M","symbol":"BTCUSDT"},"laten'
+E     +     b'cy_ns":0,"liquidation_fee":"0.0125","liquidation_model":"SYNTHETIC_PAPER'
+E     +     b'_ISOLATED","maker_fee":"0.0002","margin_asset":"USDT","market_take_bound'
+E     +     b'":"0.05","maximum_quantity":"1000","minimum_notional":"0","minimum_quant'
+E     +     b'ity":"0.001","percent_price_down":"0.9","percent_price_up":"1.1","price_'
+E     +     b'tick":"0.01","profile_id":"E10-PUBLIC-SYNTHETIC-V1","qty_unit":"BASE","q'
+E     +     b'uantity_step":"0.001","taker_fee":"0.0005","trigger_protect":"0.05"},"qu'
+E     +     b'antity":"0","serial":0,"wallet":"10000"}],"fill_model_version":1,"format'
+E     +     b'_version":1,"scope":{"book":"PAPER","segment":"USD_M","venue_id":"BINANC'
+E     +     b'E"},"wire_counter":0}],"transition_sha256":"04dd3314bcb1d50e9e6309f89f74'
+E     +     b'adb33d588bcfa0e405a26436061c82240617","unpublished_scopes":[],"version":'
+E     +     b'1}',
+E     + ]
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/paper/test_validate_at_boundary.py::test_in_process_consumers_never_decode_a_validated_source_again
+3 failed, 5 passed in 81.78s (0:01:21)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T11:27:20.703010+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 409404, "steps": {"snapshot": {"exit": 0, "seconds": 103.4, "tail": "{\"files\": 2605, \"directories\": 203, \"skipped\": 0}", "files": 2605, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 85.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}, {"id": "tests/unit/paper/test_validate_at_boundary.py::test_in_process_consumers_never_decode_a_validated_source_again", "kind": "failed", "fingerprint": "2ad4de58fd9c2d9286b6e2ad045164fb42828ecf2c60dc5fc3cb365842eee3af", "lines": ["E   assert [b'{\"account_graph\":{\"as_of_ns\":1791619201000000000,\"book\":\"PAPER\",\"facts_seq\":1,\"fast_latch_total\":false,\"registered_authorities\":{},\"total_latch\":false,\"venues\":[{\"daily_latch\":false,\"day_start_equity_usd\":{\"book\":\"PAPER\",\"dimensions\":[[\"USD\",1]],\"nodes\":[{\"kind\":\"VALUE\",\"part\":{\"component_id\":\"SEED_USD:PUBLIC-NATIVE-SEED\",\"dimensions\":[[\"asset:USDT\",1]],\"native_amount\":\"10000\",\"prefi", "E", "E     Left contains 3 more items, first extra item: b'{\"account_graph\":{\"as_of_ns\":1791619201000000000,\"book\":\"PAPER\",\"facts_seq\":1,\"fast_latch_total\":false,\"registered_a...sition_sha256\":\"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617\",\"unpublished_scopes\":[],\"version\":1}'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     b'{\"account_graph\":{\"as_of_ns\":1791619201000000000,\"book\":\"PAPER\",\"facts_s'", "E     +     b'eq\":1,\"fast_latch_total\":false,\"registered_authorities\":{},\"total_latch\"'", "E     +     b':false,\"venues\":[{\"daily_latch\":false,\"day_start_equity_usd\":{\"book\":\"PA'", "E     +     b'PER\",\"dimensions\":[[\"USD\",1]],\"nodes\":[{\"kind\":\"VALUE\",\"part\":{\"componen'", "E     +     b't_id\":\"SEED_USD:PUBLIC-NATIVE-SEED\",\"dimensions\":[[\"asset:USDT\",1]],\"nat'", "E     +     b'ive_amount\":\"10000\",\"prefix_sha256\":\"a2874fd1cd6f4c5458c2258cc3b9f3c2985'", "E     +     b'6932cff02ded73a13f875248f636a\",\"sign\":1,\"source_id\":\"PUBLIC-NATIVE-SEED\"'", "E     +     b',\"source_utc_ns\":1791619201000000000,\"unit\":\"USDT\"}},{\"kind\":\"VALUE\",\"pa'", "E     +     b'rt\":{\"component_id\":\"USD_INDEX:GENESIS:PUBLIC-NATIVE-SEED\",\"dimensions\":'", "E     +     b'[[\"USD\",1],[\"asset:USDT\",-1]],\"native_amount\":\"1\",\"prefix_sha256\":\"a2874'", "E     +     b'fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a\",\"sign\":1,\"s'", "E     +     b'ource_id\":\"GENESIS:PUBLIC-NATIVE-SEED\",\"source_utc_ns\":17916192010000000'", "E     +     b'00,\"unit\":\"USD/USDT\"}},{\"kind\":\"MUL\",\"left\":0,\"right\":1},{\"dimensions\":['", "E     +     b'[\"USD\",1]],\"kind\":\"ZERO\"},{\"kind\":\"ADD\",\"left\":2,\"right\":3}],\"root_sha25'", "E     +     b'6\":\"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617\",\"u'", "E     +     b'nit\":\"USD\",\"utc_ns\":1791619201000000000,\"version\":1},\"drawdown_rest_unti'", "E     +     b'l_ns\":null,\"fast_latch\":false,\"fast_realized_pnl_usd\":{\"book\":\"PAPER\",\"d'", "E     +     b'imensions\":[[\"USD\",1]],\"nodes\":[{\"dimensions\":[[\"USD\",1]],\"kind\":\"ZERO\"}'", "E     +     b'],\"root_sha256\":\"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061'", "E     +     b'c82240617\",\"unit\":\"USD\",\"utc_ns\":1791619201000000000,\"version\":1},\"hwm_n'", "E     +     b'av\":{\"book\":\"PAPER\",\"dimensions\":[[\"USD\",1],[\"nav:BINANCE\",-1]],\"nodes\":'", "E     +     b'[{\"dimensions\":[[\"USD\",1],[\"nav:BINANCE\",-1]],\"kind\":\"ONE\"}],\"root_sha25'", "E     +     b'6\":\"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617\",\"u'", "E     +     b'nit\":\"USD/NAV:BINANCE\",\"utc_ns\":1791619201000000000,\"version\":1},\"nav_un'", "E     +     b'its\":{\"book\":\"PAPER\",\"dimensions\":[[\"nav:BINANCE\",1]],\"nodes\":[{\"kind\":\"'", "E     +     b'VALUE\",\"part\":{\"component_id\":\"SEED_USD:PUBLIC-NATIVE-SEED\",\"dimensions\"'", "E     +     b':[[\"asset:USDT\",1]],\"native_amount\":\"10000\",\"prefix_sha256\":\"a2874fd1cd6'", "E     +     b'f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a\",\"sign\":1,\"source_'", "E     +     b'id\":\"PUBLIC-NATIVE-SEED\",\"source_utc_ns\":1791619201000000000,\"unit\":\"USD'", "E     +     b'T\"}},{\"kind\":\"VALUE\",\"part\":{\"component_id\":\"USD_INDEX:GENESIS:PUBLIC-NA'", "E     +     b'TIVE-SEED\",\"dimensions\":[[\"USD\",1],[\"asset:USDT\",-1]],\"native_amount\":\"1'", "E     +     b'\",\"prefix_sha256\":\"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f'", "E     +     b'875248f636a\",\"sign\":1,\"source_id\":\"GENESIS:PUBLIC-NATIVE-SEED\",\"source_u'", "E     +     b'tc_ns\":1791619201000000000,\"unit\":\"USD/USDT\"}},{\"kind\":\"MUL\",\"left\":0,\"r'", "E     +     b'ight\":1},{\"dimensions\":[[\"USD\",1],[\"nav:BINANCE\",-1]],\"kind\":\"ONE\"},{\"ki'", "E     +     b'nd\":\"DIV\",\"left\":2,\"right\":3}],\"root_sha256\":\"04dd3314bcb1d50e9e6309f89f'", "E     +     b'74adb33d588bcfa0e405a26436061c82240617\",\"unit\":\"NAV:BINANCE\",\"utc_ns\":17'", "E     +     b'91619201000000000,\"version\":1},\"pending_entries\":[],\"pools\":[{\"coin_coll'", "E     +     b'ateral\":false,\"margin_balance\":{\"book\":\"PAPER\",\"dimensions\":[[\"asset:USD'", "E     +     b'T\",1]],\"nodes\":[{\"kind\":\"VALUE\",\"part\":{\"component_id\":\"SEED:PUBLIC-NATI'", "E     +     b'VE-SEED\",\"dimensions\":[[\"asset:USDT\",1]],\"native_amount\":\"10000\",\"prefix'", "E     +     b'_sha256\":\"a2874fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f63'", "E     +     b'6a\",\"sign\":1,\"source_id\":\"PUBLIC-NATIVE-SEED\",\"source_utc_ns\":1791619201'", "E     +     b'000000000,\"unit\":\"USDT\"}},{\"kind\":\"VALUE\",\"part\":{\"component_id\":\"WALLET'", "E     +     b':USD_M:BTCUSDT\",\"dimensions\":[[\"asset:USDT\",1]],\"native_amount\":\"10000\",'", "E     +     b'\"prefix_sha256\":\"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061'", "E     +     b'c82240617\",\"sign\":1,\"source_id\":\"USD_M:BTCUSDT\",\"source_utc_ns\":17916192'", "E     +     b'01000000000,\"unit\":\"USDT\"}},{\"kind\":\"ADD\",\"left\":0,\"right\":1},{\"kind\":\"V'", "E     +     b'ALUE\",\"part\":{\"component_id\":\"GENESIS:USD_M:BTCUSDT\",\"dimensions\":[[\"ass'", "E     +     b'et:USDT\",1]],\"native_amount\":\"10000\",\"prefix_sha256\":\"a2874fd1cd6f4c5458'", "E     +     b'c2258cc3b9f3c29856932cff02ded73a13f875248f636a\",\"sign\":-1,\"source_id\":\"U'", "E     +     b'SD_M:BTCUSDT\",\"source_utc_ns\":1791619201000000000,\"unit\":\"USDT\"}},{\"kind'", "E     +     b'\":\"ADD\",\"left\":2,\"right\":3},{\"dimensions\":[[\"asset:USDT\",1]],\"kind\":\"ZER'", "E     +     b'O\"},{\"kind\":\"ADD\",\"left\":4,\"right\":5}],\"root_sha256\":\"04dd3314bcb1d50e9e'", "E     +     b'6309f89f74adb33d588bcfa0e405a26436061c82240617\",\"unit\":\"USDT\",\"utc_ns\":1'", "E     +     b'791619201000000000,\"version\":1},\"pool_id\":\"USD_M:USDT\",\"usd_price\":\"1\",\"'", "E     +     b'wallet_balance\":{\"book\":\"PAPER\",\"dimensions\":[[\"asset:USDT\",1]],\"nodes\":'", "E     +     b'[{\"kind\":\"VALUE\",\"part\":{\"component_id\":\"SEED:PUBLIC-NATIVE-SEED\",\"dimen'", "E     +     b'sions\":[[\"asset:USDT\",1]],\"native_amount\":\"10000\",\"prefix_sha256\":\"a2874'", "E     +     b'fd1cd6f4c5458c2258cc3b9f3c29856932cff02ded73a13f875248f636a\",\"sign\":1,\"s'", "E     +     b'ource_id\":\"PUBLIC-NATIVE-SEED\",\"source_utc_ns\":1791619201000000000,\"unit'", "E     +     b'\":\"USDT\"}},{\"kind\":\"VALUE\",\"part\":{\"component_id\":\"WALLET:USD_M:BTCUSDT\"'", "E     +     b',\"dimensions\":[[\"asset:USDT\",1]],\"native_amount\":\"10000\",\"prefix_sha256\"'", "E     +     b':\"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e405a26436061c82240617\",\"sig'", "E     +     b'n\":1,\"source_id\":\"USD_M:BTCUSDT\",\"source_utc_ns\":1791619201000000000,\"un'", "E     +     b'it\":\"USDT\"}},{\"kind\":\"ADD\",\"left\":0,\"right\":1},{\"kind\":\"VALUE\",\"part\":{\"'", "E     +     b'component_id\":\"GENESIS:USD_M:BTCUSDT\",\"dimensions\":[[\"asset:USDT\",1]],\"n'", "E     +     b'ative_amount\":\"10000\",\"prefix_sha256\":\"a2874fd1cd6f4c5458c2258cc3b9f3c29'", "E     +     b'856932cff02ded73a13f875248f636a\",\"sign\":-1,\"source_id\":\"USD_M:BTCUSDT\",\"'", "E     +     b'source_utc_ns\":1791619201000000000,\"unit\":\"USDT\"}},{\"kind\":\"ADD\",\"left\":'", "E     +     b'2,\"right\":3}],\"root_sha256\":\"04dd3314bcb1d50e9e6309f89f74adb33d588bcfa0e'", "E     +     b'405a26436061c82240617\",\"unit\":\"USDT\",\"utc_ns\":1791619201000000000,\"versi'", "E     +     b'on\":1}}],\"positions\":[],\"reference_capital_usd\":{\"book\":\"PAPER\",\"dimensi'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  - failed: tests/unit/paper/test_validate_at_boundary.py::test_in_process_consumers_never_decode_a_validated_source_again
+RED DIAG-PATHNEXT-24292fab-B: pytest-B: 4 finding(s)

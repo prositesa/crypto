@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-m4",
+ "label": "MUTANT-BOUNDARY-A-82ba939e-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-BOUNDARY-A-82ba939e-B",
+  "--",
+  "--tb=short",
+  "tests/unit/paper/test_validate_at_boundary.py::test_the_entry_validation_still_refuses_noncanonical_cut_bytes"
+ ],
+ "before": {
+  "utc": "2026-11-20T11:47:05Z",
+  "head": "82ba939e913ed4500892dacd939099f39a813354",
+  "tree": "0c131aee52918a8cb424e8b270495a362b898cc0",
+  "status_porcelain": [],
+  "tracked_files": 2604,
+  "tracked_index_sha256": "b7775f6adcd18269e5275b7fca55f6a6150bd925716937a4a2a19d26e8c57ad5"
+ },
+ "after": {
+  "utc": "2026-11-20T11:49:05Z",
+  "head": "82ba939e913ed4500892dacd939099f39a813354",
+  "tree": "0c131aee52918a8cb424e8b270495a362b898cc0",
+  "status_porcelain": [],
+  "tracked_files": 2604,
+  "tracked_index_sha256": "b7775f6adcd18269e5275b7fca55f6a6150bd925716937a4a2a19d26e8c57ad5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/paper/test_validate_at_boundary.py::test_the_entry_validation_still_refuses_noncanonical_cut_bytes",
+  "RED MUTANT-BOUNDARY-A-82ba939e-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

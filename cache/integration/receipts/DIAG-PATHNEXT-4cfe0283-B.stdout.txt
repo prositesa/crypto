@@ -1,0 +1,178 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2954: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2890: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3057: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+----------------------------- Captured stdout call -----------------------------
+DIAG-I LATE LATE_TICK wall_ms= 10380
+DIAG-I LATE LATE_TICK wall_ms= 9747
+DIAG-E evaluate ms= 14716.5 loop decodes= 422 encodes= 418 decode_ms= 6850.8 encode_ms= 1046.4
+DIAG-E chain encode 6 paper_financial.py:encode_financial:588 < paper_plans.py:_check_owners:748 < paper_plans.py:_owned:340 < test_native_paper_order_records.py:_published_mark_reception:3002 < test_native_paper_order_records.py:_resume_declared_peer:3020 < test_native_paper_order_records.py:_submit_or_preserve_refusal:3041 < test_native_paper_order_records.py:scenario:2890 < events.py:_run:94 < base_events.py:_run_once:2062 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707 < runners.py:run:128 < runners.py:run:205 < test_native_paper_order_records.py:test_actual_manual_created_only_o2_after_original_horizon_expires:2954
+DIAG-E chain encode 4 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2075 < paper_financial.py:native_paper_projection:2176 < paper_financial.py:native_paper_projection:2163 < risk_ceilings.py:__post_init__:1539 < risk_verify.py:_guard_snapshot_sha256:198 < risk_verify.py:_guard:747 < risk_verify.py:run:883 < risk_verify.py:verify_approval:2938 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198 < risk_evaluate.py:evaluate:1004
+DIAG-E chain encode 4 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2075 < paper_financial.py:native_paper_projection:2162 < risk_ceilings.py:__post_init__:1539 < risk_verify.py:_guard_snapshot_sha256:198 < risk_verify.py:_guard_snapshot:2434 < risk_verify.py:_fences:2712 < risk_verify.py:run:2282 < risk_verify.py:verify_approval:2948 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198 < risk_evaluate.py:evaluate:1004
+DIAG-E chain decode 4 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2063 < paper_financial.py:native_paper_projection:2176 < paper_financial.py:native_paper_projection:2163 < risk_ceilings.py:__post_init__:1539 < risk_verify.py:_guard_snapshot_sha256:198 < risk_verify.py:_guard_snapshot:2434 < risk_verify.py:_fences:2712 < risk_verify.py:run:2282 < risk_verify.py:verify_approval:2948 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198 < risk_evaluate.py:evaluate:1004
+DIAG-E chain encode 4 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2074 < paper_financial.py:native_paper_projection:2176 < paper_financial.py:native_paper_projection:2163 < risk_ceilings.py:__post_init__:1539 < risk_verify.py:_guard_snapshot_sha256:198 < risk_verify.py:_guard_snapshot:2434 < risk_verify.py:_fences:2712 < risk_verify.py:run:2282 < risk_verify.py:verify_approval:2948 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198 < risk_evaluate.py:evaluate:1004
+DIAG-E chain encode 4 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2075 < paper_financial.py:native_paper_projection:2176 < paper_financial.py:native_paper_projection:2163 < risk_ceilings.py:__post_init__:1539 < risk_verify.py:_guard_snapshot_sha256:198 < risk_verify.py:_guard_snapshot:2434 < risk_verify.py:_fences:2712 < risk_verify.py:run:2282 < risk_verify.py:verify_approval:2948 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198
+DIAG-E chain encode 3 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2075 < paper_financial.py:native_paper_projection:2176 < paper_financial.py:native_paper_projection:2163 < risk_ceilings.py:virtual_account_hash:1529 < risk_verify.py:_guard:745 < risk_verify.py:run:883 < risk_verify.py:verify_approval:2938 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198 < risk_evaluate.py:evaluate:1004 < risk_replay.py:checked_answer:1094
+DIAG-E chain encode 3 paper_financial.py:encode_financial:588 < paper_financial.py:policy_hash:621 < risk_inputs.py:_original_bytes:2075 < paper_financial.py:native_paper_projection:2162 < risk_ceilings.py:__post_init__:1539 < risk_verify.py:_guard_snapshot_sha256:198 < risk_verify.py:_guard:747 < risk_verify.py:run:883 < risk_verify.py:verify_approval:2938 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198 < risk_evaluate.py:evaluate:1004 < risk_replay.py:checked_answer:1094
+DIAG-E chain decode 3 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2063 < paper_financial.py:native_paper_projection:2176 < paper_financial.py:native_paper_projection:2163 < risk_ceilings.py:__post_init__:1539 < risk_verify.py:_guard_snapshot_sha256:198 < risk_verify.py:_guard:747 < risk_verify.py:run:883 < risk_verify.py:verify_approval:2938 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198 < risk_evaluate.py:evaluate:1004 < risk_replay.py:checked_answer:1094
+DIAG-E chain encode 3 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2074 < paper_financial.py:native_paper_projection:2176 < paper_financial.py:native_paper_projection:2163 < risk_ceilings.py:__post_init__:1539 < risk_verify.py:_guard_snapshot_sha256:198 < risk_verify.py:_guard:747 < risk_verify.py:run:883 < risk_verify.py:verify_approval:2938 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198 < risk_evaluate.py:evaluate:1004 < risk_replay.py:checked_answer:1094
+DIAG-E chain decode 3 paper_financial.py:decode_financial:603 < risk_inputs.py:_original_bytes:2063 < paper_financial.py:native_paper_projection:2162 < risk_ceilings.py:__post_init__:1539 < risk_verify.py:_guard_snapshot_sha256:198 < risk_verify.py:_guard_snapshot:2434 < risk_verify.py:_fences:2712 < risk_verify.py:run:2282 < risk_verify.py:verify_approval:2948 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198 < risk_evaluate.py:evaluate:1004 < risk_replay.py:checked_answer:1094
+DIAG-E chain encode 3 paper_financial.py:encode_financial:588 < risk_inputs.py:_original_bytes:2074 < paper_financial.py:native_paper_projection:2162 < risk_ceilings.py:__post_init__:1539 < risk_verify.py:_guard_snapshot_sha256:198 < risk_verify.py:_guard_snapshot:2434 < risk_verify.py:_fences:2712 < risk_verify.py:run:2282 < risk_verify.py:verify_approval:2948 < risk_evaluate.py:answer:3932 < risk_evaluate.py:_entry:4096 < risk_evaluate.py:_evaluate_increasing:1198 < risk_evaluate.py:evaluate:1004 < risk_replay.py:checked_answer:1094
+DIAG-G loop lag ticks= 9 max_ms= 8747.7 p99_ms= 8747.7 p50_ms= 12.4
+DIAG-G loop lag ticks= 13 max_ms= 9381.0 p99_ms= 9381.0 p50_ms= 8.8
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007d1b18ff96c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d1b1a7fc6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d1b197fa6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d1b1affd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d1b1b7fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d1b1bfff6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d1b289f46c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d1b291f56c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d1b299f66c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d1b34230380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/fractions.py", line 441 in numerator
+  File "/usr/local/lib/python3.14/fractions.py", line 1034 in _richcmp
+  File "/usr/local/lib/python3.14/fractions.py", line 1045 in __lt__
+  File "/work/src/trader_domain/risk_stats.py", line 1104 in _fhs_tail
+  File "/work/src/trader_domain/risk_stats.py", line 1216 in _used_parts
+  File "/work/src/trader_domain/risk_stats.py", line 1329 in fits
+  File "/work/src/trader_domain/risk_stats.py", line 1335 in max_add_under_cvar
+  File "/work/src/trader_domain/risk_evaluate.py", line 3127 in _caps
+  File "/work/src/trader_domain/risk_evaluate.py", line 3719 in _sized_at
+  File "/work/src/trader_domain/risk_evaluate.py", line 3704 in search
+  File "/work/src/trader_domain/risk_evaluate.py", line 4096 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1198 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 1004 in evaluate
+  File "/work/src/trader_domain/risk_replay.py", line 1094 in checked_answer
+  File "/work/src/trader_domain/risk_replay.py", line 1169 in cited_record
+  File "/work/src/trader/risk/engine.py", line 2492 in _record_of
+  File "/work/src/trader/risk/engine.py", line 2432 in _unit
+  File "/work/src/trader/risk/engine.py", line 2388 in _judge
+  File "/work/src/trader/risk/engine.py", line 2339 in _decide
+  File "/work/src/trader/risk/engine.py", line 1952 in _increase
+  File "/work/src/trader/risk/engine.py", line 1384 in _diag_evaluate
+  File "/work/src/trader/risk/engine.py", line 1357 in evaluate
+  File "/work/src/trader/execution/intake.py", line 160 in _decide
+  File "/work/src/trader/execution/intake.py", line 114 in evaluate
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 3048 in _submit_or_preserve_refusal
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2890 in scenario
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2954 in test_actual_manual_created_only_o2_after_original_horizon_expires
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+1 failed in 31.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T11:19:28.690596+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 263020, "steps": {"snapshot": {"exit": 0, "seconds": 98.4, "tail": "{\"files\": 2604, \"directories\": 203, \"skipped\": 0}", "files": 2604, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 33.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+RED DIAG-PATHNEXT-4cfe0283-B: pytest-B: 3 finding(s)

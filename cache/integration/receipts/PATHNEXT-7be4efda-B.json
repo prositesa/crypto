@@ -1,0 +1,53 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-final5",
+ "label": "PATHNEXT-7be4efda-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-7be4efda-B",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_native_paper_order_records.py",
+  "tests/unit/paper/test_financial_job_scope.py",
+  "tests/unit/risk/test_snapshot_replay_scope.py",
+  "tests/unit/store/test_paper_commit_admission_placement.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T11:08:58Z",
+  "head": "7be4efda60c10143c6c731f1952ee776ba8da0e1",
+  "tree": "fe82908439b66c24f078cbe7fb8541b004c1ad67",
+  "status_porcelain": [],
+  "tracked_files": 2603,
+  "tracked_index_sha256": "8d59e0737d75a4506dd913b6c9beab7c8f3aa54463afef551c1e67c8edf5a261"
+ },
+ "after": {
+  "utc": "2026-11-20T11:16:40Z",
+  "head": "7be4efda60c10143c6c731f1952ee776ba8da0e1",
+  "tree": "fe82908439b66c24f078cbe7fb8541b004c1ad67",
+  "status_porcelain": [],
+  "tracked_files": 2603,
+  "tracked_index_sha256": "8d59e0737d75a4506dd913b6c9beab7c8f3aa54463afef551c1e67c8edf5a261"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "RED PATHNEXT-7be4efda-B: pytest-B: 11 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

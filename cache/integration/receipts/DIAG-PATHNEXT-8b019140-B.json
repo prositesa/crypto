@@ -1,0 +1,50 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-d27",
+ "label": "DIAG-PATHNEXT-8b019140-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-PATHNEXT-8b019140-B",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+  "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+  "tests/unit/paper/test_validate_at_boundary.py",
+  "tests/unit/paper/test_financial_job_scope.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T11:34:10Z",
+  "head": "8b01914051838717658c5ffa93914b5c21942f82",
+  "tree": "b9942b7426cef7b568a3c8d3792e4590a50facdd",
+  "status_porcelain": [],
+  "tracked_files": 2604,
+  "tracked_index_sha256": "366786c8d1ad09b965ca41fd80bd58dd8eccc1a0f23aadd0a69b3c8a042dbede"
+ },
+ "after": {
+  "utc": "2026-11-20T11:36:04Z",
+  "head": "8b01914051838717658c5ffa93914b5c21942f82",
+  "tree": "b9942b7426cef7b568a3c8d3792e4590a50facdd",
+  "status_porcelain": [],
+  "tracked_files": 2604,
+  "tracked_index_sha256": "366786c8d1ad09b965ca41fd80bd58dd8eccc1a0f23aadd0a69b3c8a042dbede"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+  "  - failed: tests/unit/paper/test_validate_at_boundary.py::test_in_process_consumers_never_decode_a_validated_source_again",
+  "  - failed: tests/unit/paper/test_financial_job_scope.py::test_a_different_cut_in_the_same_job_is_validated_again",
+  "RED DIAG-PATHNEXT-8b019140-B: pytest-B: 7 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

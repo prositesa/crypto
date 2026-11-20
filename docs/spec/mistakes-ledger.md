@@ -1147,3 +1147,10 @@ time is measured in the final train's cost probe.
 Rule (second): when a pointer refusal is replaced by a content check, every value the decision still takes from the
 Root captured at begin (its clock, its rows) is re-taken from the Root the content check judged; otherwise the
 pointer check was the only thing that kept that value current.
+
+Third in-slice mistake (test authoring): the first `[legacy-quality]` oracle asserted
+`current.market.observations.legacy_global is observations.legacy_global`. Under its mutant the assertion failed as
+intended, but pytest's assertion rewriting rendered the intermediate `current.market.observations` (the whole owned
+market) and the leg hit the 120 s pytest timeout and was killed at 4.2 GB RSS (DIAG-S05R2-MUT-7fbf22ab-A, exit -9, no
+report). Rule: an identity oracle over Root/market objects binds the operands first and asserts a tuple of booleans
+(`kept == (True, True, True)`), so a failure renders booleans, not the Root.

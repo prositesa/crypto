@@ -324,9 +324,12 @@ def test_a_root_published_during_the_controller_copy_survives_the_native_install
             if race == "legacy-quality":
                 rows, prior_rows = published.market.observations, staged.market.observations
                 # The pass changed what the staged Root held, so a rebuild on the staged rows
-                # would be visible below.
-                assert rows.legacy_global is not None
-                assert rows.legacy_global is not prior_rows.legacy_global
+                # would be visible below (booleans only, see below).
+                changed = (
+                    rows.legacy_global is not None,
+                    rows.legacy_global is not prior_rows.legacy_global,
+                )
+                assert changed == (True, True), "the legacy pass published nothing new"
             roots.append(published)
         return copy_native_quality_pass(value)
 
@@ -344,10 +347,14 @@ def test_a_root_published_during_the_controller_copy_survives_the_native_install
         assert _market_blocked(current.market, _SourceFamily.INSTRUMENT, (prior.BTC.symbol,))
     else:
         assert current.market is not None
-        observations = roots[0].market.observations
-        assert current.market.observations.legacy_global is observations.legacy_global
-        assert current.market.observations.legacy_verdicts is observations.legacy_verdicts
-        assert current.market.observations.quality is observations.quality
+        installed, published_rows = current.market.observations, roots[0].market.observations
+        # Booleans only: on failure pytest would otherwise render the whole Root.
+        kept = (
+            installed.legacy_global is published_rows.legacy_global,
+            installed.legacy_verdicts is published_rows.legacy_verdicts,
+            installed.quality is published_rows.quality,
+        )
+        assert kept == (True, True, True), "the legacy pass published during the copy was lost"
 
 
 @pytest.mark.parametrize("restriction", ["wildcard", "reset"])

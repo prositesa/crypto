@@ -98,7 +98,6 @@ class PaperMarket:
         ):
             raise ValueError("book/top lineage is unavailable or inconsistent")
         verdict = self.view.verdict(key.symbol)
-        print("DIAG-S paper verdict", key.symbol, repr(verdict)[:900], flush=True)  # DIAG
         if (
             verdict.status is not VerdictStatus.PASS
             or verdict.provisional

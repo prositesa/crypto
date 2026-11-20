@@ -1992,6 +1992,7 @@ class RiskEngine:
                 while attempts < _ATTEMPTS:
                     attempts += 1
                     step = await self._decide(original)
+                    print("DIAG-INCREASE attempt", attempts, "step", "RETRY" if step is _RETRY else type(step).__name__, file=sys.stderr, flush=True)  # DIAG
                     if isinstance(step, _Plain):
                         return await self._record(original, step)
                     if isinstance(step, _Unit):
@@ -2001,6 +2002,7 @@ class RiskEngine:
                             if step.reducing
                             else await self._settle(original, step)
                         )
+                        print("DIAG-INCREASE settled", settled is not None, file=sys.stderr, flush=True)  # DIAG
                         if settled is not None:
                             return settled
                         if observe is not None and not step.reducing and attempts < _ATTEMPTS:

@@ -114,6 +114,29 @@ class PaperFinancialRepository:
                 _i = next((i for i, (x, y) in enumerate(zip(_a, _b, strict=False)) if x != y), min(len(_a), len(_b)))
                 _diag_info[_k] = (len(_a), len(_b), _i, _a[max(0, _i - 120) : _i + 120], _b[max(0, _i - 120) : _i + 120])
             print("DIAG-FIN-DECODE", repr(_diag_info)[:3000], file=_diag_sys.stderr, flush=True)
+            import json as _diag_json  # noqa: PLC0415
+
+            def _diag_walk(a: object, b: object, path: str, out: list[str]) -> None:
+                if len(out) >= 12:
+                    return
+                if isinstance(a, dict) and isinstance(b, dict):
+                    for key in sorted(set(a) | set(b)):
+                        _diag_walk(a.get(key), b.get(key), path + "." + str(key), out)
+                elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+                    for index, (x, y) in enumerate(zip(a, b, strict=True)):
+                        _diag_walk(x, y, path + "[" + str(index) + "]", out)
+                elif a != b:
+                    out.append(path + ": " + repr(a)[:80] + " -> " + repr(b)[:80])
+
+            if "policy_json" in _diag_keys:
+                _diag_paths: list[str] = []
+                _diag_walk(
+                    _diag_json.loads(str(payload.get("policy_json"))),
+                    _diag_json.loads(str(_diag_expected.get("policy_json"))),
+                    "policy",
+                    _diag_paths,
+                )
+                print("DIAG-FIN-POLICY", _diag_paths, file=_diag_sys.stderr, flush=True)
         if payload != self._payload(saved, cut):
             raise AuditIntegrityError("PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED")
         return cut

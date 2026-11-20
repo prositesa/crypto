@@ -66,6 +66,7 @@ from trader.risk.paper_config import (
     _NativeStorage,
     _RiskSlotSnapshot,
 )
+from trader.risk.replay_scope import _decode_replayed_context as _scoped_decode_replayed_context
 from trader.risk.reservations import (
     Dispatch,
     End,
@@ -1217,10 +1218,11 @@ def _check_context(
 def _replayed_context(
     binding: ContextBinding, final: AuditItem, answer: GateAnswer
 ) -> DecisionContextV2 | DecisionContextV3:
-    context = decode_decision_context(
-        binding.context_bytes, expected_context_hash=binding.context_hash
-    )
-    replayed = context.replay(
+    # The original decode of the durable bytes and its checked replay against every external
+    # anchor. Inside one publish job the same exact bytes/anchors are verified once
+    # (REPLAY-ONCE-PER-PUBLISH-20261120); outside a job this is the full original each time.
+    context, replayed = _scoped_decode_replayed_context(
+        binding.context_bytes,
         expected_context_hash=binding.context_hash,
         expected_release_sha256=binding.release_sha256,
         expected_record_bytes=final.to_json().encode("ascii"),

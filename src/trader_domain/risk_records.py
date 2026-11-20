@@ -125,7 +125,15 @@ _DIAG_LOCAL = _diag_threading.local()
 
 
 def _diag_begin(label: str) -> None:
-    _DIAG_LOCAL.c = {"label": label, "t0": _diag_time.perf_counter_ns(), "depth": 0, "rows": {}, "kinds": {}, "bytes": [0, 0]}
+    _DIAG_LOCAL.c = {"label": label, "t0": _diag_time.perf_counter_ns(), "depth": 0, "rows": {}, "kinds": {}, "bytes": [0, 0], "prof": None}
+    import cProfile as _cp
+
+    prof = _cp.Profile()
+    try:
+        prof.enable()
+    except ValueError:
+        return
+    _DIAG_LOCAL.c["prof"] = prof
 
 
 def _diag_end() -> None:
@@ -134,6 +142,18 @@ def _diag_end() -> None:
     if c is None:
         return
     import sys as _s
+
+    prof = c.get("prof")
+    if prof is not None:
+        prof.disable()
+        import io as _io
+        import pstats as _ps
+
+        out = _io.StringIO()
+        stats = _ps.Stats(prof, stream=out)
+        stats.sort_stats("cumulative").print_stats("/work/src/", 30)
+        body = [line[:180] for line in out.getvalue().splitlines() if "/work/src/" in line or "function calls" in line]
+        _s.stderr.write("DIAG-CUM " + c["label"] + chr(10) + chr(10).join(body[:32]) + chr(10))
 
     total = (_diag_time.perf_counter_ns() - c["t0"]) / 1e6
     kinds = sorted(c["kinds"].items(), key=lambda kv: -kv[1][1])[:8]

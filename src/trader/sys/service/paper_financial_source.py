@@ -2213,15 +2213,6 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"
             ) from None
-        print(  # DIAG
-            "DIAG-F flat",
-            "cut_ledger=", [(str(i.phase), i.binding is None) for i in cut.inputs.reservation_ledger.items],
-            "risk_ledger=", [(str(i.phase), i.binding is None) for i in projection.reservation_ledger.items],
-            "economic_event=", source.economic_event_id[:12], "economic_seq=", source.economic_audit_sequence,
-            "risk_revision=", source.risk_revision,
-            "pools=", [(str(p.undispatched_reservation_margin), str(p.pending_margin)) for p in cut.pools],
-            flush=True,
-        )
         if (
             machine.orders
             or machine.dispatches
@@ -2275,9 +2266,7 @@ class NativePaperFinancialSource:
         snapshot = repository.read(RiskBook.PAPER)
         if snapshot is None:
             raise NativePaperFinancialUnavailableError("PAPER_MARKET_ROOT_REQUIRED")
-        print("DIAG-Q", 'op.start', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
         read_source = await repository.capture_source_async(snapshot.stamp, deadline_ns=deadline)
-        print("DIAG-Q", 'op.captured', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
         _market_pending_permission(self, pending)
         _economic_bound(self)
         _economic_actor(economic, source=self)
@@ -2302,11 +2291,9 @@ class NativePaperFinancialSource:
         # Admission only: the funding pair is usable now. The operation clock (its funding
         # cut) is taken later by market_operation_clock, at the venue's market read
         # (A2-CLOCK-AT-READ-20261120).
-        print("DIAG-Q", 'op.funding_refreshed', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
         admission = origin.funding.capture(max_age_ns=origin.max_age_ns)
         origin.funding.validate(admission, max_age_ns=origin.max_age_ns)
         await resources.enter_async_context(economic.venue._lock)
-        print("DIAG-Q", 'op.venue_locked', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
         _market_pending_issued(self, pending)
         return _MarketOperation(
             weakref.ref(self),
@@ -2347,13 +2334,10 @@ class NativePaperFinancialSource:
                 raise NativePaperFinancialUnavailableError(
                     "PAPER_MARKET_RETAINED_RESOURCES_REQUIRED"
                 )
-            print("DIAG-Q", 'mkt.start', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             repository = pending.binding.owners.repository
             await resources.enter_async_context(repository.admission(RiskBook.PAPER))
-            print("DIAG-Q", 'mkt.admitted', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             _market_pending_current(self, pending)
             operation = await self._new_market_operation(pending)
-            print("DIAG-Q", 'mkt.operation', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             _market_pending_issued(self, pending)
             task = pending.phase.task
             if task is None:
@@ -2362,14 +2346,12 @@ class NativePaperFinancialSource:
             pending.binding.issued[id(operation)] = operation, ()
             _market_current(self, operation)
             outcome.value = await operation.binding.venue.refresh()
-            print("DIAG-Q", 'mkt.refreshed', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
         except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt) as error:  # noqa: BLE001 -- Retain original outcome through actual physical cleanup.
             outcome.error = error
         finally:
             try:
                 _market_pending_issued(self, pending)
                 await self._retire_market(pending, operation, paper)
-                print("DIAG-Q", 'mkt.retired', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt) as error:  # noqa: BLE001 -- Cleanup failure remains retained physical debt.
                 pending.binding.failures.append(error)
                 if outcome.error is None:

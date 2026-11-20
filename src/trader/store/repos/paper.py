@@ -3223,7 +3223,6 @@ class PaperRepository:
                         else None
                     ),
                 )
-                print("DIAG-Q", 'pub.tx_enter', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                 try:
                     with writer.transaction():
                         work.check(caller=False)
@@ -3288,14 +3287,10 @@ class PaperRepository:
                             raise RepositoryConflictError(
                                 "PAPER_NATIVE_PUBLICATION_CAPTURE_CHANGED"
                             )
-                        print("DIAG-Q", 'pub.admitted', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                         sequences = journal.append_records_pending(writer, value)
-                        print("DIAG-Q", 'pub.records_appended', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                         value = value.model_copy(update={"risk_audit_sequences": sequences})
                         publication_id = journal.publish_pending(writer, value, cut)
-                        print("DIAG-Q", 'pub.published_pending', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                         machine_after = journal.preview_machine(value)
-                        print("DIAG-Q", 'pub.machine_previewed', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                         checkpoint = native_paper_machine_snapshot_type()(
                             publication_id,
                             sha256(raw).hexdigest(),
@@ -3305,7 +3300,6 @@ class PaperRepository:
                         )
                 except _CommitAdmissionStale:
                     return stale()
-                print("DIAG-Q", 'pub.tx_committed', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                 # Context return proves actual FULL. Issue/account BEFORE any
                 # fallible replay, caller observation, expiry or cancellation.
                 receipt = _issue_native_paper_commit(
@@ -3316,10 +3310,8 @@ class PaperRepository:
                 work._machine_snapshot = checkpoint  # noqa: SLF001 -- Actual prepared checkpoint is authenticated by the FULL registry.
                 work._physical_commit = receipt  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 captured.owner._account_physical(work, receipt)  # noqa: SLF001 -- Original issued work/Store receipt custody.
-                print("DIAG-Q", 'pub.issued', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                 self._trust = None
                 self._sync(writer, self._financial_scopes)
-                print("DIAG-Q", 'pub.resynced', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             elif self._fingerprint(writer) != before:
                 raise RepositoryConflictError("PAPER_NATIVE_NO_CHANGE_CAPTURE_CHANGED")
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001 -- Exact original native owner/work custody.

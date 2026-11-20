@@ -2680,9 +2680,7 @@ class RiskEngine:
         does. A reservation tombstoned, or due at the owned time, has moved: its prior can no
         longer be dispatched. An expiry that wrote is collected again on the book it left."""
         repository = self._repository
-        print("DIAG-Q", 'recheck.reread_start', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
         read = await self._reread(original, under)
-        print("DIAG-Q", 'recheck.reread_done', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
         if not isinstance(read, _Reading):
             return read
         if _moved_since(repository, original.book, read.seen):  # moved: collect again

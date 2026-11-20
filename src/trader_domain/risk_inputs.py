@@ -2093,9 +2093,6 @@ class NativePaperSource(_Input):
         )
 
         held = self._validated
-        if True:  # MUTANT: the entry validation is skipped
-            self._validated = _ValidatedOriginals(self.cut_json, self.policy_json, None, None)
-            return self
         if (
             held is not None
             and held.cut_json is self.cut_json

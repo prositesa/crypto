@@ -2354,7 +2354,15 @@ class RiskEngine:
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
         if _moved_since(repository, original.book, seen):
             return _RETRY
+        import cProfile as _dcp, io as _dio, pstats as _dps  # noqa  DIAG
+        _dprof = _dcp.Profile()  # DIAG
+        _dprof.enable()  # DIAG
         step = self._judge(original, packet, expected)
+        _dprof.disable()  # DIAG
+        for _dsort in ("cumulative", "tottime"):  # DIAG
+            _dbuf = _dio.StringIO()
+            _dps.Stats(_dprof, stream=_dbuf).sort_stats(_dsort).print_stats(28)
+            print("DIAG-PROF", _dsort, chr(10) + chr(10).join(line[:230] for line in _dbuf.getvalue().splitlines()[6:40]), flush=True)
         print("DIAG-Q", 'dec.judged', __import__("time").perf_counter_ns() // 1_000_000, __import__("threading").current_thread().name, flush=True)  # DIAG
         if _moved_since(repository, original.book, seen):
             return _RETRY

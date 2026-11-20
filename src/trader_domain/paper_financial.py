@@ -2109,6 +2109,7 @@ def _native_paper_instrument(
 
 
 _DIAG_NPP = [0, 0]  # DIAG calls, total ns
+_DIAG_NPP_CALLERS: dict = {}  # DIAG
 
 
 def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProjection:
@@ -2117,7 +2118,15 @@ def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProject
     The financial cut's complete committed scope is a data/reconciliation fact,
     not native RiskState RESTORED, a Guard registration or an executable ENTRY.
     """
+    import sys as _ds  # noqa  DIAG
     import time as _dt  # noqa  DIAG
+    _f = _ds._getframe(1)
+    _chain = []
+    while _f is not None and len(_chain) < 7:
+        _chain.append(f"{_f.f_code.co_filename.rsplit('/', 1)[-1]}:{_f.f_code.co_name}:{_f.f_lineno}")
+        _f = _f.f_back
+    _key = " < ".join(_chain)
+    _DIAG_NPP_CALLERS[_key] = _DIAG_NPP_CALLERS.get(_key, 0) + 1
     _d0 = _dt.monotonic_ns()
     try:
         return _native_paper_projection_diag(source)

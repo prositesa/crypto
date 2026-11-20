@@ -1121,3 +1121,29 @@ Rule: a currency check compares what a decision depends on (the claimed invocati
 closure, a due bar, the configured method), never the identity of the whole Root: any clock sample, price or
 financial FULL replaces the Root, so a pointer test refuses for volatile data. A copy-on-write install keeps its
 lost-update protection by rebuilding from the latest Root under the same lock, not by refusing.
+
+Review repair (ACCEPT_WITH_FIXES on a8722b0a13). Second in-slice mistake: removing the pass's pointer early-out also
+removed the only thing that kept its clock current. The pass still compiled its clock plan on
+`invocation.expected_root.clock.snapshot`, the Root captured at begin, so a clock invalidation published between
+begin and the bracket was ignored and the installed verdict carried a 'clock OK' estimate of a superseded snapshot
+(no trade could pass through it: commit_admission re-judges the clock on the current Root). Measured cause: code
+reading of `_native_quality_prepared` against the removed `_NQ_CONTROLLER_CAPTURE(...) is not expected` refusal; the
+new control `test_an_invalidated_clock_refuses_the_native_pass[after-begin]` invalidates the clock inside the raw
+capture. Fix: `_native_quality_current` returns the Root it judged and the plan compiles on that Root's clock
+snapshot, captured just before `read_bracket()`; an invalidated clock refuses with the clock plan's own ValueError
+(no stable selected sample), as it already did when invalidated before begin (`[before-begin]`). Further review
+repairs: the rebuild-from-latest control gains a restricting legacy quality pass published during the controller copy
+(`[legacy-quality]`: its legacy_global/legacy_verdicts/quality survive the native install); the paper contract-price
+rule `row.contract_price is not price` has a real path and keeps it (a closed M1 bar replaced by the stream publishes
+a series pass that installs the store's held price without a serving connection while the connection-attributed
+witness is still held; the new step `_series_pass_unbinds_the_served_price` asserts nothing is served then); the
+candle mapping documents that it binds the expected Root's clock only while the generic `_publish` keeps its pointer
+CAS (S01). Decision on the native install's slow path (review finding, low): it stays under the publication lock; its
+work is two fence compactions (the `_close` nodes appended since the last compacting install, plus one point per
+closed or repaired (family, key)) and one `_Root`/`_OwnedMarket` shell, with no I/O, getter or callback; an off-lock
+rebuild would need a bounded retry that refuses on contention, which reintroduces a refusal for volatile data. Its hold
+time is measured in the final train's cost probe.
+
+Rule (second): when a pointer refusal is replaced by a content check, every value the decision still takes from the
+Root captured at begin (its clock, its rows) is re-taken from the Root the content check judged; otherwise the
+pointer check was the only thing that kept that value current.

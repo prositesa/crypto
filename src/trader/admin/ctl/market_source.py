@@ -1117,22 +1117,27 @@ class BinanceMarketSource:
 
     def _native_quality_current(
         self, invocation: _ProducerInvocation, continuation: object
-    ) -> bool:
-        """The pass is still the one current invocation and nothing NOW forbids its install.
+    ) -> _Root | None:
+        """The current Root when the pass is still the one current invocation and nothing NOW
+        forbids its install, else None.
 
         Content of the current Root, never its identity: a clock sample or a price published
         since the pass began does not refuse it. The native continuation must be the same one
-        and the QUALITY wildcard must be open; the install re-judges both under its lock.
+        and the QUALITY wildcard must be open; the install re-judges both under its lock. The
+        returned Root is the one whose clock the pass judges its time on.
         """
         if not invocation.operations._current(invocation):  # noqa: SLF001 - fixed native producer/controller private protocol
-            return False
-        market = self._controller._capture().market  # noqa: SLF001 - fixed native producer/controller private protocol
-        return (
-            market is not None
-            and market.native_quality is not None
-            and market.native_quality.continuation is continuation
-            and not _market_blocked(market, _SourceFamily.QUALITY, ("*",))
-        )
+            return None
+        root = self._controller._capture()  # noqa: SLF001 - fixed native producer/controller private protocol
+        market = root.market
+        if (
+            market is None
+            or market.native_quality is None
+            or market.native_quality.continuation is not continuation
+            or _market_blocked(market, _SourceFamily.QUALITY, ("*",))
+        ):
+            return None
+        return root
 
     def _native_quality_prepared(
         self, invocation: _ProducerInvocation
@@ -1152,14 +1157,18 @@ class BinanceMarketSource:
         history = _copy_native_history(native.continuation)
         if set(history.symbols) - {row.snapshot.record.symbol for row in raw.symbols}:
             raise NativeQualityUnavailableError("native selective control unsupported")
-        if not self._native_quality_current(invocation, native.continuation):
+        current = self._native_quality_current(invocation, native.continuation)
+        if current is None:
             return None
         clock = self._bundle._clock  # noqa: SLF001 - fixed native producer/controller private protocol
         if type(clock) is not SystemClock:
             raise NativeQualityUnavailableError("native SystemClock is required")
         reading = clock.read_bracket()
+        # The clock of the Root captured just before the bracket, not of the Root captured at
+        # begin: a clock invalidation published since begin must refuse the pass (it is no
+        # longer refused by a pointer check), so the verdict never carries a superseded estimate.
         plan = compile_clock_plan(
-            expected.clock.snapshot,
+            current.clock.snapshot,
             reference=reading,
             dependency=ClockDependency.SELECTED_BRANCH_AND_USABLE_SET,
         )
@@ -1192,7 +1201,7 @@ class BinanceMarketSource:
             if prepared is None:
                 return None
             outward, update = prepared
-            if not self._native_quality_current(invocation, update.predecessor_history):
+            if self._native_quality_current(invocation, update.predecessor_history) is None:
                 return None
             candidate = (invocation, update)
             publisher._native_quality_candidate = candidate  # noqa: SLF001 - fixed native capture or detached mathematical scratch
@@ -1563,7 +1572,17 @@ def _candle_observation_utc(snapshot: object, reading: ClockBracketRead) -> int 
 def _candle_publication_predecessor(
     invocation: _ProducerInvocation,
 ) -> tuple[_Root, ClockOffsetSnapshot] | None:
-    """The Root this publication is built from and its clock snapshot (the publication Clock)."""
+    """The Root this publication is built from and its clock snapshot (the publication Clock).
+
+    The candle mapping binds rows to this Root's clock snapshot without checking that it is
+    still the current Root. That equals the clock of the Root actually installed only while
+    the generic OwnedMarketController._publish keeps its pointer CAS on expected_root (an
+    installed publication was built on the current Root). If _publish ever rebases onto the
+    latest Root (W1-S01 scope), _map_published_candle_observations must take the installed
+    Root's clock snapshot instead, and
+    test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication must
+    be revisited.
+    """
     root = invocation.expected_root
     if type(root) is not _Root:
         return None

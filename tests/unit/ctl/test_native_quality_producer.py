@@ -162,6 +162,58 @@ def test_a_root_published_during_the_pass_keeps_that_winner_and_the_native_insta
         assert current.clock is roots[0].clock
 
 
+@pytest.mark.parametrize("when", ["before-begin", "after-begin"])
+def test_an_invalidated_clock_refuses_the_native_pass(
+    when: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The pass judges its time on the clock of the Root captured just before the bracket, not
+    # on the Root captured at begin. A clock invalidated after begin (here inside the raw
+    # capture) refuses it like one invalidated before begin; the Root captured at begin still
+    # held a usable clock, so a plan compiled on that Root would publish a superseded estimate.
+    world = prior._world(history=False)
+    assert world.source.produce_native_quality() is not None
+    before = _native(world)
+    assert not world.repository._capture_root().clock.snapshot.invalidated
+    capture = world.source._capture_native_quality_raw
+    clock = _clock(world)
+    read = clock.read_bracket
+    invalidated: list[Any] = []
+    brackets: list[bool] = []
+
+    def invalidate() -> None:
+        world.repository.clock_source().invalidate()
+        root = world.repository._capture_root()
+        assert root.clock.snapshot.invalidated
+        invalidated.append(root)
+
+    def capture_then_invalidate() -> Any:
+        raw = capture()
+        if when == "after-begin":
+            invalidate()
+        return raw
+
+    def reading() -> Any:
+        brackets.append(True)
+        return read()
+
+    if when == "before-begin":
+        invalidate()
+    monkeypatch.setattr(world.source, "_capture_native_quality_raw", capture_then_invalidate)
+    monkeypatch.setattr(clock, "read_bracket", reading)
+    with pytest.raises(ValueError, match="no stable selected sample"):
+        world.source.produce_native_quality()
+    assert len(invalidated) == 1
+    assert brackets == [True]
+    after = _native(world)
+    assert after.last_winner is before.last_winner
+    assert after.continuation is before.continuation
+    assert world.hub._publisher._native_quality_candidate is None
+    assert _market_blocked(
+        world.repository._capture_root().market, _SourceFamily.QUALITY, ("NATIVE_PASS",)
+    )
+
+
 def test_full_frozen_raw_precedes_original_bracket_and_no_live_getter_follows(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -238,32 +290,43 @@ def test_copy_failure_before_cas_never_advances_accepted_history(
     assert _native(world).last_winner is not before.last_winner
 
 
-@pytest.mark.parametrize("race", ["clock", "closure"])
+@pytest.mark.parametrize("race", ["clock", "closure", "legacy-quality"])
 def test_a_root_published_during_the_controller_copy_survives_the_native_install(
     race: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # Copy-on-write lost-update protection of the native install: the controller copy runs off
     # the publication lock, so a Root can be published during it. The install is then rebuilt
-    # on that latest Root under the lock: the native winner lands and the publication survives.
+    # on that latest Root under the lock: the native winner lands and the publication survives
+    # (its clock, its fence closure, or the rows of a restricting legacy quality pass).
     world = prior._world(history=False)
     assert world.source.produce_native_quality() is not None
     before = _native(world)
+    started: list[bool] = []
     roots: list[Any] = []
 
     def copy(value: Any) -> Any:
-        if not roots:
+        if not started:
+            started.append(True)
             assert world.repository._publication.acquire(blocking=False), "copy ran under lock"
             world.repository._publication.release()
             staged = world.repository._capture_root()
             if race == "clock":
                 world.repository.clock_source().invalidate()
-            else:
+            elif race == "closure":
                 world.source.writer.close_control(
                     MarketControlKind.LINK_LOST, symbols=(prior.BTC.symbol,)
                 )
+            else:
+                world.hub._publisher.run_pass()
             published = world.repository._capture_root()
             assert published is not staged
+            if race == "legacy-quality":
+                rows, prior_rows = published.market.observations, staged.market.observations
+                # The pass changed what the staged Root held, so a rebuild on the staged rows
+                # would be visible below.
+                assert rows.legacy_global is not None
+                assert rows.legacy_global is not prior_rows.legacy_global
             roots.append(published)
         return copy_native_quality_pass(value)
 
@@ -276,9 +339,15 @@ def test_a_root_published_during_the_controller_copy_survives_the_native_install
     current = world.repository._capture_root()
     if race == "clock":
         assert current.clock is roots[0].clock
-    else:
+    elif race == "closure":
         assert current.market is not None
         assert _market_blocked(current.market, _SourceFamily.INSTRUMENT, (prior.BTC.symbol,))
+    else:
+        assert current.market is not None
+        observations = roots[0].market.observations
+        assert current.market.observations.legacy_global is observations.legacy_global
+        assert current.market.observations.legacy_verdicts is observations.legacy_verdicts
+        assert current.market.observations.quality is observations.quality
 
 
 @pytest.mark.parametrize("restriction", ["wildcard", "reset"])

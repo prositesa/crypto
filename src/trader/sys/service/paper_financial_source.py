@@ -57,7 +57,7 @@ from trader.recon.recovery import BookFacts, restore_book
 from trader.risk import native_paper as native_quote_owner
 from trader.risk.commit_admission import commit_moment, current_restriction
 from trader.risk.inputs import MarketQuote, RepositoryClock
-from trader.risk.memory_store import DecisionReceipt, PreparedStateEvents
+from trader.risk.memory_store import DecisionReceipt, PreparedStateEvents, _cash_views
 from trader.risk.native_paper import (
     _NATIVE_PAPER_JOURNAL_ORIGINALS,
     _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
@@ -5111,12 +5111,16 @@ class NativePaperFinancialSource:
             )
         book = before.books[RiskBook.PAPER]
         operations = NativePaperFinancialSource._operating_definition(self)
+        # The book's cash holds are an append-only history (one per committed entry); the
+        # OUTSTANDING ones are those whose reservation still retains units, by the original
+        # selector the native book snapshot itself uses (memory_store._cash_views). A hold
+        # whose reservation retired (NOT_SENT, released, expired) holds no cash.
         observation = operations.observation(
             history,
             machine,
             repository._current(before, RiskBook.PAPER),
             book.states,
-            tuple(book.cash_holds),
+            _cash_views(book),
             effects,
             unresolved,
             now,

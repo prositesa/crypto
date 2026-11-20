@@ -5,15 +5,17 @@ from __future__ import annotations
 from traceback import extract_stack
 
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from tests.unit.risk.test_paper_native_context import paper_native_case
 from tests.unit.risk.test_paper_native_inputs import native_source
-from trader_domain import paper_financial
+from trader_domain import paper_financial, risk_inputs
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.paper_financial import PaperFinancialCut, native_paper_projection
 from trader_domain.risk_ceilings import native_paper_guard_facts
 from trader_domain.risk_evaluate import evaluate
-from trader_domain.risk_inputs import NativePaperSource
+from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
+from trader_domain.risk_reservations import ReservationLedger
 
 SITES: list[str] = []
 
@@ -63,3 +65,43 @@ def test_in_process_consumers_never_decode_a_validated_source_again(
     answer = evaluate(*case)
     assert answer.verdict.intent_id == case[0].intent_id
     assert calls == [], SITES[-len(calls) :]
+
+
+def test_the_risk_ledger_text_is_validated_once_and_a_changed_text_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The V2 source's ledger is validated when the source enters; later reads of the same
+    text reuse that ledger (RED if every read decodes it again), and a copy whose text changed
+    is validated again and refused when it is not the canonical ledger."""
+    economic = native_source()
+    ledger = native_paper_projection(economic).reservation_ledger
+    raw = canonical_bytes(loads_strict(TypeAdapter(ReservationLedger).dump_json(ledger)))
+    built = NativePaperSourceV2(
+        version=2,
+        economic_source=economic,
+        economic_event_id="a" * 64,
+        economic_audit_sequence=1,
+        risk_publication_id="b" * 64,
+        risk_revision=0,
+        risk_audit_head="0" * 64,
+        risk_ledger_json=raw.decode("ascii"),
+    )
+    validations: list[object] = []
+
+    def counted(kind: object) -> TypeAdapter[object]:
+        if kind is ReservationLedger:
+            validations.append(kind)
+        return TypeAdapter(kind)
+
+    monkeypatch.setattr(risk_inputs, "TypeAdapter", counted)
+    entered = NativePaperSourceV2.model_validate_json(built.model_dump_json(), strict=True)
+    assert len(validations) == 1
+    first = entered.reservation_ledger
+    assert entered.reservation_ledger is first
+    assert entered.evaluation_ledger is first
+    assert first == ledger
+    assert len(validations) == 1
+    changed = entered.model_copy(update={"risk_ledger_json": entered.risk_ledger_json + " "})
+    with pytest.raises(ValueError, match="canonical original PAPER ledger"):
+        _ = changed.reservation_ledger
+    assert len(validations) == 2

@@ -2065,6 +2065,31 @@ class _ValidatedOriginals:
         return self
 
 
+class _ValidatedLedger:
+    """The immutable ledger one exact ``risk_ledger_json`` text was validated into.
+
+    VALIDATE-AT-BOUNDARY-20261121: copies share it, it carries no identity of its own in
+    model equality, and it is used only while the source still holds that same text.
+    """
+
+    __slots__ = ("ledger", "text")
+
+    def __init__(self, text: str, ledger: object) -> None:
+        self.text, self.ledger = text, ledger
+
+    def __copy__(self) -> "_ValidatedLedger":
+        return self
+
+    def __eq__(self, other: object) -> bool:
+        return other is None or isinstance(other, _ValidatedLedger)
+
+    def __hash__(self) -> int:
+        return 0
+
+    def __deepcopy__(self, memo: dict[int, object]) -> "_ValidatedLedger":
+        return self
+
+
 class NativePaperSource(_Input):
     """Canonical committed PAPER originals; a value is never native issuer authority."""
 
@@ -2287,6 +2312,9 @@ class NativePaperSourceV2(_Input):
     risk_audit_head: Sha256Hex
     risk_ledger_json: StrictStr
     recheck: NativePaperRecheckData | None = Field(default=None, exclude_if=_absent)
+    # VALIDATE-AT-BOUNDARY-20261121: the ledger this exact risk_ledger_json was validated into
+    # when the source entered; every later read of the same text uses it.
+    _ledger: _ValidatedLedger | None = PrivateAttr(default=None)
 
     @field_validator("version", mode="before")
     @classmethod
@@ -2305,7 +2333,11 @@ class NativePaperSourceV2(_Input):
             ReservationLedger,
         )
 
-        raw = self.risk_ledger_json.encode("ascii")
+        text = self.risk_ledger_json
+        held = self._ledger
+        if held is not None and held.text is text:
+            return cast("ReservationLedger", held.ledger)
+        raw = text.encode("ascii")
         adapter = TypeAdapter(ReservationLedger)
         ledger = adapter.validate_json(raw, strict=True)
         if (
@@ -2314,6 +2346,7 @@ class NativePaperSourceV2(_Input):
             or canonical_bytes(loads_strict(adapter.dump_json(ledger, warnings="error"))) != raw
         ):
             raise ValueError("native PAPER requires its canonical original PAPER ledger")
+        self._ledger = _ValidatedLedger(text, ledger)
         return ledger
 
     @model_validator(mode="after")

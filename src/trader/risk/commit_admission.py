@@ -271,16 +271,6 @@ def _guard_refusal(
         or bound is None
         or not _fresh(moment.utc_ns, bound.as_of_utc_ns, policy.max_guard_age_ns)
     ):
-        import sys as _diag_sys  # noqa: PLC0415 -- DIAG (temporary, to be reverted)
-
-        print(
-            "DIAG-GUARD-AGE",
-            None if guard is None else (moment.utc_ns - guard.as_of_ns) / 1e6,
-            None if bound is None else (moment.utc_ns - bound.as_of_utc_ns) / 1e6,
-            policy.max_guard_age_ns / 1e6,
-            file=_diag_sys.stderr,
-            flush=True,
-        )
         return "GUARD_FACTS_AGED"
     return None
 
@@ -330,15 +320,6 @@ def _slippage_refusal(
             market.observations.quality_policy.max_age_mark_ms * NS_PER_MS,
         )
     ):
-        import sys as _diag_sys  # noqa: PLC0415 -- DIAG (temporary, to be reverted)
-
-        print(
-            "DIAG-PRICE-AGE",
-            None if snapshot is None else snapshot.mark_received_mono_ns and (moment.mono_ns - snapshot.mark_received_mono_ns) / 1e6,
-            market.observations.quality_policy.max_age_mark_ms,
-            file=_diag_sys.stderr,
-            flush=True,
-        )
         return "PRICE_AGED"
     bps = policy.entry_slippage_bps
     if policy.ceiling is not None:

@@ -338,9 +338,6 @@ class _CommitAdmissionStale(Exception):  # noqa: N818 -- A no-effect refusal sig
 def _require_admitted(reason: str | None) -> None:
     """Refuse the DECISION FULL (no write) when the content admission names a reason."""
     if reason is not None:
-        import sys as _diag_sys  # noqa: PLC0415 -- DIAG (temporary, to be reverted)
-
-        print("DIAG-STALE admission", reason, file=_diag_sys.stderr, flush=True)
         raise _CommitAdmissionStale(reason)
 
 
@@ -3091,9 +3088,6 @@ class PaperRepository:
                     and configured.observed_coordinate(work) != work._coordinate  # noqa: SLF001
                 )
             ):
-                import sys as _diag_sys  # noqa: PLC0415 -- DIAG (temporary, to be reverted)
-
-                print("DIAG-STALE coordinate moved", work.coordinate_moved(), file=_diag_sys.stderr, flush=True)
                 return stale()
             admission: tuple[DecisionContextV3, GateAnswer] | None = None
             entry_admission: tuple[DecisionContextV3 | None, GateAnswer] | None = None

@@ -264,11 +264,15 @@ class NativePaperFunding:
         ) or type(bundle._clock) is not SystemClock:
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PUBLIC_OWNERS_REQUIRED")
         reader, transport, raw = _bundle_reader(bundle), bundle._transport, bundle._raw_client
+        # One Store/backend: _point pairs the market controller's Root with this
+        # reader's clock, so both must be owned by the bundle's one repository.
         if (
             type(reader) is not _OwnedExchangeTime
             or type(transport) is not Httpx2Transport
             or transport._clock is not bundle._clock
             or raw._signer is not None
+            or reader._owner._repository is not bundle._repository
+            or reader._owner is not bundle._repository._clock_controller
         ):
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_PUBLIC_OWNERS_REQUIRED")
         origin = _Origin(

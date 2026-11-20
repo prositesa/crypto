@@ -3527,6 +3527,7 @@ class NativePaperFinancialSource:
                 if operation.protection is None:
                     self._retire_primary_completion(operation)
                 operation.binding.issued.pop(id(operation), None)
+                _ECONOMIC_ORIGINS.pop(operation, None)  # SHIM-UNTIL-S10
             except (
                 Exception,  # noqa: BLE001 -- Actual cleanup failure remains retained debt, never success.
                 asyncio.CancelledError,
@@ -5781,12 +5782,13 @@ def _financial_root_changed(repository: NativePaperRiskRepository, before: objec
     )
 
 
-# Only original submit_economic installs a completed operation here. The
-# binding's reachable pending map alone is DATA and cannot mint an operation.
-# Actual pending loans deliberately retain their graph until explicit physical
-# retirement; the same original cleanup removes this witness after that barrier.
-# SHIM-UNTIL-S10: paper_protection_source still writes here; nothing reads it.
-_ECONOMIC_ORIGINS: dict[object, tuple[object, ...]] = {}
+# SHIM-UNTIL-S10: paper_protection_source still writes a witness here for every
+# protection operation; nothing reads it. Weak keys plus the pop in
+# _run_economic's cleanup (after the physical barrier) keep it from retaining a
+# retired operation and its Writer/Store graph.
+_ECONOMIC_ORIGINS: weakref.WeakKeyDictionary[object, tuple[object, ...]] = (
+    weakref.WeakKeyDictionary()
+)
 
 
 @overload
@@ -5893,13 +5895,14 @@ def _economic_operation_current(
     if operation.protection is not None:
         _protection_operation("check_economic_stage")(source, operation)
     actor_owner, _engine, _methods = _economic_actor(economic, source=source)
-    # An economic FULL keeps these Root parts but always changes the machine:
-    # the worker check (_economic_worker_current) runs that machine CAS before
-    # any effect, and the commit joins the read source on the Writer.
+    # An economic FULL keeps the financial Root parts and the risk digest but
+    # always installs a new machine snapshot, so the machine CAS is what sees a
+    # fill (the operation's own included, as the old Root-pointer check did).
     if (
         actor_owner.state.tasks.get(operation.caller) is not operation.actor_lease
         or _financial_root_changed(actor_owner.repository, operation.before)
         or actor_owner.repository._digest != operation.previous_digest
+        or actor_owner.repository.machine_snapshot() is not operation.machine_before
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_CALLER_OR_ROOT_CHANGED")
     return operation

@@ -608,6 +608,7 @@ _ENTRY_POOL_AMOUNTS: Final = (
     "isolated_debt",
     "available_cash",
     "unrealized_pnl",
+    "wallet",
     "margin",
 )
 

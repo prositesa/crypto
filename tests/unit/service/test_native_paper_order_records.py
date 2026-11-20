@@ -2237,6 +2237,7 @@ class _ControlledManualChain:
     engine: ExecEngine
     cycle: _ScriptedM78Cycle
     intent: TradeIntent
+    reads: _NativeHubReads
 
 
 @asynccontextmanager
@@ -2647,6 +2648,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                                 engine,
                                 cycle,
                                 intent,
+                                reads,
                             )
                     finally:
                         admission.close()
@@ -3015,6 +3017,21 @@ async def _observe_market_as_production(chain: _ControlledManualChain, deadline:
     assert before is not None
     assert after is not None
     assert after.ledger == before.ledger
+    await _refresh_reads_as_production(chain, deadline)
+
+
+async def _refresh_reads_as_production(chain: _ControlledManualChain, deadline: int) -> None:
+    """Production's NativePaperInputs refreshes the quotes (24h statistics), the funding and
+    the depth snapshot at EVERY collection (``ports.refresh(keys)`` before the original read,
+    src/trader/sys/service/paper_inputs.py). This chain's RiskCollector reads the test DATA
+    port _NativeHubReads, which cannot refresh itself, and was refreshed only once at setup:
+    measured DIAG-PATHNEXT-4929f7db-B, the recheck's collection saw ``volume= None`` and a
+    depth 6703 ms old with its as_of unchanged since setup. Every collection of the flow
+    follows this observation step, so the same refresh runs here, right before it."""
+    key = chain.intent.instrument_key
+    await chain.reads.native_funding.refresh(key, deadline_ns=deadline, max_age_ns=3 * NS_PER_S)
+    await chain.reads.refresh_statistics(key)
+    await _refresh_actual_manual_depth(chain.reads, key)
 
 
 def _published_mark_reception(

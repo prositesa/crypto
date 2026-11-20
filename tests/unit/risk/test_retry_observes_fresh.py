@@ -18,8 +18,8 @@ from trader.risk import engine as engine_module
 from trader.risk.engine import RiskEngine, retry_observation
 
 if TYPE_CHECKING:
-    from trader.risk.engine import _Citations
-    from trader.risk.memory_store import PreparedDecision
+    from trader.risk.engine import _Citations, _Under
+    from trader.risk.memory_store import DecisionReceipt, PreparedDecision
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_ports import GateAnswer
 
@@ -89,3 +89,54 @@ def test_the_attempt_bound_still_holds_and_the_last_race_is_recorded() -> None:
     assert calls.count("decide") == attempts
     assert calls.count("observe") == attempts - 1
     assert calls[-1] == "record"
+
+
+def _run_recheck(*, rereads: int, observe: bool) -> tuple[object, list[str]]:
+    """The actual ``RiskEngine._recheck_admitted``: ``rereads`` attempts must read again (the
+    prior's reservation expired and the expiry wrote, measured DIAG-PATHNEXT-4929f7db-B), then
+    the prior holds."""
+    calls: list[str] = []
+
+    async def scenario() -> object:
+        lease = asyncio.Lock()
+        steps = iter([engine_module._RETRY] * rereads + [None])
+
+        def successor(_original: object, _under: object) -> None:
+            assert lease.locked()
+            calls.append("successor")
+
+        async def redecide(_original: object, _receipt: object, _under: object) -> object:
+            assert lease.locked()
+            calls.append("redecide")
+            return next(steps)
+
+        async def observation() -> None:
+            assert not lease.locked()
+            calls.append("observe")
+
+        owner = SimpleNamespace(_successor=successor, _redecide=redecide)
+        intent = cast("TradeIntent", SimpleNamespace(book="PAPER"))
+        prior = cast("GateAnswer", "prior")
+        receipt, under = cast("DecisionReceipt", "receipt"), cast("_Under", "under")
+        if not observe:
+            return await RiskEngine._recheck_admitted(
+                cast("RiskEngine", owner), intent, prior, receipt, under, lease
+            )
+        with retry_observation(observation):
+            return await RiskEngine._recheck_admitted(
+                cast("RiskEngine", owner), intent, prior, receipt, under, lease
+            )
+
+    return asyncio.run(scenario()), calls
+
+
+def test_the_recheck_reads_again_only_after_a_fresh_observation() -> None:
+    answer, calls = _run_recheck(rereads=1, observe=True)
+    assert calls == ["successor", "redecide", "observe", "successor", "redecide"]
+    assert answer == "prior"
+
+
+def test_without_an_observation_the_recheck_attempts_are_unchanged() -> None:
+    answer, calls = _run_recheck(rereads=1, observe=False)
+    assert calls == ["successor", "redecide", "redecide"]
+    assert answer == "prior"

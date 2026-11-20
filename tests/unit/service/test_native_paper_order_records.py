@@ -3069,10 +3069,10 @@ async def _submit_or_preserve_refusal(
             await chain.intake.evaluate(
                 chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
             )
-        # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
-        # observation right before the engine's recheck.
-        await _observe_market_as_production(chain, deadline)
-        report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+            # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
+            # observation right before the engine's recheck (and before each of its re-reads).
+            await _observe_market_as_production(chain, deadline)
+            report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     finally:
         case.peer_quiet[0] = True
         case.peer_emitting[0] = False

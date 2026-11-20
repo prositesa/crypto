@@ -1442,8 +1442,8 @@ class RiskEngine:
             reduced = await self._reduction(original, under)
             if reduced is not None:
                 return reduced
-        async with self._repository.admission(original.book):
-            return await self._recheck_admitted(original, prior, receipt, under)
+        lease = self._repository.admission(original.book)
+        return await self._recheck_admitted(original, prior, receipt, under, lease)
 
     async def dry_run(
         self, intent: TradeIntent, *, offline_guard: GuardSelection | None = None
@@ -2610,32 +2610,53 @@ class RiskEngine:
         return self._recheck_refusal(original, "successor")
 
     async def _recheck_admitted(
-        self, original: TradeIntent, prior: GateAnswer, receipt: DecisionReceipt, under: _Under
+        self,
+        original: TradeIntent,
+        prior: GateAnswer,
+        receipt: DecisionReceipt,
+        under: _Under,
+        lease: "AbstractAsyncContextManager[None]",
     ) -> GateAnswer:
         """The recheck under the book's admission lock, decided and committed in turn; a
-        widening that tightens under the lock is published as a reduction, as _increase does."""
-        # The same recheck may have committed while this one waited for the lock.
-        known = self._successor(original, under)
-        if known is not None:
-            return known
+        widening that tightens under the lock is published as a reduction, as _increase does.
+
+        FRESH-FACTS-AT-RECHECK-20261121: when an attempt must read again (the book or root
+        moved, an expiry wrote, or a commit was Stale) and the caller gave its production
+        market observation (``retry_observation``), that observation runs first, outside this
+        lock which it takes itself, so the new read judges fresh facts. ``_ATTEMPTS`` still
+        bounds the attempts; a reduction never observes (INV-20)."""
+        observe = _RETRY_OBSERVATION.get()
         last: _Unit | None = None
-        for _attempt in range(_ATTEMPTS):
-            step = await self._redecide(original, receipt, under)
-            if step is None or isinstance(step, GateAnswer):
-                return prior if step is None else step
-            if isinstance(step, _Plain):
-                return await self._record(original, step)
-            if isinstance(step, _Unit):
-                last = step
-                settled = (
-                    await self._publish_reduction(original, step)
-                    if step.reducing
-                    else await self._settle(original, step)
-                )
-                if settled is not None:
-                    return settled
-            # Moved or Stale: decide again on the latest book.
-        return await self._recheck_exhausted(original, last, under)
+        attempts = 0
+        while True:
+            async with lease:
+                # The same recheck may have committed while this one waited for the lock.
+                known = self._successor(original, under)
+                if known is not None:
+                    return known
+                while attempts < _ATTEMPTS:
+                    attempts += 1
+                    step = await self._redecide(original, receipt, under)
+                    if step is None or isinstance(step, GateAnswer):
+                        return prior if step is None else step
+                    if isinstance(step, _Plain):
+                        return await self._record(original, step)
+                    reducing = isinstance(step, _Unit) and step.reducing
+                    if isinstance(step, _Unit):
+                        last = step
+                        settled = (
+                            await self._publish_reduction(original, step)
+                            if step.reducing
+                            else await self._settle(original, step)
+                        )
+                        if settled is not None:
+                            return settled
+                    if observe is not None and not reducing and attempts < _ATTEMPTS:
+                        break  # Read again on a fresh observation (below).
+                    # Moved or Stale: decide again on the latest book.
+                else:
+                    return await self._recheck_exhausted(original, last, under)
+            await observe()
 
     async def _recheck_exhausted(
         self, original: TradeIntent, last: _Unit | None, under: _Under

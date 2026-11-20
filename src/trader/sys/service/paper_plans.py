@@ -977,8 +977,6 @@ def _current_plan(owner: _Owners, planned: _Planned) -> None:
         raise NativePaperPlanUnavailableError("PAPER_PLAN_CONFIGURATION_UNAVAILABLE")
     _original(configuration, _CONFIGURATION)
     now = _MONO(owner.source.clock)
-    _dcur, _dcoord = owner.repository._root_and_coordinate()  # DIAG
-    print("DIAG-CP plan now_back=", now < planned.facts.now_mono_ns, "deadline=", now >= planned.deadline_ns, "same_root=", same_financial_root(_dcur, planned.root), "coord_eq=", _dcoord == planned.coordinate, "coord_then=", planned.coordinate, "coord_now=", _dcoord, "config_ne=", _CONFIGURATION_CAPTURE(configuration) != planned.configuration, "held_none=", _held(owner, planned.approved) is None, flush=True)  # DIAG
     if (
         now < planned.facts.now_mono_ns
         or now >= planned.deadline_ns

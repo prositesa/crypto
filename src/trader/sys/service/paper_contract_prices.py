@@ -113,11 +113,9 @@ class NativePaperContractPrices:
         context = _context(origin.source)
         witness = context.candles._contract_published(key.symbol)  # noqa: SLF001 - fixed native producer/controller private protocol
         if witness is None or context.binding_stamp != witness[2]:
-            print("DIAG-CP latest None witness_none=", witness is None, "stamp_ne=", witness is not None and context.binding_stamp != witness[2], "binding_stamp=", repr(context.binding_stamp)[:80], "witness_stamp=", None if witness is None else repr(witness[2])[:80], flush=True)  # DIAG
             return None
         price = witness[0]
         if not _price_scope(context.repository["_root"].market, key, price):
-            print("DIAG-CP latest None scope", flush=True)  # DIAG
             return None
         return PaperContractPrint(
             key=key,

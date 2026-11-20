@@ -3448,6 +3448,7 @@ def _build_native_paper_preparation_body(
         guard()
         if _prepare_native_paper_entry is not wrapper:
             raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        await _observe_before_entry_lease()
         async with _prepare_native_paper_entry(self, intent) as prepared:
             yield prepared
 

@@ -31,7 +31,11 @@ from trader_domain import market_source as quality_source
 from trader_domain import quality_publication as quality
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_ports import SessionEvent
-from trader_domain.market_source import MarketSourcePublishStatus, _SourceFamily
+from trader_domain.market_source import (
+    MarketSourcePublishStatus,
+    _copy_quality_update,
+    _SourceFamily,
+)
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
@@ -186,7 +190,7 @@ def test_genuine_financial_winner_during_terminal_quality_copy_is_not_rebased(
 ) -> None:
     world = _captured_world()
     repository = world.bundle.repository
-    original = owned_source._copy_quality_update
+    original = _copy_quality_update  # the same function the terminal imports by name
     winner: list[tuple[object, ...]] = []
     with _watch_copies() as observed:
 

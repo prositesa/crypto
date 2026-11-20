@@ -55,3 +55,7 @@ def test_each_track_in_a_history_keeps_pending_and_clearing_originals() -> None:
     assert result.tracks[0][2].clearing_since_ns == 20
     assert result.tracks[0][2].long_clear is True
     assert result.tracks[0][2].transitions == 4
+
+
+def test_native_quality_inputs_pins_its_subject_constants() -> None:
+    assert InputKind.CONNECTION.value == "CONNECTION"

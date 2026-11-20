@@ -42,6 +42,7 @@ from trader_domain.quality_publication import (
     QualityPassPublication,
     QualityPassRow,
     QualityPublicationStatus,
+    copy_quality_pass,
 )
 
 
@@ -528,7 +529,7 @@ def test_private_writer_detects_copy_time_reentrancy_after_all_validation(
 ) -> None:
     world, supplied = _published()
     writer = world.store._begin_quality_pass()
-    original_copy = state_module.copy_quality_pass
+    original_copy = copy_quality_pass  # the same function the writer imports by name
     did_control = False
 
     def copying(value: object) -> QualityPassPublication:

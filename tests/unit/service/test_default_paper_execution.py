@@ -42,7 +42,6 @@ from trader.sys.service.paper_service import (
     NativePaperServiceRecoveryHeldError,
 )
 from trader.sys.service.retained_job import RetainedJob
-from trader_domain.candles import parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue
@@ -201,157 +200,44 @@ def _extra_key_startup_marks(
 def _extra_key_market(
     initial: initial_cases.InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[None]:
-    rig = initial[0]
-    previous = {
-        path: rig.futures.routes[path]
-        for path in ("/fapi/v1/depth", "/fapi/v1/klines", "/fapi/v1/ticker/24hr")
-    }
-    top, mark = actor_cases._declared_universe_payloads(rig.futures.server_time_ms())["ETHUSDT", 1]
-    update_id = top["u"]
-    assert isinstance(update_id, int)
-    revision = [int(update_id) + 1_000_000]
-    sockets: dict[int, tuple[dict[str, int], int]] = {}
-    original_frame, original_frames = peer.synthetic_frame, peer.synthetic_frames
-    bid, ask = str(top["b"]), str(top["a"])
+    """What the declared peer does not serve for the second key: its 24h statistics and
+    BTC's funding schedule on its stream mark.
 
-    def route(message: Recorded) -> Reply:
+    Since the declared peer serves every watched key (ETHUSDT included) with one book, diff
+    stream, bookTicker, aggregate row, kline and REST history sharing one id sequence, this
+    helper no longer serves ETH depth, klines or stream frames of its own: a second, offset
+    id sequence desynchronised ETH's book (MD-30.BOOK_DESYNC) and left its candles missing.
+    """
+    rig = initial[0]
+    path = "/fapi/v1/ticker/24hr"
+    previous = rig.futures.routes[path]
+    _top, mark = actor_cases._declared_universe_payloads(rig.futures.server_time_ms())["ETHUSDT", 1]
+    original_frames = peer.synthetic_frames
+
+    def statistics(message: Recorded) -> Reply:
         if message.query.get("symbol") != "ETHUSDT":
-            return previous[message.path](message)
+            return previous(message)
         now = rig.futures.server_time_ms()
-        if message.path.endswith("depth"):
-            return json_reply(
-                {
-                    "lastUpdateId": revision[0],
-                    "E": now,
-                    "T": now,
-                    "bids": [[bid, "100"]],
-                    "asks": [[ask, "100"]],
-                }
-            )
-        if message.path.endswith("24hr"):
-            return json_reply(
-                {
-                    "symbol": "ETHUSDT",
-                    "quoteVolume": "1000000000",
-                    "lastPrice": str(mark["p"]),
-                    "openTime": now - 86400000,
-                    "closeTime": now,
-                }
-            )
-        frame = parse_timeframe(message.query["interval"])
-        assert frame is not None
-        width, count = frame.milliseconds, int(message.query["limit"])
-        end = int(message.query.get("endTime", str(now)))
-        last = (end // width - (0 if "endTime" in message.query else 1)) * width
         return json_reply(
-            [
-                [
-                    tick,
-                    bid,
-                    ask,
-                    bid,
-                    bid,
-                    "100",
-                    tick + width - 1,
-                    "100000",
-                    10,
-                    "50",
-                    "50000",
-                    "0",
-                ]
-                for tick in range(last - (count - 1) * width, last + width, width)
-            ]
+            {
+                "symbol": "ETHUSDT",
+                "quoteVolume": "1000000000",
+                "lastPrice": str(mark["p"]),
+                "openTime": now - 86400000,
+                "closeTime": now,
+            }
         )
 
-    def frame(name: str, now: int, counter: int) -> str | None:
-        if name == "ethusdt@bookTicker":
-            return json.dumps(
-                {"stream": name, "data": {**top, "u": revision[0], "E": now, "T": now}}
-            )
-        if name == "ethusdt@depth@100ms":
-            prior = sockets[-1][1]
-            return json.dumps(
-                {
-                    "stream": name,
-                    "data": {
-                        "e": "depthUpdate",
-                        "s": "ETHUSDT",
-                        "ps": "ETHUSDT",
-                        "st": 1,
-                        "U": prior + 1,
-                        "u": revision[0],
-                        "pu": prior,
-                        "E": now,
-                        "T": now,
-                        "b": [],
-                        "a": [],
-                    },
-                }
-            )
-        if name == "ethusdt@kline_1m":
-            opened = (now // 60000 - 1) * 60000
-            return json.dumps(
-                {
-                    "stream": name,
-                    "data": {
-                        "e": "kline",
-                        "E": now,
-                        "s": "ETHUSDT",
-                        "st": 1,
-                        "k": {
-                            "t": opened,
-                            "T": opened + 59999,
-                            "s": "ETHUSDT",
-                            "i": "1m",
-                            "f": 1,
-                            "L": 10,
-                            "o": bid,
-                            "c": bid,
-                            "h": ask,
-                            "l": bid,
-                            "v": "100",
-                            "n": 10,
-                            "x": True,
-                            "q": "100000",
-                            "V": "50",
-                            "Q": "50000",
-                            "B": "0",
-                        },
-                    },
-                }
-            )
-        return original_frame(name, now, counter)
-
     def frames(names: list[str], now: int, counters: dict[str, int]) -> list[str]:
-        old = sockets.get(id(counters), (counters, revision[0]))[1]
-        sockets[-1] = (counters, old)
-        revision[0] += 1
-        result = original_frames(names, now, counters)
-        sockets[id(counters)] = (counters, revision[0])
-        return _eth_shares_btc_funding(_same_eth_aggregate(result, revision[0]), mark)
+        return _eth_shares_btc_funding(original_frames(names, now, counters), mark)
 
     with monkeypatch.context() as mutation:
-        for path in previous:
-            rig.futures.route(path, route)
-        mutation.setattr(peer, "synthetic_frame", frame)
+        rig.futures.route(path, statistics)
         mutation.setattr(peer, "synthetic_frames", frames)
         try:
             yield
         finally:
-            for path, handler in previous.items():
-                rig.futures.route(path, handler)
-
-
-def _same_eth_aggregate(wires: list[str], revision: int) -> list[str]:
-    output: list[str] = []
-    for wire in wires:
-        document = json.loads(wire)
-        if document["stream"] == "!bookTicker" and document["data"]["s"] == "ETHUSDT":
-            document["data"]["u"] = revision
-            output.append(json.dumps(document))
-        else:
-            output.append(wire)
-    return output
+            rig.futures.route(path, previous)
 
 
 def test_service_constructs_same_preview_primary_without_starting_or_writing(

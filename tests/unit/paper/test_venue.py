@@ -15,6 +15,7 @@ from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, Dispat
 from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin
 from trader_domain.market_quality import RestRttWindow
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.paper_ports import PaperSaved
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -440,5 +441,38 @@ def test_genesis_refusal_under_another_configuration_is_not_sent(tmp_path: Path)
             assert r.owner.call(
                 lambda writer: writer.query("SELECT COUNT(*) FROM paper_order")
             ) == [(0,)]
+
+    asyncio.run(scenario())
+
+
+def test_refresh_reads_a_publication_received_while_it_loads_its_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A2-CLOCK-AT-READ-20261120: refresh takes its operation clock after loading its
+    committed state, in the same synchronous section as the market read. A top, mark and
+    contract price received during that load is therefore not newer than the clock and is
+    read. Taking the clock before the load (the old order) refuses that publication as
+    'market publication is stale or from another monotonic chronology', turning this RED."""
+
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            first = await r.venue.refresh()
+            original = r.repo.latest
+            loads: list[int] = []
+
+            def latest_while_a_frame_arrives(scope: VenueScope) -> PaperSaved | None:
+                loads.append(r.clock.monotonic_ns())
+                r.clock.advance_ns(1_000_000)
+                r.inputs.publish()
+                return original(scope)
+
+            monkeypatch.setattr(r.repo, "latest", latest_while_a_frame_arrives)
+            saved = await r.venue.refresh()
+            assert len(loads) == 1
+            assert saved.revision == first.revision + 1
+            assert saved.transition.operation == "MARKET"
+            engine = saved.transition.state.engines[0]
+            assert engine.mark_event_ms == r.inputs.native_ms
+            assert engine.contract_event_ms == r.inputs.native_ms
 
     asyncio.run(scenario())

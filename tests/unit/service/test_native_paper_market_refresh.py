@@ -134,8 +134,15 @@ def _original_market_horizon(
             assert 0 < remaining <= origin.read_wait_ns
             assert operation.deadline_ns <= requested
             assert operation.pending.deadline_ns == operation.deadline_ns
-            assert operation.phase.clock is operation.clock
-            assert operation.phase.funding is operation.funding
+            # A2-CLOCK-AT-READ-20261120: the clock is the funding cut taken once at the
+            # venue's market read; before it neither exists, after it they are one pair.
+            clock, cut = operation.phase.clock, operation.phase.funding
+            assert (clock is None) is (cut is None)
+            assert (
+                clock is None
+                or cut is None
+                or ((clock.now_utc_ns(), clock.monotonic_ns()) == (cut.utc_ns, cut.mono_ns))
+            )
             assert len(seen) < 128
             seen.append(operation.deadline_ns)
 

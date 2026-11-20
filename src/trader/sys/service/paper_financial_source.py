@@ -586,10 +586,6 @@ class _MarketOperation:
     configuration_epoch: object
     read_source: object
     deadline_ns: int
-    funding: NativePaperFundingCut
-    clock: PaperOperationClock
-    clock_utc_ns: int
-    clock_mono_ns: int
     pending: _MarketPending
     phase: _EconomicPhase
 
@@ -2031,11 +2027,25 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_RETAINED_LOCK_REQUIRED")
 
     def market_operation_clock(self, venue: PaperVenue) -> PaperOperationClock | None:
+        """The MARKET operation clock: its funding cut, captured once at the first request.
+
+        A2-CLOCK-AT-READ-20261120: PaperVenue.refresh requests it after every await, in the
+        same synchronous section as its market read, so no publication it reads can be newer
+        than this clock and no newer price is paired with an older cut (lesson 35).
+        """
         operation = _market_task_operation(self, venue)
         if operation is None:
             return None
         _market_current(self, operation)
         clock = operation.phase.clock
+        if clock is None and operation.phase.funding is None:
+            origin = _CHECK_SOURCE(self)
+            cut = origin.funding.capture(max_age_ns=origin.max_age_ns)
+            origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+            if cut.mono_ns >= operation.deadline_ns:
+                raise NativePaperFinancialUnavailableError("PAPER_MARKET_HORIZON_REQUIRED")
+            clock = PaperOperationClock(cut.utc_ns, cut.mono_ns)
+            operation.phase.funding, operation.phase.clock = cut, clock
         if type(clock) is not PaperOperationClock:
             raise NativePaperFinancialUnavailableError("PAPER_MARKET_ORIGINAL_CLOCK_REQUIRED")
         return clock
@@ -2259,12 +2269,13 @@ class NativePaperFinancialSource:
         for key in origin.keys:
             await origin.funding.refresh(key, deadline_ns=deadline, max_age_ns=origin.max_age_ns)
             _market_pending_permission(self, pending)
-        cut = origin.funding.capture(max_age_ns=origin.max_age_ns)
-        origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+        # Admission only: the funding pair is usable now. The operation clock (its funding
+        # cut) is taken later by market_operation_clock, at the venue's market read
+        # (A2-CLOCK-AT-READ-20261120).
+        admission = origin.funding.capture(max_age_ns=origin.max_age_ns)
+        origin.funding.validate(admission, max_age_ns=origin.max_age_ns)
         await resources.enter_async_context(economic.venue._lock)
         _market_pending_issued(self, pending)
-        clock = PaperOperationClock(cut.utc_ns, cut.mono_ns)
-        phase.funding, phase.clock = cut, clock
         return _MarketOperation(
             weakref.ref(self),
             economic,
@@ -2280,10 +2291,6 @@ class NativePaperFinancialSource:
             epoch,
             read_source,
             deadline,
-            cut,
-            clock,
-            cut.utc_ns,
-            cut.mono_ns,
             pending,
             phase,
         )

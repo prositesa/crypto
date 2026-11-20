@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
 from hashlib import sha256
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.settings import PaperSettings
@@ -263,7 +263,7 @@ class PaperVenue:
     ) -> dict[InstrumentKey, VenueCore]:
         return {row.profile.key: self._restore(row, clock) for row in state.engines}
 
-    async def _genesis(self, clock: PaperOperationClock) -> PaperState:
+    def _genesis_ports(self) -> tuple[Any, Any, dict[str, Any]]:
         native = any(type(row) is NativeFlatCapital for row in self.settings.capital)
         ports = getattr(self.store, "_native_flat_ports", None) if native else None
         if native and ports is None:
@@ -274,6 +274,11 @@ class PaperVenue:
             else getattr(getattr(self.store, "financial", None), "source", None)
         )
         methods = {} if ports is None else dict(tuple.__getitem__(ports, 3))
+        return ports, source, methods
+
+    async def _load(self) -> PaperState | None:
+        """The committed state, installed when the store moved; None before GENESIS."""
+        ports, source, methods = self._genesis_ports()
         if ports is None:
             current = self.store.latest(self.scope)
         else:
@@ -286,8 +291,13 @@ class PaperVenue:
                 self._install(current)
             else:
                 await methods["install"](source, self, current)
-        if self._state is not None:
-            return self._state
+        return self._state
+
+    async def _genesis(self, clock: PaperOperationClock) -> PaperState:
+        state = await self._load()
+        if state is not None:
+            return state
+        ports, source, methods = self._genesis_ports()
         capital = {row.key: row for row in self.settings.capital}
         engines = tuple(
             capture_engine(
@@ -699,8 +709,14 @@ class PaperVenue:
         commits: it is that owner's clock tick.
         """
         async with _economic_lock(self):
+            before = await self._load()
+            if before is None:
+                before = await self._genesis(self._clock())
+            # A2-CLOCK-AT-READ-20261120: the operation clock is taken after every await, in
+            # the same synchronous section as the market read below, so no publication the
+            # read sees can be newer than it (a clock taken before an awaited Store read was
+            # ~0.46 s older than the live view and refused its newer top/contract prices).
             clock = self._clock()
-            before = await self._genesis(clock)
             plan = self._plan(before, clock)
             cores, records = self._prepare(before, clock, plan)
             if (

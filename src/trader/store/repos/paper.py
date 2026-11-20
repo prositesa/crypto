@@ -3049,6 +3049,7 @@ class PaperRepository:
                 configured.check_executable(work)
             before = self._fingerprint(writer)
             self._sync(writer, self._financial_scopes)
+            trusted = self._trust
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
                 raise RepositoryError("PAPER_NATIVE_CURRENT_PUBLICATION_REQUIRED")
@@ -3310,7 +3311,21 @@ class PaperRepository:
                 work._machine_snapshot = checkpoint  # noqa: SLF001 -- Actual prepared checkpoint is authenticated by the FULL registry.
                 work._physical_commit = receipt  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 captured.owner._account_physical(work, receipt)  # noqa: SLF001 -- Original issued work/Store receipt custody.
-                self._trust = None
+                after = self._fingerprint(writer)
+                if (
+                    trusted is not None
+                    and self._trust is trusted
+                    and trusted.writer() is writer
+                    and trusted.fingerprint == before
+                    and after[1] == before[1]
+                ):
+                    # Only this original Writer's confirmed FULL append extended the verified
+                    # prefix (no other connection committed: data_version unchanged); the
+                    # unchanged sync verifies every new row once instead of replaying the whole
+                    # history again (measured 1063-1077 ms after a decision FULL).
+                    self._trust = _Trust(weakref.ref(writer), after)
+                else:
+                    self._trust = None
                 self._sync(writer, self._financial_scopes)
             elif self._fingerprint(writer) != before:
                 raise RepositoryConflictError("PAPER_NATIVE_NO_CHANGE_CAPTURE_CHANGED")

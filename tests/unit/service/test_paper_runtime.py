@@ -510,6 +510,58 @@ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_al
         ) == [(2,)]
 
 
+def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """After its own confirmed decision FULL (same trust object, same Writer, unchanged
+    data_version) the publish job verifies only the new rows instead of resetting and replaying
+    the whole history (measured 1063-1077 ms after a decision FULL, DIAG-PATHNEXT-ec82b564-B2).
+    The committed state read back is the same: receipt, revision, audit head and idempotence.
+    Mutant: drop the trust extension (full replay after every FULL) -> the reset count is RED."""
+    settings = _functional_paper_runtime_settings(
+        tmp_path / "settings",
+        (
+            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+            EXEC_REPORT_WAIT_MS,
+        ),
+    )
+    resets: list[str] = []
+    original_reset = PaperRepository._reset
+
+    def counted_reset(self: PaperRepository) -> None:
+        resets.append(threading.current_thread().name)
+        original_reset(self)
+
+    with _financial(tmp_path) as (paper, clock_config):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, clock_config)
+            try:
+                owner = await _started(runtime)
+                assert owner is not None
+                intent = on_book(entry_case(), RiskBook.PAPER)[0]
+                engine = RiskEngine(owner, _UnavailablePreview())
+                monkeypatch.setattr(PaperRepository, "_reset", counted_reset)
+                answer = await engine.evaluate(intent)
+                monkeypatch.setattr(PaperRepository, "_reset", original_reset)
+                assert resets == []
+                receipt = owner.lookup(EvaluationRequest(intent))
+                assert receipt is not None
+                assert receipt.answer == answer
+                assert receipt.after.revision == receipt.before.revision + 1 == 1
+                snapshot = owner.read(RiskBook.PAPER)
+                assert snapshot is not None
+                source = await owner.capture_source_async(snapshot.stamp)
+                assert source.risk_revision == 1
+                assert source.risk_audit_head == receipt.records[-1].record_hash
+                assert await engine.evaluate(intent) == answer
+            finally:
+                await runtime.close()
+            assert _physical_reaped(runtime)
+
+        asyncio.run(scenario())
+
+
 def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
     tmp_path: Path,
 ) -> None:

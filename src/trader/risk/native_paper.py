@@ -730,15 +730,6 @@ def _entry_economic_predecessor_holds(
         return False
     then, now = decided.validated_originals()[0], current.validated_originals()[0]
     own = _entry_own_reservation(then, now, reservation_id, risk_ledger)
-    print("DIAG-EP own=", own, "engines=", _entry_engines_unchanged(then, now), "pools=", None if own is None else _entry_pools_hold(then, now, own), "flows_eq=", then.inputs.flows == now.inputs.flows, "settle_eq=", then.settlements == now.settlements, "unpub_eq=", then.unpublished_scopes == now.unpublished_scopes, flush=True)  # DIAG
-    for _ds_then, _ds_now in zip(then.states, now.states, strict=False):  # DIAG
-        print("DIAG-EP contexts_eq=", _ds_then.contexts == _ds_now.contexts, flush=True)
-        for _de_then, _de_now in zip(_ds_then.engines, _ds_now.engines, strict=False):
-            print("DIAG-EP engine diffs", [n for n in type(_de_then).model_fields if getattr(_de_then, n) != getattr(_de_now, n)], flush=True)
-            _dpt, _dpn = _de_then.profile, _de_now.profile
-            for _dfn in type(_dpt).model_fields:
-                if getattr(_dpt, _dfn) != getattr(_dpn, _dfn):
-                    print("DIAG-EP profile diff", _dfn, "then=", repr(getattr(_dpt, _dfn))[:300], "now=", repr(getattr(_dpn, _dfn))[:300], flush=True)
     return (
         own is not None
         and _entry_engines_unchanged(then, now)

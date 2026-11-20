@@ -806,6 +806,11 @@ class BinanceMarketSource:
         store = self._store()
         snapshot, links = store.snapshot(symbol), store.links(symbol)
         tracked = store.tracked_since_mono_ns(symbol)
+        if symbol == "ETHUSDT" and _DIAG_ETH[0] < 40:  # DIAG
+            _DIAG_ETH[0] += 1
+            print("DIAG-B2 instrument_updates ETHUSDT callsite=", invocation.callsite, "snapshot=", snapshot is not None,
+                  "mark=", None if snapshot is None or snapshot.mark is None else (snapshot.mark.source.value, snapshot.mark.event_ms),
+                  "links=", links, "tracked=", tracked, "store=", id(store), flush=True)
         if snapshot is None or links is None or tracked is None:
             return ()
         observed = store._source_points.get(symbol, tracked)  # noqa: SLF001 - same original synchronous Store input
@@ -2070,6 +2075,8 @@ _CONTRACT_SOURCE_CONTEXT_ROLE = (
     _CONTRACT_SOURCE_CONTEXT.__globals__,
 )
 
+
+_DIAG_ETH = [0]  # DIAG
 
 def _contract_price_update(
     source: BinanceMarketSource, invocation: _ProducerInvocation

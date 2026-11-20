@@ -894,7 +894,7 @@ class NativePaperRuntime:
                 raise
             if _DIAG_C5[0] < 60:  # DIAG
                 _DIAG_C5[0] += 1
-                print("DIAG-C5 observe ok kind=", _dkind, "wait_ms=", wait_ms, "elapsed_ms=", (self._clock.monotonic_ns() - _d0) / 1e6, flush=True)
+                print("DIAG-C5 observe ok kind=", _dkind, "wait_ms=", wait_ms, "job_wait_ms=", self._job._wait_ms, "deadline_minus_start_ms=", (deadline - _d0) / 1e6, "elapsed_ms=", (self._clock.monotonic_ns() - _d0) / 1e6, flush=True)
             self._current()
             if type(outcome) is not _Outcome:
                 raise RuntimeError("PAPER_RUNTIME_PHYSICAL_OUTCOME_REQUIRED")  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.

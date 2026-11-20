@@ -146,7 +146,7 @@ from trader_domain.risk_inputs import (
     TopSample,
     VolumeSample,
 )
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import GENESIS_HASH
 from trader_domain.risk_replay import DecisionContextV3, decode_decision_context
 from trader_domain.risk_reservations import ReservationLedger
@@ -5891,6 +5891,8 @@ def _primary_dispatch_restriction(
     TX1 (check_entry_cap); the order is a LIMIT, so a later move never fills it beyond that limit.
     """
     known = cast("DecisionReceipt", operation.receipt)
+    if known.answer.verdict.effect is not IntentEffect.RISK_INCREASING:
+        return None  # A reducing or protective answer is never restricted here.
     binding = known.context
     if binding is None:
         return "DECISION_CONTEXT_REQUIRED"

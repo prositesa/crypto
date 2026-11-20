@@ -977,11 +977,17 @@ def test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_n
             successor = currentness._SuccessorMachine(repository)
 
             def clock_only() -> None:
-                # A clock part publication over the same financial parts, under the same lock,
-                # as OwnedClockController.probe_once installs one.
-                with repository._publication:
-                    latest = repository._root
-                    repository._root = replace(latest, clock=replace(latest.clock))
+                # The bound clock service's own synchronous publication: a new clock part over
+                # the same financial parts (a copied clock part is not a genuine publication).
+                before = repository._capture_root()
+                case.clock.service.invalidate()
+                after = repository._capture_root()
+                assert after.clock is not before.clock
+                assert after.head == before.head
+                assert all(
+                    getattr(after, name) is getattr(before, name)
+                    for name in ("books", "receipts", "contexts", "records")
+                )
 
             change = clock_only if publication == "clock" else successor.install
             try:
@@ -994,6 +1000,8 @@ def test_actual_market_pending_check_ignores_a_clock_publication_and_refuses_a_n
                     )
             finally:
                 successor.restore()
+                if publication == "clock":
+                    assert (await case.clock.service.calibrate_adapter()).usable_for_signing
             await case.financial.quiesce_economic()
             if publication == "clock":
                 assert seen == ["pending", "constructor"], (seen, repr(result))

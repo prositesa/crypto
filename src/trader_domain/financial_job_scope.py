@@ -67,7 +67,7 @@ def once_by_bytes[T](kind: str, data: bytes | str, build: Callable[[], T]) -> T:
     frame = _active()
     if frame is None or type(data) not in (bytes, str):
         return build()
-    key = (kind, data)
+    key = (kind, "")  # MUTANT: the exact bytes are ignored
     found = frame.entries.get(key)
     if found is not None:
         return cast("T", found[1])

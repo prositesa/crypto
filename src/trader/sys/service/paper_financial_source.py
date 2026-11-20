@@ -55,6 +55,7 @@ from trader.execution.dispatch import send_window
 from trader.execution.tools import query_order as _query_order
 from trader.recon.recovery import BookFacts, restore_book
 from trader.risk import native_paper as native_quote_owner
+from trader.risk.commit_admission import commit_moment, current_restriction
 from trader.risk.inputs import MarketQuote, RepositoryClock
 from trader.risk.memory_store import DecisionReceipt, PreparedStateEvents
 from trader.risk.native_paper import (
@@ -147,7 +148,7 @@ from trader_domain.risk_inputs import (
 )
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import GENESIS_HASH
-from trader_domain.risk_replay import decode_decision_context
+from trader_domain.risk_replay import DecisionContextV3, decode_decision_context
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.risk_state import (
     DAY_NS,
@@ -5868,6 +5869,39 @@ def _economic_worker_current(
         or not operation.binding.venue._lock.locked()
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_PREEFFECT_CURRENTNESS_LOST")
+    if (
+        operation.setting is None
+        and operation.protection is None
+        and _primary_dispatch_restriction(operation, repository, origin.clock) is not None
+    ):
+        raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_CURRENT_RESTRICTION")
+
+
+def _primary_dispatch_restriction(
+    operation: _EconomicOperation, repository: NativePaperRiskRepository, clock: SystemClock
+) -> str | None:
+    """What NOW forbids this PRIMARY dispatch at its TX2 send point, by content (OQ6).
+
+    The same dispatch subset the TX1 lease, claim and Work run (commit_admission's
+    current_restriction): a usable clock, the approval's validity, the CURRENT global and
+    symbol quality verdicts and the scope's kill state, on the Root the Writer sees now with
+    one corrected moment sampled here. It is None for an answer that is not an executable risk
+    increase, and it is never called for protection, setting, cancel, O2 or RESTART work, so
+    NO_TRADE never blocks a protective stop. The price band is the entry planner's own cap at
+    TX1 (check_entry_cap); the order is a LIMIT, so a later move never fills it beyond that limit.
+    """
+    known = cast("DecisionReceipt", operation.receipt)
+    binding = known.context
+    if binding is None:
+        return "DECISION_CONTEXT_REQUIRED"
+    context = decode_decision_context(
+        binding.context_bytes, expected_context_hash=binding.context_hash
+    )
+    if type(context) is not DecisionContextV3:
+        # As at TX1: an approval without its retained v3 context refuses its dispatch.
+        return "DECISION_CONTEXT_REQUIRED"
+    current = repository._capture_root()
+    return current_restriction(context, known.answer, current, commit_moment(current, clock))
 
 
 def _economic_operation_current(

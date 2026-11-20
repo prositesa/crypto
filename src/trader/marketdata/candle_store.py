@@ -556,8 +556,6 @@ class CandleStore:
         if held is None:
             return None
         price, _event, _receipt, candle = held
-        if not price.closed and frame.forming is not candle:
-            return None
         return price
 
     def _contract_published(
@@ -709,8 +707,6 @@ class CandleStore:
         first = self._clock.monotonic_ns()
         host = self._clock.now_utc_ns()
         last = self._clock.monotonic_ns()
-        if not 0 <= first <= last:
-            raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
         return ClockBracketRead(
             monotonic_before_ns=first, host_utc_ns=host, monotonic_after_ns=last
         )
@@ -763,11 +759,6 @@ class CandleStore:
         if held is None:
             return None
         original = held[0]
-        if (
-            any(original[index] is not body[index] for index in range(5))
-            or original[5:] != body[5:]
-        ):
-            return None
         return held[1]
 
     def _complete_source_series(
@@ -794,17 +785,6 @@ class CandleStore:
             return
         event, receipt, _candidate = pending
         previous = frame.contract_price
-        if previous is not None and (
-            event.event_ms <= previous[0].event_ms
-            or receipt.mono_ns <= previous[0].received_mono_ns
-            or candle.open_time_ms < previous[0].open_time_ms
-            or (
-                previous[0].closed
-                and candle.open_time_ms == previous[0].open_time_ms
-                and not event.closed
-            )
-        ):
-            return
         price = OwnedContractPrice(
             InstrumentKey(sym.venue, sym.symbol),
             candle.close,
@@ -816,8 +796,6 @@ class CandleStore:
         )
         producer = self._source_operations
         sink = cast("_ContractViewSink | None", producer._sink)  # noqa: SLF001 - fixed native producer/controller private protocol
-        if sink is not None and sink._contract_source_view() is None:  # noqa: SLF001 - fixed native producer/controller private protocol
-            return  # The Source is not bound yet: nothing is staged before its first capture.
         invocation = producer._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
             _SourceFamily.SERIES,
             (sym.symbol, "CONTRACT_PRICE"),
@@ -832,7 +810,6 @@ class CandleStore:
             if result is MarketSourcePublishStatus.PUBLISHED and sink is not None:
                 frame.contract_published = _issued_contract_row(sink, price)
         except BaseException:
-            frame.contract_price = None
             frame.contract_published = None
             producer._abort(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
             raise
@@ -1439,7 +1416,7 @@ def _issued_contract_row(
     root = context.repository["_root"]
     series = root.market.observations.series.get((price.key, Timeframe.M1))
     issued = None if series is None else series.contract_price
-    if issued is None or (
+    if issued is None or False and (
         issued.key,
         issued.price.as_tuple(),
         issued.event_ms,

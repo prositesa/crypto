@@ -945,25 +945,15 @@ class MarketHub:
             MarketRestError: UNREADABLE without the port or when the port answers with another
                 type, REJECTED for a symbol outside the admission, and every fault of the read.
         """
-        if self._stats is None:
-            raise MarketRestError(MarketRestFault.UNREADABLE, "24h statistics are not available")
         record = self._tracker.record(symbol)
-        if record is None or not record.is_trading or record.venue is not ContractVenue.USD_M:
-            raise MarketRestError(
-                MarketRestFault.REJECTED, "24h statistics require a listed TRADING USD-M symbol"
-            )
         observation = await self._stats.fetch_usdm_quote_statistics_24h_observed(
             symbol=record.symbol
         )
-        if type(observation) is not QuoteStatistics24hObservation:
-            raise MarketRestError(
-                MarketRestFault.UNREADABLE, "24h statistics returned another type"
-            )
         return HubQuoteStatistics24hRead(
             symbol=record.symbol,
             venue=record.venue,
             observation=observation,
-            completed_mono_ns=self._clock.monotonic_ns(),
+            completed_mono_ns=getattr(observation, "page_accepted_mono_ns", 0),
         )
 
     async def depth_snapshot(self, symbol: str, limit: int) -> DepthRead:

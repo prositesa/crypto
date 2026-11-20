@@ -283,6 +283,16 @@ def _validity_refusal(answer: GateAnswer, now_utc: int) -> str | None:
     return None
 
 
+def _mutant_facts(context: DecisionContextV3, policy: EvaluationPolicy, now_utc: int) -> str | None:
+    decision = context.payload.decision
+    market = decision.inputs.market(decision.intent.instrument_key)
+    if market is None or market.mark is None:
+        return "PRICE_FACT_MISSING"
+    if not _fresh(now_utc, market.mark.as_of_utc_ns, policy.book_terms.max_price_age_ns):
+        return "PRICE_FACT_AGED"
+    return None
+
+
 def _slippage_refusal(
     context: DecisionContextV3,
     policy: EvaluationPolicy,
@@ -373,6 +383,7 @@ def commit_admission(
     policy = context.evaluation_policy()
     return (
         _validity_refusal(answer, moment.utc_ns)
+        or _mutant_facts(context, policy, moment.utc_ns)
         or _quality_refusal(context, policy, current, moment)
         or _kill_refusal(context, current)
         or _guard_refusal(context, policy, moment)

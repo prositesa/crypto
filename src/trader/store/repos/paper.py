@@ -3032,7 +3032,9 @@ class PaperRepository:
             if deadline is None:
                 raise RepositoryError("PAPER_NATIVE_CONFIGURATION_HORIZON_REQUIRED")
             configured.check_generation(deadline_ns=deadline)
-            configured.check_executable(work)
+            # VALIDATE-AT-BOUNDARY-20261121: check_executable (the configuration READ matched to
+            # this decision, including its context replay) runs once, inside the Writer job
+            # below, before any write; a second identical run here only delayed the commit.
 
         def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912, PLR0915 -- Original FULL body with explicit native configuration refusal; no algorithm move.
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):

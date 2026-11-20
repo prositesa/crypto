@@ -232,3 +232,51 @@ def test_moving_the_configuration_check_back_after_the_work_turns_the_control_re
         anchor, "                        " + call + anchor
     )
     assert _cheap_first_faults(moved) != []
+
+
+def _outer_check_faults(source: str) -> list[str]:
+    """VALIDATE-AT-BOUNDARY-20261121: the configuration check runs once, inside the FULL job
+    (``publish``), never a second identical time before the job in ``_publish_native_decision``."""
+    tree = ast.parse(source)
+    repository = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "PaperRepository"
+    )
+    outer = next(
+        node
+        for node in repository.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_publish_native_decision"
+    )
+    nested = _publish(tree)
+    inside = [
+        node.lineno
+        for node in ast.walk(nested)
+        if isinstance(node, ast.Call) and _call_name(node) == "check_executable"
+    ]
+    outside = [
+        node.lineno
+        for statement in outer.body
+        if statement is not nested
+        for node in ast.walk(statement)
+        if isinstance(node, ast.Call) and _call_name(node) == "check_executable"
+    ]
+    faults = []
+    if len(inside) != 1:
+        faults.append(f"check_executable runs {len(inside)} times in publish, not once")
+    if outside:
+        faults.append(f"check_executable also runs before the job at lines {outside}")
+    return faults
+
+
+def test_the_configuration_check_runs_once_inside_the_full_job() -> None:
+    assert _outer_check_faults(_source()) == []
+
+
+def test_a_second_configuration_check_before_the_job_turns_the_control_red() -> None:
+    """Lesson 81: the duplicate pre-job check put back is caught."""
+    source = _source()
+    anchor = "            configured.check_generation(deadline_ns=deadline)\n"
+    at = source.index(anchor, source.index("    def _publish_native_decision(")) + len(anchor)
+    duplicated = source[:at] + "            configured.check_executable(work)\n" + source[at:]
+    assert _outer_check_faults(duplicated) != []

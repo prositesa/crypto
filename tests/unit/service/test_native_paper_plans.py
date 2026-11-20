@@ -174,6 +174,34 @@ def test_paper_plans_runtime_descriptor_refused_before_binding(
     asyncio.run(scenario())
 
 
+def test_the_plan_reads_its_three_originals_out_of_the_whole_read_census(
+    native_financial_case: prepared_cases._FinancialCase,
+) -> None:
+    """Measured DIAG-PATHNEXT-4e79f56d-B: the first approved PAPER entry to reach TX1 planning
+    failed "too many values to unpack (expected 3, got 6)" in NativePaperPlans.inputs; the read
+    census has held six originals since 419a7396a3. The plan takes its three by name from the
+    whole checked census. Mutant: unpack the whole census into three names -> RED."""
+
+    async def scenario() -> None:
+        async with prepared_cases._native_case(native_financial_case) as (
+            _runtime,
+            repository,
+            _engine,
+            _,
+        ):
+            census = plans_module._read_operations(repository)
+            read, capture, root = plans_module._plan_read_operations(repository)
+            assert len(census) == 6
+            assert (read.__name__, capture.__name__, root.__name__) == (
+                "read",
+                "capture_source_async",
+                "_capture_root",
+            )
+            assert (read, capture, root) == census[:3]
+
+    asyncio.run(scenario())
+
+
 def test_paper_plans_source_canonical_guard_precedes_changed_descriptor(
     native_financial_case: prepared_cases._FinancialCase,
 ) -> None:

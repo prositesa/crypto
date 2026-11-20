@@ -369,7 +369,7 @@ class NativePaperPlans:
             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
         ):
             return None
-        read, capture, root_capture = _read_operations(owner.repository)
+        read, capture, root_capture = _plan_read_operations(owner.repository)
         root = root_capture(owner.repository)
         configuration = _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER)
         snapshot = read(owner.repository, RiskBook.PAPER)
@@ -707,6 +707,24 @@ def _read_operations(repository: NativePaperRiskRepository) -> tuple[FunctionTyp
             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_READ_REQUIRED")
         operations.append(operation)
     return tuple(operations)
+
+
+def _plan_read_operations(
+    repository: NativePaperRiskRepository,
+) -> tuple[FunctionType, FunctionType, FunctionType]:
+    """The plan's own three read originals, by name, out of the whole checked census.
+
+    The census also holds the physical-accounting originals since 419a7396a3 (six rows); a
+    plan reads with ``read``, ``capture_source_async`` and ``_capture_root`` only.
+    """
+    named = dict(
+        zip(
+            (row[0] for row in _NATIVE_PAPER_READ_ORIGINALS),
+            _read_operations(repository),
+            strict=True,
+        )
+    )
+    return named["read"], named["capture_source_async"], named["_capture_root"]
 
 
 def _check_owners(owner: _Owners) -> None:

@@ -365,6 +365,8 @@ _ISSUE_NATIVE_QUERY_BOOT, _REQUIRE_NATIVE_QUERY_BOOT, _CHECK_NATIVE_QUERY_BOOT =
 )
 
 
+_DIAG_C5 = [0]  # DIAG
+
 class NativePaperRuntime:
     """ONE original retained worker; successful observation is not S9 approval."""
 
@@ -866,8 +868,33 @@ class NativePaperRuntime:
                 gate.set()
         else:
             self._job.start(lambda: self._run(operation), deadline_ns=deadline)
+        _d0 = self._clock.monotonic_ns()  # DIAG
+        _dkind = None if work is None else getattr(getattr(work, "_kind", None), "value", type(work).__name__)  # DIAG
         try:
-            outcome = await self._job.collect(deadline_ns=deadline)
+            try:  # DIAG
+                outcome = await self._job.collect(deadline_ns=deadline)
+            except TimeoutError:
+                import faulthandler as _dfh  # noqa
+                import sys as _dsys  # noqa
+                _dnow = self._clock.monotonic_ns()
+                print("DIAG-C5 observe TIMEOUT kind=", _dkind, "wait_ms=", wait_ms, "report_wait=", self._report_wait,
+                      "read_wait=", self._read_wait, "job_wait_ms=", self._job._wait_ms,
+                      "deadline_minus_start_ms=", (deadline - _d0) / 1e6, "elapsed_ms=", (_dnow - _d0) / 1e6, flush=True)
+                _dsys.stderr.flush()
+                _dfh.dump_traceback(file=_dsys.stderr, all_threads=True)
+                _dnative = self._job._native
+                _dw0 = self._clock.monotonic_ns()
+                while _dnative is not None and not _dnative.done() and self._clock.monotonic_ns() - _dw0 < 20_000_000_000:
+                    await asyncio.sleep(0.05)
+                print("DIAG-C5 after timeout: native_done=", None if _dnative is None else _dnative.done(),
+                      "extra_wait_ms=", (self._clock.monotonic_ns() - _dw0) / 1e6,
+                      "result=", None if _dnative is None or not _dnative.done() else (
+                          repr(_dnative.exception())[:300] if _dnative.exception() is not None else type(_dnative.result()).__name__),
+                      flush=True)
+                raise
+            if _DIAG_C5[0] < 60:  # DIAG
+                _DIAG_C5[0] += 1
+                print("DIAG-C5 observe ok kind=", _dkind, "wait_ms=", wait_ms, "elapsed_ms=", (self._clock.monotonic_ns() - _d0) / 1e6, flush=True)
             self._current()
             if type(outcome) is not _Outcome:
                 raise RuntimeError("PAPER_RUNTIME_PHYSICAL_OUTCOME_REQUIRED")  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.

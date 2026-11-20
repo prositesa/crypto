@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-m2",
+ "label": "MUTANT-REPLAY-0fc1a269-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-REPLAY-0fc1a269-B",
+  "--",
+  "--tb=short",
+  "tests/unit/risk/test_snapshot_replay_scope.py::test_publish_job_scope_runs_each_receipt_replay_once_and_never_after_the_job",
+  "tests/unit/risk/test_snapshot_replay_scope.py::test_publish_job_scope_reverifies_a_changed_receipt_key"
+ ],
+ "before": {
+  "utc": "2026-11-20T10:02:23Z",
+  "head": "0fc1a269193511f849472307ada44a325c43631d",
+  "tree": "33c0d596d7c0429f95674f6c77d128d13fe04f9b",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "9deb4b45e7a48e014c9ad74ed21e11fb938a42073e2102daf3b8eb3a5685bf21"
+ },
+ "after": {
+  "utc": "2026-11-20T10:04:12Z",
+  "head": "0fc1a269193511f849472307ada44a325c43631d",
+  "tree": "33c0d596d7c0429f95674f6c77d128d13fe04f9b",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "9deb4b45e7a48e014c9ad74ed21e11fb938a42073e2102daf3b8eb3a5685bf21"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/risk/test_snapshot_replay_scope.py::test_publish_job_scope_runs_each_receipt_replay_once_and_never_after_the_job",
+  "  - failed: tests/unit/risk/test_snapshot_replay_scope.py::test_publish_job_scope_reverifies_a_changed_receipt_key[context]",
+  "  - failed: tests/unit/risk/test_snapshot_replay_scope.py::test_publish_job_scope_reverifies_a_changed_receipt_key[release]",
+  "  - failed: tests/unit/risk/test_snapshot_replay_scope.py::test_publish_job_scope_reverifies_a_changed_receipt_key[record]",
+  "RED MUTANT-REPLAY-0fc1a269-B: pytest-B: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

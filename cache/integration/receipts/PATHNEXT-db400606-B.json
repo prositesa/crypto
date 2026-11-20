@@ -1,0 +1,49 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-final2",
+ "label": "PATHNEXT-db400606-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-db400606-B",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_native_paper_order_records.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T09:30:57Z",
+  "head": "db4006062c0ffa93839a31d6600042ab016fbc22",
+  "tree": "5bf317ac19ea9e4d0c6cacf568f70942b3590f0a",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "80e6ca6d0df54064ee2c2282321ea4dd27ea0b3bfad98a0179f47d20b234a9c3"
+ },
+ "after": {
+  "utc": "2026-11-20T09:41:50Z",
+  "head": "db4006062c0ffa93839a31d6600042ab016fbc22",
+  "tree": "5bf317ac19ea9e4d0c6cacf568f70942b3590f0a",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "80e6ca6d0df54064ee2c2282321ea4dd27ea0b3bfad98a0179f47d20b234a9c3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "RED PATHNEXT-db400606-B: pytest-B: 10 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

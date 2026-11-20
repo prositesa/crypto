@@ -1,0 +1,47 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-d23",
+ "label": "DIAG-PATHNEXT-0bfeaeca-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-PATHNEXT-0bfeaeca-B",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+  "tests/unit/paper/test_financial_job_scope.py"
+ ],
+ "before": {
+  "utc": "2026-11-20T10:55:44Z",
+  "head": "0bfeaeca08902588532eab474040f7c8f423ccf4",
+  "tree": "adcb8a3793c7b7cccca1cb091d0c09ab4efe6871",
+  "status_porcelain": [],
+  "tracked_files": 2603,
+  "tracked_index_sha256": "621f41a6de121cbfb82c42bffa17f906cb70231b830f53422982dcccd2a099b2"
+ },
+ "after": {
+  "utc": "2026-11-20T10:59:12Z",
+  "head": "0bfeaeca08902588532eab474040f7c8f423ccf4",
+  "tree": "adcb8a3793c7b7cccca1cb091d0c09ab4efe6871",
+  "status_porcelain": [],
+  "tracked_files": 2603,
+  "tracked_index_sha256": "621f41a6de121cbfb82c42bffa17f906cb70231b830f53422982dcccd2a099b2"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+  "RED DIAG-PATHNEXT-0bfeaeca-B: pytest-B: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,225 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+tests/unit/service/test_native_paper_order_records.py:2954: in test_actual_manual_created_only_o2_after_original_horizon_expires
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2890: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:3057: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0
+----------------------------- Captured stdout call -----------------------------
+DIAG-W writer job core.db trader.store.runtime ExecutionStoreRuntime.startup_call.<locals>.loaned ms= 199.7 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.initialize_native_risk.<locals>.initialize ms= 330.9 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 230.0 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_configuration.<locals>.publish ms= 295.8 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 409.5 depth= 1
+DIAG-I invalidate_all 424106796585 reason= LOOP_STARVED_OR_RESUMED LATE_TICK: wall 10049 ms
+DIAG-L loop sample 70 type_adapter.py:dump_python:607 < paper_financial.py:_codec_typed:531 < paper_financial.py:_codec_model:519 < paper_financial.py:_codec_typed:536
+DIAG-L loop sample 33 selectors.py:select:452 < base_events.py:_run_once:2024 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707
+DIAG-L loop sample 25 type_adapter.py:dump_python:607 < paper_financial.py:_codec_typed:531 < paper_financial.py:_codec_typed:539 < paper_financial.py:_codec_model:519
+DIAG-L loop sample 4 paper_financial.py:_numbers:486 < paper_financial.py:_numbers:492 < paper_financial.py:_numbers:486 < paper_financial.py:_numbers:483
+DIAG-L loop sample 4 paper_cash.py:_dimension:106 < paper_cash.py:_structure:163 < paper_cash.py:complete:254 < type_adapter.py:validate_json:492
+DIAG-L loop sample 3 selector_events.py:_read_ready__data_received:1011 < selector_events.py:_read_ready:968 < events.py:_run:94 < base_events.py:_run_once:2062
+DIAG-L loop sample 3 contract_family.py:decimal_text:502 < paper_money.py:paper_decimal_text:50 < paper_financial.py:_numbers:480 < paper_financial.py:_numbers:486
+DIAG-L loop sample 3 <string>:<lambda>:1 < paper_money.py:paper_decimal_text:30 < paper_financial.py:_numbers:480 < paper_financial.py:_numbers:486
+DIAG-L loop sample 2 paper_financial.py:_numbers:483 < paper_financial.py:_numbers:492 < paper_financial.py:_numbers:483 < paper_financial.py:_numbers:483
+DIAG-L loop sample 2 paper_cash.py:asset_dimensions:112 < paper_financial.py:original_units:301 < type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583
+DIAG-L loop sample 2 type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583 < paper_financial.py:<lambda>:577 < financial_job_scope.py:once_by_bytes:69
+DIAG-L loop sample 2 type_adapter.py:dump_json:677 < risk_inputs.py:reservation_ledger:2251 < risk_inputs.py:_original_bytes:2264 < main.py:model_validate_json:782
+DIAG-L loop sample 2 paper_cash.py:_structure:159 < paper_cash.py:complete:254 < type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583
+DIAG-L loop sample 2 paper_cash.py:complete:264 < type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583 < paper_financial.py:<lambda>:577
+DIAG-L sampler gap s= 0.138 before= paper_cash.py:_dimension:106 < paper_cash.py:_structure:163 < paper_cash.py:complete:254 < type_adapter.py:validate_json:492 after= paper_cash.py:_dimension:106 < paper_cash.py:_structure:165 < paper_cash.py:complete:254 < type_adapter.py:validate_json:492
+DIAG-L sampler gap s= 0.129 before= type_adapter.py:dump_python:607 < paper_financial.py:_codec_typed:531 < paper_financial.py:_codec_model:519 < paper_financial.py:_codec_typed:536 after= weakref.py:remove:311 < paper_cash.py:_text:31 < type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583
+DIAG-L sampler gap s= 0.078 before= type_adapter.py:dump_python:607 < paper_financial.py:_codec_typed:531 < paper_financial.py:_codec_model:519 < paper_financial.py:_codec_typed:536 after= paper_financial.py:identity:427 < type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583 < paper_financial.py:<lambda>:577
+DIAG-I invalidate_all 424187665138 reason= LOOP_STARVED_OR_RESUMED LATE_TICK: wall 9498 ms
+DIAG-L loop sample 70 type_adapter.py:dump_python:607 < paper_financial.py:_codec_typed:531 < paper_financial.py:_codec_model:519 < paper_financial.py:_codec_typed:536
+DIAG-L loop sample 33 selectors.py:select:452 < base_events.py:_run_once:2024 < base_events.py:run_forever:678 < base_events.py:run_until_complete:707
+DIAG-L loop sample 25 type_adapter.py:dump_python:607 < paper_financial.py:_codec_typed:531 < paper_financial.py:_codec_typed:539 < paper_financial.py:_codec_model:519
+DIAG-L loop sample 4 paper_financial.py:_numbers:486 < paper_financial.py:_numbers:492 < paper_financial.py:_numbers:486 < paper_financial.py:_numbers:483
+DIAG-L loop sample 4 paper_cash.py:_dimension:106 < paper_cash.py:_structure:163 < paper_cash.py:complete:254 < type_adapter.py:validate_json:492
+DIAG-L loop sample 3 selector_events.py:_read_ready__data_received:1011 < selector_events.py:_read_ready:968 < events.py:_run:94 < base_events.py:_run_once:2062
+DIAG-L loop sample 3 contract_family.py:decimal_text:502 < paper_money.py:paper_decimal_text:50 < paper_financial.py:_numbers:480 < paper_financial.py:_numbers:486
+DIAG-L loop sample 3 <string>:<lambda>:1 < paper_money.py:paper_decimal_text:30 < paper_financial.py:_numbers:480 < paper_financial.py:_numbers:486
+DIAG-L loop sample 2 paper_financial.py:_numbers:483 < paper_financial.py:_numbers:492 < paper_financial.py:_numbers:483 < paper_financial.py:_numbers:483
+DIAG-L loop sample 2 paper_cash.py:asset_dimensions:112 < paper_financial.py:original_units:301 < type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583
+DIAG-L loop sample 2 type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583 < paper_financial.py:<lambda>:577 < financial_job_scope.py:once_by_bytes:69
+DIAG-L loop sample 2 type_adapter.py:dump_json:677 < risk_inputs.py:reservation_ledger:2251 < risk_inputs.py:_original_bytes:2264 < main.py:model_validate_json:782
+DIAG-L loop sample 2 paper_cash.py:_structure:159 < paper_cash.py:complete:254 < type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583
+DIAG-L loop sample 2 paper_cash.py:complete:264 < type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583 < paper_financial.py:<lambda>:577
+DIAG-L sampler gap s= 0.163 before= state.py:invalidate_all:947 < supervisor.py:_resumed:1297 < supervisor.py:_guard:1288 < events.py:_run:94 after= state.py:invalidate_all:943 < supervisor.py:_resumed:1297 < supervisor.py:_guard:1288 < events.py:_run:94
+DIAG-L sampler gap s= 0.138 before= paper_cash.py:_dimension:106 < paper_cash.py:_structure:163 < paper_cash.py:complete:254 < type_adapter.py:validate_json:492 after= paper_cash.py:_dimension:106 < paper_cash.py:_structure:165 < paper_cash.py:complete:254 < type_adapter.py:validate_json:492
+DIAG-L sampler gap s= 0.129 before= type_adapter.py:dump_python:607 < paper_financial.py:_codec_typed:531 < paper_financial.py:_codec_model:519 < paper_financial.py:_codec_typed:536 after= weakref.py:remove:311 < paper_cash.py:_text:31 < type_adapter.py:validate_json:492 < paper_financial.py:_decode_financial_full:583
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 1381.5 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 530.4 depth= 1
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007aa2997fa6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007aa29affd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007aa29a7fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007aa29b7fe6c0 [diag-loop-sampl] (most recent call first):
+  File "/work/src/trader/marketdata/state.py", line 173 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007aa29bfff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007aa2b08e96c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007aa2b10ea6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007aa2b18eb6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007aa2b20ec6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007aa2b28ed6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007aa2bd217380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 607 in dump_python
+  File "/work/src/trader_domain/paper_financial.py", line 531 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 519 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 536 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 546 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 586 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 577 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 69 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 577 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2063 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/paper_financial.py", line 2147 in native_paper_projection
+  File "/work/src/trader_domain/paper_financial.py", line 2134 in native_paper_projection
+  File "/work/src/trader_domain/risk_ceilings.py", line 1539 in __post_init__
+  File "<string>", line 5 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+_ test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner _
+tests/unit/service/test_default_paper_execution.py:423: in test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:405: in scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:221: in __aexit__
+    await anext(self.gen)
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:890: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:875: in _close
+    raise errors[0]
+src/trader/sys/service/paper_execution.py:385: in _market_events
+    await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+src/trader/sys/service/paper_execution.py:396: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2178: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2329: in _run_market
+    outcome.value = await operation.binding.venue.refresh()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:721: in refresh
+    cores, records = self._prepare(before, clock, plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:661: in _prepare
+    observation = self.market.observation(
+src/trader/adapters/paper/market.py:115: in observation
+    raise ValueError("Phase3 market verdict does not permit current Paper matching")
+E   ValueError: Phase3 market verdict does not permit current Paper matching
+----------------------------- Captured stdout call -----------------------------
+DIAG-W writer job core.db trader.store.runtime ExecutionStoreRuntime.startup_call.<locals>.loaned ms= 222.1 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.initialize_native_risk.<locals>.initialize ms= 396.9 depth= 1
+DIAG-W writer job paper.db trader.sys.service.paper_financial_source NativePaperFinancialSource._read_startup_mode.<locals>.read ms= 259.7 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 227.7 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_configuration.<locals>.publish ms= 297.7 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._capture_native_work.<locals>.read ms= 793.4 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.latest.<locals>.read ms= 226.5 depth= 2
+DIAG-W writer job paper.db trader.sys.service.paper_financial_source NativePaperFinancialSource.latest.<locals>.read ms= 254.0 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.operation.<locals>.read ms= 154.8 depth= 2
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.<lambda> ms= 182.9 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 431.5 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._capture_native_work.<locals>.read ms= 353.4 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 961.2 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._capture_native_work.<locals>.read ms= 283.0 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository.commit.<locals>.apply ms= 654.8 depth= 1
+DIAG-W writer job paper.db trader.store.repos.paper PaperRepository._publish_native_decision.<locals>.publish_job ms= 1869.3 depth= 1
+DIAG-V verdict BTCUSDT now_mono= 451241146801 mark_rx= 451188598315 top_rx= 450472934657 {'status': 'WARN', 'state': 'LAGGING', 'as_of_mono': 450674013852, 'provisional': False, 'excluded': False, 'gate_open': False, 'book_judged': True, 'reasons': ['MD-05.LAG_ABOVE_MAX', 'MD-54.HOLD_PENDING'], 'codes': ['NTC.ABNORMAL_LATENCY'], 'inputs': [('CONNECTION', 'FRESH', 'PASS', [], (('silence_ms', 201), ('limit_ms', 3000))), ('MARK', 'FRESH', 'PASS', [], (('age_ms', 782), ('limit_ms', 4000))), ('BOOK_TOP', 'FRESH', 'PASS', [], (('silence_ms', 201), ('limit_ms', 57605), ('rate_milli', 208), ('local_update_id', 11781065283141), ('proof_age_ms', 15494), ('rest_update_id', 11781065283014))), ('PRICE', 'FRESH', 'PASS', [], (('deviation_cbps', 270),)), ('BOOK', 'FRESH', 'PASS', [], (('resyncs', 0), ('mismatch_streak', 0), ('verify_age_ms', 201))), ('CANDLES', 'FRESH', 'PASS', [], (('frames', 3),))]}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+FAILED tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner
+2 failed in 53.62s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T11:00:18.691117+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 366356, "steps": {"snapshot": {"exit": 0, "seconds": 95.0, "tail": "{\"files\": 2604, \"directories\": 203, \"skipped\": 0}", "files": 2604, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 56.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "de5ec98ec21c49a60273a4e5effa052bd525d1e33ce8d5bde67cdd68a8caf0c3", "lines": ["E   Failed: original submission returned before required cancellation boundary: status=REFUSED; code=RISK.CALC_FAILURE; order_state=None; boundary_calls=0"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner", "kind": "failed", "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8", "lines": ["E   ValueError: Phase3 market verdict does not permit current Paper matching"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+  - failed: tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner
+RED DIAG-PATHNEXT-1245335f-B: pytest-B: 4 finding(s)

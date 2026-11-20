@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-d22",
+ "label": "DIAG-PATHNEXT-24275bc5-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-PATHNEXT-24275bc5-B",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+ ],
+ "before": {
+  "utc": "2026-11-20T10:34:25Z",
+  "head": "24275bc51821b37e9d2a39f3b41b7bee636d0672",
+  "tree": "ea1d85a7e0c4454994823c27e51ab1d5d49c9d3b",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "de8341fae1e174791abd15a2c1207103cca414e31110bcdbe5b853f6c17d616f"
+ },
+ "after": {
+  "utc": "2026-11-20T10:37:57Z",
+  "head": "24275bc51821b37e9d2a39f3b41b7bee636d0672",
+  "tree": "ea1d85a7e0c4454994823c27e51ab1d5d49c9d3b",
+  "status_porcelain": [],
+  "tracked_files": 2601,
+  "tracked_index_sha256": "de8341fae1e174791abd15a2c1207103cca414e31110bcdbe5b853f6c17d616f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "RED DIAG-PATHNEXT-24275bc5-B: pytest-B: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

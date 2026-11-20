@@ -4307,22 +4307,6 @@ class NativePaperRiskRepository:
         ):
             raise InvalidCommit("native PAPER economic exact accounting data required")
         machine = cast("NativePaperMachineSnapshot", machine)
-        try:  # DIAG
-            print("DIAG-C4 economic joins",
-                  {"backend_same": original_backend is backend, "writer_same": writer is backend._writer,
-                   "prev_digest_text": _digest_text(previous), "digest_text": _digest_text(digest),
-                   "previous_eq_digest": previous == digest, "prior_risk_digest_eq_prev": prior_machine.risk_digest == previous,
-                   "prior_pub_text": _digest_text(prior_machine.publication_id), "pub_text": _digest_text(machine.publication_id),
-                   "pub_changed": machine.publication_id != prior_machine.publication_id,
-                   "source_pub_eq_machine": source.risk_publication_id == machine.publication_id,
-                   "machine_risk_digest_eq_digest": machine.risk_digest == digest,
-                   "dispatches_eq": machine.dispatches == prior_machine.dispatches,
-                   "orders_eq": machine.orders == prior_machine.orders,
-                   "dispatch_states_eq": machine.dispatch_states == prior_machine.dispatch_states,
-                   "prev": previous[:12], "digest": digest[:12], "prior_risk_digest": str(prior_machine.risk_digest)[:12],
-                   "machine_risk_digest": str(machine.risk_digest)[:12]}, flush=True)
-        except Exception as _dexc:  # noqa
-            print("DIAG-C4 failed", repr(_dexc), flush=True)
         if (
             original_backend is not backend
             or writer is not backend._writer  # noqa: SLF001 -- Same original committed Writer.

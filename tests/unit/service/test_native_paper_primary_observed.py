@@ -14,6 +14,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
+from functools import partial
 from hashlib import sha256
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any, cast
@@ -29,6 +30,7 @@ from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
 from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
+from trader.risk.engine import retry_observation
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
     NativePaperMachineSnapshot,
@@ -66,7 +68,7 @@ from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.risk_records import canonical_json
 from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
-from trader_domain.venues import InstrumentKey
+from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -686,8 +688,11 @@ async def _prepare_original_primary_for_source_error(
         )
         timeline.mark("conservation_return")
         await _observe_original_first_flat_market(actual, deadline)
-        with diagnostics._observe_original_evaluate_fault(
-            timeline=timeline, expected=(original.risk, original.intent, case.owner)
+        with (
+            diagnostics._observe_original_evaluate_fault(
+                timeline=timeline, expected=(original.risk, original.intent, case.owner)
+            ),
+            retry_observation(partial(_observe_again_as_production, actual, deadline)),
         ):
             timeline.mark("before_intake")
             intake = await original.intake.evaluate(
@@ -829,3 +834,25 @@ async def _observe_original_first_flat_market(
     assert not binding.economic.operations
     assert not binding.economic.issued
     assert not binding.economic.failures
+
+
+async def _observe_again_as_production(
+    actual: system_cases._ActualSettingChain, deadline_ns: int
+) -> None:
+    """FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a Stale increase
+    commit decides again only after a fresh production observation (its retry hook).
+
+    Production's collector also refreshes the funding, the 24h statistics and the depth at
+    every collection; this chain's test DATA port (_NativeHubReads) cannot refresh itself, so
+    the same refresh runs here, first, exactly as this preparation's first observation did.
+    Measured DIAG-PATHNEXT-56c4cca0-B/3bc54c61-B: without it the retry's funding read saw a
+    mark received 3889-4155 ms earlier (max 3000 ms) and the collection failed."""
+    from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics  # noqa: PLC0415 -- Runtime-only reverse test dependency; existing helpers only.
+
+    original = actual.original
+    case = original.active.case
+    await diagnostics._fresh_actual_manual_funding(actual, case)
+    reads = original.risk._source._venues[VenueId.BINANCE].funding
+    assert type(reads) is actor_cases._NativeHubReads
+    await actor_cases._refresh_actual_manual_depth(reads, original.intent.instrument_key)
+    await _observe_original_first_flat_market(actual, deadline_ns)

@@ -182,7 +182,7 @@ def _job_decode(
     ):
         return original()
     key = (data, expected_context_hash, expected_release_sha256, expected_record_bytes)
-    pair = job.entries.get(key)
+    pair = next(iter(job.entries.values()), None)  # MUTANT: any earlier proof, key ignored
     if pair is None:
         pair = original()  # A failed original raises and stores nothing.
         job.entries[key] = pair

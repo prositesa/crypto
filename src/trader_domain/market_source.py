@@ -882,12 +882,57 @@ def _copy_series_pass(
         if name == "closed":
             key = (cast("InstrumentKey", copied[0]), cast("Timeframe", copied[1]))
             copied.append(_copy_series_history(rows.get(key), item, hints[name]))
+        elif name == "contract_price":
+            owned = rows.get((cast("InstrumentKey", copied[0]), cast("Timeframe", copied[1])))
+            held = None if owned is None else owned.contract_price
+            copied.append(_kept_contract_price(held, item, hints[name]))
         else:
             copied.append(_typed(item, hints[name]))
     result = object.__new__(OwnedSeries)
     for name, item in zip(_SERIES_FIELDS, copied, strict=True):
         object.__setattr__(result, name, item)
     return _SeriesUpdate(cast("InstrumentKey", copied[0]), cast("Timeframe", copied[1]), result)
+
+
+_CONTRACT_SCALARS: Final = (
+    "key",
+    "price",
+    "event_ms",
+    "received_mono_ns",
+    "received_utc_ns",
+    "open_time_ms",
+    "closed",
+)
+_CONTRACT_PROVENANCE: Final = ("connection", "generation", "frame_sequence")
+
+
+def _kept_contract_price(held: object, item: object, hint: object) -> object:
+    """SERIES-KEEPS-EQUAL-CONTRACT-PRICE-20261122: the owned row's raw1m price object is kept
+    when the pass carries exactly the same price, as an unchanged bar is (exact types, equal
+    values, the same Decimal text).
+
+    The candle store hands the pass its held scalar without the serving-connection provenance
+    the controller attached when it installed that price (connection, generation, frame
+    sequence); a provenance field the pass leaves unset is not a difference, one it sets must
+    match. Measured DIAG-PATHNEXT-d35bfb51-B: the pass replaced the installed price with a
+    provenance-free copy, so the issued price the store records (``_contract_published``) was
+    no longer the row's object and the first PAPER observation refused it. Any other value,
+    including None (the held bar moved on), takes the declared type check as before.
+    """
+    if type(held) is OwnedContractPrice and type(item) is OwnedContractPrice:
+        mine = tuple(getattr(held, name) for name in _CONTRACT_SCALARS)
+        theirs = tuple(getattr(item, name) for name in _CONTRACT_SCALARS)
+        if (
+            tuple(map(type, mine)) == tuple(map(type, theirs))
+            and mine == theirs
+            and str(held.price) == str(item.price)
+            and all(
+                getattr(item, name) is None or getattr(item, name) == getattr(held, name)
+                for name in _CONTRACT_PROVENANCE
+            )
+        ):
+            return held
+    return _typed(item, hint)
 
 
 def _prepare_quality_pass(publication: QualityPassPublication) -> _QualityPassUpdate:

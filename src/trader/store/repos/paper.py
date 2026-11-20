@@ -3037,6 +3037,10 @@ class PaperRepository:
         def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912, PLR0915 -- Original FULL body with explicit native configuration refusal; no algorithm move.
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+            import time as _pt  # noqa: PLC0415  DIAG
+            _pt0 = _pt.perf_counter_ns()  # DIAG
+            def _pm(label: str) -> None:  # DIAG
+                print("DIAG-P publish", work._kind, label, (_pt.perf_counter_ns() - _pt0) // 1_000_000, "ms", flush=True)  # noqa: SLF001  DIAG
             if executable:
                 # DECISION CHEAP-CHECKS-FIRST-20261120: the configuration READ's currentness
                 # (record, root, epoch, coordinate and its deadline) is judged here, on this one
@@ -3045,8 +3049,10 @@ class PaperRepository:
                 if type(configured) is not NativePaperConfigurationOwner:
                     raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
                 configured.check_executable(work)
+            _pm("checked")  # DIAG
             before = self._fingerprint(writer)
             self._sync(writer, self._financial_scopes)
+            _pm("synced")  # DIAG
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
                 raise RepositoryError("PAPER_NATIVE_CURRENT_PUBLICATION_REQUIRED")
@@ -3077,6 +3083,7 @@ class PaperRepository:
             # coordinate (the Root's financial fields can stay), or one landed between the
             # executable's configuration READ and its issuance (the READ's coordinate is not
             # the Work's): a real race, decided again with no FULL.
+            _pm("captured")  # DIAG
             if work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001  DIAG
                 print("DIAG-S stale-branch coordinate_moved=", work.coordinate_moved(), "observed_ne=", executable and type(configured) is NativePaperConfigurationOwner and configured.observed_coordinate(work) != work._coordinate, flush=True)  # noqa: SLF001  DIAG
             if work._kind is NativePaperWorkKind.DECISION and (  # noqa: SLF001
@@ -3175,6 +3182,7 @@ class PaperRepository:
                 calculated = decided
             else:
                 raise RepositoryError("PAPER_NATIVE_PUBLICATION_KIND_REQUIRED")
+            _pm("calculated")  # DIAG
             if calculated.after is not None:
                 raw = calculated.step
                 if raw is None:
@@ -3268,6 +3276,7 @@ class PaperRepository:
                                 work._owner._clock_controller._clock,  # noqa: SLF001 -- Same owned Clock.
                             )
                             if admission is not None:
+                                _pm("admission")  # DIAG
                                 _dr = commit_admission(admission[0], admission[1], latest, moment)  # DIAG
                                 print("DIAG-S commit_admission reason=", _dr, flush=True)  # DIAG
                                 _require_admitted(_dr)
@@ -3287,6 +3296,7 @@ class PaperRepository:
                             raise RepositoryConflictError(
                                 "PAPER_NATIVE_PUBLICATION_CAPTURE_CHANGED"
                             )
+                        _pm("admitted")  # DIAG
                         sequences = journal.append_records_pending(writer, value)
                         value = value.model_copy(update={"risk_audit_sequences": sequences})
                         publication_id = journal.publish_pending(writer, value, cut)
@@ -3299,7 +3309,9 @@ class PaperRepository:
                             machine_after.dispatch_states,
                         )
                 except _CommitAdmissionStale:
+                    _pm("stale")  # DIAG
                     return stale()
+                _pm("full")  # DIAG
                 # Context return proves actual FULL. Issue/account BEFORE any
                 # fallible replay, caller observation, expiry or cancellation.
                 receipt = _issue_native_paper_commit(
@@ -3312,6 +3324,7 @@ class PaperRepository:
                 captured.owner._account_physical(work, receipt)  # noqa: SLF001 -- Original issued work/Store receipt custody.
                 self._trust = None
                 self._sync(writer, self._financial_scopes)
+                _pm("resynced")  # DIAG
             elif self._fingerprint(writer) != before:
                 raise RepositoryConflictError("PAPER_NATIVE_NO_CHANGE_CAPTURE_CHANGED")
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001 -- Exact original native owner/work custody.

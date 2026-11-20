@@ -4525,6 +4525,7 @@ class PaperRepository:
                 raise
 
         def apply(writer: WriterConnection) -> PaperSaved:
+            print("DIAG-Q", 'eco.start', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             full: _NativeEconomicFull | None = None
             self._home(writer)
             if ports is not None:
@@ -4535,12 +4536,15 @@ class PaperRepository:
                 if economic is None
                 else methods["economic_predecessor"](source, self, economic, writer)
             )
+            print("DIAG-Q", 'eco.before_tx', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             try:
                 with writer.transaction():
                     saved, known = self._commit_pending(writer, proposed, financial_inputs)
+                    print("DIAG-Q", 'eco.pending_written', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             except BaseException:
                 self._trust = None
                 raise
+            print("DIAG-Q", 'eco.tx_committed', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             if economic is not None:
                 # No await, observation/currentness check, or replay precedes
                 # this witness of the original successful transaction exit.
@@ -4581,12 +4585,16 @@ class PaperRepository:
             if economic is not None:
                 if full is None:
                     raise RepositoryError("PAPER_ECONOMIC_ACTUAL_FULL_RECEIPT_REQUIRED")
+                print("DIAG-Q", 'eco.sync_start', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                 self._sync(writer, self._financial_scopes)
+                print("DIAG-Q", 'eco.synced', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                 journal, cut, publication = self._risk, self._financial_cut, self._risk_publication
                 if journal is None or cut is None or publication is None:
                     raise RepositoryError("PAPER_ECONOMIC_ACTUAL_SUCCESSOR_PAIR_REQUIRED")
                 captured = journal.capture_source(writer, cut)
+                print("DIAG-Q", 'eco.captured', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                 machine = self._capture_machine_pending(writer, journal.current_digest(writer))
+                print("DIAG-Q", 'eco.machine', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
                 receipt = _NativeEconomicCommit(full, publication, captured, machine)
                 _ECONOMIC_COMMITS.setdefault(self, {})[id(economic)] = (
                     economic,
@@ -4605,6 +4613,7 @@ class PaperRepository:
                     canonical_bytes(captured.model_dump()),
                 )
                 methods["account_economic_commit"](source, self, economic, receipt, writer)
+                print("DIAG-Q", 'eco.accounted', __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             return saved
 
         # WriterThread delivers only after the original FULL transaction exits.

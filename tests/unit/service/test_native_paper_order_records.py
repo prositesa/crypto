@@ -2789,7 +2789,27 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             assert active.case.owner.machine_snapshot() is after
             assert await _actual_paper_risk_events(active) == events
 
-    asyncio.run(scenario())
+    try:  # DIAG
+        asyncio.run(scenario())
+    except BaseException:  # DIAG
+        import gc as _dgc  # noqa: PLC0415
+        from asyncio import selector_events as _dse  # noqa: PLC0415
+
+        for _dt in _dgc.get_objects():
+            if type(_dt) is _dse._SelectorSocketTransport and not _dt.is_closing():
+                _dp = _dt._protocol
+                print(
+                    "DIAG-LEAK transport fd=", _dt._sock_fd,
+                    "protocol=", type(_dp).__module__, type(_dp).__qualname__,
+                    "peer=", _dt.get_extra_info("peername"), "sock=", _dt.get_extra_info("sockname"),
+                    "inner=", type(getattr(_dp, "_stream_reader_wr", None)).__qualname__ if hasattr(_dp, "_stream_reader_wr") else None,
+                    flush=True,
+                )
+                for _dr in _dgc.get_referrers(_dp):
+                    if isinstance(_dr, dict):
+                        continue
+                    print("DIAG-LEAK   protocol referrer", type(_dr).__module__, type(_dr).__qualname__, flush=True)
+        raise
 
 
 async def _actual_paper_risk_events(

@@ -3337,7 +3337,18 @@ class PaperRepository:
             # receipt/context's original replay is verified once and reused; the scope's
             # entries are discarded when the job returns.
             with _publish_job_replay_scope():
-                return publish(writer)
+                if not executable:  # DIAG
+                    return publish(writer)
+                import cProfile as _dcp, io as _dio, pstats as _dps  # noqa  DIAG
+                _dprof = _dcp.Profile()
+                _dprof.enable()
+                try:
+                    return publish(writer)
+                finally:
+                    _dprof.disable()
+                    _dbuf = _dio.StringIO()
+                    _dps.Stats(_dprof, stream=_dbuf).sort_stats("cumulative").print_stats(45)
+                    print("DIAG-PROFJOB", chr(10) + chr(10).join(line[:200] for line in _dbuf.getvalue().splitlines()[6:56]), flush=True)
 
         result = owner.call(publish_job)
         # Only return from the original Writer call establishes physical completion.

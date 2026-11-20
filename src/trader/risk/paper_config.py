@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING, cast
 from pydantic import BaseModel
 
 from trader.risk.clock_source import _copy_clock_snapshot
+from trader.risk.commit_admission import same_financial_root
 from trader_domain import clock_plan as _clock_plan_module
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import (
@@ -1291,6 +1292,31 @@ def _coordinate(root: _Root, book: RiskBook) -> PaperConfigCoordinate:
     )
 
 
+def _current_clock_signs(
+    latest: _Root, association: _PreparedAssociation, reading: ClockBracketRead, cap_ns: int
+) -> bool:
+    """Whether the final activation reading is also signing-usable through the CURRENT clock.
+
+    Judged by content (PRICE-MOVES-LIMIT-ORDERS-20261119): a clock invalidated or re-sampled
+    since preparation is checked through a plan compiled from its current snapshot, never
+    accepted on the prepared plan alone; an unchanged clock needs no second plan.
+    """
+    if latest.clock is association.clock:
+        return True
+    if latest.clock.source is not VenueId.BINANCE:
+        return False
+    try:
+        plan = _COMPILE_PLAN(
+            _copy_clock_snapshot(latest.clock.snapshot),
+            reference=reading,
+            dependency=ClockDependency.SELECTED_BRANCH,
+        )
+    except (TypeError, ValueError):
+        return False
+    match = _CHECK_PLAN(plan, reading=reading)
+    return not isinstance(match, ClockMismatch) and match[0] >= 0 and match[2] < cap_ns
+
+
 def _slots(root: _Root) -> tuple[tuple[RiskBook, _Book], ...]:
     """Four known native enum slots, never caller-controlled mapping iteration."""
     return tuple((book, root.books[book]) for book in _BOOKS if book in root.books)
@@ -1651,7 +1677,7 @@ class PaperConfigurationOwner:
             raise PaperConfigurationUnavailable("configured policy has no exact known shape")
         # The original getter checks both graphs and complete provenance off-lock.
         owned = self._read_risk_selection()
-        if self._repository._capture_root() is not root:  # noqa: SLF001
+        if not same_financial_root(self._repository._capture_root(), root):  # noqa: SLF001
             raise PaperConfigurationUnavailable("configured risk predecessor changed")
         current = root.books.get(self._book)
         if current is None or type(current.virtual) is not self._shells.virtual_class:
@@ -2178,10 +2204,9 @@ class PaperConfigurationOwner:
             elif type(state) is _ConfigClosed:
                 status, historical = PaperConfigInitialStatus.CLOSED, None
             elif (
-                latest is not association.base
+                not same_financial_root(latest, association.base)
                 or latest.books[self._book] is not association.book
                 or latest_virtual is not association.virtual
-                or latest.clock is not association.clock
                 or state.registration is not load
                 or self._binding is not association.binding
                 or self._attempt_token is not prepared.token
@@ -2200,6 +2225,9 @@ class PaperConfigurationOwner:
                     isinstance(match, ClockMismatch)
                     or match[0] < 0
                     or match[2] >= prepared.signing_cap_ns
+                    or not _current_clock_signs(
+                        latest, association, reading, prepared.signing_cap_ns
+                    )
                 ):
                     status, historical = PaperConfigInitialStatus.UNAVAILABLE, None
                 else:
@@ -2361,13 +2389,19 @@ class _NativeConfigurationRecord:
 
 @dataclass(frozen=True, slots=True)
 class _NativeConfigurationObservation:
-    """Only immutable DATA in a weak Task association, never a Task back-reference."""
+    """Only immutable DATA in a weak Task association, never a Task back-reference.
+
+    ``coordinate`` is the durable financial coordinate (risk digest, machine publication) the
+    observation was read at: an ECONOMIC FULL keeps the Root's financial content but moves it,
+    so a READ taken before a PAPER fill is never served as the current inventory after it.
+    """
 
     root: _Root
     epoch: object
     record: _NativeConfigurationRecord
     deadline_ns: int
     source: NativePaperSourceV2 | None = None
+    coordinate: tuple[str, str | None] | None = None
 
 
 class NativePaperConfigurationOwner:
@@ -2454,7 +2488,7 @@ class NativePaperConfigurationOwner:
                 or observed.record is not record
                 or observed.epoch is not self._epoch
                 or self._repository._configuration is not self._epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
-                or self._repository._capture_root() is not observed.root  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                or not same_financial_root(self._repository._capture_root(), observed.root)  # noqa: SLF001 -- Financial content, never pointer identity.
                 or type(clock) is not SystemClock
                 or SystemClock.monotonic_ns is not _NATIVE_MONOTONIC
                 or type(now := _NATIVE_MONOTONIC(clock)) is not int
@@ -2552,6 +2586,7 @@ class NativePaperConfigurationOwner:
                 record,
                 record,
                 deadline,
+                coordinate=repository._financial_coordinate(),  # noqa: SLF001 -- Same owner; a configuration FULL never moves it.
             )
             work._consumed = True  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             work._backend._retire(work, result.commit)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
@@ -2601,31 +2636,18 @@ class NativePaperConfigurationOwner:
             or work._kind is not NativePaperWorkKind.READ  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or task is not work._task  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or deadline is None
-            or (
-                (current := self._repository._capture_root()) is not work._before  # noqa: SLF001 -- Actual original observation point; never rebase its proof.
-                and (
-                    type(current) is not _Root
-                    or type(work._before) is not _Root  # noqa: SLF001 -- Same original registered READ capture.
-                    or type(current.head) is not str
-                    or type(work._before.head) is not str  # noqa: SLF001
-                    or current.head != work._before.head  # noqa: SLF001
-                    or current.books is not work._before.books  # noqa: SLF001
-                    or current.receipts is not work._before.receipts  # noqa: SLF001
-                    or current.contexts is not work._before.contexts  # noqa: SLF001
-                    or current.records is not work._before.records  # noqa: SLF001
-                )
-            )
+            or type(current := self._repository._capture_root()) is not _Root  # noqa: SLF001
+            or type(work._before) is not _Root  # noqa: SLF001 -- Same original registered READ capture.
+            or not same_financial_root(current, work._before)  # noqa: SLF001
             or self._repository._configuration is not self._epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or proof.root is not work._before  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or proof.record is not record
             or proof.epoch is not self._epoch
             or proof.deadline_ns != deadline
             or proof.source is not result
+            or proof.coordinate is None
         ):
             raise PaperConfigurationUnavailable("native configuration read task/root was replaced")
-        if current is not work._before:  # noqa: SLF001 -- Committed DATA is not a current configuration/ENTRY observation.
-            self._observations.pop(task, None)
-            return
         self._observations[task] = proof
 
     def begin_native_read(self) -> None:
@@ -2633,9 +2655,15 @@ class NativePaperConfigurationOwner:
         if task is not None:
             self._observations.pop(task, None)
 
+    def observed_coordinate(self, work: NativePaperWork) -> tuple[str, str | None] | None:
+        """The durable financial coordinate of this Work Task's configuration READ, or None."""
+        observed = self._observations.get(work._task)  # noqa: SLF001
+        return None if observed is None else observed.coordinate
+
     def check_executable(self, work: NativePaperWork) -> None:
         """Match the actual issued decision to its original same-task configuration read."""
         from trader.risk.memory_store import _replayed_context  # noqa: PLC0415 -- Original anchored replay validator.
+        from trader.risk.native_paper import NativePaperWorkKind  # noqa: PLC0415 -- Closed Risk module cycle completes before use.
 
         self._current()
         work._issued()  # noqa: SLF001 -- Actual registered decision, not caller context DATA.
@@ -2647,9 +2675,15 @@ class NativePaperConfigurationOwner:
             or observed is None
             or record is None
             or observed.record is not record
-            or observed.root is not work._before  # noqa: SLF001
+            or not same_financial_root(observed.root, work._before)  # noqa: SLF001
             or observed.epoch is not self._epoch
             or _NATIVE_MONOTONIC(clock) >= observed.deadline_ns
+            or (
+                # A READ taken before an ECONOMIC/JOURNAL FULL that precedes this ENTRY: same
+                # Root content, moved coordinate. A DECISION's is the Writer's no-effect Stale.
+                work._kind is NativePaperWorkKind.ENTRY  # noqa: SLF001
+                and observed.coordinate != work._coordinate  # noqa: SLF001
+            )
         ):
             raise PaperConfigurationUnavailable("native executable configuration read unavailable")
         unit = work.unit()
@@ -2703,7 +2737,10 @@ class NativePaperConfigurationOwner:
 
     def read_configured(self, root: _Root) -> tuple[RiskMethod, object]:
         view = self.capture()
-        if view.activation is None or self._repository._capture_root() is not root:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+        if view.activation is None or not same_financial_root(
+            self._repository._capture_root(),  # noqa: SLF001 -- Financial content only.
+            root,
+        ):
             raise PaperConfigurationUnavailable("native configured Stage A has no same-task source")
         settings = cast("Callable[[object], object]", self._capsule["historical_settings"])(
             self._source
@@ -2718,8 +2755,9 @@ class NativePaperConfigurationOwner:
         if (
             view.activation is None
             or observed is None
-            or observed.root is not root
-            or self._repository._capture_root() is not root  # noqa: SLF001 -- Same original Root checked by the configured Stage A read.
+            or not same_financial_root(observed.root, root)
+            or not same_financial_root(self._repository._capture_root(), root)  # noqa: SLF001 -- Same financial content checked by the configured Stage A read.
+            or observed.coordinate != self._repository._financial_coordinate()  # noqa: SLF001 -- A PAPER fill since this READ moved the inventory.
             or type(observed.source) is not NativePaperSourceV2
         ):
             raise PaperConfigurationUnavailable("native account has no same-task source read")
@@ -2923,7 +2961,7 @@ class NativePaperConfigurationWork:
         self._configuration._current()  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
         if (
             self._consumed
-            or self._owner._capture_root() is not captured.root  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+            or not same_financial_root(self._owner._capture_root(), captured.root)  # noqa: SLF001 -- Financial content, never pointer identity.
             or self._owner._configuration is not captured.epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or self._owner._clock_controller is not captured.controller  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or self._owner._store is not captured.backend  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.

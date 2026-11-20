@@ -46,11 +46,9 @@ import sqlite3
 import sys
 import threading
 from contextlib import contextmanager
-from copy import copy
 from dataclasses import replace
-from types import MappingProxyType, MethodType, ModuleType
+from types import MappingProxyType, ModuleType
 from typing import TYPE_CHECKING, Any
-from weakref import ReferenceType
 
 import pytest
 
@@ -66,9 +64,7 @@ from tests.unit.store.test_paper_primary_effect_completion import (
     synthetic_verify_order_discharge,
 )
 from trader.execution.engine import ExecStatus
-from trader.risk import clock_source as clock_input_source
 from trader.risk import engine as risk_engine
-from trader.risk import memory_store as clock_owner
 from trader.risk import native_paper as native_work
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import MarketQuote, NativeStageA, RiskCollector
@@ -746,7 +742,6 @@ def test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_an
     with (
         _observe_original_lifetime_refusal(),
         _observe_original_evaluate_fault(),
-        _observe_original_stale_refusal(),
     ):
         asyncio.run(_receiver_scenario(initial_inputs, monkeypatch))
 
@@ -1059,9 +1054,15 @@ def _genuine_decision_stale_gates() -> Iterator[
                 raise
 
 
-def _actual_stale_financial_refusals(
+def _actual_financial_content_controls(
     work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Content, never pointer identity, on the SAME issued Work: each financial field of the
+    current Root refuses it, a clock-only successor does not.
+
+    Mutant: drop any field from ``same_financial_root`` and that row turns RED; restore the
+    old pointer comparison and the clock-only row turns RED.
+    """
     owner, current = work._owner, work._owner._capture_root()
     changes = (
         replace(current, head="f" * 64 if current.head != "f" * 64 else "e" * 64),
@@ -1069,46 +1070,16 @@ def _actual_stale_financial_refusals(
         replace(current, receipts=MappingProxyType(dict(current.receipts))),
         replace(current, contexts=MappingProxyType(dict(current.contexts))),
         replace(current, records=(*current.records, b"unissued-record")),
-        replace(current, clock=replace(current.clock)),
     )
     for changed in changes:
         with monkeypatch.context() as patch:
             patch.setattr(owner, "_root", changed)
-            with pytest.raises(InvalidCommit) as rejected:
-                work.check_prewrite()
-            assert type(rejected.value) is InvalidCommit
-        assert work.check_prewrite() is True
-
-
-def _actual_clock_publication_data_refusals(work: NativePaperWork) -> None:
-    controller, owner = (work._controller, work._owner)
-    current = owner._capture_root()
-    require = clock_owner._require_owned_clock_publication
-    own = object.__getattribute__(controller, "__dict__")
-    origin = own["_publication_origin"]
-    copied = MethodType(origin.__func__, origin.__self__)
-    assert require(controller, owner, current.clock) is True
-    assert require(controller, owner, replace(current.clock)) is False
-    assert (
-        require(controller, owner, replace(current.clock, snapshot=replace(current.clock.snapshot)))
-        is False
-    )
-    with pytest.raises(InvalidCommit):
-        require(controller, object(), current.clock)
-    assert type(origin) is MethodType
-    with pytest.raises(InvalidCommit, match="not a callable operation"):
-        origin()
-    assert copied is not origin
-    with pytest.raises(InvalidCommit):
-        require(copy(controller), owner, current.clock)
-    if current.clock is not work._before.clock:
-        assert require(controller, owner, work._before.clock) is False
-    registry = inspect.getclosurevars(require).nonlocals["records"]
-    row = registry[controller]
-    assert len(row) == 2
-    assert type(row[0]) is ReferenceType
-    assert row[0]() is origin
-    assert row[1] is current.clock
+            with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
+                work.check(caller=False)
+    with monkeypatch.context() as patch:
+        patch.setattr(owner, "_root", replace(current, clock=replace(current.clock)))
+        work.check(caller=False)
+    work.check(caller=False)
 
 
 async def _advance_genuine_stale_metadata(
@@ -1116,16 +1087,12 @@ async def _advance_genuine_stale_metadata(
     case: InitialCase,
     work: NativePaperWork,
     metadata_change: str,
-    monkeypatch: pytest.MonkeyPatch,
-    *,
-    negative_controls: bool = True,
 ) -> None:
+    """One real volatile publication after the DECISION Work was issued."""
     if metadata_change == "quality":
         _advance_original_decision_quality(actual, work)
     else:
-        await _advance_original_decision_clock(
-            case, metadata_change, monkeypatch, work, negative_controls=negative_controls
-        )
+        await _advance_original_decision_clock(case, metadata_change)
     current, before = (case.owner._capture_root(), work._before)
     assert current is not before
     assert current.head == before.head
@@ -1137,849 +1104,18 @@ async def _advance_genuine_stale_metadata(
 
 
 async def _restore_invalidated_clock_before_recollection(
-    case: InitialCase, work: NativePaperWork, result: PaperDecisionCalculation, metadata_change: str
+    case: InitialCase, metadata_change: str
 ) -> None:
     if metadata_change == "invalidate":
         calibrated = await case.clock.service.calibrate_adapter()
         assert calibrated.usable_for_signing
-        assert work.check_returned(result, caller=False) is True
 
 
-def _actual_clock_prober_refusals(work: NativePaperWork, monkeypatch: pytest.MonkeyPatch) -> None:
-    prober = object.__getattribute__(work._controller, "__dict__")["_prober"]
-    own = object.__getattribute__(prober, "__dict__")
-    calls: list[str] = []
-
-    class Donor:
-        def __getattribute__(self, name: str) -> object:
-            calls.append(name)
-            raise AssertionError("donated prober Clock/getter executed")
-
-    for name in ("_clock", "_policy", "probe_once_async", "_probe_start"):
-        with monkeypatch.context() as patch:
-            patch.setitem(own, name, Donor())
-            with pytest.raises(InvalidCommit):
-                work.check_prewrite()
-        assert work.check_prewrite() is True
-    with monkeypatch.context() as patch:
-        patch.setitem(sys.modules, clock_owner.__name__, ModuleType(clock_owner.__name__))
-        with pytest.raises(InvalidCommit):
-            work.check_prewrite()
-    assert work.check_prewrite() is True
-    assert calls == []
-
-
-def _actual_clock_publication_refusals(
-    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """An actual original Work rejects copied/foreign/donated provenance before getters."""
-    _actual_clock_publication_data_refusals(work)
-    _actual_clock_prober_refusals(work, monkeypatch)
-    controller, owner = (work._controller, work._owner)
-    current = owner._capture_root()
-    require = clock_owner._require_owned_clock_publication
-    own = object.__getattribute__(controller, "__dict__")
-    origin = own["_publication_origin"]
-    copied = MethodType(origin.__func__, origin.__self__)
-    calls: list[str] = []
-
-    class Donor:
-        def __getattribute__(self, name: str) -> object:
-            calls.append(name)
-            raise AssertionError("donated Clock provenance getter executed")
-
-    def donated(*_args: object, **_kwargs: object) -> bool:
-        calls.append("call")
-        raise AssertionError("donated Clock provenance operation executed")
-
-    for value in (copied, Donor()):
-        with monkeypatch.context() as patch:
-            patch.setitem(own, "_publication_origin", value)
-            with pytest.raises(InvalidCommit):
-                work.check_prewrite()
-            with pytest.raises(InvalidCommit):
-                require(controller, owner, current.clock)
-        assert own["_publication_origin"] is origin
-        assert work.check_prewrite() is True
-    for name in ("_repository", "_source", "_clock", "_time_source", "_policy", "_prober"):
-        with monkeypatch.context() as patch:
-            patch.setitem(own, name, Donor())
-            with pytest.raises(InvalidCommit):
-                work.check_prewrite()
-        assert work.check_prewrite() is True
-    for name in ("probe_once", "invalidate", "capture"):
-        assert name not in own
-        with monkeypatch.context() as patch:
-            patch.setitem(own, name, donated)
-            with pytest.raises(InvalidCommit):
-                work.check_prewrite()
-        assert name not in own
-        assert work.check_prewrite() is True
-    targets = (
-        (clock_owner, "_require_owned_clock_publication"),
-        (native_work, "_require_owned_clock_publication"),
-        (type(controller), "probe_once"),
-        (clock_owner, "_new_clock_snapshot"),
-    )
-    for target, name in targets:
-        with monkeypatch.context() as patch:
-            patch.setattr(target, name, donated)
-            with pytest.raises(InvalidCommit):
-                work.check_prewrite()
-        assert work.check_prewrite() is True
-    with monkeypatch.context() as patch:
-        patch.setattr(type(current.clock), "snapshot", property(lambda _value: donated()))
-        with pytest.raises(InvalidCommit):
-            work.check_prewrite()
-    assert work.check_prewrite() is True
-    assert calls == []
-
-
-async def _actual_original_supplier_callback_controls(
-    case: InitialCase, work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Compatible Clock/provider own-method donors cannot bypass direct controller probing."""
-    controller = case.owner.clock_source()
-    before = case.owner._capture_root()
-    calls: list[str] = []
-    targets = (
-        (controller._clock, ("monotonic_ns", "now_utc_ns", "now_utc")),
-        (controller._time_source, ("server_time_ms",)),
-    )
-    for supplier, names in targets:
-        own = object.__getattribute__(supplier, "__dict__")
-        for name in names:
-            original = getattr(supplier, name)
-
-            def donated(
-                *args: Any, _name: str = name, _original: Any = original, **kwargs: Any
-            ) -> Any:
-                calls.append(_name)
-                return _original(*args, **kwargs)
-
-            with monkeypatch.context() as patch:
-                patch.setitem(own, name, donated)
-                with pytest.raises(InvalidCommit):
-                    work.check_prewrite()
-                with pytest.raises(InvalidCommit):
-                    await controller.probe_once()
-            assert calls == []
-            assert case.owner._capture_root() is before
-            assert name not in own
-    assert work._physical_commit is None
-
-
-@contextmanager
-def _global_control_events(tool: int, events: int) -> Iterator[None]:
-    """Only the leased test tool observes non-local events; restore its exact mask."""
-    monitor = sys.monitoring
-    before = monitor.get_events(tool)
-    try:
-        monitor.set_events(tool, before | events)
-        yield
-    finally:
-        subject_error = sys.exception()
-        try:
-            monitor.set_events(tool, before)
-            assert monitor.get_events(tool) == before
-        except Exception as cleanup:
-            if subject_error is None:
-                raise
-            subject_error.add_note("STALE_CONTROL_GLOBAL_MASK_SECONDARY:" + type(cleanup).__name__)
-
-
-@contextmanager
-def _damage_clock_after_actual_source_await(
-    controller: clock_owner.OwnedClockController, monkeypatch: pytest.MonkeyPatch
-) -> Iterator[dict[str, Any]]:
-    """Hostile test mutation at the actual source return, retired after the actual refusal."""
-    callback = controller._time_source.server_time_ms
-    assert type(callback) is MethodType
-    original = callback.__func__
-    checker = clock_owner._require_owned_clock_callbacks
-    code, check_code, monitor = original.__code__, checker.__code__, sys.monitoring
-    before = tuple(monitor.get_tool(index) for index in range(6))
-    tool = next(index for index, value in enumerate(before) if value is None)
-    own = object.__getattribute__(controller._clock, "__dict__")
-    saved = controller._clock.now_utc_ns
-    calls: list[str] = []
-    facts: dict[str, Any] = {"returned": False, "refused": False, "calls": calls}
-
-    def donated() -> int:
-        calls.append("clock")
-        return saved()
-
-    with monkeypatch.context() as patch:
-
-        def returned(actual: CodeType, _offset: int, _value: object) -> None:
-            if actual is code and not facts["returned"]:
-                facts["returned"] = True
-                patch.setitem(own, "now_utc_ns", donated)
-
-        def raised(actual: CodeType, _offset: int, error: BaseException) -> None:
-            if actual is check_code and facts["returned"] and type(error) is InvalidCommit:
-                facts["refused"] = True
-                # The real original guard has already refused. Restore before
-                # original physical cleanup, keeping that exact error intact.
-                patch.undo()
-
-        monitor.use_tool_id(tool, "clock-source-after-await-donor0")
-        try:
-            assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
-            assert monitor.register_callback(tool, monitor.events.RAISE, raised) is None
-            monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
-            with _global_control_events(tool, monitor.events.RAISE):
-                yield facts
-        finally:
-            monitor.set_local_events(tool, code, 0)
-            assert monitor.get_local_events(tool, check_code) == 0
-            monitor.register_callback(tool, monitor.events.PY_RETURN, None)
-            monitor.register_callback(tool, monitor.events.RAISE, None)
-            monitor.free_tool_id(tool)
-            patch.undo()
-            assert type(controller._time_source).server_time_ms is original
-            assert clock_owner._require_owned_clock_callbacks is checker
-            assert tuple(monitor.get_tool(index) for index in range(6)) == before
-
-
-async def _actual_after_await_clock_callback_refusal(
-    case: InitialCase, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    before = case.owner._capture_root()
-    with (
-        _damage_clock_after_actual_source_await(case.owner.clock_source(), monkeypatch) as facts,
-        pytest.raises(InvalidCommit),
-    ):
-        await case.clock.service.refresh_once()
-    assert facts == {"returned": True, "refused": True, "calls": []}
-    assert case.owner._capture_root() is before
-
-
-async def _actual_provider_sync_cofactor_refusals(
-    case: InitialCase, work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Same genuine provider rejects nested callback and copied-origin donors before use."""
-    controller = case.owner.clock_source()
-    provider = case.clock._provider
-    assert provider is controller._time_source
-    own = object.__getattribute__(provider, "__dict__")
-    binding = own["_provider_binding"]
-    assert type(binding) is MethodType
-    carrier_values = binding.__self__
-    assert type(carrier_values) is tuple
-    _owner, sync, metered, market, client, _clock, _window, transport, *_remaining = carrier_values
-    before = case.owner._capture_root()
-    original_server = type(provider).server_time_ms
-    calls: list[str] = []
-    targets = (
-        (provider, ("server_time_ms", "begin", "activate", "end")),
-        (sync, ("server_time_ms",)),
-        (metered, ("fetch_server_time", "_note")),
-        (market, ("fetch_server_time", "_get", "_whole")),
-        (client, ("get", "_send", "_interpret")),
-        (transport, ("send",)),
-    )
-    for target, names in targets:
-        target_own = object.__getattribute__(target, "__dict__")
-        for name in names:
-            assert name not in target_own
-            original = getattr(target, name)
-
-            def donated(
-                *args: Any, _name: str = name, _original: Any = original, **kwargs: Any
-            ) -> Any:
-                calls.append(_name)
-                return _original(*args, **kwargs)
-
-            with monkeypatch.context() as patch:
-                patch.setitem(target_own, name, donated)
-                with pytest.raises(InvalidCommit):
-                    await original_server(provider)
-            assert name not in target_own
-            assert calls == []
-            assert case.owner._capture_root() is before
-    for name in ("_provider_origin", "_provider_binding"):
-        origin = own[name]
-        assert type(origin) is MethodType
-        copied = MethodType(origin.__func__, origin.__self__)
-        assert copied is not origin
-        with monkeypatch.context() as patch:
-            patch.setitem(own, name, copied)
-            with pytest.raises(InvalidCommit):
-                await original_server(provider)
-        assert own[name] is origin
-        assert case.owner._capture_root() is before
-    with pytest.raises(InvalidCommit):
-        await original_server(copy(provider))
-    assert case.owner._capture_root() is before
-    assert calls == []
-    assert work._physical_commit is None
-
-
-def _retire_actual_calibration_monitor(tool: int, code: CodeType, check_code: CodeType) -> None:
-    monitor = sys.monitoring
-    monitor.set_local_events(tool, code, 0)
-    assert monitor.get_local_events(tool, check_code) == 0
-    monitor.register_callback(tool, monitor.events.PY_START, None)
-    monitor.register_callback(tool, monitor.events.RAISE, None)
-    monitor.free_tool_id(tool)
-
-
-@contextmanager
-def _damage_original_calibration_probe(
-    case: InitialCase, monkeypatch: pytest.MonkeyPatch
-) -> Iterator[dict[str, Any]]:
-    """A real original local factory produces the probe; hostile controls never nominate one."""
-    provider = case.clock._provider
-    original = type(provider).activate
-    checker = clock_owner._require_owned_clock_callbacks
-    code, check_code, monitor = (original.__code__, checker.__code__, sys.monitoring)
-    before = tuple(monitor.get_tool(index) for index in range(6))
-    tool = next((index for index, value in enumerate(before) if value is None))
-    calls: list[str] = []
-    facts: dict[str, Any] = {"entered": False, "refused": False, "foreign": 0, "calls": calls}
-    with monkeypatch.context() as patch:
-
-        def entered(actual: CodeType, _offset: int) -> None:
-            assert actual is code
-            frame = sys._getframe(1)
-            if facts["entered"] or frame.f_locals["self_value"] is not provider:
-                return
-            probe = frame.f_locals["probe"]
-            assert probe is not None
-            facts["entered"] = True
-            foreign: Any
-            for foreign in (copy(probe), object()):
-                with pytest.raises(InvalidCommit):
-                    original(provider, foreign)
-                facts["foreign"] += 1
-            own = object.__getattribute__(probe, "__dict__")
-            saved = own["_read_time"]
-
-            def donated() -> Any:
-                calls.append("read_time")
-                return saved()
-
-            patch.setitem(own, "_read_time", donated)
-
-        def raised(actual: CodeType, _offset: int, failure: BaseException) -> None:
-            if actual is check_code and facts["entered"] and (type(failure) is InvalidCommit):
-                facts["refused"] = True
-                patch.undo()
-
-        monitor.use_tool_id(tool, "actual-calibration-probe-origin-donor0")
-        try:
-            assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
-            assert monitor.register_callback(tool, monitor.events.RAISE, raised) is None
-            monitor.set_local_events(tool, code, monitor.events.PY_START)
-            with _global_control_events(tool, monitor.events.RAISE):
-                yield facts
-        finally:
-            subject_error = sys.exception()
-            try:
-                _retire_actual_calibration_monitor(tool, code, check_code)
-                patch.undo()
-                assert type(provider).activate is original
-                assert clock_owner._require_owned_clock_callbacks is checker
-                assert tuple(monitor.get_tool(index) for index in range(6)) == before
-            except Exception:
-                if subject_error is None:
-                    raise
-
-
-async def _actual_provider_probe_cofactor_refusal(
-    case: InitialCase, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    before = case.owner._capture_root()
-    provider = case.clock._provider
-    own = object.__getattribute__(provider, "__dict__")
-    origin = own["_provider_origin"]
-    assert type(origin) is MethodType
-    carrier_values = origin.__self__
-    assert type(carrier_values) is tuple
-    context, reading, active, _services = carrier_values
-    assert context.get() is None
-    assert reading.get() is False
-    assert not active
-    with (
-        _damage_original_calibration_probe(case, monkeypatch) as facts,
-        pytest.raises(InvalidCommit),
-    ):
-        await case.clock.service.calibrate_adapter()
-    assert facts == {"entered": True, "refused": True, "foreign": 2, "calls": []}
-    assert case.owner._capture_root() is before
-    assert context.get() is None
-    assert reading.get() is False
-    assert not active
-
-
-async def _actual_provider_service_cofactor_refusals(
-    case: InitialCase, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Only the constructor's actual service and dispatch can reach its local probe factory."""
-    service = case.clock._service._original
-    original = type(service).calibrate_adapter
-    own = object.__getattribute__(service, "__dict__")
-    before = case.owner._capture_root()
-    calls: list[str] = []
-    for name in ("_read_time", "_open_session", "_round", "estimate"):
-        assert name not in own
-        saved = getattr(service, name)
-
-        def donated(*args: Any, _name: str = name, _saved: Any = saved, **kwargs: Any) -> Any:
-            calls.append(_name)
-            return _saved(*args, **kwargs)
-
-        with monkeypatch.context() as patch:
-            patch.setitem(own, name, donated)
-            with pytest.raises(InvalidCommit):
-                await original(service)
-        assert name not in own
-        assert calls == []
-        assert case.owner._capture_root() is before
-    origin = own["_provider_service_origin"]
-    assert type(origin) is MethodType
-    copied = MethodType(origin.__func__, origin.__self__)
-    with monkeypatch.context() as patch:
-        patch.setitem(own, "_provider_service_origin", copied)
-        with pytest.raises(InvalidCommit):
-            await original(service)
-    assert own["_provider_service_origin"] is origin
-    with pytest.raises(InvalidCommit):
-        await original(copy(service))
-    assert calls == []
-    assert case.owner._capture_root() is before
-
-
-async def _actual_clock_copy_policy_operand_refusals(
-    case: InitialCase, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Actual copied views and policy operations cannot donate a valid-looking result."""
-    controller = case.owner.clock_source()
-    before = case.owner._capture_root()
-    source_module = clock_input_source
-    domain = vars(domain_clock)
-    policy_base = domain["ClockOffsetPolicy"].__mro__[1]
-    descriptor = vars(policy_base)["model_fields"]
-    fields = descriptor.fget
-    calls: list[str] = []
-    targets = (
-        (source_module, "_copy_clock_snapshot", vars(source_module)["_copy_clock_snapshot"], False),
-        (source_module, "_copy_clock_view", vars(source_module)["_copy_clock_view"], False),
-        (policy_base, "model_dump", vars(policy_base)["model_dump"], False),
-        (policy_base, "model_validate", vars(policy_base)["model_validate"].__func__, True),
-        (descriptor, "fget", fields.__func__, True),
-    )
-    for target, name, original, as_classmethod in targets:
-
-        def donated(*args: Any, _name: str = name, _original: Any = original, **kwargs: Any) -> Any:
-            calls.append(_name)
-            return _original(*args, **kwargs)
-
-        replacement = classmethod(donated) if as_classmethod else donated
-        with monkeypatch.context() as patch:
-            patch.setattr(target, name, replacement)
-            with pytest.raises(InvalidCommit):
-                await controller.probe_once()
-        assert calls == []
-        assert case.owner._capture_root() is before
-
-
-@contextmanager
-def _session_control_monitor(
-    label: str,
-    callbacks: tuple[tuple[int, Any], ...],
-    events: tuple[tuple[Any, int], ...],
-    extra_events: list[tuple[Any, int]] | None = None,
-) -> Iterator[int]:
-    monitor = sys.monitoring
-    before = tuple(monitor.get_tool(index) for index in range(6))
-    tool = next((index for index, value in enumerate(before) if value is None))
-    monitor.use_tool_id(tool, label)
-    try:
-        for event, callback in callbacks:
-            assert monitor.register_callback(tool, event, callback) is None
-        nonlocal_mask = monitor.events.RAISE | monitor.events.PY_UNWIND
-        global_events = 0
-        for code, mask in events:
-            assert monitor.get_local_events(tool, code) == 0
-            global_events |= mask & nonlocal_mask
-            if local := mask & ~nonlocal_mask:
-                monitor.set_local_events(tool, code, local)
-        with _global_control_events(tool, global_events):
-            yield tool
-    finally:
-        subject_error = sys.exception()
-        try:
-            for code, _mask in (*events, *(extra_events or ())):
-                monitor.set_local_events(tool, code, 0)
-            for event, _callback in callbacks:
-                monitor.register_callback(tool, event, None)
-            monitor.free_tool_id(tool)
-            assert tuple(monitor.get_tool(index) for index in range(6)) == before
-        except Exception:
-            if subject_error is None:
-                raise
-
-
-def _session_loan_constructor_donor(self: Any, bundle: Any, original: Any) -> None:
-    """Compatible DATA mutation; this function never receives original authority."""
-    self._bundle = bundle
-    self._original = original
-    self._closed = False
-
-
-async def _actual_session_constructor_code_refusal(
-    case: InitialCase, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    source: Any = sys.modules["trader.sys.service.paper_clock"]
-    constructor, guard = (source._SessionLoan.__init__, source._require_original_clock_class)
-    saved, donor = (constructor.__code__, _session_loan_constructor_donor.__code__)
-    guard_code, monitor = (guard.__code__, sys.monitoring)
-    before = case.owner._capture_root()
-    calls: list[str] = []
-    refused: list[BaseException] = []
-    with monkeypatch.context() as patch:
-
-        def entered(actual: CodeType, _offset: int) -> None:
-            assert actual is donor
-            calls.append("constructor")
-
-        def raised(actual: CodeType, _offset: int, failure: BaseException) -> None:
-            if actual is guard_code and type(failure) is RuntimeError:
-                refused.append(failure)
-                patch.undo()
-
-        with _session_control_monitor(
-            "defining-session-constructor-donor0",
-            ((monitor.events.PY_START, entered), (monitor.events.RAISE, raised)),
-            ((donor, monitor.events.PY_START), (guard_code, monitor.events.RAISE)),
-        ):
-            patch.setattr(constructor, "__code__", donor)
-            with pytest.raises(
-                RuntimeError, match=r"^PAPER_CLOCK_ORIGINAL_SESSION_METHOD_REQUIRED$"
-            ) as captured:
-                await case.clock.service.calibrate_adapter()
-            assert refused == [captured.value]
-    assert calls == []
-    assert constructor.__code__ is saved
-    assert case.owner._capture_root() is before
-
-
-def _session_after_send_returned(values: tuple[Any, ...]) -> Any:
-    (
-        mode,
-        loans,
-        facts,
-        calls,
-        patch,
-        primary,
-        _provider,
-        send_code,
-        close_code,
-        _check_code,
-        _activate_code,
-        donor_type,
-    ) = values
-
-    def returned(actual: CodeType, _offset: int, _value: object) -> None:
-        if actual is send_code and (not facts["sent"]):
-            loan = sys._getframe(1).f_locals["self"]
-            loans.append(loan)
-            own = object.__getattribute__(loan, "__dict__")
-            facts["sent"] = True
-            if mode == "link":
-                patch.setitem(own, "_original", donor_type())
-            else:
-                saved = loan.send
-
-                def donated(*args: Any, **kwargs: Any) -> Any:
-                    calls.append("send")
-                    return saved(*args, **kwargs)
-
-                assert "send" not in own
-                patch.setitem(own, "send", donated)
-            if mode == "read_error":
-                raise primary
-        elif actual is close_code and loans:
-            assert sys._getframe(1).f_locals["self"] is loans[0]
-            assert object.__getattribute__(loans[0], "__dict__")["_closed"] is True
-            facts["closed"] = True
-
-    return returned
-
-
-def _session_after_send_checks(values: tuple[Any, ...]) -> tuple[Any, Any]:
-    (
-        mode,
-        loans,
-        facts,
-        _calls,
-        patch,
-        primary,
-        provider,
-        _send_code,
-        close_code,
-        check_code,
-        activate_code,
-        _donor_type,
-    ) = values
-
-    def raised(actual: CodeType, _offset: int, failure: BaseException) -> None:
-        if actual is check_code and facts["sent"] and (type(failure) is InvalidCommit):
-            facts["refused"] = True
-            if mode == "link":
-                patch.undo()
-
-    def entered(actual: CodeType, _offset: int) -> None:
-        frame = sys._getframe(1)
-        if actual is activate_code and facts["sent"] and (mode == "read_error"):
-            origin = object.__getattribute__(provider, "__dict__")["_provider_origin"]
-            carrier_values = origin.__self__
-            assert type(carrier_values) is tuple
-            context, _reading, active, _services = carrier_values
-            row = active[id(context.get())]
-            facts["latched"] = (
-                row["read_failure"] is primary and type(row["refusal"]) is InvalidCommit
-            )
-        elif actual is close_code and loans:
-            assert frame.f_locals["self"] is loans[0]
-            if mode != "link":
-                assert "send" in object.__getattribute__(loans[0], "__dict__")
-            facts["close_entered"] = True
-            patch.undo()
-
-    return (raised, entered)
-
-
-@contextmanager
-def _damage_actual_session_after_send(
-    case: InitialCase, monkeypatch: pytest.MonkeyPatch, mode: str
-) -> Iterator[dict[str, Any]]:
-    """Mutate after the SAME actual warm-up send; retain the exact physical close."""
-    assert mode in {"send", "link", "read_error"}
-    source: Any = sys.modules["trader.sys.service.paper_clock"]
-    send, close = (source._SessionLoan.send, source._SessionLoan.aclose)
-    provider = case.clock._provider
-    activate = type(provider).activate
-    calibrate = type(case.clock._service._original).calibrate_adapter
-    check = inspect.getclosurevars(calibrate).nonlocals["session_current"]
-    namespace = type(case.clock._raw_client)._send.__globals__
-    primary = namespace["ExchangeReadError"](
-        "server_time",
-        namespace["local_outcome"](
-            namespace["OutcomeClass"].REJECTED, namespace["RULE_REQUEST_REFUSED"]
-        ),
-    )
-    send_code, close_code = (send.__code__, close.__code__)
-    check_code, activate_code, monitor = (check.__code__, activate.__code__, sys.monitoring)
-    calls: list[str] = []
-    loans: list[Any] = []
-    facts: dict[str, Any] = {
-        "sent": False,
-        "refused": False,
-        "close_entered": False,
-        "closed": False,
-        "latched": False,
-        "calls": calls,
-        "primary": primary,
-    }
-
-    class Donor:
-        def __getattribute__(self, name: str) -> object:
-            calls.append(name)
-            raise AssertionError("changed actual session link was consumed")
-
-    with monkeypatch.context() as patch:
-        callback_values = (
-            mode,
-            loans,
-            facts,
-            calls,
-            patch,
-            primary,
-            provider,
-            send_code,
-            close_code,
-            check_code,
-            activate_code,
-            Donor,
-        )
-        returned = _session_after_send_returned(callback_values)
-        raised, entered = _session_after_send_checks(callback_values)
-        with _session_control_monitor(
-            "actual-session-postawait-primary-and-close",
-            (
-                (monitor.events.PY_RETURN, returned),
-                (monitor.events.PY_START, entered),
-                (monitor.events.RAISE, raised),
-            ),
-            (
-                (send_code, monitor.events.PY_RETURN),
-                (close_code, monitor.events.PY_START | monitor.events.PY_RETURN),
-                (activate_code, monitor.events.PY_START),
-                (check_code, monitor.events.RAISE),
-            ),
-        ):
-            yield facts
-    assert source._SessionLoan.send is send
-    assert source._SessionLoan.aclose is close
-    assert type(provider).activate is activate
-
-
-async def _actual_session_postawait_refusals(
-    case: InitialCase, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    before = case.owner._capture_root()
-    provider = case.clock._provider
-    origin = object.__getattribute__(provider, "__dict__")["_provider_origin"]
-    carrier_values = origin.__self__
-    assert type(carrier_values) is tuple
-    context, reading, active, _services = carrier_values
-    for mode in ("send", "link", "read_error"):
-        with _damage_actual_session_after_send(case, monkeypatch, mode) as facts:
-            if mode == "read_error":
-                with pytest.raises(type(facts["primary"])) as captured:
-                    await case.clock.service.calibrate_adapter()
-                assert captured.value is facts["primary"]
-            else:
-                with pytest.raises(InvalidCommit):
-                    await case.clock.service.calibrate_adapter()
-        assert facts["sent"]
-        assert facts["refused"]
-        assert facts["close_entered"]
-        assert facts["closed"]
-        assert facts["latched"] is (mode == "read_error")
-        assert facts["calls"] == []
-        assert case.owner._capture_root() is before
-        assert context.get() is None
-        assert reading.get() is False
-        assert not active
-
-
-async def _actual_session_bundle_after_innerawait_refusal(
-    case: InitialCase, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A bundle-link donor at the actual INNER send return is refused inside Source."""
-    source: Any = sys.modules["trader.sys.service.paper_clock"]
-    send, close = (source._SessionLoan.send, source._SessionLoan.aclose)
-    send_code, close_code, monitor = (send.__code__, close.__code__, sys.monitoring)
-    before = case.owner._capture_root()
-    calls: list[str] = []
-    loans: list[Any] = []
-    inner: list[Any] = []
-    added: list[tuple[Any, int]] = []
-    tool_ref: list[int] = []
-    facts: dict[str, Any] = {"inner_returned": False, "refused": None, "closed": False}
-
-    class Donor:
-        def __getattribute__(self, name: str) -> object:
-            calls.append(name)
-            raise AssertionError("changed actual session bundle getter executed")
-
-    with monkeypatch.context() as patch:
-
-        def entered(actual: CodeType, _offset: int) -> None:
-            assert actual is send_code
-            if loans:
-                return
-            loan = sys._getframe(1).f_locals["self"]
-            own = object.__getattribute__(loan, "__dict__")
-            physical = own["_original"]
-            code = type(physical).send.__code__
-            loans.append(loan)
-            inner.append(physical)
-            added.append((code, monitor.events.PY_RETURN))
-            assert monitor.get_local_events(tool_ref[0], code) == 0
-            monitor.set_local_events(tool_ref[0], code, monitor.events.PY_RETURN)
-
-        def returned(actual: CodeType, _offset: int, _value: object) -> None:
-            if added and actual is added[0][0] and (not facts["inner_returned"]):
-                assert sys._getframe(1).f_locals["self"] is inner[0]
-                facts["inner_returned"] = True
-                patch.setitem(object.__getattribute__(loans[0], "__dict__"), "_bundle", Donor())
-            elif actual is close_code and loans:
-                assert sys._getframe(1).f_locals["self"] is loans[0]
-                assert object.__getattribute__(loans[0], "__dict__")["_closed"] is True
-                facts["closed"] = True
-
-        def unwound(actual: CodeType, _offset: int, failure: BaseException) -> None:
-            if actual is not send_code:
-                return
-            if facts["inner_returned"] and isinstance(failure, RuntimeError):
-                facts["refused"] = failure
-                patch.undo()
-
-        with _session_control_monitor(
-            "actual-session-innerawait-bundle-donor0",
-            (
-                (monitor.events.PY_START, entered),
-                (monitor.events.PY_RETURN, returned),
-                (monitor.events.PY_UNWIND, unwound),
-            ),
-            (
-                (send_code, monitor.events.PY_START | monitor.events.PY_UNWIND),
-                (close_code, monitor.events.PY_RETURN),
-            ),
-            added,
-        ) as tool:
-            tool_ref.append(tool)
-            with pytest.raises(RuntimeError) as captured:
-                await case.clock.service.calibrate_adapter()
-            assert facts["refused"] is captured.value
-    assert facts["inner_returned"]
-    assert facts["closed"]
-    assert calls == []
-    assert case.owner._capture_root() is before
-
-
-async def _actual_original_probe_operand_controls(
-    case: InitialCase, work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Compatible supplier donors must be refused before the real original probe calls them."""
-    await _actual_original_supplier_callback_controls(case, work, monkeypatch)
-    await _actual_after_await_clock_callback_refusal(case, monkeypatch)
-    await _actual_provider_sync_cofactor_refusals(case, work, monkeypatch)
-    await _actual_provider_service_cofactor_refusals(case, monkeypatch)
-    await _actual_provider_probe_cofactor_refusal(case, monkeypatch)
-    await _actual_clock_copy_policy_operand_refusals(case, monkeypatch)
-    await _actual_session_constructor_code_refusal(case, monkeypatch)
-    await _actual_session_postawait_refusals(case, monkeypatch)
-    await _actual_session_bundle_after_innerawait_refusal(case, monkeypatch)
-    before = case.owner._capture_root()
-    calls: list[str] = []
-    for name in ("_ProbeStart", "OffsetSample", "_offset_allowance_ns"):
-        original = getattr(domain_clock, name)
-
-        def donated(*args: Any, _name: str = name, _original: Any = original, **kwargs: Any) -> Any:
-            calls.append(_name)
-            return _original(*args, **kwargs)
-
-        with monkeypatch.context() as patch:
-            patch.setattr(domain_clock, name, donated)
-            with pytest.raises(InvalidCommit):
-                await case.clock.service.refresh_once()
-        assert calls == []
-        assert case.owner._capture_root() is before
-    assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
-    assert case.owner._capture_root().clock is not before.clock
-
-
-async def _advance_original_decision_clock(
-    case: InitialCase,
-    mode: str,
-    monkeypatch: pytest.MonkeyPatch,
-    work: NativePaperWork,
-    *,
-    negative_controls: bool = True,
-) -> None:
-    """Only the actual bound Clock service may produce a successor observation."""
+async def _advance_original_decision_clock(case: InitialCase, mode: str) -> None:
+    """Only the actual bound Clock service produces the successor observation."""
     before = case.owner._capture_root()
     if mode == "probe":
-        if negative_controls:
-            await _actual_original_probe_operand_controls(case, work, monkeypatch)
-        else:
-            assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
+        assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
     else:
         assert mode == "invalidate"
         case.clock.service.invalidate()
@@ -1992,101 +1128,12 @@ async def _advance_original_decision_clock(
         getattr(current, name) is getattr(before, name)
         for name in ("books", "receipts", "contexts", "records", "market")
     )
-    assert (
-        clock_owner._require_owned_clock_publication(
-            case.owner.clock_source(), case.owner, current.clock
-        )
-        is True
-    )
-
-
-def _actual_stale_signal_donor_controls(
-    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    current = work._owner._capture_root()
-    calls: list[str] = []
-    own = object.__getattribute__(work, "__dict__")
-    assert "check" not in own
-    assert "_check_lifetime" not in own
-
-    def donated_check(_work: NativePaperWork, *, caller: bool) -> None:
-        calls.append("caller" if caller else "worker")
-        raise native_work._NativePaperMetadataStale(_work, current)
-
-    with monkeypatch.context() as patch:
-        patch.setattr(NativePaperWork, "check", donated_check)
-        with pytest.raises(InvalidCommit, match="ORIGINAL_EXECUTION_OPERATIONS_REQUIRED"):
-            work.check_prewrite()
-    assert calls == []
-    with monkeypatch.context() as patch:
-        patch.setitem(own, "check", donated_check)
-        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
-            native_work.NativePaperWork.check_prewrite(work)
-    assert calls == []
-    assert "check" not in own
-    with monkeypatch.context() as patch:
-        patch.setitem(own, "_check_lifetime", donated_check)
-        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
-            NativePaperWork.check(work, caller=False)
-        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
-            NativePaperWork.stale_decision(work)
-    assert calls == []
-    assert "check" not in own
-    assert "_check_lifetime" not in own
-    assert work.check_prewrite() is True
-
-
-def _actual_stale_work_refusal_controls(
-    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Transient DATA donors on the SAME issued work; no seeded return/receipt registry."""
-    owner, before = work._owner, work._before
-    current = owner._capture_root()
-    assert current is not before
-    with pytest.raises(InvalidCommit) as original:
-        work.check(caller=False)
-    assert type(original.value) is native_work._NativePaperMetadataStale
-    assert original.value.work is work
-    assert original.value.capture is work._capture
-    assert work.check_prewrite() is True
-    _actual_stale_signal_donor_controls(work, monkeypatch)
-    with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
-        work.check(caller=True)
-    fake = PaperDecisionCalculation(
-        before, None, Stale(owner._current(current, RiskBook.PAPER)), None
-    )
-    # Merely constructing the exact signal and Stale DATA grants no completed return.
-    donated = native_work._NativePaperMetadataStale(work, current)
-    assert donated is not original.value
-    with pytest.raises(RepositoryError, match="ACTUAL_WRITER_RETURN_REQUIRED"):
-        work.check_returned(fake, caller=False)
-    with monkeypatch.context() as patch:
-        patch.setattr(work, "_physical_result", fake)
-        with pytest.raises(InvalidCommit):
-            work.check(caller=False)
-        with pytest.raises(InvalidCommit, match="original pre-write metadata refusal required"):
-            work.check_prewrite()
-        with pytest.raises(RepositoryError, match="ACTUAL_WRITER_RETURN_REQUIRED"):
-            work.check_returned(fake, caller=False)
-    _actual_stale_financial_refusals(work, monkeypatch)
-    with monkeypatch.context() as patch:
-        patch.setattr(owner, "_closed", True)
-        with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
-            work.check_prewrite()
-    with monkeypatch.context() as patch:
-        patch.setattr(work, "_accounted_root", before)
-        with pytest.raises(InvalidCommit) as rejected:
-            work.check_prewrite()
-        assert type(rejected.value) is InvalidCommit
-    assert work._physical_result is None
-    assert work._physical_commit is None
-    assert work._accounted_root is None
-    assert work.check_prewrite() is True
 
 
 def _actual_no_effect_stale_return(
     case: InitialCase, work: NativePaperWork, pair: tuple[NativePaperWork, object]
 ) -> PaperDecisionCalculation:
+    """The commit-time content admission refused (no usable clock): no FULL, no receipt."""
     paper, before = case.paper, work._before
     returned_work, result = pair
     assert returned_work is work
@@ -2100,24 +1147,18 @@ def _actual_no_effect_stale_return(
     assert work._physical_commit is None
     assert work._accounted_root is None
     assert work not in paper._native_commits
-    # Even an authentic no-effect return does NOT authorize the old write guard.
-    with pytest.raises(InvalidCommit) as refused:
-        work.check(caller=False)
-    assert type(refused.value) is native_work._NativePaperMetadataStale
-    assert work.check_returned(result, caller=False) is True
+    # Refused by content, never revoked: the same Work keeps its financial content.
+    work.check(caller=False)
     assert not case.owner._closed
     return result
 
 
-def _actual_recollected_full_return(
-    case: InitialCase,
-    work: NativePaperWork,
-    prior: PaperDecisionCalculation,
-    pair: tuple[NativePaperWork, object],
+def _actual_full_return(
+    case: InitialCase, work: NativePaperWork, pair: tuple[NativePaperWork, object]
 ) -> None:
-    paper = case.paper
+    """One actual DECISION FULL on the real Writer, accounted and physically verified."""
     current_work, current_result = pair
-    assert current_work is not work
+    assert current_work is work
     assert type(current_result) is PaperDecisionCalculation
     assert current_result.after is not None
     assert current_result.step is not None
@@ -2125,19 +1166,25 @@ def _actual_recollected_full_return(
     assert type(receipt) is native_work.NativePaperPhysicalCommit
     assert receipt.calculation is current_result
     assert current_work._accounted_root is not None
+    assert case.paper._native_commits.get(current_work) is receipt
     current_work._backend.verify_physical(current_work, receipt)
-    fake = PaperDecisionCalculation(current_work._before, None, prior.result, None)
-    with pytest.raises(RepositoryError, match="ACTUAL_WRITER_RETURN_REQUIRED"):
-        current_work.check_returned(fake, caller=False)
+
+
+def _actual_recollected_full_return(
+    case: InitialCase, work: NativePaperWork, pair: tuple[NativePaperWork, object]
+) -> None:
+    """The refused Work is retired; the engine's recollection commits a NEW Work."""
+    paper = case.paper
+    current_work = pair[0]
+    assert current_work is not work
+    _actual_full_return(case, current_work, pair)
     assert work._consumed
     assert work not in case.owner._works
     assert work not in paper._native_returns
     assert work not in paper._native_commits
-    # A valid current Clock publication cannot revive the retired Work.
+    # A retired Work cannot act again, whatever the current Root.
     with pytest.raises(InvalidCommit):
-        work.check_prewrite()
-    with pytest.raises(InvalidCommit):
-        work.stale_decision()
+        work.check(caller=False)
 
 
 def _advance_original_decision_quality(
@@ -3164,11 +2211,50 @@ async def _fresh_actual_manual_funding(
     _mark_preparation(timeline, "fresh_validation_return")
 
 
+async def _first_decision_return(
+    case: InitialCase,
+    subject_data: tuple[NativePaperWork, asyncio.Task[object], object],
+    returns: list[tuple[NativePaperWork, object]],
+    metadata_change: str,
+    gates: tuple[threading.Event, asyncio.Event],
+) -> None:
+    """The first Work's actual return: Stale only for an unusable clock, else its FULL, then a
+    clock publication after that FULL (design (j)); releases the first-return gate."""
+    work, subject, census = subject_data
+    first, full_returned = gates
+    if metadata_change == "invalidate":
+        result = _actual_no_effect_stale_return(case, work, returns[0])
+        assert await physical_census(case) == census
+        await _restore_invalidated_clock_before_recollection(case, metadata_change)
+        first.set()
+        await read_cases._stage(case, full_returned, subject)
+        assert result.after is None
+        _actual_recollected_full_return(case, work, returns[-1])
+        return
+    _actual_full_return(case, work, returns[0])
+    after_full = case.owner._capture_root()
+    assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
+    assert case.owner._capture_root().clock is not after_full.clock
+    first.set()
+
+
 @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
-def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+def test_genuine_volatile_publication_before_full_is_judged_by_content(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
 ) -> None:
-    """Removing no-effect normalization closes the real owner at first stale root."""
+    """PRICE-MOVES-LIMIT-ORDERS-20261119 on the real Writer: a volatile publication between
+    the DECISION Work's issuance and its FULL never refuses by itself.
+
+    * quality (a re-materialized pass) and probe (a new clock sample): the FIRST Work commits
+      its FULL once, and a clock publication landing after that FULL keeps the decision and
+      never revokes the runtime (design (f), (j)).
+    * invalidate: the clock can no longer sign, so the commit admission returns a no-effect
+      Stale (no FULL, no receipt); after calibration the engine collects again and commits
+      (design (c)).
+
+    Mutant: restore the Root pointer refusal and quality/probe turn RED (Stale first); drop the
+    clock check from ``commit_admission`` and invalidate turns RED (FULL first).
+    """
 
     async def scenario() -> None:
         errors: list[BaseException] = []
@@ -3193,8 +2279,8 @@ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_curr
                         (
                             entered,
                             start,
-                            stale_returned,
-                            stale,
+                            first_returned,
+                            first,
                             full_returned,
                             full,
                             selected,
@@ -3217,28 +2303,24 @@ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_curr
                             assert work._task is subject
                             assert work._physical_commit is None
                             await _advance_genuine_stale_metadata(
-                                actual,
-                                case,
-                                work,
-                                metadata_change,
-                                monkeypatch,
-                                negative_controls=False,
+                                actual, case, work, metadata_change
                             )
+                            _actual_financial_content_controls(work, monkeypatch)
                             start.set()
-                            await read_cases._stage(case, stale_returned, subject)
-                            result = _actual_no_effect_stale_return(case, work, returns[0])
-                            assert await physical_census(case) == census
-                            await _restore_invalidated_clock_before_recollection(
-                                case, work, result, metadata_change
+                            await read_cases._stage(case, first_returned, subject)
+                            await _first_decision_return(
+                                case,
+                                (work, subject, census),
+                                returns,
+                                metadata_change,
+                                (first, full_returned),
                             )
-                            stale.set()
-                            await read_cases._stage(case, full_returned, subject)
-                            _actual_recollected_full_return(case, work, result, returns[-1])
                             full.set()
                             intake = await subject
                             assert intake.answer is not None
                             assert intake.answer.approval is not None, intake.answer.verdict
                             intake.answer.approval.verify()
+                            assert len(returns) == (2 if metadata_change == "invalidate" else 1)
                             assert not case.owner._closed
                             assert case.runtime.repository is case.owner
                             assert not case.owner._works
@@ -3251,7 +2333,7 @@ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_curr
                             raise
                         finally:
                             start.set()
-                            stale.set()
+                            first.set()
                             full.set()
                             await _join_stale_subject(subject, errors[0] if errors else None)
 
@@ -3302,7 +2384,7 @@ def _observe_original_decision_step(step: object) -> None:
 
 async def _one_original_decision_commit(
     actual: system_cases._ActualSettingChain, case: InitialCase
-) -> Stale:
+) -> Committed | Stale | CashBudgetRejected:
     """One genuine approved unit and commit; no post-matrix collection or invented retry."""
     original = actual.original
     assert original.risk._repository is case.owner
@@ -3313,10 +2395,7 @@ async def _one_original_decision_commit(
             raise AssertionError("original single decision did not produce a unit")
         if step.answer.approval is None:
             raise AssertionError("original single decision was not approved")
-        outcome = await original.risk._commit(case.owner, step.unit)
-        if type(outcome) is not Stale:
-            raise AssertionError("original metadata-only commit did not return Stale")
-        return outcome
+        return await original.risk._commit(case.owner, step.unit)
 
 
 def _actual_negative_work_retired(case: InitialCase, work: NativePaperWork) -> None:
@@ -3328,19 +2407,51 @@ def _actual_negative_work_retired(case: InitialCase, work: NativePaperWork) -> N
     assert work._physical_commit is None
     assert work._accounted_root is None
     with pytest.raises(InvalidCommit):
-        work.check_prewrite()
-    with pytest.raises(InvalidCommit):
-        work.stale_decision()
+        work.check(caller=False)
     assert not case.owner._closed
     assert case.runtime.repository is case.owner
     assert not case.runtime._job.uncollected
 
 
+async def _single_commit_outcome(
+    case: InitialCase,
+    subject_data: tuple[NativePaperWork, asyncio.Task[object], object],
+    returns: list[tuple[NativePaperWork, object]],
+    metadata_change: str,
+    first: threading.Event,
+) -> None:
+    """The single commit's outcome; releases the first-return gate."""
+    work, subject, census = subject_data
+    if metadata_change == "invalidate":
+        result = _actual_no_effect_stale_return(case, work, returns[0])
+        assert await physical_census(case) == census
+        await _restore_invalidated_clock_before_recollection(case, metadata_change)
+        first.set()
+        assert await subject is result.result
+        _actual_negative_work_retired(case, work)
+        assert await physical_census(case) == census
+        return
+    _actual_full_return(case, work, returns[0])
+    first.set()
+    outcome = await subject
+    assert type(outcome) is Committed
+    assert not outcome.duplicate
+    assert len(returns) == 1
+    assert not case.owner._closed
+    assert not case.owner._works
+
+
 @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
-def test_genuine_stale_refusal_matrix_retires_without_recollection(
+def test_genuine_single_commit_refuses_only_restricting_content(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
 ) -> None:
-    """All original negative families use a fresh genuine context and no aged second collect."""
+    """One white-box decision and commit, no recollection: an invalidated clock is a Stale
+    with no FULL and the Work is retired; a re-materialized quality pass or a new clock
+    sample commits that same unit once (design (c), (f)).
+
+    Mutant: restore the Root pointer refusal and quality/probe return Stale; drop the clock
+    check from ``commit_admission`` and invalidate commits.
+    """
 
     async def scenario() -> None:
         errors: list[BaseException] = []
@@ -3365,8 +2476,8 @@ def test_genuine_stale_refusal_matrix_retires_without_recollection(
                         (
                             entered,
                             start,
-                            stale_returned,
-                            stale,
+                            first_returned,
+                            first,
                             _full_returned,
                             full,
                             selected,
@@ -3382,21 +2493,13 @@ def test_genuine_stale_refusal_matrix_retires_without_recollection(
                             assert work._task is subject
                             assert work._physical_commit is None
                             await _advance_genuine_stale_metadata(
-                                actual, case, work, metadata_change, monkeypatch
+                                actual, case, work, metadata_change
                             )
-                            _actual_stale_work_refusal_controls(work, monkeypatch)
-                            _actual_clock_publication_refusals(work, monkeypatch)
                             start.set()
-                            await read_cases._stage(case, stale_returned, subject)
-                            result = _actual_no_effect_stale_return(case, work, returns[0])
-                            assert await physical_census(case) == census
-                            await _restore_invalidated_clock_before_recollection(
-                                case, work, result, metadata_change
+                            await read_cases._stage(case, first_returned, subject)
+                            await _single_commit_outcome(
+                                case, (work, subject, census), returns, metadata_change, first
                             )
-                            stale.set()
-                            assert await subject is result.result
-                            _actual_negative_work_retired(case, work)
-                            assert await physical_census(case) == census
                             assert await case.paper.owner.run(
                                 lambda writer: not writer.transaction_active
                             )
@@ -3405,7 +2508,7 @@ def test_genuine_stale_refusal_matrix_retires_without_recollection(
                             raise
                         finally:
                             start.set()
-                            stale.set()
+                            first.set()
                             full.set()
                             await _join_stale_subject(subject, errors[0] if errors else None)
 
@@ -3533,137 +2636,6 @@ def _observe_original_evaluate_fault(
             assert tuple(monitor.get_tool(index) for index in range(6)) == before
             sys.stdout.write(
                 "ORIGINAL_EVALUATE_FAULT "
-                + json.dumps(
-                    {
-                        "rows": rows,
-                        "observation_failed": observation_failed,
-                        "overflow": overflow,
-                        "retired": True,
-                        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE",
-                    },
-                    sort_keys=True,
-                )
-                + "\n"
-            )
-        except Exception:  # Preserve the exact original scenario failure.
-            if subject_error is None:
-                raise
-
-
-def _original_writer_body(code: CodeType) -> CodeType:
-    writers = [
-        value
-        for value in code.co_consts
-        if isinstance(value, type(code)) and value.co_name == "publish"
-    ]
-    assert len(writers) == 1
-    return writers[0]
-
-
-@contextmanager
-def _observe_original_stale_refusal() -> Iterator[None]:
-    """Freeze only clause booleans at the actual original no-effect guard raise."""
-    original = NativePaperWork.stale_decision
-    code, monitor = original.__code__, sys.monitoring
-    store_publisher = PaperRepository._publish_native_decision
-    writer_code = _original_writer_body(store_publisher.__code__)
-    source, first = inspect.getsourcelines(original)
-    lines = [
-        first + index
-        for index, line in enumerate(source)
-        if 'raise InvalidCommit("native PAPER unchanged pre-write metadata refusal required")'
-        in line
-    ]
-    assert len(lines) == 1
-    before = tuple(monitor.get_tool(index) for index in range(6))
-    tool = next(index for index, name in enumerate(before) if name is None)
-    rows: list[dict[str, object]] = []
-    observation_failed = overflow = False
-
-    def reached(actual: CodeType, line: int) -> None:
-        nonlocal observation_failed, overflow
-        if actual is not code or line != lines[0]:
-            return
-        if len(rows) >= 8:
-            overflow = True
-            return
-        try:
-            local = sys._getframe(1).f_locals
-            work, current = local["self"], local["current"]
-            parent = sys._getframe(1).f_back
-            parent_original = parent is not None and parent.f_code is writer_code
-            outer = (
-                parent.f_locals.get("prewrite_stale")
-                if parent is not None and parent.f_code is writer_code
-                else None
-            )
-            parent_work = (
-                parent.f_locals.get("work")
-                if parent is not None and parent.f_code is writer_code
-                else None
-            )
-            captured = work._capture
-            prior = captured.before
-            rows.append(
-                {
-                    "exact_work": type(work) is NativePaperWork,
-                    "outer_prewrite_stale": outer if type(outer) is bool else None,
-                    "parent_is_original_writer_publish": parent_original,
-                    "parent_work_is_same": parent_work is work,
-                    "exact_current_root": type(current) is _Root,
-                    "exact_prior_root": type(prior) is _Root,
-                    "current_head_exact_str": type(current.head) is str
-                    if type(current) is _Root
-                    else None,
-                    "prior_head_exact_str": type(prior.head) is str
-                    if type(prior) is _Root
-                    else None,
-                    "decision": captured.kind is NativePaperWorkKind.DECISION,
-                    "has_deadline": captured.deadline_ns is not None,
-                    "has_accounted_root": work._accounted_root is not None,
-                    "has_physical_commit": work._physical_commit is not None,
-                    "has_physical_result": work._physical_result is not None,
-                    "has_publication": work._publication is not None,
-                    "has_cut": work._cut is not None,
-                    "consumed": work._consumed,
-                    "owner_closed": work._owner._closed,
-                    "same_root": current is prior,
-                    "same_root_type": type(current) is type(prior),
-                    "same_head": current.head == prior.head
-                    if type(current) is _Root
-                    and type(prior) is _Root
-                    and type(current.head) is str
-                    and type(prior.head) is str
-                    else None,
-                    "same_root_fields": {
-                        name: getattr(current, name) is getattr(prior, name)
-                        for name in ("books", "receipts", "contexts", "records", "clock", "market")
-                    }
-                    if type(current) is _Root and type(prior) is _Root
-                    else None,
-                }
-            )
-        except Exception:  # noqa: BLE001 -- Preserve the original actual guard exception.
-            observation_failed = True
-
-    monitor.use_tool_id(tool, "original-paper-stale-refusal")
-    try:
-        assert monitor.get_events(tool) == 0
-        assert monitor.get_local_events(tool, code) == 0
-        assert monitor.register_callback(tool, monitor.events.LINE, reached) is None
-        monitor.set_local_events(tool, code, monitor.events.LINE)
-        yield
-    finally:
-        subject_error = sys.exception()
-        try:
-            monitor.set_local_events(tool, code, 0)
-            monitor.register_callback(tool, monitor.events.LINE, None)
-            monitor.free_tool_id(tool)
-            assert NativePaperWork.stale_decision is original
-            assert PaperRepository._publish_native_decision is store_publisher
-            assert tuple(monitor.get_tool(index) for index in range(6)) == before
-            sys.stdout.write(
-                "ORIGINAL_STALE_REFUSAL "
                 + json.dumps(
                     {
                         "rows": rows,

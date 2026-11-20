@@ -34,6 +34,7 @@ from weakref import ReferenceType, WeakKeyDictionary, WeakSet, ref
 from pydantic import ConfigDict, TypeAdapter
 
 from trader.risk.clock_source import OwnedClockConfig, _copy_clock_config, _new_clock_snapshot
+from trader.risk.commit_admission import same_financial_root
 from trader.risk.durable_repository import native_method_matches
 from trader.risk.durable_state import (
     FinancialBook,
@@ -527,12 +528,17 @@ class PaperRiskGraph:
 
 @dataclass(frozen=True, slots=True)
 class PaperDecisionCalculation:
-    """Original calculated successor DATA; not an issued or committed native receipt."""
+    """Original calculated successor DATA; not an issued or committed native receipt.
+
+    ``context`` is the v3 context the kernel validated for an executable candidate (None
+    otherwise); the commit-time content admission reads it instead of decoding it again.
+    """
 
     before: _Root
     after: _Root | None
     result: Committed | Stale | CashBudgetRejected
     step: bytes | None
+    context: DecisionContextV3 | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -748,6 +754,7 @@ def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native s
         parts.answer.approval is not None or parts.answer.protection_approval is not None
     )
     binding = parts.binding
+    checked: DecisionContextV3 | None = None
     if binding is None:
         if executable:
             raise InvalidCommit("native PAPER executable decision requires original full context")
@@ -787,9 +794,15 @@ def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native s
             _executable_context_kernel(
                 context, binding, final, parts.answer, parts.states, parts.prior, parts.ledger
             )
+            checked = context
     candidate, result = _decision_candidate(base, parts, state_copy=durable_state)
-    step = None if candidate is None else encode_paper_step(base, candidate, parent)
-    return PaperDecisionCalculation(base, candidate, result, step)
+    return PaperDecisionCalculation(
+        base,
+        candidate,
+        result,
+        None if candidate is None else encode_paper_step(base, candidate, parent),
+        checked,
+    )
 
 
 def _paper_machine_rows(value: object) -> tuple[tuple[DispatchKey, str], ...]:
@@ -2465,10 +2478,7 @@ class NativePaperBackend:
         if work._backend is not self or work._owner._store is not self:  # noqa: SLF001 -- Exact registered work/backend joins before any native callback.
             raise InvalidCommit("native PAPER work belongs to another backend")
         self.check_metadata()
-        if type(work) is NativePaperWork:
-            NativePaperWork.check_prewrite(work)
-        else:
-            work.check(caller=False)
+        work.check(caller=False)
         self._verify()
         result = self._publish(work)
         self._verify()
@@ -2846,7 +2856,6 @@ def _make_system_execution_originals() -> tuple[
     for kind in (
         NativePaperWork,
         _WorkCapture,
-        _NativePaperMetadataStale,
         PaperDecisionCalculation,
         Stale,
         _Root,
@@ -2868,7 +2877,6 @@ def _make_system_execution_originals() -> tuple[
         for kind in (
             NativePaperWork,
             _WorkCapture,
-            _NativePaperMetadataStale,
             PaperDecisionCalculation,
             Stale,
             _Root,
@@ -3382,16 +3390,6 @@ def _make_operating_runtime_declaration() -> tuple[
 del _make_operating_runtime_declaration
 
 
-class _NativePaperMetadataStale(InvalidCommit):
-    """The original pre-write guard refused only a metadata successor; no write grant."""
-
-    __slots__ = ("capture", "current", "work")
-
-    def __init__(self, work: NativePaperWork, current: _Root) -> None:
-        super().__init__("native PAPER original decision metadata changed before write")
-        self.work, self.capture, self.current = work, work._capture, current  # noqa: SLF001 -- Original guard binds exact issued Work/capture.
-
-
 class NativePaperWork:
     """One actual caller Task/root operation, strongly retained by its native job."""
 
@@ -3422,7 +3420,8 @@ class NativePaperWork:
         ):
             raise InvalidCommit("native PAPER original task operation required")
         _stamp(expected)  # Original strict coordinates; retain original capture identity below.
-        before = owner._capture_root()  # noqa: SLF001 -- Exact original native owner/work custody.
+        # The Root and its durable financial coordinate at ONE moment (never a torn pair).
+        before, coordinate = owner._root_and_coordinate()  # noqa: SLF001 -- Exact original native owner/work custody.
         if (
             not (
                 unit is None
@@ -3454,26 +3453,31 @@ class NativePaperWork:
                 expiry.now_utc_ns,
             )
             or expiry.owner is not owner
-            or expiry.before is not before
+            or not same_financial_root(expiry.before, before)
             or expiry.task is not task
             or expiry.controller is not owner._clock_controller  # noqa: SLF001
             or expiry.clock is not owner._store._clock  # noqa: SLF001
             or expiry.configuration is not owner._configuration  # noqa: SLF001
         ):
             raise InvalidCommit("native PAPER expiry requires original issued clock cut")
+        current_root = before
+        before = before if expiry is None else expiry.before
         if entry is not None:
             from trader.risk.paper_prepared import _check_native_paper_entry  # noqa: PLC0415 -- Closed Risk module cycle completes before entry use.
 
             loan = _check_native_paper_entry(entry, caller=True)
             if (
                 loan.capture.repository is not owner
-                or loan.capture.root is not before
+                or type(loan.capture.root) is not _Root
+                or not same_financial_root(loan.capture.root, current_root)
+                or loan.capture.coordinate != coordinate
                 or loan.capture.task() is not task
                 or unit is not None
                 or expiry is not None
                 or initial_state is not None
             ):
                 raise InvalidCommit("native PAPER original entry loan required")
+            before = loan.capture.root
         journal_owners: tuple[object, ...] = ()
         if journal is not None:
             captured_journal = _check_native_paper_journal(journal, caller=True)
@@ -3482,7 +3486,8 @@ class NativePaperWork:
                 journal_actor is None
                 or journal_engine is None
                 or captured_journal.repository is not owner
-                or captured_journal.root is not before
+                or not same_financial_root(captured_journal.root, current_root)
+                or captured_journal.machine.publication_id != coordinate[1]
                 or captured_journal.task() is not task
                 or any(value is not None for value in (unit, expiry, initial_state, entry))
             ):
@@ -3491,6 +3496,7 @@ class NativePaperWork:
             # issuance values never hold a Task/actor cycle; actual work retains
             # its original actor, Engine and per-record witness through reap.
             journal_owners = (journal_actor, journal_engine, captured_journal.lease)
+            before = captured_journal.root
         system_owners: tuple[object, ...] = ()
         if system is not None:
             captured_system = _check_native_paper_system(system, caller=True)
@@ -3499,12 +3505,14 @@ class NativePaperWork:
                 actor is None
                 or engine is None
                 or captured_system.repository is not owner
-                or captured_system.root is not before
+                or not same_financial_root(captured_system.root, current_root)
+                or captured_system.machine.publication_id != coordinate[1]
                 or captured_system.task() is not task
                 or any(value is not None for value in (unit, expiry, initial_state, entry, journal))
             ):
                 raise InvalidCommit("PAPER_SYSTEM_SAME_ORIGINAL_WORK_REQUIRED")
             system_owners = (actor, engine, captured_system.lease)
+            before = captured_system.root
         self._system, self._system_owners = system, system_owners
         self._journal_owners = journal_owners
         self._journal = journal
@@ -3540,6 +3548,10 @@ class NativePaperWork:
         self._operating_deadline_ns = operating_deadline_ns
         self._operating_execution: tuple[object, ...] | None = None
         self._owner, self._before, self._task = owner, before, task
+        # The durable financial coordinate (risk digest, machine publication) at issuance: an
+        # ECONOMIC or JOURNAL FULL keeps the Root's financial fields but moves this.
+        self._coordinate = coordinate
+        self._accounted_coordinate: tuple[str, str | None] | None = None
         self._backend, self._config = owner._store, owner._configuration  # noqa: SLF001 -- Exact original native owner/work custody.
         self._clock = owner._store._clock  # noqa: SLF001 -- Exact original native owner/work custody.
         self._controller = owner._clock_controller  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -3901,11 +3913,6 @@ class NativePaperWork:
             or (caller and asyncio.current_task() is not self._task)
         ):
             raise InvalidCommit("native PAPER operation lifetime/root/task changed")
-        if self._accounted_root is not None and (
-            self._accounted_root.clock is not self._before.clock
-            or self._accounted_root.market is not self._before.market
-        ):
-            raise InvalidCommit("native PAPER observer clock/market was invalidated after FULL")
         if (
             self._capture.read_deadline_ns is not None
             and self._controller._clock.monotonic_ns() >= self._capture.read_deadline_ns  # noqa: SLF001 -- Original actual READ owner/Clock; bound only restricts.
@@ -3925,120 +3932,49 @@ class NativePaperWork:
 
         return owner._capture_root()  # noqa: SLF001 -- Read the current Root only after full lifetime/horizon checks.
 
-    def _metadata_stale(self, current: _Root) -> bool:
-        before = self._capture.before
-        return (
-            self._capture.kind is NativePaperWorkKind.DECISION
-            and self._capture.deadline_ns is not None
-            and self._accounted_root is None
-            and self._physical_commit is None
-            and type(current) is _Root
-            and type(before) is _Root
-            and current is not before
-            and type(current.head) is str
-            and type(before.head) is str
-            and current.head == before.head
-            and current.books is before.books
-            and current.receipts is before.receipts
-            and current.contexts is before.contexts
-            and current.records is before.records
-            and _require_owned_clock_publication(self._controller, self._owner, current.clock)
-        )
+    def coordinate_moved(self) -> bool:
+        """Whether the owner's durable financial coordinate moved since this Work's issuance
+        (or since its own accounted FULL). A clock, market or quality publication never moves
+        it; an ECONOMIC or JOURNAL FULL does even when the Root's financial fields stay."""
+        expected = self._coordinate if self._accounted_root is None else self._accounted_coordinate
+        return self._owner._financial_coordinate() != expected  # noqa: SLF001 -- Same issued owner.
 
     def check(self, *, caller: bool) -> None:
+        """Refuse a real financial race, never a volatile publication.
+
+        The current Root must carry the financial content (head, books, receipts, contexts,
+        records) of this Work's predecessor, or of its own accounted FULL. A non-READ Work also
+        requires its durable financial coordinate unchanged; a DECISION's coordinate is judged
+        by the Writer (a moved coordinate there is a no-effect Stale, not a revocation).
+        """
         _system_execution_originals()
         NativePaperWork._issued(self)
         current = NativePaperWork._check_lifetime(self, caller=caller)
-        if current is not (
-            self._before if self._accounted_root is None else self._accounted_root
-        ) and (
-            self._kind is not NativePaperWorkKind.READ
-            or type(current) is not _Root
-            or type(self._before) is not _Root
-            or type(current.head) is not str
-            or type(self._before.head) is not str
-            or current.head != self._before.head
-            or current.books is not self._before.books
-            or current.receipts is not self._before.receipts
-            or current.contexts is not self._before.contexts
-            or current.records is not self._before.records
-        ):
-            if NativePaperWork._metadata_stale(self, current):
-                raise _NativePaperMetadataStale(self, current)
-            raise InvalidCommit("native PAPER operation lifetime/root/task changed")
-
-    def check_prewrite(self) -> bool:
-        """Select only a no-effect Writer return after an actual strict guard refusal."""
-        _system_execution_originals()
-        NativePaperWork._issued(self)
-        try:
-            NativePaperWork.check(self, caller=False)
-        except _NativePaperMetadataStale as refusal:
-            if (
-                type(refusal) is not _NativePaperMetadataStale
-                or refusal.work is not self
-                or refusal.capture is not self._capture
-                or not NativePaperWork._metadata_stale(self, refusal.current)
-                or not NativePaperWork._metadata_stale(
-                    self, NativePaperWork._check_lifetime(self, caller=False)
-                )
-                or self._physical_result is not None
-                or self._publication is not None
-                or self._cut is not None
-            ):
-                raise InvalidCommit(
-                    "native PAPER original pre-write metadata refusal required"
-                ) from refusal
-            return True
-        return False
-
-    def stale_decision(self) -> PaperDecisionCalculation:
-        """Construct DATA only inside the original owned Writer's no-effect branch."""
-        _system_execution_originals()
-        NativePaperWork._issued(self)
-        current = NativePaperWork._check_lifetime(self, caller=False)
+        expected = self._before if self._accounted_root is None else self._accounted_root
         if (
-            not NativePaperWork._metadata_stale(self, current)
-            or self._physical_result is not None
-            or self._publication is not None
-            or self._cut is not None
+            type(current) is not _Root
+            or type(expected) is not _Root
+            or not same_financial_root(current, expected)
+            or (
+                self._kind is not NativePaperWorkKind.READ
+                and (
+                    self._kind is not NativePaperWorkKind.DECISION
+                    or self._accounted_root is not None
+                )
+                and NativePaperWork.coordinate_moved(self)
+            )
         ):
-            raise InvalidCommit("native PAPER unchanged pre-write metadata refusal required")
-        return PaperDecisionCalculation(
-            self._capture.before,
-            None,
-            Stale(self._owner._current(current, RiskBook.PAPER)),  # noqa: SLF001 -- Original current-stamp supplier authenticated in the same census.
-            None,
-        )
+            raise InvalidCommit("native PAPER operation lifetime/root/task changed")
 
     def check_returned(
         self, result: NativePaperPublicationResult | NativePaperSourceV2, *, caller: bool
-    ) -> bool:
+    ) -> None:
         """Authenticate an actual Store return; never grants permission to write."""
         _system_execution_originals()
         NativePaperWork._issued(self)
         self._backend.check_metadata()
         self._backend._returned(self, result)  # noqa: SLF001 -- Authenticate actual Store return before accepting result DATA.
-        try:
-            NativePaperWork.check(self, caller=caller)
-        except _NativePaperMetadataStale:
-            if (
-                self._capture.kind is not NativePaperWorkKind.DECISION
-                or type(result) is not PaperDecisionCalculation
-                or self._physical_result is not result
-                or result.before is not self._capture.before
-                or result.after is not None
-                or result.step is not None
-                or type(result.result) is not Stale
-                or self._physical_commit is not None
-                or self._accounted_root is not None
-                or not NativePaperWork._metadata_stale(
-                    self, NativePaperWork._check_lifetime(self, caller=caller)
-                )
-            ):
-                raise InvalidCommit("native PAPER actual no-effect Stale return required") from None
-            return True
-        return False
+        NativePaperWork.check(self, caller=caller)
 
 
 class NativePaperRiskRepository:
@@ -4113,6 +4049,28 @@ class NativePaperRiskRepository:
     def _capture_root(self) -> _Root:
         with self._publication:
             return self._root
+
+    def _financial_coordinate(self) -> tuple[str, str | None]:
+        """The durable financial coordinate: the risk digest and the machine publication.
+
+        Every financial FULL (risk, journal or economic) moves it; a clock, market or quality
+        publication never does. Scalar DATA: it grants nothing. Read under the publication
+        lock, the same lock every accounting install holds, so the pair is never torn (no
+        caller holds that lock: it is not reentrant).
+        """
+        with self._publication:
+            return self._coordinate_locked()
+
+    def _root_and_coordinate(self) -> tuple[_Root, tuple[str, str | None]]:
+        """The current Root and its durable financial coordinate, read at ONE moment under the
+        publication lock: an accounting install on the Writer thread cannot pair a Root from
+        before a fill with a coordinate from after it."""
+        with self._publication:
+            return self._root, self._coordinate_locked()
+
+    def _coordinate_locked(self) -> tuple[str, str | None]:
+        machine = self._machine_snapshot
+        return self._digest, None if machine is None else machine.publication_id
 
     def bind_publisher(self, publisher: NativePaperPublisher) -> None:
         if (
@@ -4304,6 +4262,7 @@ class NativePaperRiskRepository:
                 machine.dispatch_states,
             )
             work._accounted_root = installed  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            work._accounted_coordinate = (receipt.digest, machine.publication_id)  # noqa: SLF001 -- Same accounted FULL.
 
     def _account_economic_physical(self, receipt: object) -> None:
         """Install only an original Store ECONOMIC FULL, without renewing permission."""
@@ -4405,8 +4364,10 @@ class NativePaperRiskRepository:
                 or latest.records is not before.records
             ):
                 raise InvalidCommit("native PAPER economic physical predecessor changed")
-            # A NEW Root identity invalidates old task-scoped READ/configuration
-            # associations even though the audited financial risk graph is unchanged.
+            # The audited financial risk graph is unchanged (same content); the moved
+            # machine publication (the durable financial coordinate) is what invalidates a
+            # task-scoped READ/configuration observation taken before this fill
+            # (NativePaperConfigurationOwner: read_account_keys, check_executable).
             installed = _Root(
                 before.head,
                 before.books,
@@ -4503,6 +4464,7 @@ class NativePaperRiskRepository:
                 machine.dispatch_states,
             )
             work._accounted_root = installed  # noqa: SLF001 -- Actual registered FULL, not observer success.
+            work._accounted_coordinate = (receipt.digest, machine.publication_id)  # noqa: SLF001 -- Same accounted FULL.
 
     def _retire_journal_physical(
         self,
@@ -4586,10 +4548,9 @@ class NativePaperRiskRepository:
             result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.
             work._issued()  # noqa: SLF001 -- Original registered work/physical Store proof.
             backend._returned(work, result)  # noqa: SLF001 -- Original registered work/physical Store proof.
-            metadata_stale = NativePaperWork.check_returned(work, result, caller=True)
+            NativePaperWork.check_returned(work, result, caller=True)
             publisher.check(self)
-            if not metadata_stale:
-                self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+            self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
             if (
                 type(result) is not PaperDecisionCalculation
                 or result.before is not work._capture.before  # noqa: SLF001 -- Same immutable issued predecessor.
@@ -4886,8 +4847,8 @@ class NativePaperRiskRepository:
         now = RepositoryClock(self).now_utc_ns()
         if now is None:
             return None
-        if task is None or self._capture_root() is not before:
-            raise InvalidCommit("native PAPER expiry clock root changed")
+        if task is None or not same_financial_root(self._capture_root(), before):
+            raise InvalidCommit("native PAPER expiry financial root changed")
         # An unchanged original transition has no publication or grant to make.
         # Keep counted reservations and avoid issuing a no-op Writer lifetime.
         if not expire(_paper_root_book(before).ledger, now).changed:

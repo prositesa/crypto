@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import sys
 import threading
+from dataclasses import replace
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -188,7 +190,13 @@ def test_actual_held_read_retains_original_work_until_physical_retirement(  # no
                 with pytest.raises(TimeoutError):
                     await operation
             else:
-                repository.clock_source().invalidate()
+                # A REAL financial change of the Root while the read is held (a clock or
+                # market publication alone never refuses a READ: PRICE-MOVES-LIMIT-ORDERS-
+                # 20261119). Mutant: drop ``books`` from the content comparison -> RED.
+                with repository._publication:
+                    repository._root = replace(
+                        repository._root, books=MappingProxyType(dict(repository._root.books))
+                    )
                 assert repository._root is not root
             assert repository._works.get(work) is capture
             assert not _physical_reaped(runtime)

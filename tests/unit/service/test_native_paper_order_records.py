@@ -3007,7 +3007,6 @@ async def _observe_market_as_production(chain: _ControlledManualChain, deadline:
     book's reservations (a committed, not yet dispatched approval included) stay exactly as
     committed, never changed, released or invented."""
     case = chain.active.case
-    print("DIAG-H observe start", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
     machine = case.owner.machine_snapshot()
     before = case.owner.read(RiskBook.PAPER)
     if not machine.orders and not machine.dispatches and not machine.dispatch_states:
@@ -3018,9 +3017,7 @@ async def _observe_market_as_production(chain: _ControlledManualChain, deadline:
     assert before is not None
     assert after is not None
     assert after.ledger == before.ledger
-    print("DIAG-H observed", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
     await _refresh_reads_as_production(chain, deadline)
-    print("DIAG-H refreshed", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
 
 
 async def _refresh_reads_as_production(chain: _ControlledManualChain, deadline: int) -> None:
@@ -3089,7 +3086,6 @@ async def _submit_or_preserve_refusal(
             await chain.intake.evaluate(
                 chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
             )
-            print("DIAG-H evaluated", __import__("time").perf_counter_ns() // 1_000_000, flush=True)  # DIAG
             # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
             # observation right before the engine's recheck (and before each of its re-reads).
             await _observe_market_as_production(chain, deadline)

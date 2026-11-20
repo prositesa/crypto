@@ -2705,17 +2705,6 @@ class RiskEngine:
         except Exception:  # noqa: BLE001 - a prior that cannot be compared is not kept
             moved = True
         try:  # DIAG
-            _dnow = RepositoryClock(self._repository).now_utc_ns()
-            for _ditem in read.snapshot.ledger.items:
-                _dorig = _ditem.spec.original
-                print("DIAG-R reservation", _dorig.reservation_id == under.superseded,
-                      "valid_until_minus_now_ms=", None if _dnow is None else (_dorig.valid_until_utc_ns - _dnow) // 1_000_000,
-                      "valid_until_minus_packet_now_ms=", (_dorig.valid_until_utc_ns - read.packet.inputs.now_utc_ns) // 1_000_000,
-                      "prior_verdict_valid_until_minus_now_ms=", None if _dnow is None or prior.answer.verdict.valid_until_utc_ns is None else (prior.answer.verdict.valid_until_utc_ns - _dnow) // 1_000_000,
-                      flush=True)
-        except Exception as _dexc:  # noqa: BLE001  DIAG
-            print("DIAG-R reservation print failed", repr(_dexc)[:200], flush=True)
-        try:  # DIAG
             print("DIAG-R moved parts phase=", read.phase, "due=", self._due(read.snapshot.ledger, under), "moved=", _moved(original, prior, read.packet, read.snapshot), flush=True)
         except Exception as _dexc:  # noqa: BLE001  DIAG
             print("DIAG-R moved parts failed", repr(_dexc)[:200], flush=True)

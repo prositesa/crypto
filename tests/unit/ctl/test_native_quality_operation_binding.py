@@ -12,7 +12,6 @@ import trader.risk.market_source as controller
 from tests.unit.ctl import test_stage_a_wiring as prior
 from trader_domain.market_source import (
     _make_native_quality_operation_binding,
-    _NativeQualityLease,
     _NativeQualityOperations,
     _NativeQualityRun,
     _NativeQualityValidate,
@@ -29,9 +28,8 @@ if TYPE_CHECKING:
 def _originals() -> _NativeQualityOperations:
     return (
         bridge.BinanceMarketSource,
-        cast("_NativeQualityRun", bridge._NQ_RUN),
-        cast("_NativeQualityValidate", bridge._NQ_VALIDATE),
-        cast("_NativeQualityLease", bridge._NQ_LEASE),
+        cast("_NativeQualityRun", bridge.BinanceMarketSource._run_native_quality),
+        cast("_NativeQualityValidate", bridge.BinanceMarketSource._validate_native_quality_update),
     )
 
 
@@ -47,7 +45,7 @@ def test_empty_metadata_is_unavailable_and_exact_rebinding_is_idempotent() -> No
     assert read() is retained
 
 
-@pytest.mark.parametrize("position", [0, 1, 2, 3])
+@pytest.mark.parametrize("position", [0, 1, 2])
 def test_a_different_second_binding_refuses_and_keeps_the_first(position: int) -> None:
     bind, read = _make_native_quality_operation_binding()
     originals = _originals()
@@ -118,7 +116,8 @@ def test_lower_imports_and_initial_cas_have_no_upward_metadata_dispatch() -> Non
         for node in ast.walk(store)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
-    assert calls == {"native_check"}
+    # The install CAS judges only the claimed pass and the latest Root's own content.
+    assert calls == {"_market_blocked", "_native_candidate"}
     assert "_READ_NATIVE_QUALITY_OPERATIONS" not in calls
     assert "_BIND_NATIVE_QUALITY_OPERATIONS" not in calls
     assert not any(isinstance(n, ast.Import | ast.ImportFrom) for n in ast.walk(store))

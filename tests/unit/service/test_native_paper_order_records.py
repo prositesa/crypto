@@ -2997,6 +2997,16 @@ def _assert_installed_checkpoint_origin(
     assert chain.active.case.owner._capture_root() is root
 
 
+async def _observe_market_as_production(chain: _ControlledManualChain, deadline: int) -> None:
+    """NativePaperExecution._observe_market: a flat book observes, a book with orders refreshes."""
+    case = chain.active.case
+    machine = case.owner.machine_snapshot()
+    if not machine.orders and not machine.dispatches and not machine.dispatch_states:
+        await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+    else:
+        await case.financial.refresh_market(case.runtime, deadline_ns=deadline)
+
+
 def _published_mark_reception(
     chain: _ControlledManualChain, source: original_market_source.BinanceMarketSource
 ) -> int | None:
@@ -3043,14 +3053,13 @@ async def _submit_or_preserve_refusal(
     case = chain.active.case
     await _resume_declared_peer(chain)
     try:
-        machine = case.owner.machine_snapshot()
-        if not machine.orders and not machine.dispatches and not machine.dispatch_states:
-            await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
-        else:
-            await case.financial.refresh_market(case.runtime, deadline_ns=deadline)
+        await _observe_market_as_production(chain, deadline)
         await chain.intake.evaluate(
             chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
         )
+        # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
+        # observation right before the engine's recheck.
+        await _observe_market_as_production(chain, deadline)
         report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     finally:
         case.peer_quiet[0] = True

@@ -33,6 +33,7 @@ from trader_domain.risk_reservations import (
     ReservationPhase,
     ReservationSpec,
     empty_ledger,
+    expire,
     mark_dispatched,
     reserve,
 )
@@ -74,6 +75,17 @@ def _reserved() -> ReservationLedger:
 def test_a_book_with_only_a_committed_undispatched_reservation_is_observed_flat() -> None:
     _check(empty_ledger(RiskBook.PAPER))
     _check(_reserved())
+
+
+def test_a_never_dispatched_reservation_that_expired_is_still_observed_flat() -> None:
+    """Measured DIAG-PATHNEXT-8dbc6d80-B: the recheck's expiry tombstoned the approval's
+    never-dispatched reservation, and its fresh re-read observation was refused. The EXPIRED
+    tombstone carries no exposure; the observation leaves it exactly as committed."""
+    expired = expire(_reserved(), _ORIGINAL.valid_until_utc_ns)
+    assert expired.changed
+    (item,) = expired.ledger.items
+    assert item.phase is ReservationPhase.EXPIRED
+    _check(expired.ledger)
 
 
 def test_a_dispatched_reservation_is_still_refused_by_the_flat_path() -> None:

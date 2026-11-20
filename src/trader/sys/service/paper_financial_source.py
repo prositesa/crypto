@@ -808,13 +808,13 @@ def _source_inputs_valid(settings: object, store: object, market: object, keys: 
 
 def _only_committed_not_dispatched(ledger: ReservationLedger) -> bool:
     """OBSERVE-RESERVED-NOT-SENT-20261121: every reservation item (if any) is a committed
-    approval that was never dispatched: RESERVED, no order binding, no lifecycle event, no
-    expiry and no conflict. Anything sent, filled, expired or unknown is not flat."""
+    approval that was never dispatched: no order binding, no lifecycle event, no conflict, and
+    either still RESERVED or its EXPIRED tombstone (``expire`` tombstones only never-dispatched
+    RESERVED approvals; it carries no exposure). Anything sent, filled or unknown is not flat."""
     return all(
-        item.phase is ReservationPhase.RESERVED
+        item.phase in (ReservationPhase.RESERVED, ReservationPhase.EXPIRED)
         and item.binding is None
         and not item.events
-        and item.expired_at_ns is None
         and not item.conflicts
         for item in ledger.items
     )

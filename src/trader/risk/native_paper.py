@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import Enum
 from fractions import Fraction
-from functools import update_wrapper
+from functools import cache, update_wrapper
 from hashlib import sha256
 from operator import is_
 from sys import _getframe
@@ -314,6 +314,14 @@ def _paper_root_book(root: _Root) -> _Book:
     return book
 
 
+@cache
+def _prepared_decision_adapter() -> TypeAdapter[PreparedDecision]:
+    """ADAPTER-ONCE-20261121: the one TypeAdapter of PreparedDecision (a dataclass: each
+    construction generated its schema again, ~10 ms on the host per issued decision's
+    encode and per ``unit()`` read). It holds the schema only; every read validates in full."""
+    return TypeAdapter(PreparedDecision)
+
+
 def decode_paper_step(data: bytes) -> FinancialStep:
     """The checked step of these exact bytes.
 
@@ -412,10 +420,20 @@ class PaperRiskGraph:
 
     def prepare(self, data: bytes) -> PreparedStep:
         step = decode_paper_step(data)
-        if step.parent != self._head.digest:
+        head = self._head
+        if step.parent != head.digest:
             raise InvalidCommit("native PAPER step parent changed")
-        with _snapshot_replay_scope():
-            return _prepare_book_step(self._head.base(), step)
+
+        def full() -> PreparedStep:
+            with _snapshot_replay_scope():
+                return _prepare_book_step(head.base(), step)
+
+        # PREPARE-ONCE-PER-JOB-20261121 (measured DIAG-X86-PROF3-46bf1b39-B: one decision
+        # commit job prepared the same step on the same head 7 times, in its record append,
+        # publication check, audit-head check and post-FULL replay): inside one Writer job the
+        # step is checked once per exact (head digest, step bytes) and the frozen result reused.
+        # The head changes only through commit, which moves its digest. Outside a job: full.
+        return once_by_bytes("native_paper_prepared:" + head.digest, data, full)
 
     def check_journal_step(
         self,
@@ -3620,7 +3638,7 @@ class NativePaperWork:
             if unit is None
             else canonical_bytes(
                 loads_strict(
-                    TypeAdapter(PreparedDecision).dump_json(
+                    _prepared_decision_adapter().dump_json(
                         unit, warnings="error", exclude_computed_fields=True
                     )
                 )
@@ -3942,7 +3960,7 @@ class NativePaperWork:
             return self.entry(caller=False).capture.known
         if self._unit_json is None:
             raise InvalidCommit("native PAPER source read is not a decision")
-        return TypeAdapter(PreparedDecision).validate_json(self._unit_json, strict=True)
+        return _prepared_decision_adapter().validate_json(self._unit_json, strict=True)
 
     def _check_lifetime(self, *, caller: bool) -> _Root:
         _system_execution_originals()

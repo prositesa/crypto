@@ -79,6 +79,7 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Context, Decimal
 from enum import StrEnum
 from fractions import Fraction
+from functools import cache
 from itertools import pairwise
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Annotated, Final, Literal, Self, cast
@@ -2338,7 +2339,7 @@ class NativePaperSourceV2(_Input):
         if held is not None and held.text is text:
             return cast("ReservationLedger", held.ledger)
         raw = text.encode("ascii")
-        adapter = TypeAdapter(ReservationLedger)
+        adapter = _reservation_ledger_adapter()
         ledger = adapter.validate_json(raw, strict=True)
         if (
             type(ledger) is not ReservationLedger
@@ -2372,6 +2373,19 @@ class NativePaperSourceV2(_Input):
 
 
 NativePaperDataSource = NativePaperSource | NativePaperSourceV2
+
+
+@cache
+def _reservation_ledger_adapter() -> "TypeAdapter[ReservationLedger]":
+    """ADAPTER-ONCE-20261121: the one TypeAdapter of ReservationLedger (a dataclass, so each
+    construction generated its schema again: ~2.9 ms on the host; measured DIAG-X86-PROF3-
+    46bf1b39-B, 87 ledger reads and 91 adapter constructions in one decision commit job). The
+    adapter holds the schema only; every read still validates its exact bytes in full."""
+    from trader_domain.risk_reservations import (  # noqa: PLC0415 - avoid input/ledger cycle
+        ReservationLedger,
+    )
+
+    return TypeAdapter(ReservationLedger)
 
 
 class PaperPoolBalance(_Input):

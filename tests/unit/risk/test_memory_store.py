@@ -767,7 +767,7 @@ def test_failure_in_return_copy_before_publication_leaves_every_component_unchan
     unit = _unit(repo, case)
     before = _snapshot(repo)
 
-    def failing_copy(_: object) -> Any:
+    def failing_copy(_: object, **_options: object) -> Any:
         raise RuntimeError("explicit pre-publication copy failure")
 
     monkeypatch.setattr(memory_store, "_receipt", failing_copy)

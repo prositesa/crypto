@@ -406,6 +406,15 @@ class NativePaperFunding:
             not 0 <= current.mono_ns - cut.mono_ns <= age
             or tuple(_period(origin, key) for key in origin.keys) != cut.periods
         ):
+            __import__("sys").stderr.write(  # DIAG (temporary, to be reverted)
+                "DIAG-CUT-STALE cut_age_ms="
+                + str((current.mono_ns - cut.mono_ns) / 1e6)
+                + " max_ms="
+                + str(age / 1e6)
+                + " periods_equal="
+                + str(tuple(_period(origin, key) for key in origin.keys) == cut.periods)
+                + chr(10)
+            )
             raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
 
     def close(self) -> None:

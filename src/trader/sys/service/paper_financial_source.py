@@ -5358,37 +5358,6 @@ class NativePaperFinancialSource:
             )
         pending = pending_entry[0]
         NativePaperFinancialSource._operating_pending_issued(binding, captured.task, pending)
-        _diag_now = origin.clock.monotonic_ns()
-        _diag = [
-            name
-            for name, failed in (
-                ("revoked", pending.revoked),
-                ("error", pending.error is not None),
-                ("source", captured.source is not self),
-                ("runtime", binding.runtime() is not captured.runtime),
-                ("task_none", binding.task is None),
-                ("task", binding.task is not None and binding.task() is not captured.task),
-                ("repository", captured.repository is not work._owner),
-                ("before", captured.before is not work._before),
-                ("work_task", captured.task is not work._task),
-                ("writer", captured.writer is not writer),
-                ("controller", captured.controller is not work._controller),
-                ("clock_work", captured.clock is not work._clock),
-                ("clock_origin", captured.clock is not origin.clock),
-                ("config", captured.configuration is not work._config),
-                ("state", work._capture.operating_state is not cut),
-                ("deadline_eq", work._capture.operating_deadline_ns != captured.deadline_ns),
-                ("deadline", _diag_now >= captured.deadline_ns),
-                ("audit_conn", not _paper(binding).owner.audit_connection_is_owned(writer)),
-                ("venues", tuple(binding.venues) != captured.venues),
-            )
-            if failed
-        ]
-        if _diag:
-            raise NativePaperFinancialUnavailableError(
-                f"PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED DIAG {_diag} "
-                f"remaining_ns={captured.deadline_ns - _diag_now}"
-            )
         if (
             pending.revoked
             or pending.error is not None

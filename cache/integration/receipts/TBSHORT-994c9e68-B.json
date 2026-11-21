@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-adb014b32eef02ef5/_wf/pg-994c9e68",
+ "label": "TBSHORT-994c9e68-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "TBSHORT-994c9e68-B",
+  "--",
+  "tests/unit/scaffold"
+ ],
+ "before": {
+  "utc": "2026-11-21T16:19:58Z",
+  "head": "994c9e68787867d9b4bac9098f6dd1a3d38a10bc",
+  "tree": "3ae8e2b862326e79681af8e2db5c41abfe8885e3",
+  "status_porcelain": [],
+  "tracked_files": 2625,
+  "tracked_index_sha256": "a683e22f7e7a88c0301682254f1fd5ddee3a23325625a454f7f107daa885bc0a"
+ },
+ "after": {
+  "utc": "2026-11-21T16:26:28Z",
+  "head": "994c9e68787867d9b4bac9098f6dd1a3d38a10bc",
+  "tree": "3ae8e2b862326e79681af8e2db5c41abfe8885e3",
+  "status_porcelain": [],
+  "tracked_files": 2625,
+  "tracked_index_sha256": "a683e22f7e7a88c0301682254f1fd5ddee3a23325625a454f7f107daa885bc0a"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_executes_captured_b10_with_closed_project_dependencies",
+  "  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_rejects_git_head_change_before_return",
+  "  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_preserves_native_metadata_and_link_refusals",
+  "  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[creation]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[write]",
+  "  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[change]",
+  "  - failed: tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes",
+  "RED TBSHORT-994c9e68-B: pytest-B: 8 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

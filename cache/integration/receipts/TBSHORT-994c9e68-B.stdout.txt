@@ -1,0 +1,200 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold
+...............Timeout (0:02:00)!
+Thread 0x00007bea1c86e380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 225 in run_bounded
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 146 in run_under_seed
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 250 in test_every_property_test_passes_under_a_fixed_seed
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x00007bea1c86e380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 225 in run_bounded
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 146 in run_under_seed
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 250 in test_every_property_test_passes_under_a_fixed_seed
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+........................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+....................FF..FFFF............................................ [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 74%]
+...........................................F............................ [ 81%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+___ test_host_reader_executes_captured_b10_with_closed_project_dependencies ____
+tests/unit/scaffold/test_linux_gate_router.py:2531: in test_host_reader_executes_captured_b10_with_closed_project_dependencies
+    reader, head = gate._role_windows_artifact_reader()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3346: in _role_windows_artifact_reader
+    reader = _role_captured_helper(
+scripts/linux_gate.py:3324: in _role_captured_helper
+    exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<captured:scripts/deploy/build_image_context.py>:11: in <module>
+    ???
+scripts/linux_gate.py:3316: in owned_import
+    raise InfraError("installed-role captured helper dependency refused")
+E   scripts.linux_gate.InfraError: installed-role captured helper dependency refused
+____________ test_host_reader_rejects_git_head_change_before_return ____________
+tests/unit/scaffold/test_linux_gate_router.py:2555: in test_host_reader_rejects_git_head_change_before_return
+    with pytest.raises(gate.InfraError, match="Git identity changed"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'Git identity changed'
+E     Actual message: 'installed-role captured helper dependency refused'
+_________ test_host_reader_preserves_native_metadata_and_link_refusals _________
+tests/unit/scaffold/test_linux_gate_router.py:2575: in test_host_reader_preserves_native_metadata_and_link_refusals
+    reader, _head = gate._role_windows_artifact_reader()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3346: in _role_windows_artifact_reader
+    reader = _role_captured_helper(
+scripts/linux_gate.py:3324: in _role_captured_helper
+    exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<captured:scripts/deploy/build_image_context.py>:11: in <module>
+    ???
+scripts/linux_gate.py:3316: in owned_import
+    raise InfraError("installed-role captured helper dependency refused")
+E   scripts.linux_gate.InfraError: installed-role captured helper dependency refused
+__ test_host_reader_keeps_native_windows_metadata_change_detection[creation] ___
+tests/unit/scaffold/test_linux_gate_router.py:2592: in test_host_reader_keeps_native_windows_metadata_change_detection
+    reader, _head = gate._role_windows_artifact_reader()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3346: in _role_windows_artifact_reader
+    reader = _role_captured_helper(
+scripts/linux_gate.py:3324: in _role_captured_helper
+    exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<captured:scripts/deploy/build_image_context.py>:11: in <module>
+    ???
+scripts/linux_gate.py:3316: in owned_import
+    raise InfraError("installed-role captured helper dependency refused")
+E   scripts.linux_gate.InfraError: installed-role captured helper dependency refused
+____ test_host_reader_keeps_native_windows_metadata_change_detection[write] ____
+tests/unit/scaffold/test_linux_gate_router.py:2592: in test_host_reader_keeps_native_windows_metadata_change_detection
+    reader, _head = gate._role_windows_artifact_reader()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3346: in _role_windows_artifact_reader
+    reader = _role_captured_helper(
+scripts/linux_gate.py:3324: in _role_captured_helper
+    exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<captured:scripts/deploy/build_image_context.py>:11: in <module>
+    ???
+scripts/linux_gate.py:3316: in owned_import
+    raise InfraError("installed-role captured helper dependency refused")
+E   scripts.linux_gate.InfraError: installed-role captured helper dependency refused
+___ test_host_reader_keeps_native_windows_metadata_change_detection[change] ____
+tests/unit/scaffold/test_linux_gate_router.py:2592: in test_host_reader_keeps_native_windows_metadata_change_detection
+    reader, _head = gate._role_windows_artifact_reader()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3346: in _role_windows_artifact_reader
+    reader = _role_captured_helper(
+scripts/linux_gate.py:3324: in _role_captured_helper
+    exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<captured:scripts/deploy/build_image_context.py>:11: in <module>
+    ???
+scripts/linux_gate.py:3316: in owned_import
+    raise InfraError("installed-role captured helper dependency refused")
+E   scripts.linux_gate.InfraError: installed-role captured helper dependency refused
+__ test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes __
+tests/unit/scaffold/test_router_test_image.py:286: in test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes
+    assert ("AllowUsers", "trader") in product
+E   AssertionError: assert ('AllowUsers', 'trader') in [('Port', '22'), ('HostKey', '/etc/ssh/keys/ssh_host_ed25519_key'), ('HostKeyAlgorithms', 'ssh-ed25519'), ('KexAlgorithms', 'mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org'), ('Ciphers', 'chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com'), ('MACs', 'hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com'), ('AllowUsers', 'trader deploy'), ('PermitRootLogin', 'no'), ('AuthenticationMethods', 'publickey'), ('PubkeyAuthentication', 'yes'), ('PubkeyAcceptedAlgorithms', 'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521'), ('AuthorizedKeysFile', '/etc/ssh/authorized_keys/%u'), ('PasswordAuthentication', 'no'), ('KbdInteractiveAuthentication', 'no'), ('PermitEmptyPasswords', 'no'), ('HostbasedAuthentication', 'no'), ('GSSAPIAuthentication', 'no'), ('UsePAM', 'no'), ('StrictModes', 'yes'), ('PermitUserEnvironment', 'no'), ('PermitUserRC', 'no'), ('DisableForwarding', 'yes'), ('AllowAgentForwarding', 'no'), ('AllowTcpForwarding', 'no'), ('AllowStreamLocalForwarding', 'no'), ('X11Forwarding', 'no'), ('PermitTunnel', 'no'), ('GatewayPorts', 'no'), ('LoginGraceTime', '30'), ('MaxAuthTries', '3'), ('MaxStartups', '10:30:60'), ('ClientAliveInterval', '60'), ('ClientAliveCountMax', '3'), ('LogLevel', 'VERBOSE'), ('PrintMotd', 'no'), ('PrintLastLog', 'no'), ('DebianBanner', 'no'), ('SetEnv', 'LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 NPM_CONFIG_PREFIX=/home/trader/.local PATH=/home/trader/.local/bin:/usr/local/bin:/usr/bin:/bin'), ('Subsystem', 'sftp internal-sftp'), ('Match', 'User deploy'), ('ForceCommand', '/usr/local/sbin/trader-release'), ('PermitTTY', 'no'), ('DisableForwarding', 'yes')]
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_executes_captured_b10_with_closed_project_dependencies
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_rejects_git_head_change_before_return
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_preserves_native_metadata_and_link_refusals
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[creation]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[write]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[change]
+FAILED tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes
+7 failed, 1050 passed in 344.77s (0:05:44)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T16:20:02.126454+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 273212, "steps": {"snapshot": {"exit": 0, "seconds": 34.9, "tail": "{\"files\": 2626, \"directories\": 203, \"skipped\": 0}", "files": 2626, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 346.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 1050}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_executes_captured_b10_with_closed_project_dependencies", "kind": "failed", "fingerprint": "e2538dbe33f91ba8b220dd775e5ad30f51781de87d9dc2196d1d335c0086a3d2", "lines": ["E   scripts.linux_gate.InfraError: installed-role captured helper dependency refused"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_rejects_git_head_change_before_return", "kind": "failed", "fingerprint": "aa5a0e6a7354feba4bbbb6a99024be349b1f6063fb7add659aedd30cca123085", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'Git identity changed'", "E     Actual message: 'installed-role captured helper dependency refused'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_preserves_native_metadata_and_link_refusals", "kind": "failed", "fingerprint": "e2538dbe33f91ba8b220dd775e5ad30f51781de87d9dc2196d1d335c0086a3d2", "lines": ["E   scripts.linux_gate.InfraError: installed-role captured helper dependency refused"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[creation]", "kind": "failed", "fingerprint": "e2538dbe33f91ba8b220dd775e5ad30f51781de87d9dc2196d1d335c0086a3d2", "lines": ["E   scripts.linux_gate.InfraError: installed-role captured helper dependency refused"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[write]", "kind": "failed", "fingerprint": "e2538dbe33f91ba8b220dd775e5ad30f51781de87d9dc2196d1d335c0086a3d2", "lines": ["E   scripts.linux_gate.InfraError: installed-role captured helper dependency refused"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[change]", "kind": "failed", "fingerprint": "e2538dbe33f91ba8b220dd775e5ad30f51781de87d9dc2196d1d335c0086a3d2", "lines": ["E   scripts.linux_gate.InfraError: installed-role captured helper dependency refused"]}, {"id": "tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes", "kind": "failed", "fingerprint": "5ea45f63fcd17f65e58dc2f42655c19f772556121634304bed66c39c5cb31fe2", "lines": ["E   AssertionError: assert ('AllowUsers', 'trader') in [('Port', '22'), ('HostKey', '/etc/ssh/keys/ssh_host_ed25519_key'), ('HostKeyAlgorithms', 'ssh-ed25519'), ('KexAlgorithms', 'mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org'), ('Ciphers', 'chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com')"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_executes_captured_b10_with_closed_project_dependencies
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_rejects_git_head_change_before_return
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_preserves_native_metadata_and_link_refusals
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[creation]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[write]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[change]
+  - failed: tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes
+RED TBSHORT-994c9e68-B: pytest-B: 8 finding(s)

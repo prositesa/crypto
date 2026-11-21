@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-adb014b32eef02ef5/_wf/pg-ed918e6a",
+ "label": "TBSHORT-ed918e6a-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "TBSHORT-ed918e6a-B",
+  "--",
+  "tests/unit/scaffold"
+ ],
+ "before": {
+  "utc": "2026-11-21T16:22:30Z",
+  "head": "ed918e6a788e4b7cb883f0c67667586134b50530",
+  "tree": "5ec5eb7a842d963e822b7b6c109d8a0087aa09be",
+  "status_porcelain": [],
+  "tracked_files": 2491,
+  "tracked_index_sha256": "22cc2e34e03ffda1b1f50a36c8fc0807e9f143a518132724d680868df8989146"
+ },
+ "after": {
+  "utc": "2026-11-21T16:28:48Z",
+  "head": "ed918e6a788e4b7cb883f0c67667586134b50530",
+  "tree": "5ec5eb7a842d963e822b7b6c109d8a0087aa09be",
+  "status_porcelain": [],
+  "tracked_files": 2491,
+  "tracked_index_sha256": "22cc2e34e03ffda1b1f50a36c8fc0807e9f143a518132724d680868df8989146"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN TBSHORT-ed918e6a-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

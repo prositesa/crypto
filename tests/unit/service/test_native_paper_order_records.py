@@ -3128,33 +3128,47 @@ async def _refresh_reads_as_production(chain: _ControlledManualChain, deadline: 
     await _refresh_actual_manual_depth(chain.reads, key)
 
 
-def _published_mark_reception(
+def _published_receptions(
     chain: _ControlledManualChain, source: original_market_source.BinanceMarketSource
-) -> int | None:
-    """The Source root's own reception time of the intent key's stream mark (what funding reads)."""
+) -> tuple[int | None, int | None]:
+    """The Source root's own reception times of the intent key's stream mark (what funding
+    reads) and of its book top (what the book connection's silence and BOOK_TOP read)."""
     root = source._controller._repository._capture_root()
     market = root.market
     row = (
         None if market is None else market.observations.instruments.get(chain.intent.instrument_key)
     )
-    return None if row is None else row.snapshot.mark_received_mono_ns
+    if row is None:
+        return None, None
+    return row.snapshot.mark_received_mono_ns, row.snapshot.top_received_mono_ns
 
 
 async def _resume_declared_peer(chain: _ControlledManualChain) -> None:
-    """Resume the quiet declared peer and wait for its next published mark (bounded)."""
+    """Resume the quiet declared peer and wait for its next published mark AND book top.
+
+    Measured DIAG-NATIVE-RECOVERY-6617792e-B (trader-test): waiting for a mark alone let the
+    observation start while the quiet peer's book connection was still silent (no top frame
+    1.9 s after the resume, 3099 ms of connection silence against MD-01's 3000 ms, no loop block
+    over 500 ms), so the verdict refused CONNECTION_SILENT. A real venue keeps pushing both.
+    """
     case = chain.active.case
     # The plans' owner check encodes the policy; read the actual market source once.
     source = chain.plans._owned().market
-    before = _published_mark_reception(chain, source)
+    mark_before, top_before = _published_receptions(chain, source)
     case.peer_quiet[0] = False
     case.peer_emitting[0] = True
     clock = case.paper.owner.clock
     cutoff = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
     while True:
-        received = _published_mark_reception(chain, source)
-        if received is not None and (before is None or received > before):
+        mark, top = _published_receptions(chain, source)
+        if (
+            mark is not None
+            and top is not None
+            and (mark_before is None or mark > mark_before)
+            and (top_before is None or top > top_before)
+        ):
             return
-        assert clock.monotonic_ns() < cutoff, "the resumed peer published no new stream mark"
+        assert clock.monotonic_ns() < cutoff, "the resumed peer published no new mark and top"
         await asyncio.sleep(0.01)
 
 

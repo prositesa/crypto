@@ -964,7 +964,8 @@ D13_DEFAULTS: tuple[tuple[AnyKey, int], ...] = (
     (keys.DATA_MAX_AGE_MARK_MS, 4000),
     (keys.DATA_MAX_AGE_MARK_REST_MS, 6000),
     (keys.RECON_ACCOUNT_MAX_AGE_MS, 10_000),
-    (keys.RISK_GUARD_FACTS_MAX_AGE_MS, 10_000),  # user GUARD-AGE-10S-20261121 (was 3000)
+    # risk.guard.facts_max_age_ms: 10_000 since GUARD-AGE-10S-20261121, pinned by name in
+    # tests/unit/config/test_risk_keys.py OTHER_DEFAULTS.
     (keys.DATA_MAX_AGE_INSTRUMENT_SPEC_MS, 3_600_000),
 )
 """The registry defaults of the keys D13 reads, stated (milliseconds)."""

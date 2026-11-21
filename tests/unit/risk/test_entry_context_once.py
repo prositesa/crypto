@@ -62,13 +62,17 @@ def test_a_decision_still_replays_its_bytes_against_the_final_record(
     assert calls == ["replay:B:R1:A"]
 
 
-@pytest.mark.parametrize("kind", [NativePaperWorkKind.ENTRY, NativePaperWorkKind.DECISION])
-def test_a_receipt_without_its_context_or_records_still_refuses(
-    monkeypatch: pytest.MonkeyPatch, kind: NativePaperWorkKind
-) -> None:
-    calls = _counted(monkeypatch)
+def _refused(kind: NativePaperWorkKind) -> None:
     with pytest.raises(paper_config.PaperConfigurationUnavailable, match="context unavailable"):
         _call(kind, context=None, records=("R0",))
     with pytest.raises(paper_config.PaperConfigurationUnavailable, match="context unavailable"):
         _call(kind, records=())
+
+
+def test_a_receipt_without_its_context_or_records_still_refuses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = _counted(monkeypatch)
+    _refused(NativePaperWorkKind.ENTRY)
+    _refused(NativePaperWorkKind.DECISION)
     assert calls == []

@@ -964,7 +964,7 @@ D13_DEFAULTS: tuple[tuple[AnyKey, int], ...] = (
     (keys.DATA_MAX_AGE_MARK_MS, 4000),
     (keys.DATA_MAX_AGE_MARK_REST_MS, 6000),
     (keys.RECON_ACCOUNT_MAX_AGE_MS, 10_000),
-    (keys.RISK_GUARD_FACTS_MAX_AGE_MS, 3000),
+    (keys.RISK_GUARD_FACTS_MAX_AGE_MS, 10_000),  # user GUARD-AGE-10S-20261121 (was 3000)
     (keys.DATA_MAX_AGE_INSTRUMENT_SPEC_MS, 3_600_000),
 )
 """The registry defaults of the keys D13 reads, stated (milliseconds)."""
@@ -974,7 +974,8 @@ def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
     defaults: Settings,
 ) -> None:
     """From the default settings: the price age is the shorter mark age (4 s, not the REST
-    6 s), the operating age the shorter of the account and the guard-facts ages (3 s), the
+    6 s), the operating age the shorter of the account and the guard-facts ages (10 s each since
+    GUARD-AGE-10S-20261121; 3 s before), the
     schedule age the instrument metadata age (1 h) and the bracket age the shorter of it and
     the guard's tier-table age (1 h too), the slippages 20 and 15 bps, the integrity gate
     inactive with no age. Omitting ``unkeyed`` is stating exactly these."""
@@ -985,7 +986,7 @@ def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
         max_price_age_ns=4000 * MS,
         stop_slippage_bps=D(20),
         entry_slippage_bps=D(15),
-        operating_max_age_ns=3000 * MS,
+        operating_max_age_ns=10_000 * MS,
         bracket_max_age_ns=3_600_000 * MS,
         schedule_max_age_ns=3_600_000 * MS,
         integrity_enabled=False,

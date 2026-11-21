@@ -2345,7 +2345,7 @@ class RiskEngine:
         from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.
 
         from trader import diag_prof as _dp  # noqa: PLC0415 -- DIAG
-        _tok = _dp.start('decide_collect')
+        _tok = _dp.start('decide_collect', at=99)
         _t = _dp.now()
         if type(repository) is NativePaperRiskRepository:
             with suppress(Exception):

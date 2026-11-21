@@ -3146,6 +3146,7 @@ async def _resume_declared_peer(chain: _ControlledManualChain) -> None:
     # The plans' owner check encodes the policy; read the actual market source once.
     source = chain.plans._owned().market
     before = _published_mark_reception(chain, source)
+    __import__('sys').stderr.write('DIAGR %.1f peer_resume' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
     case.peer_quiet[0] = False
     case.peer_emitting[0] = True
     clock = case.paper.owner.clock
@@ -3153,6 +3154,7 @@ async def _resume_declared_peer(chain: _ControlledManualChain) -> None:
     while True:
         received = _published_mark_reception(chain, source)
         if received is not None and (before is None or received > before):
+            __import__('sys').stderr.write('DIAGR %.1f peer_mark_received' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
             return
         assert clock.monotonic_ns() < cutoff, "the resumed peer published no new stream mark"
         await asyncio.sleep(0.01)

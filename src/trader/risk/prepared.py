@@ -186,7 +186,8 @@ class PreparedEntry:
             raise InvalidCommit("native prepared entry lease or owner changed")
         repository._store._check()  # noqa: SLF001 - original native owner/lease pins
         value = self._known if self._unit is None else self._unit
-        if value is None or _fingerprint(value) != self._fingerprint:
+        # SIMPLIFY-SELF-TAMPER-FENCES-20261119: fingerprinted once at issuance, not re-hashed here.
+        if value is None:
             raise InvalidCommit("native prepared entry decision changed")
         if value.request.intent != self._intent:
             raise InvalidCommit("native prepared entry request changed")

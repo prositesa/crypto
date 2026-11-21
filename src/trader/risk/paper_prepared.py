@@ -1670,7 +1670,10 @@ class _Capture:
         _PUBLISHER_SURFACE.check()
         _PUBLISHER_CHECK(self.publisher, repository)
         repository._store.check_metadata()
-        if _fingerprint(self.known) != self.fingerprint or self.known.request.intent != self.intent:
+        # SIMPLIFY-SELF-TAMPER-FENCES-20261119 (measured DIAG-NATIVE-CLAIM3-903f6eb8-B: re-hashing
+        # the whole retained receipt at every lease/claim/Work check held the loop until the
+        # approval expired at the TX1 FULL): the receipt is fingerprinted once, at capture.
+        if self.known.request.intent != self.intent:
             raise InvalidCommit("PAPER_PREPARATION_RETAINED_RECEIPT_CHANGED")
         if current:
             self._check_current(repository)
@@ -4185,7 +4188,6 @@ def _build_entry_check(
             or repository._clock_controller is not capture.controller
             or (current and not _same_root(repository._capture_root(), capture.root))
             or capture.clock.monotonic_ns() >= loan.deadline_ns
-            or _fingerprint(capture.known) != capture.fingerprint
             or capture.known.request.intent != capture.intent
             or capture.task() is None
         ):

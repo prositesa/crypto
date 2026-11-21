@@ -1,0 +1,539 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_observe_once_per_submit.py tests/unit/risk/test_prepare_once_per_job.py tests/unit/risk/test_retry_observes_fresh.py tests/unit/risk/test_decode_step_once_per_job.py tests/unit/risk/test_native_paper_journal_kernel.py tests/unit/risk/test_paper_native_issuer.py tests/unit/service/test_fresh_facts_at_recheck.py tests/unit/service/test_default_paper_execution.py tests/unit/service/test_default_paper_full_path.py tests/unit/paper/test_validate_at_boundary.py tests/architecture tests/hardening tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database tests/unit/service/test_native_paper_order_records.py::test_expired_never_sent_reservation_resaves_the_economic_cut --tb=short
+..............................................................FF........ [  2%]
+.FF.F..FF.......F......F..................................F............. [  4%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+...........................F............................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+..............................................F......................... [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+..................................................F..................... [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+___________ test_recheck_after_a_slow_judge_uses_a_fresh_observation ___________
+tests/unit/service/test_fresh_facts_at_recheck.py:75: in test_recheck_after_a_slow_judge_uses_a_fresh_observation
+    verdict, calls = _run_submit(_Market(publishing=True))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_fresh_facts_at_recheck.py:71: in _run_submit
+    return asyncio.run(scenario()), calls
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_fresh_facts_at_recheck.py:66: in scenario
+    report = await NativePaperExecution._submit(
+src/trader/sys/service/paper_execution.py:524: in _submit
+    before_tx1=partial(self._observe_market_unless_current, deadline_ns),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_observe_market_unless_current'
+__________ test_a_genuinely_stale_market_still_refuses_at_the_recheck __________
+tests/unit/service/test_fresh_facts_at_recheck.py:81: in test_a_genuinely_stale_market_still_refuses_at_the_recheck
+    verdict, calls = _run_submit(_Market(publishing=False))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_fresh_facts_at_recheck.py:71: in _run_submit
+    return asyncio.run(scenario()), calls
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_fresh_facts_at_recheck.py:66: in scenario
+    report = await NativePaperExecution._submit(
+src/trader/sys/service/paper_execution.py:524: in _submit
+    before_tx1=partial(self._observe_market_unless_current, deadline_ns),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_observe_market_unless_current'
+_ test_actual_service_primary_submit_has_original_answer_and_unchanged_parent __
+tests/unit/service/test_default_paper_execution.py:620: in test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:607: in scenario
+    assert held.answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='e563a5256ca48ea07491d67ec2988c3d5a04596202f5169900bc9ecbb3a84c3e', derived_hash='983f5f42e96d47823c05c87f786eced068c7f5e13b5455f8f6a22541b2190411', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='26f6153256e8e09059f45ef2e7b63ac5d94d361e19232f71de77d5fd9b5569af', gates=GateReport(codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='e563a5256ca48ea07491d67ec2988c3d5a04596202f5169900bc9ecbb3a84c3e', derived_hash='983f5f42e96d47823c05c87f786eced068c7f5e13b5455f8f6a22541b2190411', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='26f6153256e8e09059f45ef2e7b63ac5d94d361e19232f71de77d5fd9b5569af', gates=GateReport(codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1795270705815372502), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='e563a5256ca48ea07491d67ec2988c3d5a04596202f5169900bc9ecbb3a84c3e', derived_hash='983f5f42e96d47823c05c87f786eced068c7f5e13b5455f8f6a22541b2190411', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='26f6153256e8e09059f45ef2e7b63ac5d94d361e19232f71de77d5fd9b5569af', gates=GateReport(codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+_____ test_original_settings_preparation_uses_same_retained_intake_parent ______
+tests/unit/service/test_default_paper_execution.py:661: in test_original_settings_preparation_uses_same_retained_intake_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:634: in scenario
+    outcome = await service.prepare_settings(intent, deadline_ns=deadline)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:806: in prepare_settings
+    return await owner.prepare_settings(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:545: in prepare_settings
+    return await self._retain(self._prepare_settings(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:497: in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:552: in _prepare_settings
+    return await self._settings.prepare(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_settings.py:218: in prepare
+    inputs = await records.begin_settings(intent, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:256: in begin_settings
+    await read(owner.state.plans, intent, deadline_ns=deadline_ns),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_plans.py:435: in setting_inputs
+    raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED")
+E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED
+____ test_detached_request_failure_remains_until_original_close_consumes_it ____
+tests/unit/service/test_default_paper_execution.py:767: in test_detached_request_failure_remains_until_original_close_consumes_it
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:762: in scenario
+    await _detached_failure_scenario(tmp_path, monkeypatch, failure, ledgers)
+tests/unit/service/test_default_paper_execution.py:727: in _detached_failure_scenario
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:221: in __aexit__
+    await anext(self.gen)
+tests/unit/service/test_default_paper_execution.py:111: in _owner_case
+    await service.close()
+src/trader/sys/service/paper_service.py:895: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:880: in _close
+    raise errors[0]
+tests/unit/service/test_default_paper_execution.py:748: in _detached_failure_scenario
+    await asyncio.shield(retained)
+src/trader/sys/service/paper_execution.py:540: in _evaluate
+    await self._observe_market(deadline_ns)
+src/trader/sys/service/paper_execution.py:439: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2259: in observe_flat_market
+    return outcome.value
+tests/unit/service/test_default_paper_execution.py:706: in returned
+    raise error
+E   RuntimeError: actual detached original MARKET failure
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 RuntimeError exception in shielded future
+future: <Task finished name='Task-878' coro=<NativePaperExecution._evaluate() done, defined at /work/src/trader/sys/service/paper_execution.py:537> exception=RuntimeError('actual detached original MARKET failure')>
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_execution.py", line 540, in _evaluate
+    await self._observe_market(deadline_ns)
+  File "/work/src/trader/sys/service/paper_execution.py", line 439, in _observe_market
+    result = await self._financial.observe_flat_market(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self._runtime, deadline_ns=deadline_ns
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2259, in observe_flat_market
+    return outcome.value
+  File "/work/tests/unit/service/test_default_paper_execution.py", line 706, in returned
+    raise error
+RuntimeError: actual detached original MARKET failure
+_ test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED] _
+tests/unit/service/test_default_paper_execution.py:1079: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9
+    run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:985: in _leave_original_restart_row
+    pytest.raises(asyncio.CancelledError),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE CancelledError
+_ test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT] _
+tests/unit/service/test_default_paper_execution.py:1079: in test_original_service_recovers_same_file_created_and_holds_sent_before_s9
+    run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:985: in _leave_original_restart_row
+    pytest.raises(asyncio.CancelledError),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE CancelledError
+_____ test_default_paper_ioc_expiry_restores_same_physical_terminal_state ______
+tests/unit/service/test_default_paper_full_path.py:317: in test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_full_path.py:292: in scenario
+    settings_result = await owner.prepare_paper_settings(
+src/trader/sys/service/execution_bootstrap.py:456: in prepare_paper_settings
+    return await operations.prepare_settings(service, intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:806: in prepare_settings
+    return await owner.prepare_settings(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:545: in prepare_settings
+    return await self._retain(self._prepare_settings(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:497: in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:552: in _prepare_settings
+    return await self._settings.prepare(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_settings.py:218: in prepare
+    inputs = await records.begin_settings(intent, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:256: in begin_settings
+    await read(owner.state.plans, intent, deadline_ns=deadline_ns),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_plans.py:435: in setting_inputs
+    raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED")
+E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED
+_____ test_the_risk_ledger_text_is_validated_once_and_a_changed_text_again _____
+tests/unit/paper/test_validate_at_boundary.py:98: in test_the_risk_ledger_text_is_validated_once_and_a_changed_text_again
+    assert len(validations) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+___ test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter ___
+tests/architecture/test_ctl_risk_scope.py:501: in test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+    code, loaded = _runtime_probe(
+tests/architecture/test_ctl_risk_scope.py:463: in _runtime_probe
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: Traceback (most recent call last):
+E       File "<string>", line 12, in <module>
+E         assert result_code==0,(result_code,out,err,wiring.results)
+E                ^^^^^^^^^^^^^^
+E     AssertionError: (3, 'RISK CHECK (dry run; nothing sent or stored)\nguard facts: OFFLINE (dry run)\nbook: PAPER\ndecision: REJECTED\ncodes: RISK.CALC_FAILURE\nbinding constraint: none\n  quantity                    unknown\n  notional USD                unknown\n  effective leverage          unknown\n  margin                      unknown\n  liquidation price estimate  unknown\n  liquidation distance        unknown\n  required liquidation distance unknown\nrequest weight used: 184\n', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='e5fbea87aeb6ae1fb4adad83a09064ae00ee795cc8c72e444fc4178e05a56cd0', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))), used_request_weight=184, public_data_gaps=(), guard_note='guard facts: OFFLINE (dry run)')])
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', "import json, sys\nsys.path[:0] = ['/work/src', '/work']\nresult_code = 0\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\nwith TemporaryDirectory() as directory:\n    path=Path(directory)/'intent.json'\n    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n    wiring=ScenarioRiskWiring()\n    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),'--wait-s','10','--equity','10000'])\n    assert result_code==0,(result_code,out,err,wiring.results)\n    assert wiring.runtime is not None and wiring.hub is not None\n    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n\nprint('CTL_RISK_CLOSURE=' + json.dumps([result_code, sorted(sys.modules)]))\n"], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 12, in <module>\n    assert result_code==0,(result_code,out,err,wiring.results)\n           ^^^^^^^^^^^^^^\nAssertionError: (3, \'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.CALC_FAILURE\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  liquidation distance        unknown\\n  required liquidation distance unknown\\nrequest weight used: 184\\n\', \'\', [CheckResult(verdict=RiskVerdict(intent_id=\'ti_J02WC314PP7HE3S7PNVZS58E0F\', book=<RiskBook.PAPER: \'PAPER\'>, venue=<ContractVenue.USD_M: \'USD_M\'>, effect=<IntentEffect.RISK_INCREASING: \'RISK_INCREASING\'>, decision=<VerdictDecision.REJECTED: \'REJECTED\'>, reason_codes=(<RiskCode.CALC_FAILURE: \'RISK.CALC_FAILURE\'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash=\'e5fbea87aeb6ae1fb4adad83a09064ae00ee795cc8c72e444fc4178e05a56cd0\', derived_hash=None, engine_version=\'p4-r11-preview\', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: \'RISK.CALC_FAILURE\'>,), notes=(\'DRY_RUN_FAULT/collection: fault identity hash, not source evidence\',))), used_request_weight=184, public_data_gaps=(), guard_note=\'guard facts: OFFLINE (dry run)\')])\n').returncode
+___________________ test_the_real_tree_keeps_every_contract ____________________
+tests/architecture/test_import_contracts.py:172: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 815 files, 8658 dependencies.
+E     --------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters KEPT
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: credential backends stay within the admin package KEPT
+E     AR-D-01: core sub-packages form no import cycle BROKEN
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite BROKEN
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the four venue adapters do not import each other KEPT
+E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E     AR-SB-01: the safe box imports no trader package KEPT
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E     AR-B-01: cipher and KDF primitives stay in admin KEPT
+E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E     AR-P-05: protection and reconciliation never call the risk engine KEPT
+E     AR-P-05: only the service composes the private Binance faces KEPT
+E     AR-P-05: simulation and paper never reach Binance or a database BROKEN
+E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E     AR-B-10: the Core brain stays within its declared import boundary KEPT
+E     AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E     AR-P-10: plans import only their own package and L0 ports KEPT
+E     AR-P-10: only the service composes intelligence and plans KEPT
+E     
+E     Contracts: 29 kept, 3 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-D-01: core sub-packages form no import cycle
+E     -----------------------------------------------
+E     
+E     No cycles are allowed in trader.
+E     It could be made acyclic by removing 1 dependency:
+E     
+E     - .risk -> .store (1 import)
+E     
+E     AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).
+E     
+E     AR-P-04: the risk engine imports no other core package and no satellite
+E     -----------------------------------------------------------------------
+E     
+E     trader.risk is not allowed to import trader.store:
+E     
+E     -   trader.risk.paper_prepared -> trader.store.runtime (l.38)
+E     
+E     
+E     AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.
+E     
+E     AR-P-05: simulation and paper never reach Binance or a database
+E     ---------------------------------------------------------------
+E     
+E     trader.adapters.paper is not allowed to import sqlite3:
+E     
+E     -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.164, l.3544, l.3950, l.4596, l.4607, l.4859)
+E         trader.risk.paper_prepared -> trader.store.runtime (l.38)
+E         trader.store.runtime -> sqlite3 (l.11)
+E     
+E     
+E     P5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.
+E     
+E     LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'BROKEN', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'BROKEN', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'KEPT'}, files=815, edges=8658, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 815 files, 8658 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle BROKEN\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database BROKEN\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 29 kept, 3 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-D-01: core sub-packages form no import cycle\n-----------------------------------------------\n\nNo cycles are allowed in trader.\nIt could be made acyclic by removing 1 dependency:\n\n- .risk -> .store (1 import)\n\nAR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).\n\nAR-P-04: the risk engine imports no other core package and no satellite\n-----------------------------------------------------------------------\n\ntrader.risk is not allowed to import trader.store:\n\n-   trader.risk.paper_prepared -> trader.store.runtime (l.38)\n\n\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\n\nAR-P-05: simulation and paper never reach Binance or a database\n---------------------------------------------------------------\n\ntrader.adapters.paper is not allowed to import sqlite3:\n\n-   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.164, l.3544, l.3950, l.4596, l.4607, l.4859)\n    trader.risk.paper_prepared -> trader.store.runtime (l.38)\n    trader.store.runtime -> sqlite3 (l.11)\n\n\nP5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+_________ test_no_import_time_side_effect_and_no_mutable_global_in_src _________
+tests/architecture/test_tripwires.py:1266: in test_no_import_time_side_effect_and_no_mutable_global_in_src
+    assert _render(scan_files(scan_import_time_state, SRC_CODE)) == []
+E   AssertionError: assert ['src/trader/adapters/paper/state.py:203 [HYG-1] Delete at module level', 'src/trader/admin/ctl/virtual_account.py:1504 [HYG-1] Raise at module level', 'src/trader/admin/ctl/virtual_account.py:1564 [HYG-1] Delete at module level', 'src/trader/admin/ctl/virtual_account.py:2832 [HYG-1] AugAssign at module level', 'src/trader/execution/settings_writes.py:441 [HYG-1] Delete at module level', 'src/trader/execution/settings_writes.py:495 [HYG-1] Delete at module level', 'src/trader/recon/recovery.py:886 [HYG-1] Delete at module level', 'src/trader/risk/__init__.py:210 [HYG-1] Delete at module level', 'src/trader/risk/engine.py:3902 [HYG-1] Delete at module level', 'src/trader/risk/engine.py:4100 [HYG-1] Delete at module level', 'src/trader/risk/engine.py:4138 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:1181 [HYG-1] For at module level', 'src/trader/risk/native_paper.py:2446 [HYG-1] statement runs at import', 'src/trader/risk/native_paper.py:3468 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:5691 [HYG-1] Raise at module level', 'src/trader/risk/native_paper.py:5982 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:6099 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:6676 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:6738 [HYG-1] statement runs at import', 'src/trader/risk/native_paper.py:7419 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:7425 [HYG-1] Raise at module level', 'src/trader/risk/native_paper.py:7431 [HYG-1] Raise at module level', 'src/trader/risk/native_paper.py:7444 [HYG-1] Raise at module level', 'src/trader/risk/native_paper.py:7445 [HYG-1] For at module level', 'src/trader/risk/native_paper.py:7449 [HYG-1] For at module level', 'src/trader/risk/native_paper.py:7474 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:1879 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:1890 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:1987 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:1993 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:2006 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:2007 [HYG-1] For at module level', 'src/trader/risk/paper_prepared.py:2011 [HYG-1] For at module level', 'src/trader/risk/paper_prepared.py:2040 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:2048 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:2056 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:2057 [HYG-1] For at module level', 'src/trader/risk/paper_prepared.py:2082 [HYG-1] statement runs at import', 'src/trader/risk/paper_prepared.py:2086 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:3347 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:4512 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:4513 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:4567 [HYG-1] Delete at module level', 'src/trader/store/repos/paper.py:950 [HYG-1] Delete at module level', 'src/trader/store/repos/paper.py:6585 [HYG-1] Delete at module level', 'src/trader/store/repos/paper.py:6586 [HYG-1] Delete at module level', 'src/trader/store/repos/paper.py:6587 [HYG-1] Delete at module level', 'src/trader/store/repos/paper.py:6648 [HYG-1] statement runs at import', 'src/trader/store/repos/paper_risk.py:1979 [HYG-1] Delete at module level', 'src/trader/store/runtime.py:1002 [HYG-1] Raise at module level', 'src/trader/store/runtime.py:1034 [HYG-1] Raise at module level', 'src/trader/store/runtime.py:1044 [HYG-1] Raise at module level', 'src/trader/store/runtime.py:1045 [HYG-1] For at module level', 'src/trader/store/runtime.py:1048 [HYG-1] For at module level', 'src/trader/sys/service/paper_entry_publication.py:45 [HYG-1] Raise at module level', 'src/trader/sys/service/paper_entry_publication.py:46 [HYG-1] statement runs at import', 'src/trader/sys/service/paper_entry_publication.py:49 [HYG-1] Raise at module level', 'src/trader/sys/service/paper_financial_source.py:240 [HYG-2] mutable global _FUNDING', 'src/trader/sys/service/paper_funding.py:427 [HYG-2] mutable global _OWNER_METHODS', 'src/trader/sys/service/paper_plans.py:105 [HYG-1] Raise at module level', 'src/trader/sys/service/paper_plans.py:106 [HYG-1] statement runs at import', 'src/trader/sys/service/paper_plans.py:1398 [HYG-1] Delete at module level', 'src/trader/sys/service/paper_protection_source.py:159 [HYG-2] mutable global _ORIGINS', 'src/trader/sys/service/paper_protection_source.py:160 [HYG-2] mutable global _STAGES', 'src/trader/sys/service/paper_protection_source.py:1450 [HYG-2] mutable global _RECEIVER_QUERIES', 'src/trader/sys/service/paper_recovery.py:1000 [HYG-1] statement runs at import', 'src/trader/sys/service/paper_recovery.py:1008 [HYG-1] Delete at module level', 'src/trader/sys/service/paper_runtime.py:1141 [HYG-1] statement runs at import', 'src/trader/sys/service/paper_service.py:2594 [HYG-1] statement runs at import', 'src/trader_domain/exec_plan.py:900 [HYG-1] Delete at module level', 'src/trader_domain/exec_plan.py:940 [HYG-1] Delete at module level', 'src/trader_domain/risk_evaluate.py:4211 [HYG-1] Delete at module level', 'src/trader_domain/risk_evaluate.py:4251 [HYG-1] Delete at module level'] == []
+E     
+E     Left contains 73 more items, first extra item: 'src/trader/adapters/paper/state.py:203 [HYG-1] Delete at module level'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/adapters/paper/state.py:203 [HYG-1] Delete at module level',
+E     +     'src/trader/admin/ctl/virtual_account.py:1504 [HYG-1] Raise at module '
+E     +     'level',
+E     +     'src/trader/admin/ctl/virtual_account.py:1564 [HYG-1] Delete at module '
+E     +     'level',
+E     +     'src/trader/admin/ctl/virtual_account.py:2832 [HYG-1] AugAssign at module '
+E     +     'level',
+E     +     'src/trader/execution/settings_writes.py:441 [HYG-1] Delete at module '
+E     +     'level',
+E     +     'src/trader/execution/settings_writes.py:495 [HYG-1] Delete at module '
+E     +     'level',
+E     +     'src/trader/recon/recovery.py:886 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/__init__.py:210 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/engine.py:3902 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/engine.py:4100 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/engine.py:4138 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/native_paper.py:1181 [HYG-1] For at module level',
+E     +     'src/trader/risk/native_paper.py:2446 [HYG-1] statement runs at import',
+E     +     'src/trader/risk/native_paper.py:3468 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/native_paper.py:5691 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/native_paper.py:5982 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/native_paper.py:6099 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/native_paper.py:6676 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/native_paper.py:6738 [HYG-1] statement runs at import',
+E     +     'src/trader/risk/native_paper.py:7419 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/native_paper.py:7425 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/native_paper.py:7431 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/native_paper.py:7444 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/native_paper.py:7445 [HYG-1] For at module level',
+E     +     'src/trader/risk/native_paper.py:7449 [HYG-1] For at module level',
+E     +     'src/trader/risk/native_paper.py:7474 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/paper_prepared.py:1879 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/paper_prepared.py:1890 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/paper_prepared.py:1987 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/paper_prepared.py:1993 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/paper_prepared.py:2006 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/paper_prepared.py:2007 [HYG-1] For at module level',
+E     +     'src/trader/risk/paper_prepared.py:2011 [HYG-1] For at module level',
+E     +     'src/trader/risk/paper_prepared.py:2040 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/paper_prepared.py:2048 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/paper_prepared.py:2056 [HYG-1] Raise at module level',
+E     +     'src/trader/risk/paper_prepared.py:2057 [HYG-1] For at module level',
+E     +     'src/trader/risk/paper_prepared.py:2082 [HYG-1] statement runs at import',
+E     +     'src/trader/risk/paper_prepared.py:2086 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/paper_prepared.py:3347 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/paper_prepared.py:4512 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/paper_prepared.py:4513 [HYG-1] Delete at module level',
+E     +     'src/trader/risk/paper_prepared.py:4567 [HYG-1] Delete at module level',
+E     +     'src/trader/store/repos/paper.py:950 [HYG-1] Delete at module level',
+E     +     'src/trader/store/repos/paper.py:6585 [HYG-1] Delete at module level',
+E     +     'src/trader/store/repos/paper.py:6586 [HYG-1] Delete at module level',
+E     +     'src/trader/store/repos/paper.py:6587 [HYG-1] Delete at module level',
+E     +     'src/trader/store/repos/paper.py:6648 [HYG-1] statement runs at import',
+E     +     'src/trader/store/repos/paper_risk.py:1979 [HYG-1] Delete at module level',
+E     +     'src/trader/store/runtime.py:1002 [HYG-1] Raise at module level',
+E     +     'src/trader/store/runtime.py:1034 [HYG-1] Raise at module level',
+E     +     'src/trader/store/runtime.py:1044 [HYG-1] Raise at module level',
+E     +     'src/trader/store/runtime.py:1045 [HYG-1] For at module level',
+E     +     'src/trader/store/runtime.py:1048 [HYG-1] For at module level',
+E     +     'src/trader/sys/service/paper_entry_publication.py:45 [HYG-1] Raise at '
+E     +     'module level',
+E     +     'src/trader/sys/service/paper_entry_publication.py:46 [HYG-1] statement '
+E     +     'runs at import',
+E     +     'src/trader/sys/service/paper_entry_publication.py:49 [HYG-1] Raise at '
+E     +     'module level',
+E     +     'src/trader/sys/service/paper_financial_source.py:240 [HYG-2] mutable '
+E     +     'global _FUNDING',
+E     +     'src/trader/sys/service/paper_funding.py:427 [HYG-2] mutable global '
+E     +     '_OWNER_METHODS',
+E     +     'src/trader/sys/service/paper_plans.py:105 [HYG-1] Raise at module level',
+E     +     'src/trader/sys/service/paper_plans.py:106 [HYG-1] statement runs at '
+E     +     'import',
+E     +     'src/trader/sys/service/paper_plans.py:1398 [HYG-1] Delete at module level',
+E     +     'src/trader/sys/service/paper_protection_source.py:159 [HYG-2] mutable '
+E     +     'global _ORIGINS',
+E     +     'src/trader/sys/service/paper_protection_source.py:160 [HYG-2] mutable '
+E     +     'global _STAGES',
+E     +     'src/trader/sys/service/paper_protection_source.py:1450 [HYG-2] mutable '
+E     +     'global _RECEIVER_QUERIES',
+E     +     'src/trader/sys/service/paper_recovery.py:1000 [HYG-1] statement runs at '
+E     +     'import',
+E     +     'src/trader/sys/service/paper_recovery.py:1008 [HYG-1] Delete at module '
+E     +     'level',
+E     +     'src/trader/sys/service/paper_runtime.py:1141 [HYG-1] statement runs at '
+E     +     'import',
+E     +     'src/trader/sys/service/paper_service.py:2594 [HYG-1] statement runs at '
+E     +     'import',
+E     +     'src/trader_domain/exec_plan.py:900 [HYG-1] Delete at module level',
+E     +     'src/trader_domain/exec_plan.py:940 [HYG-1] Delete at module level',
+E     +     'src/trader_domain/risk_evaluate.py:4211 [HYG-1] Delete at module level',
+E     +     'src/trader_domain/risk_evaluate.py:4251 [HYG-1] Delete at module level',
+E     + ]
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+tests/architecture/test_venue_static.py:1099: in test_every_binary_branch_over_the_segments_is_listed_and_guarded
+    assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E   AssertionError: assert ['src/trader/marketdata/session.py:951 [VEN-1] unlisted branch in MarketHub.quote_statistics_24h_snapshot'] == []
+E     
+E     Left contains one more item: 'src/trader/marketdata/session.py:951 [VEN-1] unlisted branch in MarketHub.quote_statistics_24h_snapshot'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/marketdata/session.py:951 [VEN-1] unlisted branch in '
+E     +     'MarketHub.quote_statistics_24h_snapshot',
+E     + ]
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_fresh_facts_at_recheck.py::test_recheck_after_a_slow_judge_uses_a_fresh_observation
+FAILED tests/unit/service/test_fresh_facts_at_recheck.py::test_a_genuinely_stale_market_still_refuses_at_the_recheck
+FAILED tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent
+FAILED tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+FAILED tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+FAILED tests/unit/paper/test_validate_at_boundary.py::test_the_risk_ledger_text_is_validated_once_and_a_changed_text_again
+FAILED tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+FAILED tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+13 failed, 2948 passed in 2645.17s (0:44:05)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T14:14:57.899368+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 1546516, "steps": {"snapshot": {"exit": 0, "seconds": 41.7, "tail": "{\"files\": 2626, \"directories\": 203, \"skipped\": 0}", "files": 2626, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2653.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 13, "passed": 2948}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_fresh_facts_at_recheck.py::test_recheck_after_a_slow_judge_uses_a_fresh_observation", "kind": "failed", "fingerprint": "1b1fd77715c8c9879e80f6201a9e90aff24c28d02f5f355ccd5c212822a55013", "lines": ["E   AttributeError: 'types.SimpleNamespace' object has no attribute '_observe_market_unless_current'"]}, {"id": "tests/unit/service/test_fresh_facts_at_recheck.py::test_a_genuinely_stale_market_still_refuses_at_the_recheck", "kind": "failed", "fingerprint": "1b1fd77715c8c9879e80f6201a9e90aff24c28d02f5f355ccd5c212822a55013", "lines": ["E   AttributeError: 'types.SimpleNamespace' object has no attribute '_observe_market_unless_current'"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent", "kind": "failed", "fingerprint": "e1aca17c30bcfae3f06120310e6163bbf365db7db8bcf0ba8240f7555bc2b37d", "lines": ["E   AssertionError: assert None is not None", "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED", "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent", "kind": "failed", "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7", "lines": ["E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it", "kind": "failed", "fingerprint": "964a7da70d75445d81e6ac5cfc4d436aad156a16dbc4f5ec776f4350a3b8e153", "lines": ["E   RuntimeError: actual detached original MARKET failure"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]", "kind": "failed", "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3", "lines": ["E   Failed: DID NOT RAISE CancelledError"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]", "kind": "failed", "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3", "lines": ["E   Failed: DID NOT RAISE CancelledError"]}, {"id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state", "kind": "failed", "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7", "lines": ["E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"]}, {"id": "tests/unit/paper/test_validate_at_boundary.py::test_the_risk_ledger_text_is_validated_once_and_a_changed_text_again", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter", "kind": "failed", "fingerprint": "c65aa2a8e149a5ce05ee2c8aed7e00759cf27731f92be3b68b947454e0efe8aa", "lines": ["E   AssertionError: Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         assert result_code==0,(result_code,out,err,wiring.results)", "E                ^^^^^^^^^^^^^^", "E     AssertionError: (3, 'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.CALC_FAILURE\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  liquidation d", "E", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['/work/src', '/work']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nwith TemporaryDirectory() as directory:\\n    path=Path(directory)/'intent.json'\\n    path."]}, {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "b301766c01880f0690a16d58f87eb4cdfb17e980ab0bf9ac3c3b9212e827f777", "lines": ["E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 815 files, 8658 dependencies.", "E     --------------------------------------", "E", "E     AR-R-01: satellite processes never import the process core KEPT", "E     AR-R-01: satellite processes do not import each other KEPT", "E     AR-D-01: trader_domain (L0) imports no other project package KEPT", "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E     AR-R-01: engines never import adapters KEPT", "E     AR-R-01: SQL lives in the store package only KEPT", "E     AR-B-01: credential backends stay within the admin package KEPT", "E     AR-D-01: core sub-packages form no import cycle BROKEN", "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E     AR-D-06: only the transport package speaks WebSocket KEPT", "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E     AR-P-04: the risk engine imports no other core package and no satellite BROKEN", "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E     AR-MV: the four venue adapters do not import each other KEPT", "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E     AR-SB-01: the safe box imports no trader package KEPT", "E     AR-SB-02: no trader package imports the safe box KEPT", "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E     AR-B-01: cipher and KDF primitives stay in admin KEPT", "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E     AR-P-05: protection and reconciliation never call the risk engine KEPT", "E     AR-P-05: only the service composes the private Binance faces KEPT", "E     AR-P-05: simulation and paper never reach Binance or a database BROKEN", "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E     AR-B-10: the Core brain stays within its declared import boundary KEPT", "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E     AR-P-10: plans import only their own package and L0 ports KEPT", "E     AR-P-10: only the service composes intelligence and plans KEPT", "E", "E     Contracts: 29 kept, 3 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-D-01: core sub-packages form no import cycle", "E     -----------------------------------------------", "E", "E     No cycles are allowed in trader.", "E     It could be made acyclic by removing 1 dependency:", "E", "E     - .risk -> .store (1 import)", "E", "E     AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).", "E", "E     AR-P-04: the risk engine imports no other core package and no satellite", "E     -----------------------------------------------------------------------", "E", "E     trader.risk is not allowed to import trader.store:", "E", "E     -   trader.risk.paper_prepared -> trader.store.runtime (l.38)", "E", "E", "E     AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. ", "E", "E     AR-P-05: simulation and paper never reach Binance or a database", "E     ---------------------------------------------------------------", "E", "E     trader.adapters.paper is not allowed to import sqlite3:", "E", "E     -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)", "E         trader.risk.native_paper -> trader.risk.paper_prepared (l.164, l.3544, l.3950, l.4596, l.4607, l.4859)", "E         trader.risk.paper_prepared -> trader.store.runtime (l.38)", "E         trader.store.runtime -> sqlite3 (l.11)", "E", "E"]}, {"id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src", "kind": "failed", "fingerprint": "ed8e9fb4e12a1f8ae572f62f01281c1b2061fcf62365e2622aa3dd0127b00f6a", "lines": ["E   AssertionError: assert ['src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level', 'src/trader/admin/ctl/virtual_account.py:N [HYG-1] Raise at module level', 'src/trader/admin/ctl/virtual_account.py:N [HYG-1] Delete at module level', 'src/trader/admin/ctl/virtual_account.py:N [HYG-1] AugAssign at module level', 'src/trader/execution/settings_writes.py:N [HYG-1] Delete at module lev", "E", "E     Left contains 73 more items, first extra item: 'src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/admin/ctl/virtual_account.py:N [HYG-1] Raise at module '", "E     +     'level',", "E     +     'src/trader/admin/ctl/virtual_account.py:N [HYG-1] Delete at module '", "E     +     'level',", "E     +     'src/trader/admin/ctl/virtual_account.py:N [HYG-1] AugAssign at module '", "E     +     'level',", "E     +     'src/trader/execution/settings_writes.py:N [HYG-1] Delete at module '", "E     +     'level',", "E     +     'src/trader/execution/settings_writes.py:N [HYG-1] Delete at module '", "E     +     'level',", "E     +     'src/trader/recon/recovery.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/__init__.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/engine.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/engine.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/engine.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] For at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] statement runs at import',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] statement runs at import',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] For at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] For at module level',", "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] For at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] For at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] For at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] statement runs at import',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/store/repos/paper.py:N [HYG-1] statement runs at import',", "E     +     'src/trader/store/repos/paper_risk.py:N [HYG-1] Delete at module level',", "E     +     'src/trader/store/runtime.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/store/runtime.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/store/runtime.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/store/runtime.py:N [HYG-1] For at module level',", "E     +     'src/trader/store/runtime.py:N [HYG-1] For at module level',", "E     +     'src/trader/sys/service/paper_entry_publication.py:N [HYG-1] Raise at '", "E     +     'module level',", "E     +     'src/trader/sys/service/paper_entry_publication.py:N [HYG-1] statement '", "E     +     'runs at import',", "E     +     'src/trader/sys/service/paper_entry_publication.py:N [HYG-1] Raise at '", "E     +     'module level',", "E     +     'src/trader/sys/service/paper_financial_source.py:N [HYG-2] mutable '", "E     +     'global _FUNDING',", "E     +     'src/trader/sys/service/paper_funding.py:N [HYG-2] mutable global '", "E     +     '_OWNER_METHODS',", "E     +     'src/trader/sys/service/paper_plans.py:N [HYG-1] Raise at module level',", "E     +     'src/trader/sys/service/paper_plans.py:N [HYG-1] statement runs at '", "E     +     'import',", "E     +     'src/trader/sys/service/paper_plans.py:N [HYG-1] Delete at module level',"]}, {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "4c66214e5bc0c7ec149abaaf70b8948cc1658130d333f42cb2fdfb0484c257bf", "lines": ["E   AssertionError: assert ['src/trader/marketdata/session.py:N [VEN-1] unlisted branch in MarketHub.quote_statistics_24h_snapshot'] == []", "E", "E     Left contains one more item: 'src/trader/marketdata/session.py:N [VEN-1] unlisted branch in MarketHub.quote_statistics_24h_snapshot'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/marketdata/session.py:N [VEN-1] unlisted branch in '", "E     +     'MarketHub.quote_statistics_24h_snapshot',", "E     + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_fresh_facts_at_recheck.py::test_recheck_after_a_slow_judge_uses_a_fresh_observation
+  - failed: tests/unit/service/test_fresh_facts_at_recheck.py::test_a_genuinely_stale_market_still_refuses_at_the_recheck
+  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent
+  - failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+  - failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+  - failed: tests/unit/paper/test_validate_at_boundary.py::test_the_risk_ledger_text_is_validated_once_and_a_changed_text_again
+  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+RED PATHNEXT-025ba157-B: pytest-B: 14 finding(s)

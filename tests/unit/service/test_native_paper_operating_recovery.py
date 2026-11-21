@@ -508,9 +508,15 @@ async def _reopen_completed_not_sent(
         assert recovered.event_ids[:-1] == expected.event_ids
 
 
+@pytest.mark.parametrize("diag_round", [1, 2])  # DIAG (temporary, to be reverted)
 def test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, diag_round: int
 ) -> None:
+    import tracemalloc  # noqa: PLC0415 -- DIAG: allocation traceback of a leaked transport
+
+    del diag_round
+    tracemalloc.start(40)
+
     async def scenario() -> _CompletedNotSent:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,

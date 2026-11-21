@@ -2757,6 +2757,7 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             order = chain.records.order(key)
             assert order is not None
             assert order.state is OrderState.SENT
+            pytest.fail("DIAG TX1+TX2 reached\n" + "".join(_DIAG_OUT), pytrace=False)  # DIAG
             after = active.case.owner.machine_snapshot()
             assert after.publication_id != before.publication_id
             assert after.risk_digest == active.case.owner._digest
@@ -2792,19 +2793,7 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             assert active.case.owner.machine_snapshot() is after
             assert await _actual_paper_risk_events(active) == events
 
-    import traceback as _dtb  # noqa: PLC0415 DIAG
-
-    try:  # DIAG: no long traceback (its argument reprs of the huge graph starved trader-test)
-        asyncio.run(scenario())
-    except (Exception, asyncio.CancelledError) as exc:  # DIAG
-        pytest.fail(
-            "DIAG test failed:\n"
-            + "".join(_dtb.format_exception(exc))[-8000:]
-            + "\n"
-            + "".join(_DIAG_OUT),
-            pytrace=False,
-        )
-    pytest.fail("DIAG test passed (TX1+TX2)\n" + "".join(_DIAG_OUT), pytrace=False)  # DIAG
+    asyncio.run(scenario())
 
 
 async def _actual_paper_risk_events(

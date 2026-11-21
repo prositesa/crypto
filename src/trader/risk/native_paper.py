@@ -325,7 +325,7 @@ def decode_paper_step(data: bytes) -> FinancialStep:
     """
     if type(data) is not bytes:
         raise InvalidCommit("native PAPER step bytes are not canonical")
-    return _decode_paper_step_full(data)
+    return once_by_bytes("native_paper_step", data, lambda: _decode_paper_step_full(data))
 
 
 def _decode_paper_step_full(data: bytes) -> FinancialStep:

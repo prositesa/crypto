@@ -990,6 +990,7 @@ def evaluate(  # noqa: PLR0913 - the six operands, the prior and the AGGREGATE s
     ``aggregate`` adds the AGGREGATE layer (module docstring): a risk-increasing intent is
     approved only within both layers. A reduction never reads it (INV-20).
     """
+    __import__('sys').stderr.write('DIAGE %.1f evaluate callers=' % (__import__('time').monotonic_ns() / 1e6) + ' < '.join(f.name for f in __import__('traceback').extract_stack(limit=6)[-6:-1][::-1]) + chr(10))  # DIAG
     effect = classify_effect(intent, inputs)
     if effect is IntentEffect.RISK_REDUCING:
         codes = () if reduce_only_valid(intent, inputs) else (RiskCode.REDUCE_ONLY_REQUIRED,)

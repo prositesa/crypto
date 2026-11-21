@@ -2371,9 +2371,11 @@ class RiskEngine:
             if stage != "snapshot" and _moved_since(repository, original.book, seen):
                 return _RETRY
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
+        __import__('sys').stderr.write('DIAGB %.1f collected' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
         if _moved_since(repository, original.book, seen):
             return _RETRY
         step = self._judge(original, packet, expected)
+        __import__('sys').stderr.write('DIAGB %.1f judged' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
         if _moved_since(repository, original.book, seen):
             return _RETRY
         return step
@@ -2427,6 +2429,7 @@ class RiskEngine:
                     dry_run=False,
                     reservation_id=self._reservation_id(original, expected),
                 )
+            __import__('sys').stderr.write('DIAGB %.1f judge_view' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
             answer = evaluate(
                 original,
                 view.inputs,
@@ -2437,6 +2440,7 @@ class RiskEngine:
                 prior=None,
                 aggregate=view.aggregate,
             )
+            __import__('sys').stderr.write('DIAGB %.1f judge_evaluated' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
             stage = "record"
             return self._unit(original, view, derived, policy, answer, expected, under)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
@@ -2482,7 +2486,9 @@ class RiskEngine:
                 or not _verified(original, view, limits, state, derived, checked, answer)
             ):
                 return _Plain(_refused(answer, RiskCode.CALC_FAILURE), at, cited, under)
+        __import__('sys').stderr.write('DIAGB %.1f unit_verified' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
         final, binding, context = self._record_of(original, view, derived, policy, answer, expected)
+        __import__('sys').stderr.write('DIAGB %.1f unit_recorded' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
         spec = None
         ledger = view.ledger
         if answer.approval is not None:
@@ -2546,7 +2552,9 @@ class RiskEngine:
                     record_at_utc_ns=at,
                     aggregate=view.aggregate,
                 )
+                __import__('sys').stderr.write('DIAGB %.1f record_captured' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
                 final = context.cited_record()
+                __import__('sys').stderr.write('DIAGB %.1f record_cited' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
                 binding = ContextBinding(
                     context.to_bytes(), context.context_hash, release, final.record_hash
                 )

@@ -5,9 +5,10 @@ The actual ``RiskEngine._judge`` runs on recording stand-ins for its two synchro
 durable byte string is built (validated) once, so the decision context's own
 to_bytes/from_bytes round trips reuse one validation of the native source
 (tests/unit/paper/test_financial_job_scope.py proves a job validates each cut once and never
-skips the check). Between the stages the judge yields once to the event loop, so another
-task runs there and no single block holds the loop for the whole judge.
-RED if a stage stops entering its scope, or if the yield between the stages is removed.
+skips the check). Between the stages the judge yields one real tick to the event loop, so a
+timer already due (the MD-08 loop-lag ticker) runs there and no single block holds the loop for
+the whole judge. RED if a stage stops entering its scope, or if the yield between the stages is
+removed or becomes asyncio.sleep(0) (which resumes the judge before the due timer).
 """
 
 from __future__ import annotations
@@ -49,21 +50,18 @@ def test_each_judge_stage_validates_once_inside_itself_with_one_yield_between() 
     owner = SimpleNamespace(_judge_evaluation=evaluation, _judge_record=record)
 
     async def scenario() -> object:
-        async def other() -> None:
-            events.append("other task")
-
-        task = asyncio.get_running_loop().create_task(other())
-        step = await RiskEngine._judge(
+        # A timer already due when the evaluation ends (as the MD-08 loop-lag ticker is):
+        # asyncio.sleep(0) would resume the judge before it; a real tick lets it run first.
+        asyncio.get_running_loop().call_later(0, events.append, "timer")
+        return await RiskEngine._judge(
             cast("RiskEngine", owner),
             cast("TradeIntent", "intent"),
             cast("PreviewPacket", "packet"),
             cast("AdmissionStamp", "stamp"),
         )
-        await task
-        return step
 
     assert asyncio.run(scenario()) == "unit"
-    assert events == ["evaluation", "other task", "record"]
+    assert events == ["evaluation", "timer", "record"]
     assert builds == ["evaluation", "record"]
     stage_uses("outside")
     assert builds == ["evaluation", "record", "outside", "outside", "outside"]

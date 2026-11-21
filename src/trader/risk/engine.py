@@ -693,6 +693,16 @@ class _View:
     aggregate: AggregateContext | None = None
 
 
+_STAGE_YIELD_S: Final = 0.001
+"""One real tick between two synchronous decision stages (ONE-EVALUATION-AND-YIELD-20261121).
+
+asyncio.sleep(0) resumes this task before the timers and I/O that became ready meanwhile
+(measured DIAG-NATIVE-BLOCK-d223b68f-B: one 1453 ms loop block still spanned the collection
+tail, the evaluation and the record), so the MD-08 loop-lag ticker never ran between the
+stages; a 1 ms timer lets every expired timer and ready I/O run first. Never used in a loop.
+"""
+
+
 @dataclass(frozen=True, slots=True)
 class _Evaluated:
     """The judge's evaluated stage, recorded by its next stage after one yield."""
@@ -2387,7 +2397,7 @@ class RiskEngine:
         if _moved_since(repository, original.book, seen):
             return _RETRY
         # ONE-EVALUATION-AND-YIELD-20261121: the collection and the judge are separate stages.
-        await asyncio.sleep(0)
+        await asyncio.sleep(_STAGE_YIELD_S)
         step = await self._judge(original, packet, expected)
         if _moved_since(repository, original.book, seen):
             return _RETRY
@@ -2413,7 +2423,7 @@ class RiskEngine:
             evaluated = self._judge_evaluation(original, packet, expected, under)
         if not isinstance(evaluated, _Evaluated):
             return evaluated
-        await asyncio.sleep(0)
+        await asyncio.sleep(_STAGE_YIELD_S)
         with financial_job_scope():
             return self._judge_record(original, evaluated, expected, under)
 

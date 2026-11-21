@@ -4341,7 +4341,8 @@ class PaperRepository:
         same instant, nothing re-stamped) with the reservation ledger the STEP produces, so the
         saved cut's undispatched margin matches the risk ledger. This Writer's own new rows are
         then replayed in the same transaction so the STEP publishes after the paired ECONOMIC
-        publication; the caller drops the verified replay if the transaction does not commit.
+        publication; that replay is never left trusted, so the next sync replays fully whether
+        the transaction commits or rolls back.
         """
         saved, cut = self._financial_saved, self._financial_cut
         if saved is None or cut is None or not writer.transaction_active:

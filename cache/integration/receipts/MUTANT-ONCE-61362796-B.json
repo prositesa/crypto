@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a190f57d191745ef7\\_wf\\pg-61362796",
+ "label": "MUTANT-ONCE-61362796-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-ONCE-61362796-B",
+  "--",
+  "tests/unit/service/test_observe_once_per_submit.py",
+  "tests/unit/risk/test_prepare_once_per_job.py",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-21T13:57:28Z",
+  "head": "613627969c2ceb9946a17b5a07f5c93a146166ec",
+  "tree": "4a7f9f5e8e6df7c146b27958e6091fb282aabcd5",
+  "status_porcelain": [],
+  "tracked_files": 2625,
+  "tracked_index_sha256": "fc171efb670d81c494b75b3462e3c509dd3ee6b94c942e91f95d79ac8583124c"
+ },
+ "after": {
+  "utc": "2026-11-21T13:59:14Z",
+  "head": "613627969c2ceb9946a17b5a07f5c93a146166ec",
+  "tree": "4a7f9f5e8e6df7c146b27958e6091fb282aabcd5",
+  "status_porcelain": [],
+  "tracked_files": 2625,
+  "tracked_index_sha256": "fc171efb670d81c494b75b3462e3c509dd3ee6b94c942e91f95d79ac8583124c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_observe_once_per_submit.py::test_tx1_after_the_facts_aged_takes_a_fresh_observation",
+  "  - failed: tests/unit/service/test_observe_once_per_submit.py::test_a_genuinely_stale_market_still_refuses_at_tx1",
+  "  - failed: tests/unit/service/test_observe_once_per_submit.py::test_the_predicate_needs_a_market_cut_a_known_time_and_an_unmoved_coordinate",
+  "  - failed: tests/unit/service/test_observe_once_per_submit.py::test_the_submit_gives_the_tx1_plan_the_reusing_observation",
+  "  - failed: tests/unit/risk/test_prepare_once_per_job.py::test_one_job_prepares_each_step_once_per_head",
+  "  - failed: tests/unit/risk/test_prepare_once_per_job.py::test_each_schema_has_one_adapter_and_every_read_uses_it",
+  "RED MUTANT-ONCE-61362796-B: pytest-B: 7 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

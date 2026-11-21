@@ -1,0 +1,67 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_observe_once_per_submit.py tests/unit/risk/test_prepare_once_per_job.py --tb=line
+.F.FF.FF.F                                                               [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ['tx1_read'] == ['observe', 'tx1_read']
+      
+      At index 0 diff: 'tx1_read' != 'observe'
+      Right contains one more item: 'tx1_read'
+      
+      Full diff:
+        [
+      -     'observe',
+            'tx1_read',
+        ]
+/work/tests/unit/service/test_observe_once_per_submit.py:114: AssertionError: assert ['tx1_read'] == ['observe', 'tx1_read']
+E   AssertionError: assert ['tx1_read'] == ['observe', 'tx1_read']
+      
+      At index 0 diff: 'tx1_read' != 'observe'
+      Right contains one more item: 'tx1_read'
+      
+      Full diff:
+        [
+      -     'observe',
+            'tx1_read',
+        ]
+/work/tests/unit/service/test_observe_once_per_submit.py:128: AssertionError: assert ['tx1_read'] == ['observe', 'tx1_read']
+E   AssertionError: assert not True
+     +  where True = observation_current(namespace(transition=namespace(operation='MARKET', utc_ns=50000000000)), ((50000000000 + 10000000000) + 1), 10000000000, unmoved=True)
+     +    where namespace(transition=namespace(operation='MARKET', utc_ns=50000000000)) = _saved(50000000000)
+/work/tests/unit/service/test_observe_once_per_submit.py:135: AssertionError: assert not True
+E   AssertionError: assert {} == {'before_tx1': 'partial(self._observe_market_unless_current, deadline_ns)'}
+      
+      Right contains 1 more item:
+      {'before_tx1': 'partial(self._observe_market_unless_current, deadline_ns)'}
+      
+      Full diff:
+      + {}
+      - {
+      -     'before_tx1': 'partial(self._observe_market_unless_current, deadline_ns)',
+      - }
+/work/tests/unit/service/test_observe_once_per_submit.py:176: AssertionError: assert {} == {'before_tx1': 'partial(self._observe_market_unless_current, deadline_ns)'}
+E   AssertionError: assert ('prepared', 'base-of-head-1', b'step-1') is ('prepared', 'base-of-head-1', b'step-1')
+     +  where ('prepared', 'base-of-head-1', b'step-1') = prepare(b'step-1')
+     +    where prepare = <trader.risk.native_paper.PaperRiskGraph object at 0x7222829956a0>.prepare
+/work/tests/unit/risk/test_prepare_once_per_job.py:56: AssertionError: assert ('prepared', 'base-of-head-1', b'step-1') is ('prepared', 'base-of-head-1', b'step-1')
+E   AssertionError: assert '_reservation_ledger_adapter' in ['text.encode', 'TypeAdapter', 'adapter.validate_json', '_ValidatedLedger', 'cast', 'ValueError', 'type', 'canonical_bytes', 'loads_strict', 'adapter.dump_json']
+     +  where ['text.encode', 'TypeAdapter', 'adapter.validate_json', '_ValidatedLedger', 'cast', 'ValueError', 'type', 'canonical_bytes', 'loads_strict', 'adapter.dump_json'] = <function test_each_schema_has_one_adapter_and_every_read_uses_it.<locals>.calls at 0x72228296f480>(<function NativePaperSourceV2.reservation_ledger at 0x7222851905c0>)
+/work/tests/unit/risk/test_prepare_once_per_job.py:92: AssertionError: assert '_reservation_ledger_adapter' in ['text.encode', 'TypeAdapter', 'adapter.validate_json', '_ValidatedLedger', 'cast', 'ValueError', 'type', 'canonical_bytes', 'loads_strict', 'adapter.dump_json']
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_observe_once_per_submit.py::test_tx1_after_the_facts_aged_takes_a_fresh_observation
+FAILED tests/unit/service/test_observe_once_per_submit.py::test_a_genuinely_stale_market_still_refuses_at_tx1
+FAILED tests/unit/service/test_observe_once_per_submit.py::test_the_predicate_needs_a_market_cut_a_known_time_and_an_unmoved_coordinate
+FAILED tests/unit/service/test_observe_once_per_submit.py::test_the_submit_gives_the_tx1_plan_the_reusing_observation
+FAILED tests/unit/risk/test_prepare_once_per_job.py::test_one_job_prepares_each_step_once_per_head
+FAILED tests/unit/risk/test_prepare_once_per_job.py::test_each_schema_has_one_adapter_and_every_read_uses_it
+6 failed, 4 passed in 2.49s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T13:57:31.942020+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 155252, "steps": {"snapshot": {"exit": 0, "seconds": 93.3, "tail": "{\"files\": 2626, \"directories\": 203, \"skipped\": 0}", "files": 2626, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_observe_once_per_submit.py::test_tx1_after_the_facts_aged_takes_a_fresh_observation", "kind": "failed", "fingerprint": "24a21b1246d4ac81145eb4da9ed6d6307a345f5ef4df4ba2b36457eae69050bb", "lines": ["E   AssertionError: assert ['tx1_read'] == ['observe', 'tx1_read']"]}, {"id": "tests/unit/service/test_observe_once_per_submit.py::test_a_genuinely_stale_market_still_refuses_at_tx1", "kind": "failed", "fingerprint": "24a21b1246d4ac81145eb4da9ed6d6307a345f5ef4df4ba2b36457eae69050bb", "lines": ["E   AssertionError: assert ['tx1_read'] == ['observe', 'tx1_read']"]}, {"id": "tests/unit/service/test_observe_once_per_submit.py::test_the_predicate_needs_a_market_cut_a_known_time_and_an_unmoved_coordinate", "kind": "failed", "fingerprint": "d1d6b2a7afed141bf90c27ebaa4723d17d39ca198fdfdaa42382a69a22ee0389", "lines": ["E   AssertionError: assert not True"]}, {"id": "tests/unit/service/test_observe_once_per_submit.py::test_the_submit_gives_the_tx1_plan_the_reusing_observation", "kind": "failed", "fingerprint": "18a8714f42755a759b88125a81bd688647714c6194bd4f10784deaa9b42df36f", "lines": ["E   AssertionError: assert {} == {'before_tx1': 'partial(self._observe_market_unless_current, deadline_ns)'}"]}, {"id": "tests/unit/risk/test_prepare_once_per_job.py::test_one_job_prepares_each_step_once_per_head", "kind": "failed", "fingerprint": "1a749711b5d3aa93de57beb681af391abc21b334ed347f6ff1f01bc87719c4a3", "lines": ["E   AssertionError: assert ('prepared', 'base-of-head-1', b'step-1') is ('prepared', 'base-of-head-1', b'step-1')"]}, {"id": "tests/unit/risk/test_prepare_once_per_job.py::test_each_schema_has_one_adapter_and_every_read_uses_it", "kind": "failed", "fingerprint": "0eba417466b951470ec85d1c1541500ceb4d7b531b0e0c5b934622c040e1ce4f", "lines": ["E   AssertionError: assert '_reservation_ledger_adapter' in ['text.encode', 'TypeAdapter', 'adapter.validate_json', '_ValidatedLedger', 'cast', 'ValueError', 'type', 'canonical_bytes', 'loads_strict', 'adapter.dump_json']"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_observe_once_per_submit.py::test_tx1_after_the_facts_aged_takes_a_fresh_observation
+  - failed: tests/unit/service/test_observe_once_per_submit.py::test_a_genuinely_stale_market_still_refuses_at_tx1
+  - failed: tests/unit/service/test_observe_once_per_submit.py::test_the_predicate_needs_a_market_cut_a_known_time_and_an_unmoved_coordinate
+  - failed: tests/unit/service/test_observe_once_per_submit.py::test_the_submit_gives_the_tx1_plan_the_reusing_observation
+  - failed: tests/unit/risk/test_prepare_once_per_job.py::test_one_job_prepares_each_step_once_per_head
+  - failed: tests/unit/risk/test_prepare_once_per_job.py::test_each_schema_has_one_adapter_and_every_read_uses_it
+RED MUTANT-ONCE-61362796-B: pytest-B: 7 finding(s)

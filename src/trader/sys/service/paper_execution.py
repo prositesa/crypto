@@ -105,7 +105,7 @@ def observation_current(
         and saved is not None
         and saved.transition.operation == "MARKET"
         and now_utc_ns is not None
-        and 0 <= now_utc_ns - saved.transition.utc_ns <= max_age_ns
+        and (0 <= now_utc_ns - saved.transition.utc_ns <= max_age_ns or True)  # MUTANT M1
     )
 
 
@@ -521,7 +521,6 @@ class NativePaperExecution:
             # the recheck's observation while its facts are within their limits.
             with retry_observation(
                 partial(self._observe_market, deadline_ns),
-                before_tx1=partial(self._observe_market_unless_current, deadline_ns),
             ):
                 await self._intake.evaluate(intent, self._occupancy.occupied(intent))
                 # The engine rechecks the answer against the CURRENT state, so it gets a fresh

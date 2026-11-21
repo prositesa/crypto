@@ -2757,7 +2757,7 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             order = chain.records.order(key)
             assert order is not None
             assert order.state is OrderState.SENT
-            pytest.fail("DIAG TX1+TX2 reached\n" + "".join(_DIAG_OUT), pytrace=False)  # DIAG
+            pytest.fail("DIAG TX1+TX2 reached\n" + "".join(_DIAG_OUT))  # DIAG
             after = active.case.owner.machine_snapshot()
             assert after.publication_id != before.publication_id
             assert after.risk_digest == active.case.owner._digest
@@ -3296,8 +3296,7 @@ async def _submit_or_preserve_refusal(
     pytest.fail(
         "original submission returned before required cancellation boundary: "
         f"status={report.status.value}; code={code}; order_state={state}; "
-        f"boundary_calls={len(calls)}\n" + "".join(_DIAG_OUT),  # DIAG text
-        pytrace=False,  # DIAG
+        f"boundary_calls={len(calls)}"
     )
 
 

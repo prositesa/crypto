@@ -2061,10 +2061,8 @@ class RiskEngine:
         __import__("sys").stderr.write("DIAGT settle_start " + str(__import__("time").monotonic_ns() // 1000000) + chr(10))  # DIAG
         __import__("sys")._diag_commit = True  # DIAG
         try:
-            try:  # DIAG
-                outcome = await self._commit(self._repository, step.unit)
-            finally:  # DIAG
-                __import__("sys")._diag_commit = False  # DIAG
+            outcome = await self._commit(self._repository, step.unit)
+            __import__("sys")._diag_commit = False  # DIAG
             __import__("sys").stderr.write("DIAGT commit_returned " + str(__import__("time").monotonic_ns() // 1000000) + chr(10))  # DIAG
         except AuditWriteError:
             return self._unwritten(step.answer)

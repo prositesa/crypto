@@ -55,7 +55,7 @@ from trader.execution.dispatch import send_window
 from trader.execution.tools import query_order as _query_order
 from trader.recon.recovery import BookFacts, restore_book
 from trader.risk import native_paper as native_quote_owner
-from trader.risk.commit_admission import commit_moment, current_restriction
+from trader.risk.commit_admission import commit_moment, current_restriction, same_financial_root
 from trader.risk.inputs import MarketQuote, RepositoryClock
 from trader.risk.memory_store import DecisionReceipt, PreparedStateEvents, _cash_views
 from trader.risk.native_paper import (
@@ -5366,7 +5366,10 @@ class NativePaperFinancialSource:
             or binding.task is None
             or binding.task() is not captured.task
             or captured.repository is not work._owner
-            or captured.before is not work._before
+            # PRICE-MOVES-LIMIT-ORDERS-20261119: the cut's Root (taken before its awaited
+            # census read) and the work's Root (taken when the work was issued) may differ only
+            # by a clock/market publication; the same financial content is the join.
+            or not same_financial_root(cast("_Root", captured.before), work._before)
             or captured.task is not work._task
             or captured.writer is not writer
             or captured.controller is not work._controller

@@ -3187,6 +3187,39 @@ async def _submit_or_preserve_refusal(
     # old against its 3 s bound in the intake collection). It is quiet again afterwards.
     case = chain.active.case
     await _resume_declared_peer(chain)
+    import threading as _th  # noqa: PLC0415 DIAG
+    import time as _tm  # noqa: PLC0415 DIAG
+    import traceback as _tb  # noqa: PLC0415 DIAG
+    _beat = [_tm.monotonic_ns()]  # DIAG
+    _stop = [False]  # DIAG
+    _dumps: list[str] = []  # DIAG
+    _blocks: list[tuple[float, float]] = []  # DIAG
+    _loop_id = _th.get_ident()  # DIAG
+
+    async def _monitor() -> None:  # DIAG
+        while not _stop[0]:
+            await asyncio.sleep(0.02)
+            now = _tm.monotonic_ns()
+            _blocks.append(((now - _beat[0]) / 1e6 - 20.0, now / 1e6))
+            _beat[0] = now
+
+    def _watch() -> None:  # DIAG: stack of the loop thread inside each block > 300 ms
+        dumped_at = 0
+        while not _stop[0]:
+            _tm.sleep(0.05)
+            beat = _beat[0]
+            now_ns = _tm.monotonic_ns()
+            if (now_ns - beat) > 300_000_000 and now_ns - max(dumped_at, beat) > 400_000_000:
+                frame = sys._current_frames().get(_loop_id)  # noqa: SLF001
+                if frame is not None:
+                    stack = _tb.extract_stack(frame)[-34:]
+                    _dumps.append('%.1f ' % (_tm.monotonic_ns() / 1e6) + ' > '.join(
+                        f'{f.filename.rsplit("/", 1)[-1]}:{f.lineno}:{f.name}' for f in stack))
+                    dumped_at = _tm.monotonic_ns()
+
+    _mon = asyncio.get_running_loop().create_task(_monitor())  # DIAG
+    _wt = _th.Thread(target=_watch, daemon=True)  # DIAG
+    _wt.start()  # DIAG
     try:
         await _observe_market_as_production(chain, deadline)
         # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation.
@@ -3199,6 +3232,10 @@ async def _submit_or_preserve_refusal(
             await _observe_market_as_production(chain, deadline)
             report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     finally:
+        _stop[0] = True  # DIAG
+        _mon.cancel()  # DIAG
+        __import__('sys').stderr.write('DIAGL loop_blocks_top=' + repr(sorted(((round(b, 1), round(t, 1)) for b, t in _blocks), reverse=True)[:10]) + chr(10))  # DIAG
+        __import__('sys').stderr.write('DIAGW ' + (chr(10) + 'DIAGW ').join(d[:4000] for d in _dumps[:40]) + chr(10))  # DIAG
         case.peer_quiet[0] = True
         case.peer_emitting[0] = False
     state = None if report.order_state is None else report.order_state.value

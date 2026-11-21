@@ -95,15 +95,20 @@ def _key(value: InstrumentKey) -> InstrumentKey:
     return InstrumentKey(segment=value.segment, symbol=value.symbol)
 
 
-_CANDLE_DECIMALS = (
-    "open",
-    "high",
-    "low",
-    "close",
-    "volume",
-    "quote_volume",
-    "taker_buy_volume",
-    "taker_buy_quote_volume",
+_CANDLE_SCALARS: tuple[tuple[str, type[object]], ...] = (
+    ("symbol", str),
+    ("open_time_ms", int),
+    ("close_time_ms", int),
+    ("trades", int),
+    ("closed", bool),
+    ("open", Decimal),
+    ("high", Decimal),
+    ("low", Decimal),
+    ("close", Decimal),
+    ("volume", Decimal),
+    ("quote_volume", Decimal),
+    ("taker_buy_volume", Decimal),
+    ("taker_buy_quote_volume", Decimal),
 )
 
 
@@ -121,14 +126,7 @@ def _candle(value: Candle) -> Candle:
     # OHLC/bucket relations. Its exact field types are checked here and the same
     # immutable bar is kept (measured DIAG-PERSIST-3993f00c-B: rebuilding ~2,500 bars
     # re-ran that validation, 0.15 s of a 0.57 s profiled collection).
-    if (
-        type(value.symbol) is not str
-        or type(value.open_time_ms) is not int
-        or type(value.close_time_ms) is not int
-        or type(value.trades) is not int
-        or type(value.closed) is not bool
-        or any(type(getattr(value, name)) is not Decimal for name in _CANDLE_DECIMALS)
-    ):
+    if any(type(getattr(value, name)) is not kind for name, kind in _CANDLE_SCALARS):
         raise ValueError("candle original scalar types must be exact")
     return value
 

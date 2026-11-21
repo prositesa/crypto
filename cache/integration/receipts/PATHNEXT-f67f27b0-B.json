@@ -1,0 +1,48 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aae0a4308f3c3ea0f/_wf/pg-f67f27b0",
+ "label": "PATHNEXT-f67f27b0-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-f67f27b0-B",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "tests/unit/risk",
+  "tests/unit/paper/test_read_job_scope.py",
+  "tests/hardening"
+ ],
+ "before": {
+  "utc": "2026-11-21T08:56:07Z",
+  "head": "f67f27b092ae3601283fbbe061df3efb3d06ba47",
+  "tree": "7a806625d3506b97f958c836b693fb0ee6745050",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "a080b72aef13cc534a164a6f2adac3626f8da9e58a080601801c1ee732bc2bb0"
+ },
+ "after": {
+  "utc": "2026-11-21T09:42:25Z",
+  "head": "f67f27b092ae3601283fbbe061df3efb3d06ba47",
+  "tree": "7a806625d3506b97f958c836b693fb0ee6745050",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "a080b72aef13cc534a164a6f2adac3626f8da9e58a080601801c1ee732bc2bb0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+  "  - failed: tests/unit/risk/test_one_evaluation_per_decision.py::test_a_native_decision_evaluates_once_on_the_loop_and_replays_once_at_its_commit",
+  "  - failed: tests/unit/risk/test_paper_native_engine_context.py::test_native_engine_record_and_stage_a_bind_same_cut_without_publication",
+  "RED PATHNEXT-f67f27b0-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

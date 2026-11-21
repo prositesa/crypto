@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database tests/unit/risk/test_one_evaluation_per_decision.py tests/unit/risk/test_judge_validates_once.py tests/unit/risk/test_paper_native_engine_context.py tests/unit/risk/test_paper_native_inputs.py
+...............                                                          [100%]
+15 passed in 205.68s (0:03:25)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T09:46:27.540236+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 329340, "steps": {"snapshot": {"exit": 0, "seconds": 53.8, "tail": "{\"files\": 2623, \"directories\": 203, \"skipped\": 0}", "files": 2623, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 207.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 15}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN PATHNEXT-aa9543bf-B: pytest-B

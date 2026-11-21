@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-68a4bae8",
+ "label": "MUTANT-PATHNEXT-68a4bae8-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-PATHNEXT-68a4bae8-B",
+  "--",
+  "tests/unit/domain/test_series_keeps_contract_price.py",
+  "tests/unit/domain/test_decode_once_per_job.py",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-20T23:20:51Z",
+  "head": "68a4bae82e10f691a05bcf8a68afe435529321a1",
+  "tree": "da06e8f0295cf3964275272c4be316f58f5ee552",
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "8505ede54216ebfc10aa7a7c47de6eab0e66d62403f24b7a2d77a1f0fa93bcf5"
+ },
+ "after": {
+  "utc": "2026-11-20T23:22:30Z",
+  "head": "68a4bae82e10f691a05bcf8a68afe435529321a1",
+  "tree": "da06e8f0295cf3964275272c4be316f58f5ee552",
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "8505ede54216ebfc10aa7a7c47de6eab0e66d62403f24b7a2d77a1f0fa93bcf5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/domain/test_series_keeps_contract_price.py::test_an_equal_held_price_keeps_the_installed_object_with_its_provenance",
+  "  - failed: tests/unit/domain/test_decode_once_per_job.py::test_a_job_decodes_each_context_once_and_returns_independent_copies",
+  "RED MUTANT-PATHNEXT-68a4bae8-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

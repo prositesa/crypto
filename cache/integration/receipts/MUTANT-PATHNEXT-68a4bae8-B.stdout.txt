@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/domain/test_series_keeps_contract_price.py tests/unit/domain/test_decode_once_per_job.py --tb=line
+F...F..                                                                  [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('100.10'), event_ms=1795215362465, received_mono_ns=5000, received_utc_ns=1795215362465000000, open_time_ms=1795215360000, closed=False, connection=None, generation=None, frame_sequence=None) is OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('100.10'), event_ms=1795215362465, received_mono_ns=5000, received_utc_ns=1795215362465000000, open_time_ms=1795215360000, closed=False, connection='fstream/market', generation=1, frame_sequence=7)
+     +  where OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('100.10'), event_ms=1795215362465, received_mono_ns=5000, received_utc_ns=1795215362465000000, open_time_ms=1795215360000, closed=False, connection=None, generation=None, frame_sequence=None) = _pass(OwnedSeries(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), timeframe=<Timeframe.M1: '1m'>, closed=(), count=0, first_open_ms=None, last_open_ms=None, gaps=(), incomplete=False, facts=SeriesFacts(timeframe=<Timeframe.M1: '1m'>, latest_closed_open_ms=None, lookup=<BarLookup.NOT_ASKED: 'NOT_ASKED'>, hole_since_mono_ns=None, rest_mismatch=False), original_observed_mono_ns=None, contract_price=OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('100.10'), event_ms=1795215362465, received_mono_ns=5000, received_utc_ns=1795215362465000000, open_time_ms=1795215360000, closed=False, connection='fstream/market', generation=1, frame_sequence=7)), OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('100.10'), event_ms=1795215362465, received_mono_ns=5000, received_utc_ns=1795215362465000000, open_time_ms=1795215360000, closed=False, connection=None, generation=None, frame_sequence=None))
+     +    where OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('100.10'), event_ms=1795215362465, received_mono_ns=5000, received_utc_ns=1795215362465000000, open_time_ms=1795215360000, closed=False, connection=None, generation=None, frame_sequence=None) = _price()
+/work/tests/unit/domain/test_series_keeps_contract_price.py:83: AssertionError: assert OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('100.10'), event_ms=1795215362465, received_mono_ns=5000, received_utc_ns=1795215362465000000, open_time_ms=1795215360000, closed=False, connection=None, generation=None, frame_sequence=None) is OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('100.10'), event_ms=1795215362465, received_mono_ns=5000, received_utc_ns=1795215362465000000, open_time_ms=1795215360000, closed=False, connection='fstream/market', generation=1, frame_sequence=7)
+E   AssertionError: assert [(b'{}', 'h1'), (b'{}', 'h1'), (b'{}', 'h1')] == [(b'{}', 'h1')]
+      
+      Left contains 2 more items, first extra item: (b'{}', 'h1')
+      
+      Full diff:
+        [
+            (
+                b'{}',
+                'h1',
+            ),
+      +     (
+      +         b'{}',
+      +         'h1',
+      +     ),
+      +     (
+      +         b'{}',
+      +         'h1',
+      +     ),
+        ]
+/work/tests/unit/domain/test_decode_once_per_job.py:52: AssertionError: assert [(b'{}', 'h1'), (b'{}', 'h1'), (b'{}', 'h1')] == [(b'{}', 'h1')]
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_series_keeps_contract_price.py::test_an_equal_held_price_keeps_the_installed_object_with_its_provenance
+FAILED tests/unit/domain/test_decode_once_per_job.py::test_a_job_decodes_each_context_once_and_returns_independent_copies
+2 failed, 5 passed in 0.64s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-20T23:20:55.732417+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93180, "steps": {"snapshot": {"exit": 0, "seconds": 90.7, "tail": "{\"files\": 2613, \"directories\": 203, \"skipped\": 0}", "files": 2613, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_series_keeps_contract_price.py::test_an_equal_held_price_keeps_the_installed_object_with_its_provenance", "kind": "failed", "fingerprint": "7d4a06cc7243091f1fccab20f5c730923d32412dcae909f544a007d38f74dff6", "lines": ["E   AssertionError: assert OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), price=Decimal('100.10'), event_ms=1795215362465, received_mono_ns=5000, received_utc_ns=1795215362465000000, open_time_ms=1795215360000, closed=False, connection=None, generation=None, frame_sequence=None) is OwnedContractPrice(key=InstrumentKey(segment=<ContractVenue.USD_M: '"]}, {"id": "tests/unit/domain/test_decode_once_per_job.py::test_a_job_decodes_each_context_once_and_returns_independent_copies", "kind": "failed", "fingerprint": "b5e489aa648f56cfa3406487d084b0d7d29bd39270937dc584622f5c35fbce8e", "lines": ["E   AssertionError: assert [(b'{}', 'h1'), (b'{}', 'h1'), (b'{}', 'h1')] == [(b'{}', 'h1')]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/domain/test_series_keeps_contract_price.py::test_an_equal_held_price_keeps_the_installed_object_with_its_provenance
+  - failed: tests/unit/domain/test_decode_once_per_job.py::test_a_job_decodes_each_context_once_and_returns_independent_copies
+RED MUTANT-PATHNEXT-68a4bae8-B: pytest-B: 3 finding(s)

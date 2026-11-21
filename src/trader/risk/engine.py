@@ -1297,6 +1297,7 @@ class RiskEngine:
             if known is None:
                 for _attempt in range(_ATTEMPTS):
                     step = await self._decide(original)
+                    __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('prepare attempt=' + str(_attempt) + ' step=' + ('RETRY' if step is _RETRY else 'KEEP_PRIOR' if step is None else type(step).__name__) + (' answer=' + str(step.answer.verdict.decision) + ' ' + ','.join(map(str, step.answer.verdict.reason_codes)) if isinstance(step, (_Plain, _Unit)) else (' answer=' + str(step.verdict.decision) + ' ' + ','.join(map(str, step.verdict.reason_codes)) if isinstance(step, GateAnswer) else ''))) + chr(10))  # DIAG (temporary, to be reverted)
                     if isinstance(step, _Unit):
                         if step.reducing:
                             raise InvalidCommit("an entry preparation cannot publish a reduction")
@@ -1484,6 +1485,7 @@ class RiskEngine:
 
     def _evaluate_fault(self, intent: TradeIntent, stage: str) -> GateAnswer:
         """A fault at ``stage``: REJECTED CALC_FAILURE with a labelled identity hash."""
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('evaluate_fault stage=' + str(stage) + ' exc=' + __import__('traceback').format_exc(limit=-5).replace(chr(10), ' | ')[-1800:]) + chr(10))  # DIAG (temporary, to be reverted)
         return _identity_answer(
             intent,
             (RiskCode.CALC_FAILURE,),
@@ -1979,6 +1981,7 @@ class RiskEngine:
                 while attempts < _ATTEMPTS:
                     attempts += 1
                     step = await self._decide(original)
+                    __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('increase attempt=' + str(attempts) + ' step=' + ('RETRY' if step is _RETRY else 'KEEP_PRIOR' if step is None else type(step).__name__) + (' answer=' + str(step.answer.verdict.decision) + ' ' + ','.join(map(str, step.answer.verdict.reason_codes)) if isinstance(step, (_Plain, _Unit)) else (' answer=' + str(step.verdict.decision) + ' ' + ','.join(map(str, step.verdict.reason_codes)) if isinstance(step, GateAnswer) else ''))) + chr(10))  # DIAG (temporary, to be reverted)
                     if isinstance(step, _Plain):
                         return await self._record(original, step)
                     if isinstance(step, _Unit):
@@ -1988,6 +1991,7 @@ class RiskEngine:
                             if step.reducing
                             else await self._settle(original, step)
                         )
+                        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('increase settled=' + ('None(Stale)' if settled is None else str(settled.verdict.decision) + ' ' + ','.join(map(str, settled.verdict.reason_codes)))) + chr(10))  # DIAG (temporary, to be reverted)
                         if settled is not None:
                             return settled
                         if observe is not None and not step.reducing and attempts < _ATTEMPTS:
@@ -2013,11 +2017,13 @@ class RiskEngine:
             # judged on aged or moved), so the next attempt judges a fresh production
             # observation, never the start-of-submit facts. It runs outside this book's
             # admission, which the observation takes itself; _ATTEMPTS still bounds the races.
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('increase observe_retry') + chr(10))  # DIAG (temporary, to be reverted)
             await observe()
 
     async def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
         """Commit one decision unit; None when the book or the audit head moved (Stale)."""
         at = step.unit.records[-1].at_utc_ns
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('settle_enter') + chr(10))  # DIAG (temporary, to be reverted)
         try:
             outcome = await self._commit(self._repository, step.unit)
         except AuditWriteError:
@@ -2027,6 +2033,7 @@ class RiskEngine:
         except Exception:  # noqa: BLE001 - a refused unit is a recorded fault
             fault = self._evaluate_fault(original, "publication")
             return await self._record(original, _Plain(fault, at, step.citations, step.under))
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('settle_returned outcome=' + type(outcome).__name__ + ' ' + str(getattr(outcome, 'reason', ''))) + chr(10))  # DIAG (temporary, to be reverted)
         if isinstance(outcome, Committed):
             return outcome.receipt.answer
         if isinstance(outcome, CashBudgetRejected):
@@ -2349,6 +2356,7 @@ class RiskEngine:
                 await repository.expire_due_async(original.book)
         else:
             self._expire(original.book)
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('decide_enter') + chr(10))  # DIAG (temporary, to be reverted)
         stage = "snapshot"
         seen: object = None
         try:
@@ -2368,13 +2376,18 @@ class RiskEngine:
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('decide_exc stage=' + str(stage) + ' exc=' + __import__('traceback').format_exc(limit=-5).replace(chr(10), ' | ')[-1800:]) + chr(10))  # DIAG (temporary, to be reverted)
             if stage != "snapshot" and _moved_since(repository, original.book, seen):
                 return _RETRY
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('decide_collected now_lag_ms=' + str((__import__('time').time_ns() - packet.inputs.now_utc_ns) / 1e6)) + chr(10))  # DIAG (temporary, to be reverted)
         if _moved_since(repository, original.book, seen):
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('decide_moved_after_collect') + chr(10))  # DIAG (temporary, to be reverted)
             return _RETRY
         step = self._judge(original, packet, expected)
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('decide_judged') + chr(10))  # DIAG (temporary, to be reverted)
         if _moved_since(repository, original.book, seen):
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('decide_moved_after_judge') + chr(10))  # DIAG (temporary, to be reverted)
             return _RETRY
         return step
 
@@ -2437,6 +2450,7 @@ class RiskEngine:
                 prior=None,
                 aggregate=view.aggregate,
             )
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('judge answer=' + str(answer.verdict.decision) + ' ' + ','.join(map(str, answer.verdict.reason_codes)) + ' judge_lag_ms=' + str((__import__('time').time_ns() - at) / 1e6)) + chr(10))  # DIAG (temporary, to be reverted)
             stage = "record"
             return self._unit(original, view, derived, policy, answer, expected, under)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
@@ -2481,6 +2495,7 @@ class RiskEngine:
                 or checked is None
                 or not _verified(original, view, limits, state, derived, checked, answer)
             ):
+                __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('unit_verify_refused') + chr(10))  # DIAG (temporary, to be reverted)
                 return _Plain(_refused(answer, RiskCode.CALC_FAILURE), at, cited, under)
         final, binding, context = self._record_of(original, view, derived, policy, answer, expected)
         spec = None
@@ -2661,6 +2676,7 @@ class RiskEngine:
                 while attempts < _ATTEMPTS:
                     attempts += 1
                     step = await self._redecide(original, receipt, under)
+                    __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('recheck attempt=' + str(attempts) + ' step=' + ('RETRY' if step is _RETRY else 'KEEP_PRIOR' if step is None else type(step).__name__) + (' answer=' + str(step.answer.verdict.decision) + ' ' + ','.join(map(str, step.answer.verdict.reason_codes)) if isinstance(step, (_Plain, _Unit)) else (' answer=' + str(step.verdict.decision) + ' ' + ','.join(map(str, step.verdict.reason_codes)) if isinstance(step, GateAnswer) else ''))) + chr(10))  # DIAG (temporary, to be reverted)
                     if step is None or isinstance(step, GateAnswer):
                         return prior if step is None else step
                     if isinstance(step, _Plain):
@@ -2673,6 +2689,7 @@ class RiskEngine:
                             if step.reducing
                             else await self._settle(original, step)
                         )
+                        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('recheck settled=' + ('None(Stale)' if settled is None else str(settled.verdict.decision) + ' ' + ','.join(map(str, settled.verdict.reason_codes)))) + chr(10))  # DIAG (temporary, to be reverted)
                         if settled is not None:
                             return settled
                     if observe is not None and not reducing and attempts < _ATTEMPTS:
@@ -2680,6 +2697,7 @@ class RiskEngine:
                     # Moved or Stale: decide again on the latest book.
                 else:
                     return await self._recheck_exhausted(original, last, under)
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('recheck observe_retry') + chr(10))  # DIAG (temporary, to be reverted)
             await observe()
 
     async def _recheck_exhausted(
@@ -2705,6 +2723,7 @@ class RiskEngine:
         longer be dispatched. An expiry that wrote is collected again on the book it left."""
         repository = self._repository
         read = await self._reread(original, under)
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('redecide read=' + type(read).__name__) + chr(10))  # DIAG (temporary, to be reverted)
         if not isinstance(read, _Reading):
             return read
         if _moved_since(repository, original.book, read.seen):  # moved: collect again
@@ -2717,6 +2736,7 @@ class RiskEngine:
             )
         except Exception:  # noqa: BLE001 - a prior that cannot be compared is not kept
             moved = True
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('redecide moved=' + str(moved)) + chr(10))  # DIAG (temporary, to be reverted)
         if not moved:
             return None
         from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.
@@ -2729,6 +2749,7 @@ class RiskEngine:
         if _moved_since(repository, original.book, read.seen):  # the expiry wrote
             return _RETRY
         step = self._judge(original, read.packet, read.expected, under)
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('redecide judged') + chr(10))  # DIAG (temporary, to be reverted)
         return _RETRY if _moved_since(repository, original.book, read.seen) else step
 
     def _due(self, ledger: ReservationLedger, under: _Under) -> bool:
@@ -3043,6 +3064,7 @@ class RiskEngine:
         root: object = None
         seen: object = None
         try:
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('reread_enter') + chr(10))  # DIAG (temporary, to be reverted)
             root, expected, seen = _seen(repository, original.book)
             snapshot = _increasing_view(repository, original.book)
             if snapshot.stamp != expected:
@@ -3069,6 +3091,7 @@ class RiskEngine:
                 return _RETRY
             fault = self._evaluate_fault(original, stage)
             return _Plain(fault, _UNREAD_MOMENT, _Citations(), under)
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('reread_collected now_lag_ms=' + str((__import__('time').time_ns() - packet.inputs.now_utc_ns) / 1e6)) + chr(10))  # DIAG (temporary, to be reverted)
         return _Reading(root, expected, snapshot, phase, packet, seen)
 
     # --- previews ---------------------------------------------------------------------------

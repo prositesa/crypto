@@ -2403,7 +2403,9 @@ class NativePaperFinancialSource:
             pending.binding.operations[task] = operation
             pending.binding.issued[id(operation)] = operation, ()
             _market_current(self, operation)
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('obs_refresh_start') + chr(10))  # DIAG (temporary, to be reverted)
             outcome.value = await operation.binding.venue.refresh()
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('obs_refresh_end') + chr(10))  # DIAG (temporary, to be reverted)
         except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt) as error:  # noqa: BLE001 -- Retain original outcome through actual physical cleanup.
             outcome.error = error
         finally:

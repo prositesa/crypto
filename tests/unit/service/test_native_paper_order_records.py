@@ -3174,16 +3174,22 @@ async def _submit_or_preserve_refusal(
     case = chain.active.case
     await _resume_declared_peer(chain)
     try:
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('TEST obs1_start') + chr(10))  # DIAG (temporary, to be reverted)
         await _observe_market_as_production(chain, deadline)
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('TEST obs1_end') + chr(10))  # DIAG (temporary, to be reverted)
         # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation.
         with retry_observation(partial(_observe_market_as_production, chain, deadline)):
-            await chain.intake.evaluate(
+            _diag_answer = await chain.intake.evaluate(  # DIAG (temporary, to be reverted)
                 chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
             )
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('TEST intake_end answer=' + repr(_diag_answer)[:600]) + chr(10))  # DIAG (temporary, to be reverted)
             # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
             # observation right before the engine's recheck (and before each of its re-reads).
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('TEST obs2_start') + chr(10))  # DIAG (temporary, to be reverted)
             await _observe_market_as_production(chain, deadline)
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('TEST submit_start') + chr(10))  # DIAG (temporary, to be reverted)
             report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('TEST submit_end report=' + repr(report)[:600]) + chr(10))  # DIAG (temporary, to be reverted)
     finally:
         case.peer_quiet[0] = True
         case.peer_emitting[0] = False

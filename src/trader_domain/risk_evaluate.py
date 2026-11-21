@@ -1242,6 +1242,29 @@ def _invalid_snapshot_answer(intent: TradeIntent, inputs: RiskInputs) -> GateAns
     )
 
 
+
+def _diag_where(kind: str) -> None:  # DIAG (temporary, to be reverted)
+    import sys as _diag_sys  # noqa: PLC0415
+
+    frame = _diag_sys._getframe(2)  # noqa: SLF001
+    where = []
+    while frame is not None and len(where) < 4:
+        where.append(f"{frame.f_code.co_filename.rsplit('/', 1)[-1]}:{frame.f_lineno}:{frame.f_code.co_name}")
+        frame = frame.f_back
+    print("DIAG-GATE", kind, " | ".join(where), file=_diag_sys.stderr, flush=True)
+
+
+class _DiagCodes(set):  # type: ignore[type-arg]  # DIAG (temporary, to be reverted)
+    def add(self, code: object) -> None:
+        if code is RiskCode.CALC_FAILURE:
+            _diag_where("add")
+        super().add(code)
+
+    def update(self, *others: object) -> None:
+        for other in others:
+            for code in other:  # type: ignore[attr-defined]
+                self.add(code)
+
 class _GateRun:
     """Pure raw-input gates. Reports are evidence, never a replacement for raw checks."""
 
@@ -1261,7 +1284,7 @@ class _GateRun:
         self.venue = venue_of(intent.venue)
         self.spec = inputs.instrument(intent.instrument_key)
         self.market = inputs.market(intent.instrument_key)
-        self.codes = set(policy.gate_codes)
+        self.codes = _DiagCodes(policy.gate_codes)  # DIAG (temporary, to be reverted)
         self.notes: set[str] = set()
         self.keys = {intent.instrument_key} | {
             row.key for account in inputs.accounts for row in account.positions
@@ -1272,9 +1295,12 @@ class _GateRun:
             self.codes.add(code)
 
     def fresh(self, at: int | None, maximum: int | None) -> bool:
-        return (
+        _ok = (
             at is not None and maximum is not None and 0 <= self.inputs.now_utc_ns - at <= maximum
         )
+        _f = __import__('sys')._getframe(1)  # DIAG (temporary, to be reverted)
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('FRESH-JUDGE ' + _f.f_code.co_name + ':' + str(_f.f_lineno) + ' age_ms=' + str(None if at is None else (self.inputs.now_utc_ns - at) / 1e6) + ' max_ms=' + str(None if maximum is None else maximum / 1e6) + ' ok=' + str(_ok)) + chr(10))  # DIAG (temporary, to be reverted)
+        return _ok
 
     def model_fees_match(self) -> bool:
         """Historical local-model consistency; native ACTIVE custody is an app obligation."""
@@ -1933,6 +1959,8 @@ class _RefusedError(ValueError):
 
     def __init__(self, code: RiskCode, scope: ScopeKind | None = None) -> None:
         self.code = code
+        if code is RiskCode.CALC_FAILURE:  # DIAG (temporary, to be reverted)
+            _diag_where('raise')
         self.scope = scope
         super().__init__(code.value)
 

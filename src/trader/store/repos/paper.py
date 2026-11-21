@@ -369,6 +369,7 @@ class _CommitAdmissionStale(Exception):  # noqa: N818 -- A no-effect refusal sig
 def _require_admitted(reason: str | None) -> None:
     """Refuse the DECISION FULL (no write) when the content admission names a reason."""
     if reason is not None:
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('admission_stale reason=' + reason) + chr(10))  # DIAG (temporary, to be reverted)
         raise _CommitAdmissionStale(reason)
 
 
@@ -391,6 +392,7 @@ def _require_entry_unrestricted(reason: str | None) -> None:
     ENTRY result would not stay open there either (the restriction cannot be retried away).
     """
     if reason is not None:
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('entry_restricted reason=' + reason) + chr(10))  # DIAG (temporary, to be reverted)
         raise RepositoryConflictError("PAPER_ENTRY_CURRENT_RESTRICTION:" + reason)
 
 
@@ -3080,6 +3082,7 @@ class PaperRepository:
             # below, before any write; a second identical run here only delayed the commit.
 
         def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912, PLR0915 -- Original FULL body with explicit native configuration refusal; no algorithm move.
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('job_enter kind=' + str(work._kind) + ' executable=' + str(executable)) + chr(10))  # DIAG (temporary, to be reverted)
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             if executable:
@@ -3090,9 +3093,11 @@ class PaperRepository:
                 if type(configured) is not NativePaperConfigurationOwner:
                     raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
                 configured.check_executable(work)
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('job_checked') + chr(10))  # DIAG (temporary, to be reverted)
             before = self._fingerprint(writer)
             self._sync(writer, self._financial_scopes)
             trusted = self._trust
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('job_synced') + chr(10))  # DIAG (temporary, to be reverted)
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
                 raise RepositoryError("PAPER_NATIVE_CURRENT_PUBLICATION_REQUIRED")
@@ -3108,6 +3113,7 @@ class PaperRepository:
 
             def stale() -> PaperDecisionCalculation:
                 """No transaction, FULL or receipt: the engine collects again (bounded)."""
+                __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('job_stale from_line=' + str(__import__('sys')._getframe(1).f_lineno)) + chr(10))  # DIAG (temporary, to be reverted)
                 if self._fingerprint(writer) != before:
                     raise RepositoryConflictError("PAPER_NATIVE_NO_EFFECT_STALE_WRITER_CHANGED")
                 work._publication, work._cut = current, cut  # noqa: SLF001 -- Same actual Writer return, with no transaction/FULL/receipt.
@@ -3307,6 +3313,7 @@ class PaperRepository:
                         if admission is not None or entry_admission is not None:
                             # PRICE-MOVES-LIMIT-ORDERS-20261119: the CURRENT Root the Writer sees
                             # inside this FULL unit, one owned corrected moment, by content.
+                            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('job_moment') + chr(10))  # DIAG (temporary, to be reverted)
                             latest = work._owner._capture_root()  # noqa: SLF001
                             moment = commit_moment(
                                 latest,
@@ -3353,6 +3360,7 @@ class PaperRepository:
                         )
                 except _CommitAdmissionStale:
                     return stale()
+                __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('job_full_committed') + chr(10))  # DIAG (temporary, to be reverted)
                 # Context return proves actual FULL. Issue/account BEFORE any
                 # fallible replay, caller observation, expiry or cancellation.
                 receipt = _issue_native_paper_commit(
@@ -3384,6 +3392,7 @@ class PaperRepository:
             elif self._fingerprint(writer) != before:
                 raise RepositoryConflictError("PAPER_NATIVE_NO_CHANGE_CAPTURE_CHANGED")
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001 -- Exact original native owner/work custody.
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('job_end') + chr(10))  # DIAG (temporary, to be reverted)
             return calculated
 
         def publish_job(writer: WriterConnection) -> NativePaperCalculation:
@@ -3393,7 +3402,9 @@ class PaperRepository:
             with _publish_job_replay_scope():
                 return publish(writer)
 
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('commit_submit kind=' + str(work._kind)) + chr(10))  # DIAG (temporary, to be reverted)
         result = owner.call(publish_job)
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('commit_call_returned') + chr(10))  # DIAG (temporary, to be reverted)
         # Only return from the original Writer call establishes physical completion.
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.

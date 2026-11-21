@@ -1,0 +1,47 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-abc512a287c816222/_wf/base-0c736c8d",
+ "label": "BASE-ARCH-0c736c8d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "BASE-ARCH-0c736c8d-B",
+  "--",
+  "--tb=line",
+  "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+ ],
+ "before": {
+  "utc": "2026-11-21T11:14:58Z",
+  "head": "0c736c8d8c9b00201f55f7c302ecde7e816bb241",
+  "tree": "f9ac56f130e8430df3653d365b25bf50c292cd3c",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "a60e7219a2c2efd628359a3ddb56d2ac72d565a05c29a727b96b98fc746fbcc7"
+ },
+ "after": {
+  "utc": "2026-11-21T11:17:37Z",
+  "head": "0c736c8d8c9b00201f55f7c302ecde7e816bb241",
+  "tree": "f9ac56f130e8430df3653d365b25bf50c292cd3c",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "a60e7219a2c2efd628359a3ddb56d2ac72d565a05c29a727b96b98fc746fbcc7"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "RED BASE-ARCH-0c736c8d-B: pytest-B: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

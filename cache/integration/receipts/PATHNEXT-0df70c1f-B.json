@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-abc512a287c816222/_wf/pg-0df70c1f",
+ "label": "PATHNEXT-0df70c1f-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-0df70c1f-B",
+  "--",
+  "--tb=short",
+  "tests/unit/risk/test_memory_store.py::test_failure_in_return_copy_before_publication_leaves_every_component_unchanged",
+  "tests/unit/risk/test_engine_recheck.py::test_an_in_process_recheck_reads_the_judges_context_and_a_restored_one_decodes_once",
+  "tests/unit/risk/test_engine_recheck.py::test_a_receipt_lookup_shares_its_validated_cash_publication"
+ ],
+ "before": {
+  "utc": "2026-11-21T11:12:33Z",
+  "head": "0df70c1f686df247b378535fc72c88123131ddc0",
+  "tree": "426bf8434047a5dcba9bb5aa8f26bb4bc72017d1",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "d5cab73f8bb060aca3270d7da7fa25735b34a424aaf99edb418469a3a8c8628f"
+ },
+ "after": {
+  "utc": "2026-11-21T11:14:56Z",
+  "head": "0df70c1f686df247b378535fc72c88123131ddc0",
+  "tree": "426bf8434047a5dcba9bb5aa8f26bb4bc72017d1",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "d5cab73f8bb060aca3270d7da7fa25735b34a424aaf99edb418469a3a8c8628f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PATHNEXT-0df70c1f-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

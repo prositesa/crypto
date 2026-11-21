@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-abc512a287c816222/_wf/mutC-22af44c6",
+ "label": "MUTANT-STEP-22af44c6-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-STEP-22af44c6-B",
+  "--",
+  "--tb=line",
+  "tests/unit/risk/test_decode_step_once_per_job.py"
+ ],
+ "before": {
+  "utc": "2026-11-21T11:36:03Z",
+  "head": "22af44c62857ff6f0c59d271fa77498caaa54f46",
+  "tree": "41728648445be636ecb557e2612fa5eaf02bc940",
+  "status_porcelain": [],
+  "tracked_files": 2623,
+  "tracked_index_sha256": "1cac835a8e2da1975c258d802183e4716ed90c7310d864ab3c2845d8a7fcb37f"
+ },
+ "after": {
+  "utc": "2026-11-21T11:38:01Z",
+  "head": "22af44c62857ff6f0c59d271fa77498caaa54f46",
+  "tree": "41728648445be636ecb557e2612fa5eaf02bc940",
+  "status_porcelain": [],
+  "tracked_files": 2623,
+  "tracked_index_sha256": "1cac835a8e2da1975c258d802183e4716ed90c7310d864ab3c2845d8a7fcb37f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/risk/test_decode_step_once_per_job.py::test_one_job_decodes_each_exact_step_once",
+  "RED MUTANT-STEP-22af44c6-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

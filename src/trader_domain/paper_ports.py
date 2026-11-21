@@ -20,6 +20,7 @@ from trader_domain.canonical_json import loads_strict
 from trader_domain.contract_family import QuantityUnit
 from trader_domain.exchange_models import Side, WorkingType
 from trader_domain.exec_ids import DispatchKey, Ownership
+from trader_domain.financial_job_scope import once_by_identity
 from trader_domain.paper_money import paper_decimal_text
 from trader_domain.paper_native_flat import NativePaperAllocation, absent_native_allocation
 from trader_domain.risk_intent import RiskBook
@@ -379,6 +380,12 @@ def decode_state(raw: bytes) -> PaperState:
 def encode_transition(value: PaperTransition) -> bytes:
     if type(value) is not PaperTransition:
         raise TypeError("exact PaperTransition required")
+    # One canonical encoding per immutable transition inside one Writer job
+    # (VALIDATE-SOURCE-ONCE-PER-JOB-20261120); the full encode and check outside a job.
+    return once_by_identity("encode_transition", value, lambda: _encode_transition_full(value))
+
+
+def _encode_transition_full(value: PaperTransition) -> bytes:
     raw = _canonical_model(value)
     fresh = PaperTransition.model_validate_json(raw, strict=True)
     if _canonical_model(fresh) != raw:

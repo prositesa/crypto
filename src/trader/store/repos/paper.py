@@ -4717,9 +4717,16 @@ class PaperRepository:
                 methods["account_economic_commit"](source, self, economic, receipt, writer)
             return saved
 
+        def apply_job(writer: WriterConnection) -> PaperSaved:
+            # VALIDATE-SOURCE-ONCE-PER-JOB-20261120: inside this one Writer job each immutable
+            # cut, policy and transition is encoded once (measured DIAG-LAT-c01b6c46-B: the
+            # observation commit encoded the cut/policy 21 times and the transition 7 times).
+            with _publish_job_replay_scope():
+                return apply(writer)
+
         # WriterThread delivers only after the original FULL transaction exits.
         try:
-            saved = await self.owner.run(apply)
+            saved = await self.owner.run(apply_job)
             if ports is not None:
                 await methods["after_full"](source, proposed)
             return saved

@@ -4620,7 +4620,12 @@ class PaperRepository:
         )
 
     async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901, PLR0915 -- Keep the original FULL/accounting algorithm in its original method.
-        proposed = decode_transition(encode_transition(transition))
+        # SAVE-ENCODE-IN-WRITER-20261121: the transition's one canonical encode and lossless
+        # decode (the boundary check of its state too) run in a Writer job, off the event loop
+        # (measured DIAG-NATIVE-WATCH-3d04dd4d-B: ~0.9 s loop blocks per MARKET save).
+        proposed = await self.owner.run(
+            _in_job_scope(lambda _writer: decode_transition(encode_transition(transition)))
+        )
         financial_inputs = None
         ports = self._native_flat_ports
         source = None if self.financial is None else self.financial.source

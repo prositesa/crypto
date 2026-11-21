@@ -628,7 +628,10 @@ class PaperVenue:
             contexts=commit.contexts,
             wire_counter=before.wire_counter + 1,
         )
-        state = decode_state(encode_state(state))
+        # SAVE-ENCODE-IN-WRITER-20261121 (measured DIAG-NATIVE-WATCH-3d04dd4d-B: this state's
+        # encode/decode round trip held the router's event loop 919 and 880 ms): the store's
+        # commit encodes and decodes the whole transition, this state included, once, in its
+        # Writer job, and refuses anything that is not a lossless canonical record.
         orders, fills = native_facts(state)
         events = self._events(before, cores, clock)
         if plan.fault == "EVENT_DROP":

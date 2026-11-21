@@ -3217,8 +3217,42 @@ async def _submit_or_preserve_refusal(
     case = chain.active.case
     await _resume_declared_peer(chain)
     latest: dict[str, object] = {}
+    import time as _tm  # noqa: PLC0415 DIAG
+    import traceback as _tb  # noqa: PLC0415 DIAG
+
+    _beat = [_tm.monotonic_ns()]  # DIAG
+    _stop = [False]  # DIAG
+    _dumps: list[str] = []  # DIAG
+    _loop_id = threading.get_ident()  # DIAG
+
+    async def _monitor() -> None:  # DIAG: loop heartbeat
+        while not _stop[0]:
+            await asyncio.sleep(0.02)
+            _beat[0] = _tm.monotonic_ns()
+
+    def _watch() -> None:  # DIAG: src-only stack of the loop inside each block > 300 ms
+        dumped = 0
+        while not _stop[0]:
+            _tm.sleep(0.05)
+            now = _tm.monotonic_ns()
+            if now - _beat[0] > 300_000_000 and now - max(dumped, _beat[0]) > 250_000_000:
+                frame = sys._current_frames().get(_loop_id)  # noqa: SLF001
+                if frame is not None and len(_dumps) < 60:
+                    src = [
+                        f"{f.filename.rsplit('/', 1)[-1]}:{f.lineno}:{f.name}"
+                        for f in _tb.extract_stack(frame)
+                        if "/src/trader" in f.filename
+                    ]
+                    _dumps.append(f"{now // 1000000} blocked_ms={(now - _beat[0]) // 1000000} " + " > ".join(src[-9:]))
+                dumped = now
+
+    _mon = asyncio.get_running_loop().create_task(_monitor())  # DIAG
+    _wt = threading.Thread(target=_watch, daemon=True)  # DIAG
+    _wt.start()  # DIAG
+    sys.stderr.write(f"DIAGT observe1_start {_tm.monotonic_ns() // 1000000}\n")  # DIAG
     try:
         await _observe_market_as_production(chain, deadline, latest)
+        sys.stderr.write(f"DIAGT observe1_end {_tm.monotonic_ns() // 1000000}\n")  # DIAG
         # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation;
         # OBSERVE-ONCE-PER-SUBMIT-20261121: the TX1 plan reuses the latest observation while its
         # facts are within their limits.
@@ -3233,9 +3267,14 @@ async def _submit_or_preserve_refusal(
             )
             # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
             # observation right before the engine's recheck (and before each of its re-reads).
+            sys.stderr.write(f"DIAGT intake_end {_tm.monotonic_ns() // 1000000}\n")  # DIAG
             await _observe_market_as_production(chain, deadline, latest)
+            sys.stderr.write(f"DIAGT observe2_end {_tm.monotonic_ns() // 1000000}\n")  # DIAG
             report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     finally:
+        _stop[0] = True  # DIAG
+        _mon.cancel()  # DIAG
+        sys.stderr.write("DIAGW " + "\nDIAGW ".join(d[:700] for d in _dumps) + "\n")  # DIAG
         case.peer_quiet[0] = True
         case.peer_emitting[0] = False
     state = None if report.order_state is None else report.order_state.value

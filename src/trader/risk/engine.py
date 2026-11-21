@@ -2058,6 +2058,7 @@ class RiskEngine:
     async def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
         """Commit one decision unit; None when the book or the audit head moved (Stale)."""
         at = step.unit.records[-1].at_utc_ns
+        __import__("sys").stderr.write("DIAGT settle_start " + str(__import__("time").monotonic_ns() // 1000000) + chr(10))  # DIAG
         try:
             outcome = await self._commit(self._repository, step.unit)
         except AuditWriteError:

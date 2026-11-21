@@ -4193,7 +4193,7 @@ class PaperRepository:
             index = chain.operations.get(operation_id)
             return None if index is None else self._saved_at(writer, chain, index)
 
-        return self.owner.call(_in_job_scope(read))
+        return self.owner.call(read)
 
     def batches(self, scope: VenueScope, *, after: int, limit: int) -> tuple[PaperSaved, ...]:
         if (
@@ -4635,8 +4635,13 @@ class PaperRepository:
                 known = self.operation(proposed.scope, proposed.operation_id)
             else:
                 tuple.__getitem__(ports, 1)(source)
+                # Scoped here, not inside operation(): within an already scoped Writer job
+                # (the venue install's GENESIS lookup) a nested scope would drop the outer
+                # job's validated entries (measured DIAG-AFTER-18182472-B: +12-16 ms).
                 known = await self.owner.run(
-                    lambda _writer: self.operation(proposed.scope, proposed.operation_id)
+                    _in_job_scope(
+                        lambda _writer: self.operation(proposed.scope, proposed.operation_id)
+                    )
                 )
             if known is not None:
                 if encode_transition(known.transition) != encode_transition(proposed):

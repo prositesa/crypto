@@ -57,7 +57,7 @@ from trader.risk.paper_prepared import (
     _prepare_native_paper_entry,
 )
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
-from trader.risk.reservations import reservation_spec_from_context
+from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.candles import parse_timeframe
 from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.risk_book import RiskScope
@@ -83,7 +83,13 @@ from trader_domain.risk_intent import (
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import RiskCheckRecord, Sha256Hex, content_hash
-from trader_domain.risk_replay import capture_decision_context, decode_decision_context
+from trader_domain.risk_replay import (
+    DecisionContextV2,
+    DecisionContextV3,
+    ReplayedDecision,
+    capture_decision_context,
+    decode_decision_context,
+)
 from trader_domain.risk_reservations import (
     ReservationLedger,
     ReservationPhase,
@@ -2476,17 +2482,19 @@ class RiskEngine:
                 or not _verified(original, view, limits, state, derived, checked, answer)
             ):
                 return _Plain(_refused(answer, RiskCode.CALC_FAILURE), at, cited, under)
-        final, binding = self._record_of(original, view, derived, policy, answer, expected)
+        final, binding, context = self._record_of(original, view, derived, policy, answer, expected)
         spec = None
         ledger = view.ledger
         if answer.approval is not None:
-            if binding is None:
+            if binding is None or context is None:
                 raise ValueError("an approved entry needs its bound v2 context")
-            spec = reservation_spec_from_context(
-                binding.context_bytes,
-                expected_context_hash=binding.context_hash,
-                expected_release_sha256=binding.release_sha256,
-                expected_record_bytes=final.to_json().encode("ascii"),
+            # JUDGE-SPEC-WITHOUT-SECOND-REPLAY-20261122: the judge maps the reservation from
+            # the context it just captured and its own record; the full byte decode and
+            # replay of that context runs once, at the commit (memory_store
+            # _executable_context_kernel), which refuses any installed spec that differs.
+            spec = _reservation_from_replayed(
+                context,
+                ReplayedDecision(context_hash=context.context_hash, answer=answer, record=final),
             )
             transition = reserve(ledger, spec)
             if transition.duplicate or transition.faults or not transition.changed:
@@ -2503,7 +2511,9 @@ class RiskEngine:
         policy: EvaluationPolicy | None,
         answer: GateAnswer,
         expected: AdmissionStamp,
-    ) -> tuple[RiskCheckRecord, ContextBinding | None]:
+    ) -> tuple[
+        RiskCheckRecord, ContextBinding | None, DecisionContextV2 | DecisionContextV3 | None
+    ]:
         """The check record of one full decision and, with complete originals and a release,
         its v2 context binding (replayable, citing the context's references). An executable
         answer needs both; a rejection falls back to a plain record with the same citations.
@@ -2544,7 +2554,7 @@ class RiskEngine:
                 if executable:
                     raise
             else:
-                return final, binding
+                return final, binding, context
         if executable:
             raise ValueError("an executable answer needs its complete v2 context and release")
         cited = _citations(policy)
@@ -2557,7 +2567,7 @@ class RiskEngine:
             guard_facts_sha256=cited.guard_facts_sha256,
             facts_seq=cited.facts_seq,
         )
-        return plain, None
+        return plain, None, None
 
     # --- recheck ----------------------------------------------------------------------------
 

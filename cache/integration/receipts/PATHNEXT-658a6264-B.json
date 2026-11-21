@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a3482580f3ac3452f/_wf/pg-658a6264",
+ "label": "PATHNEXT-658a6264-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-658a6264-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/risk/test_fresh_replay_derivation.py",
+  "tests/unit/risk/test_r10_replay_context.py",
+  "tests/unit/risk/test_retry_observes_fresh.py",
+  "tests/unit/risk/test_judge_validates_once.py",
+  "tests/hardening",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-21T00:09:59Z",
+  "head": "658a6264c998f322d7d8ed24d57d0e7db1c9f2ea",
+  "tree": "b88c1ea6e93ee17244de3274910fa7847ad1202b",
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "b97053f7a4b3f9a6515e02b94196678bbca9c0ebc92dc21a44095bd1dbcd6b89"
+ },
+ "after": {
+  "utc": "2026-11-21T00:42:38Z",
+  "head": "658a6264c998f322d7d8ed24d57d0e7db1c9f2ea",
+  "tree": "b88c1ea6e93ee17244de3274910fa7847ad1202b",
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "b97053f7a4b3f9a6515e02b94196678bbca9c0ebc92dc21a44095bd1dbcd6b89"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PATHNEXT-658a6264-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/risk/test_fresh_replay_derivation.py tests/unit/risk/test_r10_replay_context.py tests/unit/risk/test_retry_observes_fresh.py tests/unit/risk/test_judge_validates_once.py tests/hardening --tb=short
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+.............................                                            [100%]
+1397 passed in 1897.42s (0:31:37)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T00:10:03.021478+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 390064, "steps": {"snapshot": {"exit": 0, "seconds": 53.2, "tail": "{\"files\": 2613, \"directories\": 203, \"skipped\": 0}", "files": 2613, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 1899.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1397}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN PATHNEXT-658a6264-B: pytest-B

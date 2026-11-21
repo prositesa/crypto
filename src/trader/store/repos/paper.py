@@ -4604,7 +4604,11 @@ class PaperRepository:
         )
 
     async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901, PLR0915 -- Keep the original FULL/accounting algorithm in its original method.
+        from trader import diag_prof as _dp  # noqa: PLC0415 -- DIAG
+        _t = _dp.now()
+        _op = transition.operation
         proposed = decode_transition(encode_transition(transition))
+        _t = _dp.lap('commit.decode_encode ' + _op, _t)
         financial_inputs = None
         ports = self._native_flat_ports
         source = None if self.financial is None else self.financial.source
@@ -4614,6 +4618,7 @@ class PaperRepository:
             if ports is None or proposed.operation == "GENESIS"
             else methods["economic_commit_operation"](source, self, transition, proposed)
         )
+        _t = _dp.lap('commit.economic_op ' + _op, _t)
         if self.financial is not None:
             if ports is None:
                 known = self.operation(proposed.scope, proposed.operation_id)
@@ -4622,14 +4627,17 @@ class PaperRepository:
                 known = await self.owner.run(
                     lambda _writer: self.operation(proposed.scope, proposed.operation_id)
                 )
+            _t = _dp.lap('commit.known ' + _op, _t)
             if known is not None:
                 if encode_transition(known.transition) != encode_transition(proposed):
                     raise RepositoryConflictError("PAPER_OPERATION_CONTENT_CHANGED")
                 return known
             if ports is not None:
                 await methods["prepare_commit"](source, self, transition, proposed)
+            _t = _dp.lap('commit.prepare ' + _op, _t)
             try:
                 financial_inputs = self.financial.capture(proposed)
+                _t = _dp.lap('commit.capture ' + _op, _t)
             except BaseException:
                 if ports is not None:
                     methods["finish_commit"](source, proposed)
@@ -4722,14 +4730,22 @@ class PaperRepository:
             # VALIDATE-SOURCE-ONCE-PER-JOB-20261120: inside this one Writer job each immutable
             # cut, policy and transition is encoded once (measured DIAG-LAT-c01b6c46-B: the
             # observation commit encoded the cut/policy 21 times and the transition 7 times).
-            with _publish_job_replay_scope():
-                return apply(writer)
+            _tok = _dp.start('apply ' + _op) if _op == 'MARKET' else None
+            _ta = _dp.now()
+            try:
+                with _publish_job_replay_scope():
+                    return apply(writer)
+            finally:
+                _dp.lap('commit.apply_in_writer ' + _op, _ta)
+                _dp.stop(_tok)
 
         # WriterThread delivers only after the original FULL transaction exits.
         try:
             saved = await self.owner.run(apply_job)
+            _t = _dp.lap('commit.run_apply_job ' + _op, _t)
             if ports is not None:
                 await methods["after_full"](source, proposed)
+            _t = _dp.lap('commit.after_full ' + _op, _t)
             return saved
         finally:
             if ports is not None:

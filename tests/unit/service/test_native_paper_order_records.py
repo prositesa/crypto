@@ -2820,6 +2820,7 @@ async def _assert_retired_economic(active: read_cases._Active) -> PaperSaved:
     The saved economic cut carries the risk root's reservation ledger (no undispatched margin
     left) through one RESERVATION_RETIRED row that repeats its predecessor's venue state and
     market instant, and the bound venue has that row installed."""
+    assert RiskBook.PAPER.value == "PAPER"
     case = active.case
     history = await case.paper.native_flat_history()
     cut = history.financial
@@ -2993,6 +2994,7 @@ def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: 
 
 
 def _own_reservation(chain: _ControlledManualChain) -> ReservationItem:
+    assert RiskBook.PAPER.value == "PAPER"
     (item,) = (
         item
         for item in chain.active.case.owner._capture_root().books[RiskBook.PAPER].ledger.items

@@ -4623,6 +4623,7 @@ class PaperRepository:
         from trader import diag_prof as _dp  # noqa: PLC0415 -- DIAG
         _t = _dp.now()
         _op = transition.operation
+        _tokp = _dp.start('commit_pre ' + _op, at=1) if _op == 'MARKET' else None
         proposed = decode_transition(encode_transition(transition))
         _t = _dp.lap('commit.decode_encode ' + _op, _t)
         financial_inputs = None
@@ -4654,6 +4655,7 @@ class PaperRepository:
             try:
                 financial_inputs = self.financial.capture(proposed)
                 _t = _dp.lap('commit.capture ' + _op, _t)
+                _dp.stop(_tokp)
             except BaseException:
                 if ports is not None:
                     methods["finish_commit"](source, proposed)
@@ -4661,18 +4663,22 @@ class PaperRepository:
 
         def apply(writer: WriterConnection) -> PaperSaved:
             full: _NativeEconomicFull | None = None
+            _w = _dp.now()
             self._home(writer)
             if ports is not None:
                 tuple.__getitem__(ports, 1)(source)
                 methods["before_full"](source, self, proposed, writer)
+            _w = _dp.lap('apply.before_full ' + _op, _w)
             economic_before = (
                 None
                 if economic is None
                 else methods["economic_predecessor"](source, self, economic, writer)
             )
             try:
+                _w = _dp.lap('apply.predecessor ' + _op, _w)
                 with writer.transaction():
                     saved, known = self._commit_pending(writer, proposed, financial_inputs)
+                _w = _dp.lap('apply.commit_pending_tx ' + _op, _w)
             except BaseException:
                 self._trust = None
                 raise
@@ -4716,12 +4722,16 @@ class PaperRepository:
             if economic is not None:
                 if full is None:
                     raise RepositoryError("PAPER_ECONOMIC_ACTUAL_FULL_RECEIPT_REQUIRED")
+                _w = _dp.lap('apply.full_trust ' + _op, _w)
                 self._sync(writer, self._financial_scopes)
+                _w = _dp.lap('apply.sync ' + _op, _w)
                 journal, cut, publication = self._risk, self._financial_cut, self._risk_publication
                 if journal is None or cut is None or publication is None:
                     raise RepositoryError("PAPER_ECONOMIC_ACTUAL_SUCCESSOR_PAIR_REQUIRED")
                 captured = journal.capture_source(writer, cut)
+                _w = _dp.lap('apply.capture_source ' + _op, _w)
                 machine = self._capture_machine_pending(writer, journal.current_digest(writer))
+                _w = _dp.lap('apply.machine ' + _op, _w)
                 receipt = _NativeEconomicCommit(full, publication, captured, machine)
                 _ECONOMIC_COMMITS.setdefault(self, {})[id(economic)] = (
                     economic,
@@ -4739,14 +4749,16 @@ class PaperRepository:
                     ),
                     canonical_bytes(captured.model_dump()),
                 )
+                _w = _dp.lap('apply.receipt_bytes ' + _op, _w)
                 methods["account_economic_commit"](source, self, economic, receipt, writer)
+                _w = _dp.lap('apply.account ' + _op, _w)
             return saved
 
         def apply_job(writer: WriterConnection) -> PaperSaved:
             # VALIDATE-SOURCE-ONCE-PER-JOB-20261120: inside this one Writer job each immutable
             # cut, policy and transition is encoded once (measured DIAG-LAT-c01b6c46-B: the
             # observation commit encoded the cut/policy 21 times and the transition 7 times).
-            _tok = _dp.start('apply ' + _op) if _op == 'MARKET' else None
+            _tok = _dp.start('apply ' + _op, at=0) if _op == 'MARKET' else None
             _ta = _dp.now()
             try:
                 with _publish_job_replay_scope():

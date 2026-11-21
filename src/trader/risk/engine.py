@@ -21,6 +21,7 @@ the EmergencyJournal default are Phase 4 memory sinks; the durable store is Phas
 Nothing here sends, dispatches or reads a host clock, id or random source.
 """
 
+import asyncio
 import sys
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping
 from contextlib import asynccontextmanager, contextmanager, suppress
@@ -690,6 +691,18 @@ class _View:
     policy: EvaluationPolicy | None
     ledger: ReservationLedger
     aggregate: AggregateContext | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _Evaluated:
+    """The judge's evaluated stage, recorded by its next stage after one yield."""
+
+    view: _View
+    derived: DerivedInputs | None
+    policy: EvaluationPolicy | None
+    answer: GateAnswer
+    cited: _Citations
+    at: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -2373,36 +2386,44 @@ class RiskEngine:
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
         if _moved_since(repository, original.book, seen):
             return _RETRY
-        step = self._judge(original, packet, expected)
+        # ONE-EVALUATION-AND-YIELD-20261121: the collection and the judge are separate stages.
+        await asyncio.sleep(0)
+        step = await self._judge(original, packet, expected)
         if _moved_since(repository, original.book, seen):
             return _RETRY
         return step
 
-    def _judge(
+    async def _judge(
         self,
         original: TradeIntent,
         packet: PreviewPacket,
         expected: AdmissionStamp,
         under: _Under | None = None,
     ) -> _Plain | _Unit:
-        """Evaluate, verify, bind and reserve one bound packet (no await, no write), under
-        ``under`` (None: the intent's evaluation; a recheck judges without its prior).
+        """Evaluate, verify, bind and reserve one bound packet (no write), under ``under``
+        (None: the intent's evaluation; a recheck judges without its prior).
 
-        VALIDATE-AT-BOUNDARY-20261121: the judge is one synchronous unit, so inside it each
-        distinct durable financial byte string is validated once (``financial_job_scope``);
-        the decision context's own to_bytes/from_bytes/cited_record round trips reuse that
-        validation instead of decoding the same source again. Every check still runs.
+        VALIDATE-AT-BOUNDARY-20261121: each synchronous stage is one financial job, so inside
+        it each distinct durable financial byte string is validated once
+        (``financial_job_scope``). ONE-EVALUATION-AND-YIELD-20261121: the evaluation and its
+        record are two stages with one yield between them (measured DIAG-NATIVE-PATH-9ef2853a-B:
+        the whole judge held the router's event loop for ~3 s, MD-08 loop lag FAIL).
         """
         with financial_job_scope():
-            return self._judge_in_scope(original, packet, expected, under)
+            evaluated = self._judge_evaluation(original, packet, expected, under)
+        if not isinstance(evaluated, _Evaluated):
+            return evaluated
+        await asyncio.sleep(0)
+        with financial_job_scope():
+            return self._judge_record(original, evaluated, expected, under)
 
-    def _judge_in_scope(
+    def _judge_evaluation(
         self,
         original: TradeIntent,
         packet: PreviewPacket,
         expected: AdmissionStamp,
         under: _Under | None,
-    ) -> _Plain | _Unit:
+    ) -> _Plain | _Unit | _Evaluated:
         repository = self._repository
         at = packet.inputs.now_utc_ns
         stage = "classification"
@@ -2437,10 +2458,31 @@ class RiskEngine:
                 prior=None,
                 aggregate=view.aggregate,
             )
-            stage = "record"
-            return self._unit(original, view, derived, policy, answer, expected, under)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
             return _Plain(self._evaluate_fault(original, stage), at, cited, under)
+        return _Evaluated(view, derived, policy, answer, cited, at)
+
+    def _judge_record(
+        self,
+        original: TradeIntent,
+        evaluated: _Evaluated,
+        expected: AdmissionStamp,
+        under: _Under | None,
+    ) -> _Plain | _Unit:
+        try:
+            return self._unit(
+                original,
+                evaluated.view,
+                evaluated.derived,
+                evaluated.policy,
+                evaluated.answer,
+                expected,
+                under,
+            )
+        except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
+            return _Plain(
+                self._evaluate_fault(original, "record"), evaluated.at, evaluated.cited, under
+            )
 
     def _reservation_id(self, original: TradeIntent, expected: AdmissionStamp) -> str | None:
         """Named only for an entry, after collection and under the lock; previews never do."""
@@ -2545,8 +2587,17 @@ class RiskEngine:
                     record_prev_hash=expected.audit_head,
                     record_at_utc_ns=at,
                     aggregate=view.aggregate,
+                    verify_answer=not executable,
                 )
-                final = context.cited_record()
+                # ONE-EVALUATION-AND-YIELD-20261121 (measured DIAG-EVAL-e40aafc8-B: the capture
+                # check and cited_record evaluated the judge's same operands twice more, 375 of
+                # 505 ms on x86): an executable native context is replayed once, from these exact
+                # bytes, at its commit before any write, which refuses any other answer/record.
+                final = (
+                    context.record_for_answer(answer)
+                    if executable and isinstance(context, DecisionContextV3)
+                    else context.cited_record()
+                )
                 binding = ContextBinding(
                     context.to_bytes(), context.context_hash, release, final.record_hash
                 )
@@ -2728,7 +2779,7 @@ class RiskEngine:
             self._expire(original.book)
         if _moved_since(repository, original.book, read.seen):  # the expiry wrote
             return _RETRY
-        step = self._judge(original, read.packet, read.expected, under)
+        step = await self._judge(original, read.packet, read.expected, under)
         return _RETRY if _moved_since(repository, original.book, read.seen) else step
 
     def _due(self, ledger: ReservationLedger, under: _Under) -> bool:

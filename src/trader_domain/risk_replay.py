@@ -1008,6 +1008,7 @@ class DecisionContextV3(_Stored):
         record_prev_hash: str,
         record_at_utc_ns: int,
         aggregate: AggregateContext | None = None,
+        verify_answer: bool = True,
     ) -> Self:
         if inputs.native_paper is None or type(policy.guard) is not PaperNativeGuardFacts:
             raise ValueError("v3 requires original native PAPER account and guard facts")
@@ -1059,7 +1060,8 @@ class DecisionContextV3(_Stored):
             settlement_total_loss_fraction=policy.settlement_total_loss_fraction,
         )
         context = cls(payload=payload, context_hash=content_hash(payload))
-        context.checked_answer()
+        if verify_answer:
+            context.checked_answer()
         return context
 
     def to_bytes(self) -> bytes:
@@ -1284,8 +1286,14 @@ def capture_decision_context(  # noqa: PLR0913 - original complete context captu
     record_prev_hash: str,
     record_at_utc_ns: int,
     aggregate: AggregateContext | None = None,
+    verify_answer: bool = True,
 ) -> DecisionContextV2 | DecisionContextV3:
-    """Capture native PAPER as v3 and preserve every ordinary v2 operand and byte."""
+    """Capture native PAPER as v3 and preserve every ordinary v2 operand and byte.
+
+    ``verify_answer=False`` (native v3 only; ONE-EVALUATION-AND-YIELD-20261121) skips the
+    capture-time re-evaluation for an executable answer whose commit replays these exact
+    bytes before any write and refuses any other answer or record; v2 always verifies.
+    """
     if inputs.native_paper is not None:
         return DecisionContextV3.capture(
             intent,
@@ -1301,6 +1309,7 @@ def capture_decision_context(  # noqa: PLR0913 - original complete context captu
             record_prev_hash=record_prev_hash,
             record_at_utc_ns=record_at_utc_ns,
             aggregate=aggregate,
+            verify_answer=verify_answer,
         )
     if original_guard is not None and not isinstance(original_guard, GuardFacts):
         raise ValueError("ordinary v2 context requires its original legacy guard")

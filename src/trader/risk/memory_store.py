@@ -76,8 +76,8 @@ from trader.risk.reservations import (
     Slice,
     Terminal,
     Unknown,
+    _reservation_from_replayed,
     lifecycle_transition,
-    reservation_spec_from_context,
 )
 from trader.risk.virtual_account import (
     VirtualAccount,
@@ -1273,12 +1273,17 @@ def _executable_context_kernel(
     ):
         raise InvalidCommit("context omits or changes the complete base book reservations")
     if answer.approval is not None:
-        produced = reservation_spec_from_context(
+        # ONE-EVALUATION-AND-YIELD-20261121: the spec comes from the SAME checked replay of these
+        # exact bytes and anchors that _replayed_context verified in this publish job (measured
+        # DIAG-EVAL-e40aafc8-B: a second, unscoped replay ran here); outside a job it is the
+        # full original replay.
+        replayed_context, replayed = _scoped_decode_replayed_context(
             binding.context_bytes,
             expected_context_hash=binding.context_hash,
             expected_release_sha256=binding.release_sha256,
             expected_record_bytes=final.to_json().encode("ascii"),
         )
+        produced = _reservation_from_replayed(replayed_context, replayed)
         # Inspect the detached graph actually prepared for publication;
         # never re-read the caller's mutable specification after reserve.
         specs = tuple(

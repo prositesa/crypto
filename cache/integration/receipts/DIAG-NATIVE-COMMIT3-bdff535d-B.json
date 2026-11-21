@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a190f57d191745ef7\\_wf\\pg-bdff535d",
+ "label": "DIAG-NATIVE-COMMIT3-bdff535d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-NATIVE-COMMIT3-bdff535d-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation"
+ ],
+ "before": {
+  "utc": "2026-11-21T13:15:01Z",
+  "head": "bdff535dee5c55528069cfe755d6a989019cb94f",
+  "tree": "b9351782a6b996916a6bc0aca22232d016940adf",
+  "status_porcelain": [],
+  "tracked_files": 2624,
+  "tracked_index_sha256": "204a3451b3e5c6f29b0460528e8edec05ee86b8f1621c9c28152cd055219f997"
+ },
+ "after": {
+  "utc": "2026-11-21T13:27:26Z",
+  "head": "bdff535dee5c55528069cfe755d6a989019cb94f",
+  "tree": "b9351782a6b996916a6bc0aca22232d016940adf",
+  "status_porcelain": [],
+  "tracked_files": 2624,
+  "tracked_index_sha256": "204a3451b3e5c6f29b0460528e8edec05ee86b8f1621c9c28152cd055219f997"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 3,
+ "result_lines": [
+  "  - no result came back from the router",
+  "RED DIAG-NATIVE-COMMIT3-bdff535d-B: router pytest-B: the run could not be judged (.cache/linux-gate/DIAG-NATIVE-COMMIT3-bdff535d-B/run-0001)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

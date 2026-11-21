@@ -1,0 +1,101 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation --tb=short
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tool 2 is already in use
+
+During handling of the above exception, another exception occurred:
+DIAG test failed:
+Traceback (most recent call last):
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2798, in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+    ~~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2738, in scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/service/test_native_paper_read_data.py", line 51, in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/service/test_native_paper_initial_state.py", line 593, in actual_initial_case
+    await runtime.close()
+  File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    raise self._failure
+  File "/work/tests/unit/service/test_native_paper_initial_state.py", line 508, in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        runtime, entered, response_gate, source
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/tests/unit/service/test_native_paper_fresh_bootstrap.py", line 778, in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/service/test_paper_runtime.py", line 120, in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 630, in restore
+    physical.result()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 4021, in bootstrap
+    await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+  File "/work/src/trader/adapters/paper/venue.py", line 371, in _genesis
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/repos/paper.py", line 4813, in commit
+    saved = await self.owner.run(apply_job)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/writer_thread.py", line 328, in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    return self._work(operation)
+           ~~~~~~~~~~^^^^^^^^^^^
+  File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    return operation(self._writer)
+  File "/work/src/trader/store/repos/paper.py", line 4801, in apply_job
+    _prof.enable()  # DIAG
+    ~~~~~~~~~~~~^^
+ValueError: tool 2 is already in use
+INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":1150363166,"events":[["DRAIN","START",125781265699712,524543],["BOOTSTRAP","START",125781265699712,476629362],["FUNDING_REFRESH","START",125781265699712,479161065],["OWNED_POINT","START",125781265699712,479208577],["OWNED_POINT","RETURN",125781265699712,479473716],["HISTORY_IO","START",125781265699712,479553650],["FAKE_HISTORY_GATE","START",125780835153600,482875188],["MARK_READ","START",125781265699712,881629916],["MARK_READ","RETURN",125781265699712,881668539],["MARK_READ","START",125781265699712,1082678426],["MARK_READ","RETURN",125781265699712,1082719749],["DRAIN","RETURN",125781265699712,1082787384],["FAKE_HISTORY_GATE","RETURN",125780835153600,1082867077],["HISTORY_IO","RETURN",125781265699712,1084182274],["OWNED_POINT","START",125781265699712,1084214073],["OWNED_POINT","RETURN",125781265699712,1084438100],["FUNDING_REFRESH","RETURN",125781265699712,1084545811],["FUNDING_CAPTURE","START",125781265699712,1084598669],["OWNED_POINT","START",125781265699712,1084609918],["OWNED_POINT","RETURN",125781265699712,1084762558],["FUNDING_CAPTURE","RETURN",125781265699712,1084893054],["FUNDING_VALIDATE","START",125781265699712,1084925188],["OWNED_POINT","START",125781265699712,1084941898],["OWNED_POINT","RETURN",125781265699712,1085073294],["FUNDING_VALIDATE","RETURN",125781265699712,1085111981],["FUNDING_VALIDATE","START",125781265699712,1089589915],["OWNED_POINT","START",125781265699712,1089629913],["OWNED_POINT","RETURN",125781265699712,1089919811],["FUNDING_VALIDATE","RETURN",125781265699712,1090014045],["FUNDING_VALIDATE","START",125781265699712,1099588166],["OWNED_POINT","START",125781265699712,1099612473],["OWNED_POINT","RETURN",125781265699712,1099835901],["FUNDING_VALIDATE","RETURN",125781265699712,1099917818],["FUNDING_VALIDATE","START",125781265699712,1100035613],["OWNED_POINT","START",125781265699712,1100049856],["OWNED_POINT","RETURN",125781265699712,1100208759],["FUNDING_VALIDATE","RETURN",125781265699712,1100252654]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+
+
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+1 failed in 12.57s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T13:42:56.762228+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 240088, "steps": {"snapshot": {"exit": 0, "seconds": 66.4, "tail": "{\"files\": 2625, \"directories\": 203, \"skipped\": 0}", "files": 2625, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "9efd3e06e3ddeff3f2de28962901f8a64f6261f3f1072f6464a160b2bbbd4683", "lines": ["tool 2 is already in use", "During handling of the above exception, another exception occurred:", "DIAG test failed:", "Traceback (most recent call last):", "  File \"/work/tests/unit/service/test_native_paper_order_records.py\", line N, in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "    asyncio.run(scenario())", "    ~~~~~~~~~~~^^^^^^^^^^^^", "  File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "    return runner.run(main)", "           ~~~~~~~~~~^^^^^^", "  File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "    return self._loop.run_until_complete(task)", "           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "    return future.result()", "           ~~~~~~~~~~~~~^^", "  File \"/work/tests/unit/service/test_native_paper_order_records.py\", line N, in scenario", "    read_cases._active_case(initial_inputs, monkeypatch) as active,", "    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aenter__", "    return await anext(self.gen)", "           ^^^^^^^^^^^^^^^^^^^^^", "  File \"/work/tests/unit/service/test_native_paper_read_data.py\", line N, in _active_case", "    async with actual_initial_case(initial, monkeypatch) as case:", "               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^", "  File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aenter__", "    return await anext(self.gen)", "           ^^^^^^^^^^^^^^^^^^^^^", "  File \"/work/tests/unit/service/test_native_paper_initial_state.py\", line N, in actual_initial_case", "    await runtime.close()", "  File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in close", "    raise self._failure", "  File \"/work/tests/unit/service/test_native_paper_initial_state.py\", line N, in actual_initial_case", "    owner = await _start_with_original_peer_drain(", "            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "        runtime, entered, response_gate, source", "        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    )", "    ^", "  File \"/work/tests/unit/service/test_native_paper_fresh_bootstrap.py\", line N, in _start_with_original_peer_drain", "    owner = await _started(runtime)", "            ^^^^^^^^^^^^^^^^^^^^^^^", "  File \"/work/tests/unit/service/test_paper_runtime.py\", line N, in _started", "    owner = await runtime.start()", "            ^^^^^^^^^^^^^^^^^^^^^", "  File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in start", "    raise outcome.error", "  File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _run", "    return _Outcome(value=operation())", "                          ~~~~~~~~~^^", "  File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in restore", "    physical.result()", "    ~~~~~~~~~~~~~~~^^", "  File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in result", "    return self.__get_result()", "           ~~~~~~~~~~~~~~~~~^^", "  File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in __get_result", "    raise self._exception", "  File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in bootstrap", "    await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))", "  File \"/work/src/trader/adapters/paper/venue.py\", line N, in _genesis", "    saved = await self.store.commit(transition)", "            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  File \"/work/src/trader/store/repos/paper.py\", line N, in commit", "    saved = await self.owner.run(apply_job)", "            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  File \"/work/src/trader/store/writer_thread.py\", line N, in run", "    return await asyncio.wrap_future(self._submit_work(operation))", "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "    result = ctx.run(self.task)", "  File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "    return fn(*args, **kwargs)", "  File \"/work/src/trader/store/writer_thread.py\", line N, in _admitted_work", "    return self._work(operation)", "           ~~~~~~~~~~^^^^^^^^^^^", "  File \"/work/src/trader/store/writer_thread.py\", line N, in _work", "    return operation(self._writer)", "  File \"/work/src/trader/store/repos/paper.py\", line N, in apply_job", "    _prof.enable()  # DIAG"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+RED DIAG-X86-PROF2-9a7b7f08-B: pytest-B: 3 finding(s)

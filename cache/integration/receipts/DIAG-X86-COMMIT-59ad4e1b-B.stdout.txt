@@ -1,0 +1,311 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation --tb=short
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+DIAG test passed (TX1+TX2)
+DIAGT end 151023 reused=True
+DIAGP samples=43
+DIAGC 45 store-writer 
+DIAGC 41 retained-job retained_job.py:57:_run > paper_runtime.py:868:<lambda> > paper_runtime.py:968:_run > paper_runtime.py:984:<lambda> > native_paper.py:2680:publish > paper.py:3416:_publish_native_decision > writer_thread.py:323:call
+DIAGC 15 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3281:publish > connection.py:727:transaction
+DIAGC 1 retained-job 
+DIAGC 1 retained-job paper_runtime.py:984:<lambda> > native_paper.py:2680:publish > paper.py:3061:_publish_native_decision > native_paper.py:3945:unit > risk_inputs.py:2141:_original_bytes > paper_financial.py:564:encode_financial > financial_job_scope.py:86:once_by_identity > paper_financial.py:564:<lambda> > paper_financial.py:568:_encode_financial_full > paper_financial.py:545:_codec_data > paper_financial.py:535:_codec_typed > paper_financial.py:518:_codec_model > paper_financial.py:538:_codec_typed > paper_financial.py:530:_codec_typed
+DIAGC 1 store-writer risk_inputs.py:2147:_original_bytes > paper_financial.py:576:decode_financial > financial_job_scope.py:79:once_by_bytes > paper_financial.py:576:<lambda> > paper_financial.py:587:_decode_financial_full > paper_financial.py:545:_codec_data > paper_financial.py:481:_numbers > paper_financial.py:490:_numbers > paper_financial.py:481:_numbers > paper_financial.py:481:_numbers > paper_financial.py:490:_numbers > paper_financial.py:481:_numbers > paper_financial.py:481:_numbers > paper_financial.py:490:_numbers
+DIAGC 1 store-writer financial_job_scope.py:118:once_by_bytes_detached > risk_replay.py:1231:<lambda> > risk_replay.py:1249:_decode_decision_context_full > risk_replay.py:1079:from_bytes > risk_replay.py:1071:to_bytes > risk_replay.py:979:_native_bindings > risk_ceilings.py:1673:native_guard_from_record > risk_ceilings.py:1605:native_paper_guard_facts > risk_ceilings.py:1597:__post_init__ > paper_financial.py:2147:native_paper_projection > paper_financial.py:2206:native_paper_projection > risk_inputs.py:2171:sha256 > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3098:publish > paper.py:3584:_sync > paper.py:3663:_consume > paper_risk.py:2187:replay_primary_effects > paper_risk.py:2355:_complete_effect_replay > paper_risk.py:2007:_home > migrate.py:170:require_full > connection.py:664:query
+DIAGC 1 store-writer writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3215:publish > native_paper.py:3945:unit > risk_replay.py:446:_valid > risk_replay.py:432:restore > risk_evaluate.py:252:__post_init__ > risk_stats.py:976:scenario_set_hash > risk_stats.py:962:content > risk_records.py:137:plain_object > risk_records.py:113:plain > risk_records.py:125:_plain_object > risk_records.py:115:plain > risk_records.py:115:plain
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3218:publish > native_paper.py:1000:prepare_native_paper_decision > native_paper.py:347:encode_paper_step > durable_state.py:907:_encode_book_step > durable_state.py:479:decode_step > risk_replay.py:992:_hash_matches > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3218:publish > native_paper.py:1000:prepare_native_paper_decision > native_paper.py:349:encode_paper_step > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3218:publish > native_paper.py:1000:prepare_native_paper_decision > native_paper.py:350:encode_paper_step > native_paper.py:328:decode_paper_step > financial_job_scope.py:77:once_by_bytes > native_paper.py:328:<lambda> > native_paper.py:337:_decode_paper_step_full
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3218:publish > native_paper.py:1000:prepare_native_paper_decision > native_paper.py:350:encode_paper_step > native_paper.py:328:decode_paper_step > financial_job_scope.py:77:once_by_bytes > native_paper.py:328:<lambda> > native_paper.py:340:_decode_paper_step_full > durable_state.py:479:decode_step > durable_state.py:461:_encode_step > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3234:publish > paper_risk.py:198:closed_bindings
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:3542:append_records_pending > paper_risk.py:3494:_risk_records > native_paper.py:417:prepare > durable_state.py:689:_prepare_book_step > durable_state.py:213:_checked_receipt > memory_store.py:950:_receipt > memory_store.py:893:_cash_copy > cash.py:271:__post_init__ > cash.py:205:_derive
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2493:publish_pending > paper_risk.py:401:to_bytes > paper_risk.py:198:closed_bindings
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2493:publish_pending > paper_risk.py:406:from_bytes > paper_risk.py:198:closed_bindings
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2493:publish_pending > paper_risk.py:407:from_bytes > paper_risk.py:401:to_bytes > paper_risk.py:198:closed_bindings > paper_risk.py:156:_canonical_text > canonical_json.py:154:canonical_bytes
+DIAGC 1 store-writer paper_financial.py:2145:<genexpr> > risk_inputs.py:2371:sha256 > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2516:publish_pending > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2516:publish_pending > audit_db.py:202:append_pending > audit_db.py:408:authored > audit_db.py:302:_checked_row > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2521:publish_pending > base.py:308:outbox_pending > connection.py:679:execute
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3578:_sync > audit_db.py:254:verify_new > audit_db.py:276:_verify_after > audit_db.py:303:_checked_row > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3667:_consume > events.py:60:read_events > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3695:_consume > paper_risk.py:2437:verify > paper_risk.py:2400:_event > events.py:63:read_events
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3695:_consume > paper_risk.py:2440:verify > paper_risk.py:406:from_bytes > paper_risk.py:198:closed_bindings > paper_risk.py:154:_canonical_text > canonical_json.py:154:canonical_bytes
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3695:_consume > paper_risk.py:2440:verify > paper_risk.py:407:from_bytes > paper_risk.py:401:to_bytes > paper_risk.py:198:closed_bindings
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3695:_consume > paper_risk.py:2471:verify > audit_db.py:333:payload > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGC 1 store-writer paper.py:3584:_sync > paper.py:3695:_consume > paper_risk.py:2472:verify > paper_risk.py:2996:_advance_risk > native_paper.py:417:prepare > durable_state.py:689:_prepare_book_step > durable_state.py:213:_checked_receipt > memory_store.py:950:_receipt > memory_store.py:893:_cash_copy > paper_financial.py:2147:native_paper_projection > paper_financial.py:2206:native_paper_projection > risk_inputs.py:2171:sha256 > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3671:_consume > paper_risk.py:2203:replay_primary_effect_event > paper_risk.py:2339:_finish_effect_event > paper_risk.py:2245:_effect_publication_entry > paper_risk.py:401:to_bytes > paper_risk.py:198:closed_bindings > paper_risk.py:156:_canonical_text > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGF 43 store-writer threading.py:1044:_bootstrap > threading.py:1082:_bootstrap_inner > threading.py:1024:run > thread.py:116:_worker
+DIAGF 41 retained-job paper.py:3416:_publish_native_decision > writer_thread.py:323:call > _base.py:449:result > threading.py:369:wait
+DIAGF 15 store-writer paper.py:3414:publish_job > paper.py:3281:publish > contextlib.py:148:__exit__ > connection.py:727:transaction
+DIAGF 2 store-writer threading.py:1044:_bootstrap > threading.py:1082:_bootstrap_inner > threading.py:1024:run > thread.py:119:_worker
+DIAGF 2 store-writer paper_financial.py:2206:native_paper_projection > risk_inputs.py:2171:sha256 > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGF 1 retained-job threading.py:1044:_bootstrap > threading.py:1082:_bootstrap_inner > threading.py:1024:run > thread.py:116:_worker
+DIAGF 1 retained-job paper_financial.py:518:_codec_model > paper_financial.py:538:_codec_typed > paper_financial.py:530:_codec_typed > type_adapter.py:607:dump_python
+DIAGF 1 store-writer paper_financial.py:490:_numbers > paper_financial.py:481:_numbers > paper_financial.py:481:_numbers > paper_financial.py:490:_numbers
+DIAGF 1 store-writer paper_risk.py:2355:_complete_effect_replay > paper_risk.py:2007:_home > migrate.py:170:require_full > connection.py:664:query
+DIAGF 1 store-writer risk_records.py:125:_plain_object > risk_records.py:115:plain > risk_records.py:115:plain > <frozen abc>:119:__instancecheck__
+DIAGF 1 store-writer type_adapter.py:492:validate_json > risk_replay.py:992:_hash_matches > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGF 1 store-writer native_paper.py:1000:prepare_native_paper_decision > native_paper.py:349:encode_paper_step > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGF 1 store-writer native_paper.py:337:_decode_paper_step_full > type_adapter.py:244:__init__ > type_adapter.py:333:_init_core_attrs > _schema_validator.py:53:create_schema_validator
+DIAGF 1 store-writer durable_state.py:479:decode_step > durable_state.py:461:_encode_step > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGF 1 store-writer paper.py:3414:publish_job > paper.py:3234:publish > main.py:263:__init__ > paper_risk.py:198:closed_bindings
+DIAGF 1 store-writer <string>:14:__init__ > cash.py:271:__post_init__ > cash.py:205:_derive > main.py:475:model_dump
+DIAGF 1 store-writer paper_risk.py:2493:publish_pending > paper_risk.py:401:to_bytes > main.py:782:model_validate_json > paper_risk.py:198:closed_bindings
+DIAGF 1 store-writer paper_risk.py:2493:publish_pending > paper_risk.py:406:from_bytes > main.py:782:model_validate_json > paper_risk.py:198:closed_bindings
+DIAGF 1 store-writer canonical_json.py:154:canonical_bytes > __init__.py:238:dumps > encoder.py:205:encode > encoder.py:263:iterencode
+DIAGF 1 store-writer paper_financial.py:2145:<genexpr> > risk_inputs.py:2371:sha256 > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGF 1 store-writer paper.py:3357:publish > paper_risk.py:2516:publish_pending > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGF 1 store-writer audit_db.py:408:authored > audit_db.py:302:_checked_row > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGF 1 store-writer paper.py:3357:publish > paper_risk.py:2521:publish_pending > base.py:308:outbox_pending > connection.py:679:execute
+DIAGF 1 store-writer audit_db.py:276:_verify_after > audit_db.py:303:_checked_row > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGF 1 store-writer paper.py:3667:_consume > events.py:60:read_events > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGF 1 store-writer paper.py:3695:_consume > paper_risk.py:2437:verify > paper_risk.py:2400:_event > events.py:63:read_events
+DIAGF 1 store-writer main.py:782:model_validate_json > paper_risk.py:198:closed_bindings > paper_risk.py:154:_canonical_text > canonical_json.py:154:canonical_bytes
+DIAGF 1 store-writer paper_risk.py:407:from_bytes > paper_risk.py:401:to_bytes > main.py:782:model_validate_json > paper_risk.py:198:closed_bindings
+DIAGF 1 store-writer paper_risk.py:2471:verify > audit_db.py:333:payload > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGF 1 store-writer paper_risk.py:198:closed_bindings > paper_risk.py:156:_canonical_text > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+
+----------------------------- Captured stderr call -----------------------------
+DIAGT observe1_start 138821
+DIAGT observe1_end 139276
+DIAGT settle_start 139586
+DIAGS writer_steps_ms check_executable=364 fingerprint=0 sync1=16 digest=0 capture_source=6 prepare_decision=325 value=18 commit_admission=7 fingerprint2=0 append_records=35 publish_pending=280 preview_machine=0 commit_exit=312 issue_account=1 fingerprint3=0 sync2=316 total=1684
+DIAGT commit_returned 141468
+DIAGT intake_end 141468
+DIAGT observe2_end 142256
+DIAGT tx1_inputs_start 142397
+DIAGT tx1_observed 142508
+DIAGT tx1_planned 142569 ok=True
+Thread 0x00007d649d7fa6c0 [Thread-58 (_sam] (most recent call first):
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 3242 in _sampler
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00007d649e7fc6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d649f7fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 323 in call
+  File "/work/src/trader/store/repos/paper.py", line 2363 in _publish_native_journal
+  File "/work/src/trader/store/repos/paper.py", line 3048 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2680 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 984 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 868 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d649effd6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d649ffff6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/paper_financial.py", line 482 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 482 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 491 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 482 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 544 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 585 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 576 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 72 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 576 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2130 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1068 in to_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1077 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1249 in _decode_decision_context_full
+  File "/work/src/trader_domain/risk_replay.py", line 1231 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 109 in once_by_bytes_detached
+  File "/work/src/trader_domain/risk_replay.py", line 1228 in decode_decision_context
+  File "/work/src/trader_domain/risk_replay.py", line 1266 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 146 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader/risk/durable_state.py", line 478 in decode_step
+  File "/work/src/trader/risk/native_paper.py", line 340 in _decode_paper_step_full
+  File "/work/src/trader/risk/native_paper.py", line 328 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 72 in once_by_bytes
+  File "/work/src/trader/risk/native_paper.py", line 328 in decode_paper_step
+  File "/work/src/trader/risk/native_paper.py", line 414 in prepare
+  File "/work/src/trader/store/repos/paper_risk.py", line 3494 in _risk_records
+  File "/work/src/trader/store/repos/paper_risk.py", line 3497 in _check_audited_records
+  File "/work/src/trader/store/repos/paper_risk.py", line 2471 in verify
+  File "/work/src/trader/store/repos/paper.py", line 3695 in _consume
+  File "/work/src/trader/store/repos/paper.py", line 3584 in _sync
+  File "/work/src/trader/store/repos/paper.py", line 2337 in publish
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d64b4aa26c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d64b52a36c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d64b5aa46c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d64b62a56c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d64b6aa66c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d64c13e0380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2798 in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+DIAGT end 151023 reused=True
+DIAGP samples=43
+DIAGC 45 store-writer 
+DIAGC 41 retained-job retained_job.py:57:_run > paper_runtime.py:868:<lambda> > paper_runtime.py:968:_run > paper_runtime.py:984:<lambda> > native_paper.py:2680:publish > paper.py:3416:_publish_native_decision > writer_thread.py:323:call
+DIAGC 15 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3281:publish > connection.py:727:transaction
+DIAGC 1 retained-job 
+DIAGC 1 retained-job paper_runtime.py:984:<lambda> > native_paper.py:2680:publish > paper.py:3061:_publish_native_decision > native_paper.py:3945:unit > risk_inputs.py:2141:_original_bytes > paper_financial.py:564:encode_financial > financial_job_scope.py:86:once_by_identity > paper_financial.py:564:<lambda> > paper_financial.py:568:_encode_financial_full > paper_financial.py:545:_codec_data > paper_financial.py:535:_codec_typed > paper_financial.py:518:_codec_model > paper_financial.py:538:_codec_typed > paper_financial.py:530:_codec_typed
+DIAGC 1 store-writer risk_inputs.py:2147:_original_bytes > paper_financial.py:576:decode_financial > financial_job_scope.py:79:once_by_bytes > paper_financial.py:576:<lambda> > paper_financial.py:587:_decode_financial_full > paper_financial.py:545:_codec_data > paper_financial.py:481:_numbers > paper_financial.py:490:_numbers > paper_financial.py:481:_numbers > paper_financial.py:481:_numbers > paper_financial.py:490:_numbers > paper_financial.py:481:_numbers > paper_financial.py:481:_numbers > paper_financial.py:490:_numbers
+DIAGC 1 store-writer financial_job_scope.py:118:once_by_bytes_detached > risk_replay.py:1231:<lambda> > risk_replay.py:1249:_decode_decision_context_full > risk_replay.py:1079:from_bytes > risk_replay.py:1071:to_bytes > risk_replay.py:979:_native_bindings > risk_ceilings.py:1673:native_guard_from_record > risk_ceilings.py:1605:native_paper_guard_facts > risk_ceilings.py:1597:__post_init__ > paper_financial.py:2147:native_paper_projection > paper_financial.py:2206:native_paper_projection > risk_inputs.py:2171:sha256 > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3098:publish > paper.py:3584:_sync > paper.py:3663:_consume > paper_risk.py:2187:replay_primary_effects > paper_risk.py:2355:_complete_effect_replay > paper_risk.py:2007:_home > migrate.py:170:require_full > connection.py:664:query
+DIAGC 1 store-writer writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3215:publish > native_paper.py:3945:unit > risk_replay.py:446:_valid > risk_replay.py:432:restore > risk_evaluate.py:252:__post_init__ > risk_stats.py:976:scenario_set_hash > risk_stats.py:962:content > risk_records.py:137:plain_object > risk_records.py:113:plain > risk_records.py:125:_plain_object > risk_records.py:115:plain > risk_records.py:115:plain
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3218:publish > native_paper.py:1000:prepare_native_paper_decision > native_paper.py:347:encode_paper_step > durable_state.py:907:_encode_book_step > durable_state.py:479:decode_step > risk_replay.py:992:_hash_matches > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3218:publish > native_paper.py:1000:prepare_native_paper_decision > native_paper.py:349:encode_paper_step > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3218:publish > native_paper.py:1000:prepare_native_paper_decision > native_paper.py:350:encode_paper_step > native_paper.py:328:decode_paper_step > financial_job_scope.py:77:once_by_bytes > native_paper.py:328:<lambda> > native_paper.py:337:_decode_paper_step_full
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3218:publish > native_paper.py:1000:prepare_native_paper_decision > native_paper.py:350:encode_paper_step > native_paper.py:328:decode_paper_step > financial_job_scope.py:77:once_by_bytes > native_paper.py:328:<lambda> > native_paper.py:340:_decode_paper_step_full > durable_state.py:479:decode_step > durable_state.py:461:_encode_step > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3234:publish > paper_risk.py:198:closed_bindings
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:3542:append_records_pending > paper_risk.py:3494:_risk_records > native_paper.py:417:prepare > durable_state.py:689:_prepare_book_step > durable_state.py:213:_checked_receipt > memory_store.py:950:_receipt > memory_store.py:893:_cash_copy > cash.py:271:__post_init__ > cash.py:205:_derive
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2493:publish_pending > paper_risk.py:401:to_bytes > paper_risk.py:198:closed_bindings
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2493:publish_pending > paper_risk.py:406:from_bytes > paper_risk.py:198:closed_bindings
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2493:publish_pending > paper_risk.py:407:from_bytes > paper_risk.py:401:to_bytes > paper_risk.py:198:closed_bindings > paper_risk.py:156:_canonical_text > canonical_json.py:154:canonical_bytes
+DIAGC 1 store-writer paper_financial.py:2145:<genexpr> > risk_inputs.py:2371:sha256 > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2516:publish_pending > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2516:publish_pending > audit_db.py:202:append_pending > audit_db.py:408:authored > audit_db.py:302:_checked_row > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3357:publish > paper_risk.py:2521:publish_pending > base.py:308:outbox_pending > connection.py:679:execute
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3578:_sync > audit_db.py:254:verify_new > audit_db.py:276:_verify_after > audit_db.py:303:_checked_row > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3667:_consume > events.py:60:read_events > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3695:_consume > paper_risk.py:2437:verify > paper_risk.py:2400:_event > events.py:63:read_events
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3695:_consume > paper_risk.py:2440:verify > paper_risk.py:406:from_bytes > paper_risk.py:198:closed_bindings > paper_risk.py:154:_canonical_text > canonical_json.py:154:canonical_bytes
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3695:_consume > paper_risk.py:2440:verify > paper_risk.py:407:from_bytes > paper_risk.py:401:to_bytes > paper_risk.py:198:closed_bindings
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3695:_consume > paper_risk.py:2471:verify > audit_db.py:333:payload > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGC 1 store-writer paper.py:3584:_sync > paper.py:3695:_consume > paper_risk.py:2472:verify > paper_risk.py:2996:_advance_risk > native_paper.py:417:prepare > durable_state.py:689:_prepare_book_step > durable_state.py:213:_checked_receipt > memory_store.py:950:_receipt > memory_store.py:893:_cash_copy > paper_financial.py:2147:native_paper_projection > paper_financial.py:2206:native_paper_projection > risk_inputs.py:2171:sha256 > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGC 1 store-writer writer_thread.py:146:_admitted_work > writer_thread.py:127:_work > paper.py:3414:publish_job > paper.py:3398:publish > paper.py:3584:_sync > paper.py:3671:_consume > paper_risk.py:2203:replay_primary_effect_event > paper_risk.py:2339:_finish_effect_event > paper_risk.py:2245:_effect_publication_entry > paper_risk.py:401:to_bytes > paper_risk.py:198:closed_bindings > paper_risk.py:156:_canonical_text > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGF 43 store-writer threading.py:1044:_bootstrap > threading.py:1082:_bootstrap_inner > threading.py:1024:run > thread.py:116:_worker
+DIAGF 41 retained-job paper.py:3416:_publish_native_decision > writer_thread.py:323:call > _base.py:449:result > threading.py:369:wait
+DIAGF 15 store-writer paper.py:3414:publish_job > paper.py:3281:publish > contextlib.py:148:__exit__ > connection.py:727:transaction
+DIAGF 2 store-writer threading.py:1044:_bootstrap > threading.py:1082:_bootstrap_inner > threading.py:1024:run > thread.py:119:_worker
+DIAGF 2 store-writer paper_financial.py:2206:native_paper_projection > risk_inputs.py:2171:sha256 > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGF 1 retained-job threading.py:1044:_bootstrap > threading.py:1082:_bootstrap_inner > threading.py:1024:run > thread.py:116:_worker
+DIAGF 1 retained-job paper_financial.py:518:_codec_model > paper_financial.py:538:_codec_typed > paper_financial.py:530:_codec_typed > type_adapter.py:607:dump_python
+DIAGF 1 store-writer paper_financial.py:490:_numbers > paper_financial.py:481:_numbers > paper_financial.py:481:_numbers > paper_financial.py:490:_numbers
+DIAGF 1 store-writer paper_risk.py:2355:_complete_effect_replay > paper_risk.py:2007:_home > migrate.py:170:require_full > connection.py:664:query
+DIAGF 1 store-writer risk_records.py:125:_plain_object > risk_records.py:115:plain > risk_records.py:115:plain > <frozen abc>:119:__instancecheck__
+DIAGF 1 store-writer type_adapter.py:492:validate_json > risk_replay.py:992:_hash_matches > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGF 1 store-writer native_paper.py:1000:prepare_native_paper_decision > native_paper.py:349:encode_paper_step > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGF 1 store-writer native_paper.py:337:_decode_paper_step_full > type_adapter.py:244:__init__ > type_adapter.py:333:_init_core_attrs > _schema_validator.py:53:create_schema_validator
+DIAGF 1 store-writer durable_state.py:479:decode_step > durable_state.py:461:_encode_step > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGF 1 store-writer paper.py:3414:publish_job > paper.py:3234:publish > main.py:263:__init__ > paper_risk.py:198:closed_bindings
+DIAGF 1 store-writer <string>:14:__init__ > cash.py:271:__post_init__ > cash.py:205:_derive > main.py:475:model_dump
+DIAGF 1 store-writer paper_risk.py:2493:publish_pending > paper_risk.py:401:to_bytes > main.py:782:model_validate_json > paper_risk.py:198:closed_bindings
+DIAGF 1 store-writer paper_risk.py:2493:publish_pending > paper_risk.py:406:from_bytes > main.py:782:model_validate_json > paper_risk.py:198:closed_bindings
+DIAGF 1 store-writer canonical_json.py:154:canonical_bytes > __init__.py:238:dumps > encoder.py:205:encode > encoder.py:263:iterencode
+DIAGF 1 store-writer paper_financial.py:2145:<genexpr> > risk_inputs.py:2371:sha256 > risk_records.py:160:content_hash > canonical_json.py:159:canonical_sha256
+DIAGF 1 store-writer paper.py:3357:publish > paper_risk.py:2516:publish_pending > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGF 1 store-writer audit_db.py:408:authored > audit_db.py:302:_checked_row > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGF 1 store-writer paper.py:3357:publish > paper_risk.py:2521:publish_pending > base.py:308:outbox_pending > connection.py:679:execute
+DIAGF 1 store-writer audit_db.py:276:_verify_after > audit_db.py:303:_checked_row > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGF 1 store-writer paper.py:3667:_consume > events.py:60:read_events > canonical_json.py:233:loads_strict > canonical_json.py:199:nesting_depth
+DIAGF 1 store-writer paper.py:3695:_consume > paper_risk.py:2437:verify > paper_risk.py:2400:_event > events.py:63:read_events
+DIAGF 1 store-writer main.py:782:model_validate_json > paper_risk.py:198:closed_bindings > paper_risk.py:154:_canonical_text > canonical_json.py:154:canonical_bytes
+DIAGF 1 store-writer paper_risk.py:407:from_bytes > paper_risk.py:401:to_bytes > main.py:782:model_validate_json > paper_risk.py:198:closed_bindings
+DIAGF 1 store-writer paper_risk.py:2471:verify > audit_db.py:333:payload > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+DIAGF 1 store-writer paper_risk.py:198:closed_bindings > paper_risk.py:156:_canonical_text > canonical_json.py:236:loads_strict > canonical_json.py:201:nesting_depth
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+1 failed in 28.30s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T13:31:12.371113+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 290580, "steps": {"snapshot": {"exit": 0, "seconds": 66.9, "tail": "{\"files\": 2625, \"directories\": 203, \"skipped\": 0}", "files": 2625, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 31.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "1b7df52bc4a514a95bfdbd81487c8a309eca7bcf9ca93855b0b448c9f234df86", "lines": ["DIAG test passed (TX1+TX2)", "DIAGT end 151023 reused=True", "DIAGP samples=43", "DIAGC 45 store-writer", "DIAGC 41 retained-job retained_job.py:N:_run > paper_runtime.py:N:<lambda> > paper_runtime.py:N:_run > paper_runtime.py:N:<lambda> > native_paper.py:N:publish > paper.py:N:_publish_native_decision > writer_thread.py:N:call", "DIAGC 15 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > connection.py:N:transaction", "DIAGC 1 retained-job", "DIAGC 1 retained-job paper_runtime.py:N:<lambda> > native_paper.py:N:publish > paper.py:N:_publish_native_decision > native_paper.py:N:unit > risk_inputs.py:N:_original_bytes > paper_financial.py:N:encode_financial > financial_job_scope.py:N:once_by_identity > paper_financial.py:N:<lambda> > paper_financial.py:N:_encode_financial_full > paper_financial.py:N:_codec_data > paper_financial.py:N:_code", "DIAGC 1 store-writer risk_inputs.py:N:_original_bytes > paper_financial.py:N:decode_financial > financial_job_scope.py:N:once_by_bytes > paper_financial.py:N:<lambda> > paper_financial.py:N:_decode_financial_full > paper_financial.py:N:_codec_data > paper_financial.py:N:_numbers > paper_financial.py:N:_numbers > paper_financial.py:N:_numbers > paper_financial.py:N:_numbers > paper_financial.py:N:_", "DIAGC 1 store-writer financial_job_scope.py:N:once_by_bytes_detached > risk_replay.py:N:<lambda> > risk_replay.py:N:_decode_decision_context_full > risk_replay.py:N:from_bytes > risk_replay.py:N:to_bytes > risk_replay.py:N:_native_bindings > risk_ceilings.py:N:native_guard_from_record > risk_ceilings.py:N:native_paper_guard_facts > risk_ceilings.py:N:__post_init__ > paper_financial.py:N:native_pap", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper.py:N:_sync > paper.py:N:_consume > paper_risk.py:N:replay_primary_effects > paper_risk.py:N:_complete_effect_replay > paper_risk.py:N:_home > migrate.py:N:require_full > connection.py:N:query", "DIAGC 1 store-writer writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > native_paper.py:N:unit > risk_replay.py:N:_valid > risk_replay.py:N:restore > risk_evaluate.py:N:__post_init__ > risk_stats.py:N:scenario_set_hash > risk_stats.py:N:content > risk_records.py:N:plain_object > risk_records.py:N:plain > risk_records.py:N:_plain_object > risk_records.py:N:plain > risk_records", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > native_paper.py:N:prepare_native_paper_decision > native_paper.py:N:encode_paper_step > durable_state.py:N:_encode_book_step > durable_state.py:N:decode_step > risk_replay.py:N:_hash_matches > risk_records.py:N:content_hash > canonical_json.py:N:canonical_sha256", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > native_paper.py:N:prepare_native_paper_decision > native_paper.py:N:encode_paper_step > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > native_paper.py:N:prepare_native_paper_decision > native_paper.py:N:encode_paper_step > native_paper.py:N:decode_paper_step > financial_job_scope.py:N:once_by_bytes > native_paper.py:N:<lambda> > native_paper.py:N:_decode_paper_step_full", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > native_paper.py:N:prepare_native_paper_decision > native_paper.py:N:encode_paper_step > native_paper.py:N:decode_paper_step > financial_job_scope.py:N:once_by_bytes > native_paper.py:N:<lambda> > native_paper.py:N:_decode_paper_step_full > durable_state.py:N:decode_step", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper_risk.py:N:closed_bindings", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper_risk.py:N:append_records_pending > paper_risk.py:N:_risk_records > native_paper.py:N:prepare > durable_state.py:N:_prepare_book_step > durable_state.py:N:_checked_receipt > memory_store.py:N:_receipt > memory_store.py:N:_cash_copy > cash.py:N:__post_init__ > cash.", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper_risk.py:N:publish_pending > paper_risk.py:N:to_bytes > paper_risk.py:N:closed_bindings", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper_risk.py:N:publish_pending > paper_risk.py:N:from_bytes > paper_risk.py:N:closed_bindings", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper_risk.py:N:publish_pending > paper_risk.py:N:from_bytes > paper_risk.py:N:to_bytes > paper_risk.py:N:closed_bindings > paper_risk.py:N:_canonical_text > canonical_json.py:N:canonical_bytes", "DIAGC 1 store-writer paper_financial.py:N:<genexpr> > risk_inputs.py:N:sha256 > risk_records.py:N:content_hash > canonical_json.py:N:canonical_sha256", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper_risk.py:N:publish_pending > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper_risk.py:N:publish_pending > audit_db.py:N:append_pending > audit_db.py:N:authored > audit_db.py:N:_checked_row > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper_risk.py:N:publish_pending > base.py:N:outbox_pending > connection.py:N:execute", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper.py:N:_sync > audit_db.py:N:verify_new > audit_db.py:N:_verify_after > audit_db.py:N:_checked_row > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper.py:N:_sync > paper.py:N:_consume > events.py:N:read_events > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper.py:N:_sync > paper.py:N:_consume > paper_risk.py:N:verify > paper_risk.py:N:_event > events.py:N:read_events", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper.py:N:_sync > paper.py:N:_consume > paper_risk.py:N:verify > paper_risk.py:N:from_bytes > paper_risk.py:N:closed_bindings > paper_risk.py:N:_canonical_text > canonical_json.py:N:canonical_bytes", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper.py:N:_sync > paper.py:N:_consume > paper_risk.py:N:verify > paper_risk.py:N:from_bytes > paper_risk.py:N:to_bytes > paper_risk.py:N:closed_bindings", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper.py:N:_sync > paper.py:N:_consume > paper_risk.py:N:verify > audit_db.py:N:payload > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGC 1 store-writer paper.py:N:_sync > paper.py:N:_consume > paper_risk.py:N:verify > paper_risk.py:N:_advance_risk > native_paper.py:N:prepare > durable_state.py:N:_prepare_book_step > durable_state.py:N:_checked_receipt > memory_store.py:N:_receipt > memory_store.py:N:_cash_copy > paper_financial.py:N:native_paper_projection > paper_financial.py:N:native_paper_projection > risk_inputs.py:N:sha2", "DIAGC 1 store-writer writer_thread.py:N:_admitted_work > writer_thread.py:N:_work > paper.py:N:publish_job > paper.py:N:publish > paper.py:N:_sync > paper.py:N:_consume > paper_risk.py:N:replay_primary_effect_event > paper_risk.py:N:_finish_effect_event > paper_risk.py:N:_effect_publication_entry > paper_risk.py:N:to_bytes > paper_risk.py:N:closed_bindings > paper_risk.py:N:_canonical_text > canon", "DIAGF 43 store-writer threading.py:N:_bootstrap > threading.py:N:_bootstrap_inner > threading.py:N:run > thread.py:N:_worker", "DIAGF 41 retained-job paper.py:N:_publish_native_decision > writer_thread.py:N:call > _base.py:N:result > threading.py:N:wait", "DIAGF 15 store-writer paper.py:N:publish_job > paper.py:N:publish > contextlib.py:N:__exit__ > connection.py:N:transaction", "DIAGF 2 store-writer threading.py:N:_bootstrap > threading.py:N:_bootstrap_inner > threading.py:N:run > thread.py:N:_worker", "DIAGF 2 store-writer paper_financial.py:N:native_paper_projection > risk_inputs.py:N:sha256 > risk_records.py:N:content_hash > canonical_json.py:N:canonical_sha256", "DIAGF 1 retained-job threading.py:N:_bootstrap > threading.py:N:_bootstrap_inner > threading.py:N:run > thread.py:N:_worker", "DIAGF 1 retained-job paper_financial.py:N:_codec_model > paper_financial.py:N:_codec_typed > paper_financial.py:N:_codec_typed > type_adapter.py:N:dump_python", "DIAGF 1 store-writer paper_financial.py:N:_numbers > paper_financial.py:N:_numbers > paper_financial.py:N:_numbers > paper_financial.py:N:_numbers", "DIAGF 1 store-writer paper_risk.py:N:_complete_effect_replay > paper_risk.py:N:_home > migrate.py:N:require_full > connection.py:N:query", "DIAGF 1 store-writer risk_records.py:N:_plain_object > risk_records.py:N:plain > risk_records.py:N:plain > <frozen abc>:119:__instancecheck__", "DIAGF 1 store-writer type_adapter.py:N:validate_json > risk_replay.py:N:_hash_matches > risk_records.py:N:content_hash > canonical_json.py:N:canonical_sha256", "DIAGF 1 store-writer native_paper.py:N:prepare_native_paper_decision > native_paper.py:N:encode_paper_step > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGF 1 store-writer native_paper.py:N:_decode_paper_step_full > type_adapter.py:N:__init__ > type_adapter.py:N:_init_core_attrs > _schema_validator.py:N:create_schema_validator", "DIAGF 1 store-writer durable_state.py:N:decode_step > durable_state.py:N:_encode_step > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGF 1 store-writer paper.py:N:publish_job > paper.py:N:publish > main.py:N:__init__ > paper_risk.py:N:closed_bindings", "DIAGF 1 store-writer <string>:14:__init__ > cash.py:N:__post_init__ > cash.py:N:_derive > main.py:N:model_dump", "DIAGF 1 store-writer paper_risk.py:N:publish_pending > paper_risk.py:N:to_bytes > main.py:N:model_validate_json > paper_risk.py:N:closed_bindings", "DIAGF 1 store-writer paper_risk.py:N:publish_pending > paper_risk.py:N:from_bytes > main.py:N:model_validate_json > paper_risk.py:N:closed_bindings", "DIAGF 1 store-writer canonical_json.py:N:canonical_bytes > __init__.py:N:dumps > encoder.py:N:encode > encoder.py:N:iterencode", "DIAGF 1 store-writer paper_financial.py:N:<genexpr> > risk_inputs.py:N:sha256 > risk_records.py:N:content_hash > canonical_json.py:N:canonical_sha256", "DIAGF 1 store-writer paper.py:N:publish > paper_risk.py:N:publish_pending > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGF 1 store-writer audit_db.py:N:authored > audit_db.py:N:_checked_row > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGF 1 store-writer paper.py:N:publish > paper_risk.py:N:publish_pending > base.py:N:outbox_pending > connection.py:N:execute", "DIAGF 1 store-writer audit_db.py:N:_verify_after > audit_db.py:N:_checked_row > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGF 1 store-writer paper.py:N:_consume > events.py:N:read_events > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGF 1 store-writer paper.py:N:_consume > paper_risk.py:N:verify > paper_risk.py:N:_event > events.py:N:read_events", "DIAGF 1 store-writer main.py:N:model_validate_json > paper_risk.py:N:closed_bindings > paper_risk.py:N:_canonical_text > canonical_json.py:N:canonical_bytes", "DIAGF 1 store-writer paper_risk.py:N:from_bytes > paper_risk.py:N:to_bytes > main.py:N:model_validate_json > paper_risk.py:N:closed_bindings", "DIAGF 1 store-writer paper_risk.py:N:verify > audit_db.py:N:payload > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth", "DIAGF 1 store-writer paper_risk.py:N:closed_bindings > paper_risk.py:N:_canonical_text > canonical_json.py:N:loads_strict > canonical_json.py:N:nesting_depth"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+RED DIAG-X86-COMMIT-59ad4e1b-B: pytest-B: 3 finding(s)

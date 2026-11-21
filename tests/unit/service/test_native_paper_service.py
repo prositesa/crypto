@@ -592,6 +592,13 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
                     assert all(state.status is StateStatus.RESTORED for state in snapshot.states)
                     configuration = repository.paper_configuration(RiskBook.PAPER)
                     assert type(configuration) is NativePaperConfigurationOwner
+                    # ACTIVE is supplied only to a task that read (measured DIAG-CONFIG-23b5b313-B:
+                    # record installed, the restart's own task read it, this task had not): the
+                    # production READ first, in this task, within its own horizon.
+                    read = await repository.capture_source_async(
+                        snapshot.stamp, deadline_ns=paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
+                    )
+                    assert read.risk_publication_id == repository.machine_snapshot().publication_id
                     assert configuration.capture().availability is PaperConfigAvailability.ACTIVE
                     event_ids = await paper.owner.run(
                         lambda writer: tuple(

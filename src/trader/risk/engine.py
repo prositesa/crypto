@@ -2386,6 +2386,7 @@ class RiskEngine:
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
         if _moved_since(repository, original.book, seen):
             return _RETRY
+        __import__('sys').stderr.write('DIAGB %.1f collected' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
         # ONE-EVALUATION-AND-YIELD-20261121: the collection and the judge are separate stages.
         await asyncio.sleep(0)
         step = await self._judge(original, packet, expected)
@@ -2409,13 +2410,18 @@ class RiskEngine:
         record are two stages with one yield between them (measured DIAG-NATIVE-PATH-9ef2853a-B:
         the whole judge held the router's event loop for ~3 s, MD-08 loop lag FAIL).
         """
+        __import__('sys').stderr.write('DIAGB %.1f evaluation_start' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
         with financial_job_scope():
             evaluated = self._judge_evaluation(original, packet, expected, under)
+        __import__('sys').stderr.write('DIAGB %.1f evaluation_end' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
         if not isinstance(evaluated, _Evaluated):
             return evaluated
         await asyncio.sleep(0)
+        __import__('sys').stderr.write('DIAGB %.1f record_start' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
         with financial_job_scope():
-            return self._judge_record(original, evaluated, expected, under)
+            _r = self._judge_record(original, evaluated, expected, under)
+        __import__('sys').stderr.write('DIAGB %.1f record_end' % (__import__('time').monotonic_ns() / 1e6) + chr(10))  # DIAG
+        return _r
 
     def _judge_evaluation(
         self,

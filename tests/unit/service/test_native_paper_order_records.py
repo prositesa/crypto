@@ -3173,6 +3173,18 @@ async def _submit_or_preserve_refusal(
     # old against its 3 s bound in the intake collection). It is quiet again afterwards.
     case = chain.active.case
     await _resume_declared_peer(chain)
+    _blocks: list[tuple[float, float]] = []  # DIAG
+    _stop = [False]  # DIAG
+
+    async def _monitor() -> None:  # DIAG: largest event-loop blocks during the submission
+        last = __import__('time').monotonic_ns()
+        while not _stop[0]:
+            await asyncio.sleep(0.02)
+            now = __import__('time').monotonic_ns()
+            _blocks.append(((now - last) / 1e6 - 20.0, now / 1e6))
+            last = now
+
+    _mon = asyncio.get_running_loop().create_task(_monitor())  # DIAG
     try:
         await _observe_market_as_production(chain, deadline)
         # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation.
@@ -3185,6 +3197,9 @@ async def _submit_or_preserve_refusal(
             await _observe_market_as_production(chain, deadline)
             report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     finally:
+        _stop[0] = True  # DIAG
+        _mon.cancel()  # DIAG
+        __import__('sys').stderr.write('DIAGL loop_blocks_top=' + repr(sorted(((round(b, 1), round(t, 1)) for b, t in _blocks), reverse=True)[:8]) + chr(10))  # DIAG
         case.peer_quiet[0] = True
         case.peer_emitting[0] = False
     state = None if report.order_state is None else report.order_state.value

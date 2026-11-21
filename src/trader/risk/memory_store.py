@@ -783,7 +783,6 @@ def _context(value: ContextBinding | None) -> ContextBinding | None:
             _HASH.validate_python(value.context_hash, strict=True),
             _HASH.validate_python(value.release_sha256, strict=True),
             _HASH.validate_python(value.record_hash, strict=True),
-            value.decoded,
         )
     except ValueError as exc:
         raise InvalidCommit("invalid context reference") from exc

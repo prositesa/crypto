@@ -371,7 +371,9 @@ class NativePaperPlans:
             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
         ):
             return None
+        __import__("sys").stderr.write("DIAGT tx1_inputs_start " + str(__import__("time").monotonic_ns() // 1000000) + chr(10))  # DIAG
         await observe_before_tx1()
+        __import__("sys").stderr.write("DIAGT tx1_observed " + str(__import__("time").monotonic_ns() // 1000000) + chr(10))  # DIAG
         read, capture, root_capture = _plan_read_operations(owner.repository)
         root_capture(owner.repository)
         root, coordinate = owner.repository._root_and_coordinate()
@@ -401,6 +403,7 @@ class NativePaperPlans:
         ):
             return None
         planned = _build_planned(owner, approved, key, held, now_mono, deadline_ns)
+        __import__("sys").stderr.write("DIAGT tx1_planned " + str(__import__("time").monotonic_ns() // 1000000) + f" ok={planned is not None}" + chr(10))  # DIAG
         if planned is None:
             return None
         owner.state.last_mono = planned.facts.now_mono_ns

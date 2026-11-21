@@ -2425,6 +2425,13 @@ class RiskEngine:
             return evaluated
         await asyncio.sleep(_STAGE_YIELD_S)
         with financial_job_scope():
+            refused = self._judge_verification(original, evaluated, under)
+        if refused is not None:
+            return refused
+        # Measured DIAG-NATIVE-WATCH-3d04dd4d-B: the record step (approval verifier, then the
+        # context capture) was still one 772 ms block on the router; one more tick between.
+        await asyncio.sleep(_STAGE_YIELD_S)
+        with financial_job_scope():
             return self._judge_record(original, evaluated, expected, under)
 
     def _judge_evaluation(
@@ -2472,6 +2479,40 @@ class RiskEngine:
             return _Plain(self._evaluate_fault(original, stage), at, cited, under)
         return _Evaluated(view, derived, policy, answer, cited, at)
 
+    def _judge_verification(
+        self, original: TradeIntent, evaluated: _Evaluated, under: _Under | None
+    ) -> _Plain | None:
+        """The independent approval verifier on the evaluated operands (unchanged rule): an
+        executable answer it does not confirm is refused CALC_FAILURE with no payload."""
+        answer, policy, view = evaluated.answer, evaluated.policy, evaluated.view
+        if answer.approval is None and answer.protection_approval is None:
+            return None
+        under = _Under(EvaluationRequest(original)) if under is None else under
+        cited = _citations(policy)
+        try:
+            # Independent of the kernel's own check; a failure leaves no payload.
+            checked = (
+                policy
+                if policy is None or answer.protection_approval is None
+                else replace(policy, reservation_id=None)
+            )
+            limits, state, derived = view.limits, view.state, evaluated.derived
+            if (
+                limits is None
+                or state is None
+                or derived is None
+                or checked is None
+                or not _verified(original, view, limits, state, derived, checked, answer)
+            ):
+                return _Plain(
+                    _refused(answer, RiskCode.CALC_FAILURE), view.inputs.now_utc_ns, cited, under
+                )
+        except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
+            return _Plain(
+                self._evaluate_fault(original, "record"), evaluated.at, evaluated.cited, under
+            )
+        return None
+
     def _judge_record(
         self,
         original: TradeIntent,
@@ -2513,27 +2554,11 @@ class RiskEngine:
         expected: AdmissionStamp,
         under: _Under | None = None,
     ) -> _Plain | _Unit:
-        """Verify, bind the record (and the v2 context) and the reservation of one decision,
-        under ``under`` (None: the intent's evaluation), on the view's own base ledger."""
+        """Bind the record (and the v2 context) and the reservation of one decision already
+        confirmed by _judge_verification, under ``under`` (None: the intent's evaluation),
+        on the view's own base ledger."""
         under = _Under(EvaluationRequest(original)) if under is None else under
-        at = view.inputs.now_utc_ns
         cited = _citations(policy)
-        limits, state = view.limits, view.state
-        if answer.approval is not None or answer.protection_approval is not None:
-            # Independent of the kernel's own check; a failure leaves no payload.
-            checked = (
-                policy
-                if policy is None or answer.protection_approval is None
-                else replace(policy, reservation_id=None)
-            )
-            if (
-                limits is None
-                or state is None
-                or derived is None
-                or checked is None
-                or not _verified(original, view, limits, state, derived, checked, answer)
-            ):
-                return _Plain(_refused(answer, RiskCode.CALC_FAILURE), at, cited, under)
         final, binding, context = self._record_of(original, view, derived, policy, answer, expected)
         spec = None
         ledger = view.ledger

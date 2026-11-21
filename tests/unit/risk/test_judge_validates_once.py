@@ -1,9 +1,9 @@
 """VALIDATE-AT-BOUNDARY-20261121 and ONE-EVALUATION-AND-YIELD-20261121: the risk judge.
 
-The actual ``RiskEngine._judge`` runs on recording stand-ins for its two synchronous stages
-(the evaluation and its record). Each stage is one financial job: inside it each distinct
-durable byte string is built (validated) once, so the decision context's own
-to_bytes/from_bytes round trips reuse one validation of the native source
+The actual ``RiskEngine._judge`` runs on recording stand-ins for its three synchronous
+stages (the evaluation, the approval verifier and the record). Each stage is one financial
+job: inside it each distinct durable byte string is built (validated) once, so the decision
+context's own to_bytes/from_bytes round trips reuse one validation of the native source
 (tests/unit/paper/test_financial_job_scope.py proves a job validates each cut once and never
 skips the check). Between the stages the judge yields one real tick to the event loop, so a
 timer already due (the MD-08 loop-lag ticker) runs there and no single block holds the loop for
@@ -47,7 +47,13 @@ def test_each_judge_stage_validates_once_inside_itself_with_one_yield_between() 
         events.append("record")
         return "unit"
 
-    owner = SimpleNamespace(_judge_evaluation=evaluation, _judge_record=record)
+    def verification(*_operands: object) -> None:
+        events.append("verification")
+        asyncio.get_running_loop().call_later(0, events.append, "second timer")
+
+    owner = SimpleNamespace(
+        _judge_evaluation=evaluation, _judge_verification=verification, _judge_record=record
+    )
 
     async def scenario() -> object:
         # A timer already due when the evaluation ends (as the MD-08 loop-lag ticker is):
@@ -61,7 +67,7 @@ def test_each_judge_stage_validates_once_inside_itself_with_one_yield_between() 
         )
 
     assert asyncio.run(scenario()) == "unit"
-    assert events == ["evaluation", "timer", "record"]
+    assert events == ["evaluation", "timer", "verification", "second timer", "record"]
     assert builds == ["evaluation", "record"]
     stage_uses("outside")
     assert builds == ["evaluation", "record", "outside", "outside", "outside"]
@@ -73,7 +79,11 @@ def test_a_final_evaluation_stage_is_returned_without_a_record_stage() -> None:
     def record(*_operands: object) -> str:
         raise AssertionError("no record stage after a final evaluation-stage answer")
 
-    owner = SimpleNamespace(_judge_evaluation=lambda *_operands: "plain", _judge_record=record)
+    owner = SimpleNamespace(
+        _judge_evaluation=lambda *_operands: "plain",
+        _judge_verification=record,
+        _judge_record=record,
+    )
     step = asyncio.run(
         RiskEngine._judge(
             cast("RiskEngine", owner),

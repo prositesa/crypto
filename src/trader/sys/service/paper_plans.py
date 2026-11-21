@@ -360,6 +360,7 @@ class NativePaperPlans:
             or now_mono < owner.state.last_mono
             or now_mono >= deadline_ns
         ):
+            __import__("sys").stderr.write("DIAGN inputs:L363" + " now=" + str(locals().get("now_mono")) + " end=" + str(locals().get("end")) + " dl=" + str(locals().get("deadline_ns")) + "\n")  # DIAG
             return None
         owner.state.last_mono = now_mono
         held = _held(owner, approved)
@@ -370,6 +371,7 @@ class NativePaperPlans:
             or (approved.book, approved.venue, key.intent_id)
             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
         ):
+            __import__("sys").stderr.write("DIAGN inputs:L373" + " now=" + str(locals().get("now_mono")) + " end=" + str(locals().get("end")) + " dl=" + str(locals().get("deadline_ns")) + "\n")  # DIAG
             return None
         await observe_before_tx1()
         read, capture, root_capture = _plan_read_operations(owner.repository)
@@ -378,6 +380,7 @@ class NativePaperPlans:
         configuration = _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER)
         snapshot = read(owner.repository, RiskBook.PAPER)
         if snapshot is None or type(configuration) is not NativePaperConfigurationOwner:
+            __import__("sys").stderr.write("DIAGN inputs:L381" + " now=" + str(locals().get("now_mono")) + " end=" + str(locals().get("end")) + " dl=" + str(locals().get("deadline_ns")) + "\n")  # DIAG
             return None
         _original(configuration, _CONFIGURATION)
         configuration_epoch = configuration._epoch
@@ -386,6 +389,7 @@ class NativePaperPlans:
         _read_operations(owner.repository)
         _original(configuration, _CONFIGURATION)
         now_mono = _MONO(owner.source.clock)
+        __import__("sys").stderr.write("DIAGN inputs:composite task=" + str(asyncio.current_task() is task) + " fin_unmoved=" + str(_financially_unmoved(owner.repository, root, coordinate)) + " cfg=" + str(_REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is configuration) + " epoch=" + str(configuration._epoch is configuration_epoch) + " held=" + str(_held(owner, approved) is held) + " now=" + str(now_mono) + " last=" + str(owner.state.last_mono) + " dl=" + str(deadline_ns) + "\n")  # DIAG
         # PRICE-MOVES-LIMIT-ORDERS-20261119: a clock, market or quality publication during
         # the awaited capture replaces the Root pointer without changing its financial content
         # (measured: "root_ne= True" alone refused the first TX1 plan, NTC.STALE_MARKET_DATA);
@@ -399,9 +403,11 @@ class NativePaperPlans:
             or now_mono < owner.state.last_mono
             or now_mono >= deadline_ns
         ):
+            __import__("sys").stderr.write("DIAGN inputs:L403" + " now=" + str(locals().get("now_mono")) + " end=" + str(locals().get("end")) + " dl=" + str(locals().get("deadline_ns")) + "\n")  # DIAG
             return None
         planned = _build_planned(owner, approved, key, held, now_mono, deadline_ns)
         if planned is None:
+            __import__("sys").stderr.write("DIAGN inputs:L406" + " now=" + str(locals().get("now_mono")) + " end=" + str(locals().get("end")) + " dl=" + str(locals().get("deadline_ns")) + "\n")  # DIAG
             return None
         owner.state.last_mono = planned.facts.now_mono_ns
         owner.state.planned[task] = planned
@@ -870,10 +876,12 @@ def _prices(owner: _Owners, approved: ApprovedOrderIntent, mono_ns: int) -> _Pri
         or now is None
         or now >= approved.valid_until_utc_ns
     ):
+        __import__("sys").stderr.write("DIAGN prices:L873" + " " + repr({n: locals().get(n) for n in ("now", "mono_ns", "mark_at", "top_at")}) + " valid_until=" + str(getattr(locals().get("approved"), "valid_until_utc_ns", None)) + " q=" + repr(getattr(locals().get("quality"), "max_age_mark_ms", None)) + "/" + repr(getattr(locals().get("quality"), "max_age_book_top_ms", None)) + "\n")  # DIAG
         return None
     mark, top = snapshot.mark, snapshot.top
     mark_at, top_at = snapshot.mark_received_mono_ns, snapshot.top_received_mono_ns
     if mark is None or top is None or mark_at is None or top_at is None:
+        __import__("sys").stderr.write("DIAGN prices:L877" + " " + repr({n: locals().get(n) for n in ("now", "mono_ns", "mark_at", "top_at")}) + " valid_until=" + str(getattr(locals().get("approved"), "valid_until_utc_ns", None)) + " q=" + repr(getattr(locals().get("quality"), "max_age_mark_ms", None)) + "/" + repr(getattr(locals().get("quality"), "max_age_book_top_ms", None)) + "\n")  # DIAG
         return None
     quality = owner.hub._policy
     top_age = (
@@ -885,6 +893,7 @@ def _prices(owner: _Owners, approved: ApprovedOrderIntent, mono_ns: int) -> _Pri
         0 <= mono_ns - mark_at <= quality.max_age_mark_ms * NS_PER_MS
         and 0 <= mono_ns - top_at <= top_age * NS_PER_MS
     ):
+        __import__("sys").stderr.write("DIAGN prices:L888" + " " + repr({n: locals().get(n) for n in ("now", "mono_ns", "mark_at", "top_at")}) + " valid_until=" + str(getattr(locals().get("approved"), "valid_until_utc_ns", None)) + " q=" + repr(getattr(locals().get("quality"), "max_age_mark_ms", None)) + "/" + repr(getattr(locals().get("quality"), "max_age_book_top_ms", None)) + "\n")  # DIAG
         return None
     return _Prices(mark.mark, top.ask if approved.side is Side.BUY else top.bid, now)
 
@@ -899,6 +908,7 @@ def _build_planned(
 ) -> _Planned | None:
     active = _active(owner)
     if active is None:
+        __import__("sys").stderr.write("DIAGN build:L906" + " now=" + str(locals().get("now_mono")) + " end=" + str(locals().get("end")) + " dl=" + str(locals().get("deadline_ns")) + "\n")  # DIAG
         return None
     configuration, view = active
     if view.activation is None:
@@ -906,6 +916,7 @@ def _build_planned(
     spec = _INSTRUMENT(OwnedInstruments(_REPOSITORY_MARKET(owner.repository)), approved.key)
     profile = next((row for row in owner.venue.settings.profiles if row.key == approved.key), None)
     if spec is None or profile is None or not _profile_matches(profile, spec):
+        __import__("sys").stderr.write("DIAGN build:L913" + " now=" + str(locals().get("now_mono")) + " end=" + str(locals().get("end")) + " dl=" + str(locals().get("deadline_ns")) + "\n")  # DIAG
         return None
     selection = view.activation.selection
     cap = owner.source.policy.ceilings.max_slippage_bps.get(approved.family)
@@ -914,9 +925,11 @@ def _build_planned(
         or profile.taker_fee != selection.taker_rate
         or cap is None
     ):
+        __import__("sys").stderr.write("DIAGN build:L921" + " now=" + str(locals().get("now_mono")) + " end=" + str(locals().get("end")) + " dl=" + str(locals().get("deadline_ns")) + "\n")  # DIAG
         return None
     prices = _prices(owner, approved, before)
     if prices is None:
+        __import__("sys").stderr.write("DIAGN build:L924" + " now=" + str(locals().get("now_mono")) + " end=" + str(locals().get("end")) + " dl=" + str(locals().get("deadline_ns")) + "\n")  # DIAG
         return None
     end = _MONO(owner.source.clock)
     _check_owners(owner)
@@ -926,6 +939,7 @@ def _build_planned(
         or _held(owner, approved) is not held
         or _CONFIGURATION_CAPTURE(configuration) != view
     ):
+        __import__("sys").stderr.write("DIAGN build:L933" + " now=" + str(locals().get("now_mono")) + " end=" + str(locals().get("end")) + " dl=" + str(locals().get("deadline_ns")) + "\n")  # DIAG
         return None
     if held.answer is None:
         raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ANSWER_CHANGED")

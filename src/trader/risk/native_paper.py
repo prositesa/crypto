@@ -98,6 +98,7 @@ from trader.risk.memory_store import (
     _states,
     _transition,
     _trip_events,
+    bound_decision_context,
 )
 from trader.risk.paper_config import (
     NativePaperConfigurationCommit,
@@ -819,7 +820,11 @@ def prepare_native_paper_entry(
         or not held.records
     ):
         raise InvalidCommit("native PAPER entry requires its current physical source")
-    context = _replayed_context(held.context, held.records[-1], held.answer)
+    # VALIDATE-AT-BOUNDARY-20261121 (measured DIAG-DCOMMIT-8cda3c8d-B: replaying the retained
+    # receipt's context bytes here took 1.06-1.51 s of the TX1 ENTRY Writer job on the router):
+    # those bytes were replayed against their anchors at the DECISION commit and ``held``
+    # equals ``known`` by content; the entry reads their validated context, as its lease does.
+    context = bound_decision_context(known.context or held.context)
     if type(context) is not DecisionContextV3:
         raise InvalidCommit("native PAPER entry requires its original v3 context")
     supplied = context.payload.decision.inputs.native_paper
@@ -3644,6 +3649,7 @@ class NativePaperWork:
                 )
             )
         )
+        self._unit_decoded: PreparedDecision | None = None
         self._physical_result: NativePaperPublicationCalculation | NativePaperSourceV2 | None = None
         self._publication: object | None = None
         self._cut: object | None = None
@@ -3960,7 +3966,14 @@ class NativePaperWork:
             return self.entry(caller=False).capture.known
         if self._unit_json is None:
             raise InvalidCommit("native PAPER source read is not a decision")
-        return _prepared_decision_adapter().validate_json(self._unit_json, strict=True)
+        # DECODE-ONCE-PER-WORK-20261121 (measured DIAG-DCOMMIT-8cda3c8d-B: a decision commit
+        # decoded these immutable bytes three times, 350-400 ms each on the router): the
+        # issued unit bytes are decoded and validated once; later readers share that result.
+        decoded = self._unit_decoded
+        if decoded is None:
+            decoded = _prepared_decision_adapter().validate_json(self._unit_json, strict=True)
+            self._unit_decoded = decoded
+        return decoded
 
     def _check_lifetime(self, *, caller: bool) -> _Root:
         _system_execution_originals()

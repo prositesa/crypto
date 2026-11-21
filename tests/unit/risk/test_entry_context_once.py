@@ -6,6 +6,12 @@ the same bytes had been replayed at the DECISION commit; the ENTRY FULL then fou
 approval expired. An ENTRY now reads the receipt's validated context (zero replays) and a
 DECISION still replays at its commit: RED if the replay returns to the ENTRY or leaves the
 DECISION, or if a receipt without its context stops refusing.
+
+Measured DIAG-DCOMMIT-8cda3c8d-B: with that replay gone the next reader in the same ENTRY job,
+``prepare_native_paper_entry``, paid the full replay (1.06-1.51 s); it now reads the same
+validated context (RED if it replays again). The same run measured a decision commit decoding
+its immutable unit bytes three times (350-400 ms each): a Work decodes them once (RED if a
+second read decodes again).
 """
 
 from __future__ import annotations
@@ -15,12 +21,16 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from trader.risk import memory_store, paper_config
-from trader.risk.native_paper import NativePaperWorkKind
+from tests.unit.risk.test_native_paper_entry_kernel import _entry_data
+from trader.risk import memory_store, native_paper, paper_config
+from trader.risk.native_paper import (
+    NativePaperWork,
+    NativePaperWorkKind,
+    prepare_native_paper_entry,
+)
 
 if TYPE_CHECKING:
-    from trader.risk.memory_store import DecisionReceipt
-    from trader.risk.native_paper import NativePaperWork
+    from trader.risk.memory_store import ContextBinding, DecisionReceipt, PreparedDecision
 
 
 def _counted(monkeypatch: pytest.MonkeyPatch) -> list[str]:
@@ -76,3 +86,48 @@ def test_a_receipt_without_its_context_or_records_still_refuses(
     _refused(NativePaperWorkKind.ENTRY)
     _refused(NativePaperWorkKind.DECISION)
     assert calls == []
+
+
+def test_a_retained_entry_prepares_with_the_validated_context_and_never_replays(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    before, known, record, event, source, parent = _entry_data()
+    replays: list[object] = []
+    bound: list[object] = []
+    original_bound = native_paper.bound_decision_context
+
+    def replay(binding: object, final: object, answer: object) -> object:
+        replays.append((binding, final, answer))
+        raise AssertionError
+
+    def decoded(binding: ContextBinding) -> object:
+        bound.append(binding)
+        return original_bound(binding)
+
+    monkeypatch.setattr(native_paper, "_replayed_context", replay)
+    monkeypatch.setattr(native_paper, "bound_decision_context", decoded)
+    result = prepare_native_paper_entry(before, known, record, event, source, parent=parent)
+    assert replays == []
+    assert bound == [known.context]
+    assert result.after is not None
+    assert result.step is not None
+
+
+def test_a_decision_work_decodes_its_unit_bytes_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    decoded: list[bytes] = []
+    unit = object()
+
+    class _Adapter:
+        def validate_json(self, data: bytes, *, strict: bool) -> object:
+            assert strict
+            decoded.append(data)
+            return unit
+
+    monkeypatch.setattr(native_paper, "_prepared_decision_adapter", _Adapter)
+    monkeypatch.setattr(NativePaperWork, "_issued", lambda _work: None)
+    work = object.__new__(NativePaperWork)
+    vars(work).update(_kind=NativePaperWorkKind.DECISION, _unit_json=b"U", _unit_decoded=None)
+    first: PreparedDecision | DecisionReceipt = work.unit()
+    assert work.unit() is first
+    assert first is unit
+    assert decoded == [b"U"]

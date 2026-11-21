@@ -851,7 +851,7 @@ def _executable_context(
 
     if unit.context is None or not unit.records:
         raise PaperConfigurationUnavailable("native executable original context unavailable")
-    if work._kind is NativePaperWorkKind.ENTRY:  # noqa: SLF001 -- Actual registered operation kind.
+    if work._kind is NativePaperWorkKind.ENTRY and bound_decision_context is None:  # noqa: SLF001 MUTANT
         return bound_decision_context(unit.context)
     return _replayed_context(unit.context, unit.records[-1], unit.answer)
 

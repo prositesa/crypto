@@ -3418,10 +3418,7 @@ class PaperRepository:
                     import sys as _dsys  # noqa: PLC0415 DIAG
 
                     _prof = cProfile.Profile()  # DIAG
-                    try:  # DIAG
-                        _prof.enable()
-                    except ValueError:  # DIAG: another profiler holds the tool id
-                        return publish(writer)
+                    _prof.enable()  # DIAG
                     try:  # DIAG
                         return publish(writer)
                     finally:  # DIAG
@@ -4801,10 +4798,7 @@ class PaperRepository:
                 import sys as _dsys  # noqa: PLC0415 DIAG
 
                 _prof = cProfile.Profile()  # DIAG
-                try:  # DIAG
-                    _prof.enable()
-                except ValueError:  # DIAG: another profiler holds the tool id
-                    return apply(writer)
+                _prof.enable()  # DIAG
                 try:  # DIAG
                     return apply(writer)
                 finally:  # DIAG

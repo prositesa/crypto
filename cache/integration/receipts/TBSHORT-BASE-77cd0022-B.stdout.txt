@@ -1,0 +1,363 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_router_test_image.py
+........................................................................ [ 27%]
+........................................................................ [ 55%]
+........................................................................ [ 83%]
+.................FF..FFFF................F                               [100%]
+=================================== FAILURES ===================================
+___ test_host_reader_executes_captured_b10_with_closed_project_dependencies ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_host_reader_executes_capt0')
+
+    @pytest.mark.usefixtures("_host_reader_git_data")
+    def test_host_reader_executes_captured_b10_with_closed_project_dependencies(tmp_path: Path) -> None:
+        """Actual local public file/reader; no installed package or native Root approval."""
+        names = ("_role_context_reader", "_role_pure_builder", "_role_wheel_verifier")
+        before = {name: (name in sys.modules, sys.modules.get(name)) for name in names}
+        path_before = tuple(sys.path)
+>       reader, head = gate._role_windows_artifact_reader()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_router.py:2503: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/linux_gate.py:3338: in _role_windows_artifact_reader
+    reader = _role_captured_helper(
+scripts/linux_gate.py:3316: in _role_captured_helper
+    exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<captured:scripts/deploy/build_image_context.py>:11: in <module>
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+imported = 'ast'
+namespace = {'__name__': '_role_context_reader', '__doc__': 'B10 deterministic offline Docker context DATA, never a build/install/...e/target acceptance. No Git metadata is needed inside it.\n', '__package__': '_role_captured', '__loader__': None, ...}
+local_namespace = {'__name__': '_role_context_reader', '__doc__': 'B10 deterministic offline Docker context DATA, never a build/install/...e/target acceptance. No Git metadata is needed inside it.\n', '__package__': '_role_captured', '__loader__': None, ...}
+fromlist = None, level = 0
+
+    def owned_import(
+        imported: str,
+        namespace: dict[str, Any] | None = None,
+        local_namespace: dict[str, Any] | None = None,
+        fromlist: Sequence[str] = (),
+        level: int = 0,
+    ) -> ModuleType:
+        if relative == "scripts/deploy/build_image_context.py" and not level:
+            if imported == "deploy.router" and tuple(fromlist) == ("release_manifest",):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                package = ModuleType("_role_captured_router")
+                package.__dict__["release_manifest"] = dependencies[
+                    "deploy.router.release_manifest"
+                ]
+                return package
+            if imported == "scripts.deploy.build_sbox_bootstrap" and tuple(fromlist) == (
+                "WHEEL_NAME",
+                "distribution",
+            ):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                return dependencies[imported]
+        if level or imported not in imports:
+>           raise InfraError("installed-role captured helper dependency refused")
+E           scripts.linux_gate.InfraError: installed-role captured helper dependency refused
+
+scripts/linux_gate.py:3308: InfraError
+____________ test_host_reader_rejects_git_head_change_before_return ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x782f5bf0a040>
+
+    @pytest.mark.usefixtures("_host_reader_git_data")
+    def test_host_reader_rejects_git_head_change_before_return(monkeypatch: pytest.MonkeyPatch) -> None:
+        original = gate._role_git_bytes
+        heads = iter((original("rev-parse", "HEAD"), b"b" * 40))
+    
+        def changed(*args: str) -> bytes:
+            if args == ("rev-parse", "HEAD"):
+                return next(heads)
+            return original(*args)
+    
+        monkeypatch.setattr(gate, "_role_git_bytes", changed)
+>       with pytest.raises(gate.InfraError, match="Git identity changed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Git identity changed'
+E         Actual message: 'installed-role captured helper dependency refused'
+
+tests/unit/scaffold/test_linux_gate_router.py:2527: AssertionError
+_________ test_host_reader_preserves_native_metadata_and_link_refusals _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_host_reader_preserves_nat0')
+
+    @pytest.mark.usefixtures("_host_reader_git_data")
+    def test_host_reader_preserves_native_metadata_and_link_refusals(tmp_path: Path) -> None:
+>       reader, _head = gate._role_windows_artifact_reader()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_router.py:2547: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/linux_gate.py:3338: in _role_windows_artifact_reader
+    reader = _role_captured_helper(
+scripts/linux_gate.py:3316: in _role_captured_helper
+    exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<captured:scripts/deploy/build_image_context.py>:11: in <module>
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+imported = 'ast'
+namespace = {'__name__': '_role_context_reader', '__doc__': 'B10 deterministic offline Docker context DATA, never a build/install/...e/target acceptance. No Git metadata is needed inside it.\n', '__package__': '_role_captured', '__loader__': None, ...}
+local_namespace = {'__name__': '_role_context_reader', '__doc__': 'B10 deterministic offline Docker context DATA, never a build/install/...e/target acceptance. No Git metadata is needed inside it.\n', '__package__': '_role_captured', '__loader__': None, ...}
+fromlist = None, level = 0
+
+    def owned_import(
+        imported: str,
+        namespace: dict[str, Any] | None = None,
+        local_namespace: dict[str, Any] | None = None,
+        fromlist: Sequence[str] = (),
+        level: int = 0,
+    ) -> ModuleType:
+        if relative == "scripts/deploy/build_image_context.py" and not level:
+            if imported == "deploy.router" and tuple(fromlist) == ("release_manifest",):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                package = ModuleType("_role_captured_router")
+                package.__dict__["release_manifest"] = dependencies[
+                    "deploy.router.release_manifest"
+                ]
+                return package
+            if imported == "scripts.deploy.build_sbox_bootstrap" and tuple(fromlist) == (
+                "WHEEL_NAME",
+                "distribution",
+            ):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                return dependencies[imported]
+        if level or imported not in imports:
+>           raise InfraError("installed-role captured helper dependency refused")
+E           scripts.linux_gate.InfraError: installed-role captured helper dependency refused
+
+scripts/linux_gate.py:3308: InfraError
+__ test_host_reader_keeps_native_windows_metadata_change_detection[creation] ___
+
+field = 'creation'
+
+    @pytest.mark.parametrize("field", ["creation", "write", "change"])
+    @pytest.mark.usefixtures("_host_reader_git_data")
+    def test_host_reader_keeps_native_windows_metadata_change_detection(field: str) -> None:
+        """Native metadata representation DATA, not a Windows/Root admission receipt."""
+>       reader, _head = gate._role_windows_artifact_reader()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_router.py:2564: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/linux_gate.py:3338: in _role_windows_artifact_reader
+    reader = _role_captured_helper(
+scripts/linux_gate.py:3316: in _role_captured_helper
+    exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<captured:scripts/deploy/build_image_context.py>:11: in <module>
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+imported = 'ast'
+namespace = {'__name__': '_role_context_reader', '__doc__': 'B10 deterministic offline Docker context DATA, never a build/install/...e/target acceptance. No Git metadata is needed inside it.\n', '__package__': '_role_captured', '__loader__': None, ...}
+local_namespace = {'__name__': '_role_context_reader', '__doc__': 'B10 deterministic offline Docker context DATA, never a build/install/...e/target acceptance. No Git metadata is needed inside it.\n', '__package__': '_role_captured', '__loader__': None, ...}
+fromlist = None, level = 0
+
+    def owned_import(
+        imported: str,
+        namespace: dict[str, Any] | None = None,
+        local_namespace: dict[str, Any] | None = None,
+        fromlist: Sequence[str] = (),
+        level: int = 0,
+    ) -> ModuleType:
+        if relative == "scripts/deploy/build_image_context.py" and not level:
+            if imported == "deploy.router" and tuple(fromlist) == ("release_manifest",):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                package = ModuleType("_role_captured_router")
+                package.__dict__["release_manifest"] = dependencies[
+                    "deploy.router.release_manifest"
+                ]
+                return package
+            if imported == "scripts.deploy.build_sbox_bootstrap" and tuple(fromlist) == (
+                "WHEEL_NAME",
+                "distribution",
+            ):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                return dependencies[imported]
+        if level or imported not in imports:
+>           raise InfraError("installed-role captured helper dependency refused")
+E           scripts.linux_gate.InfraError: installed-role captured helper dependency refused
+
+scripts/linux_gate.py:3308: InfraError
+____ test_host_reader_keeps_native_windows_metadata_change_detection[write] ____
+
+field = 'write'
+
+    @pytest.mark.parametrize("field", ["creation", "write", "change"])
+    @pytest.mark.usefixtures("_host_reader_git_data")
+    def test_host_reader_keeps_native_windows_metadata_change_detection(field: str) -> None:
+        """Native metadata representation DATA, not a Windows/Root admission receipt."""
+>       reader, _head = gate._role_windows_artifact_reader()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_router.py:2564: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/linux_gate.py:3338: in _role_windows_artifact_reader
+    reader = _role_captured_helper(
+scripts/linux_gate.py:3316: in _role_captured_helper
+    exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<captured:scripts/deploy/build_image_context.py>:11: in <module>
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+imported = 'ast'
+namespace = {'__name__': '_role_context_reader', '__doc__': 'B10 deterministic offline Docker context DATA, never a build/install/...e/target acceptance. No Git metadata is needed inside it.\n', '__package__': '_role_captured', '__loader__': None, ...}
+local_namespace = {'__name__': '_role_context_reader', '__doc__': 'B10 deterministic offline Docker context DATA, never a build/install/...e/target acceptance. No Git metadata is needed inside it.\n', '__package__': '_role_captured', '__loader__': None, ...}
+fromlist = None, level = 0
+
+    def owned_import(
+        imported: str,
+        namespace: dict[str, Any] | None = None,
+        local_namespace: dict[str, Any] | None = None,
+        fromlist: Sequence[str] = (),
+        level: int = 0,
+    ) -> ModuleType:
+        if relative == "scripts/deploy/build_image_context.py" and not level:
+            if imported == "deploy.router" and tuple(fromlist) == ("release_manifest",):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                package = ModuleType("_role_captured_router")
+                package.__dict__["release_manifest"] = dependencies[
+                    "deploy.router.release_manifest"
+                ]
+                return package
+            if imported == "scripts.deploy.build_sbox_bootstrap" and tuple(fromlist) == (
+                "WHEEL_NAME",
+                "distribution",
+            ):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                return dependencies[imported]
+        if level or imported not in imports:
+>           raise InfraError("installed-role captured helper dependency refused")
+E           scripts.linux_gate.InfraError: installed-role captured helper dependency refused
+
+scripts/linux_gate.py:3308: InfraError
+___ test_host_reader_keeps_native_windows_metadata_change_detection[change] ____
+
+field = 'change'
+
+    @pytest.mark.parametrize("field", ["creation", "write", "change"])
+    @pytest.mark.usefixtures("_host_reader_git_data")
+    def test_host_reader_keeps_native_windows_metadata_change_detection(field: str) -> None:
+        """Native metadata representation DATA, not a Windows/Root admission receipt."""
+>       reader, _head = gate._role_windows_artifact_reader()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_router.py:2564: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/linux_gate.py:3338: in _role_windows_artifact_reader
+    reader = _role_captured_helper(
+scripts/linux_gate.py:3316: in _role_captured_helper
+    exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<captured:scripts/deploy/build_image_context.py>:11: in <module>
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+imported = 'ast'
+namespace = {'__name__': '_role_context_reader', '__doc__': 'B10 deterministic offline Docker context DATA, never a build/install/...e/target acceptance. No Git metadata is needed inside it.\n', '__package__': '_role_captured', '__loader__': None, ...}
+local_namespace = {'__name__': '_role_context_reader', '__doc__': 'B10 deterministic offline Docker context DATA, never a build/install/...e/target acceptance. No Git metadata is needed inside it.\n', '__package__': '_role_captured', '__loader__': None, ...}
+fromlist = None, level = 0
+
+    def owned_import(
+        imported: str,
+        namespace: dict[str, Any] | None = None,
+        local_namespace: dict[str, Any] | None = None,
+        fromlist: Sequence[str] = (),
+        level: int = 0,
+    ) -> ModuleType:
+        if relative == "scripts/deploy/build_image_context.py" and not level:
+            if imported == "deploy.router" and tuple(fromlist) == ("release_manifest",):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                package = ModuleType("_role_captured_router")
+                package.__dict__["release_manifest"] = dependencies[
+                    "deploy.router.release_manifest"
+                ]
+                return package
+            if imported == "scripts.deploy.build_sbox_bootstrap" and tuple(fromlist) == (
+                "WHEEL_NAME",
+                "distribution",
+            ):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                return dependencies[imported]
+        if level or imported not in imports:
+>           raise InfraError("installed-role captured helper dependency refused")
+E           scripts.linux_gate.InfraError: installed-role captured helper dependency refused
+
+scripts/linux_gate.py:3308: InfraError
+__ test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes __
+
+    def test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes() -> None:
+        product = _directives(PRODUCT)
+>       assert ("AllowUsers", "trader") in product
+E       AssertionError: assert ('AllowUsers', 'trader') in [('Port', '22'), ('HostKey', '/etc/ssh/keys/ssh_host_ed25519_key'), ('HostKeyAlgorithms', 'ssh-ed25519'), ('KexAlgorithms', 'mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org'), ('Ciphers', 'chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com'), ('MACs', 'hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com'), ('AllowUsers', 'trader deploy'), ('PermitRootLogin', 'no'), ('AuthenticationMethods', 'publickey'), ('PubkeyAuthentication', 'yes'), ('PubkeyAcceptedAlgorithms', 'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521'), ('AuthorizedKeysFile', '/etc/ssh/authorized_keys/%u'), ('PasswordAuthentication', 'no'), ('KbdInteractiveAuthentication', 'no'), ('PermitEmptyPasswords', 'no'), ('HostbasedAuthentication', 'no'), ('GSSAPIAuthentication', 'no'), ('UsePAM', 'no'), ('StrictModes', 'yes'), ('PermitUserEnvironment', 'no'), ('PermitUserRC', 'no'), ('DisableForwarding', 'yes'), ('AllowAgentForwarding', 'no'), ('AllowTcpForwarding', 'no'), ('AllowStreamLocalForwarding', 'no'), ('X11Forwarding', 'no'), ('PermitTunnel', 'no'), ('GatewayPorts', 'no'), ('LoginGraceTime', '30'), ('MaxAuthTries', '3'), ('MaxStartups', '10:30:60'), ('ClientAliveInterval', '60'), ('ClientAliveCountMax', '3'), ('LogLevel', 'VERBOSE'), ('PrintMotd', 'no'), ('PrintLastLog', 'no'), ('DebianBanner', 'no'), ('SetEnv', 'LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 NPM_CONFIG_PREFIX=/home/trader/.local PATH=/home/trader/.local/bin:/usr/local/bin:/usr/bin:/bin'), ('Subsystem', 'sftp internal-sftp'), ('Match', 'User deploy'), ('ForceCommand', '/usr/local/sbin/trader-release'), ('PermitTTY', 'no'), ('DisableForwarding', 'yes')]
+
+tests/unit/scaffold/test_router_test_image.py:286: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_executes_captured_b10_with_closed_project_dependencies
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_rejects_git_head_change_before_return
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_preserves_native_metadata_and_link_refusals
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[creation]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[write]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[change]
+FAILED tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes
+7 failed, 251 passed in 3.95s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T16:27:40.438923+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 90444, "steps": {"snapshot": {"exit": 0, "seconds": 91.3, "tail": "{\"files\": 2626, \"directories\": 203, \"skipped\": 0}", "files": 2626, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 251}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_executes_captured_b10_with_closed_project_dependencies", "kind": "failed", "fingerprint": "6b28db9ff7279b2df44215401899a9942fa572262d081bcd5d02a3f820611806", "lines": ["E           scripts.linux_gate.InfraError: installed-role captured helper dependency refused"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_rejects_git_head_change_before_return", "kind": "failed", "fingerprint": "8922cc03e6ea9ea47ede7c7676b3648a9e0f3e381afa492ad09900d7f6240083", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'Git identity changed'", "E         Actual message: 'installed-role captured helper dependency refused'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_preserves_native_metadata_and_link_refusals", "kind": "failed", "fingerprint": "6b28db9ff7279b2df44215401899a9942fa572262d081bcd5d02a3f820611806", "lines": ["E           scripts.linux_gate.InfraError: installed-role captured helper dependency refused"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[creation]", "kind": "failed", "fingerprint": "6b28db9ff7279b2df44215401899a9942fa572262d081bcd5d02a3f820611806", "lines": ["E           scripts.linux_gate.InfraError: installed-role captured helper dependency refused"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[write]", "kind": "failed", "fingerprint": "6b28db9ff7279b2df44215401899a9942fa572262d081bcd5d02a3f820611806", "lines": ["E           scripts.linux_gate.InfraError: installed-role captured helper dependency refused"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[change]", "kind": "failed", "fingerprint": "6b28db9ff7279b2df44215401899a9942fa572262d081bcd5d02a3f820611806", "lines": ["E           scripts.linux_gate.InfraError: installed-role captured helper dependency refused"]}, {"id": "tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes", "kind": "failed", "fingerprint": "16edd0233a2cac25272a120c7dcf8c26d0d6b97ca2a2e16d82849e1a1bed0908", "lines": ["E       AssertionError: assert ('AllowUsers', 'trader') in [('Port', '22'), ('HostKey', '/etc/ssh/keys/ssh_host_ed25519_key'), ('HostKeyAlgorithms', 'ssh-ed25519'), ('KexAlgorithms', 'mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org'), ('Ciphers', 'chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.c"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_executes_captured_b10_with_closed_project_dependencies
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_rejects_git_head_change_before_return
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_preserves_native_metadata_and_link_refusals
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[creation]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[write]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection[change]
+  - failed: tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes
+RED TBSHORT-BASE-77cd0022-B: pytest-B: 8 finding(s)

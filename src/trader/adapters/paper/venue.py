@@ -610,6 +610,9 @@ class PaperVenue:
         plan: WirePlan,
         commit: _Commit,
     ) -> PaperSaved:
+        from trader import diag_prof as _dp  # noqa: PLC0415 -- DIAG
+        _t = _dp.now()
+        _t0 = _t
         state = PaperState(
             format_version=1,
             fill_model_version=1,
@@ -661,14 +664,19 @@ class PaperVenue:
             reply_kind=commit.reply_kind,
             reply_json=commit.reply_json,
         )
+        _t = _dp.lap('persist.build ' + commit.operation, _t)
         source, methods = _economic_access(self.store)
         if source is not None:
             methods["enroll_economic"](source, self, transition)
+        _t = _dp.lap('persist.enroll ' + commit.operation, _t)
         saved = await self.store.commit(transition)
+        _t = _dp.lap('persist.store_commit ' + commit.operation, _t)
         if source is None:
             self._install(saved)
         else:
             methods["economic_installed"](source, self, saved)
+        _t = _dp.lap('persist.installed ' + commit.operation, _t)
+        _dp.lap('persist.total ' + commit.operation, _t0)
         return saved
 
     def _prepare(

@@ -1692,49 +1692,10 @@ class _Capture:
             raise InvalidCommit("PAPER_PREPARATION_CURRENT_ROOT_OR_DEADLINE_CHANGED")
         if self.known.answer.approval is None:
             return
-        _dreason = None if self.context is None else current_restriction(  # DIAG
+        if self.context is None or current_restriction(
             self.context, self.known.answer, latest, commit_moment(latest, self.clock)
-        )
-        if self.context is None or _dreason:
-            _diag_restriction(self.context, self.known.answer, latest, self.clock, _dreason)  # DIAG
+        ):
             raise InvalidCommit("PAPER_PREPARATION_CURRENT_RESTRICTION")
-
-
-def _diag_restriction(context: object, answer: object, latest: object, clock: object, reason: object) -> None:  # DIAG (temporary): bounded scalars only
-    import sys as _s  # noqa: PLC0415
-    import time as _t  # noqa: PLC0415
-
-    from trader.risk.commit_admission import _clock_unusable, _kill_refusal, _quality_now  # noqa: PLC0415
-
-    parts = [f"reason={reason}", f"mono_ms={_t.monotonic_ns() // 1000000}"]
-    try:
-        moment = commit_moment(latest, clock)  # type: ignore[arg-type]
-        if context is None or moment is None:
-            parts.append(f"context_none={context is None} moment_none={moment is None}")
-        else:
-            until = answer.verdict.valid_until_utc_ns  # type: ignore[attr-defined]
-            parts.append(f"clock_unusable={_clock_unusable(moment)}")
-            parts.append(f"until_minus_now_ms={None if until is None else (until - moment.utc_ns) / 1e6:.0f}" if until is not None else "until=None")
-            policy = context.evaluation_policy()  # type: ignore[attr-defined]
-            parts.append(f"verdict_max_ms={policy.method.verdict_max_age_ms}")
-            key = context.payload.decision.intent.instrument_key  # type: ignore[attr-defined]
-            found = _quality_now(latest, key.symbol, key.segment)  # type: ignore[arg-type]
-            if found is None:
-                parts.append("quality=None")
-            else:
-                g, s = found
-                parts.append(f"global_age_ms={(moment.mono_ns - g.as_of_mono_ns) / 1e6:.0f} global_state={g.state} global_codes={[str(c) for c in g.ntc_codes][:6]}")
-                if s is None:
-                    parts.append("symbol=None")
-                else:
-                    parts.append(f"symbol_age_ms={(moment.mono_ns - s.as_of_mono_ns) / 1e6:.0f} symbol_state={s.state} symbol_codes={[str(c) for c in s.ntc_codes][:6]} excluded={s.excluded} provisional={s.provisional}")
-            market = latest.market  # type: ignore[attr-defined]
-            inv = None if market is None else market.observations.last_invalidation
-            parts.append(f"invalidation_age_ms={None if inv is None else (moment.mono_ns - inv.at_mono_ns) / 1e6}")
-            parts.append(f"kill={_kill_refusal(context, latest)}")  # type: ignore[arg-type]
-    except Exception as exc:  # noqa: BLE001
-        parts.append(f"diag_error={type(exc).__name__}")
-    _s.stderr.write("DIAGR " + " ".join(parts)[:2000] + "\n")
 
 
 def _same_root(left: object, right: object) -> bool:

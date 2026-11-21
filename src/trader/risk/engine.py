@@ -1226,49 +1226,6 @@ def _moved(
     )
 
 
-def _diag_moved_reasons(  # DIAG (temporary)
-    original: TradeIntent, prior: DecisionReceipt, packet: PreviewPacket, snapshot: BookSnapshot
-) -> list[str]:
-    out: list[str] = []
-    try:
-        valid_until = prior.answer.verdict.valid_until_utc_ns
-        inputs = packet.inputs.canonical_snapshot()
-        binding, limits, policy = prior.context, packet.limits, packet.policy
-        if valid_until is None or inputs.now_utc_ns >= valid_until:
-            out.append(f"validity now={inputs.now_utc_ns} until={valid_until}")
-        if binding is None or limits is None or policy is None:
-            out.append("missing")
-            return out
-        out.append(f"decoded={'yes' if binding.decoded is not None else 'no'}")
-        context = bound_decision_context(binding)
-        then, then_policy = context.payload.decision, context.evaluation_policy()
-        scope = RiskScope.of_venue(venue_of(original.venue))
-        state = next((i for i in snapshot.states if i.book is original.book and i.scope == scope), None)
-        checks = {
-            "state_none": lambda: state is None,
-            "limit_hash": lambda: limits.content_hash != prior.answer.verdict.limit_set_hash,
-            "policy_hash": lambda: decision_policy_hash(then_policy, _bound_scope(packet, snapshot)) != prior.answer.verdict.policy_hash,
-            "gate_codes": lambda: policy.gate_codes != then_policy.gate_codes,
-            "working": lambda: state.working != then.pre_state.working,
-            "kill": lambda: _kill_state(state) != _kill_state(then.pre_state),
-            "guard_kill": lambda: _guard_kill(policy, original, inputs.now_utc_ns) != _guard_kill(then_policy, original, then.inputs.now_utc_ns),
-            "position": lambda: _position_of(original, inputs) != _position_of(original, then.inputs),
-            "guard_terms": lambda: _guard_terms(policy) != _guard_terms(then_policy),
-            "instrument": lambda: _instrument_of(original, inputs) != _instrument_of(original, then.inputs),
-        }
-        for name, check in checks.items():
-            try:
-                if check():
-                    out.append(name)
-            except Exception as exc:  # noqa: BLE001
-                out.append(f"{name}!{type(exc).__name__}")
-        if "guard_kill" in out:
-            out.append(f"gk_now={_guard_kill(policy, original, inputs.now_utc_ns) is None} gk_then={_guard_kill(then_policy, original, then.inputs.now_utc_ns) is None} age_now={(inputs.now_utc_ns - policy.guard.as_of_ns) if policy.guard else None}")
-    except Exception as exc:  # noqa: BLE001
-        out.append(f"error {type(exc).__name__}: {exc}")
-    return out
-
-
 class RiskEngine:
     """The RiskGate of Phase 4: evaluate and recheck (executable), dry_run and feasibility
     (previews)."""
@@ -2790,7 +2747,6 @@ class RiskEngine:
                 while attempts < _ATTEMPTS:
                     attempts += 1
                     step = await self._redecide(original, receipt, under)
-                    __import__("sys").stderr.write(f"DIAGR step attempt={attempts} {type(step).__name__}\n")  # DIAG
                     if step is None or isinstance(step, GateAnswer):
                         return prior if step is None else step
                     if isinstance(step, _Plain):
@@ -2834,18 +2790,11 @@ class RiskEngine:
         does. A reservation tombstoned, or due at the owned time, has moved: its prior can no
         longer be dispatched. An expiry that wrote is collected again on the book it left."""
         repository = self._repository
-        import sys as _dsys, time as _dt  # noqa: PLC0415, E401 DIAG
-        _d0 = _dt.monotonic_ns()
         read = await self._reread(original, under)
-        _dsys.stderr.write(f"DIAGR reread {(_dt.monotonic_ns() - _d0) / 1e6:.0f}ms {type(read).__name__}\n")
         if not isinstance(read, _Reading):
             return read
         if _moved_since(repository, original.book, read.seen):  # moved: collect again
-            _dsys.stderr.write("DIAGR moved_since after reread -> RETRY\n")
             return _RETRY
-        _d1 = _dt.monotonic_ns()
-        _dsys.stderr.write(f"DIAGR phase={read.phase} due={self._due(read.snapshot.ledger, under)} reasons={_diag_moved_reasons(original, prior, read.packet, read.snapshot)} reasons_ms={(_dt.monotonic_ns() - _d1) / 1e6:.0f}\n")
-        _d2 = _dt.monotonic_ns()
         try:
             moved = (
                 read.phase is ReservationPhase.EXPIRED
@@ -2854,7 +2803,6 @@ class RiskEngine:
             )
         except Exception:  # noqa: BLE001 - a prior that cannot be compared is not kept
             moved = True
-        _dsys.stderr.write(f"DIAGR moved={moved} moved_ms={(_dt.monotonic_ns() - _d2) / 1e6:.0f}\n")
         if not moved:
             return None
         from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.

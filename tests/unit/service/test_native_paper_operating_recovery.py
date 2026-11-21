@@ -421,6 +421,7 @@ async def _complete_actual_not_sent(chain: actor_cases._ControlledManualChain) -
     )
     assert len(reservations) == 1
     assert reservations[0].retained_units == 0
+    await actor_cases._assert_retired_economic(chain.active)
     assert await recovered.resume() == ()
     assert not case.owner._works
     return key

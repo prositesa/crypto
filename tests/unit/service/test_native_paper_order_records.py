@@ -96,6 +96,7 @@ from trader_domain.market_source import (
     _SourceOperations,
 )
 from trader_domain.paper_financial import native_paper_projection
+from trader_domain.paper_ports import PaperSaved, encode_state
 from trader_domain.risk_inputs import (
     DEPTH_BAND_FRACTION,
     FundingSample,
@@ -111,6 +112,7 @@ from trader_domain.risk_inputs import (
 from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_limits import LimitSetStatus, RiskLimitSet
 from trader_domain.risk_records import plain_object
+from trader_domain.risk_reservations import ReservationItem, ReservationPhase
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
 
@@ -2812,6 +2814,30 @@ async def _actual_paper_risk_events(
     return await case.paper.owner.run(read)
 
 
+async def _assert_retired_economic(active: read_cases._Active) -> PaperSaved:
+    """EXPIRY-REPUBLISHES-ECONOMIC-20261122 control, after a never-sent reservation retired.
+
+    The saved economic cut carries the risk root's reservation ledger (no undispatched margin
+    left) through one RESERVATION_RETIRED row that repeats its predecessor's venue state and
+    market instant, and the bound venue has that row installed."""
+    case = active.case
+    history = await case.paper.native_flat_history()
+    cut = history.financial
+    assert cut is not None
+    assert cut.inputs.reservation_ledger == case.owner._capture_root().books[RiskBook.PAPER].ledger
+    assert [pool.undispatched_reservation_margin for pool in cut.pools] == [0] * len(cut.pools)
+    (latest,) = history.latest
+    assert latest is not None
+    assert latest.transition.operation == "RESERVATION_RETIRED"
+    assert latest.transition.expected_revision == latest.revision - 1
+    assert latest.transition.utc_ns == cut.inputs.utc_ns
+    (venue,) = case.financial._origin.bound[0].venues
+    assert venue._saved == latest
+    assert venue._state is not None
+    assert encode_state(venue._state) == encode_state(latest.transition.state)
+    return latest
+
+
 def _new_recovery_engine(
     chain: _ControlledManualChain,
 ) -> tuple[ExecEngine, NativePaperOrderRecords]:
@@ -2940,7 +2966,15 @@ def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: 
             journals = tuple(event for _event_id, event in events if event.operation == "JOURNAL")
             assert len(journals) == 1
             journal = journals[0]
-            assert journal.parent_publication_id == before_machine.publication_id
+            # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the O2 STEP follows the ECONOMIC publication
+            # of the same FULL, whose re-saved cut no longer holds the released reservation.
+            retired = dict(events)[journal.parent_publication_id]
+            assert retired.operation == "ECONOMIC"
+            assert retired.risk_codec == "UNCHANGED"
+            assert retired.parent_publication_id == before_machine.publication_id
+            assert journal.economic_event_id == retired.economic_event_id
+            assert journal.economic_cut_sha256 == retired.economic_cut_sha256
+            await _assert_retired_economic(active)
             assert journal.risk_codec == "STEP"
             assert journal.risk_audit_sequences == ()
             assert journal.order_evidence_json is not None
@@ -2953,6 +2987,63 @@ def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: 
             assert await recovered.resume() == ()
             assert active.case.owner.machine_snapshot() is final_machine
             assert await _actual_paper_risk_events(active) == events
+
+    asyncio.run(scenario())
+
+
+def _own_reservation(chain: _ControlledManualChain) -> ReservationItem:
+    (item,) = (
+        item
+        for item in chain.active.case.owner._capture_root().books[RiskBook.PAPER].ledger.items
+        if item.spec.original.intent_id == chain.intent.intent_id
+    )
+    return item
+
+
+def test_expired_never_sent_reservation_resaves_the_economic_cut(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """EXPIRY-REPUBLISHES-ECONOMIC-20261122 control: an approval committed by the actual intake
+    and never sent expires through the original expiry; that same FULL re-saves the economic
+    cut, which no longer holds the reservation's undispatched margin."""
+
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _controlled_manual_chain(active, initial_inputs, bind_economic=True) as chain,
+        ):
+            case = active.case
+            deadline = case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S
+            await _resume_declared_peer(chain)
+            try:
+                await _observe_market_as_production(chain, deadline)
+                with retry_observation(partial(_observe_market_as_production, chain, deadline)):
+                    await chain.intake.evaluate(
+                        chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
+                    )
+                # The next observation catches the saved cut up with the committed reservation.
+                await _observe_market_as_production(chain, deadline)
+            finally:
+                case.peer_quiet[0] = True
+                case.peer_emitting[0] = False
+            held = _own_reservation(chain)
+            assert held.phase is ReservationPhase.RESERVED
+            assert held.binding is None
+            before = await case.paper.native_flat_history()
+            assert before.financial is not None
+            assert any(pool.undispatched_reservation_margin > 0 for pool in before.financial.pools)
+            # The original expiry from the owned corrected clock, once the approval's TTL passed.
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                while True:
+                    async with case.owner.admission(RiskBook.PAPER):
+                        applied = await case.owner.expire_due_async(RiskBook.PAPER)
+                    if applied is not None:
+                        break
+                    await asyncio.sleep(0.05)
+            expired = _own_reservation(chain)
+            assert expired.phase is ReservationPhase.EXPIRED
+            assert expired.retained_units == 0
+            await _assert_retired_economic(active)
 
     asyncio.run(scenario())
 

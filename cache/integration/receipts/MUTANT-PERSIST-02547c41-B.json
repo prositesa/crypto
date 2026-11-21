@@ -1,0 +1,57 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aae0a4308f3c3ea0f/_wf/pg-02547c41",
+ "label": "MUTANT-PERSIST-02547c41-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-PERSIST-02547c41-B",
+  "--",
+  "--tb=line",
+  "tests/unit/paper/test_read_job_scope.py",
+  "tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job",
+  "tests/unit/risk/test_stage_a.py::test_validated_frozen_bars_are_kept_not_rebuilt",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores"
+ ],
+ "before": {
+  "utc": "2026-11-21T07:39:51Z",
+  "head": "02547c41e06577038179dca83c54ba246dbe61e4",
+  "tree": "5f9820446cb4b77c7d3bb6c87a5b238f935ee5e6",
+  "status_porcelain": [],
+  "tracked_files": 2621,
+  "tracked_index_sha256": "358958c95eb64103bbfa70e4c740bacc9eac8ed2ea6294fd69f6e3fadde8fe90"
+ },
+ "after": {
+  "utc": "2026-11-21T07:42:54Z",
+  "head": "02547c41e06577038179dca83c54ba246dbe61e4",
+  "tree": "5f9820446cb4b77c7d3bb6c87a5b238f935ee5e6",
+  "status_porcelain": [],
+  "tracked_files": 2621,
+  "tracked_index_sha256": "358958c95eb64103bbfa70e4c740bacc9eac8ed2ea6294fd69f6e3fadde8fe90"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/paper/test_read_job_scope.py::test_the_source_read_job_encodes_each_immutable_cut_once",
+  "  - failed: tests/unit/paper/test_read_job_scope.py::test_a_read_job_scope_ends_with_its_job",
+  "  - failed: tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job",
+  "  - failed: tests/unit/risk/test_stage_a.py::test_validated_frozen_bars_are_kept_not_rebuilt",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+  "RED MUTANT-PERSIST-02547c41-B: pytest-B: 12 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

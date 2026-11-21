@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aae0a4308f3c3ea0f/_wf/pg-9ef2853a",
+ "label": "DIAG-NATIVE-PATH-9ef2853a-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-NATIVE-PATH-9ef2853a-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph"
+ ],
+ "before": {
+  "utc": "2026-11-21T08:01:48Z",
+  "head": "9ef2853a92b2187bf6b3d7c6332f53bd29645131",
+  "tree": "18ad625cc5cefbd78290a4f29934302a5fe9b2b2",
+  "status_porcelain": [],
+  "tracked_files": 2621,
+  "tracked_index_sha256": "b9935953e7e53017328a22157e680923303255037e77933b653f6d23d235d023"
+ },
+ "after": {
+  "utc": "2026-11-21T08:04:22Z",
+  "head": "9ef2853a92b2187bf6b3d7c6332f53bd29645131",
+  "tree": "18ad625cc5cefbd78290a4f29934302a5fe9b2b2",
+  "status_porcelain": [],
+  "tracked_files": 2621,
+  "tracked_index_sha256": "b9935953e7e53017328a22157e680923303255037e77933b653f6d23d235d023"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "RED DIAG-NATIVE-PATH-9ef2853a-B: router pytest-B: 3 strict finding(s); pytest-B {'failed': 2}; .cache/linux-gate/DIAG-NATIVE-PATH-9ef2853a-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,643 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -rA --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+..                                                                       [100%]
+==================================== PASSES ====================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+----------------------------- Captured stderr call -----------------------------
+DIAGT commit.decode_encode GENESIS#0 ms=2.6
+DIAGT commit.economic_op GENESIS#0 ms=0.1
+DIAGT commit.known GENESIS#0 ms=1.3
+DIAGT commit.prepare GENESIS#0 ms=5.1
+DIAGT commit.capture GENESIS#0 ms=8.2
+DIAGT apply.before_full GENESIS#0 ms=0.8
+DIAGT apply.predecessor GENESIS#0 ms=0.0
+DIAGT apply.commit_pending_tx GENESIS#0 ms=56.9
+DIAGT commit.apply_in_writer GENESIS#0 ms=57.8
+DIAGT commit.run_apply_job GENESIS#0 ms=58.6
+DIAGT commit.after_full GENESIS#0 ms=1.1
+DIAGT restart.initialize_native_risk#0 ms=231.0
+DIAGT restart.restore_native_risk#0 ms=68.8
+DIAGT persist.build MARKET#0 ms=24.8
+DIAGT persist.enroll MARKET#0 ms=11.8
+DIAGT commit.decode_encode MARKET#0 ms=20.9
+DIAGT commit.economic_op MARKET#0 ms=36.9
+DIAGT commit.known MARKET#0 ms=8.4
+DIAGT commit.prepare MARKET#0 ms=74.3
+DIAGT commit.capture MARKET#0 ms=23.6
+DIAGT apply.before_full MARKET#0 ms=49.4
+DIAGT apply.predecessor MARKET#0 ms=3.6
+DIAGT apply.commit_pending_tx MARKET#0 ms=330.8
+DIAGT apply.full_trust MARKET#0 ms=0.2
+DIAGT apply.sync MARKET#0 ms=75.4
+DIAGT apply.capture_source MARKET#0 ms=72.3
+DIAGT apply.machine MARKET#0 ms=5.2
+DIAGT apply.receipt_bytes MARKET#0 ms=0.2
+DIAGT apply.account MARKET#0 ms=120.5
+DIAGT commit.apply_in_writer MARKET#0 ms=657.8
+DIAGP apply MARKET#0 ms=657.8 prof=True
+         1516553 function calls (1356507 primitive calls) in 0.647 seconds
+   List reduced from 1807 to 1167 due to restriction <'/work/src/'>
+      2/1    0.000    0.000    0.605    0.605 /work/src/trader/store/repos/paper.py:4677(apply)
+        1    0.000    0.000    0.265    0.265 /work/src/trader/store/repos/paper.py:4423(_commit_pending)
+       26    0.000    0.000    0.190    0.007 /work/src/trader_domain/financial_job_scope.py:82(once_by_identity)
+       68    0.000    0.000    0.173    0.003 /work/src/trader_domain/risk_records.py:140(canonical_json)
+        9    0.000    0.000    0.164    0.018 /work/src/trader_domain/paper_ports.py:332(_canonical_model)
+        8    0.000    0.000    0.144    0.018 /work/src/trader_domain/paper_financial.py:543(_codec_data)
+       32    0.000    0.000    0.124    0.004 /work/src/trader/store/migrate.py:167(require_full)
+        1    0.000    0.000    0.120    0.120 /work/src/trader/sys/service/paper_financial_source.py:2674(account_economic_commit)
+        1    0.000    0.000    0.119    0.119 /work/src/trader/adapters/paper/venue.py:231(_install)
+        1    0.000    0.000    0.111    0.111 /work/src/trader/store/repos/paper.py:4195(operation)
+        1    0.000    0.000    0.111    0.111 /work/src/trader/store/repos/paper.py:4319(_storage)
+       20    0.000    0.000    0.104    0.005 /work/src/trader_domain/paper_financial.py:559(encode_financial)
+    174/8    0.001    0.000    0.103    0.013 /work/src/trader_domain/paper_financial.py:523(_codec_typed)
+     12/8    0.000    0.000    0.101    0.013 /work/src/trader_domain/paper_financial.py:508(_codec_model)
+        4    0.000    0.000    0.101    0.025 /work/src/trader_domain/paper_financial.py:564(<lambda>)
+       96    0.001    0.000    0.098    0.001 /work/src/trader_domain/canonical_json.py:139(canonical_bytes)
+53699/108    0.036    0.000    0.094    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+        1    0.000    0.000    0.090    0.090 /work/src/trader/store/writer_thread.py:307(call)
+13896/308    0.022    0.000    0.089    0.000 /work/src/trader_domain/risk_records.py:119(_plain_object)
+ 44068/96    0.045    0.000    0.087    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+        6    0.000    0.000    0.086    0.014 /work/src/trader_domain/paper_ports.py:380(encode_transition)
+        3    0.000    0.000    0.086    0.029 /work/src/trader_domain/paper_ports.py:385(<lambda>)
+        3    0.000    0.000    0.086    0.029 /work/src/trader_domain/paper_ports.py:388(_encode_transition_full)
+        4    0.000    0.000    0.079    0.020 /work/src/trader_domain/paper_financial.py:567(_encode_financial_full)
+        3    0.000    0.000    0.078    0.026 /work/src/trader/store/repos/paper.py:3548(_sync)
+        1    0.000    0.000    0.077    0.077 /work/src/trader/store/writer_thread.py:115(_work)
+        3    0.000    0.000    0.076    0.025 /work/src/trader/store/repos/paper.py:3640(_consume)
+        1    0.000    0.000    0.072    0.072 /work/src/trader/store/repos/paper_risk.py:3419(capture_source)
+        1    0.000    0.000    0.061    0.061 /work/src/trader_domain/paper_ports.py:368(decode_state)
+       32    0.000    0.000    0.058    0.002 /work/src/trader/store/connection.py:555(pragma_problems)
+       32    0.000    0.000    0.058    0.002 /work/src/trader/store/connection.py:153(_writer_problems)
+  10916/9    0.010    0.000    0.058    0.006 /work/src/trader_domain/paper_ports.py:291(_derived_money_values)
+-- tottime --
+   370606    0.050    0.000    0.069    0.000 {built-in method builtins.isinstance}
+ 44068/96    0.045    0.000    0.087    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+53699/108    0.036    0.000    0.094    0.001 /work/src/trader_domain/risk_records.py:87(plain)
+13896/308    0.022    0.000    0.089    0.000 /work/src/trader_domain/risk_records.py:119(_plain_object)
+     9906    0.019    0.000    0.053    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+    60236    0.017    0.000    0.025    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+    67/16    0.015    0.000    0.000    0.000 {method 'poll' of 'select.epoll' objects}
+10360/174    0.011    0.000    0.033    0.000 /work/src/trader_domain/paper_financial.py:494(_has_proxy)
+ 10692/10    0.010    0.000    0.045    0.005 /work/src/trader_domain/paper_financial.py:477(_numbers)
+  10916/9    0.010    0.000    0.058    0.006 /work/src/trader_domain/paper_ports.py:291(_derived_money_values)
+       86    0.010    0.000    0.010    0.000 {method 'sub' of 're.Pattern' objects}
+      136    0.010    0.000    0.010    0.000 /usr/local/lib/python3.14/json/encoder.py:207(iterencode)
+93492/93448    0.009    0.000    0.009    0.000 {built-in method builtins.len}
+     9751    0.009    0.000    0.016    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+-- callers _encode_financial_full --
+trader_domain/paper_financial.py:567(_encode_financial_full)  <-     3/0    0.000    0.000  trader_domain/paper_financial.py:564(<lambda>)
+-- callers _encode_transition_full --
+trader_domain/paper_ports.py:388(_encode_transition_full)  <-       3    0.000    0.086  trader_domain/paper_ports.py:385(<lambda>)
+-- callers _codec_data --
+trader_domain/paper_financial.py:543(_codec_data)  <-     2/1    0.000    0.005  trader_domain/paper_financial.py:548(copy_financial_inputs)
+                                                                    2/0    0.000    0.000  trader_domain/paper_financial.py:567(_encode_financial_full)
+                                                                      1    0.000    0.037  trader_domain/paper_financial.py:579(_decode_financial_full)
+-- callers risk_records.py:140 --
+trader_domain/risk_records.py:140(canonical_json)  <-       1    0.000    0.000  trader/adapters/paper/venue.py:143(_model_json)
+                                                                      6    0.000    0.012  trader/store/audit_db.py:118(append_pending)
+                                                                     11    0.000    0.020  trader/store/audit_db.py:293(_checked_row)
+                                                                      6    0.000    0.006  trader/store/repos/base.py:290(outbox_pending)
+                                                                     18    0.000    0.007  trader/store/repos/events.py:33(read_events)
+                                                                      9    0.000    0.000  trader/store/repos/paper.py:250(_scope)
+                                                                      1    0.000    0.006  trader/store/repos/paper.py:3796(_transition_event)
+                                                                      1    0.000    0.000  trader/store/repos/paper.py:3864(_financial_event)
+                                                                      0    0.000    0.000  trader/store/repos/paper.py:4319(_storage)
+                                                                      2    0.000    0.005  trader/store/repos/paper_financial.py:157(propose)
+                                                                      1    0.000    0.005  trader_domain/paper_financial.py:1883(derive_financial)
+                                                                      7    0.000    0.029  trader_domain/paper_ports.py:332(_canonical_model)
+                                                                      1    0.000    0.008  trader_domain/risk_records.py:119(_plain_object)
+-- callers paper.py:[0-9]+[(]_sync[)] --
+trader/store/repos/paper.py:3548(_sync)  <-       1    0.000    0.001  trader/store/repos/paper.py:4196(read)
+                                                            2    0.000    0.077  trader/store/repos/paper.py:4423(_commit_pending)
+-- callers _native_flat_history_bytes --
+trader/store/repos/paper.py:536(_native_flat_history_bytes)  <-       1    0.000    0.642  trader/store/repos/paper.py:1446(_check_native_flat_history)
+-- callers capture_source --
+trader/store/repos/paper_risk.py:3419(capture_source)  <-       1    0.000    0.072  trader/store/repos/paper.py:4423(_commit_pending)
+-- callers copy_financial_inputs --
+trader_domain/paper_financial.py:548(copy_financial_inputs)  <-       0    0.000    0.000  trader_domain/paper_financial.py:1883(derive_financial)
+-- callers venue.py:[0-9]+[(]_install[)] --
+trader/adapters/paper/venue.py:231(_install)  <-       1    0.000    0.119  trader/sys/service/paper_financial_source.py:2674(account_economic_commit)
+-- callers decode_transition --
+-- callers _decode_financial_full --
+trader_domain/paper_financial.py:579(_decode_financial_full)  <-       1    0.000    0.050  trader_domain/paper_financial.py:576(<lambda>)
+-- callers paper_ports.py:[0-9]+[(]_canonical_model --
+trader_domain/paper_ports.py:332(_canonical_model)  <-       0    0.000    0.000  /usr/local/lib/python3.14/asyncio/base_events.py:1982(_run_once)
+                                                                       1    0.000    0.019  trader_domain/paper_ports.py:358(encode_state)
+                                                                       6    0.000    0.081  trader_domain/paper_ports.py:388(_encode_transition_full)
+-- callers stage_a.py:[0-9]+[(]_bars --
+-- callers canonical_json.py:[0-9]+[(]canonical_bytes --
+trader_domain/canonical_json.py:139(canonical_bytes)  <-       2    0.000    0.008  /usr/local/lib/python3.14/asyncio/base_events.py:1982(_run_once)
+                                                                         1    0.000    0.000  trader/store/repos/paper.py:4423(_commit_pending)
+                                                                         2    0.000    0.000  trader/store/repos/paper.py:4539(verify_economic_commit)
+                                                                         2    0.000    0.000  trader/store/repos/paper_risk.py:152(_canonical_text)
+                                                                         7    0.000    0.000  trader/store/repos/paper_risk.py:398(to_bytes)
+                                                                         1    0.000    0.000  trader/store/repos/paper_risk.py:2237(_effect_publication_entry)
+                                                                         1    0.000    0.000  trader/store/repos/paper_risk.py:2306(_effect_query_entry)
+                                                                         2    0.000    0.000  trader/store/repos/paper_risk.py:2422(verify)
+                                                                         1    0.000    0.000  trader/store/repos/paper_risk.py:3419(capture_source)
+                                                                         1    0.000    0.002  trader_domain/paper_financial.py:508(_codec_model)
+                                                                         1    0.000    0.000  trader_domain/paper_financial.py:523(_codec_typed)
+                                                                         5    0.000    0.010  trader_domain/paper_financial.py:543(_codec_data)
+                                                                         1    0.000    0.000  trader_domain/paper_financial.py:564(<lambda>)
+                                                                         1    0.000    0.005  trader_domain/paper_financial.py:579(_decode_financial_full)
+                                                                         1    0.000    0.000  trader_domain/risk_inputs.py:2326(reservation_ledger)
+                                                                      64/8    0.000    0.008  trader_domain/risk_records.py:140(canonical_json)
+DIAGT commit.run_apply_job MARKET#0 ms=835.6
+DIAGT commit.after_full MARKET#0 ms=0.3
+DIAGT persist.store_commit MARKET#0 ms=1000.2
+DIAGT persist.installed MARKET#0 ms=0.1
+DIAGT persist.total MARKET#0 ms=1037.0
+DIAGT decide.expire#0 ms=0.7
+DIAGT decide.seen#0 ms=0.0
+DIAGT decide.source#0 ms=1.8
+DIAGT decide.collect#0 ms=112.3
+DIAGT persist.build MARKET#1 ms=25.4
+DIAGT persist.enroll MARKET#1 ms=12.8
+DIAGT commit.decode_encode MARKET#1 ms=69.7
+DIAGT commit.economic_op MARKET#1 ms=110.7
+DIAGT commit.known MARKET#1 ms=104.3
+DIAGT commit.prepare MARKET#1 ms=268.5
+DIAGT commit.capture MARKET#1 ms=48.7
+DIAGP commit_pre MARKET#1 ms=601.9 prof=True
+         1467268 function calls (1352587 primitive calls) in 0.591 seconds
+   List reduced from 1767 to 1118 due to restriction <'/work/src/'>
+       15    0.000    0.000    0.315    0.021 /work/src/trader_domain/financial_job_scope.py:82(once_by_identity)
+        3    0.000    0.000    0.307    0.102 /work/src/trader/store/writer_thread.py:142(_admitted_work)
+      4/3    0.000    0.000    0.306    0.102 /work/src/trader/store/writer_thread.py:115(_work)
+        2    0.000    0.000    0.254    0.127 /work/src/trader/store/repos/paper.py:243(job)
+        1    0.000    0.000    0.202    0.202 /work/src/trader/store/repos/paper.py:1396(read)
+       12    0.000    0.000    0.192    0.016 /work/src/trader_domain/paper_financial.py:543(_codec_data)
+        9    0.000    0.000    0.190    0.021 /work/src/trader_domain/paper_ports.py:332(_canonical_model)
+        4    0.000    0.000    0.185    0.046 /work/src/trader_domain/paper_ports.py:380(encode_transition)
+        4    0.000    0.000    0.162    0.040 /work/src/trader_domain/paper_ports.py:385(<lambda>)
+       11    0.000    0.000    0.152    0.014 /work/src/trader_domain/paper_financial.py:559(encode_financial)
+        7    0.000    0.000    0.152    0.022 /work/src/trader_domain/paper_financial.py:564(<lambda>)
+        7    0.000    0.000    0.152    0.022 /work/src/trader_domain/paper_financial.py:567(_encode_financial_full)
+        4    0.000    0.000    0.150    0.038 /work/src/trader_domain/paper_ports.py:388(_encode_transition_full)
+   194/12    0.001    0.000    0.150    0.012 /work/src/trader_domain/paper_financial.py:523(_codec_typed)
+    15/12    0.001    0.000    0.139    0.012 /work/src/trader_domain/paper_financial.py:508(_codec_model)
+        3    0.000    0.000    0.114    0.038 /work/src/trader/sys/service/paper_financial_source.py:2375(_run_market)
+        3    0.000    0.000    0.114    0.038 /work/src/trader/adapters/paper/venue.py:734(refresh)
+        3    0.000    0.000    0.114    0.038 /work/src/trader/adapters/paper/venue.py:604(_persist)
+        3    0.000    0.000    0.114    0.038 /work/src/trader/store/repos/paper.py:4630(commit)
+        1    0.000    0.000    0.111    0.111 /work/src/trader/sys/service/paper_financial_source.py:3715(economic_commit_operation)
+        4    0.000    0.000    0.110    0.028 /work/src/trader/sys/service/paper_financial_source.py:6210(_market_current)
+       18    0.000    0.000    0.109    0.006 /work/src/trader_domain/risk_records.py:140(canonical_json)
+        4    0.000    0.000    0.102    0.025 /work/src/trader/sys/service/paper_financial_source.py:5845(_economic_actor)
+ 30708/37    0.019    0.000    0.101    0.003 /work/src/trader_domain/risk_records.py:87(plain)
+  8320/37    0.012    0.000    0.101    0.003 /work/src/trader_domain/risk_records.py:119(_plain_object)
+        2    0.000    0.000    0.098    0.049 /work/src/trader/store/repos/paper.py:3548(_sync)
+        4    0.000    0.000    0.097    0.024 /work/src/trader/sys/service/paper_order_records.py:715(_owned)
+        2    0.000    0.000    0.097    0.048 /work/src/trader/store/repos/paper.py:3640(_consume)
+        4    0.000    0.000    0.096    0.024 /work/src/trader/sys/service/paper_entry.py:225(_owner)
+        2    0.000    0.000    0.079    0.040 /work/src/trader_domain/risk_inputs.py:2110(_original_bytes)
+      171    0.001    0.000    0.072    0.000 /work/src/trader_domain/paper_financial.py:2410(_codec_schema_adapter)
+        3    0.000    0.000    0.065    0.022 /work/src/trader/sys/service/paper_financial_source.py:4486(prepare_commit)
+-- tottime --
+282851/282842    0.037    0.000    0.051    0.000 {built-in method builtins.isinstance}
+ 25795/36    0.025    0.000    0.048    0.001 /work/src/trader_domain/canonical_json.py:115(_plain)
+    10639    0.020    0.000    0.056    0.000 /work/src/trader_domain/paper_money.py:26(paper_decimal_text)
+ 30708/37    0.019    0.000    0.101    0.003 /work/src/trader_domain/risk_records.py:87(plain)
+    19260    0.018    0.000    0.018    0.000 /work/src/trader/risk/native_paper.py:3100(<genexpr>)
+  13779/9    0.013    0.000    0.060    0.007 /work/src/trader_domain/paper_ports.py:291(_derived_money_values)
+  8320/37    0.012    0.000    0.101    0.003 /work/src/trader_domain/risk_records.py:119(_plain_object)
+      140    0.010    0.000    0.017    0.000 /work/src/trader/risk/native_paper.py:5280(canonical)
+10193/194    0.010    0.000    0.032    0.000 /work/src/trader_domain/paper_financial.py:494(_has_proxy)
+    10513    0.010    0.000    0.017    0.000 /work/src/trader_domain/contract_family.py:488(decimal_text)
+    35969    0.010    0.000    0.014    0.000 /work/src/trader_domain/canonical_json.py:79(_text)
+    20751    0.009    0.000    0.017    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+91701/91627    0.009    0.000    0.009    0.000 {built-in method builtins.len}
+7205/6043    0.009    0.000    0.015    0.000 /work/src/trader_domain/paper_financial.py:2240(_codec_definition)
+-- callers _encode_financial_full --
+trader_domain/paper_financial.py:567(_encode_financial_full)  <-     5/3    0.000    0.056  trader_domain/paper_financial.py:564(<lambda>)
+-- callers _encode_transition_full --
+trader_domain/paper_ports.py:388(_encode_transition_full)  <-     2/0    0.000    0.000  trader_domain/paper_ports.py:385(<lambda>)
+-- callers _codec_data --
+trader_domain/paper_financial.py:543(_codec_data)  <-       4    0.000    0.019  trader_domain/paper_financial.py:548(copy_financial_inputs)
+                                                                    6/4    0.000    0.086  trader_domain/paper_financial.py:567(_encode_financial_full)
+                                                                      1    0.000    0.066  trader_domain/paper_financial.py:579(_decode_financial_full)
+-- callers risk_records.py:140 --
+trader_domain/risk_records.py:140(canonical_json)  <-       1    0.000    0.005  /usr/local/lib/python3.14/asyncio/events.py:92(_run)
+                                                                      2    0.000    0.000  trader/store/repos/events.py:33(read_events)
+                                                                      6    0.000    0.000  trader/store/repos/paper.py:250(_scope)
+                                                                      1    0.000    0.005  trader_domain/paper_ports.py:291(_derived_money_values)
+                                                                    6/2    0.000    0.011  trader_domain/paper_ports.py:332(_canonical_model)
+                                                                      1    0.000    0.005  trader_domain/paper_ports.py:396(decode_transition)
+-- callers paper.py:[0-9]+[(]_sync[)] --
+trader/store/repos/paper.py:3548(_sync)  <-       1    0.000    0.050  trader/store/repos/paper.py:1396(read)
+                                                            1    0.000    0.048  trader/store/repos/paper.py:4196(read)
+-- callers _native_flat_history_bytes --
+trader/store/repos/paper.py:536(_native_flat_history_bytes)  <-       1    0.000    0.000  trader/store/repos/paper.py:1396(read)
+-- callers capture_source --
+trader/store/repos/paper_risk.py:3419(capture_source)  <-       0    0.000    0.000  trader/store/repos/paper.py:1396(read)
+-- callers copy_financial_inputs --
+trader_domain/paper_financial.py:548(copy_financial_inputs)  <-       1    0.000    0.010  trader/store/repos/paper_financial.py:102(capture)
+                                                                                1    0.000    0.010  trader/sys/service/paper_financial_source.py:3884(capture)
+-- callers venue.py:[0-9]+[(]_install[)] --
+-- callers decode_transition --
+trader_domain/paper_ports.py:396(decode_transition)  <-       1    0.000    0.029  trader_domain/paper_ports.py:388(_encode_transition_full)
+-- callers _decode_financial_full --
+trader_domain/paper_financial.py:579(_decode_financial_full)  <-       0    0.000    0.000  trader_domain/paper_financial.py:576(<lambda>)
+-- callers paper_ports.py:[0-9]+[(]_canonical_model --
+trader_domain/paper_ports.py:332(_canonical_model)  <-       1    0.000    0.020  /opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py:859(send_context)
+                                                                       0    0.000    0.000  trader_domain/paper_ports.py:332(_canonical_model)
+                                                                     4/0    0.000    0.000  trader_domain/paper_ports.py:388(_encode_transition_full)
+                                                                       1    0.000    0.018  trader_domain/paper_ports.py:396(decode_transition)
+-- callers stage_a.py:[0-9]+[(]_bars --
+-- callers canonical_json.py:[0-9]+[(]canonical_bytes --
+trader_domain/canonical_json.py:139(canonical_bytes)  <-       1    0.000    0.000  /opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py:1917(<genexpr>)
+                                                                         1    0.000    0.000  trader/store/repos/paper_risk.py:3419(capture_source)
+                                                                         2    0.000    0.000  trader_domain/canonical_json.py:157(canonical_sha256)
+                                                                         1    0.000    0.005  trader_domain/market_source.py:692(_complete)
+                                                                        11    0.000    0.012  trader_domain/paper_financial.py:543(_codec_data)
+                                                                         1    0.000    0.005  trader_domain/paper_financial.py:579(_decode_financial_full)
+                                                                         1    0.000    0.003  trader_domain/paper_ports.py:291(_derived_money_values)
+                                                                         1    0.000    0.003  trader_domain/risk_records.py:119(_plain_object)
+                                                                        16    0.000    0.025  trader_domain/risk_records.py:140(canonical_json)
+DIAGT apply.before_full MARKET#1 ms=32.4
+DIAGT apply.predecessor MARKET#1 ms=1.6
+DIAGT apply.commit_pending_tx MARKET#1 ms=102.1
+DIAGT apply.full_trust MARKET#1 ms=0.2
+DIAGT apply.sync MARKET#1 ms=67.4
+DIAGT apply.capture_source MARKET#1 ms=24.1
+DIAGT apply.machine MARKET#1 ms=2.0
+DIAGT apply.receipt_bytes MARKET#1 ms=0.2
+DIAGT apply.account MARKET#1 ms=26.6
+DIAGT commit.apply_in_writer MARKET#1 ms=256.7
+DIAGT commit.run_apply_job MARKET#1 ms=530.7
+DIAGT commit.after_full MARKET#1 ms=0.2
+DIAGT persist.store_commit MARKET#1 ms=1133.3
+DIAGT persist.installed MARKET#1 ms=0.2
+DIAGT persist.total MARKET#1 ms=1171.7
+DIAGT persist.build MARKET#2 ms=26.6
+DIAGT persist.enroll MARKET#2 ms=13.7
+DIAGT commit.decode_encode MARKET#2 ms=23.7
+DIAGT commit.economic_op MARKET#2 ms=37.0
+DIAGT commit.known MARKET#2 ms=18.3
+DIAGT commit.prepare MARKET#2 ms=75.6
+DIAGT commit.capture MARKET#2 ms=18.3
+DIAGT apply.before_full MARKET#2 ms=32.7
+DIAGT apply.predecessor MARKET#2 ms=1.6
+DIAGT apply.commit_pending_tx MARKET#2 ms=138.2
+DIAGT apply.full_trust MARKET#2 ms=0.2
+DIAGT apply.sync MARKET#2 ms=9.1
+DIAGT apply.capture_source MARKET#2 ms=23.7
+DIAGT apply.machine MARKET#2 ms=2.0
+DIAGT apply.receipt_bytes MARKET#2 ms=0.2
+DIAGT apply.account MARKET#2 ms=25.8
+DIAGT commit.apply_in_writer MARKET#2 ms=233.5
+DIAGT commit.run_apply_job MARKET#2 ms=234.2
+DIAGT commit.after_full MARKET#2 ms=0.2
+DIAGT persist.store_commit MARKET#2 ms=407.4
+DIAGT persist.installed MARKET#2 ms=0.1
+DIAGT persist.total MARKET#2 ms=447.9
+Current thread 0x0000792d77fff6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d777fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d94aec6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d952ed6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d95aee6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d962ef6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d96af06c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d972f16c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d97af26c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792da242c380 [python] (most recent call first):
+  File "/work/src/trader/risk/native_paper.py", line 3100 in <genexpr>
+  File "/work/src/trader/risk/native_paper.py", line 3096 in check
+  File "/work/src/trader/risk/native_paper.py", line 3164 in require
+  File "/work/src/trader/risk/native_paper.py", line 2566 in check_metadata
+  File "/work/src/trader/sys/service/paper_runtime.py", line 516 in require_current_metadata
+  File "/work/src/trader/sys/service/paper_runtime.py", line 548 in require_started_repository
+  File "/work/src/trader/sys/service/paper_entry.py", line 250 in _owner
+  File "/work/src/trader/sys/service/paper_entry.py", line 179 in admit
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/execution/engine.py", line 708 in _submit
+  File "/work/src/trader/execution/engine.py", line 670 in submit
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 3186 in _submit_or_preserve_refusal
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2745 in scenario
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2794 in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+___ test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph ___
+----------------------------- Captured stderr call -----------------------------
+DIAGT commit.decode_encode GENESIS#1 ms=3.1
+DIAGT commit.economic_op GENESIS#1 ms=0.1
+DIAGT commit.known GENESIS#1 ms=1.1
+DIAGT commit.prepare GENESIS#1 ms=6.6
+DIAGT commit.capture GENESIS#1 ms=6.7
+DIAGT apply.before_full GENESIS#1 ms=1.3
+DIAGT apply.predecessor GENESIS#1 ms=0.1
+DIAGT apply.commit_pending_tx GENESIS#1 ms=100.2
+DIAGT commit.apply_in_writer GENESIS#1 ms=101.7
+DIAGT commit.run_apply_job GENESIS#1 ms=102.7
+DIAGT commit.after_full GENESIS#1 ms=2.9
+DIAGT restart.initialize_native_risk#1 ms=239.6
+DIAGT restart.restore_native_risk#1 ms=77.9
+DIAGT persist.build MARKET#3 ms=26.4
+DIAGT persist.enroll MARKET#3 ms=12.0
+DIAGT commit.decode_encode MARKET#3 ms=21.7
+DIAGT commit.economic_op MARKET#3 ms=35.6
+DIAGT commit.known MARKET#3 ms=9.2
+DIAGT commit.prepare MARKET#3 ms=53.1
+DIAGT commit.capture MARKET#3 ms=17.5
+DIAGT apply.before_full MARKET#3 ms=15.5
+DIAGT apply.predecessor MARKET#3 ms=1.6
+DIAGT apply.commit_pending_tx MARKET#3 ms=103.1
+DIAGT apply.full_trust MARKET#3 ms=0.2
+DIAGT apply.sync MARKET#3 ms=14.8
+DIAGT apply.capture_source MARKET#3 ms=24.3
+DIAGT apply.machine MARKET#3 ms=2.2
+DIAGT apply.receipt_bytes MARKET#3 ms=0.2
+DIAGT apply.account MARKET#3 ms=28.4
+DIAGT commit.apply_in_writer MARKET#3 ms=190.3
+DIAGT commit.run_apply_job MARKET#3 ms=192.4
+DIAGT commit.after_full MARKET#3 ms=0.3
+DIAGT persist.store_commit MARKET#3 ms=329.8
+DIAGT persist.installed MARKET#3 ms=0.1
+DIAGT persist.total MARKET#3 ms=368.3
+DIAGT decide.expire#1 ms=0.6
+DIAGT decide.seen#1 ms=0.0
+DIAGT decide.source#1 ms=2.1
+DIAGT decide.collect#1 ms=113.4
+DIAGT persist.build MARKET#4 ms=25.8
+DIAGT persist.enroll MARKET#4 ms=13.1
+DIAGT commit.decode_encode MARKET#4 ms=22.9
+DIAGT commit.economic_op MARKET#4 ms=35.7
+DIAGT commit.known MARKET#4 ms=18.1
+DIAGT commit.prepare MARKET#4 ms=84.9
+DIAGT commit.capture MARKET#4 ms=18.7
+DIAGT apply.before_full MARKET#4 ms=33.6
+DIAGT apply.predecessor MARKET#4 ms=1.8
+DIAGT apply.commit_pending_tx MARKET#4 ms=107.1
+DIAGT apply.full_trust MARKET#4 ms=0.2
+DIAGT apply.sync MARKET#4 ms=66.9
+DIAGT apply.capture_source MARKET#4 ms=26.3
+DIAGT apply.machine MARKET#4 ms=2.4
+DIAGT apply.receipt_bytes MARKET#4 ms=0.2
+DIAGT apply.account MARKET#4 ms=29.1
+DIAGT commit.apply_in_writer MARKET#4 ms=267.7
+DIAGT commit.run_apply_job MARKET#4 ms=268.5
+DIAGT commit.after_full MARKET#4 ms=0.3
+DIAGT persist.store_commit MARKET#4 ms=449.3
+DIAGT persist.installed MARKET#4 ms=0.1
+DIAGT persist.total MARKET#4 ms=488.3
+DIAGT persist.build MARKET#5 ms=25.4
+DIAGT persist.enroll MARKET#5 ms=12.2
+DIAGT commit.decode_encode MARKET#5 ms=22.9
+DIAGT commit.economic_op MARKET#5 ms=37.2
+DIAGT commit.known MARKET#5 ms=21.7
+DIAGT commit.prepare MARKET#5 ms=75.8
+DIAGT commit.capture MARKET#5 ms=18.4
+DIAGT apply.before_full MARKET#5 ms=31.4
+DIAGT apply.predecessor MARKET#5 ms=1.5
+DIAGT apply.commit_pending_tx MARKET#5 ms=105.1
+DIAGT apply.full_trust MARKET#5 ms=0.1
+DIAGT apply.sync MARKET#5 ms=5.6
+DIAGT apply.capture_source MARKET#5 ms=24.8
+DIAGT apply.machine MARKET#5 ms=1.9
+DIAGT apply.receipt_bytes MARKET#5 ms=0.2
+DIAGT apply.account MARKET#5 ms=25.2
+DIAGT commit.apply_in_writer MARKET#5 ms=195.9
+DIAGT commit.run_apply_job MARKET#5 ms=196.5
+DIAGT commit.after_full MARKET#5 ms=0.3
+DIAGT persist.store_commit MARKET#5 ms=372.9
+DIAGT persist.installed MARKET#5 ms=0.1
+DIAGT persist.total MARKET#5 ms=410.7
+Current thread 0x0000792d777fe6c0 [Thread-101] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d77fff6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d76ffd6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d952ed6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d95aee6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d962ef6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 1073 in write
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 969 in send_data
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 914 in send_context
+  File "/usr/local/lib/python3.14/contextlib.py", line 221 in __aexit__
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 473 in send
+  File "/work/tests/contract/stream/scripted_server.py", line 139 in send_text
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 134 in serve_peer
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d97af26c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d972f16c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792d96af06c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792da242c380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 475 in model_dump
+  File "/work/src/trader_domain/clock.py", line 452 in __post_init__
+  File "<string>", line 6 in __init__
+  File "/work/src/trader_domain/clock.py", line 544 in _bracket_snapshot
+  File "/work/src/trader_domain/clock.py", line 623 in _project_offset_bracket
+  File "/work/src/trader_domain/clock.py", line 494 in project_bracket
+  File "/work/src/trader/risk/virtual_account.py", line 109 in _project
+  File "/work/src/trader/risk/virtual_account.py", line 136 in _corrected_point
+  File "/work/src/trader/risk/virtual_account.py", line 150 in _owned_reading
+  File "/work/src/trader/risk/inputs.py", line 2190 in now_utc_ns
+  File "/work/src/trader/admin/ctl/risk_wiring.py", line 201 in now
+  File "/work/src/trader/admin/ctl/risk_wiring.py", line 207 in moment
+  File "/work/src/trader/admin/ctl/risk_wiring.py", line 236 in quote
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2087 in quote
+  File "/work/src/trader/risk/inputs.py", line 2076 in _instrument
+  File "/work/src/trader/risk/inputs.py", line 2009 in _read
+  File "/work/src/trader/risk/inputs.py", line 1634 in _collect
+  File "/work/src/trader/risk/inputs.py", line 1565 in collect
+  File "/work/src/trader/risk/engine.py", line 3067 in _reread
+  File "/work/src/trader/risk/engine.py", line 1353 in _retained_entry_root
+  File "/work/src/trader/risk/paper_prepared.py", line 2984 in _prepare_native_paper_entry
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/risk/engine.py", line 3473 in prepared_entry
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/sys/service/paper_entry.py", line 180 in admit
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/execution/engine.py", line 708 in _submit
+  File "/work/src/trader/execution/engine.py", line 670 in submit
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 3186 in _submit_or_preserve_refusal
+  File "/work/tests/unit/service/test_native_paper_operating_recovery.py", line 393 in _complete_actual_not_sent
+  File "/work/tests/unit/service/test_native_paper_operating_recovery.py", line 521 in scenario
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_operating_recovery.py", line 524 in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+DIAGT restart.initialize_native_risk#2 ms=441.1
+DIAGT restart.restore_native_risk#2 ms=429.2
+=========================== short test summary info ============================
+PASSED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+PASSED tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+2 passed in 93.89s (0:01:33)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T07:56:50.725454+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 304420, "steps": {"snapshot": {"exit": 0, "seconds": 113.7, "tail": "{\"files\": 2623, \"directories\": 203, \"skipped\": 0}", "files": 2623, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 95.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-AFTER2-f3e648cb-B: pytest-B

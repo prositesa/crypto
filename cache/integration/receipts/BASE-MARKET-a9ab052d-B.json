@@ -1,0 +1,51 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aae0a4308f3c3ea0f/_wf/pg-a9ab052d",
+ "label": "BASE-MARKET-a9ab052d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "BASE-MARKET-a9ab052d-B",
+  "--",
+  "--tb=line",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores"
+ ],
+ "before": {
+  "utc": "2026-11-21T07:43:42Z",
+  "head": "a9ab052d124f0a901c2f5534474da71c3fd7f931",
+  "tree": "48f303351cf9b33435ebce9bbe61197a2d1515a3",
+  "status_porcelain": [],
+  "tracked_files": 2620,
+  "tracked_index_sha256": "0b204ae2b7c31d108d3e2396e30895b4c82c9c54f2f3ff6db51921bbdb274e03"
+ },
+ "after": {
+  "utc": "2026-11-21T07:46:34Z",
+  "head": "a9ab052d124f0a901c2f5534474da71c3fd7f931",
+  "tree": "48f303351cf9b33435ebce9bbe61197a2d1515a3",
+  "status_porcelain": [],
+  "tracked_files": 2620,
+  "tracked_index_sha256": "0b204ae2b7c31d108d3e2396e30895b4c82c9c54f2f3ff6db51921bbdb274e03"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+  "RED BASE-MARKET-a9ab052d-B: pytest-B: 8 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

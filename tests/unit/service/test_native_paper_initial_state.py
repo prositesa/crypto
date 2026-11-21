@@ -502,6 +502,7 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
                     _quiesce_peer_at_original_bootstrap(
                         emitting, bootstrap_entered, response_gate
                     ) as (cuts, entered),
+                    original_bootstrap._resume_peer_at_fresh_restore(emitting, source),
                     observe_original_setup_failure(),
                 ):
                     owner = await _start_with_original_peer_drain(

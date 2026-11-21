@@ -661,6 +661,64 @@ def _quiesce_peer_at_original_bootstrap(
         assert tuple(monitor.get_tool(i) for i in range(6)) == before
 
 
+def _published_mark_reception(source: BinanceMarketSource) -> int | None:
+    """The Source root's own reception time of the BTC stream mark; never a donated value."""
+    market = source._controller._repository._capture_root().market
+    row = None if market is None else market.observations.instruments.get(BTC)
+    return None if row is None else row.snapshot.mark_received_mono_ns
+
+
+@contextmanager
+def _resume_peer_at_fresh_restore(
+    emitting: list[bool], source: BinanceMarketSource
+) -> Iterator[None]:
+    """FRESH-FACTS-AT-RESTORE-20261121, as the order helper resumes the peer around a fresh
+    observation: when a restart's final check starts its fresh funding observation the
+    scripted exchange pushes again (until a new mark is published), and is quiet again after.
+
+    The callback runs on the startup worker thread that calls the original
+    _fresh_restore_cut, so its bounded wait never blocks the loop that receives the marks."""
+    code = owned_financial._fresh_restore_cut.__code__
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    clock = source._bundle._clock
+
+    loop = asyncio.get_running_loop()
+
+    async def new_mark(previous: int | None) -> None:
+        deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        while (received := _published_mark_reception(source)) is None or (
+            previous is not None and received <= previous
+        ):
+            assert clock.monotonic_ns() < deadline, "the resumed peer published no new mark"
+            await asyncio.sleep(0.01)
+
+    def started(actual: CodeType, _offset: int) -> None:
+        assert actual is code
+        previous = _published_mark_reception(source)
+        emitting[0] = True
+        asyncio.run_coroutine_threadsafe(new_mark(previous), loop).result()
+
+    def finished(actual: CodeType, _offset: int, _value: object) -> None:
+        assert actual is code
+        emitting[0] = False
+
+    monitor.use_tool_id(tool, "fresh-restore-observation-peer")
+    try:
+        assert monitor.register_callback(tool, monitor.events.PY_START, started) is None
+        assert monitor.register_callback(tool, monitor.events.PY_RETURN, finished) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
+        yield
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        assert owned_financial._fresh_restore_cut.__code__ is code
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+
+
 def _actual_native_mark(source: BinanceMarketSource) -> tuple[object, int]:
     """Read actual published/native and raw reception together; never donate it."""
     root = source._controller._repository._capture_root()

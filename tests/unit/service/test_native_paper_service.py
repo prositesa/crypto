@@ -54,6 +54,7 @@ from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+from trader.config.keys import DATA_MAX_AGE_MARK_MS
 from trader.marketdata.session import MarketHub
 from trader.risk.native_paper import (
     NativeMarketQuotes,
@@ -502,6 +503,37 @@ async def _completed_service_predecessor(
         )
 
 
+@contextmanager
+def _slow_risk_initialisation(seconds: float) -> Iterator[list[float]]:
+    """FRESH-FACTS-AT-RESTORE-20261121 control: the original restart risk initialisation
+    returns ``seconds`` later (longer than the funding age limit), measured by the actual
+    restore. Nothing is replaced: at its return on the startup worker this waits on the loop,
+    which stays free to receive the exchange's pushes."""
+    code = PaperRepository.initialize_native_risk.__code__
+    loop = asyncio.get_running_loop()
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    delays: list[float] = []
+
+    def returned(actual: CodeType, _offset: int, _value: object) -> None:
+        assert actual is code
+        asyncio.run_coroutine_threadsafe(asyncio.sleep(seconds), loop).result()
+        delays.append(seconds)
+
+    monitor.use_tool_id(tool, "slow-restart-risk-initialisation")
+    try:
+        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        yield delays
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        assert PaperRepository.initialize_native_risk.__code__ is code
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+
+
 def test_default_service_restores_actual_completed_not_sent_from_same_physical_database(  # noqa: PLR0915 -- One genuine original completion, physical Store reopen, default Service recovery and unconditional retirement.
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -530,8 +562,15 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
                 )
                 calls = _Calls()
                 try:
-                    with _original_recovery_modes(calls):
+                    # Longer than the 4000 ms funding age limit (DATA_MAX_AGE_MARK_MS): the
+                    # restore cut alone would be refused; the fresh restore cut is not.
+                    limit_s = settings.get(DATA_MAX_AGE_MARK_MS) / 1000
+                    with (
+                        _original_recovery_modes(calls),
+                        _slow_risk_initialisation(limit_s + 0.5) as delays,
+                    ):
                         runtime = await service.start()
+                    assert delays == [limit_s + 0.5]
                     assert type(runtime) is NativePaperRuntime
                     assert service.runtime is runtime
                     assert [name for name, _thread in calls.rows] == ["restore_operating_state"]

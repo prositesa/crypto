@@ -1,0 +1,149 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_native_paper_order_records.py::test_expired_never_sent_reservation_resaves_the_economic_cut --tb=short
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+___ test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph ___
+tests/unit/service/test_native_paper_operating_recovery.py:526: in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+    asyncio.run(_reopen_completed_not_sent(reopened, monkeypatch, completed))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:482: in _reopen_completed_not_sent
+    async with actual_initial_case(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:589: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:507: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:698: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:120: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:694: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:630: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:3959: in bootstrap
+    await self._restore_existing_history(history)
+src/trader/sys/service/paper_financial_source.py:4034: in _restore_existing_history
+    await origin.funding.refresh(
+src/trader/sys/service/paper_funding.py:353: in refresh
+    _forecast(origin, key, after, age)
+src/trader/sys/service/paper_funding.py:230: in _forecast
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":6345507693,"events":[["DRAIN","START",137333195502464,503812],["BOOTSTRAP","START",137333195502464,381329955],["MARK_READ","START",137333195502464,915390400],["MARK_READ","RETURN",137333195502464,915409412],["MARK_READ","START",137333195502464,1121381972],["MARK_READ","RETURN",137333195502464,1121404085],["DRAIN","RETURN",137333195502464,1121419723],["FUNDING_REFRESH","START",137333195502464,6341333760],["OWNED_POINT","START",137333195502464,6341347224],["OWNED_POINT","RETURN",137333195502464,6341568069],["HISTORY_IO","START",137333195502464,6341626347],["FAKE_HISTORY_GATE","START",137332762068672,6343378826],["FAKE_HISTORY_GATE","RETURN",137332762068672,6343408354],["HISTORY_IO","RETURN",137333195502464,6344213898],["OWNED_POINT","START",137333195502464,6344243857],["OWNED_POINT","RETURN",137333195502464,6344487147]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007ce744ff96c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ce745ffb6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ce7457fa6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ce746ffd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ce7477fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ce747fff6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ce754c766c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ce7554776c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ce755c786c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ce760557380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/fractions.py", line 206 in __new__
+  File "/work/src/trader_domain/risk_stats.py", line 1103 in _fhs_tail
+  File "/work/src/trader_domain/risk_stats.py", line 1216 in _used_parts
+  File "/work/src/trader_domain/risk_stats.py", line 1329 in fits
+  File "/work/src/trader_domain/risk_stats.py", line 1332 in max_add_under_cvar
+  File "/work/src/trader_domain/risk_evaluate.py", line 3127 in _caps
+  File "/work/src/trader_domain/risk_evaluate.py", line 3719 in _sized_at
+  File "/work/src/trader_domain/risk_evaluate.py", line 3704 in search
+  File "/work/src/trader_domain/risk_evaluate.py", line 4096 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1198 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 1004 in evaluate
+  File "/work/src/trader_domain/risk_replay.py", line 1096 in checked_answer
+  File "/work/src/trader_domain/risk_replay.py", line 1204 in _replay_checked
+  File "/work/src/trader_domain/risk_replay.py", line 1265 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 146 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+1 failed, 3 passed in 158.70s (0:02:38)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T01:26:09.914741+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 306300, "steps": {"snapshot": {"exit": 0, "seconds": 106.1, "tail": "{\"files\": 2613, \"directories\": 203, \"skipped\": 0}", "files": 2613, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 160.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph", "kind": "failed", "fingerprint": "9bcd340acc423936adb3266a7824c95d171aa3d74a52c39bb408b436ce6bf86b", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":6345507693,\"events\":[[\"DRAIN\",\"START\",137333195502464,503812],[\"BOOTSTRAP\",\"START\",137333195502464,381329955],[\"MARK_READ\",\"START\",137333195502464,915390400],[\"MARK_READ\",\"RETURN\",137333195502464,915409412],[\"MARK_READ\",\"START\",137333195502464,1121381972],[\"MARK_READ\",\"RETURN\",137333195502"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+RED PATHNEXT-4b25cade-B: pytest-B: 2 finding(s)

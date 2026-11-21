@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a4fd814b40f0bfeb7/_wf/pg-69d536c2",
+ "label": "DIAG-JOIN-69d536c2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-JOIN-69d536c2-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-21T01:20:25Z",
+  "head": "69d536c2712011e7d871736dd97a41c576925f5a",
+  "tree": "435abf288eabe868d948c268c74a1bfa5520c4e2",
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "c8ccade3fff53f0530b503dc0a8bdcfe57b29d9e8327c32baff83894063f369e"
+ },
+ "after": {
+  "utc": "2026-11-21T01:23:16Z",
+  "head": "69d536c2712011e7d871736dd97a41c576925f5a",
+  "tree": "435abf288eabe868d948c268c74a1bfa5520c4e2",
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "c8ccade3fff53f0530b503dc0a8bdcfe57b29d9e8327c32baff83894063f369e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "RED DIAG-JOIN-69d536c2-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

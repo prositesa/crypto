@@ -2437,12 +2437,7 @@ class PaperRiskRepository:
         actual = self._event(writer, event.event_id)
         if actual != event or actual.kind != PAPER_RISK_EVENT_KIND:
             raise AuditIntegrityError("PAPER_RISK_OUTBOX_EVENT_CHANGED")
-        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-        _ds = _dg.now()  # DIAG
         value = PaperRiskEvent.from_bytes(canonical_bytes(actual.payload))
-        _dg.acc("vf.from_bytes", _ds)  # DIAG
-        _ds = _dg.now()  # DIAG
         parent = None if previous is None else previous.event_id
         if value.parent_publication_id != parent:
             raise AuditIntegrityError("PAPER_RISK_PUBLICATION_PARENT_CHANGED")
@@ -2461,33 +2456,20 @@ class PaperRiskRepository:
                 or PaperRiskEvent.from_bytes(canonical_bytes(prior_event.payload)) != previous.value
             ):
                 raise AuditIntegrityError("PAPER_RISK_PUBLICATION_PREDECESSOR_CHANGED")
-        _dg.acc("vf.predecessor", _ds)  # DIAG
-        _ds = _dg.now()  # DIAG
         economic = self._economic(writer, value, cut)
         if economic.sequence >= actual.sequence or any(
             sequence >= actual.audit_sequence for sequence in value.risk_audit_sequences
         ):
             raise AuditIntegrityError("PAPER_RISK_PUBLICATION_ORDER_CHANGED")
-        _dg.acc("vf.economic", _ds)  # DIAG
-        _ds = _dg.now()  # DIAG
         if AuditLog(writer, self.owner.clock).payload(actual.audit_sequence) != actual.payload:
             raise AuditIntegrityError("PAPER_RISK_AUDIT_PAYLOAD_CHANGED")
-        _dg.acc("vf.audit_payload", _ds)  # DIAG
-        _ds = _dg.now()  # DIAG
         self._check_setting_economic(writer, value, cut, economic_saved)
         self._check_primary_observed_economic(writer, value, cut, economic_saved, observed_saved)
         self._check_primary_query(writer, value, query_served)
-        _dg.acc("vf.setting_observed_query", _ds)  # DIAG
-        _ds = _dg.now()  # DIAG
         before = _PaperMachineState() if previous is None else previous.machine
         machine = _next_machine(value, before)
-        _dg.acc("vf.next_machine", _ds)  # DIAG
-        _ds = _dg.now()  # DIAG
         self._check_audited_records(writer, value)
-        _dg.acc("vf.audited_records", _ds)  # DIAG
-        _ds = _dg.now()  # DIAG
         self._advance_risk(value, query_served=query_served)
-        _dg.acc("vf.advance_risk", _ds)  # DIAG
         publication = PaperRiskPublication(actual.event_id, actual.audit_sequence, value, machine)
         self._publication = publication
         return publication
@@ -2507,13 +2489,8 @@ class PaperRiskRepository:
         self._home(writer)
         if not writer.transaction_active:
             raise RepositoryError("PAPER_RISK_CALLER_FULL_TRANSACTION_REQUIRED")
-        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-        _ds = _dg.now()  # DIAG
         with nullcontext() if read_check is None else writer.read_budget(read_check):
             checked = PaperRiskEvent.from_bytes(value.to_bytes())
-            _dg.acc("pp.from_bytes", _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             rows = writer.query(
                 "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
                 (PAPER_RISK_EVENT_KIND,),
@@ -2522,45 +2499,28 @@ class PaperRiskRepository:
             if checked.parent_publication_id != parent:
                 raise RepositoryConflictError("PAPER_RISK_PUBLICATION_CAS_CHANGED")
             self._economic(writer, checked, cut)
-            _dg.acc("pp.economic", _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             self._check_setting_economic(writer, checked, cut, economic_saved)
             self._check_primary_observed_economic(
                 writer, checked, cut, economic_saved, observed_saved
             )
             self._check_primary_query(writer, checked, query_served)
-            _dg.acc("pp.setting_observed_query", _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             current = self._publication
             if parent != (None if current is None else current.event_id):
                 raise RepositoryConflictError("PAPER_NATIVE_VERIFIED_HEAD_REQUIRED")
             _next_machine(checked, _PaperMachineState() if current is None else current.machine)
-            _dg.acc("pp.next_machine", _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             self._check_risk(checked, query_served=query_served)
-            _dg.acc("pp.check_risk", _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             self._check_audited_records(writer, checked)
-            _dg.acc("pp.audited_records", _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             if _head(writer) != self._successor_audit_head(checked):
                 raise AuditIntegrityError("PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY")
-            _dg.acc("pp.head", _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
         payload = loads_strict(checked.to_bytes())
         audit = AuditLog(writer, self.owner.clock).append_pending(
             "PAPER_RISK_PUBLICATION", payload, self.context
         )
         if any(sequence >= audit.sequence for sequence in checked.risk_audit_sequences):
             raise AuditIntegrityError("PAPER_RISK_RECORD_ORDER_CHANGED")
-        _dg.acc("pp.audit_append", _ds)  # DIAG
-        _ds = _dg.now()  # DIAG
-        try:  # DIAG
-            return outbox_pending(
-                writer, self.owner.clock, self.context, PAPER_RISK_EVENT_KIND, payload, audit.sequence
-            )
-        finally:  # DIAG
-            _dg.acc("pp.outbox", _ds)  # DIAG
+        return outbox_pending(
+            writer, self.owner.clock, self.context, PAPER_RISK_EVENT_KIND, payload, audit.sequence
+        )
 
     def _check_setting_economic(
         self,
@@ -3002,11 +2962,7 @@ class PaperRiskRepository:
 
     def _check_risk(self, value: PaperRiskEvent, *, query_served: PaperSaved | None = None) -> None:
         try:
-            from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-            _ds = _dg.now()  # DIAG
             self._check_journal_binding(value, query_served=query_served)
-            _dg.acc("cr.journal_binding", _ds)  # DIAG
             if value.risk_codec == "ROOT":
                 if self._risk_graph is not None or value.risk_json is None:
                     raise AuditIntegrityError("PAPER_NATIVE_GENESIS_ROOT_REQUIRED")

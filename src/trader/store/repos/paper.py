@@ -3017,16 +3017,8 @@ class PaperRepository:
             or work._backend is not self._native_backend  # noqa: SLF001 -- Exact original native owner/work custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ORIGINAL_WORK_REQUIRED")
-        from trader import _diagt as _dga  # noqa: PLC0415 DIAG
-
-        _dkind = {NativePaperWorkKind.ENTRY: "E", NativePaperWorkKind.DECISION: "D"}.get(work._kind)  # noqa: SLF001 DIAG
-        if _dkind is not None:  # DIAG
-            _dga.reset()  # DIAG
-            _dga.mark(_dkind + ".outer_start")  # DIAG
-        _dsa = _dga.now()  # DIAG
         work.check(caller=False)
         self._verify_native_owner()
-        _dga.acc("outer.work_check_owner", _dsa)  # DIAG
         if work._kind is NativePaperWorkKind.SYSTEM:  # noqa: SLF001 -- Distinct issued no-order SYSTEM work.
             if (
                 PaperRepository is not _PAPER_JOURNAL_CLASS
@@ -3088,12 +3080,6 @@ class PaperRepository:
             # below, before any write; a second identical run here only delayed the commit.
 
         def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912, PLR0915 -- Original FULL body with explicit native configuration refusal; no algorithm move.
-            from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-            _dk = {NativePaperWorkKind.ENTRY: "E", NativePaperWorkKind.DECISION: "D"}.get(work._kind, "O")  # noqa: SLF001 DIAG
-            if _dk != "O":  # DIAG
-                _dg.mark(_dk + ".job_start")  # DIAG
-            _ds = _dg.now()  # DIAG
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             if executable:
@@ -3104,12 +3090,8 @@ class PaperRepository:
                 if type(configured) is not NativePaperConfigurationOwner:
                     raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
                 configured.check_executable(work)
-            _dg.acc(_dk + ".check_executable", _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             before = self._fingerprint(writer)
             self._sync(writer, self._financial_scopes)
-            _dg.acc(_dk + ".sync_pre", _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             trusted = self._trust
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
@@ -3117,8 +3099,6 @@ class PaperRepository:
             if journal.current_digest(writer) != work._owner._digest:  # noqa: SLF001 -- Exact original native owner/work custody.
                 raise RepositoryConflictError("PAPER_NATIVE_CURRENT_DIGEST_CHANGED")
             source = journal.capture_source(writer, cut)
-            _dg.acc(_dk + ".digest_capture_source", _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             if (
                 source.risk_revision != work._before.books[RiskBook.PAPER].revision  # noqa: SLF001 -- Exact original native owner/work custody.
                 or source.risk_audit_head != work._before.head  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -3225,7 +3205,6 @@ class PaperRepository:
                 ):
                     raise RepositoryConflictError("PAPER_NATIVE_RETAINED_ENTRY_MACHINE_CHANGED")
             elif work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001
-                _ds = _dg.now()  # DIAG
                 decision = work.unit()
                 if type(decision) is not PreparedDecision:
                     raise RepositoryError("PAPER_NATIVE_ORIGINAL_DECISION_UNIT_REQUIRED")
@@ -3235,13 +3214,11 @@ class PaperRepository:
                     source,
                     parent=work._owner._digest,  # noqa: SLF001
                 )
-                _dg.acc(_dk + ".unit_prepare_decision", _ds)  # DIAG
                 if decided.context is not None:
                     admission = decided.context, decision.answer
                 calculated = decided
             else:
                 raise RepositoryError("PAPER_NATIVE_PUBLICATION_KIND_REQUIRED")
-            _ds = _dg.now()  # DIAG
             if calculated.after is not None:
                 raw = calculated.step
                 if raw is None:
@@ -3290,8 +3267,6 @@ class PaperRepository:
                         else None
                     ),
                 )
-                _dg.acc(_dk + ".value_build", _ds)  # DIAG
-                _ds = _dg.now()  # DIAG
                 retired: PaperSaved | None = None
                 try:
                     with writer.transaction():
@@ -3337,10 +3312,6 @@ class PaperRepository:
                                 latest,
                                 work._owner._clock_controller._clock,  # noqa: SLF001 -- Same owned Clock.
                             )
-                            _dvu = (admission or entry_admission)[1].verdict.valid_until_utc_ns  # type: ignore[index]  # DIAG
-                            _dg.acc(_dk + ".tx_to_moment", _ds)  # DIAG
-                            _ds = _dg.now()  # DIAG
-                            _dg.mark(_dk + ".tx_moment", "left_ms=" + str(None if moment is None or _dvu is None else (_dvu - moment.utc_ns) // 1_000_000))  # DIAG
                             if admission is not None:
                                 _require_admitted(
                                     commit_admission(admission[0], admission[1], latest, moment)
@@ -3369,15 +3340,9 @@ class PaperRepository:
                                 writer, raw, calculated.after.books[RiskBook.PAPER].ledger
                             )
                             value = _after_retired_economic(value, economic, publish_cut)
-                        _dg.acc(_dk + ".tx_admission_checks", _ds)  # DIAG
-                        _ds = _dg.now()  # DIAG
                         sequences = journal.append_records_pending(writer, value)
                         value = value.model_copy(update={"risk_audit_sequences": sequences})
-                        _dg.acc(_dk + ".tx_append_records", _ds)  # DIAG
-                        _ds = _dg.now()  # DIAG
                         publication_id = journal.publish_pending(writer, value, publish_cut)
-                        _dg.acc(_dk + ".tx_publish_pending", _ds)  # DIAG
-                        _ds = _dg.now()  # DIAG
                         machine_after = journal.preview_machine(value)
                         checkpoint = native_paper_machine_snapshot_type()(
                             publication_id,
@@ -3388,8 +3353,6 @@ class PaperRepository:
                         )
                 except _CommitAdmissionStale:
                     return stale()
-                _dg.acc(_dk + ".tx_machine_commit", _ds)  # DIAG
-                _ds = _dg.now()  # DIAG
                 # Context return proves actual FULL. Issue/account BEFORE any
                 # fallible replay, caller observation, expiry or cancellation.
                 receipt = _issue_native_paper_commit(
@@ -3415,10 +3378,7 @@ class PaperRepository:
                     self._trust = _Trust(weakref.ref(writer), after)
                 else:
                     self._trust = None
-                _dg.acc(_dk + ".post_issue_account", _ds)  # DIAG
-                _ds = _dg.now()  # DIAG
                 self._sync(writer, self._financial_scopes)
-                _dg.acc(_dk + ".post_sync", _ds)  # DIAG
                 if retired is not None:
                     self._install_retired(retired)
             elif self._fingerprint(writer) != before:
@@ -3431,17 +3391,8 @@ class PaperRepository:
             # receipt/context's original replay is verified once and reused; the scope's
             # entries are discarded when the job returns.
             with _publish_job_replay_scope():
-                try:  # DIAG
-                    return publish(writer)
-                finally:  # DIAG
-                    from trader import _diagt as _dg  # noqa: PLC0415 DIAG
+                return publish(writer)
 
-                    if work._kind in (NativePaperWorkKind.ENTRY, NativePaperWorkKind.DECISION):  # noqa: SLF001 DIAG
-                        _dg.mark("job_end")  # DIAG
-                        _dg.dump("job_end." + str(work._kind))  # noqa: SLF001 DIAG
-
-        if _dkind is not None:  # DIAG
-            _dga.acc("outer.pre_call", _dsa)  # DIAG
         result = owner.call(publish_job)
         # Only return from the original Writer call establishes physical completion.
         self._native_returns[work] = result
@@ -3603,9 +3554,6 @@ class PaperRepository:
             incremental = self._trusted(writer, fingerprint)
             self._trust = None
             audit = AuditLog(writer, self.owner.clock)
-            from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-            _ds = _dg.now()  # DIAG
             if incremental:
                 audit.verify_new()
             else:
@@ -3613,10 +3561,7 @@ class PaperRepository:
                     self._risk.reset_replay(writer)
                 self._reset()
                 audit.verify()
-            _dg.acc("sync.audit_verify_" + str(incremental), _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             self._consume(writer)
-            _dg.acc("sync.consume", _ds)  # DIAG
             for key, chain in self._chains.items():
                 if chain.mirrored:
                     self._verify_changed(writer, chain)
@@ -3727,9 +3672,6 @@ class PaperRepository:
                                     _protection_store_operation("check_system_origin")(
                                         self, writer, protection_text
                                     )
-                            from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-                            _ds = _dg.now()  # DIAG
                             self._risk_publication = self._risk.verify(
                                 writer,
                                 event,
@@ -3739,7 +3681,6 @@ class PaperRepository:
                                 observed_saved=self._primary_observed_saved(writer, event.payload),
                                 query_served=self._primary_query_saved(writer, event.payload),
                             )
-                            _dg.acc("consume.risk_verify", _ds)  # DIAG
                         elif event.kind in {
                             PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
                             PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,

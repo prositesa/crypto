@@ -2362,9 +2362,11 @@ class RiskEngine:
 
             native_collection = native_collection_source()
             if native_collection is None:
+                _t = _dp.lap('decide.source', _t)
                 packet = await self._source.collect(
                     _model(TradeIntent, original), _copied_stamp(expected)
                 )
+                _t = _dp.lap('decide.collect', _t)
             else:
                 native_source, collect_original = native_collection
                 _t = _dp.lap('decide.source', _t)

@@ -2413,7 +2413,6 @@ class RiskEngine:
             evaluated = self._judge_evaluation(original, packet, expected, under)
         if not isinstance(evaluated, _Evaluated):
             return evaluated
-        await asyncio.sleep(0)
         with financial_job_scope():
             return self._judge_record(original, evaluated, expected, under)
 
@@ -2587,7 +2586,7 @@ class RiskEngine:
                     record_prev_hash=expected.audit_head,
                     record_at_utc_ns=at,
                     aggregate=view.aggregate,
-                    verify_answer=not executable,
+                    verify_answer=True,
                 )
                 # ONE-EVALUATION-AND-YIELD-20261121 (measured DIAG-EVAL-e40aafc8-B: the capture
                 # check and cited_record evaluated the judge's same operands twice more, 375 of

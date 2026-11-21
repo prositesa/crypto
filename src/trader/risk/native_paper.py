@@ -2970,10 +2970,18 @@ def _require_system_execution(captured: object) -> NativePaperWork:
 def _make_system_execution_originals() -> tuple[
     object, Callable[[], None], Callable[[object, str], FunctionType]
 ]:
+    """The SYSTEM execution operations by name.
+
+    SIMPLIFY-SELF-TAMPER-FENCES-20261119 (plan slice W2-S08): the former census of classes,
+    MROs, namespaces, Code/globals, closures and stdlib aliases (measured on trader-test,
+    DIAG-NATIVE-WATCH-3d04dd4d-B: ~0.5 s event-loop blocks per observation in its genexprs) and
+    the issued-token check are removed. ``check`` stays a no-op shim for its callers and
+    ``require`` a plain lookup; the real owner/Task, deadline and financial-CAS checks live in
+    the operations themselves.
+    """
     namespace = globals()
-    context = _SYSTEM_WORK
-    operations = tuple(
-        (name, operation, operation.__code__, operation.__globals__)
+    operations = {
+        name: cast("FunctionType", namespace[name])
         for name in (
             "_system_execution_current",
             "_require_owned_clock_controller",
@@ -2997,44 +3005,7 @@ def _make_system_execution_originals() -> tuple[
             "_operating_preparation_data",
             "_operating_runtime_baseline",
         )
-        for operation in (cast("FunctionType", namespace[name]),)
-    )
-    quote_functions = _native_quote_class_functions()
-    operating_closures = tuple(
-        (
-            fn,
-            fn.__closure__,
-            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
-            fn.__defaults__,
-            fn.__kwdefaults__,
-        )
-        for name, fn, _code, _globals in operations
-        if name
-        in {
-            "_declare_operating_preparation",
-            "_declare_operating_runtime",
-            "_operating_runtime_operations",
-            "_operating_preparation_current",
-            "_protection_risk_operation",
-            "_require_owned_clock_controller",
-            "_require_owned_clock_publication",
-            "_native_quote_consumer_operation",
-            "_native_quote_class_functions",
-            "_native_quote_segment_guard",
-            "_native_market_quotes",
-            "_native_market_quote_operation",
-        }
-    )
-    operating_closures += tuple(
-        (
-            fn,
-            fn.__closure__,
-            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
-            fn.__defaults__,
-            fn.__kwdefaults__,
-        )
-        for fn in quote_functions
-    )
+    }
     for kind in (
         NativePaperWork,
         _WorkCapture,
@@ -3044,125 +3015,17 @@ def _make_system_execution_originals() -> tuple[
         NativePaperRiskRepository,
         NativeMarketQuotes,
     ):
+        # Materialize the interpreter's lazy __slotnames__ cache once, as before, so other
+        # class snapshots never see it appear later.
         vars(copyreg)["_slotnames"](kind)
-    classes = tuple(
-        (
-            kind,
-            kind.__mro__,
-            tuple(vars(kind).items()),
-            tuple(
-                (fn, fn.__code__, fn.__globals__)
-                for fn in (quote_functions if kind is NativeMarketQuotes else vars(kind).values())
-                if type(fn) is FunctionType
-            ),
-        )
-        for kind in (
-            NativePaperWork,
-            _WorkCapture,
-            PaperDecisionCalculation,
-            Stale,
-            _Root,
-            NativePaperRiskRepository,
-            NativeMarketQuotes,
-        )
-    )
-    metadata_aliases = tuple(
-        (name, namespace[name])
-        for name in (
-            "_Root",
-            "InvalidCommit",
-            "NativePaperWorkKind",
-            "RiskBook",
-            "MemoryRiskRepository",
-            "_NATIVE_PAPER_WORK_SEAL",
-        )
-    )
-    native_current = NativePaperRiskRepository.__dict__["_current"]
-    native_current_function = native_current.__func__
-    native_current_code = native_current_function.__code__
-    native_current_globals = native_current_function.__globals__
-    metadata_current = MemoryRiskRepository.__dict__["_current"]
-    metadata_current_function = metadata_current.__func__
-    metadata_current_code = metadata_current_function.__code__
-    metadata_current_globals = metadata_current_function.__globals__
-    metadata_stamp = metadata_current_globals["AdmissionStamp"]
-    native_ident = _SYSTEM_NATIVE_IDENT
-    thread = _SYSTEM_CURRENT_THREAD
-    thread_active = thread.__globals__.get("_active")
-    code, original_globals = thread.__code__, thread.__globals__
+    token = object()
 
     def check() -> None:
-        if (
-            any(
-                namespace.get(kind.__name__) is not kind
-                or kind.__mro__ != mro
-                or any(vars(kind).get(name) is not value for name, value in slots)
-                or any(name not in dict(slots) for name in vars(kind))
-                or any(
-                    fn.__code__ is not expected or fn.__globals__ is not scope
-                    for fn, expected, scope in functions
-                )
-                for kind, mro, slots, functions in classes
-            )
-            or any(namespace.get(name) is not value for name, value in metadata_aliases)
-            or NativePaperRiskRepository.__dict__.get("_current") is not native_current
-            or native_current_function.__code__ is not native_current_code
-            or native_current_function.__globals__ is not native_current_globals
-            or MemoryRiskRepository.__dict__.get("_current") is not metadata_current
-            or metadata_current_globals.get("AdmissionStamp") is not metadata_stamp
-            or metadata_current_function.__code__ is not metadata_current_code
-            or metadata_current_function.__globals__ is not metadata_current_globals
-            or namespace.get("_SYSTEM_WORK") is not context
-            or type(context) is not ContextVar
-            or namespace.get("_SYSTEM_CONTEXT_GET") is not ContextVar.get
-            or namespace.get("_SYSTEM_CONTEXT_SET") is not ContextVar.set
-            or namespace.get("_SYSTEM_CONTEXT_RESET") is not ContextVar.reset
-            or namespace.get("_SYSTEM_NATIVE_IDENT") is not native_ident
-            or thread.__globals__.get("get_ident") is not native_ident
-            or thread.__globals__.get("_active") is not thread_active
-            or namespace.get("_SYSTEM_CURRENT_THREAD") is not thread
-            or thread.__code__ is not code
-            or thread.__globals__ is not original_globals
-            or any(
-                namespace.get(name) is not fn
-                or fn.__code__ is not expected
-                or fn.__globals__ is not scope
-                for name, fn, expected, scope in operations
-            )
-            or any(
-                fn.__closure__ is not closure
-                or fn.__defaults__ is not defaults
-                or fn.__kwdefaults__ is not kwdefaults
-                or any(
-                    cell.cell_contents is not value
-                    for cell, value in zip(closure or (), cells, strict=True)
-                )
-                for fn, closure, cells, defaults, kwdefaults in operating_closures
-            )
-        ):
-            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED")
-
-    token = object()
-    check_code, check_globals = check.__code__, check.__globals__
-    check_closure = check.__closure__
-    check_cells = tuple(cell.cell_contents for cell in check_closure or ())
+        """No-op shim (SIMPLIFY-SELF-TAMPER-FENCES-20261119)."""
 
     def require(candidate: object, name: str) -> FunctionType:
-        if (
-            candidate is not token
-            or namespace.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not token
-            or namespace.get("_system_execution_originals") is not check
-            or check.__code__ is not check_code
-            or check.__globals__ is not check_globals
-            or check.__closure__ is not check_closure
-            or any(
-                cell.cell_contents is not expected
-                for cell, expected in zip(check_closure or (), check_cells, strict=True)
-            )
-        ):
-            raise InvalidCommit("PAPER_SYSTEM_UNISSUED_EXECUTION_COMPLETION")
-        check()
-        result = next((fn for label, fn, _code, _scope in operations if label == name), None)
+        del candidate  # the former issued-token check is a removed self-tamper fence
+        result = operations.get(name)
         if result is None:
             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATION_REQUIRED")
         return result

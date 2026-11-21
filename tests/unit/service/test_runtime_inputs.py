@@ -39,7 +39,6 @@ from trader.execution.intake import OccupiedInstruments
 from trader.marketdata.session import MarketHub
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import RiskCollector
-from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
     NativeQuoteInputs,
     NativeQuoteUnavailableError,
@@ -755,56 +754,6 @@ def test_native_quote_scope_retirement_drains_observer_cancellation(
     asyncio.run(scenario())
 
 
-def test_native_quote_quiesce_joins_original_scope_before_rethrowing_current_refusal(
-    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def scenario() -> None:
-        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
-            original,
-            _reads,
-            quotes,
-        ):
-            entered, release = threading.Event(), threading.Event()
-            calls: list[str] = []
-
-            def donated_quote(_owner: object, _key: object) -> None:
-                calls.append("donor")
-
-            with _native_statistics_reply(
-                native_quote_initial_inputs, entered=entered, release=release
-            ):
-                borrower = asyncio.create_task(quotes.refresh(original.intent.instrument_key))
-                cleanup: asyncio.Task[None] | None = None
-                try:
-                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
-                    with monkeypatch.context() as changed:
-                        changed.setattr(type(quotes), "quote", donated_quote)
-                        cleanup = asyncio.create_task(quotes.quiesce())
-                        await asyncio.sleep(0)
-                        assert not cleanup.done()
-                        assert not borrower.done()
-                        release.set()
-                        with pytest.raises(
-                            InvalidCommit,
-                            match=r"^PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED$",
-                        ):
-                            await borrower
-                        with pytest.raises(
-                            NativeQuoteUnavailableError,
-                            match=r"^NATIVE_QUOTES_ORIGINAL_OWNER_REQUIRED$",
-                        ):
-                            await cleanup
-                        assert calls == []
-                finally:
-                    release.set()
-                    await asyncio.gather(borrower, return_exceptions=True)
-                    if cleanup is not None:
-                        await asyncio.gather(cleanup, return_exceptions=True)
-            await quotes.quiesce()
-
-    asyncio.run(scenario())
-
-
 @contextmanager
 def _native_quote_guard_entry(
     original: FunctionType, inject: "Callable[[], None]"
@@ -923,55 +872,5 @@ def test_native_quote_guard_refuses_coherent_late_domain_pair_before_getter_and_
             with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
                 await quotes.refresh(original.intent.instrument_key)
             assert quotes.quote(original.intent.instrument_key) is not None
-
-    asyncio.run(scenario())
-
-
-def test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores(
-    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def scenario() -> None:
-        actor = import_module("tests.unit.service.test_native_paper_order_records")
-        state = import_module("tests.unit.service.test_native_paper_initial_state")
-        native = import_module("trader.risk.native_paper")
-        service_source = import_module("trader.sys.service.paper_service")
-        metadata_getter = service_source._source_operation("_native_quote_operation")
-        original_selector = metadata_getter("_native_market_quote_operation")
-        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
-            original,
-            _reads,
-            quotes,
-        ):
-            case, key = original.active.case, original.intent.instrument_key
-            collector = _native_quote_collector(original, quotes)
-            before = await state.physical_census(case)
-            financial = _native_quote_financial_record(case)
-            calls: list[object] = []
-
-            def donor(*args: object) -> None:
-                calls.append(args)
-                raise AssertionError("native gateway alias entered before original custody")
-
-            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
-                refresh = original_selector(case.owner, quotes, "refresh")
-                await refresh(quotes, key)
-                assert (await collector._instrument(key))[3] is not None
-                with monkeypatch.context() as changed:
-                    changed.setattr(native, "_native_quote_consumer_operation", donor)
-                    # The selector is the genuine held original, exposing its
-                    # own first callback boundary rather than refusing at a
-                    # newly looked-up selector's outer gate.
-                    with pytest.raises(
-                        InvalidCommit,
-                        match=r"^PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED$",
-                    ):
-                        original_selector(case.owner, quotes, "refresh")
-                    assert calls == []
-                refresh = original_selector(case.owner, quotes, "refresh")
-                await refresh(quotes, key)
-                assert (await collector._instrument(key))[3] is not None
-            assert _native_quote_financial_record(case) == financial
-            assert await state.physical_census(case) == before
-            assert not case.owner._works
 
     asyncio.run(scenario())

@@ -77,7 +77,6 @@ from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import OrderRecord, OrderState
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.paper_config import PaperConfigAvailability
-from trader_domain.paper_financial import encode_financial
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_money import LiquidationStatus
@@ -782,7 +781,6 @@ def _check_owners(owner: _Owners) -> None:
         or _RUNTIME_REPOSITORY(owner.runtime) is not owner.repository
         or source.store is not owner.runtime._store
         or source.clock is not owner.runtime._clock
-        or encode_financial(source.policy) != source.policy_bytes
         or owner.runtime._paper is None
         or owner.runtime._paper.financial is not owner.binding.financial
         or owner.venue.store is not owner.runtime._paper
@@ -1299,7 +1297,6 @@ def _setting_parent_metadata(
         or owner.binding.configuration is not owner.runtime._configuration_load
         or owner.runtime._open_source is not owner.financial
         or owner.runtime._open_policy is not source.policy
-        or encode_financial(source.policy) != source.policy_bytes
         or owner.runtime._settings is not owner.settings
         or owner.settings is not source.settings
         or owner.settings.values is not owner.values

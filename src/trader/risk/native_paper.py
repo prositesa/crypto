@@ -125,6 +125,7 @@ from trader_domain.exec_machine import (
     OrderState,
     apply_evidence,
 )
+from trader_domain.financial_job_scope import once_by_bytes
 from trader_domain.outage_model import classify_boot
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.paper_ports import (
@@ -314,6 +315,20 @@ def _paper_root_book(root: _Root) -> _Book:
 
 
 def decode_paper_step(data: bytes) -> FinancialStep:
+    """The checked step of these exact bytes.
+
+    DECODE-STEP-ONCE-PER-JOB-20261121 (measured DIAG-NATIVE-COMMIT-7e385ae3-B: one native
+    decision commit took 12.3 s in its Writer publish job on trader-test, ~43% of the samples
+    in this decode; the job decoded the same step bytes at encode, at prepare and in its
+    publication checks): inside one Writer job each exact byte string is decoded and checked
+    once and the same frozen step is reused; outside a job every call is the full decode.
+    """
+    if type(data) is not bytes:
+        raise InvalidCommit("native PAPER step bytes are not canonical")
+    return once_by_bytes("native_paper_step", data, lambda: _decode_paper_step_full(data))
+
+
+def _decode_paper_step_full(data: bytes) -> FinancialStep:
     if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
         raise InvalidCommit("native PAPER step bytes are not canonical")
     value = TypeAdapter(PaperRiskStep).validate_json(data, strict=True)

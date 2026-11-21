@@ -2757,7 +2757,6 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             order = chain.records.order(key)
             assert order is not None
             assert order.state is OrderState.SENT
-            pytest.fail("DIAG TX1+TX2 reached\n" + "".join(_DIAG_OUT))  # DIAG
             after = active.case.owner.machine_snapshot()
             assert after.publication_id != before.publication_id
             assert after.risk_digest == active.case.owner._digest
@@ -3218,45 +3217,8 @@ async def _submit_or_preserve_refusal(
     case = chain.active.case
     await _resume_declared_peer(chain)
     latest: dict[str, object] = {}
-    import time as _tm  # noqa: PLC0415 DIAG
-    import traceback as _tb  # noqa: PLC0415 DIAG
-
-    _stop = [False]  # DIAG
-    _chains: dict[str, int] = {}  # DIAG
-    _leaves: dict[str, int] = {}  # DIAG
-    _nsamp = [0]  # DIAG
-
-    def _sampler() -> None:  # DIAG: full writer/retained stacks while the decision commit runs
-        while not _stop[0]:
-            _tm.sleep(0.02)
-            if not getattr(sys, "_diag_commit", False):
-                continue
-            names = {t.ident: t.name for t in threading.enumerate()}
-            _nsamp[0] += 1
-            for ident, frame in sys._current_frames().items():  # noqa: SLF001
-                name = names.get(ident, "?")
-                if "writer" not in name and "retained" not in name:
-                    continue
-                stack = _tb.extract_stack(frame)
-                tag = name.split("_")[0]
-                src = [
-                    f"{f.filename.rsplit('/', 1)[-1]}:{f.lineno}:{f.name}"
-                    for f in stack
-                    if "/src/trader" in f.filename
-                ]
-                key = tag + " " + " > ".join(src[-14:])
-                _chains[key] = _chains.get(key, 0) + 1
-                leaf = tag + " " + " > ".join(
-                    f"{f.filename.rsplit('/', 1)[-1]}:{f.lineno}:{f.name}" for f in stack[-4:]
-                )
-                _leaves[leaf] = _leaves.get(leaf, 0) + 1
-
-    _st = threading.Thread(target=_sampler, daemon=True)  # DIAG
-    _st.start()  # DIAG
-    sys.stderr.write(f"DIAGT observe1_start {_tm.monotonic_ns() // 1000000}\n")  # DIAG
     try:
         await _observe_market_as_production(chain, deadline, latest)
-        sys.stderr.write(f"DIAGT observe1_end {_tm.monotonic_ns() // 1000000}\n")  # DIAG
         # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation;
         # OBSERVE-ONCE-PER-SUBMIT-20261121: the TX1 plan reuses the latest observation while its
         # facts are within their limits.
@@ -3271,24 +3233,9 @@ async def _submit_or_preserve_refusal(
             )
             # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
             # observation right before the engine's recheck (and before each of its re-reads).
-            sys.stderr.write(f"DIAGT intake_end {_tm.monotonic_ns() // 1000000}\n")  # DIAG
             await _observe_market_as_production(chain, deadline, latest)
-            sys.stderr.write(f"DIAGT observe2_end {_tm.monotonic_ns() // 1000000}\n")  # DIAG
             report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     finally:
-        _stop[0] = True  # DIAG
-        _text = (  # DIAG
-            f"DIAGT end {_tm.monotonic_ns() // 1000000} reused={latest.get('reused')}\n"
-            f"DIAGP samples={_nsamp[0]}\n"
-            + "".join(
-                f"DIAGC {n} {k}\n" for k, n in sorted(_chains.items(), key=lambda kv: -kv[1])[:30]
-            )
-            + "".join(
-                f"DIAGF {n} {k}\n" for k, n in sorted(_leaves.items(), key=lambda kv: -kv[1])[:30]
-            )
-        )
-        sys.stderr.write(_text)  # DIAG
-        _DIAG_OUT.append(_text)  # DIAG
         case.peer_quiet[0] = True
         case.peer_emitting[0] = False
     state = None if report.order_state is None else report.order_state.value
@@ -3300,7 +3247,6 @@ async def _submit_or_preserve_refusal(
     )
 
 
-_DIAG_OUT: list[str] = []  # DIAG
 _SNAPSHOT_DONOR_CALLS: list[str] = []
 _SNAPSHOT_DONOR_VALUE: native_module.NativePaperMachineSnapshot | None = None
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio
 import weakref
 from contextlib import AsyncExitStack
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
@@ -76,6 +76,7 @@ from trader.store.repos.paper import (
     _NativeFlatHistory,
     _NativePaperEventWindow,
 )
+from trader.store.repos.paper_financial import stored_first_policy
 from trader.store.repos.paper_risk import NativePaperPrimaryReadDeadlineError, PaperRiskPublication
 from trader.store.runtime import (
     _NATIVE_FLAT_GENERATION_CURRENT,
@@ -967,6 +968,22 @@ class NativePaperFinancialSource:
                 ceilings=guard.ceilings,
                 steps=guard.steps,
             )
+            read_wait_ms = _registered_read_wait_ms(settings)
+
+            def capture_core(
+                owner: WriterThread, writer: WriterConnection
+            ) -> tuple[WriterThread, ConfigurationGeneration]:
+                return owner, _PAPER_PROFILE_CONFIGURATION_GENERATION(store, writer)
+
+            core, generation = _PAPER_PROFILE_STARTUP_CALL(store, capture_core)
+            # POLICY-IDENTITY-EXCLUDES-OBSERVATION-TIMES-20261122: paper.db's own first policy
+            # when it differs from this start's only by observation times.
+            stored = stored_first_policy(
+                core.settings.path.parent, busy_timeout_ms=core.settings.busy_timeout_ms
+            )
+            if stored is not None:
+                policy = _adopt_stored_policy(stored, policy)
+                profiles = tuple(row.profile for row in policy.instruments)
             configured = tuple(
                 PaperSettings(
                     scope=scope,
@@ -994,14 +1011,6 @@ class NativePaperFinancialSource:
                 )
                 for scope in dict.fromkeys(p.capabilities.scope for p in profiles)
             )
-            read_wait_ms = _registered_read_wait_ms(settings)
-
-            def capture_core(
-                owner: WriterThread, writer: WriterConnection
-            ) -> tuple[WriterThread, ConfigurationGeneration]:
-                return owner, _PAPER_PROFILE_CONFIGURATION_GENERATION(store, writer)
-
-            core, generation = _PAPER_PROFILE_STARTUP_CALL(store, capture_core)
             loan.check_current(deadline_ns=deadline_ns)
             self._origin = _SourceOrigin(
                 settings,
@@ -5474,6 +5483,38 @@ class NativePaperFinancialSource:
         origin.funding.close()
         if not retained:
             origin.bound.clear()
+
+
+def _adopt_stored_policy(
+    stored: PaperFinancialPolicy, fresh: PaperFinancialPolicy
+) -> PaperFinancialPolicy:
+    """POLICY-IDENTITY-EXCLUDES-OBSERVATION-TIMES-20261122: keep paper.db's own policy.
+
+    This start's policy may differ from the stored one only by its observation times,
+    ceilings.as_of_ns and instruments[].profile.latency_ns (no financial calculation reads
+    either through the policy: venue cores use the venue's own measured RTT); any other
+    difference keeps the audited-bindings refusal.
+    """
+    if len(stored.instruments) != len(fresh.instruments):
+        raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED")
+    timed = fresh.model_copy(
+        update={
+            "ceilings": replace(fresh.ceilings, as_of_ns=stored.ceilings.as_of_ns),
+            "instruments": tuple(
+                row.model_copy(
+                    update={
+                        "profile": row.profile.model_copy(
+                            update={"latency_ns": old.profile.latency_ns}
+                        )
+                    }
+                )
+                for row, old in zip(fresh.instruments, stored.instruments, strict=True)
+            ),
+        }
+    )
+    if encode_financial(timed) != encode_financial(stored):
+        raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED")
+    return stored
 
 
 def _initial_venue_inputs(venue: PaperVenue) -> tuple[object, ...]:

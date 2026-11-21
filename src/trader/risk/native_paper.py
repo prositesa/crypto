@@ -964,7 +964,12 @@ def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native s
         raise InvalidCommit("native PAPER decision stamp names another book")
     if expected != current:
         return PaperDecisionCalculation(base, None, Stale(current), None)
+    from trader import _diagt as _dg  # noqa: PLC0415 DIAG
+
+    _ds = _dg.now()  # DIAG
     parts = _decision_parts(base, unit, request, key, content, expected, state_copy=durable_state)
+    _dg.acc("pd.parts", _ds)  # DIAG
+    _ds = _dg.now()  # DIAG
     executable = parts.answer.verdict.effect is IntentEffect.RISK_INCREASING and (
         parts.answer.approval is not None or parts.answer.protection_approval is not None
     )
@@ -978,6 +983,8 @@ def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native s
         if binding.record_hash != final.record_hash:
             raise InvalidCommit("native PAPER context names another final record")
         context = _replayed_context(binding, final, parts.answer)
+        _dg.acc("pd.replay", _ds)  # DIAG
+        _ds = _dg.now()  # DIAG
         if type(context) is not DecisionContextV3:
             raise InvalidCommit("native PAPER decision requires its original v3 context")
         supplied = context.payload.decision.inputs.native_paper
@@ -986,6 +993,8 @@ def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native s
             != canonical_bytes(source.model_dump())
         ):
             raise InvalidCommit("native PAPER decision changes its current physical source")
+        _dg.acc("pd.source_cmp", _ds)  # DIAG
+        _ds = _dg.now()  # DIAG
         view = supplied.recheck
         if isinstance(request, RecheckRequest):
             prior = _prior_receipt(base, request, content)
@@ -1005,17 +1014,25 @@ def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native s
             raise InvalidCommit("native PAPER evaluation cannot carry a recheck view")
         if supplied.evaluation_ledger != parts.prior:
             raise InvalidCommit("native PAPER context differs from original supersession ledger")
+        _dg.acc("pd.recheck_prior", _ds)  # DIAG
+        _ds = _dg.now()  # DIAG
         if executable:
             _executable_context_kernel(
                 context, binding, final, parts.answer, parts.states, parts.prior, parts.ledger
             )
             checked = context
+        _dg.acc("pd.kernel", _ds)  # DIAG
+        _ds = _dg.now()  # DIAG
     candidate, result = _decision_candidate(base, parts, state_copy=durable_state)
+    _dg.acc("pd.candidate", _ds)  # DIAG
+    _ds = _dg.now()  # DIAG
+    _dstep = None if candidate is None else encode_paper_step(base, candidate, parent)  # DIAG
+    _dg.acc("pd.encode_step", _ds)  # DIAG
     return PaperDecisionCalculation(
         base,
         candidate,
         result,
-        None if candidate is None else encode_paper_step(base, candidate, parent),
+        _dstep,
         checked,
     )
 
@@ -3960,7 +3977,13 @@ class NativePaperWork:
             return self.entry(caller=False).capture.known
         if self._unit_json is None:
             raise InvalidCommit("native PAPER source read is not a decision")
-        return _prepared_decision_adapter().validate_json(self._unit_json, strict=True)
+        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
+
+        _ds = _dg.now()  # DIAG
+        try:  # DIAG
+            return _prepared_decision_adapter().validate_json(self._unit_json, strict=True)
+        finally:  # DIAG
+            _dg.acc("work_unit_decode", _ds)  # DIAG
 
     def _check_lifetime(self, *, caller: bool) -> _Root:
         _system_execution_originals()

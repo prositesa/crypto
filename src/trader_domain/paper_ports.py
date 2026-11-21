@@ -386,6 +386,7 @@ def encode_transition(value: PaperTransition) -> bytes:
 
 
 def _encode_transition_full(value: PaperTransition) -> bytes:
+    __import__("trader_domain.paper_financial", fromlist=["x"])._DIAG_COUNTS[1] += 1  # DIAG
     raw = _canonical_model(value)
     fresh = PaperTransition.model_validate_json(raw, strict=True)
     if _canonical_model(fresh) != raw:

@@ -4721,8 +4721,23 @@ class PaperRepository:
             # VALIDATE-SOURCE-ONCE-PER-JOB-20261120: inside this one Writer job each immutable
             # cut, policy and transition is encoded once (measured DIAG-LAT-c01b6c46-B: the
             # observation commit encoded the cut/policy 21 times and the transition 7 times).
-            with _publish_job_replay_scope():
-                return apply(writer)
+            _diag = __import__("trader_domain.paper_financial", fromlist=["x"])._DIAG_COUNTS  # DIAG
+            _diag_before, _diag_t = list(_diag), __import__("time").perf_counter_ns()  # DIAG
+            try:
+                with _publish_job_replay_scope():
+                    return apply(writer)
+            finally:
+                __import__("sys").stderr.write(  # DIAG (temporary, to be reverted)
+                    "DIAG-LAT-APPLY "
+                    + proposed.operation
+                    + " ms="
+                    + str((__import__("time").perf_counter_ns() - _diag_t) / 1e6)
+                    + " encode_financial_full="
+                    + str(_diag[0] - _diag_before[0])
+                    + " encode_transition_full="
+                    + str(_diag[1] - _diag_before[1])
+                    + chr(10)
+                )
 
         # WriterThread delivers only after the original FULL transaction exits.
         try:

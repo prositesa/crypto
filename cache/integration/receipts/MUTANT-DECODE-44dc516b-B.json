@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-abc512a287c816222/_wf/mutA-44dc516b",
+ "label": "MUTANT-DECODE-44dc516b-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-DECODE-44dc516b-B",
+  "--",
+  "--tb=line",
+  "tests/unit/risk/test_engine_recheck.py::test_an_in_process_recheck_reads_the_judges_context_and_a_restored_one_decodes_once"
+ ],
+ "before": {
+  "utc": "2026-11-21T11:07:59Z",
+  "head": "44dc516b80c3a47a99f5b5b26e38c79f34cb3b56",
+  "tree": "c9a3f2d1be270526d530f7c1fde28f1e772ac081",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "6e21229dd502244e604f5fbeb502893f79e35c2a0669d2de49315a81ae7cd98e"
+ },
+ "after": {
+  "utc": "2026-11-21T11:10:11Z",
+  "head": "44dc516b80c3a47a99f5b5b26e38c79f34cb3b56",
+  "tree": "c9a3f2d1be270526d530f7c1fde28f1e772ac081",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "6e21229dd502244e604f5fbeb502893f79e35c2a0669d2de49315a81ae7cd98e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/risk/test_engine_recheck.py::test_an_in_process_recheck_reads_the_judges_context_and_a_restored_one_decodes_once",
+  "RED MUTANT-DECODE-44dc516b-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

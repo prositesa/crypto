@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-abc512a287c816222/_wf/mutB-c161e19e",
+ "label": "MUTANT-CASH-c161e19e-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-CASH-c161e19e-B",
+  "--",
+  "--tb=line",
+  "tests/unit/risk/test_engine_recheck.py::test_a_receipt_lookup_shares_its_validated_cash_publication"
+ ],
+ "before": {
+  "utc": "2026-11-21T11:10:14Z",
+  "head": "c161e19ecf31c73746c8ca699309d403927619b8",
+  "tree": "376bda092563c0d8144dccb1412a8c701858a0b5",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "afb04b77996bd893c8b25a3171cb0abc7f44495d470fd9d2ef1032c6518485bf"
+ },
+ "after": {
+  "utc": "2026-11-21T11:12:32Z",
+  "head": "c161e19ecf31c73746c8ca699309d403927619b8",
+  "tree": "376bda092563c0d8144dccb1412a8c701858a0b5",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "afb04b77996bd893c8b25a3171cb0abc7f44495d470fd9d2ef1032c6518485bf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/risk/test_engine_recheck.py::test_a_receipt_lookup_shares_its_validated_cash_publication",
+  "RED MUTANT-CASH-c161e19e-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

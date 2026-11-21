@@ -1,0 +1,58 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-abc512a287c816222/_wf/pg-c1ec10e8",
+ "label": "PATHNEXT-c1ec10e8-B2",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-c1ec10e8-B2",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_operating_recovery.py",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "tests/unit/risk/test_engine_recheck.py",
+  "tests/unit/risk/test_one_evaluation_per_decision.py",
+  "tests/unit/risk/test_paper_native_engine_context.py",
+  "tests/unit/risk/test_memory_store.py",
+  "tests/unit/risk/test_paper_native_context.py",
+  "tests/unit/ctl/test_stage_a_wiring.py",
+  "tests/unit/paper/test_venue.py",
+  "tests/unit/service/test_runtime_inputs.py",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/hardening/h5/test_clock_cap_kills.py",
+  "tests/architecture"
+ ],
+ "before": {
+  "utc": "2026-11-21T10:35:26Z",
+  "head": "c1ec10e806eb37143d9b7333e6b523be70fc244a",
+  "tree": "99019b314f48f9665e47f2975c8137f0d3529d27",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "ef0ed0ad21f61e36811a62ecf5d04e31fdf2488d1c30808293e02f14b04de2e0"
+ },
+ "after": {
+  "utc": "2026-11-21T10:55:32Z",
+  "head": "c1ec10e806eb37143d9b7333e6b523be70fc244a",
+  "tree": "99019b314f48f9665e47f2975c8137f0d3529d27",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "ef0ed0ad21f61e36811a62ecf5d04e31fdf2488d1c30808293e02f14b04de2e0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/risk/test_engine_recheck.py::test_an_in_process_recheck_reads_the_judges_context_and_a_restored_one_decodes_once",
+  "  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "RED PATHNEXT-c1ec10e8-B2: pytest-B: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

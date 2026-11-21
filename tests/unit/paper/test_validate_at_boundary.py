@@ -87,13 +87,19 @@ def test_the_risk_ledger_text_is_validated_once_and_a_changed_text_again(
         risk_ledger_json=raw.decode("ascii"),
     )
     validations: list[object] = []
+    adapter = TypeAdapter(ReservationLedger)
 
-    def counted(kind: object) -> TypeAdapter[object]:
-        if kind is ReservationLedger:
-            validations.append(kind)
-        return TypeAdapter(kind)
+    class _Counted:
+        """ADAPTER-ONCE-20261121: the one cached adapter; each ledger validation is counted."""
 
-    monkeypatch.setattr(risk_inputs, "TypeAdapter", counted)
+        def validate_json(self, data: bytes, *, strict: bool) -> ReservationLedger:
+            validations.append(data)
+            return adapter.validate_json(data, strict=strict)
+
+        def dump_json(self, value: ReservationLedger, *, warnings: str) -> bytes:
+            return adapter.dump_json(value, warnings=warnings)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(risk_inputs, "_reservation_ledger_adapter", _Counted)
     entered = NativePaperSourceV2.model_validate_json(built.model_dump_json(), strict=True)
     assert len(validations) == 1
     first = entered.reservation_ledger

@@ -59,6 +59,9 @@ def _run_submit(market: _Market) -> tuple[str, list[str]]:
             _lock=asyncio.Lock(),
             _admit=lambda _intent, _deadline_ns: calls.append("admit"),
             _observe_market=observe_market,
+            # OBSERVE-ONCE-PER-SUBMIT-20261121: the TX1 plan's observation (this stub engine
+            # plans no TX1, so it never runs here).
+            _observe_market_unless_current=observe_market,
             _intake=SimpleNamespace(evaluate=evaluate),
             _occupancy=SimpleNamespace(occupied=lambda _intent: ()),
             _engine=SimpleNamespace(submit=submit),

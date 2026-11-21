@@ -94,7 +94,7 @@ def test_a_retained_entry_prepares_with_the_validated_context_and_never_replays(
     before, known, record, event, source, parent = _entry_data()
     replays: list[object] = []
     bound: list[object] = []
-    original_bound = native_paper.bound_decision_context
+    original_bound = memory_store.bound_decision_context
 
     def replay(binding: object, final: object, answer: object) -> object:
         replays.append((binding, final, answer))

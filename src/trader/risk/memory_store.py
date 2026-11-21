@@ -29,7 +29,7 @@ from asyncio import Lock as AdmissionLock
 from collections import Counter
 from collections.abc import Callable, Mapping
 from contextlib import AbstractAsyncContextManager
-from dataclasses import dataclass, fields, is_dataclass, replace
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 from math import gcd
@@ -235,12 +235,34 @@ class BookSnapshot:
 
 @dataclass(frozen=True, slots=True)
 class ContextBinding:
-    """Supplied references, atomically associated with the final record on commit."""
+    """Supplied references, atomically associated with the final record on commit.
+
+    ``decoded`` is the validated context object the judge built these exact bytes from, kept
+    for later in-process readers (the recheck, TX1, TX2) so none decodes the bytes again on the
+    event loop (DECODE-ONCE-AT-BOUNDARY-20261121; measured DIAG-NATIVE-WATCH-3d04dd4d-B: one
+    recheck decode held the router's loop 3.3 s). It is None for bytes read back from disk,
+    which ``bound_decision_context`` decodes and checks at that boundary. It never takes part
+    in equality, hashing or persistence; the commit still replays the bytes themselves.
+    """
 
     context_bytes: bytes
     context_hash: str
     release_sha256: str
     record_hash: str
+    decoded: DecisionContextV2 | DecisionContextV3 | None = field(
+        default=None, compare=False, repr=False
+    )
+
+
+def bound_decision_context(binding: ContextBinding) -> DecisionContextV2 | DecisionContextV3:
+    """The binding's validated context: the judge's own object for an in-process decision, else
+    the bytes decoded and checked against their hash (a receipt restored from disk)."""
+    decoded = binding.decoded
+    if decoded is not None and decoded.context_hash == binding.context_hash:
+        return decoded
+    return decode_decision_context(
+        binding.context_bytes, expected_context_hash=binding.context_hash
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -761,6 +783,7 @@ def _context(value: ContextBinding | None) -> ContextBinding | None:
             _HASH.validate_python(value.context_hash, strict=True),
             _HASH.validate_python(value.release_sha256, strict=True),
             _HASH.validate_python(value.record_hash, strict=True),
+            value.decoded,
         )
     except ValueError as exc:
         raise InvalidCommit("invalid context reference") from exc

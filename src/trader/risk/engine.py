@@ -50,6 +50,7 @@ from trader.risk.memory_store import (
     RequestConflict,
     Stale,
     _model,
+    bound_decision_context,
 )
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_prepared import (
@@ -89,7 +90,6 @@ from trader_domain.risk_replay import (
     DecisionContextV3,
     ReplayedDecision,
     capture_decision_context,
-    decode_decision_context,
 )
 from trader_domain.risk_reservations import (
     ReservationLedger,
@@ -1201,9 +1201,9 @@ def _moved(
         or policy is None
     ):
         return True
-    context = decode_decision_context(
-        binding.context_bytes, expected_context_hash=binding.context_hash
-    )
+    # DECODE-ONCE-AT-BOUNDARY-20261121: an in-process prior carries the judge's validated
+    # context; only a prior read back from disk is decoded (and checked) here.
+    context = bound_decision_context(binding)
     then, then_policy = context.payload.decision, context.evaluation_policy()
     scope = RiskScope.of_venue(venue_of(original.venue))
     state = next(
@@ -2634,7 +2634,7 @@ class RiskEngine:
                     else context.cited_record()
                 )
                 binding = ContextBinding(
-                    context.to_bytes(), context.context_hash, release, final.record_hash
+                    context.to_bytes(), context.context_hash, release, final.record_hash, context
                 )
             except (ValueError, TypeError):
                 if executable:

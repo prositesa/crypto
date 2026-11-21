@@ -19,7 +19,11 @@ from trader_domain.contract_family import ContractFamily, ContractVenue, Underly
 from trader_domain.risk_evaluate import derive_inputs
 from trader_domain.risk_inputs import SeriesCompleteness
 from trader_domain.risk_limits import RiskMethod
-from trader_domain.risk_replay import decode_decision_context
+from trader_domain.risk_replay import (
+    DecisionContextV2,
+    DecisionContextV3,
+    decode_decision_context,
+)
 from trader_domain.risk_stats import BarClock, CoinSeries
 from trader_domain.venues import InstrumentKey
 
@@ -251,6 +255,7 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
     bar_clock: BarClock,
     method: RiskMethod,
     instrument_references: Mapping[InstrumentKey, InstrumentKey] | None = None,
+    decoded: DecisionContextV2 | DecisionContextV3 | None = None,
 ) -> StageACapture:
     """Own actual originals, replay all anchors, derive ONCE and compare FULL outputs.
 
@@ -258,6 +263,8 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
     actual supplied uncertainty is retained; this API does not authenticate a
     clock bracket or retrofit a stronger uncertainty into earlier derived data.
     Native statistics unavailability propagates without a fabricated verdict.
+    ``decoded`` is the caller's own decode of these same bytes (decoded once,
+    DECODE-ONCE-AT-BOUNDARY-20261121); the replay below still checks every anchor.
     """
     if type(context_bytes) is not bytes or type(expected_record_bytes) is not bytes:
         raise ValueError("Stage A association requires actual canonical stored bytes")
@@ -271,7 +278,11 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
         owned_references = _references(instrument_references)
     except AttributeError as exc:
         raise ValueError("the Stage A original graph has missing fields") from exc
-    context = decode_decision_context(context_bytes, expected_context_hash=expected_context_hash)
+    context = (
+        decode_decision_context(context_bytes, expected_context_hash=expected_context_hash)
+        if decoded is None
+        else decoded
+    )
     context.replay(
         expected_context_hash=expected_context_hash,
         expected_release_sha256=expected_release_sha256,

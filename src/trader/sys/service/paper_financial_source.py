@@ -57,7 +57,12 @@ from trader.recon.recovery import BookFacts, restore_book
 from trader.risk import native_paper as native_quote_owner
 from trader.risk.commit_admission import commit_moment, current_restriction, same_financial_root
 from trader.risk.inputs import MarketQuote, RepositoryClock
-from trader.risk.memory_store import DecisionReceipt, PreparedStateEvents, _cash_views
+from trader.risk.memory_store import (
+    DecisionReceipt,
+    PreparedStateEvents,
+    _cash_views,
+    bound_decision_context,
+)
 from trader.risk.native_paper import (
     _NATIVE_PAPER_JOURNAL_ORIGINALS,
     _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
@@ -151,7 +156,7 @@ from trader_domain.risk_inputs import (
 )
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import GENESIS_HASH
-from trader_domain.risk_replay import DecisionContextV3, decode_decision_context
+from trader_domain.risk_replay import DecisionContextV3
 from trader_domain.risk_reservations import (
     ReservationLedger,
     ReservationPhase,
@@ -3764,9 +3769,7 @@ class NativePaperFinancialSource:
                 raise NativePaperFinancialUnavailableError(
                     "PAPER_ECONOMIC_ORIGINAL_DECISION_CONTEXT_REQUIRED"
                 )
-            decoded = decode_decision_context(
-                known.context.context_bytes, expected_context_hash=known.context.context_hash
-            )
+            decoded = bound_decision_context(known.context)  # DECODE-ONCE-AT-BOUNDARY-20261121
             approval = known.answer.approval
             if approval is None or approval.provenance is None:
                 raise NativePaperFinancialUnavailableError(
@@ -6075,9 +6078,7 @@ def _primary_dispatch_restriction(
     binding = known.context
     if binding is None:
         return "DECISION_CONTEXT_REQUIRED"
-    context = decode_decision_context(
-        binding.context_bytes, expected_context_hash=binding.context_hash
-    )
+    context = bound_decision_context(binding)  # DECODE-ONCE-AT-BOUNDARY-20261121
     if type(context) is not DecisionContextV3:
         # As at TX1: an approval without its retained v3 context refuses its dispatch.
         return "DECISION_CONTEXT_REQUIRED"

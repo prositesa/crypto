@@ -49,6 +49,7 @@ from trader.risk.memory_store import (
     AdmissionStamp,
     CashBudgetRejected,
     Committed,
+    ContextBinding,
     DecisionReceipt,
     EvaluationRequest,
     InvalidCommit,
@@ -56,8 +57,10 @@ from trader.risk.memory_store import (
     PreparedDecision,
     RecheckRequest,
     Stale,
+    bound_decision_context,
 )
 from trader.risk.reservations import Dispatch, Fill, LifecycleEvent, Terminal, Unknown
+from trader_domain import risk_replay
 from trader_domain.clock import ManualClock
 from trader_domain.guard_wire import (
     GuardFacts,
@@ -841,6 +844,34 @@ def test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_writte
     assert _successor(rig, intent, _evaluation(rig, intent)) is None
     assert _item(rig, _held(prior)).phase is ReservationPhase.RESERVED
     assert rig.source.calls[intent.intent_id] == 2  # the evaluation, then one collection
+
+
+def test_an_in_process_recheck_reads_the_judges_context_and_a_restored_one_decodes_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DECODE-ONCE-AT-BOUNDARY-20261121 (measured DIAG-NATIVE-WATCH-3d04dd4d-B: the recheck's
+    decode of the prior's context held the router's event loop 3.3 s). The recheck of a decision
+    judged in this process compares against the judge's own validated context and decodes
+    nothing; the same receipt read back from disk (no decoded object) is decoded once."""
+    rig, intent, prior = _approved()
+    decodes: list[str] = []
+    full = risk_replay._decode_decision_context_full
+
+    def counted(data: bytes, *, expected_context_hash: str) -> Any:
+        decodes.append(expected_context_hash)
+        return full(data, expected_context_hash=expected_context_hash)
+
+    monkeypatch.setattr(risk_replay, "_decode_decision_context_full", counted)
+    assert _recheck(rig, intent, prior) is prior
+    assert decodes == []
+    binding = _evaluation(rig, intent).context
+    assert binding is not None
+    assert binding.decoded is not None
+    restored = ContextBinding(
+        binding.context_bytes, binding.context_hash, binding.release_sha256, binding.record_hash
+    )
+    assert bound_decision_context(restored).to_bytes() == binding.context_bytes
+    assert decodes == [binding.context_hash]
 
 
 def test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write() -> None:

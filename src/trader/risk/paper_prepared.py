@@ -30,6 +30,7 @@ from trader.risk.memory_store import (
     _model,
     _Root,
     _spec,
+    bound_decision_context,
 )
 from trader.risk.native_paper import NativePaperPublisher, NativePaperRiskRepository
 from trader.risk.paper_config import NativePaperConfigurationOwner, _native_configuration_source
@@ -39,7 +40,7 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import content_hash
-from trader_domain.risk_replay import DecisionContextV3, decode_decision_context
+from trader_domain.risk_replay import DecisionContextV3
 from trader_domain.risk_reservations import OrderBinding, ReservationEvent, ReservationEventKind
 from trader_domain.risk_verdict import ApprovedOrderIntent
 
@@ -1705,9 +1706,7 @@ def _retained_context(known: DecisionReceipt) -> DecisionContextV3 | None:
     binding = known.context
     if binding is None or known.answer.approval is None:
         return None
-    context = decode_decision_context(
-        binding.context_bytes, expected_context_hash=binding.context_hash
-    )
+    context = bound_decision_context(binding)  # DECODE-ONCE-AT-BOUNDARY-20261121
     return context if type(context) is DecisionContextV3 else None
 
 

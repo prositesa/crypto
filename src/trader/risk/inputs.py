@@ -185,7 +185,11 @@ class NativeStageA:
         expected_release_sha256: str,
         expected_record_bytes: bytes,
     ) -> StageACapture:
-        """Associate this same collection with a later real stored decision."""
+        """Associate this same collection with a later real stored decision; the stored
+        bytes are decoded once (DECODE-ONCE-AT-BOUNDARY-20261121)."""
+        context = decode_decision_context(
+            context_bytes, expected_context_hash=expected_context_hash
+        )
         captured = capture_stage_a_from_context(
             context_bytes,
             expected_context_hash=expected_context_hash,
@@ -197,10 +201,9 @@ class NativeStageA:
             bar_clock=self.bar_clock,
             method=self.method,
             instrument_references=dict(self.instrument_references),
+            decoded=context,
         )
-        stored = decode_decision_context(
-            context_bytes, expected_context_hash=expected_context_hash
-        ).payload.decision.inputs
+        stored = context.payload.decision.inputs
         actual = {row.key: row for row in self.mappings}
         if stored.now_utc_ns != self.now_utc_ns or any(
             stored.coin_mapping(key) != value for key, value in actual.items()

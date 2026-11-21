@@ -3262,7 +3262,8 @@ async def _submit_or_preserve_refusal(
                 )
                 _leaves[leaf] = _leaves.get(leaf, 0) + 1
 
-    _st = threading.Thread(target=_sampler, daemon=True)  # DIAG (not started: cProfile run)
+    _st = threading.Thread(target=_sampler, daemon=True)  # DIAG
+    _st.start()  # DIAG
     sys.stderr.write(f"DIAGT observe1_start {_tm.monotonic_ns() // 1000000}\n")  # DIAG
     try:
         await _observe_market_as_production(chain, deadline, latest)

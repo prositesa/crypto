@@ -3425,14 +3425,8 @@ class PaperRepository:
                         _prof.disable()
                         _out = io.StringIO()
                         _st = pstats.Stats(_prof, stream=_out)
-                        _st.sort_stats("cumulative").print_stats(45)
-                        _st.sort_stats("tottime").print_stats(25)
-                        _st.print_callers(
-                            r"_canonical_text|risk_records.py.*content_hash|require_full|"
-                            r"native_paper.py.*\(prepare\)|type_adapter.py.*__init__|"
-                            r"'sub' of|_detached|native_paper_projection|copy.py:110|"
-                            r"to_bytes|from_bytes|_prepare_book_step|_decode_replayed_context"
-                        )
+                        _st.sort_stats("cumulative").print_stats(70)
+                        _st.sort_stats("tottime").print_stats(35)
                         _dsys.stderr.write("DIAGPROF\n" + _out.getvalue() + "DIAGPROF-END\n")
                 return publish(writer)
 
@@ -4792,21 +4786,7 @@ class PaperRepository:
             # cut, policy and transition is encoded once (measured DIAG-LAT-c01b6c46-B: the
             # observation commit encoded the cut/policy 21 times and the transition 7 times).
             with _publish_job_replay_scope():
-                import cProfile  # noqa: PLC0415 DIAG
-                import io  # noqa: PLC0415 DIAG
-                import pstats  # noqa: PLC0415 DIAG
-                import sys as _dsys  # noqa: PLC0415 DIAG
-
-                _prof = cProfile.Profile()  # DIAG
-                _prof.enable()  # DIAG
-                try:  # DIAG
-                    return apply(writer)
-                finally:  # DIAG
-                    _prof.disable()
-                    _out = io.StringIO()
-                    _st = pstats.Stats(_prof, stream=_out)
-                    _st.sort_stats("cumulative").print_stats(40)
-                    _dsys.stderr.write("DIAGPROFM\n" + _out.getvalue() + "DIAGPROFM-END\n")
+                return apply(writer)
 
         # WriterThread delivers only after the original FULL transaction exits.
         try:

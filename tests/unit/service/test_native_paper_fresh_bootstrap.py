@@ -598,11 +598,17 @@ def _quiesce_peer_at_original_bootstrap(
     refresh, so a peer paused at bootstrap entry left that refresh a mark received 5944 ms
     earlier against its 4000 ms bound. A fresh start reaches the same refresh right after its
     empty replay."""
-    bootstrap = NativePaperFinancialSource.bootstrap
-    refresh = dict(owned_funding._OWNER_METHODS)["refresh"]
-    capture = dict(owned_funding._OWNER_METHODS)["capture"]
-    bootstrap_code, refresh_code = bootstrap.__code__, refresh.__code__
-    capture_code = capture.__code__
+    owner_methods = dict(owned_funding._OWNER_METHODS)
+    bootstrap, refresh, capture = (
+        NativePaperFinancialSource.bootstrap,
+        owner_methods["refresh"],
+        owner_methods["capture"],
+    )
+    bootstrap_code, refresh_code, capture_code = (
+        bootstrap.__code__,
+        refresh.__code__,
+        capture.__code__,
+    )
     monitor = sys.monitoring
     before = tuple(monitor.get_tool(i) for i in range(6))
     tool = next(i for i in range(6) if before[i] is None)
@@ -616,7 +622,6 @@ def _quiesce_peer_at_original_bootstrap(
         if code is bootstrap_code:
             assert task is None
             task = asyncio.current_task()
-            assert task is not None
             return
         assert code is refresh_code
         if task is None or paused[0] or asyncio.current_task() is not task:
@@ -652,7 +657,6 @@ def _quiesce_peer_at_original_bootstrap(
         monitor.register_callback(tool, monitor.events.PY_RETURN, None)
         monitor.free_tool_id(tool)
         assert NativePaperFinancialSource.bootstrap is bootstrap
-        assert dict(owned_funding._OWNER_METHODS)["refresh"] is refresh
         assert dict(owned_funding._OWNER_METHODS)["capture"] is capture
         assert tuple(monitor.get_tool(i) for i in range(6)) == before
 

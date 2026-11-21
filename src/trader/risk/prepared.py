@@ -51,7 +51,7 @@ def _fingerprint(value: PreparedDecision | DecisionReceipt) -> str:
     if type(value) is PreparedDecision:
         data = _decision_adapter().dump_json(value, warnings="error")
     elif type(value) is DecisionReceipt:
-        data = TypeAdapter(type(value)).dump_json(value, warnings="error")  # MUTANT P2
+        data = _receipt_adapter().dump_json(value, warnings="error")
     else:
         data = TypeAdapter(type(value)).dump_json(value, warnings="error")
     return sha256(data).hexdigest()

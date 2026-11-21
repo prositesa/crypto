@@ -1113,7 +1113,7 @@ class DecisionContextV3(_Stored):
         frozen policy of this exact payload object is derived once per context instance and
         reused while the instance still holds that same payload. A copy derives its own."""
         held = self._policy
-        if False:  # MUTANT P1
+        if held is not None and held.payload is self.payload:
             return held.policy
         policy = self._evaluation_policy_full()
         self._policy = _PolicyMemo(self.payload, policy)

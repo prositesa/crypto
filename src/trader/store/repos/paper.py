@@ -231,22 +231,6 @@ _STORED: Final = frozenset(
 )
 
 
-def _in_job_scope[T](read: Callable[[WriterConnection], T]) -> Callable[[WriterConnection], T]:
-    """One Writer read job in the publish-job scope (VALIDATE-SOURCE-ONCE-PER-JOB-20261120).
-
-    Measured DIAG-PERSIST-3993f00c-B / ab4037cc-B (x86): the observation's history read and
-    the Stage A source read ran without a job scope, so each encoded the same immutable cut
-    and policy again at every use. Inside one job each is encoded and checked once; the job
-    has no await, and its entries end with it.
-    """
-
-    def job(writer: WriterConnection) -> T:
-        with _publish_job_replay_scope():
-            return read(writer)
-
-    return job
-
-
 def _scope(scope: VenueScope) -> str:
     if type(scope) is not VenueScope or scope.book is not RiskBook.PAPER:
         raise RepositoryError("PAPER_SCOPE_REQUIRED")
@@ -1441,7 +1425,7 @@ class PaperRepository:
                     self._risk.invalidate_primary_effect_index()
                 raise
 
-        return await owner.run(_in_job_scope(read))
+        return await owner.run(read)
 
     def _check_native_flat_history(
         self, snapshot: _NativeFlatHistory, writer: WriterConnection
@@ -3457,7 +3441,7 @@ class PaperRepository:
 
             return result
 
-        result = self.owner.call(_in_job_scope(read))
+        result = self.owner.call(read)
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
         if cfg_scope and type(configured) is NativePaperConfigurationOwner and deadline is not None:
@@ -4193,7 +4177,7 @@ class PaperRepository:
             index = chain.operations.get(operation_id)
             return None if index is None else self._saved_at(writer, chain, index)
 
-        return self.owner.call(_in_job_scope(read))
+        return self.owner.call(read)
 
     def batches(self, scope: VenueScope, *, after: int, limit: int) -> tuple[PaperSaved, ...]:
         if (

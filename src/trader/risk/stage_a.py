@@ -95,23 +95,6 @@ def _key(value: InstrumentKey) -> InstrumentKey:
     return InstrumentKey(segment=value.segment, symbol=value.symbol)
 
 
-_CANDLE_SCALARS: tuple[tuple[str, type[object]], ...] = (
-    ("symbol", str),
-    ("open_time_ms", int),
-    ("close_time_ms", int),
-    ("trades", int),
-    ("closed", bool),
-    ("open", Decimal),
-    ("high", Decimal),
-    ("low", Decimal),
-    ("close", Decimal),
-    ("volume", Decimal),
-    ("quote_volume", Decimal),
-    ("taker_buy_volume", Decimal),
-    ("taker_buy_quote_volume", Decimal),
-)
-
-
 def _candle(value: Candle) -> Candle:
     if type(value) is not Candle:
         raise ValueError("an exact original Candle is required")
@@ -121,14 +104,27 @@ def _candle(value: Candle) -> Candle:
         or type(value.source) is not CandleSource
     ):
         raise ValueError("candle original enum types must be exact")
-    # VALIDATE-AT-BOUNDARY-20261121: a Candle is a frozen dataclass whose constructor
-    # already checked its integer/string/bool fields, finite price/volume bounds and
-    # OHLC/bucket relations. Its exact field types are checked here and the same
-    # immutable bar is kept (measured DIAG-PERSIST-3993f00c-B: rebuilding ~2,500 bars
-    # re-ran that validation, 0.15 s of a 0.57 s profiled collection).
-    if any(type(getattr(value, name)) is not kind for name, kind in _CANDLE_SCALARS):
-        raise ValueError("candle original scalar types must be exact")
-    return value
+    # Candle's public constructor checks all original integer/string/bool fields,
+    # finite price/volume bounds and OHLC/bucket relations. It preserves forming,
+    # mark, zero-price/volume and other welltyped negative-quality originals.
+    return Candle(
+        symbol=value.symbol,
+        timeframe=value.timeframe,
+        kind=value.kind,
+        source=value.source,
+        open_time_ms=value.open_time_ms,
+        close_time_ms=value.close_time_ms,
+        open=_decimal(value.open),
+        high=_decimal(value.high),
+        low=_decimal(value.low),
+        close=_decimal(value.close),
+        volume=_decimal(value.volume),
+        quote_volume=_decimal(value.quote_volume),
+        trades=value.trades,
+        taker_buy_volume=_decimal(value.taker_buy_volume),
+        taker_buy_quote_volume=_decimal(value.taker_buy_quote_volume),
+        closed=value.closed,
+    )
 
 
 def _bars(value: tuple[Candle, ...]) -> tuple[Candle, ...]:

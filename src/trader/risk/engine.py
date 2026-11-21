@@ -150,6 +150,14 @@ the duration of one evaluation. After a Stale commit the next attempt first runs
 book admission it needs itself, so the retry judges a fresh observation and never the
 start-of-submit facts. Unset (None) everywhere else: those paths are unchanged."""
 
+_TX1_OBSERVATION: Final[ContextVar[Callable[[], Awaitable[object]] | None]] = ContextVar(
+    "risk_tx1_observation", default=None
+)
+"""OBSERVE-ONCE-PER-SUBMIT-20261121: the caller's observation for the TX1 plan when it differs
+from the retry observation: it reuses the latest production observation while every fact that
+observation supplies is still within its unchanged age limit, and observes afresh otherwise.
+Unset (None): the TX1 plan runs the retry observation, as before."""
+
 
 async def observe_before_tx1() -> None:
     """FRESH-FACTS-AT-RECHECK-20261121, extended to TX1 (owner 20261122): the caller's
@@ -159,19 +167,28 @@ async def observe_before_tx1() -> None:
     read judges under the lease come from it. Measured: guard age 0.875 s at the intake, 1.718 s
     at the recheck and 4.054 s at the TX1 read against 3 s (DIAG-PATHNEXT-8860617f-B); observing
     between the plan and the lease moved the coordinate the plan pinned (its own economic FULL,
-    DIAG-PATHNEXT-59873cfa-B). Without an observation in scope nothing runs; limits unchanged."""
-    observe = _RETRY_OBSERVATION.get()
+    DIAG-PATHNEXT-59873cfa-B). Without an observation in scope nothing runs; limits unchanged.
+    OBSERVE-ONCE-PER-SUBMIT-20261121: the caller's ``before_tx1`` observation runs instead when
+    it gave one (it reuses the recheck's observation while its facts are within their limits)."""
+    observe = _TX1_OBSERVATION.get() or _RETRY_OBSERVATION.get()
     if observe is not None:
         await observe()
 
 
 @contextmanager
-def retry_observation(observe: Callable[[], Awaitable[object]]) -> Iterator[None]:
-    """Run one evaluation with ``observe`` as its fresh observation after a Stale commit."""
+def retry_observation(
+    observe: Callable[[], Awaitable[object]],
+    *,
+    before_tx1: Callable[[], Awaitable[object]] | None = None,
+) -> Iterator[None]:
+    """Run one evaluation with ``observe`` as its fresh observation after a Stale commit, and
+    ``before_tx1`` (default ``observe``) as the TX1 plan's observation."""
     token = _RETRY_OBSERVATION.set(observe)
+    tx1 = _TX1_OBSERVATION.set(before_tx1)
     try:
         yield
     finally:
+        _TX1_OBSERVATION.reset(tx1)
         _RETRY_OBSERVATION.reset(token)
 
 

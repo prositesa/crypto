@@ -72,6 +72,7 @@ from trader.sys.service import paper_order_records as records_module
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
+from trader.sys.service.paper_execution import observation_current, observation_facts_max_age_ns
 from trader.sys.service.paper_funding import NativePaperFunding
 from trader.sys.service.paper_order_records import NativePaperOrderRecords
 from trader.sys.service.paper_plans import NativePaperPlans
@@ -3094,24 +3095,52 @@ def _assert_installed_checkpoint_origin(
     assert chain.active.case.owner._capture_root() is root
 
 
-async def _observe_market_as_production(chain: _ControlledManualChain, deadline: int) -> None:
+async def _observe_market_as_production(
+    chain: _ControlledManualChain, deadline: int, latest: dict[str, object] | None = None
+) -> None:
     """NativePaperExecution._observe_market: a flat book observes, a book with orders refreshes.
 
     OBSERVE-RESERVED-NOT-SENT-20261121 control: the observation refreshes the market only; the
     book's reservations (a committed, not yet dispatched approval included) stay exactly as
-    committed, never changed, released or invented."""
+    committed, never changed, released or invented. ``latest`` keeps, as production does, the
+    observation's PaperSaved and the financial coordinate right after it."""
     case = chain.active.case
     machine = case.owner.machine_snapshot()
     before = case.owner.read(RiskBook.PAPER)
     if not machine.orders and not machine.dispatches and not machine.dispatch_states:
-        await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+        saved = await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
     else:
-        await case.financial.refresh_market(case.runtime, deadline_ns=deadline)
+        saved = await case.financial.refresh_market(case.runtime, deadline_ns=deadline)
+    if latest is not None:
+        latest["saved"] = saved
+        latest["coordinate"] = case.owner._financial_coordinate()
     after = case.owner.read(RiskBook.PAPER)
     assert before is not None
     assert after is not None
     assert after.ledger == before.ledger
     await _refresh_reads_as_production(chain, deadline)
+
+
+async def _observe_market_unless_current_as_production(
+    chain: _ControlledManualChain, deadline: int, latest: dict[str, object]
+) -> None:
+    """NativePaperExecution._observe_market_unless_current (OBSERVE-ONCE-PER-SUBMIT-20261121),
+    with the same production predicate. On reuse the per-collection read refresh still runs:
+    production's NativePaperInputs refreshes those reads at every collection, observed or not."""
+    case = chain.active.case
+    saved = latest.get("saved")
+    unmoved = case.owner._financial_coordinate() == latest.get("coordinate")
+    current = observation_current(
+        saved if type(saved) is PaperSaved else None,
+        RepositoryClock(case.owner).now_utc_ns(),
+        observation_facts_max_age_ns(case.runtime._settings),
+        unmoved=unmoved,
+    )
+    latest["reused"] = current
+    if current:
+        await _refresh_reads_as_production(chain, deadline)
+    else:
+        await _observe_market_as_production(chain, deadline, latest)
 
 
 async def _refresh_reads_as_production(chain: _ControlledManualChain, deadline: int) -> None:
@@ -3187,16 +3216,24 @@ async def _submit_or_preserve_refusal(
     # old against its 3 s bound in the intake collection). It is quiet again afterwards.
     case = chain.active.case
     await _resume_declared_peer(chain)
+    latest: dict[str, object] = {}
     try:
-        await _observe_market_as_production(chain, deadline)
-        # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation.
-        with retry_observation(partial(_observe_market_as_production, chain, deadline)):
+        await _observe_market_as_production(chain, deadline, latest)
+        # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation;
+        # OBSERVE-ONCE-PER-SUBMIT-20261121: the TX1 plan reuses the latest observation while its
+        # facts are within their limits.
+        with retry_observation(
+            partial(_observe_market_as_production, chain, deadline, latest),
+            before_tx1=partial(
+                _observe_market_unless_current_as_production, chain, deadline, latest
+            ),
+        ):
             await chain.intake.evaluate(
                 chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
             )
             # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
             # observation right before the engine's recheck (and before each of its re-reads).
-            await _observe_market_as_production(chain, deadline)
+            await _observe_market_as_production(chain, deadline, latest)
             report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     finally:
         case.peer_quiet[0] = True

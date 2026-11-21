@@ -13,12 +13,18 @@ from typing import TYPE_CHECKING, Never
 
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
-from trader.config.keys import EXEC_REPORT_WAIT_MS, REGISTERED_KEYS
+from trader.config.keys import (
+    EXEC_REPORT_WAIT_MS,
+    RECON_ACCOUNT_MAX_AGE_MS,
+    REGISTERED_KEYS,
+    RISK_GUARD_FACTS_MAX_AGE_MS,
+)
 from trader.execution.engine import ExecEngine, ExecTiming
 from trader.execution.intake import IntentIntake, OccupiedInstruments
 from trader.marketdata.events import EventSubscription, MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.risk.engine import retry_observation
+from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_inputs
@@ -68,6 +74,39 @@ def _registered(settings: Settings, name: str) -> int:
     if type(value) is not int or value <= 0:
         raise NativePaperExecutionUnavailable("PAPER_EXECUTION_REGISTERED_WAIT_REQUIRED")
     return value
+
+
+def observation_facts_max_age_ns(settings: Settings) -> int:
+    """The smallest unchanged age limit of the facts a MARKET observation supplies: its
+    financial cut's account graph, from which the native guard facts
+    (``risk.guard.facts_max_age_ms``) and the account state (``recon.account_max_age_ms``) are
+    derived. Marks, book tops, quality verdicts and funding are read live at every collection
+    and plan, never from the observation."""
+    return (
+        min(
+            _registered(settings, RISK_GUARD_FACTS_MAX_AGE_MS.name),
+            _registered(settings, RECON_ACCOUNT_MAX_AGE_MS.name),
+        )
+        * NS_PER_MS
+    )
+
+
+def observation_current(
+    saved: PaperSaved | None, now_utc_ns: int | None, max_age_ns: int, *, unmoved: bool
+) -> bool:
+    """OBSERVE-ONCE-PER-SUBMIT-20261121: whether the latest production observation still
+    supplies every fact within its unchanged age limit. Its facts are stamped at its MARKET
+    transition's corrected UTC (the cut). ``unmoved``: no financial FULL (a decision, fill or
+    expiry) followed it, so its cut is still the current one (a later decision's reservation is
+    caught up only by a new observation). Unknown time, no MARKET observation or a moved
+    financial coordinate: not current."""
+    return (
+        unmoved
+        and saved is not None
+        and saved.transition.operation == "MARKET"
+        and now_utc_ns is not None
+        and 0 <= now_utc_ns - saved.transition.utc_ns <= max_age_ns
+    )
 
 
 class _UnavailableLegacySettlement:
@@ -168,6 +207,7 @@ class NativePaperExecution:
         self._loop = asyncio.get_running_loop()
         self._clock, self._keys = parts.clock, parts.keys
         self._wait_ns = _registered(parts.settings, EXEC_REPORT_WAIT_MS.name) * NS_PER_MS
+        self._facts_max_age_ns = observation_facts_max_age_ns(parts.settings)
         self._lock = asyncio.Lock()
         self._wake = asyncio.Event()
         self._subscription: EventSubscription | None = None
@@ -181,6 +221,7 @@ class NativePaperExecution:
         self._dirty, self._observed_dirty = 0, -1
         self._last_error: BaseException | None = None
         self._last_market: PaperSaved | None = None
+        self._observed_coordinate: tuple[str, str | None] | None = None
         self._started, self._closed = False, False
         self._intake = IntentIntake(preview.risk)
         self._plans = NativePaperPlans(
@@ -401,8 +442,19 @@ class NativePaperExecution:
         else:
             result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
         self._last_market = result
+        self._observed_coordinate = self._repository._financial_coordinate()  # noqa: SLF001 -- Exact original native owner association.
         self._observed_dirty = dirty
         self._last_error = None
+
+    async def _observe_market_unless_current(self, deadline_ns: int) -> None:
+        """OBSERVE-ONCE-PER-SUBMIT-20261121: reuse the latest production observation while
+        every fact it supplies is within its unchanged age limit and no financial FULL followed
+        it; observe afresh otherwise. The TX1 read still judges every fact against its limit."""
+        repository = self._repository
+        unmoved = repository._financial_coordinate() == self._observed_coordinate  # noqa: SLF001 -- Exact original native owner association.
+        now = RepositoryClock(repository).now_utc_ns()
+        if not observation_current(self._last_market, now, self._facts_max_age_ns, unmoved=unmoved):
+            await self._observe_market(deadline_ns)
 
     def _admit(self, intent: TradeIntent, deadline_ns: int) -> None:
         self._current()
@@ -465,8 +517,12 @@ class NativePaperExecution:
             await self._observe_market(deadline_ns)
             # FRESH-FACTS-AT-RECHECK-20261121: every read the risk engine must take again (a
             # retry after a Stale commit, the recheck loop) first runs this same production
-            # observation, taken afresh.
-            with retry_observation(partial(self._observe_market, deadline_ns)):
+            # observation, taken afresh. OBSERVE-ONCE-PER-SUBMIT-20261121: the TX1 plan reuses
+            # the recheck's observation while its facts are within their limits.
+            with retry_observation(
+                partial(self._observe_market, deadline_ns),
+                before_tx1=partial(self._observe_market_unless_current, deadline_ns),
+            ):
                 await self._intake.evaluate(intent, self._occupancy.occupied(intent))
                 # The engine rechecks the answer against the CURRENT state, so it gets a fresh
                 # market observation (the same production step), not the facts of the

@@ -4098,7 +4098,11 @@ class PaperRepository:
             self._sync(writer, self._financial_scopes)
             return journal.capture_source(writer, cut)
 
-        return owner.call(initialize)
+        from trader import diag_prof as _dp  # noqa: PLC0415 -- DIAG
+        _t = _dp.now()
+        _r = owner.call(initialize)
+        _dp.lap('restart.initialize_native_risk', _t)
+        return _r
 
     def restore_native_risk(self) -> NativePaperRestoreData:
         """One off-loop actual paper.db capture, never a full ROOT per event."""
@@ -4124,7 +4128,11 @@ class PaperRepository:
             machine = self._capture_machine_pending(writer, digest)
             return NativePaperRestoreData(risk, source, digest, machine)
 
-        return self.owner.call(restore)
+        from trader import diag_prof as _dp  # noqa: PLC0415 -- DIAG
+        _t = _dp.now()
+        _r = self.owner.call(restore)
+        _dp.lap('restart.restore_native_risk', _t)
+        return _r
 
     def native_risk_source(self) -> NativePaperSourceV2:
         """Capture only actual audited economic/risk roots in the same Writer view."""

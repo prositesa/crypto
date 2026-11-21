@@ -4114,7 +4114,7 @@ class PaperRepository:
             self._sync(writer, self._financial_scopes)
             return journal.capture_source(writer, cut)
 
-        return owner.call(initialize)
+        return owner.call(_in_job_scope(initialize))
 
     def restore_native_risk(self) -> NativePaperRestoreData:
         """One off-loop actual paper.db capture, never a full ROOT per event."""
@@ -4140,7 +4140,7 @@ class PaperRepository:
             machine = self._capture_machine_pending(writer, digest)
             return NativePaperRestoreData(risk, source, digest, machine)
 
-        return self.owner.call(restore)
+        return self.owner.call(_in_job_scope(restore))
 
     def native_risk_source(self) -> NativePaperSourceV2:
         """Capture only actual audited economic/risk roots in the same Writer view."""

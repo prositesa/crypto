@@ -2968,6 +2968,7 @@ def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: 
             journal = journals[0]
             # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the O2 STEP follows the ECONOMIC publication
             # of the same FULL, whose re-saved cut no longer holds the released reservation.
+            assert journal.parent_publication_id is not None
             retired = dict(events)[journal.parent_publication_id]
             assert retired.operation == "ECONOMIC"
             assert retired.risk_codec == "UNCHANGED"

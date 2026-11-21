@@ -18,8 +18,10 @@ from tests.unit.risk.test_ceilings import _ceiling, _steps
 from tests.unit.sim import profile as sim_profile
 from trader.adapters.paper.state import capture_engine
 from trader_domain import paper_financial as financial
+from trader_domain import paper_ports
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
+from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.paper_native_flat import NativeFlatInstrumentGenesis
 from trader_domain.paper_ports import PaperState, PaperTransition
 from trader_domain.risk_intent import RiskBook
@@ -343,8 +345,9 @@ def test_original_final_strict_json_validation_runs_for_every_encode(
     assert observed == [(first, True), (second, True)]
 
 
-@pytest.mark.parametrize("native", [True, False])
-def test_original_derived_financial_cut_bytes_and_roundtrip_are_exact(native: bool) -> None:
+def _genesis_derive_args(
+    native: bool,
+) -> tuple[financial.PaperFinancialPolicy, PaperTransition, financial.PaperFinancialInputs]:
     policy = _policy(native=native)
     now = 1_800_000_000_000_000_000
     clock = ManualClock(now)
@@ -419,7 +422,46 @@ def test_original_derived_financial_cut_bytes_and_roundtrip_are_exact(native: bo
         day_openings=(),
         registered_authorities={},
     )
+    return policy, transition, inputs
+
+
+@pytest.mark.parametrize("native", [True, False])
+def test_original_derived_financial_cut_bytes_and_roundtrip_are_exact(native: bool) -> None:
+    policy, transition, inputs = _genesis_derive_args(native)
     cut = financial.derive_financial(policy, None, transition, inputs)
     original = _before_data(cut)
     assert financial.encode_financial(cut) == original
     assert financial.encode_financial(financial.decode_financial(original)) == original
+
+
+def test_derive_encodes_its_own_transition_and_policy_once_per_job(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """VALIDATE-AT-BOUNDARY-20261121: derive_financial uses the validated policy and transition
+    it is given; inside one job each is fully encoded once (RED if derive re-decodes a copy and
+    encodes that copy again), and the derived bytes stay those of the original codec."""
+    policy, transition, inputs = _genesis_derive_args(native=True)
+    transitions: list[PaperTransition] = []
+    roots: list[financial.PaperFinancialCut | financial.PaperFinancialPolicy] = []
+    full_transition = paper_ports._encode_transition_full
+    full_financial = financial._encode_financial_full
+
+    def counted_transition(value: PaperTransition) -> bytes:
+        transitions.append(value)
+        return full_transition(value)
+
+    def counted_financial(
+        value: financial.PaperFinancialCut | financial.PaperFinancialPolicy,
+    ) -> bytes:
+        roots.append(value)
+        return full_financial(value)
+
+    monkeypatch.setattr(paper_ports, "_encode_transition_full", counted_transition)
+    monkeypatch.setattr(financial, "_encode_financial_full", counted_financial)
+    with financial_job_scope():
+        cut = financial.derive_financial(policy, None, transition, inputs)
+    assert transitions == [transition]
+    policies = [value for value in roots if type(value) is financial.PaperFinancialPolicy]
+    assert len(policies) == 1
+    assert policies[0] is policy
+    assert financial.encode_financial(cut) == _before_data(cut)

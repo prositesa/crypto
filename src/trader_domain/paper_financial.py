@@ -58,7 +58,6 @@ from trader_domain.paper_ports import (
     PaperEngineRecord,
     PaperState,
     PaperTransition,
-    decode_transition,
     encode_state,
     encode_transition,
 )
@@ -1887,9 +1886,13 @@ def derive_financial(
     transition: PaperTransition,
     inputs: PaperFinancialInputs,
 ) -> PaperFinancialCut:
-    policy = PaperFinancialPolicy.model_validate_json(encode_financial(policy), strict=True)
+    # VALIDATE-AT-BOUNDARY-20261121: the policy and the transition are validated frozen models
+    # (the repository's loaded policy; the commit's decoded transition). Measured
+    # DIAG-PERSIST-8b539566-B: re-decoding copies of them cost a validate, a decode and two full
+    # encodes per derive, and every later use then encoded the copy again.
+    if type(policy) is not PaperFinancialPolicy or type(transition) is not PaperTransition:
+        raise FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_ROOT_REQUIRED")
     inputs = copy_financial_inputs(inputs)
-    transition = decode_transition(encode_transition(transition))
     _numbers(inputs)
     _genesis_exact(policy, transition)
     if inputs.utc_ns != transition.utc_ns:

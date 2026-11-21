@@ -105,7 +105,7 @@ class PaperMarket:
             or not verdict.gate_open
             or not verdict.book_judged
         ):
-            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('paper_verdict_refused fields=' + repr({n: getattr(verdict, n, '?') for n in ('status', 'provisional', 'excluded', 'gate_open', 'book_judged')}) + ' full=' + repr(verdict)[:1500]) + chr(10))  # DIAG (temporary, to be reverted)
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('paper_verdict_refused fields=' + repr({n: getattr(verdict, n, '?') for n in ('status', 'provisional', 'excluded', 'gate_open', 'book_judged')}) + ' nonpass=' + repr([(i.kind, i.state, i.status, i.reasons, i.evidence) for i in verdict.inputs if i.status is not VerdictStatus.PASS])[:1500]) + chr(10))  # DIAG (temporary, to be reverted)
             raise ValueError("Phase3 market verdict does not permit current Paper matching")
         if prior.mark_event_ms is not None and mark.event_ms < prior.mark_event_ms:
             raise ValueError("mark publication regressed across committed state")

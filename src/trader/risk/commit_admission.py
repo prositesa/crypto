@@ -211,6 +211,7 @@ def _global_refusal(
     if invalidated_at is not None and invalidated_at >= global_now.as_of_mono_ns:
         return "QUALITY_INVALIDATED"
     if global_now.ntc_codes or global_now.state not in _GATE_GLOBAL:
+        __import__('sys').stderr.write('DIAG global_no_trade state=' + repr(global_now.state) + ' ntc=' + repr(global_now.ntc_codes) + ' full=' + repr(global_now)[:1200] + chr(10))  # DIAG
         return "GLOBAL_NO_TRADE"
     return None
 

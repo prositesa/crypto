@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a4fd814b40f0bfeb7/_wf/pg-a9ab052d",
+ "label": "PATHNEXT-a9ab052d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-a9ab052d-B",
+  "--",
+  "tests/unit/brain/test_health.py",
+  "tests/unit/service/test_native_paper_ai_health.py",
+  "tests/unit/risk/test_ai_health_fallback.py",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_order_records.py::test_expired_never_sent_reservation_resaves_the_economic_cut",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-21T05:44:53Z",
+  "head": "a9ab052d124f0a901c2f5534474da71c3fd7f931",
+  "tree": "48f303351cf9b33435ebce9bbe61197a2d1515a3",
+  "status_porcelain": [],
+  "tracked_files": 2620,
+  "tracked_index_sha256": "0b204ae2b7c31d108d3e2396e30895b4c82c9c54f2f3ff6db51921bbdb274e03"
+ },
+ "after": {
+  "utc": "2026-11-21T05:50:29Z",
+  "head": "a9ab052d124f0a901c2f5534474da71c3fd7f931",
+  "tree": "48f303351cf9b33435ebce9bbe61197a2d1515a3",
+  "status_porcelain": [],
+  "tracked_files": 2620,
+  "tracked_index_sha256": "0b204ae2b7c31d108d3e2396e30895b4c82c9c54f2f3ff6db51921bbdb274e03"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PATHNEXT-a9ab052d-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

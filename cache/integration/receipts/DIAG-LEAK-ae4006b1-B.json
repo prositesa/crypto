@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a4fd814b40f0bfeb7/_wf/pg-leak",
+ "label": "DIAG-LEAK-ae4006b1-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-LEAK-ae4006b1-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-21T05:36:59Z",
+  "head": "ae4006b1a7ea09bf7fdf665cf530c6b95e7bcb2c",
+  "tree": "e1b0781344166cf3a4be19e29e554ea49f0160f3",
+  "status_porcelain": [],
+  "tracked_files": 2615,
+  "tracked_index_sha256": "f405b3388fd7a4deba27c545299aea5c5e53626950c758fa67bbf9124443fc05"
+ },
+ "after": {
+  "utc": "2026-11-21T05:41:01Z",
+  "head": "ae4006b1a7ea09bf7fdf665cf530c6b95e7bcb2c",
+  "tree": "e1b0781344166cf3a4be19e29e554ea49f0160f3",
+  "status_porcelain": [],
+  "tracked_files": 2615,
+  "tracked_index_sha256": "f405b3388fd7a4deba27c545299aea5c5e53626950c758fa67bbf9124443fc05"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph[1]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph[2]",
+  "RED DIAG-LEAK-ae4006b1-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

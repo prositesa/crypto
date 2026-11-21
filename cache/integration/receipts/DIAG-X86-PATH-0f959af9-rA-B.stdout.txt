@@ -1,0 +1,891 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -rA tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+..                                                                       [100%]
+==================================== PASSES ====================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+----------------------------- Captured stderr call -----------------------------
+DIAG 11458675.3 commit_submit kind=NativePaperWorkKind.STATE
+DIAG 11458675.6 job_enter kind=NativePaperWorkKind.STATE executable=False
+DIAG 11458675.6 job_checked
+DIAG 11458683.1 job_synced
+DIAG 11458783.2 job_full_committed
+DIAG 11458803.8 job_end
+DIAG 11458804.1 commit_call_returned
+DIAG 11462234.7 TEST obs1_start
+DIAG 11462495.9 obs_refresh_start
+DIAG 11462496.0 refresh_lock_wait
+DIAG 11462510.8 refresh_locked
+DIAG 11462551.0 refresh_loaded
+DIAG 11462582.3 refresh_prepared
+DIAG 11462583.9 refresh_persist_start cut_lag_ms=19.300369 cut_utc=1795240818999259598
+DIAG 11463053.0 refresh_persisted cut_lag_ms=488.41711
+DIAG 11463053.2 obs_refresh_end
+DIAG 11463061.5 TEST obs1_end
+DIAG 11463064.9 decide_enter
+DIAG 11463179.0 collect_read_start
+DIAG 11463184.2 collect_read_end
+DIAG 11463269.0 collect_guard selected=True reason= age_ms=641.962566 max_ms=3000.0 facts_as_of=1795240818999259598 now=1795240819641222164 now_lag_ms=62.409571 stage_a=True facts_type=PaperNativeGuardFacts
+DIAG 11463272.9 decide_collected now_lag_ms=66.344307
+DIAG 11463283.7 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11463283.8 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11463283.8 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11463283.9 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11463284.0 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11463284.0 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11463284.1 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11463284.1 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11463284.1 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11463284.1 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11463284.1 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11463287.0 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11463352.8 judge answer=APPROVED  judge_lag_ms=146.213354
+DIAG 11463465.3 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11463465.4 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11463465.4 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11463465.5 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11463465.5 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11463465.5 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11463465.5 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11463465.6 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11463465.6 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11463465.6 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11463465.6 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11463468.5 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11463685.1 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11463685.1 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11463685.1 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11463685.2 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11463685.2 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11463685.2 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11463685.3 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11463685.3 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11463685.3 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11463685.3 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11463685.3 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11463688.1 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11463824.3 decide_judged
+DIAG 11463825.0 increase attempt=1 step=_Unit answer=APPROVED 
+DIAG 11463825.0 settle_enter
+DIAG 11463879.5 commit_submit kind=NativePaperWorkKind.DECISION
+DIAG 11463879.8 job_enter kind=NativePaperWorkKind.DECISION executable=True
+DIAG 11464052.7 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11464052.7 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11464052.7 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11464052.8 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11464052.8 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11464052.8 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11464052.9 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11464052.9 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11464052.9 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11464052.9 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11464052.9 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11464055.9 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11464163.7 job_checked
+DIAG 11464178.6 job_synced
+DIAG 11464231.5 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11464231.6 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11464231.6 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11464231.6 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11464231.7 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11464231.7 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11464231.7 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11464231.7 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11464231.8 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11464231.8 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11464231.8 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11464235.1 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11464518.6 job_moment
+DIAG 11464526.3 FRESH-COMMIT _global_refusal:209 age_ms=661.319014 max_ms=3000.0 ok=True
+DIAG 11464526.4 FRESH-COMMIT _symbol_refusal:225 age_ms=661.319014 max_ms=3000.0 ok=True
+DIAG 11464526.4 FRESH-COMMIT _guard_refusal:273 age_ms=1954.705509 max_ms=3000.0 ok=True
+DIAG 11464526.4 FRESH-COMMIT _guard_refusal:275 age_ms=1322.855138 max_ms=3000.0 ok=True
+DIAG 11464526.5 FRESH-COMMIT _slippage_refusal:320 age_ms=184.490059 max_ms=4000.0 ok=True
+DIAG 11464526.5 ADMIT reason=None all=(None, None, None, None, None) valid_left_ms=13687.257057 moment_lag_ms=7.196128
+DIAG 11465166.0 job_full_committed
+DIAG 11465646.4 job_end
+DIAG 11465646.9 commit_call_returned
+DIAG 11465663.6 settle_returned outcome=Committed 
+DIAG 11465663.7 increase settled=APPROVED 
+DIAG 11465664.2 TEST intake_end answer=IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<S
+DIAG 11465664.5 TEST obs2_start
+DIAG 11465950.1 obs_refresh_start
+DIAG 11465950.5 refresh_lock_wait
+DIAG 11465964.6 refresh_locked
+DIAG 11466021.2 refresh_loaded
+DIAG 11466052.2 refresh_prepared
+DIAG 11466065.9 refresh_persist_start cut_lag_ms=31.233496 cut_utc=1795240822469263971
+DIAG 11466835.2 refresh_persisted cut_lag_ms=800.614455
+DIAG 11466835.5 obs_refresh_end
+DIAG 11466845.9 TEST submit_start
+DIAG 11467125.0 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11467125.1 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11467125.1 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11467125.2 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11467125.2 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11467125.3 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11467125.3 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11467125.3 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11467125.4 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11467125.4 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11467125.4 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11467128.6 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11467499.9 reread_enter
+DIAG 11467648.4 collect_read_start
+DIAG 11467653.5 collect_read_end
+DIAG 11467738.0 collect_guard selected=True reason= age_ms=1642.384743 max_ms=3000.0 facts_as_of=1795240822469263971 now=1795240824111648714 now_lag_ms=60.969013 stage_a=True facts_type=PaperNativeGuardFacts
+DIAG 11467742.3 reread_collected now_lag_ms=65.338616
+DIAG 11467742.4 redecide read=_Reading
+DIAG 11467991.0 redecide moved=False
+DIAG 11467991.8 recheck attempt=1 step=KEEP_PRIOR
+DIAG 11468277.4 obs_refresh_start
+DIAG 11468277.4 refresh_lock_wait
+DIAG 11468289.8 refresh_locked
+DIAG 11468334.3 refresh_loaded
+DIAG 11468366.8 refresh_prepared
+DIAG 11468381.9 refresh_persist_start cut_lag_ms=34.168763 cut_utc=1795240824782342390
+DIAG 11468942.1 refresh_persisted cut_lag_ms=594.370966
+DIAG 11468942.3 obs_refresh_end
+Current thread 0x00007922417fa6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007922427fc6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792241ffb6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007922437fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792243fff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792258d696c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079225956a6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792259d6b6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079225a56c6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792264e96380 [python] (most recent call first):
+  File "/work/src/trader_domain/canonical_json.py", line 159 in canonical_sha256
+  File "/work/src/trader_domain/risk_records.py", line 160 in content_hash
+  File "/work/src/trader_domain/risk_replay.py", line 990 in _hash_matches
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1066 in to_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1075 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1247 in _decode_decision_context_full
+  File "/work/src/trader_domain/risk_replay.py", line 1229 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 109 in once_by_bytes_detached
+  File "/work/src/trader_domain/risk_replay.py", line 1226 in decode_decision_context
+  File "/work/src/trader_domain/risk_replay.py", line 1264 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 146 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+DIAG 11469364.8 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11469364.8 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11469364.8 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11469364.9 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11469364.9 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11469364.9 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11469365.0 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11469365.0 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11469365.0 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11469365.0 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11469365.0 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11469368.3 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11470104.5 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11470104.6 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11470104.6 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11470104.6 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11470104.7 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11470104.7 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11470104.7 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11470104.8 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11470105.1 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11470105.1 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11470105.1 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11470109.1 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11470468.4 reread_enter
+DIAG 11470630.9 collect_read_start
+DIAG 11470636.1 collect_read_end
+DIAG 11470715.6 collect_guard selected=True reason= age_ms=2307.763675 max_ms=3000.0 facts_as_of=1795240824782342390 now=1795240827090106065 now_lag_ms=58.532668 stage_a=True facts_type=PaperNativeGuardFacts
+DIAG 11470719.5 reread_collected now_lag_ms=62.410619
+DIAG 11471229.9 FRESH-COMMIT _global_refusal:209 age_ms=696.763211 max_ms=3000.0 ok=True
+DIAG 11471230.0 FRESH-COMMIT _symbol_refusal:225 age_ms=696.763211 max_ms=3000.0 ok=True
+DIAG 11471230.0 RESTRICT reason=None valid_left_ms=7006.564569
+DIAG 11471304.6 FRESH-COMMIT _global_refusal:209 age_ms=769.547159 max_ms=3000.0 ok=True
+DIAG 11471304.7 FRESH-COMMIT _symbol_refusal:225 age_ms=769.547159 max_ms=3000.0 ok=True
+DIAG 11471304.8 RESTRICT reason=None valid_left_ms=6933.780644
+DIAG 11471379.9 FRESH-COMMIT _global_refusal:209 age_ms=843.435189 max_ms=3000.0 ok=True
+DIAG 11471380.0 FRESH-COMMIT _symbol_refusal:225 age_ms=843.435189 max_ms=3000.0 ok=True
+DIAG 11471380.1 RESTRICT reason=None valid_left_ms=6859.892506
+DIAG 11471478.7 FRESH-COMMIT _global_refusal:209 age_ms=947.288586 max_ms=3000.0 ok=True
+DIAG 11471478.8 FRESH-COMMIT _symbol_refusal:225 age_ms=947.288586 max_ms=3000.0 ok=True
+DIAG 11471478.9 RESTRICT reason=None valid_left_ms=6756.039068
+DIAG 11471556.9 FRESH-COMMIT _global_refusal:209 age_ms=1020.97591 max_ms=3000.0 ok=True
+DIAG 11471557.0 FRESH-COMMIT _symbol_refusal:225 age_ms=1020.97591 max_ms=3000.0 ok=True
+DIAG 11471557.1 RESTRICT reason=None valid_left_ms=6682.352263
+DIAG 11471642.3 FRESH-COMMIT _global_refusal:209 age_ms=1105.397573 max_ms=3000.0 ok=True
+DIAG 11471642.4 FRESH-COMMIT _symbol_refusal:225 age_ms=1105.397573 max_ms=3000.0 ok=True
+DIAG 11471642.5 RESTRICT reason=None valid_left_ms=6597.930263
+DIAG 11471742.3 FRESH-COMMIT _global_refusal:209 age_ms=1208.190724 max_ms=3000.0 ok=True
+DIAG 11471742.4 FRESH-COMMIT _symbol_refusal:225 age_ms=1208.190724 max_ms=3000.0 ok=True
+DIAG 11471742.5 RESTRICT reason=None valid_left_ms=6495.136902
+DIAG 11471813.9 FRESH-COMMIT _global_refusal:209 age_ms=1279.143331 max_ms=3000.0 ok=True
+DIAG 11471814.0 FRESH-COMMIT _symbol_refusal:225 age_ms=1279.143331 max_ms=3000.0 ok=True
+DIAG 11471814.1 RESTRICT reason=None valid_left_ms=6424.184439
+DIAG 11471888.2 FRESH-COMMIT _global_refusal:209 age_ms=1352.391126 max_ms=3000.0 ok=True
+DIAG 11471888.7 FRESH-COMMIT _symbol_refusal:225 age_ms=1352.391126 max_ms=3000.0 ok=True
+DIAG 11471888.8 RESTRICT reason=None valid_left_ms=6350.93698
+DIAG 11471963.6 FRESH-COMMIT _global_refusal:209 age_ms=1428.883409 max_ms=3000.0 ok=True
+DIAG 11471963.7 FRESH-COMMIT _symbol_refusal:225 age_ms=1428.883409 max_ms=3000.0 ok=True
+DIAG 11471963.8 RESTRICT reason=None valid_left_ms=6274.44432
+DIAG 11472036.4 FRESH-COMMIT _global_refusal:209 age_ms=1499.572785 max_ms=3000.0 ok=True
+DIAG 11472036.4 FRESH-COMMIT _symbol_refusal:225 age_ms=1499.572785 max_ms=3000.0 ok=True
+DIAG 11472036.5 RESTRICT reason=None valid_left_ms=6203.754851
+DIAG 11472113.1 FRESH-COMMIT _global_refusal:209 age_ms=1576.189153 max_ms=3000.0 ok=True
+DIAG 11472113.1 FRESH-COMMIT _symbol_refusal:225 age_ms=1576.189153 max_ms=3000.0 ok=True
+DIAG 11472113.2 RESTRICT reason=None valid_left_ms=6127.138806
+DIAG 11472224.3 commit_submit kind=NativePaperWorkKind.ENTRY
+DIAG 11472224.7 job_enter kind=NativePaperWorkKind.ENTRY executable=True
+DIAG 11472408.7 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11472408.8 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11472408.8 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11472408.8 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11472408.9 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11472409.0 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11472409.0 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11472409.0 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11472409.1 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11472409.1 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11472409.1 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11472412.3 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11472530.4 job_checked
+DIAG 11472548.0 job_synced
+DIAG 11472695.1 job_moment
+DIAG 11472703.2 FRESH-COMMIT _global_refusal:209 age_ms=514.860341 max_ms=3000.0 ok=True
+DIAG 11472703.4 FRESH-COMMIT _symbol_refusal:225 age_ms=514.860341 max_ms=3000.0 ok=True
+DIAG 11472703.4 RESTRICT reason=None valid_left_ms=5512.297159
+DIAG 11472770.7 job_full_committed
+DIAG 11472812.6 job_end
+DIAG 11472813.4 commit_call_returned
+DIAG 11474162.4 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11474162.5 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11474162.5 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11474162.6 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11474162.6 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11474162.6 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11474162.6 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11474162.6 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11474162.6 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11474162.6 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11474162.7 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11474165.6 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11474618.3 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11474618.6 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11474618.6 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11474618.6 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11474618.7 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11474618.7 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11474618.7 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11474618.7 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11474618.7 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11474618.7 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11474618.8 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11474622.1 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11475044.3 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11475044.3 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11475044.3 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11475044.4 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11475044.4 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11475044.4 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11475044.5 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11475044.5 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11475044.5 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11475044.5 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11475044.5 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11475047.5 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11475895.2 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11475895.3 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11475895.3 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11475895.4 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11475895.4 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11475895.4 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11475895.5 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11475895.5 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11475895.5 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11475895.5 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11475895.5 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11475898.9 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11476324.1 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11476324.2 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11476324.2 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11476324.3 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11476324.3 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11476324.3 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11476324.4 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11476324.4 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11476324.4 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11476324.4 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11476324.4 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11476327.6 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11476774.7 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11476774.7 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11476774.7 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11476774.8 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11476774.8 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11476774.8 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11476774.8 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11476774.9 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11476774.9 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11476774.9 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11476774.9 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11476777.8 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11477467.3 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11477468.6 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11477468.7 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11477468.9 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11477468.9 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11477468.9 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11477469.0 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11477469.0 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11477469.0 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11477469.2 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11477469.2 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11477478.2 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11477882.7 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11477882.8 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11477882.8 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11477882.9 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11477882.9 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11477883.0 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11477883.0 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11477883.0 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11477883.0 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11477883.1 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11477883.1 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11477886.1 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+DIAG 11478325.1 FRESH-JUDGE system:1326 age_ms=22.010767 max_ms=3000.0 ok=True
+DIAG 11478325.2 FRESH-JUDGE account:1362 age_ms=641.962566 max_ms=10000.0 ok=True
+DIAG 11478325.2 FRESH-JUDGE account:1370 age_ms=25.577744 max_ms=3000.0 ok=True
+DIAG 11478325.3 FRESH-JUDGE mappings:1429 age_ms=3880.222164 max_ms=3600000.0 ok=True
+DIAG 11478325.3 FRESH-JUDGE instrument:1456 age_ms=3891.780765 max_ms=3600000.0 ok=True
+DIAG 11478325.3 FRESH-JUDGE instrument:1494 age_ms=977.684299 max_ms=4000.0 ok=True
+DIAG 11478325.3 FRESH-JUDGE quality:1524 age_ms=855.591896 max_ms=3000.0 ok=True
+DIAG 11478325.4 FRESH-JUDGE quality:1532 age_ms=855.539903 max_ms=3000.0 ok=True
+DIAG 11478325.4 FRESH-JUDGE liquidity:1615 age_ms=150.222164 max_ms=4000.0 ok=True
+DIAG 11478325.4 FRESH-JUDGE liquidity:1624 age_ms=60.180821 max_ms=4000.0 ok=True
+DIAG 11478325.4 FRESH-JUDGE liquidity:1634 age_ms=145.353488 max_ms=5000.0 ok=True
+DIAG 11478328.6 FRESH-JUDGE guard:1681 age_ms=641.962566 max_ms=3000.0 ok=True
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+----------------------------- Captured stderr call -----------------------------
+DIAG 11484674.2 commit_submit kind=NativePaperWorkKind.STATE
+DIAG 11484674.4 job_enter kind=NativePaperWorkKind.STATE executable=False
+DIAG 11484674.5 job_checked
+DIAG 11484683.7 job_synced
+DIAG 11484766.3 job_full_committed
+DIAG 11484786.3 job_end
+DIAG 11484786.6 commit_call_returned
+DIAG 11488226.3 TEST obs1_start
+DIAG 11488496.5 obs_refresh_start
+DIAG 11488496.6 refresh_lock_wait
+DIAG 11488510.6 refresh_locked
+DIAG 11488550.2 refresh_loaded
+DIAG 11488582.1 refresh_prepared
+DIAG 11488583.6 refresh_persist_start cut_lag_ms=20.093755 cut_utc=1795240844996572129
+DIAG 11489246.5 refresh_persisted cut_lag_ms=682.918633
+DIAG 11489246.6 obs_refresh_end
+DIAG 11489255.2 TEST obs1_end
+DIAG 11489258.6 decide_enter
+DIAG 11489384.4 collect_read_start
+DIAG 11489389.6 collect_read_end
+DIAG 11489474.3 collect_guard selected=True reason= age_ms=849.458662 max_ms=3000.0 facts_as_of=1795240844996572129 now=1795240845846030791 now_lag_ms=61.269993 stage_a=True facts_type=PaperNativeGuardFacts
+DIAG 11489478.1 decide_collected now_lag_ms=65.086331
+DIAG 11489491.6 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11489491.7 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11489491.8 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11489491.8 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11489491.9 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11489491.9 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11489492.0 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11489492.1 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11489492.1 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11489492.2 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11489492.2 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11489495.8 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11489559.8 judge answer=APPROVED  judge_lag_ms=146.854101
+DIAG 11489673.3 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11489673.4 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11489673.4 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11489673.5 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11489673.5 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11489673.5 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11489673.6 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11489673.6 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11489673.6 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11489673.6 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11489673.6 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11489676.5 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11489893.9 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11489894.0 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11489894.0 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11489894.1 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11489894.1 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11489894.1 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11489894.2 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11489894.2 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11489894.2 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11489894.2 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11489894.2 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11489897.2 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11490039.3 decide_judged
+DIAG 11490039.9 increase attempt=1 step=_Unit answer=APPROVED 
+DIAG 11490040.1 settle_enter
+DIAG 11490089.6 commit_submit kind=NativePaperWorkKind.DECISION
+DIAG 11490090.0 job_enter kind=NativePaperWorkKind.DECISION executable=True
+DIAG 11490256.8 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11490256.9 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11490256.9 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11490257.0 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11490257.0 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11490257.0 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11490257.0 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11490257.1 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11490257.1 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11490257.1 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11490257.1 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11490260.4 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11490392.7 job_checked
+DIAG 11490416.5 job_synced
+DIAG 11490473.3 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11490473.3 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11490473.3 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11490473.4 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11490473.4 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11490473.4 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11490473.5 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11490473.5 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11490473.5 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11490473.5 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11490473.5 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11490476.7 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11490761.5 job_moment
+DIAG 11490769.0 FRESH-COMMIT _global_refusal:209 age_ms=396.875464 max_ms=3000.0 ok=True
+DIAG 11490769.1 FRESH-COMMIT _symbol_refusal:225 age_ms=396.875464 max_ms=3000.0 ok=True
+DIAG 11490769.1 FRESH-COMMIT _guard_refusal:273 age_ms=2198.884586 max_ms=3000.0 ok=True
+DIAG 11490769.1 FRESH-COMMIT _guard_refusal:275 age_ms=1358.28669 max_ms=3000.0 ok=True
+DIAG 11490769.2 FRESH-COMMIT _slippage_refusal:320 age_ms=376.205619 max_ms=4000.0 ok=True
+DIAG 11490769.2 ADMIT reason=None all=(None, None, None, None, None) valid_left_ms=13650.574076 moment_lag_ms=6.794217
+DIAG 11491370.3 job_full_committed
+DIAG 11491832.8 job_end
+DIAG 11491833.4 commit_call_returned
+DIAG 11491853.2 settle_returned outcome=Committed 
+DIAG 11491853.3 increase settled=APPROVED 
+DIAG 11491853.9 TEST intake_end answer=IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<S
+DIAG 11491854.2 TEST obs2_start
+DIAG 11492149.1 obs_refresh_start
+DIAG 11492149.4 refresh_lock_wait
+DIAG 11492163.0 refresh_locked
+DIAG 11492212.0 refresh_loaded
+DIAG 11492242.6 refresh_prepared
+DIAG 11492258.9 refresh_persist_start cut_lag_ms=33.459463 cut_utc=1795240848658473755
+DIAG 11493028.7 refresh_persisted cut_lag_ms=803.240384
+DIAG 11493028.9 obs_refresh_end
+DIAG 11493039.1 TEST submit_start
+DIAG 11493313.3 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11493313.4 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11493313.4 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11493313.5 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11493313.5 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11493313.5 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11493313.5 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11493313.5 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11493313.5 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11493313.5 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11493313.6 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11493316.8 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11493697.1 reread_enter
+DIAG 11493850.5 collect_read_start
+DIAG 11493855.7 collect_read_end
+DIAG 11493936.7 collect_guard selected=True reason= age_ms=1651.788206 max_ms=3000.0 facts_as_of=1795240848658473755 now=1795240850310261961 now_lag_ms=59.484107 stage_a=True facts_type=PaperNativeGuardFacts
+DIAG 11493940.4 reread_collected now_lag_ms=63.193713
+DIAG 11493940.5 redecide read=_Reading
+DIAG 11494348.4 redecide moved=False
+DIAG 11494349.0 recheck attempt=1 step=KEEP_PRIOR
+DIAG 11494642.1 obs_refresh_start
+DIAG 11494642.2 refresh_lock_wait
+DIAG 11494656.1 refresh_locked
+DIAG 11494703.7 refresh_loaded
+DIAG 11494734.2 refresh_prepared
+DIAG 11494746.9 refresh_persist_start cut_lag_ms=29.355293 cut_utc=1795240851150611556
+Current thread 0x0000792242ffd6c0 [Thread-96] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007922427fc6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792241ffb6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007922437fe6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/canonical_json.py", line 81 in _text
+  File "/work/src/trader_domain/canonical_json.py", line 120 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 128 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 135 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 128 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 135 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 128 in _plain
+  File "/work/src/trader_domain/canonical_json.py", line 148 in canonical_bytes
+  File "/work/src/trader_domain/risk_records.py", line 151 in canonical_json
+  File "/work/src/trader_domain/paper_ports.py", line 371 in decode_state
+  File "/work/src/trader/adapters/paper/venue.py", line 232 in _install
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2706 in account_economic_commit
+  File "/work/src/trader/store/repos/paper.py", line 4729 in apply
+  File "/work/src/trader/store/repos/paper.py", line 4737 in apply_job
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792243fff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792258d696c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079225a56c6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792259d6b6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079225956a6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000792264e96380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2993 in test_actual_manual_created_only_o2_after_original_horizon_expires
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+DIAG 11495315.3 refresh_persisted cut_lag_ms=597.707189
+DIAG 11495315.4 obs_refresh_end
+DIAG 11495763.0 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11495763.1 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11495763.1 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11495763.2 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11495763.2 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11495763.2 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11495763.3 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11495763.3 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11495763.3 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11495763.3 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11495763.3 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11495767.0 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11496406.7 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11496406.9 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11496406.9 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11496407.0 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11496407.1 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11496407.1 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11496407.1 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11496407.2 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11496407.2 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11496407.2 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11496407.4 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11496410.6 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11496785.6 reread_enter
+DIAG 11496946.0 collect_read_start
+DIAG 11496953.3 collect_read_end
+DIAG 11497029.7 collect_guard selected=True reason= age_ms=2255.702366 max_ms=3000.0 facts_as_of=1795240851150611556 now=1795240853406313922 now_lag_ms=56.443001 stage_a=True facts_type=PaperNativeGuardFacts
+DIAG 11497033.3 reread_collected now_lag_ms=60.019783
+DIAG 11497685.1 FRESH-COMMIT _global_refusal:209 age_ms=823.940691 max_ms=3000.0 ok=True
+DIAG 11497685.5 FRESH-COMMIT _symbol_refusal:225 age_ms=823.940691 max_ms=3000.0 ok=True
+DIAG 11497685.6 RESTRICT reason=None valid_left_ms=6757.517189
+DIAG 11497759.3 FRESH-COMMIT _global_refusal:209 age_ms=898.529448 max_ms=3000.0 ok=True
+DIAG 11497759.3 FRESH-COMMIT _symbol_refusal:225 age_ms=898.529448 max_ms=3000.0 ok=True
+DIAG 11497759.4 RESTRICT reason=None valid_left_ms=6682.928448
+DIAG 11497834.5 FRESH-COMMIT _global_refusal:209 age_ms=973.626 max_ms=3000.0 ok=True
+DIAG 11497834.6 FRESH-COMMIT _symbol_refusal:225 age_ms=973.626 max_ms=3000.0 ok=True
+DIAG 11497834.6 RESTRICT reason=None valid_left_ms=6607.831957
+DIAG 11497938.0 FRESH-COMMIT _global_refusal:209 age_ms=1077.723207 max_ms=3000.0 ok=True
+DIAG 11497938.1 FRESH-COMMIT _symbol_refusal:225 age_ms=1077.723207 max_ms=3000.0 ok=True
+DIAG 11497938.1 RESTRICT reason=None valid_left_ms=6503.735357
+DIAG 11498020.8 FRESH-COMMIT _global_refusal:209 age_ms=1155.401696 max_ms=3000.0 ok=True
+DIAG 11498020.9 FRESH-COMMIT _symbol_refusal:225 age_ms=1155.401696 max_ms=3000.0 ok=True
+DIAG 11498020.9 RESTRICT reason=None valid_left_ms=6426.056414
+DIAG 11498097.5 FRESH-COMMIT _global_refusal:209 age_ms=1238.645938 max_ms=3000.0 ok=True
+DIAG 11498097.6 FRESH-COMMIT _symbol_refusal:225 age_ms=1238.645938 max_ms=3000.0 ok=True
+DIAG 11498097.6 RESTRICT reason=None valid_left_ms=6342.811862
+DIAG 11498195.5 FRESH-COMMIT _global_refusal:209 age_ms=1333.925484 max_ms=3000.0 ok=True
+DIAG 11498195.6 FRESH-COMMIT _symbol_refusal:225 age_ms=1333.925484 max_ms=3000.0 ok=True
+DIAG 11498195.6 RESTRICT reason=None valid_left_ms=6247.532472
+DIAG 11498272.1 FRESH-COMMIT _global_refusal:209 age_ms=1407.217653 max_ms=3000.0 ok=True
+DIAG 11498272.2 FRESH-COMMIT _symbol_refusal:225 age_ms=1407.217653 max_ms=3000.0 ok=True
+DIAG 11498272.3 RESTRICT reason=None valid_left_ms=6174.240477
+DIAG 11498347.3 FRESH-COMMIT _global_refusal:209 age_ms=1484.890385 max_ms=3000.0 ok=True
+DIAG 11498347.3 FRESH-COMMIT _symbol_refusal:225 age_ms=1484.890385 max_ms=3000.0 ok=True
+DIAG 11498347.4 RESTRICT reason=None valid_left_ms=6096.56756
+DIAG 11498418.0 FRESH-COMMIT _global_refusal:209 age_ms=1558.423723 max_ms=3000.0 ok=True
+DIAG 11498418.1 FRESH-COMMIT _symbol_refusal:225 age_ms=1558.423723 max_ms=3000.0 ok=True
+DIAG 11498418.2 RESTRICT reason=None valid_left_ms=6023.034092
+DIAG 11498495.5 FRESH-COMMIT _global_refusal:209 age_ms=1631.039824 max_ms=3000.0 ok=True
+DIAG 11498495.9 FRESH-COMMIT _symbol_refusal:225 age_ms=1631.039824 max_ms=3000.0 ok=True
+DIAG 11498496.3 RESTRICT reason=None valid_left_ms=5950.418077
+DIAG 11498574.9 FRESH-COMMIT _global_refusal:209 age_ms=1709.159116 max_ms=3000.0 ok=True
+DIAG 11498575.0 FRESH-COMMIT _symbol_refusal:225 age_ms=1709.159116 max_ms=3000.0 ok=True
+DIAG 11498575.1 RESTRICT reason=None valid_left_ms=5872.298775
+DIAG 11498678.6 commit_submit kind=NativePaperWorkKind.ENTRY
+DIAG 11498679.0 job_enter kind=NativePaperWorkKind.ENTRY executable=True
+DIAG 11498862.8 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11498862.9 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11498862.9 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11498863.0 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11498863.0 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11498863.0 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11498863.1 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11498863.1 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11498863.1 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11498863.1 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11498863.1 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11498866.6 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11498978.8 job_checked
+DIAG 11498995.7 job_synced
+DIAG 11499144.2 job_moment
+DIAG 11499152.4 FRESH-COMMIT _global_refusal:209 age_ms=500.107641 max_ms=3000.0 ok=True
+DIAG 11499152.5 FRESH-COMMIT _symbol_refusal:225 age_ms=500.107641 max_ms=3000.0 ok=True
+DIAG 11499152.6 RESTRICT reason=None valid_left_ms=5267.830426
+DIAG 11499216.4 job_full_committed
+DIAG 11499259.0 job_end
+DIAG 11499259.7 commit_call_returned
+DIAG 11519713.8 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11519713.9 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11519713.9 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11519714.0 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11519714.0 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11519714.0 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11519714.0 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11519714.1 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11519714.1 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11519714.1 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11519714.1 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11519717.4 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11520129.6 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11520129.7 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11520129.7 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11520129.8 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11520129.8 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11520129.9 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11520129.9 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11520130.0 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11520130.0 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11520130.0 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11520130.0 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11520133.5 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11520561.6 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11520561.7 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11520561.7 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11520561.8 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11520561.8 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11520561.8 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11520561.8 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11520561.8 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11520561.8 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11520561.9 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11520561.9 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11520565.3 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11521253.2 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11521253.3 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11521253.3 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11521253.3 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11521253.4 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11521253.4 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11521253.4 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11521253.4 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11521253.4 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11521253.4 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11521253.5 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11521256.2 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11521643.6 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11521643.7 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11521643.7 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11521643.8 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11521643.8 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11521643.8 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11521643.9 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11521643.9 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11521643.9 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11521643.9 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11521643.9 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11521647.1 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11522186.4 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11522186.6 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11522186.7 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11522186.7 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11522186.7 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11522186.8 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11522186.8 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11522186.8 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11522186.8 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11522186.8 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11522186.8 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11522189.7 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11522869.4 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11522869.5 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11522869.5 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11522869.6 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11522869.6 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11522869.6 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11522869.6 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11522869.6 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11522869.7 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11522869.7 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11522869.7 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11522873.6 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11523273.2 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11523273.3 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11523273.3 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11523273.3 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11523273.4 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11523273.4 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11523273.4 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11523273.4 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11523273.4 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11523273.4 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11523273.4 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11523276.3 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+DIAG 11523688.2 FRESH-JUDGE system:1326 age_ms=22.77899 max_ms=3000.0 ok=True
+DIAG 11523688.3 FRESH-JUDGE account:1362 age_ms=849.458662 max_ms=10000.0 ok=True
+DIAG 11523688.3 FRESH-JUDGE account:1370 age_ms=26.361406 max_ms=3000.0 ok=True
+DIAG 11523688.4 FRESH-JUDGE mappings:1429 age_ms=4103.030791 max_ms=3600000.0 ok=True
+DIAG 11523688.4 FRESH-JUDGE instrument:1456 age_ms=4115.179287 max_ms=3600000.0 ok=True
+DIAG 11523688.4 FRESH-JUDGE instrument:1494 age_ms=69.657989 max_ms=4000.0 ok=True
+DIAG 11523688.4 FRESH-JUDGE quality:1524 age_ms=52.333553 max_ms=3000.0 ok=True
+DIAG 11523688.4 FRESH-JUDGE quality:1532 age_ms=52.327972 max_ms=3000.0 ok=True
+DIAG 11523688.5 FRESH-JUDGE liquidity:1615 age_ms=163.030791 max_ms=4000.0 ok=True
+DIAG 11523688.5 FRESH-JUDGE liquidity:1624 age_ms=238.294433 max_ms=4000.0 ok=True
+DIAG 11523688.5 FRESH-JUDGE liquidity:1634 age_ms=157.780682 max_ms=5000.0 ok=True
+DIAG 11523691.5 FRESH-JUDGE guard:1681 age_ms=849.458662 max_ms=3000.0 ok=True
+=========================== short test summary info ============================
+PASSED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+PASSED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+2 passed in 78.71s (0:01:18)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T05:58:49.041834+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 294804, "steps": {"snapshot": {"exit": 0, "seconds": 71.2, "tail": "{\"files\": 2616, \"directories\": 203, \"skipped\": 0}", "files": 2616, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 81.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-X86-PATH-0f959af9-rA-B: pytest-B

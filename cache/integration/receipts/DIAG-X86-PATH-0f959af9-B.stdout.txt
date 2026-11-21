@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+..                                                                       [100%]
+2 passed in 82.82s (0:01:22)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T05:55:27.751548+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 292764, "steps": {"snapshot": {"exit": 0, "seconds": 85.7, "tail": "{\"files\": 2616, \"directories\": 203, \"skipped\": 0}", "files": 2616, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 85.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-X86-PATH-0f959af9-B: pytest-B

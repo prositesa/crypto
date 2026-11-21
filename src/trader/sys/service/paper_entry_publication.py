@@ -120,20 +120,14 @@ class NativePaperEntryPublication:
         ):
             raise InvalidCommit("PAPER_ENTRY_CURRENT_PUBLICATION_OWNER_CHANGED")
         _RUNTIME.store(owner.runtime)
-        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-        _dg.mark("commit_async_start")  # DIAG
         capture = _prepared_capture(prepared)
         capture.check(current=True)
-        _dg.mark("commit_async_checked")  # DIAG
         approval = capture.known.answer.approval
         if approval is None:
             raise InvalidCommit("PAPER_ENTRY_RETAINED_APPROVAL_REQUIRED")
         metadata = _entry_plan_metadata()
         stage = metadata.take(owner.plans, engine, approval, record, deadline_ns=deadline_ns)
-        _dg.mark("commit_async_taken")  # DIAG
         loan = _claim_native_paper_entry(prepared, stage)
-        _dg.mark("commit_async_claimed")  # DIAG
         if loan.capture.repository is not owner.repository or loan.capture.engine is not owner.risk:
             raise InvalidCommit("PAPER_ENTRY_PREPARATION_PUBLICATION_OWNER_CHANGED")
         # The repository verifies actual original Store return +FULL registry,

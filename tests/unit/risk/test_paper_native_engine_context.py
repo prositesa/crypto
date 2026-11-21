@@ -198,7 +198,9 @@ def test_native_engine_record_and_stage_a_bind_same_cut_without_publication(
     answer = evaluate(*case)
     assert answer.approval is not None
     assert verify_approval(*case, answer)
-    record, binding = engine._record_of(intent, view, derived, policy, answer, snapshot.stamp)
+    record, binding, _context = engine._record_of(
+        intent, view, derived, policy, answer, snapshot.stamp
+    )
     assert binding is not None
     context = decode_decision_context(
         binding.context_bytes, expected_context_hash=binding.context_hash

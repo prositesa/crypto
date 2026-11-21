@@ -3411,23 +3411,6 @@ class PaperRepository:
             # receipt/context's original replay is verified once and reused; the scope's
             # entries are discarded when the job returns.
             with _publish_job_replay_scope():
-                if work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001 DIAG
-                    import cProfile  # noqa: PLC0415 DIAG
-                    import io  # noqa: PLC0415 DIAG
-                    import pstats  # noqa: PLC0415 DIAG
-                    import sys as _dsys  # noqa: PLC0415 DIAG
-
-                    _prof = cProfile.Profile()  # DIAG
-                    _prof.enable()  # DIAG
-                    try:  # DIAG
-                        return publish(writer)
-                    finally:  # DIAG
-                        _prof.disable()
-                        _out = io.StringIO()
-                        _st = pstats.Stats(_prof, stream=_out)
-                        _st.sort_stats("cumulative").print_stats(70)
-                        _st.sort_stats("tottime").print_stats(35)
-                        _dsys.stderr.write("DIAGPROF\n" + _out.getvalue() + "DIAGPROF-END\n")
                 return publish(writer)
 
         result = owner.call(publish_job)

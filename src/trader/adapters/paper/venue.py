@@ -731,8 +731,11 @@ class PaperVenue:
         stays with the next committed operation. With a financial owner every refresh still
         commits: it is that owner's clock tick.
         """
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('refresh_lock_wait') + chr(10))  # DIAG (temporary, to be reverted)
         async with _economic_lock(self):
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('refresh_locked') + chr(10))  # DIAG (temporary, to be reverted)
             before = await self._load()
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('refresh_loaded') + chr(10))  # DIAG (temporary, to be reverted)
             if before is None:
                 before = await self._genesis(self._clock())
             # A2-CLOCK-AT-READ-20261120: the operation clock is taken after every await, in
@@ -742,6 +745,7 @@ class PaperVenue:
             clock = self._clock()
             plan = self._plan(before, clock)
             cores, records = self._prepare(before, clock, plan)
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('refresh_prepared') + chr(10))  # DIAG (temporary, to be reverted)
             if (
                 self.financial_store is None
                 and self._saved is not None
@@ -752,7 +756,8 @@ class PaperVenue:
             revision = 0 if self._saved is None else self._saved.revision
             identity = f"MARKET:{revision}:{clock.now_utc_ns()}"
             digest = sha256(encode_state(before)).hexdigest()
-            return await self._persist(
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('refresh_persist_start cut_lag_ms=' + str((__import__('time').time_ns() - int(identity.rsplit(':', 1)[1])) / 1e6) + ' cut_utc=' + identity.rsplit(':', 1)[1]) + chr(10))  # DIAG (temporary, to be reverted)
+            _diag_saved = await self._persist(  # DIAG (temporary, to be reverted)
                 before,
                 cores,
                 records,
@@ -767,6 +772,8 @@ class PaperVenue:
                     contexts=before.contexts,
                 ),
             )
+            __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('refresh_persisted cut_lag_ms=' + str((__import__('time').time_ns() - int(identity.rsplit(':', 1)[1])) / 1e6)) + chr(10))  # DIAG (temporary, to be reverted)
+            return _diag_saved  # DIAG (temporary, to be reverted)
 
     def _classified[T](
         self, outcome: ClassifiedWriteOutcome, cause: str, snapshot: T | None = None

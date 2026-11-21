@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_entry_context_once.py
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_an_entry_reads_the_validated_context_and_never_replays __________
+tests/unit/risk/test_entry_context_once.py:54: in test_an_entry_reads_the_validated_context_and_never_replays
+    assert calls == ["bound:B"]
+E   AssertionError: assert ['replay:B:R1:A'] == ['bound:B']
+E     
+E     At index 0 diff: 'replay:B:R1:A' != 'bound:B'
+E     
+E     Full diff:
+E       [
+E     -     'bound:B',
+E     +     'replay:B:R1:A',
+E       ]
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_entry_context_once.py::test_an_entry_reads_the_validated_context_and_never_replays
+1 failed, 2 passed in 1.13s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T19:55:21.326611+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124600, "steps": {"snapshot": {"exit": 0, "seconds": 95.7, "tail": "{\"files\": 2628, \"directories\": 203, \"skipped\": 0}", "files": 2628, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_entry_context_once.py::test_an_entry_reads_the_validated_context_and_never_replays", "kind": "failed", "fingerprint": "8ca4a55e60c0bcae9c72726824e9ec9aed7c204f74869cc6a289729d71ce4b4c", "lines": ["E   AssertionError: assert ['replay:B:R1:A'] == ['bound:B']", "E", "E     At index 0 diff: 'replay:B:R1:A' != 'bound:B'", "E", "E     Full diff:", "E       [", "E     -     'bound:B',", "E     +     'replay:B:R1:A',", "E       ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_entry_context_once.py::test_an_entry_reads_the_validated_context_and_never_replays
+RED MUTANT-ENTRYCTX-63260ee7-B: pytest-B: 2 finding(s)

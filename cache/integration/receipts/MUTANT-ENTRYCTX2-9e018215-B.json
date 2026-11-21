@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a26ffe372f6417caa/_wf/pg-9e018215",
+ "label": "MUTANT-ENTRYCTX2-9e018215-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-ENTRYCTX2-9e018215-B",
+  "--",
+  "tests/unit/risk/test_entry_context_once.py"
+ ],
+ "before": {
+  "utc": "2026-11-21T20:11:56Z",
+  "head": "9e018215ade3f8f60c19b0de3d535a3b4fb81f5b",
+  "tree": "90fac54862f5e2175c7a1348cd44a4c16c14c5b9",
+  "status_porcelain": [],
+  "tracked_files": 2627,
+  "tracked_index_sha256": "3efc0541955076a35434c4cfbeca54594a67c8f81619ab5868f407be279d6e07"
+ },
+ "after": {
+  "utc": "2026-11-21T20:13:34Z",
+  "head": "9e018215ade3f8f60c19b0de3d535a3b4fb81f5b",
+  "tree": "90fac54862f5e2175c7a1348cd44a4c16c14c5b9",
+  "status_porcelain": [],
+  "tracked_files": 2627,
+  "tracked_index_sha256": "3efc0541955076a35434c4cfbeca54594a67c8f81619ab5868f407be279d6e07"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/risk/test_entry_context_once.py::test_a_retained_entry_prepares_with_the_validated_context_and_never_replays",
+  "  - failed: tests/unit/risk/test_entry_context_once.py::test_a_decision_work_decodes_its_unit_bytes_once",
+  "RED MUTANT-ENTRYCTX2-9e018215-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

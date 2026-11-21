@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_entry_context_once.py
+...FF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_a_retained_entry_prepares_with_the_validated_context_and_never_replays __
+tests/unit/risk/test_entry_context_once.py:109: in test_a_retained_entry_prepares_with_the_validated_context_and_never_replays
+    result = prepare_native_paper_entry(before, known, record, event, source, parent=parent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:827: in prepare_native_paper_entry
+    context = _replayed_context(held.context, held.records[-1], held.answer)  # MUTANT M1
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/test_entry_context_once.py:101: in replay
+    raise AssertionError
+E   AssertionError
+_______________ test_a_decision_work_decodes_its_unit_bytes_once _______________
+tests/unit/risk/test_entry_context_once.py:133: in test_a_decision_work_decodes_its_unit_bytes_once
+    assert decoded == [b"U"]
+E   AssertionError: assert [b'U', b'U'] == [b'U']
+E     
+E     Left contains one more item: b'U'
+E     
+E     Full diff:
+E       [
+E           b'U',
+E     +     b'U',
+E       ]
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_entry_context_once.py::test_a_retained_entry_prepares_with_the_validated_context_and_never_replays
+FAILED tests/unit/risk/test_entry_context_once.py::test_a_decision_work_decodes_its_unit_bytes_once
+2 failed, 3 passed in 6.88s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T20:12:01.065576+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 164920, "steps": {"snapshot": {"exit": 0, "seconds": 81.8, "tail": "{\"files\": 2628, \"directories\": 203, \"skipped\": 0}", "files": 2628, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_entry_context_once.py::test_a_retained_entry_prepares_with_the_validated_context_and_never_replays", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/unit/risk/test_entry_context_once.py::test_a_decision_work_decodes_its_unit_bytes_once", "kind": "failed", "fingerprint": "9989defcee47f066fa12d0ce8767e2016d2af5e368112296234c2c84499f90ea", "lines": ["E   AssertionError: assert [b'U', b'U'] == [b'U']", "E", "E     Left contains one more item: b'U'", "E", "E     Full diff:", "E       [", "E           b'U',", "E     +     b'U',", "E       ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_entry_context_once.py::test_a_retained_entry_prepares_with_the_validated_context_and_never_replays
+  - failed: tests/unit/risk/test_entry_context_once.py::test_a_decision_work_decodes_its_unit_bytes_once
+RED MUTANT-ENTRYCTX2-9e018215-B: pytest-B: 3 finding(s)

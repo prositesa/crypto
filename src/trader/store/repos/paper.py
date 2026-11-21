@@ -2275,46 +2275,37 @@ class PaperRepository:
                 order_evidence_json=canonical_bytes(note["evidence"]).decode("ascii"),
                 plan_origin_json=None,
             )
-            retired_replayed = False
-            try:
-                with writer.transaction():
-                    work.check(caller=False)
-                    if (
-                        self._fingerprint(writer) != before
-                        or self.owner is not owner
-                        or self.financial is not financial
-                        or owner.clock is not clock
-                        or self._risk_publication is not current
-                        or self._financial_cut is not cut
-                    ):
-                        raise RepositoryConflictError(
-                            "PAPER_JOURNAL_CAPTURE_CHANGED_BEFORE_EFFECT"
-                        )
-                    publish_cut = cut
-                    if step is not None and calculated.after is not None:
-                        # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the O2 STEP (NOT_SENT or
-                        # RESTART_NO_TX2) releases a never-sent reservation; the saved cut
-                        # drops its margin in this same FULL unit.
-                        retired_replayed = True
-                        economic, publish_cut = self._retire_reservation_economic(
-                            writer, step, calculated.after.books[RiskBook.PAPER].ledger
-                        )
-                        value = _after_retired_economic(value, economic, publish_cut)
-                    if journal.append_records_pending(writer, value):
-                        raise RepositoryConflictError("PAPER_JOURNAL_CANNOT_APPEND_RISK_RECORD")
-                    publication_id = journal.publish_pending(writer, value, publish_cut)
-                    machine_after = journal.preview_machine(value)
-                    checkpoint = native_paper_machine_snapshot_type()(
-                        publication_id,
-                        digest if step is None else sha256(step).hexdigest(),
-                        machine_after.dispatches,
-                        machine_after.orders,
-                        machine_after.dispatch_states,
+            with writer.transaction():
+                work.check(caller=False)
+                if (
+                    self._fingerprint(writer) != before
+                    or self.owner is not owner
+                    or self.financial is not financial
+                    or owner.clock is not clock
+                    or self._risk_publication is not current
+                    or self._financial_cut is not cut
+                ):
+                    raise RepositoryConflictError("PAPER_JOURNAL_CAPTURE_CHANGED_BEFORE_EFFECT")
+                publish_cut = cut
+                if step is not None and calculated.after is not None:
+                    # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the O2 STEP (NOT_SENT or
+                    # RESTART_NO_TX2) releases a never-sent reservation; the saved cut drops
+                    # its margin in this same FULL unit.
+                    economic, publish_cut = self._retire_reservation_economic(
+                        writer, step, calculated.after.books[RiskBook.PAPER].ledger
                     )
-            except BaseException:
-                if retired_replayed:
-                    self._drop_replay_after_failed_full()
-                raise
+                    value = _after_retired_economic(value, economic, publish_cut)
+                if journal.append_records_pending(writer, value):
+                    raise RepositoryConflictError("PAPER_JOURNAL_CANNOT_APPEND_RISK_RECORD")
+                publication_id = journal.publish_pending(writer, value, publish_cut)
+                machine_after = journal.preview_machine(value)
+                checkpoint = native_paper_machine_snapshot_type()(
+                    publication_id,
+                    digest if step is None else sha256(step).hexdigest(),
+                    machine_after.dispatches,
+                    machine_after.orders,
+                    machine_after.dispatch_states,
+                )
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
             self._trust = None
@@ -3257,7 +3248,6 @@ class PaperRepository:
                         else None
                     ),
                 )
-                retired_replayed = False
                 try:
                     with writer.transaction():
                         work.check(caller=False)
@@ -3326,15 +3316,10 @@ class PaperRepository:
                         if work._kind is NativePaperWorkKind.EXPIRY:  # noqa: SLF001
                             # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the expired never-sent
                             # reservation leaves the saved cut in this same FULL unit.
-                            retired_replayed = True
                             economic, publish_cut = self._retire_reservation_economic(
                                 writer, raw, calculated.after.books[RiskBook.PAPER].ledger
                             )
                             value = _after_retired_economic(value, economic, publish_cut)
-                            # The same-transaction replay is this Writer's verified prefix now.
-                            trusted = self._trust
-                            if trusted is not None:
-                                before = trusted.fingerprint
                         sequences = journal.append_records_pending(writer, value)
                         value = value.model_copy(update={"risk_audit_sequences": sequences})
                         publication_id = journal.publish_pending(writer, value, publish_cut)
@@ -3348,10 +3333,6 @@ class PaperRepository:
                         )
                 except _CommitAdmissionStale:
                     return stale()
-                except BaseException:
-                    if retired_replayed:
-                        self._drop_replay_after_failed_full()
-                    raise
                 # Context return proves actual FULL. Issue/account BEFORE any
                 # fallible replay, caller observation, expiry or cancellation.
                 receipt = _issue_native_paper_commit(
@@ -4386,10 +4367,12 @@ class PaperRepository:
         )
         inputs = cut.inputs.model_copy(update={"reservation_ledger": ledger})
         _saved, known = self._commit_pending(writer, transition, inputs)
-        # Same-transaction replay of exactly these own rows (commit()'s trust extension).
+        # Same-transaction replay of exactly these own rows (commit()'s trust extension) ...
         self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
         self._known.update(known)
         self._sync(writer, self._financial_scopes)
+        # ... which never stays trusted: committed or rolled back, the next sync replays fully.
+        self._trust = None
         current, retired = self._risk_publication, self._financial_cut
         if (
             current is None
@@ -4399,12 +4382,6 @@ class PaperRepository:
         ):
             raise RepositoryConflictError("PAPER_RESERVATION_RETIRED_ECONOMIC_PAIR_REQUIRED")
         return current, retired
-
-    def _drop_replay_after_failed_full(self) -> None:
-        """A rolled-back FULL must not leave a same-transaction replay trusted."""
-        self._trust = None
-        if self._risk is not None:
-            self._risk.invalidate_primary_effect_index()
 
     def _commit_pending(
         self,

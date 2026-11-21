@@ -740,14 +740,8 @@ class PaperVenue:
             # read sees can be newer than it (a clock taken before an awaited Store read was
             # ~0.46 s older than the live view and refused its newer top/contract prices).
             clock = self._clock()
-            _diag_c = __import__("time").perf_counter_ns()  # DIAG (temporary, to be reverted)
             plan = self._plan(before, clock)
             cores, records = self._prepare(before, clock, plan)
-            __import__("sys").stderr.write(
-                "DIAG-LAT-OBS prepare_ms="
-                + str((__import__("time").perf_counter_ns() - _diag_c) / 1e6)
-                + chr(10)
-            )  # DIAG
             if (
                 self.financial_store is None
                 and self._saved is not None
@@ -758,7 +752,7 @@ class PaperVenue:
             revision = 0 if self._saved is None else self._saved.revision
             identity = f"MARKET:{revision}:{clock.now_utc_ns()}"
             digest = sha256(encode_state(before)).hexdigest()
-            _diag_saved = await self._persist(
+            return await self._persist(
                 before,
                 cores,
                 records,
@@ -773,12 +767,6 @@ class PaperVenue:
                     contexts=before.contexts,
                 ),
             )
-            __import__("sys").stderr.write(
-                "DIAG-LAT-OBS cut_to_saved_ms="
-                + str((__import__("time").perf_counter_ns() - _diag_c) / 1e6)
-                + chr(10)
-            )  # DIAG
-            return _diag_saved
 
     def _classified[T](
         self, outcome: ClassifiedWriteOutcome, cause: str, snapshot: T | None = None

@@ -3075,40 +3075,7 @@ class PaperRepository:
                     raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
                 configured.check_executable(work)
             before = self._fingerprint(writer)
-            import cProfile as _cp  # noqa: PLC0415 -- DIAG (temporary, to be reverted)
-            import io as _io  # noqa: PLC0415
-            import pstats as _ps  # noqa: PLC0415
-
-            _diag_prof = _cp.Profile()
-            _diag_s = __import__("time").perf_counter_ns()
-            try:
-                _diag_prof.enable()
-            except ValueError:
-                _diag_prof = None
-            _diag_inc = self._trusted(writer, before)
             self._sync(writer, self._financial_scopes)
-            if _diag_prof is not None:
-                _diag_prof.disable()
-                _out = _io.StringIO()
-                _ps.Stats(_diag_prof, stream=_out).sort_stats("cumulative").print_stats(
-                    "/work/src/", 22
-                )
-                _body = [
-                    ln[:190]
-                    for ln in _out.getvalue().splitlines()
-                    if "/work/src/" in ln or "function calls" in ln
-                ]
-                __import__("sys").stderr.write(
-                    "DIAG-LAT-SYNC "
-                    + str(work._kind)
-                    + " incremental="
-                    + str(_diag_inc)
-                    + " ms="
-                    + str((__import__("time").perf_counter_ns() - _diag_s) / 1e6)
-                    + chr(10)
-                    + chr(10).join(_body)
-                    + chr(10)
-                )
             trusted = self._trust
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
@@ -4750,53 +4717,9 @@ class PaperRepository:
                 methods["account_economic_commit"](source, self, economic, receipt, writer)
             return saved
 
-        _diag_t0 = __import__("time").perf_counter_ns()  # DIAG (temporary, to be reverted)
-
-        def _diag_apply(writer: WriterConnection) -> PaperSaved:  # DIAG
-            import cProfile as _cp  # noqa: PLC0415
-            import io as _io  # noqa: PLC0415
-            import pstats as _ps  # noqa: PLC0415
-
-            prof = _cp.Profile()
-            start = __import__("time").perf_counter_ns()
-            try:
-                prof.enable()
-            except ValueError:
-                prof = None
-            try:
-                return apply(writer)
-            finally:
-                if prof is not None:
-                    prof.disable()
-                    out = _io.StringIO()
-                    _ps.Stats(prof, stream=out).sort_stats("cumulative").print_stats(
-                        "/work/src/", 28
-                    )
-                    body = [
-                        ln[:190]
-                        for ln in out.getvalue().splitlines()
-                        if "/work/src/" in ln or "function calls" in ln
-                    ]
-                    __import__("sys").stderr.write(
-                        "DIAG-LAT-APPLY "
-                        + proposed.operation
-                        + " ms="
-                        + str((__import__("time").perf_counter_ns() - start) / 1e6)
-                        + chr(10)
-                        + chr(10).join(body)
-                        + chr(10)
-                    )
-
         # WriterThread delivers only after the original FULL transaction exits.
         try:
-            saved = await self.owner.run(_diag_apply)
-            __import__("sys").stderr.write(
-                "DIAG-LAT-COMMIT "
-                + proposed.operation
-                + " total_ms="
-                + str((__import__("time").perf_counter_ns() - _diag_t0) / 1e6)
-                + chr(10)
-            )  # DIAG
+            saved = await self.owner.run(apply)
             if ports is not None:
                 await methods["after_full"](source, proposed)
             return saved

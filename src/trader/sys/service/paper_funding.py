@@ -210,24 +210,6 @@ def _forecast(
     if type(observation) is not UsdFundingHistoryObservation:
         raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_OBSERVATION_REQUIRED")
     rows = observation.page.rows
-    __import__("sys").stderr.write(  # DIAG (temporary, to be reverted)
-        "DIAG-FORECAST "
-        + repr(
-            {
-                "rows": len(rows),
-                "next_eq": history.next_funding_ms == mark.next_funding_ms,
-                "event_window": rows[-1].funding_time_ms <= mark.event_ms < mark.next_funding_ms,
-                "not_due": mark.next_funding_ms * NS_PER_MS > point.utc_ns,
-                "recv_age_ms": (point.mono_ns - received) / 1e6,
-                "event_age_ms": (point.utc_ns - mark.event_ms * NS_PER_MS) / 1e6,
-                "max_age_ms": max_age_ns / 1e6,
-                "page_order": observation.body_available_mono_ns
-                <= observation.page_accepted_mono_ns
-                <= point.mono_ns,
-            }
-        )
-        + chr(10)
-    )
     if (
         len(rows) != _HISTORY_ROWS
         or rows[0].funding_time_ms >= rows[1].funding_time_ms

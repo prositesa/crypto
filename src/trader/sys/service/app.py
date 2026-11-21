@@ -21,8 +21,11 @@ from typing import TYPE_CHECKING, Final, Literal, Protocol, TextIO
 
 from trader.adapters.base.transport import PatternScrubber
 from trader.admin.ctl.market_wiring import MarketWiring
+from trader.agent.brain.health import BrainJournalHealth
 from trader.config.errors import ConfigError
 from trader.config.keys import (
+    AI_AAL_RECOVER_HOLD_S,
+    AI_HEALTH_EVIDENCE_MAX_AGE_S,
     PHASE_5_JOURNAL_KEYS,
     RUNTIME_DB_BUSY_TIMEOUT_MS,
     RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES,
@@ -43,7 +46,8 @@ from trader.sys.service.runtime_inputs import (
     RuntimeInputsUnavailableError,
 )
 from trader.sys.service.server import CoreServer, PublicMarketHub
-from trader_domain.clock import Clock, SystemClock
+from trader_domain.ai_health import AiHealthPort, UnknownAiHealth
+from trader_domain.clock import NS_PER_S, Clock, SystemClock
 from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.health_wire import CoreHealth
 
@@ -584,9 +588,10 @@ async def _start_brain(
     hub: PublicMarketHub,
     exchange_time: OwnedExchangeTime,
     core: ServerPort,
-) -> None:
+) -> BrainService | None:
+    """The started production BrainService, or None (no factory, another port type, refused)."""
     if ports.brain_factory is None:
-        return
+        return None
     try:
         brain = ports.brain_factory(settings, ports.clock, ports.log)
         owned.push_async_callback(brain.close)
@@ -598,6 +603,24 @@ async def _start_brain(
     except (OSError, ValueError, RuntimeError):
         # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
         ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
+        return None
+    return brain if type(brain) is BrainService else None
+
+
+def ai_health_producer(settings: Settings, brain: BrainService | None) -> AiHealthPort:
+    """The service's one AI-health producer: the started brain's journal, else unknown.
+
+    AI-HEALTH-PRODUCER-20261121: measured from the brain's own journal and clock; no brain
+    means unknown, which G07/RK-81 read as failing for every risk-increasing order.
+    """
+    if brain is None:
+        return UnknownAiHealth()
+    return BrainJournalHealth(
+        brain.runtime.journal,
+        brain.runtime.clock,
+        evidence_max_age_ns=settings.get(AI_HEALTH_EVIDENCE_MAX_AGE_S) * NS_PER_S,
+        recover_hold_ns=settings.get(AI_AAL_RECOVER_HOLD_S) * NS_PER_S,
+    )
 
 
 async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/IPC/heartbeat lifetime.
@@ -705,12 +728,14 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
             if resources.stopping_now():
                 await server.close()
                 return
-            await _start_brain(
+            brain = await _start_brain(
                 settings, ports, brain_owned, runtime.hub, runtime.exchange_time, server
             )
             if resources.stopping_now():
                 return
             if ports.bootstrap is not None:
+                # One producer, bound before PAPER and execution start (AI-HEALTH-PRODUCER).
+                ports.bootstrap.bind_ai_health(ai_health_producer(settings, brain))
                 # Independent keyless PAPER initialization does not borrow a
                 # missing Core LIVE root or change ExecutionFactory's contract.
                 try:

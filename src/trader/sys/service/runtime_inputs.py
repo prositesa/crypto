@@ -1217,6 +1217,8 @@ class RuntimeInputs:
                 financial.repository,
                 store=store,
             ),
+            # The same AI-health producer still answers when the reader's facts are unknown.
+            ai_health=operating_port.ai if type(operating_port) is NativeOperatingReader else None,
             clock=RepositoryClock(self.financial.repository),
             terms=self._terms,
             offline_limits=RiskLimitSet.from_values(settings.values, status=limit_status),

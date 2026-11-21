@@ -67,6 +67,10 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     # RD-Q-14: hold under exchange-side protection
     "ai_outage.position_policy": (PositionPolicy.HOLD_PROTECTED, "RD-Q-14"),
     "ai_outage.flatten_after_s": (14_400, "AI_AGENT.md (used only with FLATTEN_AFTER)"),
+    # AI-HEALTH-PRODUCER-20261121: a brain counts after 300 s READY (AI_AGENT.md AG-14) and while
+    # its last good answer is at most 25 h old
+    "ai.aal.recover_hold_s": (300, "AI_AGENT.md AG-14, GL O-01"),
+    "ai.health.evidence_max_age_s": (90_000, "readme-answers AI-HEALTH-PRODUCER-20261121"),
     # RD-Q-21: data minimisation toward external providers
     "privacy.external_absolute_values": (False, "RD-Q-21, SC 12"),
     # Every provider starts DISABLED (GL 2.5) until the user enables it. Gemini may be enabled since

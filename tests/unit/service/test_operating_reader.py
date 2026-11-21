@@ -119,10 +119,17 @@ def test_the_module_reaches_no_store_brain_vault_or_socket() -> None:
         if isinstance(node, ast.Import)
         for alias in node.names
     }
+    # P5 S1 added the Store health reads; AI-HEALTH-PRODUCER-20261121 the injected AI-health port.
+    # Still no brain, vault or socket module.
     assert imported == {
+        "types",
         "trader.marketdata.session",
+        "trader.risk.durable_repository",
         "trader.risk.inputs",
         "trader.risk.memory_store",
+        "trader.store.repos.risk_publication",
+        "trader.store.runtime",
+        "trader_domain.ai_health",
         "trader_domain.clock",
         "trader_domain.risk_inputs",
     }

@@ -6,9 +6,10 @@ projection the R12 diagnostic HubRiskInputs uses, so a stale or unpublished verd
 hub's own UNKNOWN.
 
 The optional actual Store supplies only its known integrity and committed audit-write outcomes
-(P5 S1/7.8). No-store, closed and foreign owner observations remain unknown. AI availability is
-Phase 9 (HO9-05); no global malformed-response producer is invented. Health DATA neither promises
-a future write nor changes the original financial/entry checks.
+(P5 S1/7.8). No-store, closed and foreign owner observations remain unknown. AI availability and
+the global malformed-response fact come from the one injected AI-health producer
+(AI-HEALTH-PRODUCER-20261121); without one both stay unknown. Health DATA neither promises a
+future write nor changes the original financial/entry checks.
 """
 
 from types import MemberDescriptorType
@@ -24,6 +25,7 @@ from trader.store.runtime import (
     ExecutionStoreRuntime,
     NativeStoreHealth,
 )
+from trader_domain.ai_health import AiHealthPort, UnknownAiHealth
 from trader_domain.clock import Clock
 from trader_domain.risk_inputs import GlobalQuality, OperatingFacts
 
@@ -38,6 +40,7 @@ class NativeOperatingReader:
         repository: NativeRiskRepository,
         *,
         store: ExecutionStoreRuntime | None = None,
+        ai: AiHealthPort | None = None,
     ) -> None:
         if type(hub) is not MarketHub:
             raise TypeError("the bootstrap's own MarketHub is required")
@@ -46,6 +49,7 @@ class NativeOperatingReader:
         self.hub = hub
         self.clock = clock
         self.repository = repository
+        self.ai: AiHealthPort = UnknownAiHealth() if ai is None else ai
         self._owned = RepositoryClock(repository)
         self._store = store
         self._store_core: object | None = None
@@ -119,7 +123,7 @@ class NativeOperatingReader:
         return snapshot
 
     def operating(self) -> OperatingFacts | None:
-        """Known native Store outcomes only; AI and malformed response stay unknown."""
+        """Known native Store outcomes and the AI-health producer's facts, else unknown."""
         original, code, globals_ = _NATIVE_OPERATING_STORE_BINDING_DEFINITION
         if (
             _NATIVE_OPERATING_STORE_BINDING is not original
@@ -136,9 +140,10 @@ class NativeOperatingReader:
         statuses = (snapshot[2],) if snapshot[4] is None else (snapshot[2], snapshot[4])
         integrity = tuple(status[0] for status in statuses)
         audit = tuple(status[1] for status in statuses)
+        ai = self.ai.facts()
         return OperatingFacts(
             as_of_utc_ns=now,
-            ai_available=None,
+            ai_available=ai.ai_available,
             db_ok=False
             if False in integrity
             else True
@@ -149,7 +154,7 @@ class NativeOperatingReader:
             else True
             if all(value is True for value in audit)
             else None,
-            malformed_ai_response=None,
+            malformed_ai_response=ai.malformed_ai_response,
         )
 
     def global_quality(self) -> GlobalQuality | None:

@@ -39,6 +39,7 @@ from trader.sys.service.execution_bootstrap import (
 )
 from trader.sys.service.operating_reader import NativeOperatingReader
 from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader_domain.ai_health import UNKNOWN_AI_HEALTH, AiHealthFacts
 from trader_domain.clock import ManualClock
 from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.risk_inputs import OperatingFacts
@@ -145,6 +146,56 @@ def test_real_bootstrap_exposes_only_actual_known_store_facts(tmp_path: Path) ->
             assert case.owner.call(lambda writer: AuditLog(writer, case.clock).verify()) == before
             legacy = NativeOperatingReader(case.hub, case.clock, case.bundle.repository)
             assert legacy.operating() is None  # No optional Store, no supplied health.
+        finally:
+            if inputs is not None:
+                asyncio.run(inputs.quiesce())
+            asyncio.run(owner.reap())
+
+
+class _FixedAiHealth:
+    """A stand-in producer with fixed facts; the real producer has its own brain tests."""
+
+    def __init__(self, facts: AiHealthFacts) -> None:
+        self.value = facts
+
+    def facts(self) -> AiHealthFacts:
+        return self.value
+
+
+def test_the_bootstrap_ai_health_producer_reaches_the_native_reader_exactly(
+    tmp_path: Path,
+) -> None:
+    with _case(tmp_path) as case:
+        owner = ProductionExecutionBootstrap(case.settings, case.store)
+        inputs = None
+        try:
+            source = case.hub._store._source_operations._sink
+            assert type(source) is BinanceMarketSource
+            # The reader is built before the brain starts; it holds the bootstrap's one slot.
+            inputs = owner._restore_inputs(case.bundle, source, case.hub)
+            collector = inputs.risk._source
+            assert type(collector) is RiskCollector
+            reader = collector._operating
+            assert type(reader) is NativeOperatingReader
+            assert collector._ai_health is reader.ai  # The unknown-facts fallback reads it too.
+            _calibrate(case)
+            _facts(reader)  # Unbound: both AI facts unknown.
+            producer = _FixedAiHealth(UNKNOWN_AI_HEALTH)
+            owner.bind_ai_health(producer)
+            for produced in (
+                AiHealthFacts(ai_available=True, malformed_ai_response=False),
+                AiHealthFacts(ai_available=False, malformed_ai_response=True),
+            ):
+                producer.value = produced
+                facts = reader.operating()
+                assert facts is not None
+                assert (facts.ai_available, facts.malformed_ai_response) == (
+                    produced.ai_available,
+                    produced.malformed_ai_response,
+                )
+                assert facts.db_ok is True
+            with pytest.raises(RuntimeError, match="AI_HEALTH_PRODUCER_ALREADY_BOUND"):
+                owner.bind_ai_health(_FixedAiHealth(UNKNOWN_AI_HEALTH))
         finally:
             if inputs is not None:
                 asyncio.run(inputs.quiesce())

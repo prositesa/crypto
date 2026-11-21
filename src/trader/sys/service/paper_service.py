@@ -52,6 +52,7 @@ from trader.sys.service.paper_inputs import (
     require_native_paper_inputs,
 )
 from trader.sys.service.retained_job import RetainedJob
+from trader_domain.ai_health import UnknownAiHealth
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_config import PaperConfigAvailability
@@ -75,6 +76,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader_domain.ai_health import AiHealthPort
     from trader_domain.clock_service import OwnedClockService
     from trader_domain.risk_intent import TradeIntent
 
@@ -102,6 +104,7 @@ class _Inputs:
     loop: asyncio.AbstractEventLoop
     values: object
     versions: object
+    ai_health: AiHealthPort
 
 
 @dataclass(frozen=True, slots=True)
@@ -452,6 +455,7 @@ class NativePaperService:
         public_parts: BinanceNativeClockParts,
         wiring: BinanceMarketWiring,
         keys: tuple[InstrumentKey, ...],
+        ai_health: AiHealthPort | None = None,
     ) -> None:
         _service_inputs(self, constructing=True)
         metadata = _runtime_metadata()
@@ -519,6 +523,7 @@ class NativePaperService:
             asyncio.get_running_loop(),
             settings.values,
             settings.versions,
+            UnknownAiHealth() if ai_health is None else ai_health,
         )
         _borrowed_current(self._inputs)
         self._report_wait = settings.get(EXEC_REPORT_WAIT_MS)
@@ -936,6 +941,7 @@ def _service_quote_inputs(
             inputs.keys,
             inputs.clock,
             _financial_policy(financial),
+            inputs.ai_health,
         ),
     )
     _service_inputs(owner)
@@ -1615,7 +1621,7 @@ def _complete_service_birth(
     native_any, native_len, native_zip = any, len, zip
     return_error = NativePaperServiceUnavailableError
 
-    def construct_child(
+    def construct_child(  # noqa: PLR0913 -- Original inputs plus the AI-health port.
         parent: object,
         settings: Settings,
         store: ExecutionStoreRuntime,
@@ -1624,6 +1630,7 @@ def _complete_service_birth(
         public_parts: BinanceNativeClockParts,
         wiring: BinanceMarketWiring,
         keys: tuple[InstrumentKey, ...],
+        ai_health: AiHealthPort | None = None,
     ) -> NativePaperService:
         initializer = original_init
         if child_row(parent) is not None:
@@ -1678,6 +1685,7 @@ def _complete_service_birth(
                 public_parts=public_parts,
                 wiring=wiring,
                 keys=keys,
+                ai_health=ai_health,
             )
         except post_exception:
             row = post_get(post_table, pending_key)

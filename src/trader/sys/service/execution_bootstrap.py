@@ -77,6 +77,7 @@ from trader.sys.service.sbox_channel import (
     NativeImageRegistry,
     NativeReadOpener,
 )
+from trader_domain.ai_health import BoundAiHealth
 from trader_domain.clock import ClockOffsetUnavailableError, SystemClock, TimeSourceError
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.market_models import Listing
@@ -103,6 +104,7 @@ if TYPE_CHECKING:
     from trader.store.migrate import SchemaFact
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.paper_service import NativePaperService
+    from trader_domain.ai_health import AiHealthPort
     from trader_domain.clock import Clock
     from trader_domain.market_models import StreamHost
     from trader_domain.risk_inputs import InstrumentRiskListing
@@ -355,6 +357,15 @@ class ProductionExecutionBootstrap:
         self._paper_deadline: int | None = None
         self._paper_ready_runtime: NativePaperRuntime | None = None
         # The original Service completion owns the child association, not this mirror.
+        # Every operating-facts builder of this service reads this one slot; the service binds
+        # its AI-health producer once, before PAPER or execution start (AI-HEALTH-PRODUCER).
+        self._ai_health = BoundAiHealth()
+
+    def bind_ai_health(self, producer: AiHealthPort) -> None:
+        """Bind the service's one AI-health producer; unknown until then, refused twice."""
+        if self._closed:
+            raise RuntimeInputsUnavailableError("AI_HEALTH_BOOTSTRAP_CLOSED")
+        self._ai_health.bind(producer)
 
     async def start_paper(self) -> NativePaperRuntime | None:
         """Observe one birth and its first deadline; late completion is not admission."""
@@ -535,6 +546,7 @@ class ProductionExecutionBootstrap:
             public_parts=parts,
             wiring=self._public,
             keys=keys,
+            ai_health=self._ai_health,
         )
         _paper_child_roles_current(roles)
         if select(self) is not service:
@@ -914,7 +926,7 @@ class ProductionExecutionBootstrap:
             configuration=config,
             registry_metadata=self._registry_inputs,
             operating=NativeOperatingReader(
-                hub, self._clock, financial.repository, store=self._store
+                hub, self._clock, financial.repository, store=self._store, ai=self._ai_health
             ),
         )
         if self._closed:

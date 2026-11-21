@@ -79,6 +79,11 @@
 # ai_outage.flatten_after_s: class H, AI reach NEVER; AI_AGENT.md: used only when position_policy is FLATTEN_AFTER
 "ai_outage.flatten_after_s" = 14400
 
+# ai.aal.recover_hold_s: class H, AI reach NEVER; AI_AGENT.md AG-14, GL O-01: a brain counts only after it was READY this long
+"ai.aal.recover_hold_s" = 300
+# ai.health.evidence_max_age_s: class H, AI reach NEVER; readme-answers AI-HEALTH-PRODUCER-20261121: age limit of a brain's last good answer
+"ai.health.evidence_max_age_s" = 90000
+
 # notify.toast.enabled: class H, AI reach NEVER; DP section 6, GL D-38
 "notify.toast.enabled" = true
 # notify.telegram.enabled: class H, AI reach NEVER; 20261021: required e-mail replaces Telegram

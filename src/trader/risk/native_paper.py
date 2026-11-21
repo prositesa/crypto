@@ -824,7 +824,7 @@ def prepare_native_paper_entry(
     # receipt's context bytes here took 1.06-1.51 s of the TX1 ENTRY Writer job on the router):
     # those bytes were replayed against their anchors at the DECISION commit and ``held``
     # equals ``known`` by content; the entry reads their validated context, as its lease does.
-    context = bound_decision_context(known.context or held.context)
+    context = _replayed_context(held.context, held.records[-1], held.answer)  # MUTANT M1
     if type(context) is not DecisionContextV3:
         raise InvalidCommit("native PAPER entry requires its original v3 context")
     supplied = context.payload.decision.inputs.native_paper
@@ -3970,7 +3970,7 @@ class NativePaperWork:
         # decoded these immutable bytes three times, 350-400 ms each on the router): the
         # issued unit bytes are decoded and validated once; later readers share that result.
         decoded = self._unit_decoded
-        if decoded is None:
+        if decoded is None or decoded is not None:  # MUTANT M2
             decoded = _prepared_decision_adapter().validate_json(self._unit_json, strict=True)
             self._unit_decoded = decoded
         return decoded

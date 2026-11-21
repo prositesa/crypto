@@ -1,0 +1,299 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_native_paper_order_records.py::test_expired_never_sent_reservation_resaves_the_economic_cut tests/unit/domain/test_encode_transition_once_per_job.py tests/unit/paper/test_policy_identity.py --tb=line
+FFF..FF.                                                                 [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert 'ENTRY' == 'ECONOMIC'
+      
+      - ECONOMIC
+      + ENTRY
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007a932affd6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a932a7fc6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a9329ffb6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a932b7fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a932bfff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a9340da06c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a93415a16c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a9341da26c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a93425a36c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a934cddd380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 542 in model_dump_json
+  File "/work/src/trader_domain/venue_core.py", line 439 in detached
+  File "/work/src/trader_domain/venue_core.py", line 1524 in restore_snapshot
+  File "/work/src/trader_domain/paper_financial.py", line 660 in _core
+  File "/work/src/trader_domain/paper_financial.py", line 768 in _engines
+  File "/work/src/trader_domain/paper_financial.py", line 2151 in native_paper_projection
+  File "/work/src/trader_domain/paper_financial.py", line 2136 in native_paper_projection
+  File "/work/src/trader/risk/memory_store.py", line 839 in _cash_copy
+  File "/work/src/trader/risk/memory_store.py", line 928 in _receipt
+  File "/work/src/trader/risk/native_paper.py", line 4374 in lookup
+  File "/work/src/trader/risk/paper_prepared.py", line 1897 in _prepared_retained_receipt
+  File "/work/src/trader/risk/paper_prepared.py", line 2982 in _prepare_native_paper_entry
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/risk/engine.py", line 3463 in prepared_entry
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/sys/service/paper_entry.py", line 180 in admit
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/execution/engine.py", line 708 in _submit
+  File "/work/src/trader/execution/engine.py", line 670 in submit
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 3183 in _submit_or_preserve_refusal
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2919 in scenario
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2991 in test_actual_manual_created_only_o2_after_original_horizon_expires
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+/work/tests/unit/service/test_native_paper_order_records.py:2972: AssertionError: assert 'ENTRY' == 'ECONOMIC'
+E   AssertionError: assert ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=1, items=(ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_8ee917b50dbb4bda0d0dec25be3a15cd5c9e6fca', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795225962253515072, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=None, conflicts=()),)) == ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=2, items=(ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_8ee917b50dbb4bda0d0dec25be3a15cd5c9e6fca', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795225962253515072, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=1795225962303062386, conflicts=()),))
+      
+      Matching attributes:
+      ['book']
+      Differing attributes:
+      ['revision', 'items']
+      
+      Drill down into differing attribute revision:
+        revision: 1 != 2
+      
+      Drill down into differing attribute items:
+        items: (ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_8ee917b50dbb4bda0d0dec25be3a15cd5c9e6fca', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795225962253515072, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=None, conflicts=()),) != (ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_8ee917b50dbb4bda0d0dec25be3a15cd5c9e6fca', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795225962253515072, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=1795225962303062386, conflicts=()),)
+        At index 0 diff: ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_8ee917b50dbb4bda0d0dec25be3a15cd5c9e6fca', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795225962253515072, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=None, conflicts=()) != ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_8ee917b50dbb4bda0d0dec25be3a15cd5c9e6fca', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795225962253515072, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=1795225962303062386, conflicts=())
+        
+        Full diff:
+          (
+              ReservationItem(
+                  spec=ReservationSpec(
+                           original=ReservationView(reservation_id='rsv_8ee917b50dbb4bda0d0dec25be3a15cd5c9e6fca', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795225962253515072, dispatched=False),
+                           scope=RiskScope(
+                                     kind=<ScopeKind.VENUE: 'VENUE'>,
+                                     venue=<VenueId.BINANCE: 'BINANCE'>,
+                                 ),
+                       ),
+                  binding=None,
+                  events=(),
+        -         expired_at_ns=1795225962303062386,
+        +         expired_at_ns=None,
+                  conflicts=(),
+              ),
+          )
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007a9329ffb6c0 [Thread-114] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a932affd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a93297fa6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a932b7fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a932bfff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a9342da46c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a9340da06c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a93425a36c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a9341da26c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a934cddd380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 3048 in test_expired_never_sent_reservation_resaves_the_economic_cut
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+/work/tests/unit/service/test_native_paper_order_records.py:2827: AssertionError: assert ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=1, items=(ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_8ee917b50dbb4bda0d0dec25be3a15cd5c9e6fca', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795225962253515072, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=None, conflicts=()),)) == ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=2, items=(ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_8ee917b50dbb4bda0d0dec25be3a15cd5c9e6fca', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795225962253515072, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=1795225962303062386, conflicts=()),))
+E   AssertionError: assert [PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), engines=(PaperEngineRecord(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0.001'), maximum_quantity=Decimal('1000'), market_quantity_step=None, market_minimum_quantity=None, market_maximum_quantity=None, price_tick=Decimal('0.01'), minimum_notional=Decimal('0'), percent_price_down=Decimal('0.9'), percent_price_up=Decimal('1.1'), trigger_protect=Decimal('0.05'), market_take_bound=Decimal('0.05'), maker_fee=Decimal('0.0002'), taker_fee=Decimal('0.0005'), liquidation_fee=Decimal('0.0125'), fee_source='P5-8-PUBLIC-SYNTHETIC', funding_source='EXPLICIT-SCRIPT', liquidation_model='SYNTHETIC_PAPER_ISOLATED', brackets=BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=0), wallet=Decimal('10000'), collateral=Decimal('0'), leverage=1, quantity=Decimal('0'), entry_price=None, frame=None, orders=(), algos=(), fills=(), income=(), budget=(), funding_ids=(), serial=0, last_time_ns=1800000000000000000, captured_utc_ns=1800000000000000000, book_update_id=None, mark_event_ms=None, contract_event_ms=None, native_allocation=NativePaperAllocation(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=0), orders=(), fills=(), events=(), wire_fault='NONE', reply_kind='NONE', reply_json='null'), PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), engines=(PaperEngineRecord(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0.001'), maximum_quantity=Decimal('1000'), market_quantity_step=None, market_minimum_quantity=None, market_maximum_quantity=None, price_tick=Decimal('0.01'), minimum_notional=Decimal('0'), percent_price_down=Decimal('0.9'), percent_price_up=Decimal('1.1'), trigger_protect=Decimal('0.05'), market_take_bound=Decimal('0.05'), maker_fee=Decimal('0.0002'), taker_fee=Decimal('0.0005'), liquidation_fee=Decimal('0.0125'), fee_source='P5-8-PUBLIC-SYNTHETIC', funding_source='EXPLICIT-SCRIPT', liquidation_model='SYNTHETIC_PAPER_ISOLATED', brackets=BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=0), wallet=Decimal('10000'), collateral=Decimal('0'), leverage=1, quantity=Decimal('0'), entry_price=None, frame=None, orders=(), algos=(), fills=(), income=(), budget=(), funding_ids=(), serial=0, last_time_ns=1800000000000000000, captured_utc_ns=1800000000000000000, book_update_id=None, mark_event_ms=None, contract_event_ms=None, native_allocation=NativePaperAllocation(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=0), orders=(), fills=(), events=(), wire_fault='NONE', reply_kind='NONE', reply_json='null')] == [PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), engines=(PaperEngineRecord(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0.001'), maximum_quantity=Decimal('1000'), market_quantity_step=None, market_minimum_quantity=None, market_maximum_quantity=None, price_tick=Decimal('0.01'), minimum_notional=Decimal('0'), percent_price_down=Decimal('0.9'), percent_price_up=Decimal('1.1'), trigger_protect=Decimal('0.05'), market_take_bound=Decimal('0.05'), maker_fee=Decimal('0.0002'), taker_fee=Decimal('0.0005'), liquidation_fee=Decimal('0.0125'), fee_source='P5-8-PUBLIC-SYNTHETIC', funding_source='EXPLICIT-SCRIPT', liquidation_model='SYNTHETIC_PAPER_ISOLATED', brackets=BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=0), wallet=Decimal('10000'), collateral=Decimal('0'), leverage=1, quantity=Decimal('0'), entry_price=None, frame=None, orders=(), algos=(), fills=(), income=(), budget=(), funding_ids=(), serial=0, last_time_ns=1800000000000000000, captured_utc_ns=1800000000000000000, book_update_id=None, mark_event_ms=None, contract_event_ms=None, native_allocation=NativePaperAllocation(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=0), orders=(), fills=(), events=(), wire_fault='NONE', reply_kind='NONE', reply_json='null')]
+      
+      Left contains one more item: PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE... contexts=(), wire_counter=0), orders=(), fills=(), events=(), wire_fault='NONE', reply_kind='NONE', reply_json='null')
+      
+      Full diff:
+        [
+            PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), engines=(PaperEngineRecord(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0.001'), maximum_quantity=Decimal('1000'), market_quantity_step=None, market_minimum_quantity=None, market_maximum_quantity=None, price_tick=Decimal('0.01'), minimum_notional=Decimal('0'), percent_price_down=Decimal('0.9'), percent_price_up=Decimal('1.1'), trigger_protect=Decimal('0.05'), market_take_bound=Decimal('0.05'), maker_fee=Decimal('0.0002'), taker_fee=Decimal('0.0005'), liquidation_fee=Decimal('0.0125'), fee_source='P5-8-PUBLIC-SYNTHETIC', funding_source='EXPLICIT-SCRIPT', liquidation_model='SYNTHETIC_PAPER_ISOLATED', brackets=BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=0), wallet=Decimal('10000'), collateral=Decimal('0'), leverage=1, quantity=Decimal('0'), entry_price=None, frame=None, orders=(), algos=(), fills=(), income=(), budget=(), funding_ids=(), serial=0, last_time_ns=1800000000000000000, captured_utc_ns=1800000000000000000, book_update_id=None, mark_event_ms=None, contract_event_ms=None, native_allocation=NativePaperAllocation(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=0), orders=(), fills=(), events=(), wire_fault='NONE', reply_kind='NONE', reply_json='null'),
+      +     PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), engines=(PaperEngineRecord(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0.001'), maximum_quantity=Decimal('1000'), market_quantity_step=None, market_minimum_quantity=None, market_maximum_quantity=None, price_tick=Decimal('0.01'), minimum_notional=Decimal('0'), percent_price_down=Decimal('0.9'), percent_price_up=Decimal('1.1'), trigger_protect=Decimal('0.05'), market_take_bound=Decimal('0.05'), maker_fee=Decimal('0.0002'), taker_fee=Decimal('0.0005'), liquidation_fee=Decimal('0.0125'), fee_source='P5-8-PUBLIC-SYNTHETIC', funding_source='EXPLICIT-SCRIPT', liquidation_model='SYNTHETIC_PAPER_ISOLATED', brackets=BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=0), wallet=Decimal('10000'), collateral=Decimal('0'), leverage=1, quantity=Decimal('0'), entry_price=None, frame=None, orders=(), algos=(), fills=(), income=(), budget=(), funding_ids=(), serial=0, last_time_ns=1800000000000000000, captured_utc_ns=1800000000000000000, book_update_id=None, mark_event_ms=None, contract_event_ms=None, native_allocation=NativePaperAllocation(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=0), orders=(), fills=(), events=(), wire_fault='NONE', reply_kind='NONE', reply_json='null'),
+        ]
+/work/tests/unit/domain/test_encode_transition_once_per_job.py:43: AssertionError: assert [PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), engines=(PaperEngineRecord(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0.001'), maximum_quantity=Decimal('1000'), market_quantity_step=None, market_minimum_quantity=None, market_maximum_quantity=None, price_tick=Decimal('0.01'), minimum_notional=Decimal('0'), percent_price_down=Decimal('0.9'), percent_price_up=Decimal('1.1'), trigger_protect=Decimal('0.05'), market_take_bound=Decimal('0.05'), maker_fee=Decimal('0.0002'), taker_fee=Decimal('0.0005'), liquidation_fee=Decimal('0.0125'), fee_source='P5-8-PUBLIC-SYNTHETIC', funding_source='EXPLICIT-SCRIPT', liquidation_model='SYNTHETIC_PAPER_ISOLATED', brackets=BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=0), wallet=Decimal('10000'), collateral=Decimal('0'), leverage=1, quantity=Decimal('0'), entry_price=None, frame=None, orders=(), algos=(), fills=(), income=(), budget=(), funding_ids=(), serial=0, last_time_ns=1800000000000000000, captured_utc_ns=1800000000000000000, book_update_id=None, mark_event_ms=None, contract_event_ms=None, native_allocation=NativePaperAllocation(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=0), orders=(), fills=(), events=(), wire_fault='NONE', reply_kind='NONE', reply_json='null'), PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), engines=(PaperEngineRecord(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0.001'), maximum_quantity=Decimal('1000'), market_quantity_step=None, market_minimum_quantity=None, market_maximum_quantity=None, price_tick=Decimal('0.01'), minimum_notional=Decimal('0'), percent_price_down=Decimal('0.9'), percent_price_up=Decimal('1.1'), trigger_protect=Decimal('0.05'), market_take_bound=Decimal('0.05'), maker_fee=Decimal('0.0002'), taker_fee=Decimal('0.0005'), liquidation_fee=Decimal('0.0125'), fee_source='P5-8-PUBLIC-SYNTHETIC', funding_source='EXPLICIT-SCRIPT', liquidation_model='SYNTHETIC_PAPER_ISOLATED', brackets=BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=0), wallet=Decimal('10000'), collateral=Decimal('0'), leverage=1, quantity=Decimal('0'), entry_price=None, frame=None, orders=(), algos=(), fills=(), income=(), budget=(), funding_ids=(), serial=0, last_time_ns=1800000000000000000, captured_utc_ns=1800000000000000000, book_update_id=None, mark_event_ms=None, contract_event_ms=None, native_allocation=NativePaperAllocation(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=0), orders=(), fills=(), events=(), wire_fault='NONE', reply_kind='NONE', reply_json='null')] == [PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1, fill_model_version=1, calibration='UNCALIBRATED', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), engines=(PaperEngineRecord(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0.001'), maximum_quantity=Decimal('1000'), market_quantity_step=None, market_minimum_quantity=None, market_maximum_quantity=None, price_tick=Decimal('0.01'), minimum_notional=Decimal('0'), percent_price_down=Decimal('0.9'), percent_price_up=Decimal('1.1'), trigger_protect=Decimal('0.05'), market_take_bound=Decimal('0.05'), maker_fee=Decimal('0.0002'), taker_fee=Decimal('0.0005'), liquidation_fee=Decimal('0.0125'), fee_source='P5-8-PUBLIC-SYNTHETIC', funding_source='EXPLICIT-SCRIPT', liquidation_model='SYNTHETIC_PAPER_ISOLATED', brackets=BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=0), wallet=Decimal('10000'), collateral=Decimal('0'), leverage=1, quantity=Decimal('0'), entry_price=None, frame=None, orders=(), algos=(), fills=(), income=(), budget=(), funding_ids=(), serial=0, last_time_ns=1800000000000000000, captured_utc_ns=1800000000000000000, book_update_id=None, mark_event_ms=None, contract_event_ms=None, native_allocation=NativePaperAllocation(kind='NATIVE_FLAT_POOL_V1', selected_leverage=None, principal=Decimal('0'))),), contexts=(), wire_counter=0), orders=(), fills=(), events=(), wire_fault='NONE', reply_kind='NONE', reply_json='null')]
+E   Failed: DID NOT RAISE NativePaperFinancialUnavailableError
+/work/tests/unit/paper/test_policy_identity.py:107: Failed: DID NOT RAISE NativePaperFinancialUnavailableError
+E   Failed: DID NOT RAISE NativePaperFinancialUnavailableError
+/work/tests/unit/paper/test_policy_identity.py:107: Failed: DID NOT RAISE NativePaperFinancialUnavailableError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+FAILED tests/unit/service/test_native_paper_order_records.py::test_expired_never_sent_reservation_resaves_the_economic_cut
+FAILED tests/unit/domain/test_encode_transition_once_per_job.py::test_a_job_encodes_each_transition_object_once
+FAILED tests/unit/paper/test_policy_identity.py::test_any_other_policy_difference_keeps_the_refusal[ceiling]
+FAILED tests/unit/paper/test_policy_identity.py::test_any_other_policy_difference_keeps_the_refusal[fee]
+5 failed, 3 passed in 76.42s (0:01:16)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T01:49:10.282553+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 308732, "steps": {"snapshot": {"exit": 0, "seconds": 134.0, "tail": "{\"files\": 2615, \"directories\": 203, \"skipped\": 0}", "files": 2615, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 78.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "cd832b2974c74defbbf0f8afe8e2c7d7a61466c1c971afa67dfd81ada3551a2d", "lines": ["E   AssertionError: assert 'ENTRY' == 'ECONOMIC'"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_expired_never_sent_reservation_resaves_the_economic_cut", "kind": "failed", "fingerprint": "e5a2969607ea180bdc26ffa203f065c0a4a2ca7d642ff00525ba9e1ff86479b7", "lines": ["E   AssertionError: assert ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=1, items=(ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_8ee917b50dbb4bda0d0dec25be3a15cd5c9e6fca', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LON"]}, {"id": "tests/unit/domain/test_encode_transition_once_per_job.py::test_a_job_encodes_each_transition_object_once", "kind": "failed", "fingerprint": "482377a51ec05e7c29ce9696a3f8cfb6430894ac410885d2dd68c806117d81ce", "lines": ["E   AssertionError: assert [PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1,"]}, {"id": "tests/unit/paper/test_policy_identity.py::test_any_other_policy_difference_keeps_the_refusal[ceiling]", "kind": "failed", "fingerprint": "215cce6214aea101ad03459484944495e409f1d05a0f3bc9d1d53f220a6fa988", "lines": ["E   Failed: DID NOT RAISE NativePaperFinancialUnavailableError"]}, {"id": "tests/unit/paper/test_policy_identity.py::test_any_other_policy_difference_keeps_the_refusal[fee]", "kind": "failed", "fingerprint": "215cce6214aea101ad03459484944495e409f1d05a0f3bc9d1d53f220a6fa988", "lines": ["E   Failed: DID NOT RAISE NativePaperFinancialUnavailableError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_expired_never_sent_reservation_resaves_the_economic_cut
+  - failed: tests/unit/domain/test_encode_transition_once_per_job.py::test_a_job_encodes_each_transition_object_once
+  - failed: tests/unit/paper/test_policy_identity.py::test_any_other_policy_difference_keeps_the_refusal[ceiling]
+  - failed: tests/unit/paper/test_policy_identity.py::test_any_other_policy_difference_keeps_the_refusal[fee]
+RED MUTANT-PATH-fa9fcc08-B: pytest-B: 6 finding(s)

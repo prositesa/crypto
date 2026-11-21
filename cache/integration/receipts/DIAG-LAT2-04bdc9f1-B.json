@@ -1,0 +1,47 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a4fd814b40f0bfeb7/_wf/pg-04bdc9f1",
+ "label": "DIAG-LAT2-04bdc9f1-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-LAT2-04bdc9f1-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "tests/unit/domain/test_encode_transition_once_per_job.py",
+  "tests/unit/paper/test_policy_identity.py",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-21T01:39:26Z",
+  "head": "04bdc9f171394fb810cd6dd7bab05247bba9ffb2",
+  "tree": "330b5c94ccb1e3910a4e30d41acc5bb6d4420004",
+  "status_porcelain": [],
+  "tracked_files": 2614,
+  "tracked_index_sha256": "992ec723e49cffab4d535dbb89af3d8b123150de6afd4a5dfd004701bd1869db"
+ },
+ "after": {
+  "utc": "2026-11-21T01:44:03Z",
+  "head": "04bdc9f171394fb810cd6dd7bab05247bba9ffb2",
+  "tree": "330b5c94ccb1e3910a4e30d41acc5bb6d4420004",
+  "status_porcelain": [],
+  "tracked_files": 2614,
+  "tracked_index_sha256": "992ec723e49cffab4d535dbb89af3d8b123150de6afd4a5dfd004701bd1869db"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - error: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "RED DIAG-LAT2-04bdc9f1-B: pytest-B: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

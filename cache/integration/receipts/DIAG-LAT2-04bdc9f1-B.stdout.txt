@@ -1,0 +1,985 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] tests/unit/domain/test_encode_transition_once_per_job.py tests/unit/paper/test_policy_identity.py --tb=short
+FFFE......                                                               [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 873, in pytest_runtest_teardown
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 905, in pytest_runtest_teardown
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 188, in pytest_runtest_teardown
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_domain/canonical_json.py", line 115, in _plain
+    |     def _plain(value: object, depth: int) -> object:
+    |     
+    | ResourceWarning: unclosed <socket.socket fd=33, family=2, type=1, proto=6, laddr=('127.0.0.1', 50402), raddr=('127.0.0.1', 41273)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=33, family=2, type=1, proto=6, laddr=('127.0.0.1', 50402), raddr=('127.0.0.1', 41273)>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=33>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x788d86e82610>: None
+    | 
+    +------------------------------------
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": true, "data_unknown": false, "decision": "APPROVED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": []}
+ORIGINAL_RETURN_CAUSE {"caller_task_held": true, "handled_event_overhead": "UNQUALIFIED_NOT_PERFORMANCE_OR_CURE", "handled_event_scope": "GLOBAL_EXACT_CODE_ASSOCIATED_DATA_ONLY", "handled_global_mask_restored": true, "overflow": false, "retired": true, "rows": [{"actual_task_is_held": true, "associated": true, "cache_present": true, "event_in_limit": true, "observed_present": true, "offset": 1950, "original_max_age_ns": 4000000000, "point_locals_complete": true, "receipt_in_limit": true, "return_site": 2101, "returned_last_price_as_of_ns": 1795225408606000000, "returned_last_price_present": true, "returned_quote_present": true, "returned_volume_present": true, "role": "QUOTE", "same_collector": true, "same_quote_owner": true, "signed_event_age_ns": 868899727, "signed_receipt_age_ns": 867331021, "validated_key_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "UNIT", "offset": 818, "packet_calc": {"account_data_unknown": false, "account_rows": [{"in_limit": true, "maximum_ns": 10000000000, "point_values_complete": true, "signed_age_ns": 595218159, "venue": "BINANCE"}], "accounts_overflow": false, "decision_data_unknown": false, "derived_hash_present": true, "gate_codes": [], "gate_note_codes": ["GUARD_FACTS_PAPER", "GUARD_PAPER_SBOX_UNAVAILABLE", "INTEGRITY_EXPLICITLY_INACTIVE"], "gate_notes_overflow": false, "gate_open": true, "gate_report_present": true, "guard_age": {"in_limit": true, "maximum_ns": 3000000000, "point_values_complete": true, "signed_age_ns": 595218159}, "guard_present": true, "limit_set_hash_present": true, "native_paper_guard_exact": true, "packet_calc_unknown": false, "packet_derived_present": false, "packet_limits_present": true, "packet_policy_present": true, "policy_gate_codes": [], "policy_gate_codes_overflow": false, "policy_gate_present": true, "policy_hash_present": true, "stage_a_exact": true, "stage_a_present": true, "unclassified_note_count": 0}, "packet_market": {"depth_present": true, "depth_signed_age_ns": 889854025, "global_quality_signed_age_ns": 637079758, "global_quality_state": "OK", "last_price_present": true, "last_price_signed_age_ns": 894291146, "liquidity_source": "MARKET_VIEW", "mark_signed_age_ns": 1504152331, "max_price_age_ns": 4000000000, "now_utc_ns": 1795225409500291146, "packet_market_unknown": false, "symbol_quality_codes": [], "symbol_quality_signed_age_ns": 636906203, "symbol_quality_state": "FRESH", "top_present": true, "top_signed_age_ns": 1552482882, "volume_present": true, "volume_signed_age_ns": 894291146}, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 2379, "role": "DECIDE", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "STALE", "offset": 292, "parent_increase_original_is": null, "parent_role": "settle", "return_site": 1544, "role": "COMMIT", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}], "scope": "DIAGNOSTIC_NOT_AUTHORITY_OR_ACCEPTANCE", "unknown": false}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 157946607], ["refresh_return", 158362546], ["refresh_enter", 178674617], ["refresh_return", 179073387], ["refresh_enter", 199474043], ["refresh_return", 199756648], ["fresh_validation_return", 815204148], ["fresh_helper_return", 815211767], ["conservation_return", 819400818], ["fault_observer_armed", 1554231509], ["before_intake", 1554280926], ["original_decide_enter", 1557059825], ["funding_capture_enter", 1670080999], ["preparation_exit", 32958633095]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+----------------------------- Captured stderr call -----------------------------
+DIAG-FORECAST recv_age_ms=14.322807 event_age_ms=15.119002 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=703.175389 event_age_ms=703.538525 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=703.544899 event_age_ms=703.908062 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=703.544899 event_age_ms=703.908062 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=703.866704 event_age_ms=704.229887 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=708.332035 event_age_ms=708.695118 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=716.93944 event_age_ms=717.302575 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=717.421478 event_age_ms=717.784638 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=724.29667 event_age_ms=724.659682 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY GENESIS ms=53.786155 encode_financial_full=3 encode_transition_full=3
+DIAG-FORECAST recv_age_ms=778.612781 event_age_ms=778.975918 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=789.13991 event_age_ms=789.503034 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1612.701627 event_age_ms=1613.06482 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1633.271061 event_age_ms=1633.634214 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1654.157801 event_age_ms=1654.520949 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1675.00763 event_age_ms=1675.370784 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1695.744267 event_age_ms=1696.107425 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1717.684612 event_age_ms=1718.047774 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1738.504444 event_age_ms=1738.867589 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1759.34467 event_age_ms=1759.707806 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=9.06887 event_age_ms=10.27101 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=921.067234 event_age_ms=936.667119 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=2207.198588 event_age_ms=2222.798366 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=2227.921288 event_age_ms=2243.521195 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=5.94295 event_age_ms=7.268418 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=608.377256 event_age_ms=609.702732 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=608.377256 event_age_ms=609.702732 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=608.791941 event_age_ms=610.117434 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=867.525103 event_age_ms=869.487723 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=878.390992 event_age_ms=880.353695 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=878.390992 event_age_ms=880.353695 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=878.811845 event_age_ms=880.774595 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=957.110361 event_age_ms=959.072987 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=957.110361 event_age_ms=959.072987 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=957.535404 event_age_ms=959.498163 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1158.901563 event_age_ms=1160.864199 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1159.747571 event_age_ms=1161.710254 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1192.057705 event_age_ms=1194.020421 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY MARKET ms=228.289873 encode_financial_full=5 encode_transition_full=4
+DIAG-LAT-OBS cut_to_saved_ms=448.127296
+DIAG-FORECAST recv_age_ms=1476.713972 event_age_ms=1478.039302 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1476.713972 event_age_ms=1478.039302 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1477.652924 event_age_ms=1478.978171 max_age_ms=3000.0 next_eq=True
+Current thread 0x0000788d499fb6c0 [Thread-421] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d4b4fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d4a1fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6d4fb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6f7fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7ca636c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7e2666c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7d2646c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7da656c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d88365380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/store/test_paper_primary_effect_completion_v2_full.py", line 463 in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=================================== FAILURES ===================================
+___ test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph ___
+tests/unit/service/test_native_paper_operating_recovery.py:526: in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+    asyncio.run(_reopen_completed_not_sent(reopened, monkeypatch, completed))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:482: in _reopen_completed_not_sent
+    async with actual_initial_case(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:592: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:507: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:698: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:120: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:694: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:630: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:3959: in bootstrap
+    await self._restore_existing_history(history)
+src/trader/sys/service/paper_financial_source.py:4034: in _restore_existing_history
+    await origin.funding.refresh(
+src/trader/sys/service/paper_funding.py:364: in refresh
+    _forecast(origin, key, after, age)
+src/trader/sys/service/paper_funding.py:241: in _forecast
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":6213185607,"events":[["DRAIN","START",132549270983552,526655],["BOOTSTRAP","START",132549270983552,387555606],["MARK_READ","START",132549270983552,829862628],["MARK_READ","RETURN",132549270983552,829883668],["MARK_READ","START",132549270983552,1056952191],["MARK_READ","RETURN",132549270983552,1056973224],["DRAIN","RETURN",132549270983552,1056988232],["FUNDING_REFRESH","START",132549270983552,6208960999],["OWNED_POINT","START",132549270983552,6208974074],["OWNED_POINT","RETURN",132549270983552,6209203350],["HISTORY_IO","START",132549270983552,6209260579],["FAKE_HISTORY_GATE","START",132548822804160,6210863497],["FAKE_HISTORY_GATE","RETURN",132548822804160,6210890305],["HISTORY_IO","RETURN",132549270983552,6211726279],["OWNED_POINT","START",132549270983552,6211753037],["OWNED_POINT","RETURN",132549270983552,6211947045]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+----------------------------- Captured stderr call -----------------------------
+DIAG-FORECAST recv_age_ms=7.247174 event_age_ms=9.414226 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=716.640024 event_age_ms=720.000472 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=717.041805 event_age_ms=720.402333 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=717.041805 event_age_ms=720.402333 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=717.389188 event_age_ms=720.749725 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=721.626387 event_age_ms=724.986896 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=730.311199 event_age_ms=733.671723 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=730.691006 event_age_ms=734.051526 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=737.519083 event_age_ms=740.879511 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY GENESIS ms=41.06845 encode_financial_full=3 encode_transition_full=3
+DIAG-FORECAST recv_age_ms=779.183585 event_age_ms=782.544095 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=788.734917 event_age_ms=792.095417 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1320.530198 event_age_ms=1323.890686 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1341.278536 event_age_ms=1344.638943 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1368.198793 event_age_ms=1371.55922 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1391.218273 event_age_ms=1394.578419 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1414.548437 event_age_ms=1417.908563 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=10.404257 event_age_ms=12.433967 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=928.510121 event_age_ms=944.293116 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=107.293926 event_age_ms=122.04527 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=118.334157 event_age_ms=133.085431 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=118.334157 event_age_ms=133.085431 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=118.721533 event_age_ms=133.4729 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=192.943984 event_age_ms=207.695334 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=192.943984 event_age_ms=207.695334 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=193.904562 event_age_ms=208.655872 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=392.214399 event_age_ms=406.965641 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=393.023047 event_age_ms=407.774372 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=427.25915 event_age_ms=442.010422 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY MARKET ms=340.735344 encode_financial_full=5 encode_transition_full=4
+DIAG-LAT-OBS cut_to_saved_ms=559.296453
+DIAG-FORECAST recv_age_ms=862.281875 event_age_ms=863.72944 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=978.753685 event_age_ms=980.201275 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=978.753685 event_age_ms=980.201275 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=979.123235 event_age_ms=980.570868 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=918.487275 event_age_ms=941.715316 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=931.54279 event_age_ms=954.770679 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=931.54279 event_age_ms=954.770679 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=931.927969 event_age_ms=955.156056 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1014.846637 event_age_ms=1038.074605 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1014.846637 event_age_ms=1038.074605 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1015.435066 event_age_ms=1038.663109 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=147.854003 event_age_ms=213.844893 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=148.819636 event_age_ms=214.810625 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=205.705384 event_age_ms=271.696375 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY MARKET ms=283.332801 encode_financial_full=5 encode_transition_full=4
+DIAG-LAT-OBS cut_to_saved_ms=579.992336
+DIAG-FORECAST recv_age_ms=730.014448 event_age_ms=731.978735 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=122.788318 event_age_ms=248.775225 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=122.788318 event_age_ms=248.775225 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=123.17769 event_age_ms=249.164707 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=782.276244 event_age_ms=789.083325 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=793.453577 event_age_ms=800.260529 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=793.453577 event_age_ms=800.260529 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=793.815839 event_age_ms=800.622913 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=868.459329 event_age_ms=875.266272 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=868.459329 event_age_ms=875.266272 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=868.820475 event_age_ms=875.627587 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1138.228626 event_age_ms=1145.035617 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1139.148125 event_age_ms=1145.955213 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=37.760141 event_age_ms=41.156379 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY MARKET ms=209.652428 encode_financial_full=5 encode_transition_full=4
+DIAG-LAT-OBS cut_to_saved_ms=505.648864
+DIAG-FORECAST recv_age_ms=381.364509 event_age_ms=400.953098 max_age_ms=3000.0 next_eq=True
+Current thread 0x0000788d6e7fc6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6d7fa6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6dffb6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6effd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6f7fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6ffff6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7ca636c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7d2646c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7da656c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d88365380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/fractions.py", line 441 in numerator
+  File "/usr/local/lib/python3.14/fractions.py", line 1034 in _richcmp
+  File "/usr/local/lib/python3.14/fractions.py", line 1045 in __lt__
+  File "/work/src/trader_domain/risk_stats.py", line 1104 in _fhs_tail
+  File "/work/src/trader_domain/risk_stats.py", line 1216 in _used_parts
+  File "/work/src/trader_domain/risk_stats.py", line 1329 in fits
+  File "/work/src/trader_domain/risk_stats.py", line 1335 in max_add_under_cvar
+  File "/work/src/trader_domain/risk_evaluate.py", line 3127 in _caps
+  File "/work/src/trader_domain/risk_evaluate.py", line 3719 in _sized_at
+  File "/work/src/trader_domain/risk_evaluate.py", line 3704 in search
+  File "/work/src/trader_domain/risk_evaluate.py", line 4096 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1198 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 1004 in evaluate
+  File "/work/src/trader_domain/risk_replay.py", line 1096 in checked_answer
+  File "/work/src/trader_domain/risk_replay.py", line 1204 in _replay_checked
+  File "/work/src/trader_domain/risk_replay.py", line 1265 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 146 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+DIAG-FORECAST recv_age_ms=119.853876 event_age_ms=766.833996 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=119.853876 event_age_ms=766.833996 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=120.207868 event_age_ms=767.188095 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=11.474285 event_age_ms=14.276197 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=5944.425539 event_age_ms=5961.069036 max_age_ms=4000.0 next_eq=True
+_ test_default_service_restores_actual_completed_not_sent_from_same_physical_database _
+src/trader/sys/service/paper_service.py:810: in _close_runtime
+    await _runtime_operation(runtime, "close")(runtime)
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+src/trader/sys/service/paper_service.py:826: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:654: in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:694: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:646: in restore
+    final_methods["check_restored_runtime"](
+src/trader/sys/service/paper_financial_source.py:4110: in check_restored_runtime
+    origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+src/trader/sys/service/paper_funding.py:420: in validate
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    await _runtime_operation(runtime, "close")(runtime)
+  File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    raise self._failure
+  File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    await asyncio.shield(task)
+  File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 646, in restore
+    final_methods["check_restored_runtime"](
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self._open_source, self, repository
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 4110, in check_restored_runtime
+    origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_funding.py", line 420, in validate
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_native_paper_service.py", line 577, in test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_native_paper_service.py", line 574, in scenario
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 890, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 877, in _close
+  |     raise BaseExceptionGroup("PAPER service retirement failures", errors)
+  | ExceptionGroup: PAPER service retirement failures (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 646, in restore
+    |     final_methods["check_restored_runtime"](
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+    |         self._open_source, self, repository
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4110, in check_restored_runtime
+    |     origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 420, in validate
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 1116, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 694, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 968, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 646, in restore
+    |     final_methods["check_restored_runtime"](
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+    |         self._open_source, self, repository
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4110, in check_restored_runtime
+    |     origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 420, in validate
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+    +------------------------------------
+----------------------------- Captured stderr call -----------------------------
+DIAG-FORECAST recv_age_ms=10.336185 event_age_ms=12.129678 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=701.107651 event_age_ms=702.301296 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=701.461188 event_age_ms=702.654827 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=701.461188 event_age_ms=702.654827 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=701.761867 event_age_ms=702.955557 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=710.172465 event_age_ms=711.366007 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=721.51392 event_age_ms=722.707532 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=721.89812 event_age_ms=723.091743 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=728.61666 event_age_ms=729.810242 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY GENESIS ms=57.877101 encode_financial_full=3 encode_transition_full=3
+DIAG-FORECAST recv_age_ms=787.533411 event_age_ms=788.72701 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=800.43306 event_age_ms=801.626721 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1318.989061 event_age_ms=1320.182719 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1339.737719 event_age_ms=1340.931348 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1360.470268 event_age_ms=1361.663901 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1381.585061 event_age_ms=1382.778692 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1402.679836 event_age_ms=1403.873439 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=16.358195 event_age_ms=16.892501 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=987.40662 event_age_ms=1002.779411 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=96.432235 event_age_ms=156.134295 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=108.103778 event_age_ms=167.805855 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=108.103778 event_age_ms=167.805855 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=108.587821 event_age_ms=168.289877 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=195.028901 event_age_ms=254.730894 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=195.028901 event_age_ms=254.730894 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=195.393409 event_age_ms=255.095472 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=409.417328 event_age_ms=469.119298 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=410.280987 event_age_ms=469.983045 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=444.754397 event_age_ms=504.456347 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY MARKET ms=216.24667 encode_financial_full=5 encode_transition_full=4
+DIAG-LAT-OBS cut_to_saved_ms=450.45127
+DIAG-FORECAST recv_age_ms=752.761775 event_age_ms=755.627405 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=875.594964 event_age_ms=878.460751 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=875.594964 event_age_ms=878.460751 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=876.013831 event_age_ms=878.879608 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=124.844505 event_age_ms=133.050719 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=136.244337 event_age_ms=144.450639 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=136.244337 event_age_ms=144.450639 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=136.67359 event_age_ms=144.879898 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=217.764333 event_age_ms=225.970542 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=217.764333 event_age_ms=225.970542 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=218.137316 event_age_ms=226.343601 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=505.934691 event_age_ms=514.140873 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=506.889698 event_age_ms=515.096002 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=558.259297 event_age_ms=566.465584 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY MARKET ms=281.398645 encode_financial_full=5 encode_transition_full=4
+DIAG-LAT-OBS cut_to_saved_ms=589.435641
+DIAG-FORECAST recv_age_ms=817.493762 event_age_ms=820.065557 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=140.819546 event_age_ms=518.622527 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=140.819546 event_age_ms=518.622527 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=141.287671 event_age_ms=519.090702 max_age_ms=3000.0 next_eq=True
+Current thread 0x0000788d6e7fc6c0 [Thread-152] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d4b4fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d4bcff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6effd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6f7fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7e2666c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 1073 in write
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 969 in send_data
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 914 in send_context
+  File "/usr/local/lib/python3.14/contextlib.py", line 221 in __aexit__
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 473 in send
+  File "/work/tests/contract/stream/scripted_server.py", line 139 in send_text
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 134 in serve_peer
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6ffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7da656c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7d2646c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d88365380 [python] (most recent call first):
+  File "/work/src/trader_domain/candles.py", line 192 in _decimal_fault
+  File "/work/src/trader_domain/candles.py", line 365 in __post_init__
+  File "<string>", line 19 in __init__
+  File "/work/src/trader/risk/stage_a.py", line 110 in _candle
+  File "/work/src/trader/risk/stage_a.py", line 133 in <genexpr>
+  File "/work/src/trader/risk/stage_a.py", line 133 in _bars
+  File "/work/src/trader/risk/stage_a.py", line 176 in _series
+  File "/work/src/trader/admin/ctl/market_source.py", line 1744 in _statistics_series
+  File "/work/src/trader/admin/ctl/market_source.py", line 1798 in _collect_native_stage_a
+  File "/work/src/trader/admin/ctl/market_source.py", line 1837 in collect_native_stage_a
+  File "/work/src/trader/admin/ctl/market_source.py", line 269 in collect_stage_a
+  File "/work/src/trader/risk/inputs.py", line 1938 in _stage_a_of
+  File "/work/src/trader/risk/inputs.py", line 1648 in _collect
+  File "/work/src/trader/risk/inputs.py", line 1556 in collect
+  File "/work/src/trader/risk/engine.py", line 3057 in _reread
+  File "/work/src/trader/risk/engine.py", line 2707 in _redecide
+  File "/work/src/trader/risk/engine.py", line 2663 in _recheck_admitted
+  File "/work/src/trader/risk/engine.py", line 1466 in recheck
+  File "/work/src/trader/execution/intake.py", line 162 in _decide
+  File "/work/src/trader/execution/intake.py", line 145 in recheck
+  File "/work/src/trader/execution/engine.py", line 976 in _preconditions
+  File "/work/src/trader/execution/engine.py", line 694 in _submit
+  File "/work/src/trader/execution/engine.py", line 670 in submit
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 3183 in _submit_or_preserve_refusal
+  File "/work/tests/unit/service/test_native_paper_operating_recovery.py", line 393 in _complete_actual_not_sent
+  File "/work/tests/unit/service/test_native_paper_service.py", line 487 in _completed_service_predecessor
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_service.py", line 508 in test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+DIAG-FORECAST recv_age_ms=873.450008 event_age_ms=1221.994468 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=884.885624 event_age_ms=1233.430146 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=884.885624 event_age_ms=1233.430146 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=885.331691 event_age_ms=1233.876211 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=44.021396 event_age_ms=109.895846 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=44.021396 event_age_ms=109.895846 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=44.523925 event_age_ms=110.398357 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=337.885198 event_age_ms=403.75954 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=338.828721 event_age_ms=404.703182 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=393.992147 event_age_ms=459.866513 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY MARKET ms=214.110566 encode_financial_full=5 encode_transition_full=4
+DIAG-LAT-OBS cut_to_saved_ms=532.757408
+DIAG-FORECAST recv_age_ms=764.49955 event_age_ms=885.384691 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=146.956621 event_age_ms=1265.517448 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=146.956621 event_age_ms=1265.517448 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=147.365981 event_age_ms=1265.926884 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=18.530273 event_age_ms=21.461031 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=4.126101 event_age_ms=6.115476 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=4.437805 event_age_ms=6.427232 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=4.437805 event_age_ms=6.427232 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=32.926568 event_age_ms=34.915954 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=173.022329 event_age_ms=175.011727 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=53.834755 event_age_ms=55.782226 max_age_ms=4000.0 next_eq=True
+__ test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] ___
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+    committed = asyncio.run(scenario())
+                ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:699: in _prepare_original_primary_for_source_error
+    intake = await original.intake.evaluate(
+src/trader/execution/intake.py:114: in evaluate
+    result = await self._decide(intent, occupancy)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/intake.py:160: in _decide
+    await self._risk_gate.evaluate(intent)
+src/trader/risk/engine.py:1409: in evaluate
+    return await self._increase(original)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:2016: in _increase
+    await observe()
+tests/unit/service/test_native_paper_primary_observed.py:855: in _observe_again_as_production
+    await diagnostics._fresh_actual_manual_funding(actual, case)
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2200: in _fresh_actual_manual_funding
+    before_top = await _wait_actual_manual_top_gate(reads, key, deadline)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2163: in _wait_actual_manual_top_gate
+    assert reads.clock.monotonic_ns() < deadline, _actual_manual_top_gate_failure(
+E   AssertionError: no fresh actual manual top and open gate: {"data_unknown": false, "global": {"allows_entries": false, "clock_state": "OK", "codes": ["NTC.STALE_MARKET_DATA"], "complete": true, "connections": [["fstream/market", {"complete": true, "evidence": [["silence_ms", 930], ["limit_ms", 3000]], "kind": "CONNECTION", "reasons": [], "state": "FRESH", "status": "PASS"}], ["fstream/public", {"complete": true, "evidence": [["silence_ms", 3408], ["limit_ms", 3000]], "kind": "CONNECTION", "reasons": ["MD-01.CONNECTION_SILENT"], "state": "DISCONNECTED", "status": "FAIL"}]], "inputs": [{"complete": true, "evidence": [["samples", 526], ["lag_p95_ms", 5], ["excess_ms", 0], ["lag_plus_uncertainty_ms", 10]], "kind": "LATENCY", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [["rtt_dapi_ms", 99], ["rtt_fapi_ms", 3]], "kind": "REST_RTT", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [["samples", 90], ["loop_p99_ms", 528]], "kind": "LOOP_LAG", "reasons": ["MD-08.LOOP_LAG_WARN"], "state": "LAGGING", "status": "WARN"}, {"complete": true, "evidence": [["reconnects", 0], ["storm_n", 5]], "kind": "RECONNECTS", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [], "kind": "RESUME", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [["scored", 61], ["counted", 61], ["bad", 61]], "kind": "BREADTH", "reasons": ["MD-52.BREADTH_FEED_FAULT"], "state": "STALE", "status": "FAIL"}], "reasons": ["MD-52.BREADTH_FEED_FAULT", "MD-08.LOOP_LAG_WARN"], "rest_state": "PASS", "state": "NO_TRADE"}, "hub_live_tasks": 24, "hub_running": true, "same_published_pass": true, "same_published_symbol": true, "scope": "ASSERT_FAILURE_DATA_ONLY_NOT_AUTHORITY_OR_PERFORMANCE", "snapshot_present": true, "symbol": {"book_judged": true, "codes": ["NTC.STALE_MARKET_DATA"], "complete": true, "excluded": false, "gate_open": false, "inputs": [{"complete": true, "evidence": [["silence_ms", 3408], ["limit_ms", 3000]], "kind": "CONNECTION", "reasons": ["MD-01.CONNECTION_SILENT"], "state": "DISCONNECTED", "status": "FAIL"}, {"complete": true, "evidence": [["age_ms", 930], ["limit_ms", 4000]], "kind": "MARK", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [], "kind": "BOOK_TOP", "reasons": ["MD-10.DEPENDENCY_DISCONNECTED"], "state": "DISCONNECTED", "status": "FAIL"}, {"complete": true, "evidence": [["deviation_cbps", 270]], "kind": "PRICE", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [["resyncs", 0], ["mismatch_streak", 0], ["verify_age_ms", 138]], "kind": "BOOK", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [["frames", 3]], "kind": "CANDLES", "reasons": [], "state": "FRESH", "status": "PASS"}], "own_state": "DISCONNECTED", "provisional": false, "reasons": ["MD-01.CONNECTION_SILENT", "MD-10.DEPENDENCY_DISCONNECTED"], "state": "DISCONNECTED"}, "top_present": true, "top_receipt_advanced": true, "top_receipt_present": true}
+E   assert 1690053257923 < 1690037183363
+E    +  where 1690053257923 = monotonic_ns()
+E    +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x788d7f319400>.monotonic_ns
+E    +      where <trader_domain.clock.SystemClock object at 0x788d7f319400> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x788d7e74ca50>.clock
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": true, "data_unknown": false, "decision": "APPROVED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": []}
+ORIGINAL_RETURN_CAUSE {"caller_task_held": true, "handled_event_overhead": "UNQUALIFIED_NOT_PERFORMANCE_OR_CURE", "handled_event_scope": "GLOBAL_EXACT_CODE_ASSOCIATED_DATA_ONLY", "handled_global_mask_restored": true, "overflow": false, "retired": true, "rows": [{"actual_task_is_held": true, "associated": true, "cache_present": true, "event_in_limit": true, "observed_present": true, "offset": 1950, "original_max_age_ns": 4000000000, "point_locals_complete": true, "receipt_in_limit": true, "return_site": 2101, "returned_last_price_as_of_ns": 1795225408606000000, "returned_last_price_present": true, "returned_quote_present": true, "returned_volume_present": true, "role": "QUOTE", "same_collector": true, "same_quote_owner": true, "signed_event_age_ns": 868899727, "signed_receipt_age_ns": 867331021, "validated_key_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "UNIT", "offset": 818, "packet_calc": {"account_data_unknown": false, "account_rows": [{"in_limit": true, "maximum_ns": 10000000000, "point_values_complete": true, "signed_age_ns": 595218159, "venue": "BINANCE"}], "accounts_overflow": false, "decision_data_unknown": false, "derived_hash_present": true, "gate_codes": [], "gate_note_codes": ["GUARD_FACTS_PAPER", "GUARD_PAPER_SBOX_UNAVAILABLE", "INTEGRITY_EXPLICITLY_INACTIVE"], "gate_notes_overflow": false, "gate_open": true, "gate_report_present": true, "guard_age": {"in_limit": true, "maximum_ns": 3000000000, "point_values_complete": true, "signed_age_ns": 595218159}, "guard_present": true, "limit_set_hash_present": true, "native_paper_guard_exact": true, "packet_calc_unknown": false, "packet_derived_present": false, "packet_limits_present": true, "packet_policy_present": true, "policy_gate_codes": [], "policy_gate_codes_overflow": false, "policy_gate_present": true, "policy_hash_present": true, "stage_a_exact": true, "stage_a_present": true, "unclassified_note_count": 0}, "packet_market": {"depth_present": true, "depth_signed_age_ns": 889854025, "global_quality_signed_age_ns": 637079758, "global_quality_state": "OK", "last_price_present": true, "last_price_signed_age_ns": 894291146, "liquidity_source": "MARKET_VIEW", "mark_signed_age_ns": 1504152331, "max_price_age_ns": 4000000000, "now_utc_ns": 1795225409500291146, "packet_market_unknown": false, "symbol_quality_codes": [], "symbol_quality_signed_age_ns": 636906203, "symbol_quality_state": "FRESH", "top_present": true, "top_signed_age_ns": 1552482882, "volume_present": true, "volume_signed_age_ns": 894291146}, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 2379, "role": "DECIDE", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "STALE", "offset": 292, "parent_increase_original_is": null, "parent_role": "settle", "return_site": 1544, "role": "COMMIT", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}], "scope": "DIAGNOSTIC_NOT_AUTHORITY_OR_ACCEPTANCE", "unknown": false}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 157946607], ["refresh_return", 158362546], ["refresh_enter", 178674617], ["refresh_return", 179073387], ["refresh_enter", 199474043], ["refresh_return", 199756648], ["fresh_validation_return", 815204148], ["fresh_helper_return", 815211767], ["conservation_return", 819400818], ["fault_observer_armed", 1554231509], ["before_intake", 1554280926], ["original_decide_enter", 1557059825], ["funding_capture_enter", 1670080999], ["preparation_exit", 32958633095]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+----------------------------- Captured stderr call -----------------------------
+DIAG-FORECAST recv_age_ms=14.322807 event_age_ms=15.119002 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=703.175389 event_age_ms=703.538525 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=703.544899 event_age_ms=703.908062 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=703.544899 event_age_ms=703.908062 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=703.866704 event_age_ms=704.229887 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=708.332035 event_age_ms=708.695118 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=716.93944 event_age_ms=717.302575 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=717.421478 event_age_ms=717.784638 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=724.29667 event_age_ms=724.659682 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY GENESIS ms=53.786155 encode_financial_full=3 encode_transition_full=3
+DIAG-FORECAST recv_age_ms=778.612781 event_age_ms=778.975918 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=789.13991 event_age_ms=789.503034 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1612.701627 event_age_ms=1613.06482 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1633.271061 event_age_ms=1633.634214 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1654.157801 event_age_ms=1654.520949 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1675.00763 event_age_ms=1675.370784 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1695.744267 event_age_ms=1696.107425 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1717.684612 event_age_ms=1718.047774 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1738.504444 event_age_ms=1738.867589 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1759.34467 event_age_ms=1759.707806 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=9.06887 event_age_ms=10.27101 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=921.067234 event_age_ms=936.667119 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=2207.198588 event_age_ms=2222.798366 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=2227.921288 event_age_ms=2243.521195 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=5.94295 event_age_ms=7.268418 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=608.377256 event_age_ms=609.702732 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=608.377256 event_age_ms=609.702732 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=608.791941 event_age_ms=610.117434 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=867.525103 event_age_ms=869.487723 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=878.390992 event_age_ms=880.353695 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=878.390992 event_age_ms=880.353695 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=878.811845 event_age_ms=880.774595 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=957.110361 event_age_ms=959.072987 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=957.110361 event_age_ms=959.072987 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=957.535404 event_age_ms=959.498163 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1158.901563 event_age_ms=1160.864199 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1159.747571 event_age_ms=1161.710254 max_age_ms=4000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1192.057705 event_age_ms=1194.020421 max_age_ms=4000.0 next_eq=True
+DIAG-LAT-APPLY MARKET ms=228.289873 encode_financial_full=5 encode_transition_full=4
+DIAG-LAT-OBS cut_to_saved_ms=448.127296
+DIAG-FORECAST recv_age_ms=1476.713972 event_age_ms=1478.039302 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1476.713972 event_age_ms=1478.039302 max_age_ms=3000.0 next_eq=True
+DIAG-FORECAST recv_age_ms=1477.652924 event_age_ms=1478.978171 max_age_ms=3000.0 next_eq=True
+Current thread 0x0000788d499fb6c0 [Thread-421] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d4b4fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d4a1fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6d4fb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d6f7fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7ca636c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7e2666c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7d2646c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d7da656c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000788d88365380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/store/test_paper_primary_effect_completion_v2_full.py", line 463 in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+ERROR tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+FAILED tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+3 failed, 6 passed, 1 error in 166.43s (0:02:46)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T01:39:30.938811+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 376520, "steps": {"snapshot": {"exit": 0, "seconds": 101.1, "tail": "{\"files\": 2615, \"directories\": 203, \"skipped\": 0}", "files": 2615, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 168.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "failed": 3, "passed": 6}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph", "kind": "failed", "fingerprint": "963b31452d7cd7ec5e0a9a31ed111b3e1885e67bec3796f2a2a1a87f2011e575", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":6213185607,\"events\":[[\"DRAIN\",\"START\",132549270983552,526655],[\"BOOTSTRAP\",\"START\",132549270983552,387555606],[\"MARK_READ\",\"START\",132549270983552,829862628],[\"MARK_READ\",\"RETURN\",132549270983552,829883668],[\"MARK_READ\",\"START\",132549270983552,1056952191],[\"MARK_READ\",\"RETURN\",132549270983"]}, {"id": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database", "kind": "failed", "fingerprint": "a573938dff6a6a4e951565ec48ce61f4e2126413250f150e046d75ac0642cd98", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]", "kind": "failed", "fingerprint": "a7638512b376a75a0b8909a7e55c7d7327ddaa514170fae1f166e3d8c0584f98", "lines": ["E   AssertionError: no fresh actual manual top and open gate: {\"data_unknown\": false, \"global\": {\"allows_entries\": false, \"clock_state\": \"OK\", \"codes\": [\"NTC.STALE_MARKET_DATA\"], \"complete\": true, \"connections\": [[\"fstream/market\", {\"complete\": true, \"evidence\": [[\"silence_ms\", 930], [\"limit_ms\", 3000]], \"kind\": \"CONNECTION\", \"reasons\": [], \"state\": \"FRESH\", \"status\": \"PASS\"}], [\"fstream/public\", ", "E   assert 1690053257923 < 1690037183363", "E    +  where 1690053257923 = monotonic_ns()", "E    +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x?>.monotonic_ns", "E    +      where <trader_domain.clock.SystemClock object at 0x?> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x?>.clock"]}, {"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]", "kind": "error", "fingerprint": "a72f86bd9961f1a0b6e5ba1042cb8f5ec3cf0a8abfa352084f71e1b98f21418d", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_domain/canonical_json.py\", line N, in _plain", "    |     def _plain(value: object, depth: int) -> object:", "    |", "    | ResourceWarning: unclosed <socket.socket fd=33, family=2, type=1, proto=6, laddr=('127.0.0.1', 50402), raddr=('127.0.0.1', 41273)>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=33, family=2, type=1, proto=6, laddr=('127.0.0.1', 50402), raddr=('127.0.0.1', 41273)>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=33>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None", "    |", "    +------------------------------------"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+  - failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+  - error: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+RED DIAG-LAT2-04bdc9f1-B: pytest-B: 5 finding(s)

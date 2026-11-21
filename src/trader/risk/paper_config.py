@@ -115,11 +115,19 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from typing import Concatenate
 
-    from trader.risk.memory_store import MemoryRiskRepository, _Book, _OwnedClock, _Root
+    from trader.risk.memory_store import (
+        DecisionReceipt,
+        MemoryRiskRepository,
+        PreparedDecision,
+        _Book,
+        _OwnedClock,
+        _Root,
+    )
     from trader.risk.native_paper import NativePaperRiskRepository, NativePaperWork
     from trader.risk.paper_guard import _GuardState
     from trader.risk.virtual_account import VirtualGenesisReceipt, _OwnedVirtual
     from trader_domain.clock import Clock
+    from trader_domain.risk_replay import DecisionContextV2
 
 _NATIVE_ABSENT = object()
 _READ_BRACKET = SystemClock.read_bracket
@@ -820,6 +828,32 @@ def _risk_read_model_storage(
     ):
         raise TypeError("retained risk model requires exact native field names")
     return cast("dict[str, object]", raw)
+
+
+def _executable_context(
+    work: NativePaperWork, unit: PreparedDecision | DecisionReceipt
+) -> DecisionContextV2 | DecisionContextV3:
+    """The decision context ``check_executable`` compares with the current configuration.
+
+    A DECISION is the commit boundary: its context bytes are replayed there against their
+    anchors (the original ``_replayed_context``). An ENTRY carries that same committed receipt,
+    whose bytes were replayed at its DECISION commit and never change: VALIDATE-AT-BOUNDARY-
+    20261121 (measured DIAG-ENTRY-b58affa4-B: replaying them again took 1.33-1.40 s of the
+    1.8 s TX1 ENTRY Writer job on the router) uses its validated context, the same one the entry
+    lease, claim and in-FULL restriction read (``bound_decision_context``: the judge's own
+    object in process, else the bytes decoded and checked against their hash).
+    """
+    from trader.risk.memory_store import (  # noqa: PLC0415 -- Original anchored replay validator.
+        _replayed_context,
+        bound_decision_context,
+    )
+    from trader.risk.native_paper import NativePaperWorkKind  # noqa: PLC0415 -- Closed Risk module cycle completes before use.
+
+    if unit.context is None or not unit.records:
+        raise PaperConfigurationUnavailable("native executable original context unavailable")
+    if work._kind is NativePaperWorkKind.ENTRY:  # noqa: SLF001 -- Actual registered operation kind.
+        return bound_decision_context(unit.context)
+    return _replayed_context(unit.context, unit.records[-1], unit.answer)
 
 
 def _same_context_risk_value(left: object, right: object) -> bool:
@@ -2662,7 +2696,6 @@ class NativePaperConfigurationOwner:
 
     def check_executable(self, work: NativePaperWork) -> None:
         """Match the actual issued decision to its original same-task configuration read."""
-        from trader.risk.memory_store import _replayed_context  # noqa: PLC0415 -- Original anchored replay validator.
         from trader.risk.native_paper import NativePaperWorkKind  # noqa: PLC0415 -- Closed Risk module cycle completes before use.
 
         self._current()
@@ -2688,9 +2721,7 @@ class NativePaperConfigurationOwner:
             raise PaperConfigurationUnavailable("native executable configuration read unavailable")
         unit = work.unit()
         self._match_record(record)
-        if unit.context is None or not unit.records:
-            raise PaperConfigurationUnavailable("native executable original context unavailable")
-        context = _replayed_context(unit.context, unit.records[-1], unit.answer)
+        context = _executable_context(work, unit)
         if type(context) is not DecisionContextV3:
             raise PaperConfigurationUnavailable(
                 "native executable requires its original v3 context"

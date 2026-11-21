@@ -26,6 +26,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    PrivateAttr,
     StrictBool,
     StrictInt,
     StrictStr,
@@ -979,11 +980,37 @@ class _PayloadV3(_Stored):
         return self
 
 
+class _PolicyMemo:
+    """The frozen policy one exact payload object was derived into (POLICY-ONCE-PER-CONTEXT).
+
+    It carries no identity of its own in model equality, copies share it, and it is used only
+    while the context still holds that same payload object.
+    """
+
+    __slots__ = ("payload", "policy")
+
+    def __init__(self, payload: object, policy: EvaluationPolicy) -> None:
+        self.payload, self.policy = payload, policy
+
+    def __copy__(self) -> "_PolicyMemo":
+        return self
+
+    def __deepcopy__(self, memo: dict[int, object]) -> "_PolicyMemo":
+        return self
+
+    def __eq__(self, other: object) -> bool:
+        return other is None or isinstance(other, _PolicyMemo)
+
+    def __hash__(self) -> int:
+        return 0
+
+
 class DecisionContextV3(_Stored):
     """Exact native PAPER calculation evidence; grants no runtime source custody."""
 
     payload: _PayloadV3
     context_hash: Sha256Hex
+    _policy: _PolicyMemo | None = PrivateAttr(default=None)
 
     @model_validator(mode="after")
     def _hash_matches(self) -> Self:
@@ -1079,6 +1106,20 @@ class DecisionContextV3(_Stored):
         return context
 
     def evaluation_policy(self) -> EvaluationPolicy:
+        """POLICY-ONCE-PER-CONTEXT-20261121 (measured DIAG-NATIVE-CLAIM2-dc22ea40-B: the TX1
+        entry lease, publication and claim each rebuilt this policy on the same retained
+        context, every time decoding the guard record's native source again; one 2.3 s loop
+        block on trader-test aged the quality verdict to 3.1 s and expired the approval): the
+        frozen policy of this exact payload object is derived once per context instance and
+        reused while the instance still holds that same payload. A copy derives its own."""
+        held = self._policy
+        if held is not None and held.payload is self.payload:
+            return held.policy
+        policy = self._evaluation_policy_full()
+        self._policy = _PolicyMemo(self.payload, policy)
+        return policy
+
+    def _evaluation_policy_full(self) -> EvaluationPolicy:
         data = self.payload
         policy = replace(
             data.decision.policy.restore(),

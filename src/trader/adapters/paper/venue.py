@@ -239,13 +239,36 @@ class PaperVenue:
         if genesis is None or genesis.transition.input_digest != expected:
             raise ValueError("original complete Paper configuration changed across restart")
         source, methods = _economic_access(self.store)
-        captured = (
-            None if source is None else methods["economic_install_clock"](source, self, saved)
-        )
-        clock = self._clock() if captured is None else captured
+        if saved.transition.operation == "RESERVATION_RETIRED":
+            # No venue operation issued this row (EXPIRY-REPUBLISHES-ECONOMIC-20261122): it
+            # repeats an installed state; the clock below only checks that it restores.
+            clock = self.market.capture_clock()
+        else:
+            captured = (
+                None if source is None else methods["economic_install_clock"](source, self, saved)
+            )
+            clock = self._clock() if captured is None else captured
         for record in state.engines:
             self._restore(record, clock)
         self._saved, self._state = saved, state
+
+    def adopt_retired(self, saved: PaperSaved) -> None:
+        """Install the repository's RESERVATION_RETIRED row (EXPIRY-REPUBLISHES-ECONOMIC-20261122).
+
+        That row repeats this venue's installed state at the next revision, committed by the
+        expiry or NOT_SENT FULL rather than by a venue operation; only the installed row moves.
+        """
+        installed, state = self._saved, self._state
+        if (
+            installed is None
+            or state is None
+            or saved.transition.operation != "RESERVATION_RETIRED"
+            or saved.transition.scope != self.scope
+            or saved.transition.expected_revision != installed.revision
+            or encode_state(saved.transition.state) != encode_state(state)
+        ):
+            raise ValueError("PAPER_RETIRED_ROW_NOT_THE_INSTALLED_SUCCESSOR")
+        self._saved = saved
 
     def _restore(self, record: PaperEngineRecord, clock: PaperOperationClock) -> VenueCore:
         capital = next(row for row in self.settings.capital if row.key == record.profile.key)

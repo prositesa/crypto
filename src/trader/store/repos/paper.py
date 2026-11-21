@@ -2275,6 +2275,7 @@ class PaperRepository:
                 order_evidence_json=canonical_bytes(note["evidence"]).decode("ascii"),
                 plan_origin_json=None,
             )
+            retired: PaperSaved | None = None
             with writer.transaction():
                 work.check(caller=False)
                 if (
@@ -2291,7 +2292,7 @@ class PaperRepository:
                     # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the O2 STEP (NOT_SENT or
                     # RESTART_NO_TX2) releases a never-sent reservation; the saved cut drops
                     # its margin in this same FULL unit.
-                    economic, publish_cut = self._retire_reservation_economic(
+                    retired, economic, publish_cut = self._retire_reservation_economic(
                         writer, step, calculated.after.books[RiskBook.PAPER].ledger
                     )
                     value = _after_retired_economic(value, economic, publish_cut)
@@ -2322,6 +2323,8 @@ class PaperRepository:
                 if post_cut is None:
                     raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
                 post_source = _capture_source(self, journal, writer, post_cut)
+                if retired is not None:
+                    self._install_retired(retired)
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
                 # The FULL already committed: preserve accounting before the same error escapes.
                 post_error = error
@@ -3248,6 +3251,7 @@ class PaperRepository:
                         else None
                     ),
                 )
+                retired: PaperSaved | None = None
                 try:
                     with writer.transaction():
                         work.check(caller=False)
@@ -3316,7 +3320,7 @@ class PaperRepository:
                         if work._kind is NativePaperWorkKind.EXPIRY:  # noqa: SLF001
                             # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the expired never-sent
                             # reservation leaves the saved cut in this same FULL unit.
-                            economic, publish_cut = self._retire_reservation_economic(
+                            retired, economic, publish_cut = self._retire_reservation_economic(
                                 writer, raw, calculated.after.books[RiskBook.PAPER].ledger
                             )
                             value = _after_retired_economic(value, economic, publish_cut)
@@ -3359,6 +3363,8 @@ class PaperRepository:
                 else:
                     self._trust = None
                 self._sync(writer, self._financial_scopes)
+                if retired is not None:
+                    self._install_retired(retired)
             elif self._fingerprint(writer) != before:
                 raise RepositoryConflictError("PAPER_NATIVE_NO_CHANGE_CAPTURE_CHANGED")
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -4326,7 +4332,7 @@ class PaperRepository:
 
     def _retire_reservation_economic(
         self, writer: WriterConnection, step: bytes, ledger: ReservationLedger
-    ) -> tuple[PaperRiskPublication, PaperFinancialCut]:
+    ) -> tuple[PaperSaved, PaperRiskPublication, PaperFinancialCut]:
         """EXPIRY-REPUBLISHES-ECONOMIC-20261122: re-save the economic cut in the FULL unit that
         retires a never-sent reservation (EXPIRED by the expiry work, RELEASED by NOT_SENT).
 
@@ -4366,7 +4372,7 @@ class PaperRepository:
             reply_json="null",
         )
         inputs = cut.inputs.model_copy(update={"reservation_ledger": ledger})
-        _saved, known = self._commit_pending(writer, transition, inputs)
+        retired_saved, known = self._commit_pending(writer, transition, inputs)
         # Same-transaction replay of exactly these own rows (commit()'s trust extension) ...
         self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
         self._known.update(known)
@@ -4381,7 +4387,13 @@ class PaperRepository:
             or retired.inputs.reservation_ledger != ledger
         ):
             raise RepositoryConflictError("PAPER_RESERVATION_RETIRED_ECONOMIC_PAIR_REQUIRED")
-        return current, retired
+        return retired_saved, current, retired
+
+    def _install_retired(self, saved: PaperSaved) -> None:
+        """After the FULL commits, the bound venue's installed row follows the retired row."""
+        source, methods = _native_economic_source_for(self)
+        if source is not None:
+            methods["retired_installed"](source, self, saved)
 
     def _commit_pending(
         self,

@@ -4428,6 +4428,21 @@ class NativePaperFinancialSource:
         await paper.owner.run(install)
         _venue(self, venue)
 
+    def retired_installed(self, paper: PaperRepository, saved: PaperSaved) -> None:
+        """The bound venue's installed row follows a RESERVATION_RETIRED row of this Store.
+
+        EXPIRY-REPUBLISHES-ECONOMIC-20261122: the expiry or NOT_SENT FULL committed that row on
+        this Store's Writer, under the PAPER admission lease (no venue operation sits between
+        its load and its commit). A venue that has not loaded its state loads it later.
+        """
+        origin = _CHECK_SOURCE(self, allow_closed=True)
+        for binding in origin.bound:
+            if binding.paper() is not paper:
+                continue
+            for venue in binding.venues:
+                if venue.scope == saved.transition.scope and venue._saved is not None:
+                    venue.adopt_retired(saved)
+
     def enroll(self, venue: PaperVenue, transition: PaperTransition) -> None:
         origin, binding = _venue(self, venue)
         cut = binding.cut

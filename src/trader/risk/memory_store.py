@@ -2020,7 +2020,7 @@ class MemoryRiskRepository:
         _, key, content = _request(request)
         root = self._capture_root()
         receipt = self._find(root, key, content)
-        return None if receipt is None else _receipt(receipt, shared_cash=True)
+        return None if receipt is None else _receipt(receipt)
 
     def load_context(self, record_hash: str) -> AnchoredDecision | None:
         """Read references retained independently in the committed association index."""

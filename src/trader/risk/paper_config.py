@@ -2495,27 +2495,7 @@ class NativePaperConfigurationOwner:
                 or now >= observed.deadline_ns
             ):
                 raise PaperConfigurationUnavailable("native configuration has no current task read")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
-        except (PaperConfigurationUnavailable, RuntimeError) as _diag_error:
-            _diag_task = asyncio.current_task()  # DIAG (temporary, to be reverted)
-            _diag_seen = None if _diag_task is None else self._observations.get(_diag_task)
-            __import__("sys").stderr.write(
-                "DIAG-CONFIG-CAPTURE "
-                + repr(
-                    {
-                        "error": str(_diag_error),
-                        "observed": _diag_seen is not None,
-                        "tasks": len(self._observations),
-                        "record": self._record is not None,
-                        "epoch_same": _diag_seen is not None and _diag_seen.epoch is self._epoch,
-                        "remaining_ms": None
-                        if _diag_seen is None
-                        else (_diag_seen.deadline_ns - self._repository._store._clock.monotonic_ns()) / 1e6,
-                        "root_same": _diag_seen is not None
-                        and same_financial_root(self._repository._capture_root(), _diag_seen.root),
-                    }
-                )
-                + chr(10)
-            )
+        except (PaperConfigurationUnavailable, RuntimeError):
             return NativePaperConfigView(
                 book=RiskBook.PAPER,
                 availability=PaperConfigAvailability.CLOSED

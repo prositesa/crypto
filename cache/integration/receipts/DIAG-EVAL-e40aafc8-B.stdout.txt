@@ -1,0 +1,166 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -rA --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+.                                                                        [100%]
+==================================== PASSES ====================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+----------------------------- Captured stderr call -----------------------------
+DIAGB 139529.2 collected
+DIAGB 139534.2 judge_view
+DIAGE 139534.3 evaluate callers=_judge_in_scope < _judge < _decide < _increase < evaluate
+DIAGB 139603.3 judge_evaluated
+DIAGB 139625.9 unit_verified
+DIAGE 139703.8 evaluate callers=checked_answer < capture < capture_decision_context < _record_of < _unit
+DIAGB 139797.8 record_captured
+DIAGE 139907.8 evaluate callers=checked_answer < cited_record < _record_of < _unit < _judge_in_scope
+DIAGB 140001.1 record_cited
+DIAGB 140033.1 unit_recorded
+DIAGB 140034.0 judged
+DIAGE 140245.8 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _job_decode
+DIAGE 140410.5 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < reservation_spec_from_context < _executable_context_kernel
+DIAGE 142854.6 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+DIAGE 144713.2 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+DIAGE 145266.2 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+Current thread 0x000075f8b27fc6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075f8b37fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075f8b2ffd6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075f8d0bf76c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075f8d13f86c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075f8d1bf96c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075f8d23fa6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075f8d2bfb6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075f8d33fc6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075f8ddd26380 [python] (most recent call first):
+  File "/work/src/trader_domain/paper_cash.py", line 31 in _text
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader_domain/paper_financial.py", line 582 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 576 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 72 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 576 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2130 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1074 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1247 in _decode_decision_context_full
+  File "/work/src/trader_domain/risk_replay.py", line 1229 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 109 in once_by_bytes_detached
+  File "/work/src/trader_domain/risk_replay.py", line 1226 in decode_decision_context
+  File "/work/src/trader/risk/engine.py", line 1181 in _moved
+  File "/work/src/trader/risk/engine.py", line 1361 in _retained_entry_root
+  File "/work/src/trader/risk/paper_prepared.py", line 2984 in _prepare_native_paper_entry
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/risk/engine.py", line 3471 in prepared_entry
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/sys/service/paper_entry.py", line 180 in admit
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/execution/engine.py", line 708 in _submit
+  File "/work/src/trader/execution/engine.py", line 670 in submit
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 3186 in _submit_or_preserve_refusal
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2745 in scenario
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2794 in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+DIAGE 147401.6 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _job_decode
+DIAGE 148993.5 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+DIAGE 149369.7 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+DIAGE 149784.1 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+DIAGE 150415.3 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+DIAGE 150807.7 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+DIAGE 151198.8 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+DIAGE 151993.2 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+DIAGE 152385.6 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+DIAGE 152801.7 evaluate callers=checked_answer < _replay_checked < _decode_replayed_context < original < _decode_replayed_context
+=========================== short test summary info ============================
+PASSED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+1 passed in 30.69s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T08:44:15.120168+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 274916, "steps": {"snapshot": {"exit": 0, "seconds": 96.3, "tail": "{\"files\": 2622, \"directories\": 203, \"skipped\": 0}", "files": 2622, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 33.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-EVAL-e40aafc8-B: pytest-B

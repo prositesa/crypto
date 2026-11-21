@@ -1,0 +1,182 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database tests/unit/paper/test_read_job_scope.py tests/unit/paper/test_financial_schema_adapters.py tests/unit/risk/test_stage_a.py tests/unit/ctl/test_risk_engine_wiring.py tests/unit/config/test_risk_keys.py tests/unit/config/test_export_and_scan.py tests/unit/domain/test_encode_transition_once_per_job.py tests/unit/domain/test_decode_once_per_job.py tests/unit/paper/test_financial_job_scope.py tests/unit/paper/test_validate_at_boundary.py tests/hardening
+........F...................F................F.......................... [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.............................................                            [100%]
+=================================== FAILURES ===================================
+__________ test_proxy_policy_builds_only_required_final_root_adapter ___________
+tests/unit/paper/test_financial_schema_adapters.py:148: in test_proxy_policy_builds_only_required_final_root_adapter
+    assert annotations == [financial.PaperFinancialPolicy]
+E   AssertionError: assert [typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x771d40dd17a0>)], typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)], typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)], <class 'trader_domain.paper_financial.PaperFinancialPolicy'>] == [<class 'trader_domain.paper_financial.PaperFinancialPolicy'>]
+E     
+E     At index 0 diff: typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x771d40dd17a0>)] != <class 'trader_domain.paper_financial.PaperFinancialPolicy'>
+E     Left contains 3 more items, first extra item: typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)]
+E     
+E     Full diff:
+E       [
+E     +     typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x771d40dd17a0>)],
+E     +     typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)],
+E     +     typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)],
+E           <class 'trader_domain.paper_financial.PaperFinancialPolicy'>,
+E       ]
+_______ test_original_final_strict_json_validation_runs_for_every_encode _______
+tests/unit/paper/test_financial_schema_adapters.py:340: in test_original_final_strict_json_validation_runs_for_every_encode
+    first = financial.encode_financial(policy)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:564: in encode_financial
+    return once_by_identity("encode_financial", value, lambda: _encode_financial_full(value))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/financial_job_scope.py:86: in once_by_identity
+    return build()
+           ^^^^^^^
+src/trader_domain/paper_financial.py:564: in <lambda>
+    return once_by_identity("encode_financial", value, lambda: _encode_financial_full(value))
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:568: in _encode_financial_full
+    data = _codec_data(value)
+           ^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:545: in _codec_data
+    return canonical_bytes(_codec_typed(value, type(value) if annotation is None else annotation))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:535: in _codec_typed
+    return _codec_model(value, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:518: in _codec_model
+    name: _codec_typed(data[name], field.rebuild_annotation())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:528: in _codec_typed
+    adapter: TypeAdapter[object] = _codec_schema_adapter(annotation)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:2426: in _codec_schema_adapter
+    return TypeAdapter(annotation)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/paper/test_financial_schema_adapters.py:332: in __init__
+    assert annotation is financial.PaperFinancialPolicy
+E   AssertionError: assert typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x771d40dd17a0>)] is <class 'trader_domain.paper_financial.PaperFinancialPolicy'>
+E    +  where <class 'trader_domain.paper_financial.PaperFinancialPolicy'> = financial.PaperFinancialPolicy
+__ test_full_comparison_catches_fields_not_covered_by_derived_hash[atr-bars] ___
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 183, in pytest_runtest_call
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_domain/risk_stats.py", line 967, in content
+    |     "moves": [list(row) for row in self.moves],
+    |               ~~~~^^^^^
+    | ResourceWarning: unclosed <socket.socket fd=34, family=2, type=1, proto=6, laddr=('127.0.0.1', 58318), raddr=('127.0.0.1', 35213)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=34, family=2, type=1, proto=6, laddr=('127.0.0.1', 58318), raddr=('127.0.0.1', 35213)>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=34>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x771d44a0e820>: None
+    | 
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/paper/test_financial_schema_adapters.py::test_proxy_policy_builds_only_required_final_root_adapter
+FAILED tests/unit/paper/test_financial_schema_adapters.py::test_original_final_strict_json_validation_runs_for_every_encode
+FAILED tests/unit/risk/test_stage_a.py::test_full_comparison_catches_fields_not_covered_by_derived_hash[atr-bars]
+3 failed, 2346 passed in 2067.43s (0:34:27)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T08:00:28.528740+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 890892, "steps": {"snapshot": {"exit": 0, "seconds": 48.7, "tail": "{\"files\": 2622, \"directories\": 203, \"skipped\": 0}", "files": 2622, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2070.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 2346}, "deselected": 0, "failures": [{"id": "tests/unit/paper/test_financial_schema_adapters.py::test_proxy_policy_builds_only_required_final_root_adapter", "kind": "failed", "fingerprint": "32bd960abcb25fe74e2c8d6f6b32984e3774810f08de5f0f103c13ba77ec7b3f", "lines": ["E   AssertionError: assert [typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)], typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)], typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)], <class 'trader", "E", "E     At index 0 diff: typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)] != <class 'trader_domain.paper_financial.PaperFinancialPolicy'>", "E     Left contains 3 more items, first extra item: typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)]", "E", "E     Full diff:", "E       [", "E     +     typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)],", "E     +     typing.Annotated[tuple[trader_domain.paper_financial.PaperPoolGenesis, ...], MinLen(min_length=1)],", "E     +     typing.Annotated[tuple[trader_domain.paper_financial.PaperInstrumentGenesis | trader_domain.paper_native_flat.NativeFlatInstrumentGenesis, ...], MinLen(min_length=1)],", "E           <class 'trader_domain.paper_financial.PaperFinancialPolicy'>,", "E       ]"]}, {"id": "tests/unit/paper/test_financial_schema_adapters.py::test_original_final_strict_json_validation_runs_for_every_encode", "kind": "failed", "fingerprint": "67d48630624871f48a076e57db3cfd38a8683917caf76e129ac14293c92cd80b", "lines": ["E   AssertionError: assert typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)] is <class 'trader_domain.paper_financial.PaperFinancialPolicy'>", "E    +  where <class 'trader_domain.paper_financial.PaperFinancialPolicy'> = financial.PaperFinancialPolicy"]}, {"id": "tests/unit/risk/test_stage_a.py::test_full_comparison_catches_fields_not_covered_by_derived_hash[atr-bars]", "kind": "failed", "fingerprint": "500fc2ba2a7b23b624b6d0ed04ac74721e7291e9d3995bee28be533d8d4f6f81", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_domain/risk_stats.py\", line N, in content", "    |     \"moves\": [list(row) for row in self.moves],", "    |               ~~~~^^^^^", "    | ResourceWarning: unclosed <socket.socket fd=34, family=2, type=1, proto=6, laddr=('127.0.0.1', 58318), raddr=('127.0.0.1', 35213)>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=34, family=2, type=1, proto=6, laddr=('127.0.0.1', 58318), raddr=('127.0.0.1', 35213)>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=34>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/paper/test_financial_schema_adapters.py::test_proxy_policy_builds_only_required_final_root_adapter
+  - failed: tests/unit/paper/test_financial_schema_adapters.py::test_original_final_strict_json_validation_runs_for_every_encode
+  - failed: tests/unit/risk/test_stage_a.py::test_full_comparison_catches_fields_not_covered_by_derived_hash[atr-bars]
+RED PATHNEXT-1df35958-B: pytest-B: 4 finding(s)

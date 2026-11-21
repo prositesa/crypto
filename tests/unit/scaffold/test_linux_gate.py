@@ -214,6 +214,7 @@ def test_the_pytest_command_records_every_outcome_and_runs_every_module() -> Non
     assert ("--linux-gate-report", "/scratch/report.json") in _pairs(command)
     assert "--basetemp=/scratch/basetemp" in command
     assert "--continue-on-collection-errors" in command
+    assert [arg for arg in command if arg.startswith("--tb")] == ["--tb=short"]
     assert command[-1] == "tests/unit"
 
 

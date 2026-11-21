@@ -294,6 +294,13 @@ REPORT_OPTION: Final = "--linux-gate-report"
 # fingerprint of a whole-tree failure (the process boundaries) covers every finding, not a
 # truncated "N more items" summary (review finding RV-L1-01).
 ASSERTION_DETAIL: Final = ("-o", "verbosity_assertions=2")
+# A failed test prints a short traceback: pytest's default long style renders the repr of every
+# frame's call arguments (repr_args > saferepr), and over a native runtime's object graph that
+# rendering alone outlived the 2-minute pytest timeout and left trader-test unreachable until the
+# user restarted it (NATIVE-PATH-77cd0022-B and DIAG-NATIVE-COMMIT3-bdff535d-B, 2026-11-21). The
+# short style keeps the "E" lines the fingerprints are made of; a router caller cannot pass --tb
+# (validate_router_pytest_args), so every leg gets it here.
+SHORT_TRACEBACK: Final = "--tb=short"
 PYTEST_OK: Final = frozenset({0, 1})  # pytest: all passed / some failed
 MYPY_OK: Final = frozenset({0, 1})  # mypy: clean / type errors (2 is a crash or a usage error)
 # Fewer passed tests in a full leg (leg B) than this means the suite did not run through (review
@@ -815,12 +822,13 @@ def leg_command(
     report: str, extra: Sequence[str], *, python: str = VENV_PYTHON, scratch: str = SCRATCH
 ) -> list[str]:
     """The pytest command of one leg: the recorder plugin, the basetemp on the ext4 volume, every
-    test even when a module fails to import (collection errors are always RED), and the whole
-    difference of a failed assertion (the fingerprints)."""
+    test even when a module fails to import (collection errors are always RED), the whole
+    difference of a failed assertion (the fingerprints) and a short traceback (no argument reprs,
+    ``SHORT_TRACEBACK``)."""
     return [
         python, "-m", "pytest", "-p", PLUGIN_MODULE, REPORT_OPTION, report,
         f"--basetemp={scratch}/basetemp", "--continue-on-collection-errors", *ASSERTION_DETAIL,
-        "-q", *extra,
+        SHORT_TRACEBACK, "-q", *extra,
     ]  # fmt: skip
 
 

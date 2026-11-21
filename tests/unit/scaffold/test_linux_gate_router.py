@@ -204,6 +204,34 @@ def test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv() ->
     assert "TMPDIR" not in gate.child_environment({})  # the Docker legs keep their own /tmp
 
 
+def test_a_router_leg_prints_short_tracebacks_without_argument_reprs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """NATIVE-PATH-77cd0022-B (2026-11-21): a failed native test made pytest's long traceback
+    render its arguments' reprs over the runtime object graph past the 2-minute timeout, and
+    trader-test stopped answering ssh. The command a router part really runs (``_InnerRun.pytest``
+    on the part's paths) carries exactly one --tb, and it is --tb=short."""
+    commands: list[tuple[list[str], str]] = []
+
+    def fake_run(command: Sequence[str], **kwargs: Any) -> SimpleNamespace:
+        commands.append((list(command), str(kwargs["cwd"])))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    for part in ("A", "B"):
+        paths = gate.router_paths(RUN, KEY, part)
+        run = gate._InnerRun.__new__(gate._InnerRun)
+        watch = SimpleNamespace(now_ns=lambda: 0, seconds_since=lambda _start: 0.0)
+        vars(run).update(paths=paths, source=paths.source, watch=watch, steps={})
+        run.pytest(part, ["tests/x.py"])
+        command, cwd = commands.pop()
+        assert (command[:3], cwd) == ([paths.python, "-m", "pytest"], paths.work)
+        assert [arg for arg in command if arg.startswith("--tb")] == ["--tb=short"]
+        assert command[-1] == "tests/x.py"
+        assert run.steps[f"pytest-{part}"]["exit"] == 0
+    assert commands == []
+
+
 def _basetemp(paths: gate.InnerPaths) -> str:
     leg = gate.leg_command("r.json", [], python=paths.python, scratch=paths.scratch)
     (option,) = [arg for arg in leg if arg.startswith("--basetemp=")]

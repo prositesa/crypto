@@ -2167,8 +2167,12 @@ EXEC_INTENT_TTL_S: Final = _positive_int_key(
 
 RISK_GUARD_FACTS_MAX_AGE_MS: Final = _positive_int_key(
     "risk.guard.facts_max_age_ms",
-    default=3000,
-    reason="Plan amendment 8: the oldest guard snapshot an entry may cite",
+    default=10_000,
+    reason=(
+        "User decision GUARD-AGE-10S-20261121: the oldest guard snapshot an entry may cite, "
+        "10 s (plan amendment 8 set 3000 ms); every hard limit, every other freshness bound, "
+        "the slippage cap and the current-state checks at commit, TX1 and TX2 are unchanged"
+    ),
 )
 RISK_GUARD_FENCE_MARGIN: Final[Key[Decimal]] = Key(
     name="risk.guard.fence_margin",

@@ -1312,7 +1312,7 @@ def test_actual_native_projection_binds_original_risk_models_and_eight_control_u
     assert raw_timeframe.default_value == "1h"
     assert risk.method.verdict_max_age_ms == 3000
     controls = risk.controls
-    assert controls.facts_max_age_ns == 3000 * NS_PER_MS
+    assert controls.facts_max_age_ns == 10_000 * NS_PER_MS
     assert controls.authority_margin_ns == 2000 * NS_PER_MS
     assert controls.fence_margin.as_tuple() == D("0.02").as_tuple()
     assert controls.depth_snapshot_max_age_ns == 5000 * NS_PER_MS

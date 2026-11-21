@@ -166,7 +166,7 @@ def test_original_native_active_selection_is_detached_without_new_source_reads(
     assert all(origin.source == "REGISTRY_DEFAULT" for origin in selected.origins)
     assert all(origin.selected_version == 0 for origin in selected.origins)
     assert all(origin.history == () for origin in selected.origins)
-    assert selected.controls.facts_max_age_ns == 3000 * NS_PER_MS
+    assert selected.controls.facts_max_age_ns == 10_000 * NS_PER_MS
     assert selected.controls.authority_margin_ns == 2000 * NS_PER_MS
     assert selected.controls.fence_margin.as_tuple() == Decimal("0.02").as_tuple()
     assert selected.controls.depth_snapshot_max_age_ns == 5000 * NS_PER_MS

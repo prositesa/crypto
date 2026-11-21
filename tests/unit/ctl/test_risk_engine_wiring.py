@@ -342,7 +342,7 @@ def test_the_settings_keys_become_the_terms_in_their_units(defaults: Settings) -
     terms = policy_terms_from_settings(defaults, unkeyed=unkeyed)
     assert terms.intent_ttl_ns == get(keys.EXEC_INTENT_TTL_S) * S == 60 * S
     assert terms.verdict_max_age_ns == get(keys.EXEC_RISK_MAX_VERDICT_AGE_MS) * MS == 15_000 * MS
-    assert terms.max_guard_age_ns == get(keys.RISK_GUARD_FACTS_MAX_AGE_MS) * MS == 3000 * MS
+    assert terms.max_guard_age_ns == get(keys.RISK_GUARD_FACTS_MAX_AGE_MS) * MS == 10_000 * MS
     assert terms.authority_margin_ns == get(keys.RISK_GUARD_AUTHORITY_MARGIN_MS) * MS
     assert terms.fence_margin == get(keys.RISK_GUARD_FENCE_MARGIN) == D("0.02")
     assert terms.book_terms.max_account_age_ns == get(keys.RECON_ACCOUNT_MAX_AGE_MS) * MS
@@ -909,7 +909,7 @@ def test_one_engine_reads_its_bound_afresh_for_each_collect(
     """One engine serves many decisions with its ONE PaperLeverageBound, so every collect reads
     it anew. The owned clock (the collector's, the bound's and Stage A's RepositoryClock) is
     moved 1 s on for the second collect: its bound carries that later reading, judged at its own
-    pin, so it never ages out (``risk.guard.facts_max_age_ms`` 3 s) while the engine lives."""
+    pin, so it never ages out (``risk.guard.facts_max_age_ms`` 10 s) while the engine lives."""
     rig = _rig(runtime)
     ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
     engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)

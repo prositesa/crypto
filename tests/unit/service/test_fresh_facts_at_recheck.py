@@ -1,8 +1,8 @@
 """FRESH-FACTS-AT-RECHECK-20261121: the engine's recheck judges a fresh market observation.
 
 The actual ``NativePaperExecution._submit`` runs on recording collaborators. The judge
-(``IntentIntake.evaluate``) takes longer than the unchanged 3 s guard age, as a slow
-publish can; the recheck (``ExecEngine.submit``) refuses guard facts older than 3 s
+(``IntentIntake.evaluate``) takes longer than the 10 s guard age (GUARD-AGE-10S-20261121), as a
+slow publish can; the recheck (``ExecEngine.submit``) refuses guard facts older than 10 s
 measured from the market's own publication time. With the fresh observation before the
 recheck the order passes; if ``_submit`` went back to the start-of-submit facts it
 refuses (RED). A genuinely stale market (no newer publication) still refuses, because
@@ -20,8 +20,8 @@ from trader.sys.service.paper_execution import NativePaperExecution
 if TYPE_CHECKING:
     from trader_domain.risk_intent import TradeIntent
 
-_GUARD_AGE_LIMIT_NS = 3_000_000_000  # the unchanged guard facts age limit
-_JUDGE_TAKES_NS = 4_000_000_000  # longer than the limit, as a slow publish
+_GUARD_AGE_LIMIT_NS = 10_000_000_000  # the guard facts age limit (GUARD-AGE-10S-20261121)
+_JUDGE_TAKES_NS = 11_000_000_000  # longer than the limit, as a slow publish
 
 
 class _Market:

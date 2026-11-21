@@ -1,0 +1,80 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/control/test_authority.py::test_an_unreadable_history_refuses_the_restore tests/unit/execution/test_native_protection_events.py tests/unit/execution/test_risk_delta.py tests/unit/risk/test_paper_native_engine_context.py tests/unit/service/test_operating_reader.py --tb=line
+.F......FFFF...FF.FF..F........F                                         [100%]
+=================================== FAILURES ===================================
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'CONSENT_VOIDED'
+      Actual message: 'CONTROL_PREFIX_UNAVAILABLE'
+/work/tests/unit/control/test_authority.py:403: AssertionError: Regex pattern did not match.
+E   assert 0 == 1
+     +  where 0 = len(())
+/work/tests/unit/execution/test_native_protection_events.py:148: assert 0 == 1
+E   assert 0 == 1
+     +  where 0 = len(())
+/work/tests/unit/execution/test_native_protection_events.py:148: assert 0 == 1
+E   assert 0 == 1
+     +  where 0 = len(())
+/work/tests/unit/execution/test_native_protection_events.py:148: assert 0 == 1
+E   assert 1 == 2
+/work/tests/unit/execution/test_risk_delta.py:208: assert 1 == 2
+E   assert None is not None
+/work/tests/unit/execution/test_native_tx1.py:54: assert None is not None
+E   assert 0 == 1
+     +  where 0 = len(())
+/work/tests/unit/execution/test_risk_delta.py:383: assert 0 == 1
+E   assert None is not None
+/work/tests/unit/execution/test_native_tx1.py:54: assert None is not None
+E   assert None is not None
+/work/tests/unit/execution/test_native_tx1.py:54: assert None is not None
+E   ValueError: too many values to unpack (expected 2, got 3)
+/work/tests/unit/risk/test_paper_native_engine_context.py:201: ValueError: too many values to unpack (expected 2, got 3)
+E   AssertionError: assert {'trader.store.runtime', 'trader_domain.risk_inputs', 'trader_domain.clock', 'trader.marketdata.session', 'trader.risk.durable_repository', 'trader.store.repos.risk_publication', 'types', 'trader.risk.memory_store', 'trader.risk.inputs'} == {'trader_domain.risk_inputs', 'trader_domain.clock', 'trader.risk.memory_store', 'trader.marketdata.session', 'trader.risk.inputs'}
+      
+      Extra items in the left set:
+      'trader.store.runtime'
+      'types'
+      'trader.risk.durable_repository'
+      'trader.store.repos.risk_publication'
+      
+      Full diff:
+        {
+            'trader.marketdata.session',
+      +     'trader.risk.durable_repository',
+            'trader.risk.inputs',
+            'trader.risk.memory_store',
+      +     'trader.store.repos.risk_publication',
+      +     'trader.store.runtime',
+            'trader_domain.clock',
+            'trader_domain.risk_inputs',
+      +     'types',
+        }
+/work/tests/unit/service/test_operating_reader.py:122: AssertionError: assert {'trader.store.runtime', 'trader_domain.risk_inputs', 'trader_domain.clock', 'trader.marketdata.session', 'trader.risk.durable_repository', 'trader.store.repos.risk_publication', 'types', 'trader.risk.memory_store', 'trader.risk.inputs'} == {'trader_domain.risk_inputs', 'trader_domain.clock', 'trader.risk.memory_store', 'trader.marketdata.session', 'trader.risk.inputs'}
+=========================== short test summary info ============================
+FAILED tests/unit/control/test_authority.py::test_an_unreadable_history_refuses_the_restore[fallback]
+FAILED tests/unit/execution/test_native_protection_events.py::test_actual_algo_progress_retains_receiver_stamp_and_duplicate_is_held
+FAILED tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[owner]
+FAILED tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[fill]
+FAILED tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history
+FAILED tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side
+FAILED tests/unit/execution/test_risk_delta.py::test_store_step_check_refuses_every_forged_step_with_its_exact_reason
+FAILED tests/unit/execution/test_risk_delta.py::test_native_fill_refuses_a_store_head_the_owner_did_not_publish
+FAILED tests/unit/execution/test_risk_delta.py::test_native_order_outcome_refuses_a_store_head_the_owner_did_not_publish
+FAILED tests/unit/risk/test_paper_native_engine_context.py::test_native_engine_record_and_stage_a_bind_same_cut_without_publication
+FAILED tests/unit/service/test_operating_reader.py::test_the_module_reaches_no_store_brain_vault_or_socket
+11 failed, 21 passed in 8.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T05:24:24.379339+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 175528, "steps": {"snapshot": {"exit": 0, "seconds": 130.8, "tail": "{\"files\": 2613, \"directories\": 203, \"skipped\": 0}", "files": 2613, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 11, "passed": 21}, "deselected": 0, "failures": [{"id": "tests/unit/control/test_authority.py::test_an_unreadable_history_refuses_the_restore[fallback]", "kind": "failed", "fingerprint": "1e443674792b59b40b0d1442f2c677928c3bf62f8fa218d93888491771ca369b", "lines": ["E   AssertionError: Regex pattern did not match."]}, {"id": "tests/unit/execution/test_native_protection_events.py::test_actual_algo_progress_retains_receiver_stamp_and_duplicate_is_held", "kind": "failed", "fingerprint": "4837dda3d68bf532cbd4cc76d929730bd883646677fd5c39629be63316149075", "lines": ["E   assert 0 == 1"]}, {"id": "tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[owner]", "kind": "failed", "fingerprint": "4837dda3d68bf532cbd4cc76d929730bd883646677fd5c39629be63316149075", "lines": ["E   assert 0 == 1"]}, {"id": "tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[fill]", "kind": "failed", "fingerprint": "4837dda3d68bf532cbd4cc76d929730bd883646677fd5c39629be63316149075", "lines": ["E   assert 0 == 1"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history", "kind": "failed", "fingerprint": "5476ab6d72649288ca0b2e9d018d8e82ff2f1fa40657fe579cdd9fd32dd23a41", "lines": ["E   assert 1 == 2"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_store_step_check_refuses_every_forged_step_with_its_exact_reason", "kind": "failed", "fingerprint": "4837dda3d68bf532cbd4cc76d929730bd883646677fd5c39629be63316149075", "lines": ["E   assert 0 == 1"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_native_fill_refuses_a_store_head_the_owner_did_not_publish", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_native_order_outcome_refuses_a_store_head_the_owner_did_not_publish", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}, {"id": "tests/unit/risk/test_paper_native_engine_context.py::test_native_engine_record_and_stage_a_bind_same_cut_without_publication", "kind": "failed", "fingerprint": "02c576ddfd89b98753aeb2579ff57a69aaf2a13d577be9d506acba3e113b4822", "lines": ["E   ValueError: too many values to unpack (expected 2, got 3)"]}, {"id": "tests/unit/service/test_operating_reader.py::test_the_module_reaches_no_store_brain_vault_or_socket", "kind": "failed", "fingerprint": "3b8b24b4727166fd15c5e1e4a9bda780c8f86b0c55c659b843f476d8092a1451", "lines": ["E   AssertionError: assert {'trader.store.runtime', 'trader_domain.risk_inputs', 'trader_domain.clock', 'trader.marketdata.session', 'trader.risk.durable_repository', 'trader.store.repos.risk_publication', 'types', 'trader.risk.memory_store', 'trader.risk.inputs'} == {'trader_domain.risk_inputs', 'trader_domain.clock', 'trader.risk.memory_store', 'trader.marketdata.session', 'trader.risk.inputs'}"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/control/test_authority.py::test_an_unreadable_history_refuses_the_restore[fallback]
+  - failed: tests/unit/execution/test_native_protection_events.py::test_actual_algo_progress_retains_receiver_stamp_and_duplicate_is_held
+  - failed: tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[owner]
+  - failed: tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[fill]
+  - failed: tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history
+  - failed: tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side
+  - failed: tests/unit/execution/test_risk_delta.py::test_store_step_check_refuses_every_forged_step_with_its_exact_reason
+  - failed: tests/unit/execution/test_risk_delta.py::test_native_fill_refuses_a_store_head_the_owner_did_not_publish
+  - failed: tests/unit/execution/test_risk_delta.py::test_native_order_outcome_refuses_a_store_head_the_owner_did_not_publish
+  - failed: tests/unit/risk/test_paper_native_engine_context.py::test_native_engine_record_and_stage_a_bind_same_cut_without_publication
+  - failed: tests/unit/service/test_operating_reader.py::test_the_module_reaches_no_store_brain_vault_or_socket
+RED BASE-PATH-658a6264-B: pytest-B: 12 finding(s)

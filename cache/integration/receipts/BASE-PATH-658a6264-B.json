@@ -1,0 +1,53 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a4fd814b40f0bfeb7/_wf/pg-658a6264",
+ "label": "BASE-PATH-658a6264-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "BASE-PATH-658a6264-B",
+  "--",
+  "tests/unit/control/test_authority.py::test_an_unreadable_history_refuses_the_restore",
+  "tests/unit/execution/test_native_protection_events.py",
+  "tests/unit/execution/test_risk_delta.py",
+  "tests/unit/risk/test_paper_native_engine_context.py",
+  "tests/unit/service/test_operating_reader.py",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-21T05:24:19Z",
+  "head": "658a6264c998f322d7d8ed24d57d0e7db1c9f2ea",
+  "tree": "b88c1ea6e93ee17244de3274910fa7847ad1202b",
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "b97053f7a4b3f9a6515e02b94196678bbca9c0ebc92dc21a44095bd1dbcd6b89"
+ },
+ "after": {
+  "utc": "2026-11-21T05:26:48Z",
+  "head": "658a6264c998f322d7d8ed24d57d0e7db1c9f2ea",
+  "tree": "b88c1ea6e93ee17244de3274910fa7847ad1202b",
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "b97053f7a4b3f9a6515e02b94196678bbca9c0ebc92dc21a44095bd1dbcd6b89"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/control/test_authority.py::test_an_unreadable_history_refuses_the_restore[fallback]",
+  "  - failed: tests/unit/execution/test_native_protection_events.py::test_actual_algo_progress_retains_receiver_stamp_and_duplicate_is_held",
+  "  - failed: tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[owner]",
+  "  - failed: tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[fill]",
+  "  - failed: tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history",
+  "  - failed: tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side",
+  "  - failed: tests/unit/execution/test_risk_delta.py::test_store_step_check_refuses_every_forged_step_with_its_exact_reason",
+  "  - failed: tests/unit/execution/test_risk_delta.py::test_native_fill_refuses_a_store_head_the_owner_did_not_publish",
+  "  - failed: tests/unit/execution/test_risk_delta.py::test_native_order_outcome_refuses_a_store_head_the_owner_did_not_publish",
+  "  - failed: tests/unit/risk/test_paper_native_engine_context.py::test_native_engine_record_and_stage_a_bind_same_cut_without_publication",
+  "  - failed: tests/unit/service/test_operating_reader.py::test_the_module_reaches_no_store_brain_vault_or_socket",
+  "RED BASE-PATH-658a6264-B: pytest-B: 12 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1283,7 +1283,15 @@ def _executable_context_kernel(
             expected_release_sha256=binding.release_sha256,
             expected_record_bytes=final.to_json().encode("ascii"),
         )
-        produced = _reservation_from_replayed(replayed_context, replayed)
+        del replayed_context, replayed
+        from trader.risk.reservations import reservation_spec_from_context  # noqa: PLC0415 MUTANT
+
+        produced = reservation_spec_from_context(
+            binding.context_bytes,
+            expected_context_hash=binding.context_hash,
+            expected_release_sha256=binding.release_sha256,
+            expected_record_bytes=final.to_json().encode("ascii"),
+        )
         # Inspect the detached graph actually prepared for publication;
         # never re-read the caller's mutable specification after reserve.
         specs = tuple(

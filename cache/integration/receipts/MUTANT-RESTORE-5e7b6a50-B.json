@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a4fd814b40f0bfeb7/_wf/pg-mutant2",
+ "label": "MUTANT-RESTORE-5e7b6a50-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-RESTORE-5e7b6a50-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "tests/unit/service/test_paper_funding_restore_period.py",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-21T02:49:56Z",
+  "head": "5e7b6a5056938ab61dbd723b39f0176fa0134455",
+  "tree": "cc2c42e337b360b3985bf55ad738214d8db2bbc9",
+  "status_porcelain": [],
+  "tracked_files": 2615,
+  "tracked_index_sha256": "05f0d8aa3581b80c445cfe3d906d43fbafe583332d84ff0737c0e148c91d5dd2"
+ },
+ "after": {
+  "utc": "2026-11-21T02:53:53Z",
+  "head": "5e7b6a5056938ab61dbd723b39f0176fa0134455",
+  "tree": "cc2c42e337b360b3985bf55ad738214d8db2bbc9",
+  "status_porcelain": [],
+  "tracked_files": 2615,
+  "tracked_index_sha256": "05f0d8aa3581b80c445cfe3d906d43fbafe583332d84ff0737c0e148c91d5dd2"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "  - failed: tests/unit/service/test_paper_funding_restore_period.py::test_a_settlement_since_the_restore_cut_refuses",
+  "RED MUTANT-RESTORE-5e7b6a50-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

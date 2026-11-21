@@ -1,0 +1,432 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database tests/unit/service/test_paper_funding_restore_period.py --tb=short
+FF.F                                                                     [100%]
+=================================== FAILURES ===================================
+___ test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph ___
+tests/unit/service/test_native_paper_operating_recovery.py:526: in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+    asyncio.run(_reopen_completed_not_sent(reopened, monkeypatch, completed))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:482: in _reopen_completed_not_sent
+    async with actual_initial_case(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:593: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:1132: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:508: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:778: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:120: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:710: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:984: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:662: in restore
+    final_methods["check_restored_runtime"](
+src/trader/sys/service/paper_financial_source.py:4116: in check_restored_runtime
+    origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+src/trader/sys/service/paper_funding.py:402: in validate
+    _forecast(origin, key, current, age)
+src/trader/sys/service/paper_funding.py:230: in _forecast
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":11837737800,"events":[["DRAIN","START",125141280068480,521335],["BOOTSTRAP","START",125141280068480,455233405],["FUNDING_REFRESH","START",125141280068480,7038440843],["OWNED_POINT","START",125141280068480,7038467684],["OWNED_POINT","RETURN",125141280068480,7038691846],["HISTORY_IO","START",125141280068480,7038746973],["FAKE_HISTORY_GATE","START",125140566267584,7040619733],["MARK_READ","START",125141280068480,7440257330],["MARK_READ","RETURN",125141280068480,7440281452],["MARK_READ","START",125141280068480,7640688437],["MARK_READ","RETURN",125141280068480,7640706255],["DRAIN","RETURN",125141280068480,7640742977],["FAKE_HISTORY_GATE","RETURN",125140566267584,7640819561],["HISTORY_IO","RETURN",125141280068480,7641716108],["OWNED_POINT","START",125141280068480,7641746929],["OWNED_POINT","RETURN",125141280068480,7641956033],["FUNDING_REFRESH","RETURN",125141280068480,7642036697],["FUNDING_CAPTURE","START",125141280068480,7642081584],["OWNED_POINT","START",125141280068480,7642091700],["OWNED_POINT","RETURN",125141280068480,7642232064],["FUNDING_CAPTURE","RETURN",125141280068480,7642345176],["FUNDING_VALIDATE","START",125141062014656,7674569510],["OWNED_POINT","START",125141062014656,7674612395],["OWNED_POINT","RETURN",125141062014656,7674945996],["FUNDING_VALIDATE","RETURN",125141062014656,7675023413],["FUNDING_VALIDATE","START",125141280068480,7815058632],["OWNED_POINT","START",125141280068480,7815077997],["OWNED_POINT","RETURN",125141280068480,7815285111],["FUNDING_VALIDATE","RETURN",125141280068480,7815361847],["BOOTSTRAP","RETURN",125141280068480,7842803691],["FUNDING_VALIDATE","START",125140583052992,11836621229],["OWNED_POINT","START",125140583052992,11836642835],["OWNED_POINT","RETURN",125140583052992,11836842179]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+----------------------------- Captured stderr call -----------------------------
+DIAG-RISK-INIT ms=509.290473
+
+Current thread 0x000071d08f7fe6c0 [Thread-29] (most recent call first):
+  Garbage-collecting
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d08e7fc6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d08effd6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0ac8c56c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0ad0c66c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0ad8c76c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 1073 in write
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 969 in send_data
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 914 in send_context
+  File "/usr/local/lib/python3.14/contextlib.py", line 221 in __aexit__
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 473 in send
+  File "/work/tests/contract/stream/scripted_server.py", line 139 in send_text
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 134 in serve_peer
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0ae0c86c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0ae8c96c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0af0ca6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0b98b9380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/weakref.py", line 311 in remove
+  File "/work/src/trader_domain/paper_cash.py", line 252 in complete
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader_domain/paper_financial.py", line 583 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 577 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 72 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 577 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2130 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1066 in to_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1075 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1247 in _decode_decision_context_full
+  File "/work/src/trader_domain/risk_replay.py", line 1229 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 109 in once_by_bytes_detached
+  File "/work/src/trader_domain/risk_replay.py", line 1226 in decode_decision_context
+  File "/work/src/trader_domain/risk_replay.py", line 1264 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 146 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+DIAG-RISK-INIT ms=3993.458272
+
+_ test_default_service_restores_actual_completed_not_sent_from_same_physical_database _
+src/trader/sys/service/paper_service.py:810: in _close_runtime
+    await _runtime_operation(runtime, "close")(runtime)
+src/trader/sys/service/paper_runtime.py:1132: in close
+    raise self._failure
+src/trader/sys/service/paper_service.py:826: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:654: in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:710: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:984: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:662: in restore
+    final_methods["check_restored_runtime"](
+src/trader/sys/service/paper_financial_source.py:4116: in check_restored_runtime
+    origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+src/trader/sys/service/paper_funding.py:409: in validate
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    await _runtime_operation(runtime, "close")(runtime)
+  File "/work/src/trader/sys/service/paper_runtime.py", line 1132, in close
+    raise self._failure
+  File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    await asyncio.shield(task)
+  File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    repository = await _runtime_operation(runtime, "start")(runtime)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 710, in start
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_runtime.py", line 984, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 662, in restore
+    final_methods["check_restored_runtime"](
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self._open_source, self, repository
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 4116, in check_restored_runtime
+    origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_funding.py", line 409, in validate
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_native_paper_service.py", line 616, in test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_native_paper_service.py", line 613, in scenario
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 890, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 877, in _close
+  |     raise BaseExceptionGroup("PAPER service retirement failures", errors)
+  | ExceptionGroup: PAPER service retirement failures (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 1132, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 710, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 984, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 662, in restore
+    |     final_methods["check_restored_runtime"](
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+    |         self._open_source, self, repository
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4116, in check_restored_runtime
+    |     origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 409, in validate
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 810, in _close_runtime
+    |     await _runtime_operation(runtime, "close")(runtime)
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 1132, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 826, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 654, in _start
+    |     repository = await _runtime_operation(runtime, "start")(runtime)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 710, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 984, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 662, in restore
+    |     final_methods["check_restored_runtime"](
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+    |         self._open_source, self, repository
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4116, in check_restored_runtime
+    |     origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 409, in validate
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+    +------------------------------------
+----------------------------- Captured stderr call -----------------------------
+DIAG-RISK-INIT ms=484.971077
+
+Current thread 0x000071d08d3fc6c0 [Thread-151] (most recent call first):
+  Garbage-collecting
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d08f7fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d08ffff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0ac8c56c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0ad0c66c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0af8cb6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0ad8c76c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0af0ca6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0ae8c96c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000071d0b98b9380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/weakref.py", line 311 in remove
+  File "/usr/local/lib/python3.14/fractions.py", line 254 in __new__
+  File "/work/src/trader_domain/paper_cash.py", line 189 in _evaluate
+  File "/work/src/trader_domain/paper_cash.py", line 265 in complete
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader_domain/paper_financial.py", line 583 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 577 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 72 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 577 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2130 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1074 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1247 in _decode_decision_context_full
+  File "/work/src/trader_domain/risk_replay.py", line 1229 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 109 in once_by_bytes_detached
+  File "/work/src/trader_domain/risk_replay.py", line 1226 in decode_decision_context
+  File "/work/src/trader_domain/risk_replay.py", line 1264 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 146 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+DIAG-RISK-INIT ms=15959.901559
+         23927308 function calls (21748788 primitive calls) in 15.562 seconds
+   List reduced from 3097 to 1794 due to restriction <'/work/src/'>
+      7/6    0.000    0.000    9.273    1.546 /work/src/trader/store/writer_thread.py:307(call)
+        6    0.000    0.000    9.271    1.545 /work/src/trader/store/writer_thread.py:142(_admitted_work)
+        6    0.000    0.000    9.271    1.545 /work/src/trader/store/writer_thread.py:115(_work)
+        5    0.002    0.000    8.370    1.674 /work/src/trader/risk/native_paper.py:238(decode_paper_root)
+       30    0.001    0.000    7.276    0.243 /work/src/trader/risk/replay_scope.py:120(_decode_replayed_context)
+       25    0.003    0.000    6.779    0.271 /work/src/trader/risk/cash.py:230(__post_init__)
+        1    0.000    0.000    6.694    6.694 /work/src/trader/risk/native_paper.py:4169(__init__)
+       25    0.001    0.000    6.582    0.263 /work/src/trader/risk/cash.py:159(_derive)
+        5    0.000    0.000    5.067    1.013 /work/src/trader/risk/replay_scope.py:129(original)
+        5    0.000    0.000    5.067    1.013 /work/src/trader_domain/risk_replay.py:1251(_decode_replayed_context)
+       81    0.003    0.000    5.061    0.062 /work/src/trader_domain/risk_inputs.py:2110(_original_bytes)
+      156    0.001    0.000    4.628    0.030 /work/src/trader_domain/financial_job_scope.py:68(once_by_bytes)
+      2/1    0.000    0.000    4.585    4.585 /work/src/trader/store/repos/paper.py:3994(initialize_native_risk)
+        1    0.000    0.000    4.584    4.584 /work/src/trader/store/repos/paper.py:4017(initialize)
+        1    0.000    0.000    4.461    4.461 /work/src/trader/risk/native_paper.py:2646(restore)
+        1    0.000    0.000    4.458    4.458 /work/src/trader/store/repos/paper.py:4103(restore_native_risk)
+        1    0.000    0.000    4.457    4.457 /work/src/trader/store/repos/paper.py:4112(restore)
+      243    0.006    0.000    4.404    0.018 /work/src/trader_domain/paper_financial.py:544(_codec_data)
+       78    0.001    0.000    4.335    0.056 /work/src/trader_domain/paper_financial.py:574(decode_financial)
+       10    0.000    0.000    4.300    0.430 /work/src/trader_domain/risk_replay.py:1211(decode_decision_context)
+       10    0.000    0.000    4.299    0.430 /work/src/trader_domain/financial_job_scope.py:96(once_by_bytes_detached)
+       10    0.003    0.000    4.289    0.429 /work/src/trader_domain/risk_replay.py:1229(<lambda>)
+       10    0.000    0.000    4.279    0.428 /work/src/trader_domain/risk_replay.py:1234(_decode_decision_context_full)
+       78    0.002    0.000    4.190    0.054 /work/src/trader_domain/paper_financial.py:577(<lambda>)
+       10    0.004    0.000    4.157    0.416 /work/src/trader_domain/risk_replay.py:1071(from_bytes)
+       35    0.001    0.000    4.027    0.115 /work/src/trader_domain/risk_ceilings.py:1627(native_guard_from_record)
+       78    0.005    0.000    3.950    0.051 /work/src/trader_domain/paper_financial.py:580(_decode_financial_full)
+        5    0.001    0.000    3.384    0.677 /work/src/trader_domain/risk_replay.py:1092(checked_answer)
+        5    0.001    0.000    3.272    0.654 /work/src/trader_domain/risk_replay.py:1189(_replay_checked)
+ 4587/243    0.024    0.000    3.036    0.012 /work/src/trader_domain/paper_financial.py:524(_codec_typed)
+  330/243    0.016    0.000    2.941    0.012 /work/src/trader_domain/paper_financial.py:509(_codec_model)
+        3    0.000    0.000    2.741    0.914 /work/src/trader/store/repos/paper_risk.py:3419(capture_source)
+        5    0.000    0.000    2.729    0.546 /work/src/trader/risk/native_paper.py:207(_validate_paper)
+     1399    0.015    0.000    2.261    0.002 /work/src/trader_domain/canonical_json.py:139(canonical_bytes)
+       10    0.001    0.000    2.197    0.220 /work/src/trader_domain/risk_replay.py:1065(to_bytes)
+       23    0.000    0.000    2.176    0.095 /work/src/trader/store/repos/paper_risk.py:1999(_home)
+        1    0.000    0.000    2.021    2.021 /work/src/trader/risk/native_paper.py:2073(__post_init__)
+       20    0.001    0.000    1.899    0.095 /work/src/trader_domain/risk_replay.py:945(_native_bindings)
+      165    0.000    0.000    1.677    0.010 /work/src/trader_domain/paper_financial.py:560(encode_financial)
+      165    0.000    0.000    1.676    0.010 /work/src/trader_domain/financial_job_scope.py:82(once_by_identity)
+_______________ test_a_settlement_since_the_restore_cut_refuses ________________
+tests/unit/service/test_paper_funding_restore_period.py:33: in test_a_settlement_since_the_restore_cut_refuses
+    with pytest.raises(
+E   Failed: DID NOT RAISE PaperFundingUnavailableError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+FAILED tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+FAILED tests/unit/service/test_paper_funding_restore_period.py::test_a_settlement_since_the_restore_cut_refuses
+3 failed, 1 passed in 142.87s (0:02:22)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-21T02:50:04.226728+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 324004, "steps": {"snapshot": {"exit": 0, "seconds": 81.6, "tail": "{\"files\": 2616, \"directories\": 203, \"skipped\": 0}", "files": 2616, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 145.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph", "kind": "failed", "fingerprint": "faf04eee196b12f802388655af91f006fc29df80a426aaaf06b05d4e8aa9c121", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":11837737800,\"events\":[[\"DRAIN\",\"START\",125141280068480,521335],[\"BOOTSTRAP\",\"START\",125141280068480,455233405],[\"FUNDING_REFRESH\",\"START\",125141280068480,7038440843],[\"OWNED_POINT\",\"START\",125141280068480,7038467684],[\"OWNED_POINT\",\"RETURN\",125141280068480,7038691846],[\"HISTORY_IO\",\"START\""]}, {"id": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database", "kind": "failed", "fingerprint": "a573938dff6a6a4e951565ec48ce61f4e2126413250f150e046d75ac0642cd98", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT"]}, {"id": "tests/unit/service/test_paper_funding_restore_period.py::test_a_settlement_since_the_restore_cut_refuses", "kind": "failed", "fingerprint": "4be8ee20b21a9a476b268f301803b9b28485d028d91a29bd4a09d52ebd18c728", "lines": ["E   Failed: DID NOT RAISE PaperFundingUnavailableError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+  - failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database
+  - failed: tests/unit/service/test_paper_funding_restore_period.py::test_a_settlement_since_the_restore_cut_refuses
+RED MUTANT-RESTORE-5e7b6a50-B: pytest-B: 4 finding(s)

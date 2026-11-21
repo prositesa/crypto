@@ -128,7 +128,10 @@ def _primary(answer: GateAnswer) -> bool:
 def _fresh(now: int, at: int | None, maximum: int | None) -> bool:
     """The judge's own freshness rule (risk_evaluate ``fresh``): known, not from the future and
     no older than ``maximum``."""
-    return at is not None and maximum is not None and 0 <= now - at <= maximum
+    _ok = at is not None and maximum is not None and 0 <= now - at <= maximum
+    _f = __import__('sys')._getframe(1)  # DIAG (temporary, to be reverted)
+    __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('FRESH-COMMIT ' + _f.f_code.co_name + ':' + str(_f.f_lineno) + ' age_ms=' + str(None if at is None else (now - at) / 1e6) + ' max_ms=' + str(None if maximum is None else maximum / 1e6) + ' ok=' + str(_ok)) + chr(10))  # DIAG (temporary, to be reverted)
+    return _ok
 
 
 def _clock_unusable(moment: CommitMoment | None) -> bool:
@@ -355,7 +358,9 @@ def current_restriction(
     if valid_until is None or moment.utc_ns >= valid_until:
         return "VERDICT_EXPIRED"
     policy = context.evaluation_policy()
-    return _quality_refusal(context, policy, current, moment) or _kill_refusal(context, current)
+    _r = _quality_refusal(context, policy, current, moment) or _kill_refusal(context, current)  # DIAG (temporary, to be reverted)
+    __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('RESTRICT reason=' + str(_r) + ' valid_left_ms=' + str((valid_until - moment.utc_ns) / 1e6)) + chr(10))  # DIAG (temporary, to be reverted)
+    return _r  # DIAG (temporary, to be reverted)
 
 
 def commit_admission(
@@ -369,12 +374,23 @@ def commit_admission(
     if not _executable(answer):
         return None
     if moment is None or _clock_unusable(moment):
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('ADMIT reason=CLOCK_UNUSABLE moment=' + str(moment)) + chr(10))  # DIAG (temporary, to be reverted)
         return "CLOCK_UNUSABLE"
     policy = context.evaluation_policy()
-    return (
-        _validity_refusal(answer, moment.utc_ns)
-        or _quality_refusal(context, policy, current, moment)
-        or _kill_refusal(context, current)
-        or _guard_refusal(context, policy, moment)
-        or _slippage_refusal(context, policy, answer, current, moment)
-    )
+    try:  # DIAG (temporary, to be reverted)
+        _v = _validity_refusal(answer, moment.utc_ns)  # DIAG (temporary, to be reverted)
+        _q = _quality_refusal(context, policy, current, moment)  # DIAG (temporary, to be reverted)
+        _k = _kill_refusal(context, current)  # DIAG (temporary, to be reverted)
+        _g = _guard_refusal(context, policy, moment)  # DIAG (temporary, to be reverted)
+        _s = _slippage_refusal(context, policy, answer, current, moment)  # DIAG (temporary, to be reverted)
+    except Exception:  # noqa: BLE001  # DIAG (temporary, to be reverted)
+        __import__('sys').stderr.write('DIAG ADMIT all-eval raised; original chain used' + chr(10))  # DIAG (temporary, to be reverted)
+        return (
+            _validity_refusal(answer, moment.utc_ns)
+            or _quality_refusal(context, policy, current, moment)
+            or _kill_refusal(context, current)
+            or _guard_refusal(context, policy, moment)
+            or _slippage_refusal(context, policy, answer, current, moment)
+        )
+    __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('ADMIT reason=' + str(_v or _q or _k or _g or _s) + ' all=' + str((_v, _q, _k, _g, _s)) + ' valid_left_ms=' + str(None if answer.verdict.valid_until_utc_ns is None else (answer.verdict.valid_until_utc_ns - moment.utc_ns) / 1e6) + ' moment_lag_ms=' + str((__import__('time').time_ns() - moment.utc_ns) / 1e6)) + chr(10))  # DIAG (temporary, to be reverted)
+    return _v or _q or _k or _g or _s  # DIAG (temporary, to be reverted)

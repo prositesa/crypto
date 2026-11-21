@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aae0a4308f3c3ea0f/_wf/pg-f67f27b0",
+ "label": "NATIVE-PATH-f67f27b0-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "NATIVE-PATH-f67f27b0-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "before": {
+  "utc": "2026-11-21T08:57:10Z",
+  "head": "f67f27b092ae3601283fbbe061df3efb3d06ba47",
+  "tree": "7a806625d3506b97f958c836b693fb0ee6745050",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "a080b72aef13cc534a164a6f2adac3626f8da9e58a080601801c1ee732bc2bb0"
+ },
+ "after": {
+  "utc": "2026-11-21T09:01:44Z",
+  "head": "f67f27b092ae3601283fbbe061df3efb3d06ba47",
+  "tree": "7a806625d3506b97f958c836b693fb0ee6745050",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "a080b72aef13cc534a164a6f2adac3626f8da9e58a080601801c1ee732bc2bb0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "RED NATIVE-PATH-f67f27b0-B: router pytest-B: 5 strict finding(s); pytest-B {'failed': 4}; .cache/linux-gate/NATIVE-PATH-f67f27b0-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "already locked"
+}

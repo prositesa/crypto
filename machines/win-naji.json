@@ -3,10 +3,15 @@
   "sync-backup/win-naji/agent-diag-a",
   "sync-backup/win-naji/agent-diag-after",
   "sync-backup/win-naji/agent-diag-before",
+  "sync-backup/win-naji/agent-diag-block",
+  "sync-backup/win-naji/agent-diag-eval",
   "sync-backup/win-naji/agent-diag-final",
   "sync-backup/win-naji/agent-diag-native",
   "sync-backup/win-naji/agent-diag-persist",
+  "sync-backup/win-naji/agent-diag-watch",
   "sync-backup/win-naji/agent-mutant",
+  "sync-backup/win-naji/agent-mutant-a",
+  "sync-backup/win-naji/agent-mutant-b",
   "sync-backup/win-naji/agent-p5-next",
   "sync-backup/win-naji/claude-p6v-impl-0de2073a",
   "sync-backup/win-naji/claude/p5-fix-ctl-bridge-diag",
@@ -103,7 +108,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "d45950c68b8a2ec41e39c74bc4cd190dacf5fa1b",
+ "commit": "a08e2da95a6c5291acc81a008383b1414b0e6ec1",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -60032,6 +60037,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 24710,
+   "path": "cache/integration/receipts/DIAG-NATIVE-BLOCK-d223b68f-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 55105,
    "path": "cache/integration/receipts/DIAG-NATIVE-PATH-0f959af9-B.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -60049,6 +60059,16 @@
   {
    "bytes": 64773,
    "path": "cache/integration/receipts/DIAG-NATIVE-PATH-f41bb1fa-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 40370,
+   "path": "cache/integration/receipts/DIAG-NATIVE-RECOVERY-6617792e-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 32358,
+   "path": "cache/integration/receipts/DIAG-NATIVE-WATCH-3d04dd4d-B.stdout.txt",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -60242,8 +60262,18 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 98401,
+   "path": "cache/integration/receipts/NATIVE-PATH-50f96822-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 82359,
    "path": "cache/integration/receipts/NATIVE-PATH-add187fe-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 107059,
+   "path": "cache/integration/receipts/NATIVE-PATH-f67f27b0-B.stdout.txt",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -223870,7 +223900,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "d45950c68b8a2ec41e39c74bc4cd190dacf5fa1b",
+   "commit": "a08e2da95a6c5291acc81a008383b1414b0e6ec1",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -223924,7 +223954,7 @@
   },
   {
    "branch": "agent-p5-next",
-   "commit": "1df359582a45546283391d142e585c0f61ed9efb",
+   "commit": "50f96822b7cd979003b0aede6fa51b3f59fe64d3",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f"
   },
@@ -223984,6 +224014,12 @@
   },
   {
    "branch": "",
+   "commit": "50f96822b7cd979003b0aede6fa51b3f59fe64d3",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-50f96822"
+  },
+  {
+   "branch": "",
    "commit": "8b53956607b9c97ef11b77d9e4c593eded434491",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-8b539566"
@@ -224014,6 +224050,30 @@
   },
   {
    "branch": "",
+   "commit": "d223b68fd0cbc8640215428fb18b2f43039dfde7",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-diagblock"
+  },
+  {
+   "branch": "",
+   "commit": "e40aafc8318f30c47b841542e7e1a3be38a26975",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-diageval"
+  },
+  {
+   "branch": "",
+   "commit": "3d04dd4dd056e8ea1798414aabd006f685e274a0",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-diagwatch"
+  },
+  {
+   "branch": "",
+   "commit": "6617792e1f5b7e8636bf9561986f8dfc07cd9c5a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-diagwatch2"
+  },
+  {
+   "branch": "",
    "commit": "ec116ce062b8218320a4aff78a2ee9d26950287a",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-ec116ce0"
@@ -224026,9 +224086,27 @@
   },
   {
    "branch": "",
+   "commit": "f67f27b092ae3601283fbbe061df3efb3d06ba47",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-f67f27b0"
+  },
+  {
+   "branch": "",
    "commit": "37ad842252e1417d798855228be081d8aa581e7e",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-head2"
+  },
+  {
+   "branch": "",
+   "commit": "0193c3ce94df04874a5f95745310ae269f48a2cc",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-muta"
+  },
+  {
+   "branch": "",
+   "commit": "eeed95370005f5ee8e327881e8260ab39f091395",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aae0a4308f3c3ea0f\\_wf\\pg-mutb"
   },
   {
    "branch": "",

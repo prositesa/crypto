@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aae0a4308f3c3ea0f/_wf/pg-diagwatch",
+ "label": "DIAG-NATIVE-WATCH-3d04dd4d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-NATIVE-WATCH-3d04dd4d-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation"
+ ],
+ "before": {
+  "utc": "2026-11-21T09:02:15Z",
+  "head": "3d04dd4dd056e8ea1798414aabd006f685e274a0",
+  "tree": "aadedeb03d3c30858c3c4f95144b03952f943ae2",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "921a7d5b64d6390c2b992c3786688556f922a0bf63a0383b78f3a765de271aaf"
+ },
+ "after": {
+  "utc": "2026-11-21T09:04:38Z",
+  "head": "3d04dd4dd056e8ea1798414aabd006f685e274a0",
+  "tree": "aadedeb03d3c30858c3c4f95144b03952f943ae2",
+  "status_porcelain": [],
+  "tracked_files": 2622,
+  "tracked_index_sha256": "921a7d5b64d6390c2b992c3786688556f922a0bf63a0383b78f3a765de271aaf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "RED DIAG-NATIVE-WATCH-3d04dd4d-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-NATIVE-WATCH-3d04dd4d-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

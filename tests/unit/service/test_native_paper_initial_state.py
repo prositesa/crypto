@@ -515,7 +515,11 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
                 assert len(genesis.latest) == 1
                 saved = genesis.latest[0]
                 assert saved is not None
-                assert saved.transition.operation == "GENESIS"
+                # A fresh start issues GENESIS; a reopen keeps its retained latest row, whatever
+                # operation it was (the completed not-sent history ends RESERVATION_RETIRED).
+                assert (
+                    expected_retained_saved is not None or saved.transition.operation == "GENESIS"
+                )
                 # Expected bytes are comparison DATA, never startup authority.
                 assert (
                     expected_retained_saved is not None or saved.transition.utc_ns == cuts[0].utc_ns
@@ -523,9 +527,6 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
                 assert (
                     expected_retained_saved is None or type(expected_retained_saved) is PaperSaved
                 )
-                assert expected_retained_saved is None or saved.revision == 1
-                assert expected_retained_saved is None or saved.transition.operation_id == "GENESIS"
-                assert expected_retained_saved is None or saved.transition.expected_revision == 0
                 assert expected_retained_saved is None or (
                     saved.event_id,
                     saved.revision,
@@ -555,8 +556,10 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
                         )
                     )
                 )
-                assert expected_retained_saved is None or transitions == (
-                    (expected_retained_saved.event_id,),
+                # The reopen appends no venue transition: the retained row is still the last one.
+                assert expected_retained_saved is None or (
+                    transitions is not None
+                    and transitions[-1] == (expected_retained_saved.event_id,)
                 )
                 native_clock = NativePaperClockBundle(parts=parts, runtime=runtime)
                 calibrated = await native_clock.service.calibrate_adapter()

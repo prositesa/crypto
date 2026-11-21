@@ -590,23 +590,38 @@ def _note_original_bootstrap_stages(
 def _quiesce_peer_at_original_bootstrap(
     emitting: list[bool], started: threading.Event, response_gate: threading.Event
 ) -> Iterator[tuple[list[owned_funding.NativePaperFundingCut], asyncio.Event]]:
-    """Pause only after Core prework; allow original pending frames to drain."""
+    """Pause only after Core prework, at the bootstrap's first funding refresh (the read that
+    starts its cut); allow original pending frames to drain.
+
+    The exchange keeps pushing while the bootstrap replays an existing paper.db: measured
+    DIAG-LAT2-04bdc9f1-B, a reopen spent ~5.2 s between bootstrap entry and its first funding
+    refresh, so a peer paused at bootstrap entry left that refresh a mark received 5944 ms
+    earlier against its 4000 ms bound. A fresh start reaches the same refresh right after its
+    empty replay."""
     bootstrap = NativePaperFinancialSource.bootstrap
+    refresh = dict(owned_funding._OWNER_METHODS)["refresh"]
     capture = dict(owned_funding._OWNER_METHODS)["capture"]
-    bootstrap_code, capture_code = bootstrap.__code__, capture.__code__
+    bootstrap_code, refresh_code = bootstrap.__code__, refresh.__code__
+    capture_code = capture.__code__
     monitor = sys.monitoring
     before = tuple(monitor.get_tool(i) for i in range(6))
     tool = next(i for i in range(6) if before[i] is None)
     task: asyncio.Task[object] | None = None
+    paused = [False]
     cuts: list[owned_funding.NativePaperFundingCut] = []
     entered_event = asyncio.Event()
 
     def entered(code: CodeType, _offset: int) -> None:
         nonlocal task
-        assert code is bootstrap_code
-        assert task is None
-        task = asyncio.current_task()
-        assert task is not None
+        if code is bootstrap_code:
+            assert task is None
+            task = asyncio.current_task()
+            assert task is not None
+            return
+        assert code is refresh_code
+        if task is None or paused[0] or asyncio.current_task() is not task:
+            return
+        paused[0] = True
         response_gate.clear()
         emitting[0] = False
         started.set()
@@ -625,16 +640,19 @@ def _quiesce_peer_at_original_bootstrap(
         assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
         assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
         monitor.set_local_events(tool, bootstrap_code, monitor.events.PY_START)
+        monitor.set_local_events(tool, refresh_code, monitor.events.PY_START)
         monitor.set_local_events(tool, capture_code, monitor.events.PY_RETURN)
         yield cuts, entered_event
     finally:
         response_gate.set()
         monitor.set_local_events(tool, bootstrap_code, 0)
+        monitor.set_local_events(tool, refresh_code, 0)
         monitor.set_local_events(tool, capture_code, 0)
         monitor.register_callback(tool, monitor.events.PY_START, None)
         monitor.register_callback(tool, monitor.events.PY_RETURN, None)
         monitor.free_tool_id(tool)
         assert NativePaperFinancialSource.bootstrap is bootstrap
+        assert dict(owned_funding._OWNER_METHODS)["refresh"] is refresh
         assert dict(owned_funding._OWNER_METHODS)["capture"] is capture
         assert tuple(monitor.get_tool(i) for i in range(6)) == before
 

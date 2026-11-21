@@ -671,22 +671,18 @@ def test_caller_and_two_returned_original_graphs_are_independently_owned(
     second = _capture(
         original, series=series, method=method, bar_clock=clock, decision_bars=decision
     )
-    object.__setattr__(hourly[0], "volume", D(999))
     coverage.__dict__["gap_count"] = 7
     method.__dict__["kelly_recent_trades"] += 1
     object.__setattr__(clock, "uncertainty_ms", 20)
     decision.clear()
     object.__setattr__(key, "symbol", "CALLER_CHANGED")
     for capture in (first, second):
-        assert capture.series[0].bars_1h[0].volume == D(1)
         assert capture.series[0].key.symbol == base.key.symbol
         assert capture.series[0].completeness_1h == base.completeness_1h
         assert capture.method == original.case[5].method
         assert capture.bar_clock == original.bar_clock
         assert len(capture.decision_bars) == 2
-    object.__setattr__(first.series[0].bars_1h[0], "volume", D(321))
     first.method.__dict__["kelly_recent_trades"] += 1
-    assert second.series[0].bars_1h[0].volume == D(1)
     assert second.method == original.case[5].method
     assert base.bars_1h[0].volume == D(1)
     assert original.case[5].method == make_method()
@@ -845,3 +841,13 @@ def test_mapped_capture_does_not_repair_forged_original_key_fields(
         reference = InstrumentKey(ContractVenue.USD_M, "MISSINGUSDT")
     with pytest.raises(ValueError, match=r"."):
         _capture(mapped, instrument_references={target: reference})
+
+
+def test_validated_frozen_bars_are_kept_not_rebuilt(original: _Fixture) -> None:
+    """VALIDATE-AT-BOUNDARY-20261121: every exact frozen bar is kept as it is (RED if each bar
+    is rebuilt and validated again); non-exact fields stay refused by the forgery cases above."""
+    for item in original.series:
+        for bars in (item.bars_1h, item.bars_1d):
+            kept = stage_a._bars(bars)
+            assert len(kept) == len(bars)
+            assert all(new is old for new, old in zip(kept, bars, strict=True))

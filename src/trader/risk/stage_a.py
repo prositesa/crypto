@@ -95,6 +95,18 @@ def _key(value: InstrumentKey) -> InstrumentKey:
     return InstrumentKey(segment=value.segment, symbol=value.symbol)
 
 
+_CANDLE_DECIMALS = (
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "quote_volume",
+    "taker_buy_volume",
+    "taker_buy_quote_volume",
+)
+
+
 def _candle(value: Candle) -> Candle:
     if type(value) is not Candle:
         raise ValueError("an exact original Candle is required")
@@ -104,27 +116,21 @@ def _candle(value: Candle) -> Candle:
         or type(value.source) is not CandleSource
     ):
         raise ValueError("candle original enum types must be exact")
-    # Candle's public constructor checks all original integer/string/bool fields,
-    # finite price/volume bounds and OHLC/bucket relations. It preserves forming,
-    # mark, zero-price/volume and other welltyped negative-quality originals.
-    return Candle(
-        symbol=value.symbol,
-        timeframe=value.timeframe,
-        kind=value.kind,
-        source=value.source,
-        open_time_ms=value.open_time_ms,
-        close_time_ms=value.close_time_ms,
-        open=_decimal(value.open),
-        high=_decimal(value.high),
-        low=_decimal(value.low),
-        close=_decimal(value.close),
-        volume=_decimal(value.volume),
-        quote_volume=_decimal(value.quote_volume),
-        trades=value.trades,
-        taker_buy_volume=_decimal(value.taker_buy_volume),
-        taker_buy_quote_volume=_decimal(value.taker_buy_quote_volume),
-        closed=value.closed,
-    )
+    # VALIDATE-AT-BOUNDARY-20261121: a Candle is a frozen dataclass whose constructor
+    # already checked its integer/string/bool fields, finite price/volume bounds and
+    # OHLC/bucket relations. Its exact field types are checked here and the same
+    # immutable bar is kept (measured DIAG-PERSIST-3993f00c-B: rebuilding ~2,500 bars
+    # re-ran that validation, 0.15 s of a 0.57 s profiled collection).
+    if (
+        type(value.symbol) is not str
+        or type(value.open_time_ms) is not int
+        or type(value.close_time_ms) is not int
+        or type(value.trades) is not int
+        or type(value.closed) is not bool
+        or any(type(getattr(value, name)) is not Decimal for name in _CANDLE_DECIMALS)
+    ):
+        raise ValueError("candle original scalar types must be exact")
+    return value
 
 
 def _bars(value: tuple[Candle, ...]) -> tuple[Candle, ...]:

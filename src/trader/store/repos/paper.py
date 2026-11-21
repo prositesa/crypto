@@ -237,6 +237,21 @@ def _scope(scope: VenueScope) -> str:
     return canonical_json(plain_object(loads_strict(scope.model_dump_json().encode("utf-8"))))
 
 
+def _after_retired_economic(
+    value: PaperRiskEvent, economic: PaperRiskPublication, cut: PaperFinancialCut
+) -> PaperRiskEvent:
+    """The retiring risk STEP follows its same-FULL ECONOMIC publication and re-saved cut."""
+    return value.model_copy(
+        update={
+            "parent_publication_id": economic.event_id,
+            "policy_sha256": cut.policy_sha256,
+            "economic_event_id": economic.value.economic_event_id,
+            "economic_audit_sequence": economic.value.economic_audit_sequence,
+            "economic_cut_sha256": sha256(encode_financial(cut)).hexdigest(),
+        }
+    )
+
+
 def _order(facts: PaperOrderFacts, revision: int) -> PaperOrderRow:
     normal, algo, context = facts.normal, facts.conditional, facts.context
     row = algo if algo is not None else normal
@@ -2260,28 +2275,46 @@ class PaperRepository:
                 order_evidence_json=canonical_bytes(note["evidence"]).decode("ascii"),
                 plan_origin_json=None,
             )
-            with writer.transaction():
-                work.check(caller=False)
-                if (
-                    self._fingerprint(writer) != before
-                    or self.owner is not owner
-                    or self.financial is not financial
-                    or owner.clock is not clock
-                    or self._risk_publication is not current
-                    or self._financial_cut is not cut
-                ):
-                    raise RepositoryConflictError("PAPER_JOURNAL_CAPTURE_CHANGED_BEFORE_EFFECT")
-                if journal.append_records_pending(writer, value):
-                    raise RepositoryConflictError("PAPER_JOURNAL_CANNOT_APPEND_RISK_RECORD")
-                publication_id = journal.publish_pending(writer, value, cut)
-                machine_after = journal.preview_machine(value)
-                checkpoint = native_paper_machine_snapshot_type()(
-                    publication_id,
-                    digest if step is None else sha256(step).hexdigest(),
-                    machine_after.dispatches,
-                    machine_after.orders,
-                    machine_after.dispatch_states,
-                )
+            retired_replayed = False
+            try:
+                with writer.transaction():
+                    work.check(caller=False)
+                    if (
+                        self._fingerprint(writer) != before
+                        or self.owner is not owner
+                        or self.financial is not financial
+                        or owner.clock is not clock
+                        or self._risk_publication is not current
+                        or self._financial_cut is not cut
+                    ):
+                        raise RepositoryConflictError(
+                            "PAPER_JOURNAL_CAPTURE_CHANGED_BEFORE_EFFECT"
+                        )
+                    publish_cut = cut
+                    if step is not None and calculated.after is not None:
+                        # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the O2 STEP (NOT_SENT or
+                        # RESTART_NO_TX2) releases a never-sent reservation; the saved cut
+                        # drops its margin in this same FULL unit.
+                        retired_replayed = True
+                        economic, publish_cut = self._retire_reservation_economic(
+                            writer, step, calculated.after.books[RiskBook.PAPER].ledger
+                        )
+                        value = _after_retired_economic(value, economic, publish_cut)
+                    if journal.append_records_pending(writer, value):
+                        raise RepositoryConflictError("PAPER_JOURNAL_CANNOT_APPEND_RISK_RECORD")
+                    publication_id = journal.publish_pending(writer, value, publish_cut)
+                    machine_after = journal.preview_machine(value)
+                    checkpoint = native_paper_machine_snapshot_type()(
+                        publication_id,
+                        digest if step is None else sha256(step).hexdigest(),
+                        machine_after.dispatches,
+                        machine_after.orders,
+                        machine_after.dispatch_states,
+                    )
+            except BaseException:
+                if retired_replayed:
+                    self._drop_replay_after_failed_full()
+                raise
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
             self._trust = None
@@ -3224,6 +3257,7 @@ class PaperRepository:
                         else None
                     ),
                 )
+                retired_replayed = False
                 try:
                     with writer.transaction():
                         work.check(caller=False)
@@ -3288,9 +3322,22 @@ class PaperRepository:
                             raise RepositoryConflictError(
                                 "PAPER_NATIVE_PUBLICATION_CAPTURE_CHANGED"
                             )
+                        publish_cut = cut
+                        if work._kind is NativePaperWorkKind.EXPIRY:  # noqa: SLF001
+                            # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the expired never-sent
+                            # reservation leaves the saved cut in this same FULL unit.
+                            retired_replayed = True
+                            economic, publish_cut = self._retire_reservation_economic(
+                                writer, raw, calculated.after.books[RiskBook.PAPER].ledger
+                            )
+                            value = _after_retired_economic(value, economic, publish_cut)
+                            # The same-transaction replay is this Writer's verified prefix now.
+                            trusted = self._trust
+                            if trusted is not None:
+                                before = trusted.fingerprint
                         sequences = journal.append_records_pending(writer, value)
                         value = value.model_copy(update={"risk_audit_sequences": sequences})
-                        publication_id = journal.publish_pending(writer, value, cut)
+                        publication_id = journal.publish_pending(writer, value, publish_cut)
                         machine_after = journal.preview_machine(value)
                         checkpoint = native_paper_machine_snapshot_type()(
                             publication_id,
@@ -3301,6 +3348,10 @@ class PaperRepository:
                         )
                 except _CommitAdmissionStale:
                     return stale()
+                except BaseException:
+                    if retired_replayed:
+                        self._drop_replay_after_failed_full()
+                    raise
                 # Context return proves actual FULL. Issue/account BEFORE any
                 # fallible replay, caller observation, expiry or cancellation.
                 receipt = _issue_native_paper_commit(
@@ -4291,6 +4342,69 @@ class PaperRepository:
     ) -> None:
         if self._risk is not None:
             self._risk.publish_economic_pending(writer, cut, event_id)
+
+    def _retire_reservation_economic(
+        self, writer: WriterConnection, step: bytes, ledger: ReservationLedger
+    ) -> tuple[PaperRiskPublication, PaperFinancialCut]:
+        """EXPIRY-REPUBLISHES-ECONOMIC-20261122: re-save the economic cut in the FULL unit that
+        retires a never-sent reservation (EXPIRED by the expiry work, RELEASED by NOT_SENT).
+
+        Runs inside the caller's open transaction, before the risk STEP. One RESERVATION_RETIRED
+        venue transition repeats the latest saved venue state and the latest market inputs (the
+        same instant, nothing re-stamped) with the reservation ledger the STEP produces, so the
+        saved cut's undispatched margin matches the risk ledger. This Writer's own new rows are
+        then replayed in the same transaction so the STEP publishes after the paired ECONOMIC
+        publication; the caller drops the verified replay if the transaction does not commit.
+        """
+        saved, cut = self._financial_saved, self._financial_cut
+        if saved is None or cut is None or not writer.transaction_active:
+            raise RepositoryError("PAPER_RESERVATION_RETIRED_ECONOMIC_PREDECESSOR_REQUIRED")
+        chain = self._chains.get(_scope(saved.transition.scope))
+        if (
+            chain is None
+            or chain.latest.event_id != saved.event_id
+            or cut.inputs.utc_ns != saved.transition.utc_ns
+        ):
+            raise RepositoryConflictError("PAPER_RESERVATION_RETIRED_LATEST_SAVED_REQUIRED")
+        before = saved.transition
+        digest = sha256(step).hexdigest()
+        transition = PaperTransition(
+            format_version=before.format_version,
+            scope=before.scope,
+            operation_id="RESERVATION_RETIRED:" + digest,
+            operation="RESERVATION_RETIRED",
+            input_digest=digest,
+            expected_revision=saved.revision,
+            utc_ns=before.utc_ns,
+            state=before.state,
+            orders=before.orders,
+            fills=before.fills,
+            events=(),
+            wire_fault="NONE",
+            reply_kind="NONE",
+            reply_json="null",
+        )
+        inputs = cut.inputs.model_copy(update={"reservation_ledger": ledger})
+        _saved, known = self._commit_pending(writer, transition, inputs)
+        # Same-transaction replay of exactly these own rows (commit()'s trust extension).
+        self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
+        self._known.update(known)
+        self._sync(writer, self._financial_scopes)
+        current, retired = self._risk_publication, self._financial_cut
+        if (
+            current is None
+            or retired is None
+            or current.value.operation != "ECONOMIC"
+            or retired.inputs.reservation_ledger != ledger
+        ):
+            raise RepositoryConflictError("PAPER_RESERVATION_RETIRED_ECONOMIC_PAIR_REQUIRED")
+        return current, retired
+
+    def _drop_replay_after_failed_full(self) -> None:
+        """A rolled-back FULL must not leave a same-transaction replay trusted."""
+        self._trust = None
+        if self._risk is not None:
+            self._risk.invalidate_primary_effect_index()
 
     def _commit_pending(
         self,

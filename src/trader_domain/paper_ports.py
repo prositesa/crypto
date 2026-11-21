@@ -53,6 +53,9 @@ Operation = Literal[
     "MARGIN_TYPE",
     "FUNDING",
     "GAP_REPLAY",
+    # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the venue state and market inputs of the latest
+    # transition again, with the reservation ledger after a never-sent reservation retired.
+    "RESERVATION_RETIRED",
 ]
 ReplyKind = Literal["NONE", "ORDER", "ALGO", "CONFIG", "INCOME"]
 

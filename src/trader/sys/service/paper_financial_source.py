@@ -94,6 +94,7 @@ from trader.sys.service.paper_funding import (
     _OWNER_METHODS,
     NativePaperFunding,
     NativePaperFundingCut,
+    same_restore_period,
 )
 from trader.sys.service.paper_profiles import (
     NativePaperProfileInputs,
@@ -4104,9 +4105,15 @@ class NativePaperFinancialSource:
         history = binding.restored_history
         if history is None:
             return
-        cut = binding.restored_cut
-        if cut is None:
+        restored = binding.restored_cut
+        if restored is None:
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_RESTORE_CLOCK_CUT_REQUIRED")
+        # FRESH-FACTS-AT-RESTORE-20261121: the restore cut was taken before the risk
+        # initialisation (measured 4392 ms old here, DIAG-PATH-c0b69cd3-B); the final age check
+        # judges a fresh production observation and cut instead, same 4000 ms limit, and the
+        # funding period must still be the restored one.
+        cut = _fresh_restore_cut(origin, binding)
+        same_restore_period(restored, cut)
         origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
         paper = _paper(binding)
         original = PaperRepository._check_native_restored_history
@@ -5486,6 +5493,31 @@ class NativePaperFinancialSource:
         origin.funding.close()
         if not retained:
             origin.bound.clear()
+
+
+def _fresh_restore_cut(origin: _SourceOrigin, binding: _RuntimeBinding) -> NativePaperFundingCut:
+    """FRESH-FACTS-AT-RESTORE-20261121: one fresh production funding observation and cut.
+
+    Called on the startup worker (never on the loop, never under the PAPER admission lease):
+    the same refresh and capture the bootstrap ran, executed on the runtime's own loop.
+    """
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        pass
+    else:
+        raise NativePaperFinancialUnavailableError("PAPER_RESTORE_FRESH_OBSERVATION_ON_LOOP")
+
+    async def observe() -> NativePaperFundingCut:
+        for key in origin.keys:
+            await origin.funding.refresh(
+                key,
+                deadline_ns=origin.clock.monotonic_ns() + origin.read_wait_ns,
+                max_age_ns=origin.max_age_ns,
+            )
+        return origin.funding.capture(max_age_ns=origin.max_age_ns)
+
+    return asyncio.run_coroutine_threadsafe(observe(), binding.loop).result()
 
 
 def _adopt_stored_policy(

@@ -412,6 +412,16 @@ class NativePaperFunding:
         self._closed = True
 
 
+def same_restore_period(restored: NativePaperFundingCut, fresh: NativePaperFundingCut) -> None:
+    """FRESH-FACTS-AT-RESTORE-20261121: a fresh restore cut keeps the restored funding period.
+
+    A settlement that passed between the restore cut and the final check refuses, exactly as
+    the restored cut's own period check would have.
+    """
+    if fresh.periods != restored.periods:
+        raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+
+
 # SHIM-UNTIL-S13/S14: paper_financial_source._FUNDING (read by paper_inputs and
 # paper_service) is this plain name-to-function table; it carries no check.
 _OWNER_METHODS = {

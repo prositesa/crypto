@@ -1634,6 +1634,15 @@ class _Capture:
     context: DecisionContextV3 | None
 
     def check(self, *, current: bool = False) -> None:
+        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
+
+        _dcs = _dg.now()  # DIAG
+        try:  # DIAG
+            self._diag_check(current=current)
+        finally:  # DIAG
+            _dg.acc("capture_check_" + str(current), _dcs)  # DIAG
+
+    def _diag_check(self, *, current: bool = False) -> None:  # DIAG
         _ENGINE_METADATA_CHECK(self.engine_metadata, self.engine)
         self.metadata.check()
         raw: object = _runtime_storage(self.metadata, self.runtime)
@@ -1682,9 +1691,16 @@ class _Capture:
         """Content, never pointer identity (PRICE-MOVES-LIMIT-ORDERS-20261119): the same
         financial Root content and durable coordinate, the deadline, a clock that was not
         invalidated, and for an approval nothing that NOW forbids its PRIMARY dispatch."""
+        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
+
+        _ds = _dg.now()  # DIAG
         latest, coordinate = repository._root_and_coordinate()
+        _dg.acc("cc_root_and_coordinate", _ds)  # DIAG
+        _ds = _dg.now()  # DIAG
+        _dsame = _same_root(latest, self.root)  # DIAG
+        _dg.acc("cc_same_root", _ds)  # DIAG
         if (
-            not _same_root(latest, self.root)
+            not _dsame
             or coordinate != self.coordinate
             or self.clock.monotonic_ns() >= self.deadline
             or latest.clock.snapshot.invalidated
@@ -1692,9 +1708,13 @@ class _Capture:
             raise InvalidCommit("PAPER_PREPARATION_CURRENT_ROOT_OR_DEADLINE_CHANGED")
         if self.known.answer.approval is None:
             return
-        if self.context is None or current_restriction(
-            self.context, self.known.answer, latest, commit_moment(latest, self.clock)
-        ):
+        _ds = _dg.now()  # DIAG
+        _dmoment = commit_moment(latest, self.clock)  # DIAG
+        _dvu = self.known.answer.verdict.valid_until_utc_ns  # DIAG
+        _dg.mark("cc_left", "left_ms=" + str(None if _dmoment is None or _dvu is None else (_dvu - _dmoment.utc_ns) // 1_000_000))  # DIAG
+        _dr = None if self.context is None else current_restriction(self.context, self.known.answer, latest, _dmoment)  # DIAG
+        _dg.acc("cc_current_restriction", _ds)  # DIAG
+        if self.context is None or _dr:
             raise InvalidCommit("PAPER_PREPARATION_CURRENT_RESTRICTION")
 
 
@@ -4109,6 +4129,8 @@ def _build_entry_check(
         ):
             raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
         registry_current()
+        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
+
         loan_type = _entry_loan_type()
         if type(loan) is not loan_type or loan not in loans:
             raise InvalidCommit("PAPER_ENTRY_UNISSUED_OR_RETIRED_LOAN")
@@ -4129,12 +4151,21 @@ def _build_entry_check(
         raw = _runtime_storage(capture.metadata, capture.runtime)
         _ENTRY_PLAN_METADATA_CHECK(loan.metadata)
         data_type = _entry_plan_data_type()
+        _ds = _dg.now()  # DIAG
         data = loan.metadata.check_stage(loan.stage, caller=caller and current)
+        _dg.acc("entry_check_stage_" + str(caller and current), _ds)  # DIAG
         if type(data) is not data_type or type(loan.data) is not data_type:
             raise InvalidCommit("PAPER_ENTRY_ORIGINAL_PLAN_DATA_REQUIRED")
-        if data != loan.data:
+        _ds = _dg.now()  # DIAG
+        _dne = data != loan.data  # DIAG
+        _dg.acc("entry_data_eq", _ds)  # DIAG
+        if _dne:
             raise InvalidCommit("PAPER_ENTRY_IMMUTABLE_PLAN_STAGE_CHANGED")
         repository = capture.repository
+        _ds = _dg.now()  # DIAG
+        if current:  # DIAG
+            _same_root(repository._capture_root(), capture.root)  # DIAG
+        _dg.acc("entry_root_same_once_" + str(current), _ds)  # DIAG
         if (
             raw is not capture.storage
             or any(raw.get(name, _ABSENT) is not value for name, value in capture.pins)

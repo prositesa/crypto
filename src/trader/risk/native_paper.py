@@ -3948,11 +3948,18 @@ class NativePaperWork:
 
     def entry(self, *, caller: bool) -> _EntryLoan:
         from trader.risk.paper_prepared import _check_native_paper_entry  # noqa: PLC0415 -- Original Risk-only closed loan registry.
+        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
 
+        _ds = _dg.now()  # DIAG
         self._issued()
-        return _check_native_paper_entry(
-            self._capture.entry, caller=caller, current=self._accounted_root is None
-        )
+        _dg.acc("work_issued_in_entry", _ds)  # DIAG
+        _ds = _dg.now()  # DIAG
+        try:  # DIAG
+            return _check_native_paper_entry(
+                self._capture.entry, caller=caller, current=self._accounted_root is None
+            )
+        finally:  # DIAG
+            _dg.acc("work_entry_" + str(caller), _ds)  # DIAG
 
     def unit(self) -> PreparedDecision | DecisionReceipt:
         self._issued()
@@ -4861,7 +4868,11 @@ class NativePaperRiskRepository:
             _finish_native_paper_entry,
         )
 
+        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
+
+        _dg.mark("commit_entry_async_start")  # DIAG
         loan = _check_native_paper_entry(entry, caller=True)
+        _dg.mark("commit_entry_async_loan")  # DIAG
         if loan.capture.repository is not self:
             raise InvalidCommit("native PAPER entry belongs to another owner")
         publisher = self._publisher
@@ -4876,9 +4887,11 @@ class NativePaperRiskRepository:
             seal=_NATIVE_PAPER_WORK_SEAL,
             entry=loan,
         )
+        _dg.mark("commit_entry_async_work")  # DIAG
         self._works[work] = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
         try:
             result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+            _dg.mark("commit_entry_async_published")  # DIAG
             work._issued()  # noqa: SLF001 -- Original registered work/physical Store proof.
             backend._returned(work, result)  # noqa: SLF001 -- Original registered work/physical Store proof.
             work.check(caller=True)

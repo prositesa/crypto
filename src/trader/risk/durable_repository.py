@@ -685,7 +685,11 @@ class DurableRiskRepository:
         _, key, content = _request(request)
         root = self._capture_root()
         receipt = self._find(root, key, content)
-        return None if receipt is None else _receipt(receipt, state_copy=durable_state)
+        return (
+            None
+            if receipt is None
+            else _receipt(receipt, state_copy=durable_state, shared_cash=True)
+        )
 
     def protection_receipt(self, approval: ApprovedProtectionIntent) -> DecisionReceipt | None:
         """Return actual retained management provenance, never a fresh approval.

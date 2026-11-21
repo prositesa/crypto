@@ -42,6 +42,7 @@ from tests.unit.risk.test_engine_evaluate import (
     _world,
 )
 from tests.unit.risk.test_memory_store import _fact
+from trader.risk import cash as cash_module
 from trader.risk import engine as engine_module
 from trader.risk.engine import PreviewPacket, RiskEngine
 from trader.risk.inputs import RepositoryClock
@@ -872,6 +873,29 @@ def test_an_in_process_recheck_reads_the_judges_context_and_a_restored_one_decod
     )
     assert bound_decision_context(restored).to_bytes() == binding.context_bytes
     assert decodes == [binding.context_hash]
+
+
+def test_a_receipt_lookup_shares_its_validated_cash_publication(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """CASH-ONCE-AT-BOUNDARY-20261121 (measured DIAG-NATIVE-RECHECK-70de31e4-B: the recheck's
+    lookup of its prior re-derived the opening cash requirement, a full decode and replay of the
+    decision context, 3.2 s on the router's loop). A lookup copy shares the frozen cash
+    publication its commit validated; it derives nothing again."""
+    rig, intent, _prior = _approved()
+    stored = _evaluation(rig, intent)
+    assert stored.cash is not None
+    derived: list[str] = []
+    original = cash_module._derive
+
+    def counted(data: bytes, **anchors: Any) -> Any:
+        derived.append("derived")
+        return original(data, **anchors)
+
+    monkeypatch.setattr(cash_module, "_derive", counted)
+    again = _evaluation(rig, intent)
+    assert derived == []
+    assert again.cash is stored.cash
 
 
 def test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write() -> None:

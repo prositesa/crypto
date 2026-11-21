@@ -932,8 +932,20 @@ def _cash_copy(
 
 
 def _receipt(
-    value: DecisionReceipt, *, state_copy: Callable[[RiskState], RiskState] | None = None
+    value: DecisionReceipt,
+    *,
+    state_copy: Callable[[RiskState], RiskState] | None = None,
+    shared_cash: bool = False,
 ) -> DecisionReceipt:
+    """A distinct copy of ``value``.
+
+    ``shared_cash`` (VALIDATE-AT-BOUNDARY, CASH-ONCE-AT-BOUNDARY-20261121): ``value`` is a
+    receipt of this process's own Root, whose frozen cash publication was validated where it
+    entered (built by ``_cash_for`` at its commit, or restored through ``_checked_receipt``);
+    the copy shares it instead of re-deriving the opening cash requirement, which decodes and
+    replays the whole decision context (measured DIAG-NATIVE-RECHECK-70de31e4-B: 3.2 s of the
+    router's event loop per recheck lookup). Bytes read back from disk keep the full check.
+    """
     request, _, content = _request(value.request)
     return DecisionReceipt(
         request,
@@ -948,7 +960,7 @@ def _receipt(
             for state in value.states_after
         ),
         _ledger(value.ledger_after),
-        _cash_copy(value.cash),
+        value.cash if shared_cash else _cash_copy(value.cash),
     )
 
 
@@ -1820,7 +1832,9 @@ def _decision_candidate(
     # Prepare a distinct public copy BEFORE linearization. Returning it
     # performs no model construction that could fail after publication.
     returned = Committed(
-        _receipt(receipt) if state_copy is None else _receipt(receipt, state_copy=state_copy),
+        _receipt(receipt, shared_cash=True)
+        if state_copy is None
+        else _receipt(receipt, state_copy=state_copy, shared_cash=True),
         duplicate=False,
     )
     books, receipts, contexts = dict(base.books), dict(base.receipts), dict(base.contexts)
@@ -2006,7 +2020,7 @@ class MemoryRiskRepository:
         _, key, content = _request(request)
         root = self._capture_root()
         receipt = self._find(root, key, content)
-        return None if receipt is None else _receipt(receipt)
+        return None if receipt is None else _receipt(receipt, shared_cash=True)
 
     def load_context(self, record_hash: str) -> AnchoredDecision | None:
         """Read references retained independently in the committed association index."""

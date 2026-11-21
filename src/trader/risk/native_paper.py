@@ -4234,7 +4234,9 @@ class NativePaperRiskRepository:
     def lookup(self, request: DecisionRequest) -> DecisionReceipt | None:
         _, key, content = _request(request)
         value = MemoryRiskRepository._find(self._capture_root(), key, content)  # noqa: SLF001 -- Original identity.
-        return None if value is None else _receipt(value, state_copy=durable_state)
+        return (
+            None if value is None else _receipt(value, state_copy=durable_state, shared_cash=True)
+        )
 
     def load_context(self, record_hash: str) -> AnchoredDecision | None:
         key = _HASH.validate_python(record_hash, strict=True)

@@ -2344,15 +2344,20 @@ class RiskEngine:
         repository = self._repository
         from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.
 
+        from trader import diag_prof as _dp  # noqa: PLC0415 -- DIAG
+        _tok = _dp.start('decide_collect')
+        _t = _dp.now()
         if type(repository) is NativePaperRiskRepository:
             with suppress(Exception):
                 await repository.expire_due_async(original.book)
         else:
             self._expire(original.book)
+        _t = _dp.lap('decide.expire', _t)
         stage = "snapshot"
         seen: object = None
         try:
             _root, expected, seen = _seen(repository, original.book)
+            _t = _dp.lap('decide.seen', _t)
             stage = "collection"
 
             native_collection = native_collection_source()
@@ -2362,9 +2367,12 @@ class RiskEngine:
                 )
             else:
                 native_source, collect_original = native_collection
+                _t = _dp.lap('decide.source', _t)
                 packet = await collect_original(
                     native_source, _model(TradeIntent, original), _copied_stamp(expected)
                 )
+                _t = _dp.lap('decide.collect', _t)
+            _dp.stop(_tok)
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate

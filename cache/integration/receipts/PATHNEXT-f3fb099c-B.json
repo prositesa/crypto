@@ -1,0 +1,54 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a26ffe372f6417caa/_wf/pg-f3fb099c",
+ "label": "PATHNEXT-f3fb099c-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-f3fb099c-B",
+  "--",
+  "tests/unit/risk/test_entry_context_once.py",
+  "tests/unit/risk/test_policy_once_per_context.py",
+  "tests/unit/risk/test_prepare_once_per_job.py",
+  "tests/unit/paper/test_validate_at_boundary.py",
+  "tests/unit/risk/test_native_paper_prepared_entry.py",
+  "tests/unit/risk/test_paper_native_issuer.py",
+  "tests/unit/risk/test_commit_admission.py",
+  "tests/hardening",
+  "tests/architecture",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "before": {
+  "utc": "2026-11-21T19:58:20Z",
+  "head": "f3fb099c369975708d7eef0f1b9596b128bcb2ae",
+  "tree": "98aa0186f1dc3e3bab24d7a63bcc2c9d67b86d94",
+  "status_porcelain": [],
+  "tracked_files": 2627,
+  "tracked_index_sha256": "80307ca85b5acc37a89a1c39ea52f2323a619024e5eb08f1b2f1f60ca605dc3d"
+ },
+ "after": {
+  "utc": "2026-11-21T20:39:46Z",
+  "head": "f3fb099c369975708d7eef0f1b9596b128bcb2ae",
+  "tree": "98aa0186f1dc3e3bab24d7a63bcc2c9d67b86d94",
+  "status_porcelain": [],
+  "tracked_files": 2627,
+  "tracked_index_sha256": "80307ca85b5acc37a89a1c39ea52f2323a619024e5eb08f1b2f1f60ca605dc3d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "RED PATHNEXT-f3fb099c-B: pytest-B: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

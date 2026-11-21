@@ -200,11 +200,11 @@ def test_a_router_leg_prints_short_tracebacks_without_argument_reprs(
         commands.append((list(command), str(kwargs["cwd"])))
         return SimpleNamespace(returncode=0)
 
-    monkeypatch.setattr(gate.subprocess, "run", fake_run)
+    monkeypatch.setattr(subprocess, "run", fake_run)
     for part in ("A", "B"):
         paths = gate.router_paths(RUN, KEY, part)
         run = gate._InnerRun.__new__(gate._InnerRun)
-        watch = SimpleNamespace(now_ns=lambda: 0, seconds_since=lambda start: 0.0)
+        watch = SimpleNamespace(now_ns=lambda: 0, seconds_since=lambda _start: 0.0)
         vars(run).update(paths=paths, source=paths.source, watch=watch, steps={})
         run.pytest(part, ["tests/x.py"])
         command, cwd = commands.pop()

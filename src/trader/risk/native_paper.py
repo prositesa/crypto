@@ -433,7 +433,7 @@ class PaperRiskGraph:
         # publication check, audit-head check and post-FULL replay): inside one Writer job the
         # step is checked once per exact (head digest, step bytes) and the frozen result reused.
         # The head changes only through commit, which moves its digest. Outside a job: full.
-        return full()  # MUTANT M2
+        return once_by_bytes("native_paper_prepared:" + head.digest, data, full)
 
     def check_journal_step(
         self,

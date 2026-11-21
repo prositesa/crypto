@@ -2339,7 +2339,7 @@ class NativePaperSourceV2(_Input):
         if held is not None and held.text is text:
             return cast("ReservationLedger", held.ledger)
         raw = text.encode("ascii")
-        adapter = TypeAdapter(ReservationLedger)  # MUTANT M3
+        adapter = _reservation_ledger_adapter()
         ledger = adapter.validate_json(raw, strict=True)
         if (
             type(ledger) is not ReservationLedger

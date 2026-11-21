@@ -565,11 +565,7 @@ def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
     return once_by_identity("encode_financial", value, lambda: _encode_financial_full(value))
 
 
-_DIAG_COUNTS = [0, 0]  # DIAG (temporary, to be reverted)
-
-
 def _encode_financial_full(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
-    _DIAG_COUNTS[0] += 1  # DIAG
     data = _codec_data(value)
     TypeAdapter(type(value)).validate_json(data, strict=True)
     return data

@@ -1622,9 +1622,11 @@ class RiskCollector:
         )
         accounts = self._accounts(book, own) if native_accounts is None else native_accounts
         terms, guards = self._terms, self._guards
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('collect_read_start') + chr(10))  # DIAG (temporary, to be reverted)
         read = await self._read(
             book, _book_keys(accounts, reservations, intent.instrument_key), accounts
         )
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('collect_read_end') + chr(10))  # DIAG (temporary, to be reverted)
         scope = self._aggregate_scope(book, snapshot)
         fees = self._fee_model(book)
         virtual = guards.virtual or {}
@@ -1648,6 +1650,7 @@ class RiskCollector:
         stage_a = self._stage_a_of(intent)
         now = self._pin() if stage_a is None else stage_a.now_utc_ns
         selection = guard.select(now_utc_ns=now, max_age_ns=terms.max_guard_age_ns)
+        __import__('sys').stderr.write('DIAG %.1f ' % (__import__('time').monotonic_ns() / 1e6) + str('collect_guard selected=' + str(selection.guard is not None) + ' reason=' + str(guard.reason) + ' age_ms=' + str(None if guard.facts is None else (now - guard.facts.as_of_ns) / 1e6) + ' max_ms=' + str(terms.max_guard_age_ns / 1e6) + ' facts_as_of=' + str(None if guard.facts is None else guard.facts.as_of_ns) + ' now=' + str(now) + ' now_lag_ms=' + str((__import__('time').time_ns() - now) / 1e6) + ' stage_a=' + str(stage_a is not None) + ' facts_type=' + type(guard.facts).__name__) + chr(10))  # DIAG (temporary, to be reverted)
         venue_scope = RiskScope.of_venue(venue_of(intent.venue))
         state = next((item for item in snapshot.states if item.scope == venue_scope), None)
         composed = assemble_limits(book, self._offline, selection, state)

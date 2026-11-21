@@ -3187,86 +3187,18 @@ async def _submit_or_preserve_refusal(
     # old against its 3 s bound in the intake collection). It is quiet again afterwards.
     case = chain.active.case
     await _resume_declared_peer(chain)
-    import threading as _th  # noqa: PLC0415 DIAG
-    import time as _tm  # noqa: PLC0415 DIAG
-    import traceback as _tb  # noqa: PLC0415 DIAG
-    _beat = [_tm.monotonic_ns()]  # DIAG
-    _stop = [False]  # DIAG
-    _dumps: list[str] = []  # DIAG
-    _blocks: list[tuple[float, float]] = []  # DIAG
-    _loop_id = _th.get_ident()  # DIAG
-
-    async def _monitor() -> None:  # DIAG
-        while not _stop[0]:
-            await asyncio.sleep(0.02)
-            now = _tm.monotonic_ns()
-            _blocks.append(((now - _beat[0]) / 1e6 - 20.0, now / 1e6))
-            _beat[0] = now
-
-    def _watch() -> None:  # DIAG: stack of the loop thread inside each block > 300 ms
-        dumped_at = 0
-        while not _stop[0]:
-            _tm.sleep(0.05)
-            beat = _beat[0]
-            now_ns = _tm.monotonic_ns()
-            if (now_ns - beat) > 300_000_000 and now_ns - max(dumped_at, beat) > 400_000_000:
-                frame = sys._current_frames().get(_loop_id)  # noqa: SLF001
-                if frame is not None:
-                    stack = _tb.extract_stack(frame)[-34:]
-                    _dumps.append('%.1f ' % (_tm.monotonic_ns() / 1e6) + ' > '.join(
-                        f'{f.filename.rsplit("/", 1)[-1]}:{f.lineno}:{f.name}' for f in stack))
-                    dumped_at = _tm.monotonic_ns()
-
-    _prof: dict[str, int] = {}  # DIAG
-    _nsamp = [0]  # DIAG
-
-    def _sampler() -> None:  # DIAG: all-thread inclusive frame counts while the decision commit runs
-        while not _stop[0]:
-            _tm.sleep(0.1)
-            if not getattr(sys, "_diag_commit", False):
-                continue
-            names = {t.ident: t.name for t in _th.enumerate()}
-            _nsamp[0] += 1
-            for ident, frame in sys._current_frames().items():  # noqa: SLF001
-                name = names.get(ident, "?")
-                if not ("writer" in name or ident == _loop_id or "retained" in name):
-                    continue
-                tag = "LOOP" if ident == _loop_id else name.split("_")[0]
-                seen = set()
-                for f in _tb.extract_stack(frame):
-                    if "/src/trader" not in f.filename:
-                        continue
-                    key = tag + " " + f.filename.rsplit("/", 1)[-1] + ":" + f.name
-                    if key not in seen:
-                        seen.add(key)
-                        _prof[key] = _prof.get(key, 0) + 1
-
-    _st = _th.Thread(target=_sampler, daemon=True)  # DIAG
-    _st.start()  # DIAG
-    _mon = asyncio.get_running_loop().create_task(_monitor())  # DIAG
-    _wt = _th.Thread(target=_watch, daemon=True)  # DIAG
-    _wt.start()  # DIAG
     try:
-        __import__("sys").stderr.write("DIAGT observe1_start " + str(__import__("time").monotonic_ns() // 1000000) + " utc " + str(__import__("time").time_ns() // 1000000) + chr(10))  # DIAG
         await _observe_market_as_production(chain, deadline)
-        __import__("sys").stderr.write("DIAGT observe1_end " + str(__import__("time").monotonic_ns() // 1000000) + " utc " + str(__import__("time").time_ns() // 1000000) + chr(10))  # DIAG
         # As NativePaperExecution._submit: a Stale commit is retried on a fresh observation.
         with retry_observation(partial(_observe_market_as_production, chain, deadline)):
             await chain.intake.evaluate(
                 chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
             )
-            __import__("sys").stderr.write("DIAGT intake_end " + str(__import__("time").monotonic_ns() // 1000000) + " utc " + str(__import__("time").time_ns() // 1000000) + chr(10))  # DIAG
             # FRESH-FACTS-AT-RECHECK-20261121, as NativePaperExecution._submit: a fresh
             # observation right before the engine's recheck (and before each of its re-reads).
             await _observe_market_as_production(chain, deadline)
-            __import__("sys").stderr.write("DIAGT observe2_end " + str(__import__("time").monotonic_ns() // 1000000) + " utc " + str(__import__("time").time_ns() // 1000000) + chr(10))  # DIAG
             report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     finally:
-        _stop[0] = True  # DIAG
-        _mon.cancel()  # DIAG
-        __import__('sys').stderr.write('DIAGL loop_blocks_top=' + repr(sorted(((round(b, 1), round(t, 1)) for b, t in _blocks), reverse=True)[:10]) + chr(10))  # DIAG
-        __import__('sys').stderr.write('DIAGP samples=' + str(_nsamp[0]) + ' ' + repr(sorted(_prof.items(), key=lambda kv: -kv[1])[:70]) + chr(10))  # DIAG
-        __import__('sys').stderr.write('DIAGW ' + (chr(10) + 'DIAGW ').join(d[:4000] for d in _dumps[:40]) + chr(10))  # DIAG
         case.peer_quiet[0] = True
         case.peer_emitting[0] = False
     state = None if report.order_state is None else report.order_state.value

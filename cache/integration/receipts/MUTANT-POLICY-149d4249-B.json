@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a190f57d191745ef7\\_wf\\pg-149d4249",
+ "label": "MUTANT-POLICY-149d4249-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-POLICY-149d4249-B",
+  "--",
+  "tests/unit/risk/test_policy_once_per_context.py",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-21T19:29:35Z",
+  "head": "149d4249f1f14ff0699311ceaef006bdf9e4e7a1",
+  "tree": "e99aa4b46bb8e3bd99c2ede1fd2a0c2c5b55e572",
+  "status_porcelain": [],
+  "tracked_files": 2626,
+  "tracked_index_sha256": "6ea6e8cbf835ac5308990dbc168fed29f219cf7198ebef8f7302a964642090e0"
+ },
+ "after": {
+  "utc": "2026-11-21T19:31:29Z",
+  "head": "149d4249f1f14ff0699311ceaef006bdf9e4e7a1",
+  "tree": "e99aa4b46bb8e3bd99c2ede1fd2a0c2c5b55e572",
+  "status_porcelain": [],
+  "tracked_files": 2626,
+  "tracked_index_sha256": "6ea6e8cbf835ac5308990dbc168fed29f219cf7198ebef8f7302a964642090e0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/risk/test_policy_once_per_context.py::test_one_context_derives_its_policy_once",
+  "  - failed: tests/unit/risk/test_policy_once_per_context.py::test_the_fingerprint_reuses_one_adapter_per_exact_type",
+  "RED MUTANT-POLICY-149d4249-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

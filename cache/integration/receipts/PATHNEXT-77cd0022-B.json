@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a190f57d191745ef7\\_wf\\pg-77cd0022",
+ "label": "PATHNEXT-77cd0022-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-77cd0022-B",
+  "--",
+  "tests/unit/service/test_fresh_facts_at_recheck.py",
+  "tests/unit/paper/test_validate_at_boundary.py",
+  "tests/unit/service/test_observe_once_per_submit.py",
+  "tests/unit/risk/test_prepare_once_per_job.py",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-21T15:10:24Z",
+  "head": "77cd0022cf683d47ddcff9c5dfa07ad7e939a664",
+  "tree": "b09aff98882a7ab2d72f767c279a1e2b85fbb3a1",
+  "status_porcelain": [],
+  "tracked_files": 2625,
+  "tracked_index_sha256": "5cc034946cb9a88bb0e01067a6fc9506ed4f9276090903dab96a02cc0f103275"
+ },
+ "after": {
+  "utc": "2026-11-21T15:11:16Z",
+  "head": "77cd0022cf683d47ddcff9c5dfa07ad7e939a664",
+  "tree": "b09aff98882a7ab2d72f767c279a1e2b85fbb3a1",
+  "status_porcelain": [],
+  "tracked_files": 2625,
+  "tracked_index_sha256": "5cc034946cb9a88bb0e01067a6fc9506ed4f9276090903dab96a02cc0f103275"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PATHNEXT-77cd0022-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

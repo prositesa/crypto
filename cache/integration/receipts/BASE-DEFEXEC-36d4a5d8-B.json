@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a190f57d191745ef7\\_wf\\pg-36d4a5d8",
+ "label": "BASE-DEFEXEC-36d4a5d8-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "BASE-DEFEXEC-36d4a5d8-B",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_default_paper_full_path.py",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-21T15:01:47Z",
+  "head": "36d4a5d8497fba1b118b4628a880c6d5d468b62c",
+  "tree": "510537a20c08bd2bba9a4587dcc7fb6a0bd11625",
+  "status_porcelain": [],
+  "tracked_files": 2623,
+  "tracked_index_sha256": "3cfa04d7f5e9c4fcb6b2f3842ee0003885ed9d38ea8b4740445bd6f34dd1d603"
+ },
+ "after": {
+  "utc": "2026-11-21T15:07:54Z",
+  "head": "36d4a5d8497fba1b118b4628a880c6d5d468b62c",
+  "tree": "510537a20c08bd2bba9a4587dcc7fb6a0bd11625",
+  "status_porcelain": [],
+  "tracked_files": 2623,
+  "tracked_index_sha256": "3cfa04d7f5e9c4fcb6b2f3842ee0003885ed9d38ea8b4740445bd6f34dd1d603"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+  "  - failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+  "RED BASE-DEFEXEC-36d4a5d8-B: pytest-B: 7 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

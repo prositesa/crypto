@@ -971,7 +971,26 @@ def _verdict(  # noqa: PLR0913 - a verdict of the operands and the AGGREGATE sco
         "reservation_id": None,
     }
     fields.update(sized)
+    if policy is not None and effect is IntentEffect.RISK_INCREASING:
+        print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+            "DIAG_JUDGE_POLICY",
+            fields["policy_hash"],
+            policy.dry_run,
+            _diag_policy_fields(policy),
+            flush=True,
+        )
     return RiskVerdict.model_validate(fields)
+
+
+def _diag_policy_fields(policy: EvaluationPolicy) -> dict[str, str]:
+    """DIAG (temporary, to be reverted): a short digest of each policy field's repr."""
+    import dataclasses  # noqa: PLC0415 -- DIAG
+    import hashlib  # noqa: PLC0415 -- DIAG
+
+    return {
+        item.name: hashlib.sha256(repr(getattr(policy, item.name)).encode()).hexdigest()[:10]
+        for item in dataclasses.fields(policy)
+    }
 
 
 def evaluate(  # noqa: PLR0913 - the six operands, the prior and the AGGREGATE scope (MV14b)

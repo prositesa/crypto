@@ -4009,6 +4009,11 @@ async def _read_native_paper_setting_inputs(
         },
         flush=True,
     )
+    from trader_domain.risk_evaluate import _diag_policy_fields  # noqa: PLC0415 -- DIAG
+
+    print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+        "DIAG_SETTING_POLICY", _diag_policy_fields(packet.policy), flush=True
+    )
     result = reading_kind(
         content_hash(original),
         _copied_stamp(expected),

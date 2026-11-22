@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_genuine_created_system_origin_is_readonly_current_machine_data ______
+tests/unit/service/test_native_paper_system_journal.py:934: in test_genuine_created_system_origin_is_readonly_current_machine_data
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:895: in scenario
+    await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+src/trader/sys/service/paper_settings.py:218: in prepare
+    inputs = await records.begin_settings(intent, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:288: in begin_settings
+    _system_stage(self, owner, task)
+src/trader/sys/service/paper_order_records.py:1222: in _system_stage
+    raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_PARENT_OR_HORIZON_CHANGED")
+E   trader.risk.memory_store.InvalidCommit: PAPER_SYSTEM_ORIGINAL_PARENT_OR_HORIZON_CHANGED
+----------------------------- Captured stdout call -----------------------------
+DIAG_SYSTEM_STAGE {'cleanup': False, 'approval_none': False, 'same_held': True, 'answer_none': False, 'verdict_policy': '5d974923c76a2bed88753d2ffd537afaa56007e3bc91d734dc45d166d8e193e4', 'inputs_policy': '22a6669c6866edbeb45995cab1fb3b56f710db4cd03da8e01f569bc8b9326643', 'revoked': False, 'deadline_left_ms': 28906.11768}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data
+1 failed in 14.84s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-22T21:57:40.565707+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 272460, "steps": {"snapshot": {"exit": 0, "seconds": 114.8, "tail": "{\"files\": 2630, \"directories\": 203, \"skipped\": 0}", "files": 2630, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 16.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data", "kind": "failed", "fingerprint": "581de42a122f71574a682573f8fccf556a0e82782f8b73e60f2a61ea3b70ceb4", "lines": ["E   trader.risk.memory_store.InvalidCommit: PAPER_SYSTEM_ORIGINAL_PARENT_OR_HORIZON_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data
+RED DIAG-SYSSTAGE-6d7c2dc1-B: pytest-B: 3 finding(s)

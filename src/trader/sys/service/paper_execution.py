@@ -548,15 +548,7 @@ class NativePaperExecution:
         async with self._lock:
             self._admit(intent, deadline_ns)
             await self._observe_market(deadline_ns)
-            _diag_result = await self._intake.evaluate(intent, self._occupancy.occupied(intent))
-            print(  # noqa: T201 -- DIAG (temporary, to be reverted)
-                "DIAG_PREPARE_SETTINGS_EVALUATE",
-                repr(getattr(_diag_result, "refusal", None))[:400],
-                None
-                if getattr(_diag_result, "answer", None) is None
-                else repr(_diag_result.answer.verdict)[:600],
-                flush=True,
-            )
+            await self._intake.evaluate(intent, self._occupancy.occupied(intent))
             return await self._settings.prepare(intent, deadline_ns=deadline_ns)
 
     @property

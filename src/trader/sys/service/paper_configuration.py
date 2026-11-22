@@ -89,7 +89,7 @@ def _settings_value_identity(settings: Settings) -> bytes:
     # run once per snapshot object and are reused while that same object and mapping are held.
     with _SETTINGS_IDENTITY_LOCK:
         for held, mapping, identity in _SETTINGS_IDENTITIES:
-            if False and held is settings and mapping is settings.values:  # MUTANT
+            if held is settings and mapping is settings.values:
                 return identity
     registry = default_registry()
     values: dict[str, tuple[str, str]] = {}

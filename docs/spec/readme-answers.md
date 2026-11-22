@@ -2197,3 +2197,7 @@ Clarification GUARD-AGE-10S-COUPLING-20261121 (coordinator Claude 85437152, tran
 ## 2026-11-22 - The approval stays valid 30 seconds on the home router
 
 Decision APPROVAL-VALIDITY-30S-20261122. Natively on trader-test the PAPER path needs ~15 s from the judge to the TX1 ENTRY FULL and two of four path tests missed the 15 s approval window by ~0.3 s (NATIVE-PATH-0fcdd0d8-B). Asked whether to extend the approval validity to 30 seconds while continuing the speed-ups (the limit price, and at send the current price, the slippage cap and current restrictions, keep protecting the order), the user chose «اي، ٣٠ ثانية مع التسريع (اقتراحي)». This supersedes APPROVAL-VALIDITY-15S-20261122: exec.risk.max_verdict_age_ms becomes 30000; every other freshness bound (including risk.inv.verdict_max_age_ms 3 s for market quality verdicts), hard limit and the current-state checks at commit, TX1 and TX2 stay unchanged.
+
+## FIX-INHERITED-101-20261123
+
+User 2026-11-23, after Claude's 96% handover listed «إصلاح الـ١٠١ فشل الموروث»: «سوها». Claude resumes the inherited-failure clusters (settings policy-hash blocker, production settings preparation, fixture/test-hygiene items) until its 98% rule (CLAUDE-AT-98-TO-CODEX-20261121) applies, then records the state for Codex. Wave B stays with Codex as handed over.

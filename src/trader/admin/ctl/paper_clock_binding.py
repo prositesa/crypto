@@ -445,6 +445,10 @@ def _complete_paper_service_bridge() -> tuple[Callable[[], object], Callable[[],
 
     def require() -> object:
         definition = declared.get("SERVICE")
+        if definition is None and "trader.sys.service.paper_service" not in sys.modules:
+            # No native PAPER service was ever imported in this process (for example the public
+            # ctl dry-run risk check): there is no Service definition and nothing to select.
+            return None
         width = len(
             (
                 "module",

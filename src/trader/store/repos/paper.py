@@ -3580,9 +3580,6 @@ class PaperRepository:
             incremental = self._trusted(writer, fingerprint)
             self._trust = None
             audit = AuditLog(writer, self.owner.clock)
-            from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-            _ds = _dg.now()  # DIAG
             if incremental:
                 audit.verify_new()
             else:
@@ -3590,10 +3587,7 @@ class PaperRepository:
                     self._risk.reset_replay(writer)
                 self._reset()
                 audit.verify()
-            _dg.acc("sync.audit_verify_" + str(incremental), _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             self._consume(writer)
-            _dg.acc("sync.consume_" + str(incremental), _ds)  # DIAG
             for key, chain in self._chains.items():
                 if chain.mirrored:
                     self._verify_changed(writer, chain)

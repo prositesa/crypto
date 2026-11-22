@@ -172,7 +172,7 @@ def test_original_native_active_selection_is_detached_without_new_source_reads(
     assert selected.controls.depth_snapshot_max_age_ns == 5000 * NS_PER_MS
     assert selected.controls.instrument_max_age_ns == 3_600_000 * NS_PER_MS
     assert selected.controls.account_max_age_ns == 10_000 * NS_PER_MS
-    assert selected.controls.execution_verdict_max_age_ns == 15_000 * NS_PER_MS
+    assert selected.controls.execution_verdict_max_age_ns == 30_000 * NS_PER_MS
     assert selected.controls.intent_ttl_ns == 60 * NS_PER_S
     assert repository._capture_root() is root
     assert repository.read(book) == snapshot

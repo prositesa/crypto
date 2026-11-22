@@ -341,7 +341,7 @@ def test_the_settings_keys_become_the_terms_in_their_units(defaults: Settings) -
     unkeyed = _rig_free_unkeyed()
     terms = policy_terms_from_settings(defaults, unkeyed=unkeyed)
     assert terms.intent_ttl_ns == get(keys.EXEC_INTENT_TTL_S) * S == 60 * S
-    assert terms.verdict_max_age_ns == get(keys.EXEC_RISK_MAX_VERDICT_AGE_MS) * MS == 15_000 * MS
+    assert terms.verdict_max_age_ns == get(keys.EXEC_RISK_MAX_VERDICT_AGE_MS) * MS == 30_000 * MS
     assert terms.max_guard_age_ns == get(keys.RISK_GUARD_FACTS_MAX_AGE_MS) * MS == 10_000 * MS
     assert terms.authority_margin_ns == get(keys.RISK_GUARD_AUTHORITY_MARGIN_MS) * MS
     assert terms.fence_margin == get(keys.RISK_GUARD_FENCE_MARGIN) == D("0.02")

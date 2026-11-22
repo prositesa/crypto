@@ -489,8 +489,8 @@
 # recon.account_max_age_ms: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). An account state older than this gives CALC_FAILURE for an entry
 "recon.account_max_age_ms" = 10000
 
-# exec.risk.max_verdict_age_ms: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). User decision APPROVAL-VALIDITY-15S-20261122: a risk verdict (an approval) is valid this long, 15 s (it moved from the deferred table at 5000 ms, EX section 13, EX-03); every other freshness bound, the slippage cap and the current-state checks at commit, TX1 and TX2 are unchanged
-"exec.risk.max_verdict_age_ms" = 15000
+# exec.risk.max_verdict_age_ms: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). User decision APPROVAL-VALIDITY-30S-20261122 (supersedes APPROVAL-VALIDITY-15S): a risk verdict (an approval) is valid this long, 30 s (it moved from the deferred table at 5000 ms, EX section 13, EX-03); every other freshness bound, the slippage cap and the current-state checks at commit, TX1 and TX2 are unchanged
+"exec.risk.max_verdict_age_ms" = 30000
 # exec.intent.ttl_s: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, GL 2.11; an older intent is STALE_INTENT
 "exec.intent.ttl_s" = 60
 # exec.entry.resting_allowed: class H, AI reach NEVER; EXECUTION EX-34, RD-Q-33; P5 E2: resting entries allowed in every book

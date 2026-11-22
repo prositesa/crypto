@@ -4113,7 +4113,7 @@ class NativePaperRiskRepository:
         # start bound, outside the restore job's replay scope (two full decision-context
         # replays). NativePaperRestoreData validated exactly these bytes in that job (and the
         # graph snapshot before it); its decode is reused, never shared with another holder.
-        financial = capture.financial
+        financial = decode_paper_root(capture.risk_snapshot).financial  # MUTANT
         book = financial.books[0]
         self._root = _Root(
             financial.head,

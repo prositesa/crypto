@@ -1487,7 +1487,9 @@ class ExecEngine:
         settlement = self._settlement
         if settlement is None:
             return self._never_sent(record)
+        __import__("trader._diagt").__dict__["_diagt"].mark("never_sent_start")  # DIAG
         state = await settlement.never_sent(record, self._now())
+        __import__("trader._diagt").__dict__["_diagt"].mark("never_sent_end")  # DIAG
         if type(state) is not OrderState:
             raise ExecEngineError("EXEC_NATIVE_SETTLEMENT_UNAVAILABLE")
         return ExecutionReport(

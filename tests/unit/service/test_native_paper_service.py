@@ -485,7 +485,10 @@ async def _completed_service_predecessor(
             active, inputs, observe_cost=False, bind_economic=True
         ) as chain,
     ):
+        __import__("trader._diagt").__dict__["_diagt"].mark("p1_chain_ready")  # DIAG
         await operating_cases._complete_actual_not_sent(chain)
+        __import__("trader._diagt").__dict__["_diagt"].mark("p1_completed")  # DIAG
+        __import__("trader._diagt").__dict__["_diagt"].census("p1_completed")  # DIAG
         case = active.case
         history = await case.paper.native_flat_history()
         saved = history.latest[0]
@@ -537,7 +540,11 @@ def _slow_risk_initialisation(seconds: float) -> Iterator[list[float]]:
 def test_default_service_restores_actual_completed_not_sent_from_same_physical_database(  # noqa: PLR0915 -- One genuine original completion, physical Store reopen, default Service recovery and unconditional retirement.
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    __import__("trader._diagt").__dict__["_diagt"].track()  # DIAG
+    __import__("trader._diagt").__dict__["_diagt"].mark("phase1_start")  # DIAG
     completed = asyncio.run(_completed_service_predecessor(initial_inputs, monkeypatch))
+    __import__("trader._diagt").__dict__["_diagt"].mark("phase1_end")  # DIAG
+    __import__("trader._diagt").__dict__["_diagt"].census("after_phase1")  # DIAG
     rig, streams, settings, old_store = initial_inputs
     old_store.close()
     store = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
@@ -551,7 +558,9 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
         assert vars(store)["_paper"] is None
 
         async def scenario() -> None:
+            __import__("trader._diagt").__dict__["_diagt"].mark("phase2_public_enter")  # DIAG
             async with _public(rig, streams, monkeypatch) as (source, parts, wiring):
+                __import__("trader._diagt").__dict__["_diagt"].mark("phase2_public_ready")  # DIAG
                 service = NativePaperService(
                     settings,
                     store,
@@ -570,6 +579,7 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
                         _slow_risk_initialisation(limit_s + 0.5) as delays,
                     ):
                         runtime = await service.start()
+                    __import__("trader._diagt").__dict__["_diagt"].mark("phase2_started")  # DIAG
                     assert delays == [limit_s + 0.5]
                     assert type(runtime) is NativePaperRuntime
                     assert service.runtime is runtime
@@ -617,10 +627,16 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
                     assert not paper._native_commits
                     assert await service.start() is runtime
                 finally:
+                    __import__("trader._diagt").__dict__["_diagt"].mark("phase2_close_start")  # DIAG
                     await service.close()
+                    __import__("trader._diagt").__dict__["_diagt"].mark("phase2_closed")  # DIAG
                 assert runtime._job.physical_reaped
+            __import__("trader._diagt").__dict__["_diagt"].mark("phase2_public_exit")  # DIAG
+            __import__("trader._diagt").__dict__["_diagt"].census("public_exit")  # DIAG
 
         asyncio.run(scenario())
+        __import__("trader._diagt").__dict__["_diagt"].mark("phase2_end")  # DIAG
+        __import__("trader._diagt").__dict__["_diagt"].census("after_phase2")  # DIAG
     finally:
         store.close()
 

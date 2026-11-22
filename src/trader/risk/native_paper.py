@@ -563,7 +563,7 @@ class PaperRiskGraph:
         # snapshots, 13587 ms (max 4216 ms). The head changes only through commit, which moves
         # its digest and drops this entry; the bytes of one digest are validated once.
         cached = self._snapshot
-        if False and cached is not None and cached[0] == head.digest:  # MUTANT
+        if cached is not None and cached[0] == head.digest:
             return cached[1]
         value = PaperRiskRoot(
             "trader.paper-risk-root.v1",

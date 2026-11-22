@@ -190,7 +190,8 @@ def test_settings_identity_runs_once_per_immutable_snapshot(tmp_path: Path) -> N
 
     Measured on the default-service reopen (DIAG-SERVICE4-6843ce8f-B, trader-test): 10 identity
     computations, 5011 ms of the 30000 ms start bound, 7 inside repeated profile-loan checks of
-    the same loaded Settings. Each immutable snapshot is now encoded and codec-checked once; a
+    the same loaded Settings. The loan now reuses the identity it computed at load; a bare
+    identity call keeps no process-global cache (review 2026-11-22) and computes each time, and a
     distinct snapshot with the same values computes its own identity, equal bytes.
     """
     world = native_world()
@@ -211,9 +212,47 @@ def test_settings_identity_runs_once_per_immutable_snapshot(tmp_path: Path) -> N
             )
             fresh = _SETTINGS_VALUE_IDENTITY(copied)
         assert checks == 0  # The loan's load already encoded its own Settings snapshot.
-        assert own <= 1
+        assert own == 2  # No process-global memo: each bare call encodes its Settings.
         assert runs[0] - checks - own == 1
         assert first == second == fresh
+
+
+def test_settings_values_replacement_recomputes_loan_identity(tmp_path: Path) -> None:
+    """SETTINGS-IDENTITY-ONCE-20261122 review control (2026-11-22): values-identity conjunct.
+
+    The loan reuses its load identity only while its same Settings object holds the same
+    read-only values mapping captured at load. Replacing ``values`` on that same object
+    recomputes the identity: an equal mapping passes after one codec pass, a changed value
+    refuses PAPER_PROFILE_LOAD_LIFETIME_CHANGED after one pass, and the restored captured
+    mapping reuses the load identity again with no pass.
+    """
+    world = native_world()
+    configured = row(PAPER_FEE_MAKER_RATE, '"0.0003"')
+    with _core(tmp_path, world.clock, (configured,)) as (settings, store):
+        loan = load_native_paper_profile_inputs(settings, store, deadline_ns=_deadline(world.clock))
+        held = loan._origin.compiled.settings
+        captured = held.values
+        assert type(captured) is MappingProxyType
+        changed = dict(captured)
+        assert changed[PAPER_FEE_MAKER_RATE.name] == Decimal("0.0003")
+        changed[PAPER_FEE_MAKER_RATE.name] = Decimal("0.0004")
+        try:
+            with _count_identity_codec_runs() as runs:
+                object.__setattr__(held, "values", MappingProxyType(dict(captured)))
+                loan.check_current(deadline_ns=_deadline(world.clock))
+                equal = runs[0]
+                object.__setattr__(held, "values", MappingProxyType(changed))
+                with pytest.raises(
+                    PaperConfigurationUnavailable, match="PAPER_PROFILE_LOAD_LIFETIME_CHANGED"
+                ):
+                    loan.check_current(deadline_ns=_deadline(world.clock))
+                refused = runs[0] - equal
+                object.__setattr__(held, "values", captured)
+                loan.check_current(deadline_ns=_deadline(world.clock))
+                restored = runs[0] - equal - refused
+        finally:
+            object.__setattr__(held, "values", captured)
+        assert (equal, refused, restored) == (1, 1, 0)
 
 
 def test_original_core_load_selects_owned_profile_for_original_venue_core(tmp_path: Path) -> None:

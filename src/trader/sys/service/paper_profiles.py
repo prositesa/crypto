@@ -153,6 +153,10 @@ class _ProfileOrigin:
     compiled: _NativePaperConfiguration
     data: PaperBootstrapProfileData
     seed: VirtualAccountConfig
+    # SETTINGS-IDENTITY-ONCE-20261122: the exact loaded Settings and its values mapping the
+    # identity in ``data`` was computed from, held by this loan only (no process-global cache).
+    settings: Settings
+    values: object
 
 
 class NativePaperProfileInputs:
@@ -210,12 +214,13 @@ class NativePaperProfileInputs:
             ):
                 raise PaperConfigurationUnavailable("PAPER_PROFILE_ORIGINAL_LOAD_CHANGED")
             seed = _SEED(compiled.settings, compiled.rows, RiskBook.PAPER)
+            held, values = compiled.settings, compiled.settings.values
             data = PaperBootstrapProfileData(
                 store,
                 before,
                 head,
                 rows,
-                _SETTINGS_VALUE_IDENTITY(compiled.settings),
+                _SETTINGS_VALUE_IDENTITY(held),
                 canonical_bytes(dict(compiled.settings.versions)),
                 (
                     canonical_bytes(paper_fee_selection_record(compiled.selection)),
@@ -223,7 +228,9 @@ class NativePaperProfileInputs:
                 ),
                 copy_virtual_account_config(seed),
             )
-            return _ProfileOrigin(store, owner, clock, compiled, data, seed)
+            if compiled.settings is not held or held.values is not values:
+                raise PaperConfigurationUnavailable("PAPER_PROFILE_ORIGINAL_LOAD_CHANGED")
+            return _ProfileOrigin(store, owner, clock, compiled, data, seed, held, values)
 
         self._origin = _STARTUP(store, capture)
         if store.clock.monotonic_ns() >= deadline_ns:
@@ -235,6 +242,18 @@ class NativePaperProfileInputs:
         origin = self._origin
         _original_core(origin.store)
         compiled, data = origin.compiled, origin.data
+        # SETTINGS-IDENTITY-ONCE-20261122 (measured DIAG-SERVICE4-6843ce8f-B, trader-test: 7 of 10
+        # identity computations, 3606 ms of the 30000 ms start bound, were these checks re-encoding
+        # the Settings this loan encoded at load). The load's identity is reused only while the
+        # same Settings object holds the same read-only values mapping; otherwise it is recomputed.
+        held = compiled.settings
+        identity = (
+            data.settings_values
+            if held is origin.settings
+            and held.values is origin.values
+            and type(origin.values) is MappingProxyType
+            else _SETTINGS_VALUE_IDENTITY(held)
+        )
         if (
             self._closed
             or origin.owner.clock is not origin.clock
@@ -244,7 +263,7 @@ class NativePaperProfileInputs:
             or compiled.bundle is not None
             or compiled.account is not None
             or compiled.genesis is not None
-            or _SETTINGS_VALUE_IDENTITY(compiled.settings) != data.settings_values
+            or identity != data.settings_values
             or canonical_bytes(dict(compiled.settings.versions)) != data.settings_versions
             or canonical_bytes(paper_fee_selection_record(compiled.selection))
             != data.publication_inputs[0]

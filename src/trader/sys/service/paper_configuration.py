@@ -7,7 +7,6 @@ native configuration owner ACTIVE. No Memory account or replacement pool exists.
 
 from __future__ import annotations
 
-import threading
 import weakref
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,7 +45,7 @@ from trader_domain.paper_config import (
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable
 
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
@@ -82,15 +81,6 @@ def _settings_value_identity(settings: Settings) -> bytes:
     """
     if type(settings) is not Settings:
         raise TypeError("original Settings required for configuration identity")
-    # SETTINGS-IDENTITY-ONCE-20261122 (measured DIAG-SERVICE4-6843ce8f-B, trader-test, the
-    # default-service reopen: 10 computations, 5011 ms, max 610 ms, of the 30000 ms start bound,
-    # 7 of them inside repeated profile-loan checks of the same loaded Settings). A Settings is an
-    # immutable snapshot (frozen, its values a read-only mapping); its identity and codec check
-    # run once per snapshot object and are reused while that same object and mapping are held.
-    with _SETTINGS_IDENTITY_LOCK:
-        for held, mapping, identity in _SETTINGS_IDENTITIES:
-            if held is settings and mapping is settings.values:
-                return identity
     registry = default_registry()
     values: dict[str, tuple[str, str]] = {}
     for name, value in sorted(settings.values.items()):
@@ -101,17 +91,7 @@ def _settings_value_identity(settings: Settings) -> bytes:
         if type(restored) is not type(value) or restored != value:
             raise PaperConfigurationUnavailable("PAPER_PROFILE_CONFIGURATION_CODEC_CHANGED")
         values[name] = key.type_name, text
-    identity = canonical_bytes(values)
-    with _SETTINGS_IDENTITY_LOCK:
-        _SETTINGS_IDENTITIES.insert(0, (settings, settings.values, identity))
-        del _SETTINGS_IDENTITIES[_SETTINGS_IDENTITY_SLOTS:]
-    return identity
-
-
-# Bounded: the service Settings, the loaded Core Settings and the Runtime's own load.
-_SETTINGS_IDENTITY_SLOTS = 4
-_SETTINGS_IDENTITY_LOCK = threading.Lock()
-_SETTINGS_IDENTITIES: list[tuple[Settings, Mapping[str, object], bytes]] = []
+    return canonical_bytes(values)
 
 
 @dataclass(frozen=True, slots=True)

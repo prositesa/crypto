@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8a5c402a-b54-1/_wf/nat-4b5cf921",
+ "label": "DIAG-SVCALONE-4b5cf921-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-SVCALONE-4b5cf921-B",
+  "--",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "before": {
+  "utc": "2026-11-22T19:38:49Z",
+  "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+  "tree": "5228c556086b9a1f7aa10b528cb23f19aafc9b9e",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a64211d34c062dc74b9c6d32bf2040724a0ba79e7beb20764611a92a9945c3f7"
+ },
+ "after": {
+  "utc": "2026-11-22T19:41:41Z",
+  "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+  "tree": "5228c556086b9a1f7aa10b528cb23f19aafc9b9e",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a64211d34c062dc74b9c6d32bf2040724a0ba79e7beb20764611a92a9945c3f7"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-SVCALONE-4b5cf921-B: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/DIAG-SVCALONE-4b5cf921-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

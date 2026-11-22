@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import faulthandler
 import json
+import linecache
 import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager
@@ -1267,6 +1268,7 @@ class _OriginalHttpObservation:
     monitoring_masks: dict[str, object] = field(default_factory=dict)
     observe_pages: bool = False
     page_codes: dict[CodeType, str] = field(default_factory=dict)
+    page_lines: dict[CodeType, dict[int, str]] = field(default_factory=dict)
     page_rows: list[dict[str, object]] = field(default_factory=list)
     page_tasks: dict[int, int] = field(default_factory=dict)
     page_fetch_frames: dict[int, int] = field(default_factory=dict)
@@ -1379,36 +1381,89 @@ class _OriginalHttpObservation:
         self.page_tool = tool
         self.page_thread = threading.get_ident()
         events = sys.monitoring.events
-        specs = (
+        # Each observed function is found by its qualified name in its class namespace and
+        # registered by its current Code object; each in-function LINE event is an offset from
+        # that Code's first line, checked to be a line of the Code that starts with its anchor
+        # statement. A move keeps the offsets; a changed body refuses PAGE_ORIGINAL_CODE_UNKNOWN.
+        specs: tuple[tuple[type, str, str, int, tuple[tuple[int, str, str], ...]], ...] = (
             (
                 BinanceMarketClient,
                 "fetch_klines",
-                397,
                 "PAGE_FETCH",
                 events.PY_START | events.PY_RETURN | events.LINE,
+                (
+                    (
+                        14,
+                        "FETCH_VALIDATED",
+                        "params = [(SYMBOL_PARAM, name), (INTERVAL_PARAM, frame)",
+                    ),
+                ),
             ),
-            (ReadClient, "get", 239, "PAGE_HTTP", events.PY_RETURN | events.LINE),
-            (PagingWorker, "_read_page", 549, "PAGE_FAULT", events.LINE),
-            (PagingWorker, "_store_page", 620, "PAGE_STORE", events.PY_START | events.PY_RETURN),
+            (
+                ReadClient,
+                "get",
+                "PAGE_HTTP",
+                events.PY_RETURN | events.LINE,
+                (
+                    (
+                        24,
+                        "HTTP_RECEIPT",
+                        "return self._interpret(operation, budget, ticket, response, endpoint)",
+                    ),
+                ),
+            ),
+            (
+                PagingWorker,
+                "_read_page",
+                "PAGE_FAULT",
+                events.LINE,
+                ((16, "FAULT", "failure = self._judge(error, charge, refusals, attempts)"),),
+            ),
+            (PagingWorker, "_store_page", "PAGE_STORE", events.PY_START | events.PY_RETURN, ()),
             (
                 CandleStore,
                 "add_history",
-                1027,
                 "PAGE_ADD",
                 events.PY_START | events.PY_RETURN | events.LINE,
+                (
+                    (
+                        38,
+                        "ADD_COMPLETE",
+                        "self._complete_source_series(source_operation, source_changes)",
+                    ),
+                    (39, "ADD_RETURN", "return merge"),
+                    (41, "ADD_ABORT", "self._source_operations._abort(source_operation)"),
+                ),
             ),
-            (_SourceOperations, "_complete", 803, "PAGE_PUBLISH", 0),
+            (_SourceOperations, "_complete", "PAGE_PUBLISH", 0, ()),
         )
         masks = {}
-        for kind, name, line, label, mask in specs:
+        for kind, name, label, mask, anchors in specs:
             function = type.__getattribute__(kind, "__dict__").get(name)
-            if type(function) is not FunctionType or function.__code__.co_firstlineno != line:
+            if (
+                type(function) is not FunctionType
+                or function.__code__.co_qualname != f"{kind.__name__}.{name}"
+            ):
                 raise ValueError("PAGE_ORIGINAL_CODE_UNKNOWN")
-            self.page_codes[function.__code__] = label
+            code = function.__code__
+            code_lines = {line for _start, _end, line in code.co_lines() if line is not None}
+            at: dict[int, str] = {}
+            for offset, event, anchor in anchors:
+                line = code.co_firstlineno + offset
+                text = linecache.getline(code.co_filename, line).strip()
+                if line not in code_lines or not text.startswith(anchor):
+                    raise ValueError("PAGE_ORIGINAL_CODE_UNKNOWN")
+                at[line] = event
+            self.page_codes[code] = label
+            if at:
+                self.page_lines[code] = at
             if mask:
-                masks[function.__code__] = mask
+                masks[code] = mask
         producer = type.__getattribute__(CandleStore, "__dict__")["_complete_source_series"]
-        if type(producer) is not FunctionType or producer.__code__.co_firstlineno != 892:
+        if (
+            type(producer) is not FunctionType
+            or producer.__code__.co_qualname != "CandleStore._complete_source_series"
+        ):
             raise ValueError("PAGE_ORIGINAL_PRODUCER_UNKNOWN")
         self.page_producer = producer.__code__
         all_codes.update(self.page_codes)
@@ -1632,7 +1687,8 @@ class _OriginalHttpObservation:
             return
         _slot, row = current
         label, local = self.page_codes[code], frame.f_locals
-        if label == "PAGE_FETCH" and line == 411:
+        event = self.page_lines.get(code, {}).get(line)
+        if label == "PAGE_FETCH" and event == "FETCH_VALIDATED":
             fields = self._page_fields(local["now"], ExchangeNow, ("now_ms", "uncertainty_ms"))
             if any(
                 type(value) is not int or not 0 <= value <= 2**63 - 1 for value in fields.values()
@@ -1653,7 +1709,7 @@ class _OriginalHttpObservation:
             ):
                 raise ValueError("PAGE_VALIDATED_QUERY_UNKNOWN")
             row["validated_request"] = validated
-        elif label == "PAGE_HTTP" and line == 263:
+        elif label == "PAGE_HTTP" and event == "HTTP_RECEIPT":
             fields = self._page_fields(
                 local["response"], HttpResponse, ("status", "body", "elapsed_ms")
             )
@@ -1670,16 +1726,16 @@ class _OriginalHttpObservation:
                 "body_bytes": len(fields["body"]),
                 "elapsed_ms": fields["elapsed_ms"],
             }
-        elif label == "PAGE_FAULT" and line == 565:
+        elif label == "PAGE_FAULT" and event == "FAULT":
             row["fault"] = self._page_fault(local)
             task = asyncio.current_task()
             self.page_fetch_frames.pop(0 if task is None else id(task), None)
         elif label == "PAGE_ADD" and id(frame) == self.page_add_frame:
-            if line == 854:
+            if event == "ADD_COMPLETE":
                 self.page_bracket(enable=True)
-            elif line in (855, 857):
+            elif event in ("ADD_RETURN", "ADD_ABORT"):
                 self.page_bracket(enable=False)
-                if line == 857:
+                if event == "ADD_ABORT":
                     self.page_add_frame = None
 
     def page_event(self, edge: str, code: CodeType, frame: FrameType, value: object = None) -> None:
@@ -1709,7 +1765,7 @@ class _OriginalHttpObservation:
                 self.page_bracket(enable=False)
 
     def page_line(self, code: CodeType, line: int) -> None:
-        if code in self.page_codes and line in (411, 263, 565, 854, 855, 857):
+        if line in self.page_lines.get(code, {}):
             self.page_event("LINE", code, sys._getframe(1), line)
 
     def page_retire(self) -> None:

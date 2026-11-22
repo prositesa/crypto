@@ -2230,6 +2230,7 @@ class PaperRepository:
                 raise RepositoryError("PAPER_JOURNAL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             self._sync(writer, self._financial_scopes)
             before = self._fingerprint(writer)
+            trusted = self._trust
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
                 raise RepositoryError("PAPER_JOURNAL_CURRENT_PUBLICATION_REQUIRED")
@@ -2325,6 +2326,7 @@ class PaperRepository:
                 )
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
+            still_trusted = self._trust is trusted
             self._trust = None
             try:
                 issuer = work._capture.backend._issuer  # noqa: SLF001 -- Actual completed work/backend, authenticated in physical mode after FULL.
@@ -2334,6 +2336,22 @@ class PaperRepository:
                         break
                 else:
                     raise RepositoryError("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve the actual post-FULL refusal through committed accounting.
+                # INCREMENTAL-AFTER-OWN-FULL-20261122 (measured DIAG-NEVERSENT-3a6c3c58-B: the
+                # never-sent JOURNAL FULL committed 2.6-2.8 s into its Writer job, then this sync
+                # replayed the whole history again, 29.9-30.6 s with 9 full context replays,
+                # past the 30 s job window): as the native work publish does, only this
+                # original Writer's confirmed FULL append extends the verified prefix (no other
+                # connection committed: data_version unchanged) and the sync verifies every new
+                # row once; anything else still replays the whole history.
+                after = self._fingerprint(writer)
+                if (
+                    still_trusted
+                    and trusted is not None
+                    and trusted.writer() is writer
+                    and trusted.fingerprint == before
+                    and after[1] == before[1]
+                ):
+                    self._trust = _Trust(weakref.ref(writer), after)
                 self._sync(writer, self._financial_scopes)
                 post_cut = self._financial_cut
                 if post_cut is None:

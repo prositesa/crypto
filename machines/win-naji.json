@@ -116,7 +116,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "ab93946e016c76a61c22f69216e9270a806d2bbb",
+ "commit": "9ca803c357b21006aae4d4480b6d75f205892147",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -125,8 +125,8 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "3509 files",
-  "reachable": true
+  "detail": "ssh: connect to host 172.31.0.2 port 22: Connection timed out",
+  "reachable": false
  },
  "skipped": [
   {
@@ -60145,6 +60145,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 80271,
+   "path": "cache/integration/receipts/DIAG-NEVERSENT-3a6c3c58-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 56188,
    "path": "cache/integration/receipts/DIAG-P5-COST3-T3-A.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -60340,6 +60345,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 64126,
+   "path": "cache/integration/receipts/NATIVE-PATH-124f1037-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 164853,
    "path": "cache/integration/receipts/NATIVE-PATH-186e73f6-B.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -60347,6 +60357,11 @@
   {
    "bytes": 92673,
    "path": "cache/integration/receipts/NATIVE-PATH-1df35958-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 56608,
+   "path": "cache/integration/receipts/NATIVE-PATH-4fd07ec8-B.stdout.txt",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -224003,7 +224018,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "ab93946e016c76a61c22f69216e9270a806d2bbb",
+   "commit": "9ca803c357b21006aae4d4480b6d75f205892147",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -224045,7 +224060,7 @@
   },
   {
    "branch": "work-p5-path-next",
-   "commit": "0fcdd0d86f0703b1fe38b3781c1f896f11c52dd8",
+   "commit": "eec762040c18cccd7389b7213f96e32bbe96b643",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa"
   },
@@ -224054,6 +224069,24 @@
    "commit": "0fcdd0d86f0703b1fe38b3781c1f896f11c52dd8",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-0fcdd0d8"
+  },
+  {
+   "branch": "",
+   "commit": "3a6c3c58a3503edc50e16c90daff5303aef91ed6",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-3a6c3c58"
+  },
+  {
+   "branch": "",
+   "commit": "4db2c096dcc473004b080837760fff12dcc89d53",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-4db2c096"
+  },
+  {
+   "branch": "",
+   "commit": "4fd07ec840910628cccfb1e58999368070be96e0",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-4fd07ec8"
   },
   {
    "branch": "",
@@ -224075,6 +224108,12 @@
   },
   {
    "branch": "",
+   "commit": "a5b4f27dac2b342a58cdb1b0523b73b4445f6e46",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-a5b4f27d"
+  },
+  {
+   "branch": "",
    "commit": "b58affa425a9401e01407bf2a213b2575d285145",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-b58affa4"
@@ -224084,6 +224123,18 @@
    "commit": "f3fb099c369975708d7eef0f1b9596b128bcb2ae",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-f3fb099c"
+  },
+  {
+   "branch": "",
+   "commit": "124f1037d0319ab5191f3c1c5556fa268f5b252a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-head2"
+  },
+  {
+   "branch": "",
+   "commit": "f1ddecc477629233f2167f0cfb7ea58be4e53199",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-m5"
   },
   {
    "branch": "claude/p5-simplify-path-next",
@@ -228478,7 +228529,7 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\workp5-custody5-delta-pg-r16-1"
   },
   {
-   "branch": "claude/wsh-alhalah-9f4dad",
+   "branch": "",
    "commit": "62d92bee7ec0b642953d8132576b85e09edfdaab",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wsh-alhalah-9f4dad"

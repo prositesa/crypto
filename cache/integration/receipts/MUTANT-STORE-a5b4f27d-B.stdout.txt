@@ -1,0 +1,34 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_journal_incremental_after_own_full.py tests/unit/store/test_publish_validates_once.py
+FFF.                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_the_journal_extends_its_verified_prefix_only_after_its_own_full _____
+tests/unit/store/test_journal_incremental_after_own_full.py:53: in test_the_journal_extends_its_verified_prefix_only_after_its_own_full
+    test = ast.unparse(_guard_of_extension(publish).test)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_journal_incremental_after_own_full.py:47: in _guard_of_extension
+    assert len(guards) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+____ test_the_extension_follows_the_full_and_precedes_the_post_commit_sync _____
+tests/unit/store/test_journal_incremental_after_own_full.py:63: in test_the_extension_follows_the_full_and_precedes_the_post_commit_sync
+    extension = text.index(EXTENSION)
+                ^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: substring not found
+_____________ test_publish_pending_validates_the_given_event_once ______________
+tests/unit/store/test_publish_validates_once.py:29: in test_publish_pending_validates_the_given_event_once
+    assert "PaperRiskEvent.model_validate_json(raw, strict=True)" in calls
+E   assert 'PaperRiskEvent.model_validate_json(raw, strict=True)' in ['self._home(writer)', 'loads_strict(raw)', "AuditLog(writer, self.owner.clock).append_pending('PAPER_RISK_PUBLICATION', payload, self.context)", 'any((sequence >= audit.sequence for sequence in checked.risk_audit_sequences))', 'outbox_pending(writer, self.owner.clock, self.context, PAPER_RISK_EVENT_KIND, payload, audit.sequence)', "RepositoryError('PAPER_RISK_CALLER_FULL_TRANSACTION_REQUIRED')", 'value.to_bytes()', 'PaperRiskEvent.from_bytes(raw)', "writer.query('SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1', (PAPER_RISK_EVENT_KIND,))", 'self._economic(writer, checked, cut)', 'self._check_setting_economic(writer, checked, cut, economic_saved)', 'self._check_primary_observed_economic(writer, checked, cut, economic_saved, observed_saved)', 'self._check_primary_query(writer, checked, query_served)', '_next_machine(checked, _PaperMachineState() if current is None else current.machine)', 'self._check_risk(checked, query_served=query_served)', 'self._check_audited_records(writer, checked)', "AuditIntegrityError('PAPER_RISK_RECORD_ORDER_CHANGED')", 'nullcontext()', 'writer.read_budget(read_check)', "RepositoryConflictError('PAPER_RISK_PUBLICATION_CAS_CHANGED')", "RepositoryConflictError('PAPER_NATIVE_VERIFIED_HEAD_REQUIRED')", '_head(writer)', 'self._successor_audit_head(checked)', "AuditIntegrityError('PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY')", 'AuditLog(writer, self.owner.clock)', '_PaperMachineState()']
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_journal_incremental_after_own_full.py::test_the_journal_extends_its_verified_prefix_only_after_its_own_full
+FAILED tests/unit/store/test_journal_incremental_after_own_full.py::test_the_extension_follows_the_full_and_precedes_the_post_commit_sync
+FAILED tests/unit/store/test_publish_validates_once.py::test_publish_pending_validates_the_given_event_once
+3 failed, 1 passed in 1.42s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-22T03:43:05.224264+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 130196, "steps": {"snapshot": {"exit": 0, "seconds": 92.6, "tail": "{\"files\": 2630, \"directories\": 203, \"skipped\": 0}", "files": 2630, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_journal_incremental_after_own_full.py::test_the_journal_extends_its_verified_prefix_only_after_its_own_full", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/unit/store/test_journal_incremental_after_own_full.py::test_the_extension_follows_the_full_and_precedes_the_post_commit_sync", "kind": "failed", "fingerprint": "da99375e03dabfbcdcd3002d883e1513fceddf4bbb22d8ae00ccbce1fe592087", "lines": ["E   ValueError: substring not found"]}, {"id": "tests/unit/store/test_publish_validates_once.py::test_publish_pending_validates_the_given_event_once", "kind": "failed", "fingerprint": "2abfa19e61c4f33c679790131d3c7a144890df19e773348e67b38a560efbeef8", "lines": ["E   assert 'PaperRiskEvent.model_validate_json(raw, strict=True)' in ['self._home(writer)', 'loads_strict(raw)', \"AuditLog(writer, self.owner.clock).append_pending('PAPER_RISK_PUBLICATION', payload, self.context)\", 'any((sequence >= audit.sequence for sequence in checked.risk_audit_sequences))', 'outbox_pending(writer, self.owner.clock, self.context, PAPER_RISK_EVENT_KIND, payload, audit.sequence)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/store/test_journal_incremental_after_own_full.py::test_the_journal_extends_its_verified_prefix_only_after_its_own_full
+  - failed: tests/unit/store/test_journal_incremental_after_own_full.py::test_the_extension_follows_the_full_and_precedes_the_post_commit_sync
+  - failed: tests/unit/store/test_publish_validates_once.py::test_publish_pending_validates_the_given_event_once
+RED MUTANT-STORE-a5b4f27d-B: pytest-B: 4 finding(s)

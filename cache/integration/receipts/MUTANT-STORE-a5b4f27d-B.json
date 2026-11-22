@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a26ffe372f6417caa/_wf/pg-a5b4f27d",
+ "label": "MUTANT-STORE-a5b4f27d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-STORE-a5b4f27d-B",
+  "--",
+  "tests/unit/store/test_journal_incremental_after_own_full.py",
+  "tests/unit/store/test_publish_validates_once.py"
+ ],
+ "before": {
+  "utc": "2026-11-22T03:42:29Z",
+  "head": "a5b4f27dac2b342a58cdb1b0523b73b4445f6e46",
+  "tree": "e6450b75744f7f5f1ab0d37b46ee4cce21b8fc2a",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "6827aed335e56079fdb94f0c7f13205a55eed9572bfddf558e76c2650ac1419c"
+ },
+ "after": {
+  "utc": "2026-11-22T03:44:43Z",
+  "head": "a5b4f27dac2b342a58cdb1b0523b73b4445f6e46",
+  "tree": "e6450b75744f7f5f1ab0d37b46ee4cce21b8fc2a",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "6827aed335e56079fdb94f0c7f13205a55eed9572bfddf558e76c2650ac1419c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/store/test_journal_incremental_after_own_full.py::test_the_journal_extends_its_verified_prefix_only_after_its_own_full",
+  "  - failed: tests/unit/store/test_journal_incremental_after_own_full.py::test_the_extension_follows_the_full_and_precedes_the_post_commit_sync",
+  "  - failed: tests/unit/store/test_publish_validates_once.py::test_publish_pending_validates_the_given_event_once",
+  "RED MUTANT-STORE-a5b4f27d-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

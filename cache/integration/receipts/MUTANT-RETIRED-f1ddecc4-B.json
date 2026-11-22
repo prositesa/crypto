@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a26ffe372f6417caa/_wf/pg-m5",
+ "label": "MUTANT-RETIRED-f1ddecc4-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUTANT-RETIRED-f1ddecc4-B",
+  "--",
+  "tests/unit/store/test_journal_incremental_after_own_full.py"
+ ],
+ "before": {
+  "utc": "2026-11-22T03:50:03Z",
+  "head": "f1ddecc477629233f2167f0cfb7ea58be4e53199",
+  "tree": "14def0ea7d40890787e05a050a212ffb5a57e79a",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "fd79e7b33fa3ed70f9e030b92357f1d5f38f0fa802773ad69aa246bcc2600070"
+ },
+ "after": {
+  "utc": "2026-11-22T03:51:32Z",
+  "head": "f1ddecc477629233f2167f0cfb7ea58be4e53199",
+  "tree": "14def0ea7d40890787e05a050a212ffb5a57e79a",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "fd79e7b33fa3ed70f9e030b92357f1d5f38f0fa802773ad69aa246bcc2600070"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/store/test_journal_incremental_after_own_full.py::test_the_reference_is_the_retired_in_full_trust_or_the_pre_full_trust",
+  "RED MUTANT-RETIRED-f1ddecc4-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

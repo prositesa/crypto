@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a26ffe372f6417caa/_wf/pg-3a6c3c58",
+ "label": "DIAG-NEVERSENT-3a6c3c58-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-NEVERSENT-3a6c3c58-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "before": {
+  "utc": "2026-11-22T03:31:14Z",
+  "head": "3a6c3c58a3503edc50e16c90daff5303aef91ed6",
+  "tree": "53daa24da4574c95ad4baa8dcf468940fef8bb44",
+  "status_porcelain": [],
+  "tracked_files": 2628,
+  "tracked_index_sha256": "6861a1635432991e67fa5f82a2009ec5217c55d1897ffc80dc3f25c945d2a568"
+ },
+ "after": {
+  "utc": "2026-11-22T03:38:37Z",
+  "head": "3a6c3c58a3503edc50e16c90daff5303aef91ed6",
+  "tree": "53daa24da4574c95ad4baa8dcf468940fef8bb44",
+  "status_porcelain": [],
+  "tracked_files": 2628,
+  "tracked_index_sha256": "6861a1635432991e67fa5f82a2009ec5217c55d1897ffc80dc3f25c945d2a568"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "RED DIAG-NEVERSENT-3a6c3c58-B: router pytest-B: 5 strict finding(s); pytest-B {'failed': 4}; .cache/linux-gate/DIAG-NEVERSENT-3a6c3c58-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

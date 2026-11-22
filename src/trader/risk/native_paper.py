@@ -240,16 +240,6 @@ def _root_bytes(value: PaperRiskRoot) -> bytes:
 
 def decode_paper_root(data: bytes) -> PaperRiskRoot:
     """Replay originals without installing a runtime source or renewing its time."""
-    from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-    _ds = _dg.now()  # DIAG
-    try:  # DIAG
-        return _decode_paper_root_diag(data)
-    finally:  # DIAG
-        _dg.acc("decode_root", _ds)  # DIAG
-
-
-def _decode_paper_root_diag(data: bytes) -> PaperRiskRoot:  # DIAG wrapper body
     with _snapshot_replay_scope():
         if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
             raise InvalidCommit("native PAPER root bytes are not canonical")
@@ -418,13 +408,9 @@ class PaperRiskGraph:
     """
 
     def __init__(self, data: bytes) -> None:
-        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-        _ds = _dg.now()  # DIAG
         decoded = decode_paper_root(data)
         self._head = FinancialHead(decoded.financial, body_digest(data))
         self._snapshot: tuple[str, bytes] | None = None
-        _dg.acc("graph.init", _ds)  # DIAG
 
     @property
     def digest(self) -> str:
@@ -2722,12 +2708,8 @@ class NativePaperBackend:
 
     def restore(self) -> NativePaperRestoreData:
         self.check_metadata()
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('backend_restore')  # DIAG
         self._verify()
-        _L.step('verify')  # DIAG
         result = self._restore()
-        _L.step('restore')  # DIAG
         if type(result) is not NativePaperRestoreData:
             raise InvalidCommit("native PAPER restore returned foreign DATA")
         self.check_metadata()
@@ -4121,17 +4103,17 @@ class NativePaperRiskRepository:
     def __init__(self, store: NativePaperBackend, *, clock_config: OwnedClockConfig) -> None:
         if type(store) is not NativePaperBackend:
             raise InvalidCommit("actual native PAPER backend required")
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('ctor')  # DIAG
         configured = _copy_clock_config(clock_config)
         store.check_metadata()
         if configured.clock is not store._clock:  # noqa: SLF001 -- Exact original native owner/work custody.
             raise InvalidCommit("native PAPER original Clock required")
-        _L.step('pre')  # DIAG
         capture = store.restore()
-        _L.step('store_restore')  # DIAG
+        # DECODE-RESTORE-ONCE-20261122 (measured DIAG-SERVICE-032eca53-B, trader-test, the
+        # default-service reopen): decoding these bytes again here took 3904 ms of the 30000 ms
+        # start bound, outside the restore job's replay scope (two full decision-context
+        # replays). NativePaperRestoreData validated exactly these bytes in that job (and the
+        # graph snapshot before it); its decode is reused, never shared with another holder.
         financial = capture.financial
-        _L.step('decode_root')  # DIAG
         book = financial.books[0]
         self._root = _Root(
             financial.head,
@@ -4151,7 +4133,6 @@ class NativePaperRiskRepository:
             ),
             None,
         )
-        _L.step('root_built')  # DIAG
         self._store, self._digest, self._source = store, capture.risk_digest, capture.source
         self._machine_snapshot = capture.machine
         self._publication = Lock()
@@ -4171,7 +4152,6 @@ class NativePaperRiskRepository:
             tuple[_Root, asyncio.Task[object], OwnedClockController, object, object, int],
         ] = {}
         store._bind(self, store)  # noqa: SLF001 -- Exact original native owner/work custody.
-        _L.step('controllers_bind')  # DIAG
         machine = capture.machine
         if type(machine) is NativePaperMachineSnapshot:
             _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = (

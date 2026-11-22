@@ -2617,15 +2617,12 @@ class PaperRiskRepository:
                 body = dict(current.machine.dispatches).get(order.request.dispatch_key)
                 if body is None:
                     raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_DISPATCH_REQUIRED")
-                from trader import _diagt as _dg  # DIAG
-                _L = _dg.L('cpcp')  # DIAG
                 rows = writer.query(
                     "SELECT event_id FROM event_outbox WHERE kind=? "
                     "AND json_extract(payload_json,'$.operation')='ENTRY' "
                     "AND json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 1",
                     (PAPER_RISK_EVENT_KIND, body),
                 )
-                _L.step('entry_query')  # DIAG
                 if len(rows) != 1 or type(rows[0][0]) is not str:
                     raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_ENTRY_REQUIRED")
                 event = self._event(writer, rows[0][0])
@@ -3425,11 +3422,7 @@ class PaperRiskRepository:
         graph = self._risk_graph
         if graph is None or self._publication is None:
             raise RepositoryError("PAPER_NATIVE_RISK_GENESIS_MISSING")
-        from trader import _diagt as _dg  # DIAG
-        _ds = _dg.now()  # DIAG
-        _snap = graph.snapshot()  # DIAG
-        _dg.acc('graph.snapshot', _ds)  # DIAG
-        return _snap, graph.digest
+        return graph.snapshot(), graph.digest
 
     def capture_source(
         self, writer: WriterConnection, cut: PaperFinancialCut
@@ -3442,17 +3435,12 @@ class PaperRiskRepository:
         current, graph = self._publication, self._risk_graph
         if current is None or graph is None:
             raise RepositoryError("PAPER_NATIVE_RISK_GENESIS_MISSING")
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('cs')  # DIAG
         economic = self._economic(writer, current.value, cut)
-        _L.step('economic')  # DIAG
         policy_json = economic.payload.get("policy_json")
         if type(policy_json) is not str:
             raise AuditIntegrityError("PAPER_NATIVE_ORIGINAL_POLICY_REQUIRED")
         ledger = graph.ledger()
-        _L.step('ledger')  # DIAG
         ledger_json = canonical_bytes(loads_strict(TypeAdapter(type(ledger)).dump_json(ledger)))
-        _L.step('ledger_json')  # DIAG
         return NativePaperSourceV2(
             version=2,
             economic_source=NativePaperSource(

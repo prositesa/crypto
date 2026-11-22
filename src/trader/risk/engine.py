@@ -3989,6 +3989,26 @@ async def _read_native_paper_setting_inputs(
     _bind(packet, content_hash(original), expected, RiskBook.PAPER)
     if packet.limits is None or packet.policy is None:
         raise InvalidCommit("PAPER_SETTINGS_CURRENT_LIMITS_UNAVAILABLE")
+    _diag_snap = repository.read(RiskBook.PAPER)
+    print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+        "DIAG_SETTING_READ_HASH",
+        {
+            "policy": packet.policy.policy_hash,
+            "agg_none": packet.aggregate is None,
+            "agg": None if packet.aggregate is None else packet.aggregate.content_hash,
+            "bound_agg": None
+            if _diag_snap is None or packet.aggregate is None
+            else _bound_scope(packet, _diag_snap).content_hash,  # type: ignore[union-attr]
+            "unbound": decision_policy_hash(packet.policy, packet.aggregate),
+            "bound": None
+            if _diag_snap is None
+            else decision_policy_hash(packet.policy, _bound_scope(packet, _diag_snap)),
+            "snap_eq": None if _diag_snap is None else _diag_snap.stamp == expected,
+            "dry_run": packet.policy.dry_run,
+            "guard_none": packet.policy.guard is None,
+        },
+        flush=True,
+    )
     result = reading_kind(
         content_hash(original),
         _copied_stamp(expected),

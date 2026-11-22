@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_dbafacc7-dcc-1/_wf/W-1048f75ed9",
+ "label": "DIAG-SVCALONE-1048f75e-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-SVCALONE-1048f75e-B",
+  "--",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "before": {
+  "utc": "2026-11-22T19:15:02Z",
+  "head": "1048f75ed970e476dacf3b8e69cb3c869284e4e1",
+  "tree": "801afe176b0fccbd86467664368d932bb63ae54f",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "888831fb7672b70c57b63bbbdb049235655163fb6d18f1b40550efd4f8e40975"
+ },
+ "after": {
+  "utc": "2026-11-22T19:17:55Z",
+  "head": "1048f75ed970e476dacf3b8e69cb3c869284e4e1",
+  "tree": "801afe176b0fccbd86467664368d932bb63ae54f",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "888831fb7672b70c57b63bbbdb049235655163fb6d18f1b40550efd4f8e40975"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B: the pytest report says exit status 0, the process ended with 1",
+  "  - step pytest-B failed with exit 1 without failure diagnostics",
+  "RED DIAG-SVCALONE-1048f75e-B: router pytest-B: 2 strict finding(s); pytest-B {'passed': 1}; .cache/linux-gate/DIAG-SVCALONE-1048f75e-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

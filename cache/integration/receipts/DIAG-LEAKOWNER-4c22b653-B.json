@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8a5c402a-b54-1/_wf/diag-4c22b653",
+ "label": "DIAG-LEAKOWNER-4c22b653-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-LEAKOWNER-4c22b653-B",
+  "--",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "before": {
+  "utc": "2026-11-22T19:25:32Z",
+  "head": "4c22b653e2c28e98285e86c86fa4e4634fc9d915",
+  "tree": "91beae22229f569978939c65df703e320b486769",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "331cef0e6ef16f59ac0ebb01ea8d085875e4ac17437f6cd4e733255ccc68f5eb"
+ },
+ "after": {
+  "utc": "2026-11-22T19:28:32Z",
+  "head": "4c22b653e2c28e98285e86c86fa4e4634fc9d915",
+  "tree": "91beae22229f569978939c65df703e320b486769",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "331cef0e6ef16f59ac0ebb01ea8d085875e4ac17437f6cd4e733255ccc68f5eb"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B: the pytest report says exit status 0, the process ended with 1",
+  "  - step pytest-B failed with exit 1 without failure diagnostics",
+  "RED DIAG-LEAKOWNER-4c22b653-B: router pytest-B: 2 strict finding(s); pytest-B {'passed': 1}; .cache/linux-gate/DIAG-LEAKOWNER-4c22b653-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

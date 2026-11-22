@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_dbafacc7-dcc-1/_wf/W-273202a81b",
+ "label": "MUT-SETVALS-273202a8-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-SETVALS-273202a8-B",
+  "--",
+  "tests/unit/service/test_paper_profiles.py::test_settings_values_replacement_recomputes_loan_identity"
+ ],
+ "before": {
+  "utc": "2026-11-22T19:00:13Z",
+  "head": "273202a81b8d808e2b37b6a279eb4f1f02bfdd80",
+  "tree": "772df1fd289d057dda864126773ab4569ff58753",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "292cac7ab32a5c0886cc99526faf44986257eea4d32d1a8a4c681074f77831c1"
+ },
+ "after": {
+  "utc": "2026-11-22T19:01:38Z",
+  "head": "273202a81b8d808e2b37b6a279eb4f1f02bfdd80",
+  "tree": "772df1fd289d057dda864126773ab4569ff58753",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "292cac7ab32a5c0886cc99526faf44986257eea4d32d1a8a4c681074f77831c1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_paper_profiles.py::test_settings_values_replacement_recomputes_loan_identity",
+  "RED MUT-SETVALS-273202a8-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/MUT-SETVALS-273202a8-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

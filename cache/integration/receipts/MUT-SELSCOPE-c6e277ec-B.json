@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_dbafacc7-dcc-1/_wf/W-c6e277ecc7",
+ "label": "MUT-SELSCOPE-c6e277ec-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-SELSCOPE-c6e277ec-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_startup_selector_read_runs_in_one_replay_job"
+ ],
+ "before": {
+  "utc": "2026-11-22T18:56:15Z",
+  "head": "c6e277ecc7d751ac58d02a9d5954e63743176eb5",
+  "tree": "78d3fc3084c56598c92ac5402975458a794b049b",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "0ce79c8fada43db4256beccf2f7d57c7122e7c6b1e607b4240fd1194d085056b"
+ },
+ "after": {
+  "utc": "2026-11-22T18:59:12Z",
+  "head": "c6e277ecc7d751ac58d02a9d5954e63743176eb5",
+  "tree": "78d3fc3084c56598c92ac5402975458a794b049b",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "0ce79c8fada43db4256beccf2f7d57c7122e7c6b1e607b4240fd1194d085056b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_operating_recovery.py::test_restored_startup_selector_read_runs_in_one_replay_job",
+  "RED MUT-SELSCOPE-c6e277ec-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/MUT-SELSCOPE-c6e277ec-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

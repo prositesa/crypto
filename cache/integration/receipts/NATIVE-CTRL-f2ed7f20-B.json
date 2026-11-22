@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_dbafacc7-dcc-1/_wf/W-f2ed7f20fa",
+ "label": "NATIVE-CTRL-f2ed7f20-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "NATIVE-CTRL-f2ed7f20-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_startup_selector_read_runs_in_one_replay_job",
+  "tests/unit/service/test_paper_profiles.py::test_settings_values_replacement_recomputes_loan_identity",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+  "tests/unit/service/test_paper_profiles.py::test_settings_identity_runs_once_per_immutable_snapshot",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "before": {
+  "utc": "2026-11-22T19:01:50Z",
+  "head": "f2ed7f20fa9f2aa29ad07373390a802060c0950e",
+  "tree": "55201d2ae06f89317984c34787216b080b2ae7a5",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "78a8fe68b6075d41e504278854cd96cd76c2c81357b3bb9826105703dd99c612"
+ },
+ "after": {
+  "utc": "2026-11-22T19:09:09Z",
+  "head": "f2ed7f20fa9f2aa29ad07373390a802060c0950e",
+  "tree": "55201d2ae06f89317984c34787216b080b2ae7a5",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "78a8fe68b6075d41e504278854cd96cd76c2c81357b3bb9826105703dd99c612"
+ },
+ "scope": null,
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "RED NATIVE-CTRL-f2ed7f20-B: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 4}; .cache/linux-gate/NATIVE-CTRL-f2ed7f20-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

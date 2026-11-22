@@ -31,8 +31,10 @@
   "sync-backup/win-naji/merge-w1-s05-into-p5-simplify",
   "sync-backup/win-naji/merge-w3-s15-p5s",
   "sync-backup/win-naji/p0-main-docs",
+  "sync-backup/win-naji/p5-leak-fix",
   "sync-backup/win-naji/p5-path-next-w2",
   "sync-backup/win-naji/p5-path-next-work",
+  "sync-backup/win-naji/p5-review-fix",
   "sync-backup/win-naji/p5-simplify-merge-s05b",
   "sync-backup/win-naji/p5-simplify-merge-s07",
   "sync-backup/win-naji/p5-simplify-merge-w1-s01b",
@@ -112,6 +114,7 @@
   "sync-backup/win-naji/worktree-wf_747d2e08-30f-6",
   "sync-backup/win-naji/worktree-wf_84be7ae1-b49-1",
   "sync-backup/win-naji/worktree-wf_84be7ae1-b49-2",
+  "sync-backup/win-naji/worktree-wf_8a5c402a-b54-1",
   "sync-backup/win-naji/worktree-wf_8c3d32dc-b76-1",
   "sync-backup/win-naji/worktree-wf_d04ccb39-f71-1",
   "sync-backup/win-naji/worktree-wf_d04ccb39-f71-2",
@@ -122,7 +125,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "c75bb1c6881ae3c8fb8b793ea2072440bc3597b6",
+ "commit": "db3a61fd0832d1d64a958bb8423d1c4b65495ca3",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -60081,6 +60084,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 14623,
+   "path": "cache/integration/receipts/DIAG-LEAKOWNER-4c22b653-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 24710,
    "path": "cache/integration/receipts/DIAG-NATIVE-BLOCK-d223b68f-B.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -60376,6 +60384,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 8937,
+   "path": "cache/integration/receipts/DIAG-SVCALONE-1048f75e-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 8937,
+   "path": "cache/integration/receipts/DIAG-SVCALONE-f2ed7f20-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 2574,
    "path": "cache/integration/receipts/DIAG-SYSTEM-9A-T3-ARM-A.RESULT.json",
    "reason": "possible secret (secret assignment)"
@@ -60411,6 +60429,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 17708,
+   "path": "cache/integration/receipts/MUT-SELSCOPE-c6e277ec-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 3099,
+   "path": "cache/integration/receipts/MUT-SETVALS-273202a8-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 31783,
    "path": "cache/integration/receipts/MUT-SNAPSHOT-97169092-B.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -60418,6 +60446,11 @@
   {
    "bytes": 30611,
    "path": "cache/integration/receipts/MUTANT-CTRL-b2b7f84b-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 55252,
+   "path": "cache/integration/receipts/NATIVE-CTRL-f2ed7f20-B.stdout.txt",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -224119,7 +224152,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "c75bb1c6881ae3c8fb8b793ea2072440bc3597b6",
+   "commit": "db3a61fd0832d1d64a958bb8423d1c4b65495ca3",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -228730,6 +228763,36 @@
    "commit": "05580d3feb8f6b5925218440a96ac95c8ea27377",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_d04ccb39-f71-3"
+  },
+  {
+   "branch": "p5-review-fix",
+   "commit": "f2ed7f20fa9f2aa29ad07373390a802060c0950e",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_dbafacc7-dcc-1"
+  },
+  {
+   "branch": "",
+   "commit": "273202a81b8d808e2b37b6a279eb4f1f02bfdd80",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_dbafacc7-dcc-1\\_wf\\W-273202a81b"
+  },
+  {
+   "branch": "",
+   "commit": "59647076381f419f4cdea7f7db55738195d93d7b",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_dbafacc7-dcc-1\\_wf\\W-5964707638"
+  },
+  {
+   "branch": "",
+   "commit": "c6e277ecc7d751ac58d02a9d5954e63743176eb5",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_dbafacc7-dcc-1\\_wf\\W-c6e277ecc7"
+  },
+  {
+   "branch": "",
+   "commit": "f2ed7f20fa9f2aa29ad07373390a802060c0950e",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_dbafacc7-dcc-1\\_wf\\W-f2ed7f20fa"
   },
   {
    "branch": "claude/tool-leg-b-full",

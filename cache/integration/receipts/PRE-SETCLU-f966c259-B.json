@@ -1,0 +1,81 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_1fc2a269-e04-1/_wf/final-f966c259",
+ "label": "PRE-SETCLU-f966c259-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-SETCLU-f966c259-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/risk/test_retry_observes_fresh.py",
+  "tests/unit/service/test_native_paper_economic_operation.py",
+  "tests/unit/service/test_native_paper_entry_publication.py",
+  "tests/unit/service/test_native_paper_order_records.py",
+  "tests/unit/service/test_native_paper_plans.py",
+  "tests/unit/service/test_native_paper_system_journal.py",
+  "tests/unit/service/test_native_paper_system_settings.py",
+  "tests/unit/service/test_paper_runtime.py",
+  "tests/unit/service/test_native_paper_query_lifecycle.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_primary_observed.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "tests/unit/service/test_native_paper_protection.py",
+  "tests/unit/service/test_native_paper_economic_currentness.py",
+  "tests/unit/service/test_native_paper_receiver_reads.py",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_default_paper_full_path.py",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+  "tests/unit/store/test_paper_primary_effect_index.py"
+ ],
+ "before": {
+  "utc": "2026-11-22T21:01:16Z",
+  "head": "f966c259ef4ec0a1faa821a15b5743df9acc3cdd",
+  "tree": "d1b32441d9408c331b33591d785277330b46dce9",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "56f3c833805834c5de3c5f9ac62e4f1aa83c2c60f0cb07abffcb774578e49acf"
+ },
+ "after": {
+  "utc": "2026-11-22T21:24:16Z",
+  "head": "f966c259ef4ec0a1faa821a15b5743df9acc3cdd",
+  "tree": "d1b32441d9408c331b33591d785277330b46dce9",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "56f3c833805834c5de3c5f9ac62e4f1aa83c2c60f0cb07abffcb774578e49acf"
+ },
+ "scope": {
+  "base": "4b5cf921a2",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/unit/risk/test_retry_observes_fresh.py",
+   "tests/unit/service/test_native_paper_economic_operation.py",
+   "tests/unit/service/test_native_paper_entry_publication.py",
+   "tests/unit/service/test_native_paper_order_records.py",
+   "tests/unit/service/test_native_paper_plans.py",
+   "tests/unit/service/test_native_paper_system_journal.py",
+   "tests/unit/service/test_native_paper_system_settings.py",
+   "tests/unit/service/test_paper_runtime.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_failed_original_pre_s9_recovery_drains_the_original_task",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_unstarted_execution_refuses_every_entry_before_any_work",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_released_original_recovery_refuses_a_second_recovery",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_closed_execution_refuses_entries_and_keeps_its_retirement_result",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_failed_actual_start_drains_borrowers_and_preserves_original_error",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+  "  - failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+  "RED PRE-SETCLU-f966c259-B: pytest-B: 115 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

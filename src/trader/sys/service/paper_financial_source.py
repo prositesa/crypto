@@ -5287,9 +5287,7 @@ class NativePaperFinancialSource:
             return writer, machine, effects, unresolved, protection
 
         # READ-CENSUS-IN-JOB-SCOPE-20261122: the same one-job publish replay scope (no await).
-        writer, machine, effects, unresolved, protection = await paper.owner.run(
-            _in_job_scope(read)
-        )
+        writer, machine, effects, unresolved, protection = await paper.owner.run(read)  # MUTANT
         NativePaperFinancialSource._operating_pending_current(self, pending)
         return NativePaperFinancialSource._issue_operating_cut(
             self, pending, history, (writer, machine, effects, unresolved, protection), before

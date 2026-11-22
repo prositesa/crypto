@@ -127,18 +127,12 @@ def _decode_replayed_context(
     frame = _CURRENT.get()
 
     def original() -> _Pair:
-        from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-        _ds = _dg.now()  # DIAG
-        try:  # DIAG
-            return _full_decode(
-                data,
-                expected_context_hash=expected_context_hash,
-                expected_release_sha256=expected_release_sha256,
-                expected_record_bytes=expected_record_bytes,
-            )
-        finally:  # DIAG
-            _dg.acc("replay_full", _ds)  # DIAG
+        return _full_decode(
+            data,
+            expected_context_hash=expected_context_hash,
+            expected_release_sha256=expected_release_sha256,
+            expected_record_bytes=expected_record_bytes,
+        )
 
     job = _JOB.get()
     if job is not None and _job_owned(job):

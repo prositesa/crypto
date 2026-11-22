@@ -2226,14 +2226,9 @@ class PaperRepository:
             configured.check_generation(deadline_ns=deadline)
 
         def publish(writer: WriterConnection) -> PaperJournalCalculation:  # noqa: C901, PLR0912, PLR0915 -- One original FULL with post-commit capture and unconditional accounting before error propagation.
-            from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-            _dg.reset()  # DIAG
-            _dg.mark("J.job_start", "trusted=" + str(self._trust is not None))  # DIAG
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_JOURNAL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             self._sync(writer, self._financial_scopes)
-            _dg.mark("J.sync_pre_done")  # DIAG
             before = self._fingerprint(writer)
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
@@ -2254,7 +2249,6 @@ class PaperRepository:
                 or source.reservation_ledger != captured.root.books[RiskBook.PAPER].ledger
             ):
                 raise RepositoryConflictError("PAPER_JOURNAL_FINANCIAL_PREDECESSOR_CHANGED")
-            _dg.mark("J.source_captured")  # DIAG
             calculated = prepare_native_paper_journal(
                 captured.root,
                 machine,
@@ -2262,7 +2256,6 @@ class PaperRepository:
                 captured.evidence,
                 parent=digest,
             )
-            _dg.mark("J.prepared", "applied=" + str(calculated.applied))  # DIAG
             if not calculated.applied:
                 if self._fingerprint(writer) != before:
                     raise RepositoryConflictError("PAPER_JOURNAL_NO_EFFECT_CAPTURE_CHANGED")
@@ -2299,7 +2292,6 @@ class PaperRepository:
                 plan_origin_json=None,
             )
             retired: PaperSaved | None = None
-            _dg.mark("J.value_built")  # DIAG
             with writer.transaction():
                 work.check(caller=False)
                 if (
@@ -2320,11 +2312,9 @@ class PaperRepository:
                         writer, step, calculated.after.books[RiskBook.PAPER].ledger
                     )
                     value = _after_retired_economic(value, economic, publish_cut)
-                _dg.mark("J.tx_retired_economic")  # DIAG
                 if journal.append_records_pending(writer, value):
                     raise RepositoryConflictError("PAPER_JOURNAL_CANNOT_APPEND_RISK_RECORD")
                 publication_id = journal.publish_pending(writer, value, publish_cut)
-                _dg.mark("J.tx_published")  # DIAG
                 machine_after = journal.preview_machine(value)
                 checkpoint = native_paper_machine_snapshot_type()(
                     publication_id,
@@ -2333,7 +2323,6 @@ class PaperRepository:
                     machine_after.orders,
                     machine_after.dispatch_states,
                 )
-            _dg.mark("J.committed")  # DIAG
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
             self._trust = None
@@ -2346,12 +2335,10 @@ class PaperRepository:
                 else:
                     raise RepositoryError("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve the actual post-FULL refusal through committed accounting.
                 self._sync(writer, self._financial_scopes)
-                _dg.mark("J.post_sync_done")  # DIAG
                 post_cut = self._financial_cut
                 if post_cut is None:
                     raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
                 post_source = _capture_source(self, journal, writer, post_cut)
-                _dg.mark("J.post_source_done")  # DIAG
                 if retired is not None:
                     self._install_retired(retired)
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
@@ -2368,8 +2355,6 @@ class PaperRepository:
             work._machine_snapshot = checkpoint  # noqa: SLF001 -- Registry authenticates actual post-FULL machine.
             work._physical_commit = receipt  # noqa: SLF001
             _account_native_paper_journal(work._owner, work, receipt)  # noqa: SLF001 -- Original accounting consumes Store-registered source or preserved post-FULL error.
-            _dg.mark("J.accounted", "post_error=" + type(post_error).__name__)  # DIAG
-            _dg.dump("J.job_end")  # DIAG
             if post_error is not None:
                 raise post_error
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001
@@ -3569,9 +3554,6 @@ class PaperRepository:
             incremental = self._trusted(writer, fingerprint)
             self._trust = None
             audit = AuditLog(writer, self.owner.clock)
-            from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-            _ds = _dg.now()  # DIAG
             if incremental:
                 audit.verify_new()
             else:
@@ -3579,11 +3561,7 @@ class PaperRepository:
                     self._risk.reset_replay(writer)
                 self._reset()
                 audit.verify()
-            _dg.acc("sync.audit_verify_" + str(incremental), _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             self._consume(writer)
-            _dg.acc("sync.consume_" + str(incremental), _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             for key, chain in self._chains.items():
                 if chain.mirrored:
                     self._verify_changed(writer, chain)
@@ -3593,7 +3571,6 @@ class PaperRepository:
                 chain.changed_orders.clear()
                 chain.changed_fills.clear()
                 chain.fills_removed = False
-            _dg.acc("sync.chains", _ds)  # DIAG
             self._trust = _Trust(weakref.ref(writer), fingerprint)
         except BaseException:
             self._trust = None

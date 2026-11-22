@@ -866,8 +866,6 @@ class NativePaperRuntime:
                 gate.set()
         else:
             self._job.start(lambda: self._run(operation), deadline_ns=deadline)
-        if type(work) is NativePaperWork and work._kind is NativePaperWorkKind.JOURNAL:  # noqa: SLF001 DIAG
-            __import__("trader._diagt").__dict__["_diagt"].mark("J.observe", f"wait_ms={wait_ms} window_ms={(deadline - self._clock.monotonic_ns()) // 1_000_000}")  # DIAG
         try:
             outcome = await self._job.collect(deadline_ns=deadline)
             self._current()

@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import asyncio
+import os
+import sys
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader.risk import paper_prepared as prepared_module
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit
 from trader.risk.paper_prepared import (
@@ -188,28 +193,68 @@ def test_nested_entry_definition_refuses_descriptor_before_getter(kind: str) -> 
     assert guard() is cls
 
 
+# Replacing and then deleting a heap type's __new__ leaves CPython's tp_new on the slot
+# dispatcher, so every later construction with arguments raises TypeError object.__new__()
+# (92 later errors in PRE-SETCLU-f966c259-B). The hostile control therefore runs in its own
+# bounded fresh interpreter with the same refusal, no-donor-call and restoration assertions.
+_CONSTRUCTOR_CONTROL = r"""
+import importlib
+import re
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]) / "src"))
+kind = sys.argv[2]
+memory_store = importlib.import_module("trader.risk.memory_store")
+prepared = importlib.import_module("trader.risk.paper_prepared")
+publication = importlib.import_module("trader.sys.service.paper_entry_publication")
+plans = importlib.import_module("trader.sys.service.paper_plans")
+definitions = {
+    "originals": (prepared, "_EntryPlanOriginals", prepared._entry_plan_originals_type),
+    "data": (prepared, "_EntryPlanData", prepared._entry_plan_data_type),
+    "owner": (publication, "_PublicationOwner", publication._publication_owner_type),
+    "metadata": (prepared, "_EntryPlanMetadata", prepared._entry_plan_metadata_type),
+    "loan": (prepared, "_EntryLoan", prepared._entry_loan_type),
+    "stage": (plans, "_NativePaperEntryStage", plans._entry_stage_type),
+}
+module, name, guard = definitions[kind]
+cls = getattr(module, name)
+missing = object()
+original = vars(cls).get("__new__", missing)
+calls = []
+def donor(kind, *args, **kwargs):
+    calls.append("constructor")
+    return object.__new__(kind)
+type.__setattr__(cls, "__new__", staticmethod(donor))
+try:
+    try:
+        guard()()
+    except memory_store.InvalidCommit as failure:
+        assert re.search("ORIGINAL_CLASS_REQUIRED", str(failure)), str(failure)
+    else:
+        raise AssertionError("donated constructor accepted")
+    assert calls == []
+finally:
+    if original is missing:
+        type.__delattr__(cls, "__new__")
+    else:
+        type.__setattr__(cls, "__new__", original)
+assert guard() is cls
+print("ENTRY_DEFINITION_CONSTRUCTOR_REFUSED_OK")
+"""
+
+
 @pytest.mark.parametrize("kind", ["originals", "data", "owner", "metadata", "loan", "stage"])
 def test_nested_entry_definition_refuses_constructor_before_call(kind: str) -> None:
-    module, name, _field, guard = _holder_definition(kind)
-    cls = getattr(module, name)
-    original = vars(cls).get("__new__", _MISSING)
-    calls: list[str] = []
-
-    def donor(kind: type[object], *_args: object, **_kwargs: object) -> object:
-        calls.append("constructor")
-        return object.__new__(kind)
-
-    _TYPE_SET(cls, "__new__", staticmethod(donor))
-    try:
-        with pytest.raises(InvalidCommit, match="ORIGINAL_CLASS_REQUIRED"):
-            guard()()
-        assert calls == []
-    finally:
-        if original is _MISSING:
-            _TYPE_DEL(cls, "__new__")
-        else:
-            _TYPE_SET(cls, "__new__", original)
-    assert guard() is cls
+    root = Path(__file__).resolve().parents[3]
+    result = run_bounded(
+        [sys.executable, "-I", "-W", "error", "-c", _CONSTRUCTOR_CONTROL, str(root), kind],
+        cwd=root,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert result.stdout.splitlines() == ["ENTRY_DEFINITION_CONSTRUCTOR_REFUSED_OK"]
+    assert result.stderr == ""
 
 
 @pytest.mark.parametrize("kind", ["originals", "data", "owner", "metadata", "loan", "stage"])

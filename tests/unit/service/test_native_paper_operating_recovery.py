@@ -569,18 +569,27 @@ def _observe_restored_join() -> Iterator[_JoinObservation]:
         if code is final:
             seen.window = False
 
+    def unwound(code: CodeType, _offset: int, _error: BaseException) -> None:
+        # A raising final join closes the window too (PY_UNWIND is global-only in 3.14).
+        if code is final:
+            seen.window = False
+
     try:
         monitor.register_callback(tool, monitor.events.PY_START, started)
         monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+        monitor.register_callback(tool, monitor.events.PY_UNWIND, unwound)
+        monitor.set_events(tool, monitor.events.PY_UNWIND)
         monitor.set_local_events(tool, final, monitor.events.PY_START | monitor.events.PY_RETURN)
         monitor.set_local_events(tool, join, monitor.events.PY_START)
         monitor.set_local_events(tool, replay, monitor.events.PY_START)
         yield seen
     finally:
+        monitor.set_events(tool, 0)
         for code in (final, join, replay):
             monitor.set_local_events(tool, code, 0)
         monitor.register_callback(tool, monitor.events.PY_START, None)
         monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.register_callback(tool, monitor.events.PY_UNWIND, None)
         monitor.free_tool_id(tool)
         assert monitor.get_tool(tool) is None
 
@@ -628,8 +637,12 @@ def test_restored_runtime_final_join_runs_once_in_one_replay_job(
             asyncio.run(reopen(reopened, completed))
         except Exception as error:  # noqa: BLE001 -- The counts are judged first, then the same failure re-raises.
             failure = error
-    assert per_job >= 1
-    assert (seen.joins, seen.replays) == (1, per_job)
+    try:
+        assert per_job >= 1
+        assert (seen.joins, seen.replays) == (1, per_job)
+    except AssertionError as counted:
+        # The first start error stays the cause of a count failure.
+        raise counted from failure
     if failure is not None:
         raise failure
 

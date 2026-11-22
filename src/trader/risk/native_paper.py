@@ -2683,8 +2683,12 @@ class NativePaperBackend:
 
     def restore(self) -> NativePaperRestoreData:
         self.check_metadata()
+        from trader import _diagt as _dg  # DIAG
+        _L = _dg.L('backend_restore')  # DIAG
         self._verify()
+        _L.step('verify')  # DIAG
         result = self._restore()
+        _L.step('restore')  # DIAG
         if type(result) is not NativePaperRestoreData:
             raise InvalidCommit("native PAPER restore returned foreign DATA")
         self.check_metadata()
@@ -4078,12 +4082,17 @@ class NativePaperRiskRepository:
     def __init__(self, store: NativePaperBackend, *, clock_config: OwnedClockConfig) -> None:
         if type(store) is not NativePaperBackend:
             raise InvalidCommit("actual native PAPER backend required")
+        from trader import _diagt as _dg  # DIAG
+        _L = _dg.L('ctor')  # DIAG
         configured = _copy_clock_config(clock_config)
         store.check_metadata()
         if configured.clock is not store._clock:  # noqa: SLF001 -- Exact original native owner/work custody.
             raise InvalidCommit("native PAPER original Clock required")
+        _L.step('pre')  # DIAG
         capture = store.restore()
+        _L.step('store_restore')  # DIAG
         financial = decode_paper_root(capture.risk_snapshot).financial
+        _L.step('decode_root')  # DIAG
         book = financial.books[0]
         self._root = _Root(
             financial.head,
@@ -4103,6 +4112,7 @@ class NativePaperRiskRepository:
             ),
             None,
         )
+        _L.step('root_built')  # DIAG
         self._store, self._digest, self._source = store, capture.risk_digest, capture.source
         self._machine_snapshot = capture.machine
         self._publication = Lock()
@@ -4122,6 +4132,7 @@ class NativePaperRiskRepository:
             tuple[_Root, asyncio.Task[object], OwnedClockController, object, object, int],
         ] = {}
         store._bind(self, store)  # noqa: SLF001 -- Exact original native owner/work custody.
+        _L.step('controllers_bind')  # DIAG
         machine = capture.machine
         if type(machine) is NativePaperMachineSnapshot:
             _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = (

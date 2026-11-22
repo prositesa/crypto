@@ -2351,7 +2351,7 @@ class PaperRepository:
                     and trusted.fingerprint == before
                     and after[1] == before[1]
                 ):
-                    self._trust = _Trust(weakref.ref(writer), after)
+                    self._trust = None  # MUTANT M3
                 self._sync(writer, self._financial_scopes)
                 post_cut = self._financial_cut
                 if post_cut is None:

@@ -2498,7 +2498,7 @@ class PaperRiskRepository:
             # the strict model of exactly those bytes and the payload is read from them. The
             # durable row is still decoded with its canonical-bytes check when it is replayed.
             raw = value.to_bytes()
-            checked = PaperRiskEvent.model_validate_json(raw, strict=True)
+            checked = PaperRiskEvent.from_bytes(raw)  # MUTANT M4
             rows = writer.query(
                 "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
                 (PAPER_RISK_EVENT_KIND,),

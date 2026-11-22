@@ -569,10 +569,13 @@ class NativePaperService:
 
     def _prepare(self) -> NativePaperFinancialSource:
         """The original same Store opens paper.db before its once-only repository."""
+        from trader import _diagt as _dgp  # DIAG
+        _Lp = _dgp.L('prep')  # DIAG
         inputs = self._inputs
         if self._closed:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_STARTUP_REVOKED")
         _borrowed_current(inputs)
+        _Lp.step('providers')  # DIAG
         store, _parts, _wiring = _providers()
         store.operations["open"](
             store.declaration,
@@ -584,6 +587,7 @@ class NativePaperService:
         )
         if self._closed:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_STARTUP_REVOKED")
+        _Lp.step('store_open')  # DIAG
         deadline = self._preparation_deadline
         if deadline is None:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_DEADLINE_REQUIRED")
@@ -602,6 +606,8 @@ class NativePaperService:
         repository: NativePaperRiskRepository,
     ) -> None:
         """Construct the same private consumers before recovery, without publication."""
+        from trader import _diagt as _dgs  # DIAG
+        _Ls = _dgs.L('stage')  # DIAG
         _service_inputs(self)
         _store, _parts, wiring = _providers()
         self._staged_market = await self._contexts.enter_async_context(
@@ -611,6 +617,7 @@ class NativePaperService:
             )
         )
         self._current()
+        _Ls.step('market_enter')  # DIAG
         _runtime_operation(runtime, "bind_native_protection")(
             runtime,
             clock_bundle=self._clock,
@@ -621,16 +628,20 @@ class NativePaperService:
             ),
         )
         self._current()
+        _Ls.step('bind_protection')  # DIAG
         # Starting/watching the actual native Hub belongs to the production
         # caller's original public-data ordering, not an invented readiness loop.
         _service_quote_inputs(self, repository, _quote_source, runtime)
         staged = _staged_service_inputs(self)
         if staged is None:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_STAGED_INPUTS_REQUIRED")
+        _Ls.step('quote_inputs')  # DIAG
         await staged[2].recover_before_s9()
+        _Ls.step('recover_before_s9')  # DIAG
         _service_inputs(self)
 
     async def _start(self) -> NativePaperRuntime | None:  # noqa: C901 -- One original preparation/runtime/S9/activation lifetime; no retry or alternate authority path.
+        __import__("trader._diagt").__dict__["_diagt"].mark("S._start_begin")  # DIAG
         inputs = self._current()
         if self._financial is None:
             if not self._preparation.uncollected:
@@ -645,6 +656,7 @@ class NativePaperService:
             if type(financial) is not NativePaperFinancialSource:
                 raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_SOURCE_REQUIRED")
             self._financial = financial
+        __import__("trader._diagt").__dict__["_diagt"].mark("S.prepared")  # DIAG
         self._current()
         if self._runtime is None:
             self._runtime = _runtime_construct(inputs, self._financial)
@@ -656,8 +668,10 @@ class NativePaperService:
         storage = metadata.storage.__get__(runtime, metadata.runtime.cls)
         if storage.get("_job") is not self._runtime_job:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_JOB_REQUIRED")
+        __import__("trader._diagt").__dict__["_diagt"].mark("S.runtime_start")  # DIAG
         repository = await _runtime_operation(runtime, "start")(runtime)
         self._current()
+        __import__("trader._diagt").__dict__["_diagt"].mark("S.runtime_started", str(repository is None))  # DIAG
         if repository is None:
             return None
         if type(repository) is not NativePaperRiskRepository:
@@ -668,9 +682,11 @@ class NativePaperService:
                 "OwnedClockService", _clock_operation(self._clock, "service")(self._clock)
             )
             await clock_service.calibrate_adapter()
+        __import__("trader._diagt").__dict__["_diagt"].mark("S.clock_calibrated")  # DIAG
         self._current()
         await self._stage_inputs(inputs, runtime, repository)
         self._current()
+        __import__("trader._diagt").__dict__["_diagt"].mark("S.staged")  # DIAG
         try:
             deadline = inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
             await _runtime_operation(runtime, "restore_startup_risk")(runtime, deadline_ns=deadline)
@@ -680,6 +696,7 @@ class NativePaperService:
             # Preserve the original refusal and stored history. No alternate
             # restore, GENESIS, reset, synthetic facts or old approval is issued.
             raise NativePaperServiceRecoveryHeldError(str(failure)) from failure
+        __import__("trader._diagt").__dict__["_diagt"].mark("S.restored")  # DIAG
         self._current()
         configuration = repository.paper_configuration(RiskBook.PAPER)
         if type(configuration) is not NativePaperConfigurationOwner:
@@ -687,6 +704,8 @@ class NativePaperService:
                 "PAPER_SERVICE_ORIGINAL_CONFIGURATION_REQUIRED"
             )
         activated = await configuration.activate_initial_async()
+        __import__("trader._diagt").__dict__["_diagt"].mark("S.activated")  # DIAG
+        __import__("trader._diagt").__dict__["_diagt"].dump("S.end")  # DIAG
         self._current()
         if activated.availability is not PaperConfigAvailability.ACTIVE:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CONFIGURATION_HELD")
@@ -713,6 +732,8 @@ class NativePaperService:
             async with asyncio.timeout(self._report_wait * NS_PER_MS / 1_000_000_000):
                 return await asyncio.shield(task)
         except TimeoutError:
+            __import__("trader._diagt").__dict__["_diagt"].mark("S.start_timeout")  # DIAG
+            __import__("trader._diagt").__dict__["_diagt"].dump("S.at_timeout")  # DIAG
             if task.done():
                 return task.result()
             return None

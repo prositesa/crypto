@@ -551,6 +551,8 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
         assert vars(store)["_paper"] is None
 
         async def scenario() -> None:
+            __import__("trader._diagt").__dict__["_diagt"].track()  # DIAG
+            __import__("trader._diagt").__dict__["_diagt"].reset()  # DIAG
             async with _public(rig, streams, monkeypatch) as (source, parts, wiring):
                 service = NativePaperService(
                     settings,
@@ -570,6 +572,13 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
                         _slow_risk_initialisation(limit_s + 0.5) as delays,
                     ):
                         runtime = await service.start()
+                        from trader import _diagt as _dgt  # noqa: PLC0415 DIAG
+
+                        _dgt.mark("T.first_start", str(runtime is None))  # DIAG
+                        if runtime is None:  # DIAG second observation, measurement only
+                            _dgt.census("at_first_none")  # DIAG
+                            runtime = await service.start()  # DIAG
+                            _dgt.mark("T.second_start", str(runtime is None))  # DIAG
                     assert delays == [limit_s + 0.5]
                     assert type(runtime) is NativePaperRuntime
                     assert service.runtime is runtime
@@ -617,11 +626,15 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
                     assert not paper._native_commits
                     assert await service.start() is runtime
                 finally:
+                    __import__("trader._diagt").__dict__["_diagt"].census("before_close")  # DIAG
                     await service.close()
+                    __import__("trader._diagt").__dict__["_diagt"].census("after_close")  # DIAG
                 assert runtime._job.physical_reaped
 
         asyncio.run(scenario())
     finally:
+        __import__("trader._diagt").__dict__["_diagt"].census("end")  # DIAG
+        __import__("trader._diagt").__dict__["_diagt"].dump("T.end")  # DIAG
         store.close()
 
 

@@ -1,0 +1,145 @@
+"""DIAG (temporary, to be reverted): bounded scalar timers of the runtime reopen."""
+
+import sys
+import threading
+import time
+import weakref
+
+_ACC: dict[str, list[int]] = {}
+_KEYS: dict[str, int] = {}
+_MARKS = [0]
+_LOCK = threading.Lock()
+_WATCH = [0]
+
+
+def now() -> int:
+    return time.monotonic_ns()
+
+
+def mark(name: str, extra: str = "") -> None:
+    if _MARKS[0] >= 400:
+        return
+    _MARKS[0] += 1
+    with _LOCK:
+        rf = list(_ACC.get("replay_full", [0, 0, 0]))
+        dr = list(_ACC.get("decode_root", [0, 0, 0]))
+    sys.stderr.write(
+        f"DIAGT {name} {time.monotonic_ns() // 1_000_000} th={threading.get_ident() % 10000}"
+        f" rf={rf[0]}/{rf[1] // 1_000_000} dr={dr[0]}/{dr[1] // 1_000_000} {extra[:700]}\n"
+    )
+
+
+def acc(name: str, started: int) -> None:
+    add(name, time.monotonic_ns() - started)
+
+
+def add(name: str, elapsed: int) -> None:
+    with _LOCK:
+        row = _ACC.setdefault(name, [0, 0, 0])
+        row[0] += 1
+        row[1] += elapsed
+        row[2] = max(row[2], elapsed)
+
+
+class Lap:
+    __slots__ = ("p", "t")
+
+    def __init__(self, p: str) -> None:
+        self.p = p
+        self.t = time.monotonic_ns()
+
+    def step(self, n: str) -> None:
+        t = time.monotonic_ns()
+        add(self.p + "." + n, t - self.t)
+        self.t = t
+
+
+def L(p: str) -> Lap:  # noqa: N802
+    return Lap(p)
+
+
+def key(name: str) -> None:
+    _KEYS[name] = _KEYS.get(name, 0) + 1
+
+
+def dump(tag: str) -> None:
+    with _LOCK:
+        items = sorted(_ACC.items())
+    rows = [f"{k}={v[0]}/{v[1] // 1_000_000}/{v[2] // 1_000_000}" for k, v in items]
+    line = ""
+    part = 0
+    for row in rows[:400]:
+        if len(line) + len(row) > 1500:
+            sys.stderr.write(f"DIAGA {tag}#{part} {time.monotonic_ns() // 1_000_000} {line}\n")
+            part += 1
+            line = ""
+        line += row + " "
+    sys.stderr.write(f"DIAGA {tag}#{part} {time.monotonic_ns() // 1_000_000} {line}\n")
+
+
+def reset() -> None:
+    with _LOCK:
+        _ACC.clear()
+
+
+def watch(tag: str, after_s: float) -> None:
+    _WATCH[0] += 1
+    generation = _WATCH[0]
+
+    def run() -> None:
+        time.sleep(after_s)
+        if _WATCH[0] == generation:
+            dump(tag)
+
+    threading.Thread(target=run, name="diag-watch", daemon=True).start()
+
+
+_TR: dict[object, tuple[int, int, tuple[str, ...]]] = {}  # strong: keep leaked transports for the census
+_TRSEQ = [0]
+
+
+def track() -> None:
+    import asyncio.selector_events as se  # noqa: PLC0415
+    import traceback  # noqa: PLC0415
+
+    cls = se._SelectorSocketTransport
+    if getattr(cls, "_diag_tracked", False):
+        return
+    orig = cls.__init__
+
+    def init(self, *a, **k):  # type: ignore[no-untyped-def]
+        orig(self, *a, **k)
+        try:
+            frames = tuple(
+                f"{f.filename.rsplit('/', 1)[-1]}:{f.lineno}:{f.name}"
+                for f in traceback.extract_stack(limit=60)[:-1]
+                if any(m in f.filename for m in ("/trader", "/tests/", "websockets", "httpcore", "httpx"))
+            )[-16:]
+            _TRSEQ[0] += 1
+            _TR[self] = (_TRSEQ[0], time.monotonic_ns() // 1_000_000, frames)
+        except Exception:  # noqa: BLE001
+            pass
+
+    cls.__init__ = init
+    cls._diag_tracked = True
+
+
+def census(tag: str) -> None:
+    rows = sorted(_TR.items(), key=lambda kv: kv[1][0])
+    sys.stderr.write(f"DIAGC {tag} n={len(rows)} {time.monotonic_ns() // 1_000_000}\n")
+    for t, (seq, born, frames) in rows[:40]:
+        try:
+            sock = t.get_extra_info("socket")
+            fd = sock.fileno() if sock is not None else -1
+            local = t.get_extra_info("sockname")
+            remote = t.get_extra_info("peername")
+            closing = t.is_closing()
+        except Exception as exc:  # noqa: BLE001
+            fd, local, remote, closing = -2, None, None, type(exc).__name__
+        lp = local[1] if isinstance(local, tuple) else None
+        rp = remote[1] if isinstance(remote, tuple) else None
+        sys.stderr.write(
+            f"DIAGC {tag} seq={seq} born={born} fd={fd} closing={closing} l={lp} r={rp} "
+            + " < ".join(reversed(frames))[:1400]
+            + "\n"
+        )

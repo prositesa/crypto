@@ -13,6 +13,7 @@ import sys
 from asyncio import Lock as AdmissionLock
 from contextvars import ContextVar, Token
 from dataclasses import dataclass, replace
+from dataclasses import field as dataclass_field
 from decimal import Decimal
 from enum import Enum
 from fractions import Fraction
@@ -250,6 +251,18 @@ def decode_paper_root(data: bytes) -> PaperRiskRoot:
 
 
 def encode_paper_root(root: _Root) -> bytes:
+    data = paper_root_bytes(root)
+    decode_paper_root(data)
+    return data
+
+
+def paper_root_bytes(root: _Root) -> bytes:
+    """The canonical bytes ``encode_paper_root`` returns, without its full decode check.
+
+    JOIN-COMPARES-VALIDATED-BYTES-20261122: only for an equality test against bytes that were
+    already fully decoded and validated (a graph snapshot); every write path keeps
+    ``encode_paper_root`` and its check.
+    """
     if set(root.books) != {RiskBook.PAPER} or root.books[RiskBook.PAPER].virtual is not None:
         raise InvalidCommit("native PAPER codec cannot accept Memory virtual or LIVE roots")
     book = root.books[RiskBook.PAPER]
@@ -268,9 +281,7 @@ def encode_paper_root(root: _Root) -> bytes:
             root.records,
         ),
     )
-    data = _root_bytes(value)
-    decode_paper_root(data)
-    return data
+    return _root_bytes(value)
 
 
 def restore_paper_root(initial: _Root, data: bytes) -> _Root:
@@ -399,6 +410,7 @@ class PaperRiskGraph:
     def __init__(self, data: bytes) -> None:
         decoded = decode_paper_root(data)
         self._head = FinancialHead(decoded.financial, body_digest(data))
+        self._snapshot: tuple[str, bytes] | None = None
 
     @property
     def digest(self) -> str:
@@ -541,10 +553,18 @@ class PaperRiskGraph:
     def commit(self, prepared: PreparedStep, data: bytes) -> None:
         # The native journal calls this only for its already-verified committed row.
         # Pure model/graph mutation alone never establishes physical publication.
+        self._snapshot = None
         self._head.commit(prepared, body_digest(data))
 
     def snapshot(self) -> bytes:
         head = self._head
+        # SNAPSHOT-ONCE-PER-HEAD-20261122 (measured DIAG-SERVICE3-77a980c4-B, trader-test, the
+        # default-service reopen): the same unchanged head was encoded and fully decoded by 5
+        # snapshots, 13587 ms (max 4216 ms). The head changes only through commit, which moves
+        # its digest and drops this entry; the bytes of one digest are validated once.
+        cached = self._snapshot
+        if cached is not None and cached[0] == head.digest:
+            return cached[1]
         value = PaperRiskRoot(
             "trader.paper-risk-root.v1",
             NativeFinancialState(
@@ -566,6 +586,7 @@ class PaperRiskGraph:
         )
         data = _root_bytes(value)
         decode_paper_root(data)
+        self._snapshot = (head.digest, data)
         return data
 
 
@@ -2107,6 +2128,9 @@ class NativePaperRestoreData:
     source: NativePaperSourceV2
     risk_digest: str
     machine: NativePaperMachineSnapshot | None = None
+    # DECODE-RESTORE-ONCE-20261122: the decode this constructor validates below, kept for the
+    # one repository constructor that consumes these exact bytes (it decoded them again).
+    financial: NativeFinancialState = dataclass_field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if (
@@ -2129,6 +2153,7 @@ class NativePaperRestoreData:
             or self.source.reservation_ledger != book.ledger
         ):
             raise InvalidCommit("native PAPER restore risk/source coordinates differ")
+        object.__setattr__(self, "financial", restored.financial)
 
 
 def encode_native_paper_genesis(source: NativePaperSource) -> bytes:
@@ -4083,7 +4108,12 @@ class NativePaperRiskRepository:
         if configured.clock is not store._clock:  # noqa: SLF001 -- Exact original native owner/work custody.
             raise InvalidCommit("native PAPER original Clock required")
         capture = store.restore()
-        financial = decode_paper_root(capture.risk_snapshot).financial
+        # DECODE-RESTORE-ONCE-20261122 (measured DIAG-SERVICE-032eca53-B, trader-test, the
+        # default-service reopen): decoding these bytes again here took 3904 ms of the 30000 ms
+        # start bound, outside the restore job's replay scope (two full decision-context
+        # replays). NativePaperRestoreData validated exactly these bytes in that job (and the
+        # graph snapshot before it); its decode is reused, never shared with another holder.
+        financial = capture.financial
         book = financial.books[0]
         self._root = _Root(
             financial.head,

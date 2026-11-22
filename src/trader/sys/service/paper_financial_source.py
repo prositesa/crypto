@@ -4995,7 +4995,10 @@ class NativePaperFinancialSource:
                 paper, writer, history, repository, deadline_ns=pending.deadline_ns
             )
 
-        machine, effects, unresolved, _protection = await paper.owner.run(read)
+        # READ-CENSUS-IN-JOB-SCOPE-20261122 (measured DIAG-SERVICE3-77a980c4-B, trader-test: this
+        # read and the operating read ran their final join outside the publish-job replay scope,
+        # 9.1 s each against 3.2 s for the same join in check_restored_runtime's scoped job).
+        machine, effects, unresolved, _protection = await paper.owner.run(_in_job_scope(read))
         NativePaperFinancialSource._operating_pending_current(self, pending)
         if (
             _financial_root_changed(repository, before)
@@ -5283,7 +5286,10 @@ class NativePaperFinancialSource:
             )
             return writer, machine, effects, unresolved, protection
 
-        writer, machine, effects, unresolved, protection = await paper.owner.run(read)
+        # READ-CENSUS-IN-JOB-SCOPE-20261122: the same one-job publish replay scope (no await).
+        writer, machine, effects, unresolved, protection = await paper.owner.run(
+            _in_job_scope(read)
+        )
         NativePaperFinancialSource._operating_pending_current(self, pending)
         return NativePaperFinancialSource._issue_operating_cut(
             self, pending, history, (writer, machine, effects, unresolved, protection), before

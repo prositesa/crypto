@@ -96,11 +96,11 @@ from trader.risk.native_paper import (
     _system_receipt_originals,
     decode_paper_root,
     encode_native_paper_genesis,
-    encode_paper_root,
     native_paper_machine_snapshot_type,
     native_paper_query_disposition_writer,
     native_paper_system_calculation_type,
     native_paper_system_commit_type,
+    paper_root_bytes,
     prepare_native_paper_decision,
     prepare_native_paper_entry,
     prepare_native_paper_expiry,
@@ -1503,7 +1503,9 @@ class PaperRepository:
             or source != history.risk
             or repository._source != source  # noqa: SLF001 -- Original same-owner restore join, no DATA authority.
             or repository._digest != digest  # noqa: SLF001 -- Original same-owner restore join, no DATA authority.
-            or encode_paper_root(repository._root) != raw  # noqa: SLF001 -- Original same-owner restore join, no DATA authority.
+            # JOIN-COMPARES-VALIDATED-BYTES-20261122: raw is the fully validated snapshot; equal
+            # bytes need no second decode (measured 1075 ms per join, DIAG-SERVICE3-77a980c4-B).
+            or paper_root_bytes(repository._root) != raw  # noqa: SLF001 -- Original same-owner restore join, no DATA authority.
             or any(
                 getattr(installed, name) != getattr(machine, name)
                 for name in (
@@ -1565,15 +1567,10 @@ class PaperRepository:
             "NativePaperProtectionCensus",
             self._read_native_protection_census(writer, deadline_ns=deadline_ns),
         )
-        self._check_native_operating_recovery(
-            writer,
-            history,
-            repository,
-            machine,
-            effects,
-            result,
-            protection=(protection, deadline_ns),
-        )
+        # READ-CENSUS-CHECKED-ONCE-20261122 (measured DIAG-SERVICE3-77a980c4-B, trader-test, the
+        # default-service reopen: 2 calls, 2948 ms): the same job, with no write or await between,
+        # re-read the census it had just read. The pre-FULL operating_state_unit runs that same
+        # check against this read, inside its Writer job, before any STATE is committed.
         return machine, effects, result, protection
 
     def _check_native_operating_recovery(

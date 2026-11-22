@@ -503,6 +503,39 @@ async def _completed_service_predecessor(
         )
 
 
+
+def _diag_profile() -> None:  # DIAG
+    from trader import _diagt  # noqa: PLC0415
+    from trader.risk import native_paper as np_  # noqa: PLC0415
+    from trader.risk import paper_config as pc  # noqa: PLC0415
+    from trader.store.repos import paper as pr  # noqa: PLC0415
+    from trader.store.repos import paper_risk as prr  # noqa: PLC0415
+    from trader.sys.service import paper_configuration as pcf  # noqa: PLC0415
+    from trader.sys.service import paper_profiles as pp  # noqa: PLC0415
+    from trader.sys.service import paper_service as ps  # noqa: PLC0415
+
+    _diagt.profile(
+        {
+            "settings_identity": pcf._settings_value_identity.__code__,
+            "check_current": pp.NativePaperProfileInputs.check_current.__code__,
+            "usdm_profile": pp.native_usdm_paper_profile.__code__,
+            "operating_state_unit": paper_financial_source.NativePaperFinancialSource.operating_state_unit.__code__,
+            "restore_operating_async": np_.NativePaperRiskRepository._restore_operating_async.__code__,
+            "activate_initial_async": pc.NativePaperConfigurationOwner.activate_initial_async.__code__,
+            "check_operating": pr.PaperRepository._check_native_operating_recovery.__code__,
+            "primary_effects": pr.PaperRepository._native_primary_effects.__code__,
+            "protection_census": pr.PaperRepository._read_native_protection_census.__code__,
+            "flat_check": pr.PaperRepository._check_native_flat_history.__code__,
+            "sync": pr.PaperRepository._sync.__code__,
+            "decode_root_body": np_._decode_paper_root_diag.__code__,
+            "encode_root": np_.encode_paper_root.__code__,
+            "root_bytes": np_.paper_root_bytes.__code__,
+            "capture_source": prr.PaperRiskRepository.capture_source.__code__,
+            "service_prepare": ps.NativePaperService._prepare.__code__,
+        }
+    )
+
+
 @contextmanager
 def _slow_risk_initialisation(seconds: float) -> Iterator[list[float]]:
     """FRESH-FACTS-AT-RESTORE-20261121 control: the original restart risk initialisation
@@ -537,6 +570,7 @@ def _slow_risk_initialisation(seconds: float) -> Iterator[list[float]]:
 def test_default_service_restores_actual_completed_not_sent_from_same_physical_database(  # noqa: PLR0915 -- One genuine original completion, physical Store reopen, default Service recovery and unconditional retirement.
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    __import__("trader._diagt").__dict__["_diagt"].track()  # DIAG
     completed = asyncio.run(_completed_service_predecessor(initial_inputs, monkeypatch))
     rig, streams, settings, old_store = initial_inputs
     old_store.close()
@@ -551,6 +585,9 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
         assert vars(store)["_paper"] is None
 
         async def scenario() -> None:
+            __import__("trader._diagt").__dict__["_diagt"].track()  # DIAG
+            __import__("trader._diagt").__dict__["_diagt"].reset()  # DIAG
+            _diag_profile()  # DIAG
             async with _public(rig, streams, monkeypatch) as (source, parts, wiring):
                 service = NativePaperService(
                     settings,
@@ -570,6 +607,13 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
                         _slow_risk_initialisation(limit_s + 0.5) as delays,
                     ):
                         runtime = await service.start()
+                        from trader import _diagt as _dgt  # noqa: PLC0415 DIAG
+
+                        _dgt.mark("T.first_start", str(runtime is None))  # DIAG
+                        if runtime is None:  # DIAG second observation, measurement only
+                            _dgt.census("at_first_none")  # DIAG
+                            runtime = await service.start()  # DIAG
+                            _dgt.mark("T.second_start", str(runtime is None))  # DIAG
                     assert delays == [limit_s + 0.5]
                     assert type(runtime) is NativePaperRuntime
                     assert service.runtime is runtime
@@ -617,12 +661,17 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
                     assert not paper._native_commits
                     assert await service.start() is runtime
                 finally:
+                    __import__("trader._diagt").__dict__["_diagt"].census("before_close")  # DIAG
                     await service.close()
+                    __import__("trader._diagt").__dict__["_diagt"].census("after_close")  # DIAG
                 assert runtime._job.physical_reaped
 
         asyncio.run(scenario())
     finally:
+        __import__("trader._diagt").__dict__["_diagt"].census("end")  # DIAG
+        __import__("trader._diagt").__dict__["_diagt"].dump("T.end")  # DIAG
         store.close()
+    raise AssertionError("DIAG: show the captured bounded diagnostic output")  # DIAG
 
 
 def test_cancelled_observer_retains_actual_core_wait_and_close_joins_before_borrower_release(
@@ -1673,3 +1722,54 @@ def test_original_service_birth_holds_return_primitive_cells(
                 await operations.close(owned_service)
 
     run_async(scenario())
+
+
+def test_diag_close_during_start(  # DIAG close during the retained runtime start
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trader import _diagt as dg  # noqa: PLC0415
+
+    asyncio.run(_completed_service_predecessor(initial_inputs, monkeypatch))
+    rig, streams, settings, old_store = initial_inputs
+    old_store.close()
+    store = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(
+            core_database_settings(
+                settings.bootstrap.data_path(), busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            ),
+            wait_for_dead_holder=True,
+        )
+
+        async def scenario() -> None:
+            dg.track()
+            dg._TR.clear()
+            async with _public(rig, streams, monkeypatch) as (source, parts, wiring):
+                service = NativePaperService(
+                    settings, store, public_source=source, public_parts=parts, wiring=wiring,
+                    keys=(BTC,),
+                )
+                observer = asyncio.create_task(service.start())
+                await asyncio.sleep(14)
+                dg.census("L.pre_close")
+                try:
+                    await service.close()
+                except BaseException as error:  # noqa: BLE001
+                    dg.mark("L.close_error", type(error).__name__ + " " + str(error)[:120])
+                dg.census("L.after_close")
+                try:
+                    await observer
+                except BaseException as error:  # noqa: BLE001
+                    dg.mark("L.observer", type(error).__name__)
+            dg.census("L.after_public")
+            me = asyncio.current_task()
+            dg.mark("L.tasks", " | ".join(
+                (t.get_coro().__qualname__ if t.get_coro() is not None else "?")
+                for t in asyncio.all_tasks() if t is not me
+            )[:1200])
+
+        asyncio.run(scenario())
+    finally:
+        dg.census("L.end")
+        store.close()
+    raise AssertionError("DIAG: show the captured close-during-start output")

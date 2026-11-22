@@ -1193,6 +1193,22 @@ def _system_stage(
     held = stage.inputs.held
     approval = None if held.answer is None else held.answer.approval
     now = owner.clock.monotonic_ns()
+    print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+        "DIAG_SYSTEM_STAGE",
+        {
+            "cleanup": cleanup,
+            "approval_none": approval is None,
+            "same_held": None if approval is None else _held(planned, approval) is held,
+            "answer_none": held.answer is None,
+            "verdict_policy": None if held.answer is None else held.answer.verdict.policy_hash,
+            "inputs_policy": stage.inputs.inputs.policy_hash,
+            "revoked": stage.revoked,
+            "deadline_left_ms": (stage.deadline_ns - now) / 1e6
+            if type(now) is int
+            else repr(now),
+        },
+        flush=True,
+    )
     if (
         approval is None
         or _held(planned, approval) is not held

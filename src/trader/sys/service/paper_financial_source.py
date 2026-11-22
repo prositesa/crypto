@@ -77,6 +77,7 @@ from trader.store.repos.paper import (
     _NATIVE_FLAT_CHECK_HISTORY,
     _NATIVE_FLAT_HISTORY,
     PaperRepository,
+    _in_job_scope,
     _NativeEconomicCommit,
     _NativeFlatHistory,
     _NativePaperEventWindow,
@@ -4135,9 +4136,15 @@ class NativePaperFinancialSource:
                     raise NativePaperFinancialUnavailableError(
                         "PAPER_FINANCIAL_RESTORE_ORIGINAL_SAVED_REQUIRED"
                     )
-            original(paper, writer, history, repository)
 
-        paper.owner.call(check)
+        # RESTORE-JOIN-ONCE-IN-JOB-20261122 (measured DIAG-REOPEN2-0d06a6e0-B, trader-test):
+        # this one Writer job took 18325 ms of the 30000 ms start bound on the reopen. It ran
+        # the final join twice (9130 + 8984 ms) with only read-only RAM comparisons between
+        # (SIMPLIFY-SELF-TAMPER-FENCES-20261119: validated once), and outside the publish-job
+        # replay scope, so each of its four root decodes replayed the stored decision context
+        # again (8 full context replays, 12369 ms on the reopen; the same graph snapshot took
+        # 4087 ms here against 1741 ms in the job-scoped restore read). The job has no await.
+        paper.owner.call(_in_job_scope(check))
         _bound(self)
 
     async def read_system_origin(

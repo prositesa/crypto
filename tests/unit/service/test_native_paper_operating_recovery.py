@@ -40,8 +40,11 @@ from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
     NativePaperMachineSnapshot,
     NativePaperWork,
+    decode_paper_root,
     encode_paper_root,
 )
+from trader.risk.replay_scope import _decode_replayed_context as _scoped_context_replay
+from trader.risk.replay_scope import _publish_job_replay_scope
 from trader.store.repos.base import RepositoryConflictError
 from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository, _NativeFlatHistory
 from trader.sys.service.paper_financial_source import (
@@ -524,6 +527,111 @@ def test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph(
     completed = asyncio.run(scenario())
     with system_cases._same_actual_sqlite_store(initial_inputs) as reopened:
         asyncio.run(_reopen_completed_not_sent(reopened, monkeypatch, completed))
+
+
+@dataclass
+class _JoinObservation:
+    """Counts only: monitored code starts inside the restored runtime's final join.
+
+    ``replays`` counts the scoped full context replays (the original decode the publish-job
+    scope runs once per exact key), the cost measured in DIAG-REOPEN2-0d06a6e0-B.
+    """
+
+    window: bool = False
+    joins: int = 0
+    replays: int = 0
+
+
+@contextmanager
+def _observe_restored_join() -> Iterator[_JoinObservation]:
+    """Fixed-code PY_START/PY_RETURN counts; no frame, argument or result is read."""
+    monitor = sys.monitoring
+    final = NativePaperFinancialSource.check_restored_runtime.__code__
+    join = PaperRepository._check_native_restored_history.__code__
+    replay = next(
+        value
+        for value in _scoped_context_replay.__code__.co_consts
+        if type(value) is CodeType and value.co_name == "original"
+    )
+    seen = _JoinObservation()
+    tool = next(i for i in range(6) if monitor.get_tool(i) is None)
+    monitor.use_tool_id(tool, "paper-restored-join-count")
+
+    def started(code: CodeType, _offset: int) -> None:
+        if code is final:
+            seen.window = True
+        elif seen.window and code is join:
+            seen.joins += 1
+        elif seen.window and code is replay:
+            seen.replays += 1
+
+    def returned(code: CodeType, _offset: int, _value: object) -> None:
+        if code is final:
+            seen.window = False
+
+    try:
+        monitor.register_callback(tool, monitor.events.PY_START, started)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+        monitor.set_local_events(tool, final, monitor.events.PY_START | monitor.events.PY_RETURN)
+        monitor.set_local_events(tool, join, monitor.events.PY_START)
+        monitor.set_local_events(tool, replay, monitor.events.PY_START)
+        yield seen
+    finally:
+        for code in (final, join, replay):
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        assert monitor.get_tool(tool) is None
+
+
+def test_restored_runtime_final_join_runs_once_in_one_replay_job(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """RESTORE-JOIN-ONCE-IN-JOB-20261122 causal control on the actual reopen.
+
+    The final same-history join of a restored runtime runs once, inside one publish-job
+    replay scope, so each stored decision context is fully replayed once. Before: two joins
+    and four full replays per context, 18325 ms of the 30000 ms start bound on trader-test
+    (DIAG-REOPEN2-0d06a6e0-B). The counts are asserted before any start failure re-raises.
+    """
+
+    async def scenario() -> _CompletedNotSent:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            actor_cases._controlled_manual_chain(
+                active, initial_inputs, observe_cost=False, bind_economic=True
+            ) as chain,
+        ):
+            key = await _complete_actual_not_sent(chain)
+            return await _actual_completed_s9(active.case, key)
+
+    async def reopen(inputs: InitialInputs, expected: _CompletedNotSent) -> None:
+        async with actual_initial_case(
+            inputs, monkeypatch, expected_retained_saved=expected.saved
+        ) as case:
+            assert case.owner.machine_snapshot() == expected.machine
+
+    completed = asyncio.run(scenario())
+    failure: Exception | None = None
+    with (
+        system_cases._same_actual_sqlite_store(initial_inputs) as reopened,
+        _observe_restored_join() as seen,
+    ):
+        # One job-scoped decode of the same stored root: each distinct context once.
+        seen.window = True
+        with _publish_job_replay_scope():
+            decode_paper_root(completed.root)
+        seen.window = False
+        per_job, seen.replays = seen.replays, 0
+        try:
+            asyncio.run(reopen(reopened, completed))
+        except Exception as error:  # noqa: BLE001 -- The counts are judged first, then the same failure re-raises.
+            failure = error
+    assert per_job >= 1
+    assert (seen.joins, seen.replays) == (1, per_job)
+    if failure is not None:
+        raise failure
 
 
 _COLD_RECOVERY_ORIGIN = r"""

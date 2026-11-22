@@ -1293,9 +1293,12 @@ class RiskEngine:
             yield prepared
 
     async def read_paper_setting_inputs(
-        self, intent: TradeIntent, *, deadline_ns: int
+        self, intent: TradeIntent, *, deadline_ns: int, prior: GateAnswer
     ) -> "PaperSettingInputs":
-        """Read current H5 DATA; never evaluate, reserve or approve a setting/entry."""
+        """Read current H5 DATA; never evaluate, reserve or approve a setting/entry.
+
+        ``prior`` is the intake's latest P4 answer: its committed receipt supplies the
+        decision-time policy the setting's policy hash is computed with (as ``_moved``)."""
         try:
             operation = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
         except ValueError as error:
@@ -1303,7 +1306,9 @@ class RiskEngine:
         if type(operation) is not _SettingFunctionType:
             raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_INPUT_READ_REQUIRED")
         operation(self)
-        return await _read_native_paper_setting_inputs(self, intent, deadline_ns=deadline_ns)
+        return await _read_native_paper_setting_inputs(
+            self, intent, deadline_ns=deadline_ns, prior=prior
+        )
 
     @asynccontextmanager
     async def prepare_entry(self, intent: TradeIntent) -> AsyncIterator[PreparedEntry]:
@@ -3929,8 +3934,26 @@ class PaperSettingInputs:
     policy_hash: str
 
 
+def _setting_decision_policy_hash(
+    engine: RiskEngine,
+    original: TradeIntent,
+    prior: GateAnswer,
+    packet: PreviewPacket,
+    expected: AdmissionStamp,
+) -> str:
+    """The prior's decision-time policy with the scope bound to the book now (as ``_moved``)."""
+    bound = engine._prior(original, prior)  # noqa: SLF001 - the original engine's own receipt chain
+    if bound is None or bound[0].context is None:
+        raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_DECISION_CONTEXT_REQUIRED")
+    then_policy = bound_decision_context(bound[0].context).evaluation_policy()
+    snapshot = _increasing_view(engine._repository, RiskBook.PAPER)  # noqa: SLF001 - same owner
+    if snapshot.stamp != expected:
+        raise InvalidCommit("PAPER_SETTINGS_INPUT_READ_CHANGED")
+    return decision_policy_hash(then_policy, _bound_scope(packet, snapshot))
+
+
 async def _read_native_paper_setting_inputs(
-    engine: RiskEngine, intent: TradeIntent, *, deadline_ns: int
+    engine: RiskEngine, intent: TradeIntent, *, deadline_ns: int, prior: GateAnswer
 ) -> PaperSettingInputs:
     try:
         definition = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
@@ -3989,13 +4012,20 @@ async def _read_native_paper_setting_inputs(
     _bind(packet, content_hash(original), expected, RiskBook.PAPER)
     if packet.limits is None or packet.policy is None:
         raise InvalidCommit("PAPER_SETTINGS_CURRENT_LIMITS_UNAVAILABLE")
+    # The P4 verdict's policy hash is decision_policy_hash(the judge's policy, the scope bound
+    # to the book). The judge's policy carries its decision's own reservation id, guard and
+    # funding observation, so a policy collected now never names that hash (measured
+    # DIAG-SETPOL-1c0903fb-B: reservation_id, guard, guard_leverage and funding differ, the
+    # AGGREGATE scope is None). As the recheck (``_moved``), the hash is computed with the
+    # decision-time policy of the prior's committed context and the scope bound now, so the
+    # setting stage's comparison judges whether that scope moved since the decision.
     result = reading_kind(
         content_hash(original),
         _copied_stamp(expected),
         _model(RiskInputs, packet.inputs),
         _model(RiskLimitSet, packet.limits),
         packet.policy.fast,
-        decision_policy_hash(packet.policy, packet.aggregate),
+        _setting_decision_policy_hash(engine, original, prior, packet, expected),
     )
     current = _setting_runtime_capture(repository)
     end = clock.monotonic_ns()

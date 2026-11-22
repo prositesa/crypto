@@ -441,7 +441,7 @@ class NativePaperPlans:
         if type(role) is not FunctionType:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ORIGINAL_RISK_READ_REQUIRED")
         read = role(owner.risk)
-        inputs = await read(owner.risk, held.intent, deadline_ns=deadline)
+        inputs = await read(owner.risk, held.intent, deadline_ns=deadline, prior=held.answer)
         if (
             _require_native_paper_setting_parent(_NATIVE_PAPER_SETTING_PARENT_COMPLETION)
             is not check

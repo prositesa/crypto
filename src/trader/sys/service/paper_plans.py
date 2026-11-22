@@ -431,11 +431,75 @@ class NativePaperPlans:
         if now >= deadline:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_INPUT_HORIZON_REQUIRED")
         held = _INTAKE_LATEST(owner.intake, intent)
+        print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+            "DIAG_SETTING_HELD",
+            {
+                "held_none": held is None,
+                "answer_none": held is None or held.answer is None,
+                "approval_none": held is None
+                or held.answer is None
+                or held.answer.approval is None,
+                "verdict": None if held is None or held.answer is None else str(held.answer.verdict),
+                "refusal": None if held is None else repr(getattr(held, "refusal", None))[:300],
+                "same_held": None
+                if held is None or held.answer is None or held.answer.approval is None
+                else _held(owner, held.answer.approval) is held,
+            },
+            flush=True,
+        )
         if held is None or held.answer is None or held.answer.approval is None:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED")
         approval = held.answer.approval
         if _held(owner, approval) is not held:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED")
+        _diag_cfg = _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER)
+        try:
+            from trader.risk.commit_admission import (  # noqa: PLC0415 -- DIAG
+                same_financial_root as _diag_same,
+            )
+
+            _diag_obs = _diag_cfg._observations.get(task)
+            _diag_now = _MONO(owner.repository._store._clock)
+            _diag_cur = owner.repository._capture_root()
+            print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+                "DIAG_SETTING_ACTIVE",
+                {
+                    "cfg_type": type(_diag_cfg).__name__,
+                    "closed": _diag_cfg._closed,
+                    "n_obs": len(_diag_cfg._observations),
+                    "obs_none": _diag_obs is None,
+                    "record_none": _diag_cfg._record is None,
+                    "obs_record_is_record": None
+                    if _diag_obs is None
+                    else _diag_obs.record is _diag_cfg._record,
+                    "obs_epoch_is_epoch": None
+                    if _diag_obs is None
+                    else _diag_obs.epoch is _diag_cfg._epoch,
+                    "repo_cfg_is_epoch": owner.repository._configuration is _diag_cfg._epoch,
+                    "same_root": None
+                    if _diag_obs is None
+                    else _diag_same(_diag_cur, _diag_obs.root),
+                    "head_eq": None if _diag_obs is None else _diag_cur.head == _diag_obs.root.head,
+                    "books_is": None
+                    if _diag_obs is None
+                    else _diag_cur.books is _diag_obs.root.books,
+                    "receipts_is": None
+                    if _diag_obs is None
+                    else _diag_cur.receipts is _diag_obs.root.receipts,
+                    "contexts_is": None
+                    if _diag_obs is None
+                    else _diag_cur.contexts is _diag_obs.root.contexts,
+                    "records_is": None
+                    if _diag_obs is None
+                    else _diag_cur.records is _diag_obs.root.records,
+                    "deadline_left_ms": None
+                    if _diag_obs is None
+                    else (_diag_obs.deadline_ns - _diag_now) / 1e6,
+                },
+                flush=True,
+            )
+        except Exception as _diag_error:  # noqa: BLE001 -- DIAG
+            print("DIAG_SETTING_ACTIVE_ERROR", repr(_diag_error)[:300], flush=True)  # noqa: T201
         active = _active(owner)
         if active is None:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED")

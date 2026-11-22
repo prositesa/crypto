@@ -4144,7 +4144,7 @@ class NativePaperFinancialSource:
         # replay scope, so each of its four root decodes replayed the stored decision context
         # again (8 full context replays, 12369 ms on the reopen; the same graph snapshot took
         # 4087 ms here against 1741 ms in the job-scoped restore read). The job has no await.
-        paper.owner.call(check)
+        paper.owner.call(_in_job_scope(check))
         _bound(self)
 
     async def read_system_origin(

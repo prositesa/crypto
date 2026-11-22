@@ -1567,9 +1567,6 @@ class PaperRepository:
             "NativePaperProtectionCensus",
             self._read_native_protection_census(writer, deadline_ns=deadline_ns),
         )
-        self._check_native_operating_recovery(  # MUTANT
-            writer, history, repository, machine, effects, result, protection=(protection, deadline_ns)
-        )
         # READ-CENSUS-CHECKED-ONCE-20261122 (measured DIAG-SERVICE3-77a980c4-B, trader-test, the
         # default-service reopen: 2 calls, 2948 ms): the same job, with no write or await between,
         # re-read the census it had just read. The pre-FULL operating_state_unit runs that same

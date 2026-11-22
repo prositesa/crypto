@@ -22,7 +22,6 @@ from tests.unit.service import test_native_paper_system_journal as system_cases
 from tests.unit.service.test_native_paper_initial_state import physical_census
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.execution.protection import Cover
-from trader.risk import native_paper
 from trader.risk.memory_store import InvalidCommit
 from trader.store import Store, core_database_settings
 from trader.store.repos import paper_protection as defining_protection
@@ -226,12 +225,15 @@ def test_actual_source_rejects_unissued_checkpoint_before_fields(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("receiver", ["store", "runtime", "records"])
-def test_actual_protection_access_refuses_joint_accessor_tuple_and_callee_donation(
+def test_actual_protection_access_reaches_original_cover_and_financial_source(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
-    receiver: str,
 ) -> None:
+    """The Store, runtime and records receivers reach the actual Cover type and financial Source.
+
+    The former joint accessor/tuple/callee donation refusal is retired with its removed fence
+    (b3687a650f, SIMPLIFY-SELF-TAMPER-FENCES-20261119); this keeps its plain behaviour part.
+    """
 
     async def scenario() -> None:
         async with read_cases._active_case(initial_inputs, monkeypatch) as active:
@@ -249,49 +251,6 @@ def test_actual_protection_access_refuses_joint_accessor_tuple_and_callee_donati
             assert (
                 paper_protection_records._source_method(owner, "protection_cover_kind")[0]
                 is case.financial
-            )
-            called: list[None] = []
-
-            code = compile(
-                "def donated(paper):\n"
-                "    _PROTECTION_DONOR_CALLS.append(None)\n"
-                "    raise AssertionError('joint accessor donor executed')\n",
-                "<joint-native-accessor-donor>",
-                "exec",
-            )
-            function_code = next(value for value in code.co_consts if type(value) is type(code))
-            # The donor uses the ACTUAL defining native namespace: the old
-            # mutable tuple/callee checks would accept this coherent pair.
-            donated = FunctionType(function_code, vars(native_paper))
-            with monkeypatch.context() as changed:
-                changed.setattr(native_paper, "_PROTECTION_DONOR_CALLS", called, raising=False)
-                changed.setattr(native_paper, "_native_paper_economic_access", donated)
-                changed.setattr(
-                    native_paper,
-                    "_NATIVE_PAPER_ECONOMIC_ACCESS",
-                    (donated, donated.__code__, donated.__globals__),
-                )
-                changed.setattr(
-                    paper_protection_records,
-                    "_NATIVE_PAPER_ECONOMIC_ACCESS",
-                    (donated, donated.__code__, donated.__globals__),
-                    raising=False,
-                )
-                with pytest.raises(InvalidCommit, match="ORIGINAL_EXECUTION_OPERATIONS_REQUIRED"):  # noqa: PT012 -- Same original receiver selected before any donor callback.
-                    if receiver == "store":
-                        await case.paper.owner.run(
-                            lambda _writer: case.paper._native_protection_cover_type()
-                        )
-                    elif receiver == "runtime":
-                        case.runtime._native_protection_source()
-                    else:
-                        paper_protection_records._source_method(owner, "protection_cover_kind")
-            assert called == []
-            assert (
-                await case.paper.owner.run(
-                    lambda _writer: case.paper._native_protection_cover_type()
-                )
-                is Cover
             )
             assert await physical_census(case) == before
 

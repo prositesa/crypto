@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_116e09f6-2de-1/_wf/diag-a2323661",
+ "label": "DIAG-ARCHFIX-79ea12f0-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-ARCHFIX-79ea12f0-B",
+  "--",
+  "tests/architecture/test_zz_diag_archfix.py"
+ ],
+ "before": {
+  "utc": "2026-11-22T16:52:53Z",
+  "head": "79ea12f09d434cfc46e7c2a4a6185261885d7829",
+  "tree": "9a25a5854d70dfefc2a1f7e034669965ac6a53b6",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "5a370284f03a889beac1f61aed7fd9bd19c1ebcdd3d366846ddd1cd8c95d897b"
+ },
+ "after": {
+  "utc": "2026-11-22T16:54:35Z",
+  "head": "79ea12f09d434cfc46e7c2a4a6185261885d7829",
+  "tree": "9a25a5854d70dfefc2a1f7e034669965ac6a53b6",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "5a370284f03a889beac1f61aed7fd9bd19c1ebcdd3d366846ddd1cd8c95d897b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/architecture/test_zz_diag_archfix.py::test_zz_diag_cold_dry_run_collection_cause",
+  "RED DIAG-ARCHFIX-79ea12f0-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

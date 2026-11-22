@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_116e09f6-2de-1/_wf/pg-87efef1d",
+ "label": "DIAG-ARCHFIX4-87efef1d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-ARCHFIX4-87efef1d-B",
+  "--",
+  "tests/architecture/test_ctl_risk_scope.py",
+  "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "tests/architecture/test_venue_static.py",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py"
+ ],
+ "before": {
+  "utc": "2026-11-22T17:01:45Z",
+  "head": "87efef1de825870912635469dbce464d1ba0734d",
+  "tree": "9c65a6b7ba638bbb2588465d668d9486c17149c2",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "7a909eb3aa472eacdc84bcafa177a7475502cb340df5528584f0fbf35a25f9b0"
+ },
+ "after": {
+  "utc": "2026-11-22T17:04:52Z",
+  "head": "87efef1de825870912635469dbce464d1ba0734d",
+  "tree": "9c65a6b7ba638bbb2588465d668d9486c17149c2",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "7a909eb3aa472eacdc84bcafa177a7475502cb340df5528584f0fbf35a25f9b0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "RED DIAG-ARCHFIX4-87efef1d-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

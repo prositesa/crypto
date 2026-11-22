@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture/test_zz_diag_archfix.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_zz_diag_cold_dry_run_collection_cause __________________
+tests/architecture/test_zz_diag_archfix.py:78: in test_zz_diag_cold_dry_run_collection_cause
+    raise AssertionError("DIAG-OBSERVATION\n" + "\n".join(lines[-160:]))
+E   AssertionError: DIAG-OBSERVATION
+E   DIAG-TRACEBACK-BEGIN
+E   Traceback (most recent call last):
+E     File "<string>", line 24, in wrapped
+E       return await original(*args, **kwargs)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/risk/engine.py", line 562, in _collect_preview_packet
+E       native_collection = native_collection_source()
+E     File "/work/src/trader/risk/engine.py", line 559, in native_collection_source
+E       result: tuple[PreviewSource, FunctionType] | None = carrier.__func__(engine)
+E                                                           ~~~~~~~~~~~~~~~~^^^^^^^^
+E     File "/work/src/trader/risk/paper_prepared.py", line 937, in collection_for_engine
+E       selected = store_selector(engine)
+E     File "/work/src/trader/store/runtime.py", line 645, in collector_for_engine
+E       service_operations = require_bridge(bridge_declaration)
+E     File "/work/src/trader/store/runtime.py", line 945, in require
+E       return bridge()
+E     File "/work/src/trader/admin/ctl/paper_clock_binding.py", line 462, in require
+E       raise RuntimeError("PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED")
+E   RuntimeError: PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED
+E   DIAG-TRACEBACK-END
+E   DIAG-LINES _collect_preview_packet [279, 562, ('EXC', 562, 'RuntimeError', 'PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED')]
+E   DIAG-LINES collection_for_engine [925, 926, 925, 911, 913, 914, 915, 916, 917, 918, 919, 920, 922, 920, 924, 925, 926, 925, 911, 913, 914, 915, 916, 917, 918, 919, 920, 922, 920, 924, 925, 926, 925, 911, 931, 932, 933, 936, 937, ('EXC', 937, 'RuntimeError', 'PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED')]
+E   DIAG-LINES native_collection_source [474, 475, 477, 479, 480, 483, 484, 486, 487, 489, 490, 523, 490, 489, 527, 528, 531, 532, 533, 532, 535, 538, 539, 538, 542, 537, 543, 545, 548, 549, 551, 552, 553, 552, 554, 552, 555, 557, 559, ('EXC', 559, 'RuntimeError', 'PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED')]
+E   DIAG-RESULT 3
+E   DIAG-MODULES ['trader.risk', 'trader.risk.cash', 'trader.risk.clock_source', 'trader.risk.commit_admission', 'trader.risk.durable_repository', 'trader.risk.durable_state', 'trader.risk.engine', 'trader.risk.inputs', 'trader.risk.market_source', 'trader.risk.memory_store', 'trader.risk.native_paper', 'trader.risk.paper_config', 'trader.risk.paper_guard', 'trader.risk.paper_leverage', 'trader.risk.paper_prepared', 'trader.risk.paper_protection', 'trader.risk.prepared', 'trader.risk.replay_scope', 'trader.risk.reservations', 'trader.risk.stage_a', 'trader.risk.virtual_account', 'trader.store', 'trader.store.audit_db', 'trader.store.authorizer', 'trader.store.connection', 'trader.store.constants', 'trader.store.database_file', 'trader.store.errors', 'trader.store.grade', 'trader.store.journal_db', 'trader.store.migrate', 'trader.store.reader_thread', 'trader.store.repos', 'trader.store.repos.amendments', 'trader.store.repos.base', 'trader.store.repos.events', 'trader.store.repos.execution', 'trader.store.repos.models', 'trader.store.repos.native', 'trader.store.repos.order_machine', 'trader.store.repos.paper', 'trader.store.repos.paper_delta', 'trader.store.repos.paper_financial', 'trader.store.repos.paper_protection', 'trader.store.repos.paper_risk', 'trader.store.repos.portfolio', 'trader.store.repos.reconciliation', 'trader.store.repos.reservations', 'trader.store.repos.risk', 'trader.store.repos.risk_publication', 'trader.store.runtime', 'trader.store.runtime_facts', 'trader.store.settings', 'trader.store.store', 'trader.store.volume', 'trader.store.writer_lock', 'trader.store.writer_thread']
+=========================== short test summary info ============================
+FAILED tests/architecture/test_zz_diag_archfix.py::test_zz_diag_cold_dry_run_collection_cause
+1 failed in 5.61s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-22T16:53:09.483634+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 138016, "steps": {"snapshot": {"exit": 0, "seconds": 76.1, "tail": "{\"files\": 2631, \"directories\": 203, \"skipped\": 0}", "files": 2631, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/architecture/test_zz_diag_archfix.py::test_zz_diag_cold_dry_run_collection_cause", "kind": "failed", "fingerprint": "a47aff7d7fc0caa4b07a108e396367332d382fb81d9ef315c8d2ceb730ff86a7", "lines": ["E   AssertionError: DIAG-OBSERVATION", "E   DIAG-TRACEBACK-BEGIN", "E   Traceback (most recent call last):", "E     File \"<string>\", line N, in wrapped", "E       return await original(*args, **kwargs)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/risk/engine.py\", line N, in _collect_preview_packet", "E       native_collection = native_collection_source()", "E     File \"/work/src/trader/risk/engine.py\", line N, in native_collection_source", "E       result: tuple[PreviewSource, FunctionType] | None = carrier.__func__(engine)", "E                                                           ~~~~~~~~~~~~~~~~^^^^^^^^", "E     File \"/work/src/trader/risk/paper_prepared.py\", line N, in collection_for_engine", "E       selected = store_selector(engine)", "E     File \"/work/src/trader/store/runtime.py\", line N, in collector_for_engine", "E       service_operations = require_bridge(bridge_declaration)", "E     File \"/work/src/trader/store/runtime.py\", line N, in require", "E       return bridge()", "E     File \"/work/src/trader/admin/ctl/paper_clock_binding.py\", line N, in require", "E       raise RuntimeError(\"PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED\")", "E   RuntimeError: PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED", "E   DIAG-TRACEBACK-END", "E   DIAG-LINES _collect_preview_packet [279, 562, ('EXC', 562, 'RuntimeError', 'PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED')]", "E   DIAG-LINES collection_for_engine [925, 926, 925, 911, 913, 914, 915, 916, 917, 918, 919, 920, 922, 920, 924, 925, 926, 925, 911, 913, 914, 915, 916, 917, 918, 919, 920, 922, 920, 924, 925, 926, 925, 911, 931, 932, 933, 936, 937, ('EXC', 937, 'RuntimeError', 'PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED')]", "E   DIAG-LINES native_collection_source [474, 475, 477, 479, 480, 483, 484, 486, 487, 489, 490, 523, 490, 489, 527, 528, 531, 532, 533, 532, 535, 538, 539, 538, 542, 537, 543, 545, 548, 549, 551, 552, 553, 552, 554, 552, 555, 557, 559, ('EXC', 559, 'RuntimeError', 'PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED')]", "E   DIAG-RESULT 3", "E   DIAG-MODULES ['trader.risk', 'trader.risk.cash', 'trader.risk.clock_source', 'trader.risk.commit_admission', 'trader.risk.durable_repository', 'trader.risk.durable_state', 'trader.risk.engine', 'trader.risk.inputs', 'trader.risk.market_source', 'trader.risk.memory_store', 'trader.risk.native_paper', 'trader.risk.paper_config', 'trader.risk.paper_guard', 'trader.risk.paper_leverage', 'trader.ri"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/architecture/test_zz_diag_archfix.py::test_zz_diag_cold_dry_run_collection_cause
+RED DIAG-ARCHFIX-79ea12f0-B: pytest-B: 3 finding(s)

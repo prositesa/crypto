@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_14d4a450-994-1/_wf/diag-77a980c4",
+ "label": "DIAG-SERVICE3-77a980c4-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-SERVICE3-77a980c4-B",
+  "--",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "before": {
+  "utc": "2026-11-22T17:14:08Z",
+  "head": "77a980c4d4057c2d256811cfdf35bbb0e74368d1",
+  "tree": "533e8416429cdddd029d9302d8fbb0dbe91bc923",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "98659ab779ff9ceed759b678b7f63f1348fe562104fbd280bbe79e3e2a69eba9"
+ },
+ "after": {
+  "utc": "2026-11-22T17:17:36Z",
+  "head": "77a980c4d4057c2d256811cfdf35bbb0e74368d1",
+  "tree": "533e8416429cdddd029d9302d8fbb0dbe91bc923",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "98659ab779ff9ceed759b678b7f63f1348fe562104fbd280bbe79e3e2a69eba9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "RED DIAG-SERVICE3-77a980c4-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-SERVICE3-77a980c4-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

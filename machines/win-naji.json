@@ -49,6 +49,7 @@
   "sync-backup/win-naji/w1-s04-repair-35",
   "sync-backup/win-naji/w1-s05-repair",
   "sync-backup/win-naji/w2-s06-repair-25",
+  "sync-backup/win-naji/wf14-path-next",
   "sync-backup/win-naji/work-p5-path-next",
   "sync-backup/win-naji/worktree-agent-a190f57d191745ef7",
   "sync-backup/win-naji/worktree-agent-a25d472d22986b08d",
@@ -61,6 +62,8 @@
   "sync-backup/win-naji/worktree-agent-ab61c6355c2d11e14",
   "sync-backup/win-naji/worktree-agent-abc512a287c816222",
   "sync-backup/win-naji/worktree-agent-adb014b32eef02ef5",
+  "sync-backup/win-naji/worktree-wf_116e09f6-2de-1",
+  "sync-backup/win-naji/worktree-wf_14d4a450-994-1",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-1",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-10",
   "sync-backup/win-naji/worktree-wf_223dc7c7-6fa-12",
@@ -118,7 +121,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "017558a9370d74935ec87231e44b62729d2bdf2e",
+ "commit": "5b8dfea39e82cf5c8b6ddcf8d5674bab46f1757c",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -60342,6 +60345,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 17368,
+   "path": "cache/integration/receipts/DIAG-SERVICE2-ea032e3d-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 61218,
+   "path": "cache/integration/receipts/DIAG-SERVICE3-77a980c4-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 2574,
    "path": "cache/integration/receipts/DIAG-SYSTEM-9A-T3-ARM-A.RESULT.json",
    "reason": "possible secret (secret assignment)"
@@ -60349,6 +60362,11 @@
   {
    "bytes": 36095,
    "path": "cache/integration/receipts/DIAG-SYSTEM-9A-T3-ARM-A.raw.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 30611,
+   "path": "cache/integration/receipts/MUTANT-CTRL-b2b7f84b-B.stdout.txt",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -224045,7 +224063,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "017558a9370d74935ec87231e44b62729d2bdf2e",
+   "commit": "5b8dfea39e82cf5c8b6ddcf8d5674bab46f1757c",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -228172,6 +228190,12 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\si9-failed2-observation"
   },
   {
+   "branch": "claude/p5-arch-fix",
+   "commit": "a232366117a6cc2357674f08b0ede9ef48c28215",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_116e09f6-2de-1"
+  },
+  {
    "branch": "p0-main-docs",
    "commit": "e7d034cb5254e9d61b9313c73fc63605c1a93791",
    "dirty": false,
@@ -228383,9 +228407,21 @@
   },
   {
    "branch": "p5-simplify-path-next-w",
-   "commit": "b56e8a1a79c333867a0801726992526635a6de7b",
+   "commit": "f757898ec550da7433d58147302f666e6bd08cc5",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3804fca5-b4f-1"
+  },
+  {
+   "branch": "",
+   "commit": "fdc40a724b678a34c97a9b4abd204de4bfeb9580",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3804fca5-b4f-1\\_wf\\ctrl-fdc40a72"
+  },
+  {
+   "branch": "",
+   "commit": "032eca535a9b7d6b3e9e41d60fec10902a8ced80",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3804fca5-b4f-1\\_wf\\diag-032eca53"
   },
   {
    "branch": "",
@@ -228398,6 +228434,12 @@
    "commit": "b56e8a1a79c333867a0801726992526635a6de7b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3804fca5-b4f-1\\_wf\\fix-b56e8a1a"
+  },
+  {
+   "branch": "",
+   "commit": "b2b7f84b6ebfe2a9497ec4399ea6505515db6c56",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3804fca5-b4f-1\\_wf\\mut-b2b7f84b"
   },
   {
    "branch": "",

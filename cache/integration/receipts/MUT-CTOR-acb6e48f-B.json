@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_14d4a450-994-1/_wf/mut-ctor-acb6e48f",
+ "label": "MUT-CTOR-acb6e48f-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-CTOR-acb6e48f-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job"
+ ],
+ "before": {
+  "utc": "2026-11-22T18:12:54Z",
+  "head": "acb6e48f8a03eeaf6186b6f53100837bdc3ccd2a",
+  "tree": "d48b45ec745a3d11bd624f6ab446c713509848c2",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "1fab6146d74c28dc1a9589110560a3e704d2737c1ddc132bd2eb0f4abe9f36a7"
+ },
+ "after": {
+  "utc": "2026-11-22T18:16:02Z",
+  "head": "acb6e48f8a03eeaf6186b6f53100837bdc3ccd2a",
+  "tree": "d48b45ec745a3d11bd624f6ab446c713509848c2",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "1fab6146d74c28dc1a9589110560a3e704d2737c1ddc132bd2eb0f4abe9f36a7"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+  "RED MUT-CTOR-acb6e48f-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/MUT-CTOR-acb6e48f-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

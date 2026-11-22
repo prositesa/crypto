@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_14d4a450-994-1/_wf/mut-snapshot-97169092",
+ "label": "MUT-SNAPSHOT-97169092-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-SNAPSHOT-97169092-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job"
+ ],
+ "before": {
+  "utc": "2026-11-22T18:16:06Z",
+  "head": "971690927080258802b07aa96e918f9e33d3cbd4",
+  "tree": "43089b0ad13f63614366d35e9f2bde8fef087d3f",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a52d905f89b6b01a2211ea6cce55b424b9d0e4f391701d5b787a85a3cf7950d3"
+ },
+ "after": {
+  "utc": "2026-11-22T18:19:51Z",
+  "head": "971690927080258802b07aa96e918f9e33d3cbd4",
+  "tree": "43089b0ad13f63614366d35e9f2bde8fef087d3f",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a52d905f89b6b01a2211ea6cce55b424b9d0e4f391701d5b787a85a3cf7950d3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+  "RED MUT-SNAPSHOT-97169092-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/MUT-SNAPSHOT-97169092-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_14d4a450-994-1/_wf/diag-b5d1f894",
+ "label": "DIAG-LEAK3-b5d1f894-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-LEAK3-b5d1f894-B",
+  "--",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "before": {
+  "utc": "2026-11-22T17:55:51Z",
+  "head": "b5d1f894375fed22ec209cc0a1e0064a0b44c0c1",
+  "tree": "e7dabab01a3c4ae83ed9d38ed695e5c5651c1bfe",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "0f4a9ddc39dd9a7ed95855692440fa98b6831b8aa46caad842cbe1c4507627d8"
+ },
+ "after": {
+  "utc": "2026-11-22T17:59:29Z",
+  "head": "b5d1f894375fed22ec209cc0a1e0064a0b44c0c1",
+  "tree": "e7dabab01a3c4ae83ed9d38ed695e5c5651c1bfe",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "0f4a9ddc39dd9a7ed95855692440fa98b6831b8aa46caad842cbe1c4507627d8"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "RED DIAG-LEAK3-b5d1f894-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-LEAK3-b5d1f894-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -900,27 +900,21 @@ class NativePaperFinancialSource:
             foreign = True
         if foreign:
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
-        from trader import _diagt as _dgc  # DIAG
-        _Lc = _dgc.L('srcctor')  # DIAG
         funding = NativePaperFunding(market, keys)
         funding.require_source(market, keys)
         if market._bundle._clock is not store.clock:
             funding.close()
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ONE_SYSTEM_CLOCK_REQUIRED")
-        _Lc.step('funding')  # DIAG
         loan: NativePaperProfileInputs | None = None
         close_loan: Callable[[], None] | None = None
         try:
             loan = load_native_paper_profile_inputs(settings, store, deadline_ns=deadline_ns)
-            _Lc.step('loan')  # DIAG
             close_loan = loan.close
             seed = loan.seed_config(deadline_ns=deadline_ns)
             if seed.book is not RiskBook.PAPER or seed.static_positions:
                 raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_PRISTINE_SEED_REQUIRED")
-            _Lc.step('seed')  # DIAG
             selection = loan.risk_selection(deadline_ns=deadline_ns)
             guard = _BUILD_GUARD_PROFILE_NATIVE(selection, RiskBook.PAPER, clock)
-            _Lc.step('selection_guard')  # DIAG
             rtt_age = settings.get(DATA_VERIFY_MAX_AGE_S) * NS_PER_S
             market_age = settings.get(DATA_MAX_AGE_MARK_MS) * NS_PER_MS
             latency_source = settings.get(PAPER_LATENCY_SOURCE)
@@ -938,7 +932,6 @@ class NativePaperFinancialSource:
                 )
                 for key in keys
             )
-            _Lc.step('profiles')  # DIAG
             if any(profile.family is not ContractFamily.CRYPTO_PERPETUAL for profile in profiles):
                 raise NativePaperFinancialUnavailableError(
                     "PAPER_NATIVE_PERPETUAL_FUNDING_REQUIRED"
@@ -989,15 +982,12 @@ class NativePaperFinancialSource:
             ) -> tuple[WriterThread, ConfigurationGeneration]:
                 return owner, _PAPER_PROFILE_CONFIGURATION_GENERATION(store, writer)
 
-            _Lc.step('identity_policy')  # DIAG
             core, generation = _PAPER_PROFILE_STARTUP_CALL(store, capture_core)
-            _Lc.step('startup_call')  # DIAG
             # POLICY-IDENTITY-EXCLUDES-OBSERVATION-TIMES-20261122: paper.db's own first policy
             # when it differs from this start's only by observation times.
             stored = stored_first_policy(
                 core.settings.path.parent, busy_timeout_ms=core.settings.busy_timeout_ms
             )
-            _Lc.step('stored_policy_read')  # DIAG
             if stored is not None:
                 policy = _adopt_stored_policy(stored, policy)
                 profiles = tuple(row.profile for row in policy.instruments)
@@ -1028,7 +1018,6 @@ class NativePaperFinancialSource:
                 )
                 for scope in dict.fromkeys(p.capabilities.scope for p in profiles)
             )
-            _Lc.step('configured')  # DIAG
             loan.check_current(deadline_ns=deadline_ns)
             self._origin = _SourceOrigin(
                 settings,
@@ -1047,7 +1036,6 @@ class NativePaperFinancialSource:
                 market_age,
                 read_wait_ms * NS_PER_MS,
             )
-            _Lc.step('check_current_origin')  # DIAG
         except BaseException:
             if close_loan is not None:
                 close_loan()
@@ -3967,18 +3955,13 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_FINANCIAL_ORIGINAL_BOOTSTRAP_TASK_REQUIRED"
             )
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('boot')  # DIAG
         binding.task = weakref.ref(cast("asyncio.Task[object]", task))
         paper = _paper(binding)
         try:
             await _core_generation(origin)
-            _L.step('core_generation')  # DIAG
             history = await _NATIVE_FLAT_HISTORY(paper)
-            _L.step('flat_history')  # DIAG
             if _existing_economic_history(history):
                 await self._restore_existing_history(history)
-                _L.step('restore_existing')  # DIAG
                 return
             _pristine_history(history)
             for key in origin.keys:
@@ -4050,8 +4033,6 @@ class NativePaperFinancialSource:
     async def _restore_existing_history(self, history: _NativeFlatHistory) -> None:
         """Restore only the complete original paired history; never issue GENESIS."""
         origin, binding = _task(self)
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('rex')  # DIAG
         paper = _paper(binding)
         _complete_restore_history(history, origin.settings_by_scope)
         for key in origin.keys:
@@ -4061,26 +4042,20 @@ class NativePaperFinancialSource:
                 max_age_ns=origin.max_age_ns,
             )
             _task(self)
-        _L.step('refresh')  # DIAG
         cut = origin.funding.capture(max_age_ns=origin.max_age_ns)
         await _core_generation(origin)
         _task(self)
 
-        _L.step('capture_coregen')  # DIAG
         def restore(writer: WriterConnection) -> tuple[PaperVenue, ...]:
             if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
                 raise NativePaperFinancialUnavailableError(
                     "PAPER_FINANCIAL_ORIGINAL_WRITER_REQUIRED"
                 )
-            from trader import _diagt as _dg2  # DIAG
-            _L2 = _dg2.L('rexw')  # DIAG
             _NATIVE_FLAT_CHECK_HISTORY(paper, history, writer)
-            _L2.step('flatcheck0')  # DIAG
             _complete_restore_history(history, origin.settings_by_scope)
             origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
             origin.funding.require_source(origin.market, origin.keys)
             hub, bundle = origin.market._hub_required(), origin.market._bundle
-            _L2.step('validate_source')  # DIAG
             venues = []
             for settings, saved in zip(origin.settings_by_scope, history.latest, strict=True):
                 if saved is None or saved.transition.utc_ns > cut.utc_ns:
@@ -4088,7 +4063,6 @@ class NativePaperFinancialSource:
                         "PAPER_FINANCIAL_RESTORE_CHRONOLOGY_REQUIRED"
                     )
                 _NATIVE_FLAT_CHECK_HISTORY(paper, history, writer)
-                _L2.step('flatcheck_loop')  # DIAG
                 venue = PaperVenue(
                     settings,
                     PaperMarket(
@@ -4103,24 +4077,20 @@ class NativePaperFinancialSource:
                     AsyncioWaiter(origin.clock),
                     financial_store=paper,
                 )
-                _L2.step('venue_ctor')  # DIAG
                 _initial_local_state(venue, saved)
                 if _initial_venue_inputs(venue)[8] is not saved:
                     raise NativePaperFinancialUnavailableError(
                         "PAPER_FINANCIAL_RESTORE_ORIGINAL_SAVED_REQUIRED"
                     )
-                _L2.step('initial_local_state')  # DIAG
                 venues.append(venue)
             _NATIVE_FLAT_CHECK_HISTORY(paper, history, writer)
             return tuple(venues)
 
         venues = await paper.owner.run(restore)
-        _L.step('writer_restore')  # DIAG
         _task(self)
         await _core_generation(origin)
         _task(self)
         origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
-        _L.step('coregen_validate')  # DIAG
         for venue, saved in zip(venues, history.latest, strict=True):
             _initial_local_state(venue, saved)
         binding.venues.extend(venues)
@@ -4128,18 +4098,14 @@ class NativePaperFinancialSource:
             binding.venue_inputs[id(venue)] = _initial_venue_inputs(venue)[:8]
         binding.restored_history = history
         binding.restored_cut = cut
-        _L.step('tail')  # DIAG
 
     def check_restored_runtime(
         self, runtime: NativePaperRuntime, repository: NativePaperRiskRepository
     ) -> None:
         """Failure-only final same-history join, before Runtime exposes its owner."""
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('crr')  # DIAG
         origin, binding = _bound(self)
         if binding.runtime() is not runtime:
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_RUNTIME_REQUIRED")
-        _L.step('bound')  # DIAG
         history = binding.restored_history
         if history is None:
             return
@@ -4150,12 +4116,9 @@ class NativePaperFinancialSource:
         # initialisation (measured 4392 ms old here, DIAG-PATH-c0b69cd3-B); the final age check
         # judges a fresh production observation and cut instead, same 4000 ms limit, and the
         # funding period must still be the restored one.
-        _L.step('pre')  # DIAG
         cut = _fresh_restore_cut(origin, binding)
-        _L.step('fresh_cut')  # DIAG
         same_restore_period(restored, cut)
         origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
-        _L.step('period_validate')  # DIAG
         paper = _paper(binding)
         original = PaperRepository._check_native_restored_history
         _complete_restore_history(history, origin.settings_by_scope)
@@ -4165,25 +4128,23 @@ class NativePaperFinancialSource:
             )
 
         def check(writer: WriterConnection) -> None:
-            from trader import _diagt as _dg3  # DIAG
-            _L3 = _dg3.L('crrw')  # DIAG
-            _dg3.mark('outbox', repr(writer.query('SELECT kind, count(*), sum(length(payload_json)) FROM event_outbox GROUP BY kind')))  # DIAG
             origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
-            _L3.step('validate_outbox')  # DIAG
             original(paper, writer, history, repository)
-            _L3.step('original1')  # DIAG
             for venue, saved in zip(binding.venues, history.latest, strict=True):
                 _initial_local_state(venue, saved)
                 if _initial_venue_inputs(venue)[8] is not saved:
                     raise NativePaperFinancialUnavailableError(
                         "PAPER_FINANCIAL_RESTORE_ORIGINAL_SAVED_REQUIRED"
                     )
-            _L3.step('venues')  # DIAG
 
-        _L.step('define')  # DIAG
+        # RESTORE-JOIN-ONCE-IN-JOB-20261122 (measured DIAG-REOPEN2-0d06a6e0-B, trader-test):
+        # this one Writer job took 18325 ms of the 30000 ms start bound on the reopen. It ran
+        # the final join twice (9130 + 8984 ms) with only read-only RAM comparisons between
+        # (SIMPLIFY-SELF-TAMPER-FENCES-20261119: validated once), and outside the publish-job
+        # replay scope, so each of its four root decodes replayed the stored decision context
+        # again (8 full context replays, 12369 ms on the reopen; the same graph snapshot took
+        # 4087 ms here against 1741 ms in the job-scoped restore read). The job has no await.
         paper.owner.call(_in_job_scope(check))
-        _L.step('owner_call_check')  # DIAG
-        _dg.dump('CRR.after_check')  # DIAG
         _bound(self)
 
     async def read_system_origin(
@@ -4974,8 +4935,6 @@ class NativePaperFinancialSource:
             storage,
             storage["_job"],
         )
-        _dgc2 = __import__('trader._diagt').__dict__['_diagt']  # DIAG
-        _dgc2.mark('RS.select_begin')  # DIAG
         task = asyncio.create_task(self._select_startup_owned(pending))
         binding.operating_pending[task] = (
             pending,
@@ -5006,7 +4965,6 @@ class NativePaperFinancialSource:
             pending.revoked = True
             raise
 
-        _dgc2.mark('RS.selected', str(selected))  # DIAG
         # Selection carries no cut or permission. Each unchanged operation reads
         # and validates its actual predecessor again; a race can only refuse.
         if selected == "INITIAL":
@@ -5020,8 +4978,6 @@ class NativePaperFinancialSource:
         _origin, binding = _task(self)
         NativePaperFinancialSource._operating_pending_current(self, pending)
         paper = _paper(binding)
-        from trader import _diagt as _dgm  # DIAG
-        _Lm = _dgm.L('rsm')  # DIAG
         repository = pending.runtime.require_started_repository()
         history = await _NATIVE_FLAT_HISTORY(paper)
         NativePaperFinancialSource._operating_pending_current(self, pending)
@@ -5039,9 +4995,7 @@ class NativePaperFinancialSource:
                 paper, writer, history, repository, deadline_ns=pending.deadline_ns
             )
 
-        _Lm.step('flat_history_root')  # DIAG
         machine, effects, unresolved, _protection = await paper.owner.run(read)
-        _Lm.step('read_job')  # DIAG
         NativePaperFinancialSource._operating_pending_current(self, pending)
         if (
             _financial_root_changed(repository, before)
@@ -5295,13 +5249,9 @@ class NativePaperFinancialSource:
         paper = _paper(binding)
         repository = runtime.require_started_repository()
         NativePaperFinancialSource._operating_pending_current(self, pending)
-        from trader import _diagt as _dgo  # DIAG
-        _Lo = _dgo.L('ror')  # DIAG
         await pending.resources.enter_async_context(repository.admission(RiskBook.PAPER))
-        _Lo.step('admission')  # DIAG
         NativePaperFinancialSource._operating_pending_current(self, pending)
         await _core_generation(origin)
-        _Lo.step('coregen')  # DIAG
         expected_scopes = tuple(row.scope for row in origin.settings_by_scope)
         if tuple(venue.scope for venue in binding.venues) != expected_scopes:
             raise NativePaperFinancialUnavailableError(
@@ -5333,9 +5283,7 @@ class NativePaperFinancialSource:
             )
             return writer, machine, effects, unresolved, protection
 
-        _Lo.step('venues_flat_history_root')  # DIAG
         writer, machine, effects, unresolved, protection = await paper.owner.run(read)
-        _Lo.step('read_job')  # DIAG
         NativePaperFinancialSource._operating_pending_current(self, pending)
         return NativePaperFinancialSource._issue_operating_cut(
             self, pending, history, (writer, machine, effects, unresolved, protection), before
@@ -5360,16 +5308,11 @@ class NativePaperFinancialSource:
         result = None
         error = None
         try:
-            from trader import _diagt as _dgr  # DIAG
-            _Lr = _dgr.L('rop')  # DIAG
             cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
-            _Lr.step('read_cut')  # DIAG
             repository = runtime.require_started_repository()
             NativePaperFinancialSource._operating_pending_current(self, pending)
             result = await repository._restore_operating_async(cut, deadline_ns=pending.deadline_ns)
-            _Lr.step('restore_async')  # DIAG
             NativePaperFinancialSource._operating_pending_current(self, pending)
-            _Lr.step('coregen')  # DIAG
             await _core_generation(origin)
         except BaseException as failure:  # noqa: BLE001 -- Retain the original interrupt/outcome until the actual physical barrier retires.
             error = failure

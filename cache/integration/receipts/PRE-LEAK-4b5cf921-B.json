@@ -1,0 +1,82 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8a5c402a-b54-1/_wf/fix-4b5cf921",
+ "label": "PRE-LEAK-4b5cf921-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-LEAK-4b5cf921-B",
+  "--",
+  "tests/architecture",
+  "tests/contract/transport/test_factory_and_clock.py",
+  "tests/contract/transport/test_lifecycle.py",
+  "tests/contract/transport/test_session.py",
+  "tests/hardening",
+  "tests/support",
+  "tests/unit/service/test_default_paper_bootstrap.py",
+  "tests/unit/service/test_native_paper_financial_source.py",
+  "tests/unit/service/test_native_paper_initial_state.py",
+  "tests/unit/service/test_native_paper_market_clock.py",
+  "tests/unit/service/test_native_paper_order_records.py",
+  "tests/unit/service/test_native_paper_service.py",
+  "tests/unit/service/test_paper_funding.py",
+  "tests/unit/transport/test_fault_mapping.py",
+  "tests/unit/transport/test_paper_funding_provenance.py"
+ ],
+ "before": {
+  "utc": "2026-11-22T19:53:26Z",
+  "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+  "tree": "5228c556086b9a1f7aa10b528cb23f19aafc9b9e",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a64211d34c062dc74b9c6d32bf2040724a0ba79e7beb20764611a92a9945c3f7"
+ },
+ "after": {
+  "utc": "2026-11-22T20:34:59Z",
+  "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+  "tree": "5228c556086b9a1f7aa10b528cb23f19aafc9b9e",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a64211d34c062dc74b9c6d32bf2040724a0ba79e7beb20764611a92a9945c3f7"
+ },
+ "scope": {
+  "base": "f2ed7f20fa",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/contract/transport/test_factory_and_clock.py",
+   "tests/contract/transport/test_lifecycle.py",
+   "tests/contract/transport/test_session.py",
+   "tests/hardening",
+   "tests/support",
+   "tests/unit/service/test_default_paper_bootstrap.py",
+   "tests/unit/service/test_native_paper_financial_source.py",
+   "tests/unit/service/test_native_paper_initial_state.py",
+   "tests/unit/service/test_native_paper_market_clock.py",
+   "tests/unit/service/test_native_paper_order_records.py",
+   "tests/unit/service/test_native_paper_service.py",
+   "tests/unit/service/test_paper_funding.py",
+   "tests/unit/transport/test_fault_mapping.py",
+   "tests/unit/transport/test_paper_funding_provenance.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-bound]",
+  "RED PRE-LEAK-4b5cf921-B: pytest-B: 26 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

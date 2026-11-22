@@ -4422,7 +4422,7 @@ class PaperRepository:
         self._sync(writer, self._financial_scopes)
         # ... which never stays trusted: committed or rolled back, the next sync replays fully,
         # unless the caller confirms this same Writer's FULL committed (its own extension).
-        own = None  # MUTANT M5
+        own = self._trust
         self._trust = None
         current, retired = self._risk_publication, self._financial_cut
         if (

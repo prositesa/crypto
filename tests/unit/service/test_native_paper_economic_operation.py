@@ -27,7 +27,13 @@ from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_re
 from trader.execution.engine import ExecEngine
 from trader.execution.intake import IntentIntake
 from trader.risk.engine import RiskEngine
-from trader.risk.inputs import RepositoryClock, RiskCollector
+from trader.risk.inputs import (
+    OwnedInstruments,
+    RepositoryClock,
+    RiskCollector,
+    SyntheticBrackets,
+    VenueSources,
+)
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_entry as entry_module
@@ -48,6 +54,9 @@ if TYPE_CHECKING:
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
     from trader.store.connection import WriterConnection
+    from trader_domain.candles import Candle, Timeframe
+    from trader_domain.contract_family import SessionGroup
+    from trader_domain.venues import InstrumentKey
 
 initial_inputs = read_cases.initial_inputs
 __all__ = ["initial_inputs"]
@@ -74,6 +83,45 @@ class _UnknownOperating:
         return None
 
 
+class _UnknownVenueReads:
+    """Explicit unknown BINANCE market/status DATA for the configured venue read ports.
+
+    The native PAPER collector refuses a Source2 account of a venue without configured read
+    ports (risk/inputs.py _capture_native_paper), so the venue is configured as production
+    composition does (runtime_inputs/paper_inputs pass VenueSources for BINANCE). Every
+    market and status answer here is unknown (None, no bars): it can never approve ENTRY.
+    """
+
+    def closed_bars(
+        self, _key: InstrumentKey, _timeframe: Timeframe, _limit: int
+    ) -> tuple[Candle, ...]:
+        return ()
+
+    def completeness(self, _key: InstrumentKey, _timeframe: Timeframe) -> None:
+        return None
+
+    async def depth(self, _key: InstrumentKey) -> None:
+        return None
+
+    def segments(self, _group: SessionGroup) -> None:
+        return None
+
+    def as_of_utc_ns(self) -> None:
+        return None
+
+    def quote(self, _key: InstrumentKey) -> None:
+        return None
+
+    def funding(self, _key: InstrumentKey) -> None:
+        return None
+
+    def operating(self, _venue: VenueId) -> None:
+        return None
+
+    def activation(self, _venue: VenueId) -> None:
+        return None
+
+
 @dataclass
 class _Composition:
     case: InitialCase
@@ -94,9 +142,24 @@ async def _actual_owners(
             source = market.hub._store._source_operations._sink
             assert type(source) is BinanceMarketSource
             settings = case.runtime._settings
+            instruments = OwnedInstruments(case.owner.market_source())
+            unknown = _UnknownVenueReads()
             collector = RiskCollector(
                 case.owner,
-                venues={},
+                venues={
+                    VenueId.BINANCE: VenueSources(
+                        account=actor_cases._NoLegacyAccount(),
+                        instruments=instruments,
+                        brackets=SyntheticBrackets(instruments),
+                        fees=active.configured,
+                        candles=unknown,
+                        depth=unknown,
+                        sessions=unknown,
+                        quotes=unknown,
+                        funding=unknown,
+                        status=unknown,
+                    )
+                },
                 operating=_UnknownOperating(),
                 clock=RepositoryClock(case.owner),
                 terms=policy_terms_from_settings(settings),

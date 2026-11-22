@@ -586,6 +586,7 @@ class NativePaperRuntime:
                     self._starting = True
 
                     def restore() -> NativePaperRiskRepository:
+                        __import__("trader._diagt").__dict__["_diagt"].mark("R.restore_start")  # DIAG
                         bootstrap_backend: NativePaperBackend | None = None
                         paper = self._paper
                         if paper is None:
@@ -603,7 +604,9 @@ class NativePaperRuntime:
                                 _CONSTRUCT_CONFIGURATION,
                             )
 
+                            __import__("trader._diagt").__dict__["_diagt"].mark("R.store_opened")  # DIAG
                             self._configuration_load = _CONSTRUCT_CONFIGURATION(self)
+                            __import__("trader._diagt").__dict__["_diagt"].mark("R.configuration_loaded")  # DIAG
                             self.require_current_metadata()
                             # Native-flat only: physical GENESIS belongs to the
                             # original Venue/Repository before original Risk init.
@@ -616,6 +619,7 @@ class NativePaperRuntime:
                                 methods["prepare_runtime"](
                                     self._open_source, self, paper, self._configuration_load
                                 )
+                                __import__("trader._diagt").__dict__["_diagt"].mark("R.prepared_runtime")  # DIAG
                                 # This real binding authenticates only the already
                                 # opened Writer/financial/Clock and original methods.
                                 # Risk, publisher and observed started state remain
@@ -628,8 +632,10 @@ class NativePaperRuntime:
                                 # An observer disappearing never cancels this
                                 # physical coroutine. The same job owns its reap.
                                 physical.result()
+                                __import__("trader._diagt").__dict__["_diagt"].mark("R.bootstrapped")  # DIAG
                                 self.require_current_metadata()
                         paper.initialize_native_risk()
+                        __import__("trader._diagt").__dict__["_diagt"].mark("R.risk_initialized")  # DIAG
                         backend = paper.native_binding()
                         if bootstrap_backend is not None and backend is not bootstrap_backend:
                             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_BOOTSTRAP_BACKEND_REQUIRED")
@@ -646,6 +652,8 @@ class NativePaperRuntime:
                             final_methods["check_restored_runtime"](
                                 self._open_source, self, repository
                             )
+                        __import__("trader._diagt").__dict__["_diagt"].mark("R.checked_restored")  # DIAG
+                        __import__("trader._diagt").__dict__["_diagt"].dump("R.restore_end")  # DIAG
                         self._backend, self.repository = backend, repository
                         repository.bind_publisher(
                             _issue_native_paper_publisher(
@@ -666,9 +674,12 @@ class NativePaperRuntime:
                 elif not self._job.uncollected:
                     return self.require_started_repository()
                 deadline = self._clock.monotonic_ns() + self._report_wait * 1_000_000
+                __import__("trader._diagt").__dict__["_diagt"].mark("R.collect_start", f"wait_ms={self._report_wait}")  # DIAG
                 try:
                     outcome = await self._job.collect(deadline_ns=deadline)
                 except TimeoutError:
+                    __import__("trader._diagt").__dict__["_diagt"].mark("R.collect_timeout")  # DIAG
+                    __import__("trader._diagt").__dict__["_diagt"].dump("R.at_timeout")  # DIAG
                     if self._job.last_error is not None or not self._job.uncollected:
                         self._revoke_exposure()
                         self._begin_retirement()

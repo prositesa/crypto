@@ -526,7 +526,6 @@ def test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph(
             key = await _complete_actual_not_sent(chain)
             return await _actual_completed_s9(active.case, key)
 
-    __import__("trader._diagt").__dict__["_diagt"].track()  # DIAG
     completed = asyncio.run(scenario())
     with system_cases._same_actual_sqlite_store(initial_inputs) as reopened:
         asyncio.run(_reopen_completed_not_sent(reopened, monkeypatch, completed))
@@ -672,7 +671,6 @@ def test_restored_runtime_final_join_runs_once_in_one_replay_job(
             recovered = await _actual_completed_s9(case, key)
             assert recovered.saved == expected.saved
 
-    __import__("trader._diagt").__dict__["_diagt"].track()  # DIAG
     completed, key = asyncio.run(scenario())
     failure: Exception | None = None
     with (

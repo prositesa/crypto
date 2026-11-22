@@ -281,9 +281,7 @@ def paper_root_bytes(root: _Root) -> bytes:
             root.records,
         ),
     )
-    data = _root_bytes(value)
-    decode_paper_root(data)  # MUTANT
-    return data
+    return _root_bytes(value)
 
 
 def restore_paper_root(initial: _Root, data: bytes) -> _Root:

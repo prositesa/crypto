@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3804fca5-b4f-1/_wf/ctrl-fdc40a72",
+ "label": "NATIVE-CTRL-fdc40a72-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "NATIVE-CTRL-fdc40a72-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job"
+ ],
+ "before": {
+  "utc": "2026-11-22T16:38:04Z",
+  "head": "fdc40a724b678a34c97a9b4abd204de4bfeb9580",
+  "tree": "4906e45a5424208142cab4a024b708973890844a",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a1dcbb5f7ffc5941f942df962d3184297875a15aa8ce565ef347e06b3b2f2060"
+ },
+ "after": {
+  "utc": "2026-11-22T16:42:00Z",
+  "head": "fdc40a724b678a34c97a9b4abd204de4bfeb9580",
+  "tree": "4906e45a5424208142cab4a024b708973890844a",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a1dcbb5f7ffc5941f942df962d3184297875a15aa8ce565ef347e06b3b2f2060"
+ },
+ "scope": null,
+ "exit": 0,
+ "result_lines": [
+  "GREEN NATIVE-CTRL-fdc40a72-B: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/NATIVE-CTRL-fdc40a72-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

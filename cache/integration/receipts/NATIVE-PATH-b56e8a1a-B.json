@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3804fca5-b4f-1/_wf/fix-b56e8a1a",
+ "label": "NATIVE-PATH-b56e8a1a-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "NATIVE-PATH-b56e8a1a-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job"
+ ],
+ "before": {
+  "utc": "2026-11-22T16:18:59Z",
+  "head": "b56e8a1a79c333867a0801726992526635a6de7b",
+  "tree": "4906e45a5424208142cab4a024b708973890844a",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a1dcbb5f7ffc5941f942df962d3184297875a15aa8ce565ef347e06b3b2f2060"
+ },
+ "after": {
+  "utc": "2026-11-22T16:27:23Z",
+  "head": "b56e8a1a79c333867a0801726992526635a6de7b",
+  "tree": "4906e45a5424208142cab4a024b708973890844a",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a1dcbb5f7ffc5941f942df962d3184297875a15aa8ce565ef347e06b3b2f2060"
+ },
+ "scope": null,
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+  "  - new pytest error in leg B: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "RED NATIVE-PATH-b56e8a1a-B: router pytest-B: 3 strict finding(s); pytest-B {'error': 1, 'failed': 2, 'passed': 3}; .cache/linux-gate/NATIVE-PATH-b56e8a1a-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

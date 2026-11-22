@@ -30,7 +30,7 @@
   "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
  ],
  "before": {
-  "utc": "2026-11-22T15:42:23Z",
+  "utc": "2026-11-22T15:47:34Z",
   "head": "eec762040c18cccd7389b7213f96e32bbe96b643",
   "tree": "24d602773998f1fd17619dd7682099088034d966",
   "status_porcelain": [],
@@ -38,7 +38,7 @@
   "tracked_index_sha256": "fd2aef65baf67b1f45493b875c100aef4daa70a6d7deeef8e1b019c5f75840f3"
  },
  "after": {
-  "utc": "2026-11-22T15:42:32Z",
+  "utc": "2026-11-22T16:31:06Z",
   "head": "eec762040c18cccd7389b7213f96e32bbe96b643",
   "tree": "24d602773998f1fd17619dd7682099088034d966",
   "status_porcelain": [],
@@ -46,9 +46,14 @@
   "tracked_index_sha256": "fd2aef65baf67b1f45493b875c100aef4daa70a6d7deeef8e1b019c5f75840f3"
  },
  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
- "exit": 3,
+ "exit": 1,
  "result_lines": [
-  "RED infrastructure: the build of trader-linux-test:c4c2f8cdce5c failed (exit 1); see C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-eec76204\\.cache\\linux-gate\\image\\amd64-c4c2f8cdce5c.log"
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "RED PATHNEXT-eec76204-B: pytest-B: 5 finding(s)"
  ],
  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
  "worktree_lock": "locked"

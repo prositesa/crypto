@@ -1193,28 +1193,6 @@ def _system_stage(
     held = stage.inputs.held
     approval = None if held.answer is None else held.answer.approval
     now = owner.clock.monotonic_ns()
-    from trader.risk.memory_store import bound_decision_context as _diag_ctx  # noqa: PLC0415 -- DIAG
-    _diag_binding = getattr(held, "context", None)
-    _diag_then = None if _diag_binding is None else _diag_ctx(_diag_binding)
-    print(  # noqa: T201 -- DIAG (temporary, to be reverted)
-        "DIAG_SYSTEM_STAGE_HASH",
-        {
-            "cleanup": cleanup,
-            "verdict_policy": None if held.answer is None else held.answer.verdict.policy_hash,
-            "inputs_policy": stage.inputs.inputs.policy_hash,
-            "then_policy": None
-            if _diag_then is None
-            else _diag_then.evaluation_policy().policy_hash,
-            "then_agg_none": None
-            if _diag_then is None
-            else getattr(_diag_then.payload, "aggregate", "n/a") is None,
-            "then_dry_run": None if _diag_then is None else _diag_then.evaluation_policy().dry_run,
-            "then_guard_none": None
-            if _diag_then is None
-            else _diag_then.evaluation_policy().guard is None,
-        },
-        flush=True,
-    )
     if (
         approval is None
         or _held(planned, approval) is not held

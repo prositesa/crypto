@@ -250,7 +250,6 @@ class NativePaperProfileInputs:
         identity = (
             data.settings_values
             if held is origin.settings
-            and held.values is origin.values
             and type(origin.values) is MappingProxyType
             else _SETTINGS_VALUE_IDENTITY(held)
         )

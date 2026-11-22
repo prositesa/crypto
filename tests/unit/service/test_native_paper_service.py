@@ -551,6 +551,7 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
         assert vars(store)["_paper"] is None
 
         async def scenario() -> None:
+            __import__("trader._diagt").__dict__["_diagt"].track()  # DIAG
             async with _public(rig, streams, monkeypatch) as (source, parts, wiring):
                 service = NativePaperService(
                     settings,
@@ -617,10 +618,19 @@ def test_default_service_restores_actual_completed_not_sent_from_same_physical_d
                     assert not paper._native_commits
                     assert await service.start() is runtime
                 finally:
-                    await service.close()
+                    __import__("trader._diagt").__dict__["_diagt"].census('before_close')  # DIAG
+                    try:  # DIAG
+                        await service.close()
+                    finally:  # DIAG
+                        __import__("trader._diagt").__dict__["_diagt"].census('after_close')  # DIAG
+                        me = asyncio.current_task()  # DIAG
+                        __import__("trader._diagt").__dict__["_diagt"].mark('tasks_after_close', ' | '.join(t.get_coro().__qualname__ for t in asyncio.all_tasks() if t is not me)[:1500])  # DIAG
                 assert runtime._job.physical_reaped
 
-        asyncio.run(scenario())
+        try:  # DIAG
+            asyncio.run(scenario())
+        finally:  # DIAG
+            __import__("trader._diagt").__dict__["_diagt"].census('after_run')  # DIAG
     finally:
         store.close()
 

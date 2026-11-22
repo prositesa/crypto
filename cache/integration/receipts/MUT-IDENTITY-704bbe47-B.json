@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_14d4a450-994-1/_wf/mut-identity-704bbe47",
+ "label": "MUT-IDENTITY-704bbe47-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-IDENTITY-704bbe47-B",
+  "--",
+  "tests/unit/service/test_paper_profiles.py::test_settings_identity_runs_once_per_immutable_snapshot"
+ ],
+ "before": {
+  "utc": "2026-11-22T18:30:03Z",
+  "head": "704bbe47c3b4e01bb47a5b06059fd5fe6d650b83",
+  "tree": "72850da257dd89ad725859308c38b9e0ee447509",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "d154b964e82e1883e4db4ba52dcb2501ca44c4c33305073ce8319d9e21a97386"
+ },
+ "after": {
+  "utc": "2026-11-22T18:31:37Z",
+  "head": "704bbe47c3b4e01bb47a5b06059fd5fe6d650b83",
+  "tree": "72850da257dd89ad725859308c38b9e0ee447509",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "d154b964e82e1883e4db4ba52dcb2501ca44c4c33305073ce8319d9e21a97386"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_paper_profiles.py::test_settings_identity_runs_once_per_immutable_snapshot",
+  "RED MUT-IDENTITY-704bbe47-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/MUT-IDENTITY-704bbe47-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

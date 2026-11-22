@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_14d4a450-994-1/_wf/mut-recheck-11e496e2",
+ "label": "MUT-RECHECK-11e496e2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-RECHECK-11e496e2-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job"
+ ],
+ "before": {
+  "utc": "2026-11-22T18:27:02Z",
+  "head": "11e496e2488e9c2899f802481620bfede1118084",
+  "tree": "0624caf61877008adb40cdd8204248033b61222d",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "0addabee516184735849f95f201b669b1fb8c6b17bf539205900cd49fa016cf6"
+ },
+ "after": {
+  "utc": "2026-11-22T18:30:01Z",
+  "head": "11e496e2488e9c2899f802481620bfede1118084",
+  "tree": "0624caf61877008adb40cdd8204248033b61222d",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "0addabee516184735849f95f201b669b1fb8c6b17bf539205900cd49fa016cf6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+  "RED MUT-RECHECK-11e496e2-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/MUT-RECHECK-11e496e2-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

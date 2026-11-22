@@ -1,0 +1,55 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a26ffe372f6417caa/_wf/pg-eec76204",
+ "label": "PATHNEXT-eec76204-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PATHNEXT-eec76204-B",
+  "--",
+  "tests/unit/store/test_journal_incremental_after_own_full.py",
+  "tests/unit/store/test_publish_validates_once.py",
+  "tests/unit/store/test_e4_paper.py",
+  "tests/unit/store/test_paper_commit_admission_placement.py",
+  "tests/unit/risk/test_entry_context_once.py",
+  "tests/unit/risk/test_native_paper_entry_kernel.py",
+  "tests/unit/config/test_risk_keys.py",
+  "tests/unit/config/test_export_and_scan.py",
+  "tests/unit/config/test_defaults.py",
+  "tests/unit/config/test_documented_names.py",
+  "tests/unit/ctl/test_native_risk_config_source.py",
+  "tests/unit/ctl/test_paper_config_wiring.py",
+  "tests/unit/ctl/test_risk_engine_wiring.py",
+  "tests/hardening",
+  "tests/architecture",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "before": {
+  "utc": "2026-11-22T15:42:23Z",
+  "head": "eec762040c18cccd7389b7213f96e32bbe96b643",
+  "tree": "24d602773998f1fd17619dd7682099088034d966",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "fd2aef65baf67b1f45493b875c100aef4daa70a6d7deeef8e1b019c5f75840f3"
+ },
+ "after": {
+  "utc": "2026-11-22T15:42:32Z",
+  "head": "eec762040c18cccd7389b7213f96e32bbe96b643",
+  "tree": "24d602773998f1fd17619dd7682099088034d966",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "fd2aef65baf67b1f45493b875c100aef4daa70a6d7deeef8e1b019c5f75840f3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 3,
+ "result_lines": [
+  "RED infrastructure: the build of trader-linux-test:c4c2f8cdce5c failed (exit 1); see C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a26ffe372f6417caa\\_wf\\pg-eec76204\\.cache\\linux-gate\\image\\amd64-c4c2f8cdce5c.log"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

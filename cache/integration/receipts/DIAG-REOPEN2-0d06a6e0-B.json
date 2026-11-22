@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3804fca5-b4f-1/_wf/diag-0d06a6e0",
+ "label": "DIAG-REOPEN2-0d06a6e0-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-REOPEN2-0d06a6e0-B",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph"
+ ],
+ "before": {
+  "utc": "2026-11-22T16:05:59Z",
+  "head": "0d06a6e0ec1882449acfa75d742a7fe7f23b7a08",
+  "tree": "930e236c3322943bf98d8cbd69cd23f56ea55253",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "a4c247fc6d093bcd9bc061a9331dbb5ccd5f7fbaf483df5cb1f78a418109746c"
+ },
+ "after": {
+  "utc": "2026-11-22T16:10:09Z",
+  "head": "0d06a6e0ec1882449acfa75d742a7fe7f23b7a08",
+  "tree": "930e236c3322943bf98d8cbd69cd23f56ea55253",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "a4c247fc6d093bcd9bc061a9331dbb5ccd5f7fbaf483df5cb1f78a418109746c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "RED DIAG-REOPEN2-0d06a6e0-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-REOPEN2-0d06a6e0-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

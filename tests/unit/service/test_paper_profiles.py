@@ -14,7 +14,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from decimal import Decimal
 from pathlib import Path
-from types import CodeType, FunctionType
+from types import CodeType, FunctionType, MappingProxyType
 
 import pytest
 
@@ -144,6 +144,76 @@ def test_actual_mixed_core_configuration_uses_original_value_codecs_without_floa
         plain(0.5)
     with pytest.raises(CanonicalJsonError, match="float"):
         canonical_bytes(0.5)
+
+
+@contextmanager
+def _count_identity_codec_runs() -> Iterator[list[int]]:
+    """Fixed-code counts: full codec passes (registry lookups) inside the identity function."""
+    monitor = sys.monitoring
+    identity = _SETTINGS_VALUE_IDENTITY.__code__
+    lookup = default_registry.__code__
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    depth, runs = [0], [0]
+
+    def started(code: CodeType, _offset: int) -> None:
+        if code is identity:
+            depth[0] += 1
+        elif code is lookup and depth[0]:
+            runs[0] += 1
+
+    def ended(code: CodeType, _offset: int, _value: object) -> None:
+        if code is identity:
+            depth[0] -= 1
+
+    monitor.use_tool_id(tool, "paper-settings-identity-count")
+    try:
+        monitor.register_callback(tool, monitor.events.PY_START, started)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, ended)
+        monitor.register_callback(tool, monitor.events.PY_UNWIND, ended)
+        monitor.set_events(tool, monitor.events.PY_UNWIND)
+        monitor.set_local_events(tool, identity, monitor.events.PY_START | monitor.events.PY_RETURN)
+        monitor.set_local_events(tool, lookup, monitor.events.PY_START)
+        yield runs
+    finally:
+        monitor.set_events(tool, 0)
+        monitor.set_local_events(tool, identity, 0)
+        monitor.set_local_events(tool, lookup, 0)
+        for event in (monitor.events.PY_START, monitor.events.PY_RETURN, monitor.events.PY_UNWIND):
+            monitor.register_callback(tool, event, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+
+
+def test_settings_identity_runs_once_per_immutable_snapshot(tmp_path: Path) -> None:
+    """SETTINGS-IDENTITY-ONCE-20261122 causal control.
+
+    Measured on the default-service reopen (DIAG-SERVICE4-6843ce8f-B, trader-test): 10 identity
+    computations, 5011 ms of the 30000 ms start bound, 7 inside repeated profile-loan checks of
+    the same loaded Settings. Each immutable snapshot is now encoded and codec-checked once; a
+    distinct snapshot with the same values computes its own identity, equal bytes.
+    """
+    world = native_world()
+    configured = row(PAPER_FEE_MAKER_RATE, '"0.0003"')
+    with _core(tmp_path, world.clock, (configured,)) as (settings, store):
+        loan = load_native_paper_profile_inputs(settings, store, deadline_ns=_deadline(world.clock))
+        with _count_identity_codec_runs() as runs:
+            for _ in range(3):
+                loan.check_current(deadline_ns=_deadline(world.clock))
+            checks = runs[0]
+            first = _SETTINGS_VALUE_IDENTITY(settings)
+            second = _SETTINGS_VALUE_IDENTITY(settings)
+            own = runs[0] - checks
+            copied = Settings(
+                settings.bootstrap,
+                MappingProxyType(dict(settings.values)),
+                MappingProxyType(dict(settings.versions)),
+            )
+            fresh = _SETTINGS_VALUE_IDENTITY(copied)
+        assert checks == 0  # The loan's load already encoded its own Settings snapshot.
+        assert own <= 1
+        assert runs[0] - checks - own == 1
+        assert first == second == fresh
 
 
 def test_original_core_load_selects_owned_profile_for_original_venue_core(tmp_path: Path) -> None:

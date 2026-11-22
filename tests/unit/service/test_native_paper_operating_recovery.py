@@ -699,6 +699,66 @@ def test_restored_runtime_final_join_runs_once_in_one_replay_job(
         raise failure
 
 
+def test_restored_startup_selector_read_runs_in_one_replay_job(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """READ-CENSUS-IN-JOB-SCOPE-20261122 control at the startup selector, on the actual reopen.
+
+    Review 2026-11-22: the selector site (_read_startup_mode) had no control; the operating
+    control calls restore_operating_risk directly. Here the original restore_startup_risk on the
+    reopened completed graph reads the selector census, selects OPERATING and reads the operating
+    census; each row runs inside one publish-job replay scope with no decode, no replay and no
+    census recheck. The counts are asserted before any start failure re-raises, its cause.
+    """
+
+    async def scenario() -> _CompletedNotSent:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            actor_cases._controlled_manual_chain(
+                active, initial_inputs, observe_cost=False, bind_economic=True
+            ) as chain,
+        ):
+            key = await _complete_actual_not_sent(chain)
+            return await _actual_completed_s9(active.case, key)
+
+    async def reopen(inputs: InitialInputs, expected: _CompletedNotSent, seen: list[str]) -> None:
+        async with actual_initial_case(
+            inputs, monkeypatch, expected_retained_saved=expected.saved
+        ) as case:
+            assert case.owner.machine_snapshot() == expected.machine
+            calibrated = await case.clock.service.calibrate_adapter()
+            assert calibrated.usable_for_signing
+            deadline = (
+                case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            )
+            with _observe_startup_route(case) as calls:
+                restored = await case.runtime.restore_startup_risk(deadline_ns=deadline)
+            seen.extend(calls)
+            assert len(restored) == 2
+            assert all(state.status is StateStatus.RESTORED for state in restored)
+
+    completed = asyncio.run(scenario())
+    failure: Exception | None = None
+    routes: list[str] = []
+    with (
+        system_cases._same_actual_sqlite_store(initial_inputs) as reopened,
+        _observe_restored_join() as seen,
+    ):
+        try:
+            asyncio.run(reopen(reopened, completed, routes))
+        except Exception as error:  # noqa: BLE001 -- The counts are judged first, then the same failure re-raises.
+            failure = error
+    try:
+        assert routes == ["OPERATING"]
+        # Row 1: the selector census read; row 2: the selected operating census read.
+        assert seen.reads == [[True, 0, 0, 0], [True, 0, 0, 0]]
+    except AssertionError as counted:
+        # The first start error stays the cause of a count failure.
+        raise counted from failure
+    if failure is not None:
+        raise failure
+
+
 _COLD_RECOVERY_ORIGIN = r"""
 import sys
 from trader.recon import recovery

@@ -2490,7 +2490,15 @@ class PaperRiskRepository:
         if not writer.transaction_active:
             raise RepositoryError("PAPER_RISK_CALLER_FULL_TRANSACTION_REQUIRED")
         with nullcontext() if read_check is None else writer.read_budget(read_check):
-            checked = PaperRiskEvent.from_bytes(value.to_bytes())
+            # VALIDATE-ONCE-AT-PUBLISH-20261122 (measured DIAG-DCOMMIT-8cda3c8d-B: this round
+            # trip took 0.34-0.40 s of a decision commit's publish_pending on the router and the
+            # payload's own to_bytes validated the event a fourth time inside the 0.39-0.46 s
+            # audit append): to_bytes strictly validates
+            # every field from its JSON once and gives the canonical bytes; the checked model is
+            # the strict model of exactly those bytes and the payload is read from them. The
+            # durable row is still decoded with its canonical-bytes check when it is replayed.
+            raw = value.to_bytes()
+            checked = PaperRiskEvent.model_validate_json(raw, strict=True)
             rows = writer.query(
                 "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
                 (PAPER_RISK_EVENT_KIND,),
@@ -2512,7 +2520,7 @@ class PaperRiskRepository:
             self._check_audited_records(writer, checked)
             if _head(writer) != self._successor_audit_head(checked):
                 raise AuditIntegrityError("PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY")
-        payload = loads_strict(checked.to_bytes())
+        payload = loads_strict(raw)
         audit = AuditLog(writer, self.owner.clock).append_pending(
             "PAPER_RISK_PUBLICATION", payload, self.context
         )

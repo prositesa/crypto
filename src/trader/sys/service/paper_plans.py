@@ -436,10 +436,6 @@ class NativePaperPlans:
         approval = held.answer.approval
         if _held(owner, approval) is not held:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED")
-        active = _active(owner)
-        if active is None:
-            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED")
-        configuration, view = active
         root, coordinate = owner.repository._root_and_coordinate()
         role = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
         if type(role) is not FunctionType:
@@ -454,6 +450,14 @@ class NativePaperPlans:
         check()
         _check_owners(owner)
         _check_risk(owner.risk)
+        # The configuration is judged on this Task's observation from the setting READ just
+        # taken: the native READ replaces the Task's configuration observation with one at the
+        # current Root. An observation taken before the intake's DECISION FULL is at an older
+        # financial content and never supplies ACTIVE (paper_config capture).
+        active = _active(owner)
+        if active is None:
+            raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED")
+        configuration, view = active
         end = _MONO(owner.source.clock)
         if (
             asyncio.current_task() is not task

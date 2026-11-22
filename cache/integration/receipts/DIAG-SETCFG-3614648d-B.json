@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_1fc2a269-e04-1/_wf/diag-3614648d",
+ "label": "DIAG-SETCFG-3614648d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-SETCFG-3614648d-B",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data"
+ ],
+ "before": {
+  "utc": "2026-11-22T20:49:27Z",
+  "head": "3614648d77259ea5d1f1612fe9f18f97ef02414a",
+  "tree": "b96c292c90cdb4ecff2f77ff5dbf29444b8709c8",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "039a97e32eebeff39fd766abbc3ec113fcda64c37e386a10ad498ddd69c9d5b0"
+ },
+ "after": {
+  "utc": "2026-11-22T20:51:46Z",
+  "head": "3614648d77259ea5d1f1612fe9f18f97ef02414a",
+  "tree": "b96c292c90cdb4ecff2f77ff5dbf29444b8709c8",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "039a97e32eebeff39fd766abbc3ec113fcda64c37e386a10ad498ddd69c9d5b0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data",
+  "RED DIAG-SETCFG-3614648d-B: pytest-B: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

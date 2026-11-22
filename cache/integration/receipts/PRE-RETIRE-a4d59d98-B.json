@@ -1,0 +1,47 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_1fc2a269-e04-2/_wf/W-a4d5",
+ "label": "PRE-RETIRE-a4d59d98-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-RETIRE-a4d59d98-B",
+  "--",
+  "tests/unit/service/test_native_paper_protection.py"
+ ],
+ "before": {
+  "utc": "2026-11-22T20:59:35Z",
+  "head": "a4d59d98581f5674e3e90b9d80d895c129c22b68",
+  "tree": "a378ea9230fa6752c8acf5cda7d6e4deabb36ae9",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "e9df755a0feacd910b4a096284b2d55a91b6cabb384c11a83e00576c8807efe5"
+ },
+ "after": {
+  "utc": "2026-11-22T21:01:33Z",
+  "head": "a4d59d98581f5674e3e90b9d80d895c129c22b68",
+  "tree": "a378ea9230fa6752c8acf5cda7d6e4deabb36ae9",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "e9df755a0feacd910b4a096284b2d55a91b6cabb384c11a83e00576c8807efe5"
+ },
+ "scope": {
+  "base": "4b5cf921a2",
+  "delta": true,
+  "required": [
+   "tests/unit/service/test_native_paper_protection.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes",
+  "  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan",
+  "  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_economic_cleanup_retires_the_protection_witness_after_the_barrier",
+  "RED PRE-RETIRE-a4d59d98-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

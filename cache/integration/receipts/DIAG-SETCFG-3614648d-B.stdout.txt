@@ -1,0 +1,119 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_original_settings_preparation_uses_same_retained_intake_parent ______
+tests/unit/service/test_default_paper_execution.py:661: in test_original_settings_preparation_uses_same_retained_intake_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:634: in scenario
+    outcome = await service.prepare_settings(intent, deadline_ns=deadline)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:806: in prepare_settings
+    return await owner.prepare_settings(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:545: in prepare_settings
+    return await self._retain(self._prepare_settings(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:497: in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:560: in _prepare_settings
+    return await self._settings.prepare(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_settings.py:218: in prepare
+    inputs = await records.begin_settings(intent, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:256: in begin_settings
+    await read(owner.state.plans, intent, deadline_ns=deadline_ns),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_plans.py:451: in setting_inputs
+    raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED")
+E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED
+----------------------------- Captured stdout call -----------------------------
+DIAG_PREPARE_SETTINGS_EVALUATE None RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>
+DIAG_SETTING_HELD {'held_none': False, 'answer_none': False, 'approval_none': True, 'verdict': "intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F' book=<RiskBook.PAPER: 'PAPER'> venue=<ContractVenue.USD_M: 'USD_M'> effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'> decision=<VerdictDecision.REJECTED: 'REJECTED'> reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>) binding_constraint=None approved_quantity=None approved_notional_usd=None approved_notional_fraction=None effective_leverage=None margin_type=None margin_asset=None max_loss_fraction=None worst_case_loss_r=None risk_reward_net=None liq_price_estimate=None liq_distance_fraction=None liq_required_fraction=None cvar_contribution_fraction=None utilization=() limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459' limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'> valid_until_utc_ns=None inputs_hash='7ac3e23f7470974e6143c4aa8e3bb09c6f708734bba54f11a3a8df66397f6464' derived_hash='0c490af82e9417a7f5184b42c83267cb28fb63f0c35bec74a4387536e8b57026' engine_version='p4-r11' dry_run=False reservation_id=None binding_scope=None management_action=None policy_hash='1be5c97cfad22542bbbc01afbab2d6899ebffd5a4e0957f2fe4e98efba9ccfb9' gates=GateReport(codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <RiskCode.NETWORK_DOWN: 'NTC.NETWORK_DOWN'>, <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>, <RiskCode.AI_UNAVAILABLE: 'NTC.AI_UNAVAILABLE'>, <RiskCode.MALFORMED_AI_RESPONSE: 'NTC.MALFORMED_AI_RESPONSE'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))", 'refusal': 'None', 'same_held': None}
+_ test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier _
+tests/unit/service/test_native_paper_market_refresh.py:295: in test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:280: in scenario
+    async with _actual_primary(initial_inputs, monkeypatch) as actual:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:85: in _actual_primary
+    setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_settings.py:218: in prepare
+    inputs = await records.begin_settings(intent, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:256: in begin_settings
+    await read(owner.state.plans, intent, deadline_ns=deadline_ns),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_plans.py:505: in setting_inputs
+    raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED")
+E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED
+----------------------------- Captured stdout call -----------------------------
+DIAG_SETTING_HELD {'held_none': False, 'answer_none': False, 'approval_none': False, 'verdict': "intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F' book=<RiskBook.PAPER: 'PAPER'> venue=<ContractVenue.USD_M: 'USD_M'> effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'> decision=<VerdictDecision.APPROVED: 'APPROVED'> reason_codes=() binding_constraint=None approved_quantity=Decimal('0.001') approved_notional_usd=Decimal('82.76') approved_notional_fraction=Decimal('0.008276') effective_leverage=1 margin_type=<MarginType.ISOLATED: 'ISOLATED'> margin_asset='USDT' max_loss_fraction=Decimal('0.000167427867') worst_case_loss_r=Decimal('0.55809289') risk_reward_net=None liq_price_estimate=None liq_distance_fraction=None liq_required_fraction=Decimal('0.08') cvar_contribution_fraction=None utilization=(LimitUse(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>, used=Decimal('1.67427867'), limit=Decimal('150'), headroom_after=Decimal('148.32572133'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, used=Decimal('82.76'), limit=Decimal('15000'), headroom_after=Decimal('14917.24'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, used=Decimal('82.76'), limit=Decimal('10000'), headroom_after=Decimal('9917.24'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>, used=Decimal('1.67427867'), limit=Decimal('150'), headroom_after=Decimal('148.32572133'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>, used=Decimal('1.67427867'), limit=Decimal('100'), headroom_after=Decimal('98.32572133'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>, used=Decimal('1.67427867'), limit=Decimal('75'), headroom_after=Decimal('73.32572133'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, used=Decimal('37.4489'), limit=Decimal('300'), headroom_after=Decimal('262.5511'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, used=Decimal('37.4489'), limit=Decimal('1200'), headroom_after=Decimal('1162.5511'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>, used=Decimal('82.76'), limit=Decimal('6000'), headroom_after=Decimal('5917.24'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, used=Decimal('82.80138'), limit=Decimal('10000'), headroom_after=Decimal('9917.19862'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, used=Decimal('1'), limit=Decimal('6'), headroom_after=Decimal('5'), binding_scope=<ScopeKind.VENUE: 'VENUE'>)) limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459' limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'> valid_until_utc_ns=1795380724426421502 inputs_hash='17cfd06e9f4eb8700dc6f6c9b4c103a3d5aaf7eae111242e606a51024fb0c971' derived_hash='0c490af82e9417a7f5184b42c83267cb28fb63f0c35bec74a4387536e8b57026' engine_version='p4-r11' dry_run=False reservation_id='rsv_cb5c3d5a1b246710bd42dda9d7a9f81420bb5c21' binding_scope=<ScopeKind.VENUE: 'VENUE'> management_action=None policy_hash='13494297501f8515f48571582544f85ea28270c01ec5606b26f1c987890f5626' gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))", 'refusal': 'None', 'same_held': True}
+DIAG_SETTING_ACTIVE {'cfg_type': 'NativePaperConfigurationOwner', 'closed': False, 'n_obs': 1, 'obs_none': False, 'record_none': False, 'obs_record_is_record': True, 'obs_epoch_is_epoch': True, 'repo_cfg_is_epoch': True, 'same_root': False, 'head_eq': False, 'books_is': False, 'receipts_is': False, 'contexts_is': False, 'records_is': False, 'deadline_left_ms': 28999.138881}
+_____ test_genuine_created_system_origin_is_readonly_current_machine_data ______
+tests/unit/service/test_native_paper_system_journal.py:934: in test_genuine_created_system_origin_is_readonly_current_machine_data
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:895: in scenario
+    await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+src/trader/sys/service/paper_settings.py:218: in prepare
+    inputs = await records.begin_settings(intent, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:256: in begin_settings
+    await read(owner.state.plans, intent, deadline_ns=deadline_ns),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_plans.py:505: in setting_inputs
+    raise NativePaperPlanUnavailableError("PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED")
+E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED
+----------------------------- Captured stdout call -----------------------------
+DIAG_SETTING_HELD {'held_none': False, 'answer_none': False, 'approval_none': False, 'verdict': "intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F' book=<RiskBook.PAPER: 'PAPER'> venue=<ContractVenue.USD_M: 'USD_M'> effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'> decision=<VerdictDecision.APPROVED: 'APPROVED'> reason_codes=() binding_constraint=None approved_quantity=Decimal('0.001') approved_notional_usd=Decimal('82.76') approved_notional_fraction=Decimal('0.008276') effective_leverage=1 margin_type=<MarginType.ISOLATED: 'ISOLATED'> margin_asset='USDT' max_loss_fraction=Decimal('0.000167427867') worst_case_loss_r=Decimal('0.55809289') risk_reward_net=None liq_price_estimate=None liq_distance_fraction=None liq_required_fraction=Decimal('0.08') cvar_contribution_fraction=None utilization=(LimitUse(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>, used=Decimal('1.67427867'), limit=Decimal('150'), headroom_after=Decimal('148.32572133'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, used=Decimal('82.76'), limit=Decimal('15000'), headroom_after=Decimal('14917.24'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, used=Decimal('82.76'), limit=Decimal('10000'), headroom_after=Decimal('9917.24'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>, used=Decimal('1.67427867'), limit=Decimal('150'), headroom_after=Decimal('148.32572133'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>, used=Decimal('1.67427867'), limit=Decimal('100'), headroom_after=Decimal('98.32572133'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>, used=Decimal('1.67427867'), limit=Decimal('75'), headroom_after=Decimal('73.32572133'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, used=Decimal('37.4489'), limit=Decimal('300'), headroom_after=Decimal('262.5511'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>, used=Decimal('37.4489'), limit=Decimal('1200'), headroom_after=Decimal('1162.5511'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>, used=Decimal('82.76'), limit=Decimal('6000'), headroom_after=Decimal('5917.24'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, used=Decimal('82.80138'), limit=Decimal('10000'), headroom_after=Decimal('9917.19862'), binding_scope=<ScopeKind.VENUE: 'VENUE'>), LimitUse(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, used=Decimal('1'), limit=Decimal('6'), headroom_after=Decimal('5'), binding_scope=<ScopeKind.VENUE: 'VENUE'>)) limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459' limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'> valid_until_utc_ns=1795380732605279216 inputs_hash='71bdcc53a64a3b99656f9899915545df6b0058643f187ca13925fdaecc3ad131' derived_hash='0c490af82e9417a7f5184b42c83267cb28fb63f0c35bec74a4387536e8b57026' engine_version='p4-r11' dry_run=False reservation_id='rsv_d6877c18293eb766ed47c84cfdd63aaad3282696' binding_scope=<ScopeKind.VENUE: 'VENUE'> management_action=None policy_hash='4a0087d96b1ef72f3a95b0181e48c8d1f2f10e0c52612be681e6df71d2a28aee' gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))", 'refusal': 'None', 'same_held': True}
+DIAG_SETTING_ACTIVE {'cfg_type': 'NativePaperConfigurationOwner', 'closed': False, 'n_obs': 1, 'obs_none': False, 'record_none': False, 'obs_record_is_record': True, 'obs_epoch_is_epoch': True, 'repo_cfg_is_epoch': True, 'same_root': False, 'head_eq': False, 'books_is': False, 'receipts_is': False, 'contexts_is': False, 'records_is': False, 'deadline_left_ms': 28876.096141}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent
+FAILED tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier
+FAILED tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data
+3 failed in 36.70s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-22T20:49:40.697919+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 393816, "steps": {"snapshot": {"exit": 0, "seconds": 83.2, "tail": "{\"files\": 2630, \"directories\": 203, \"skipped\": 0}", "files": 2630, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 39.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent", "kind": "failed", "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7", "lines": ["E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier", "kind": "failed", "fingerprint": "cc0b623c9b413a0e8253c8a0a0f3a46a15b47338146d63861e17e6b97eeac90b", "lines": ["E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED"]}, {"id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data", "kind": "failed", "fingerprint": "cc0b623c9b413a0e8253c8a0a0f3a46a15b47338146d63861e17e6b97eeac90b", "lines": ["E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTIVE_CONFIGURATION_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier
+  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data
+RED DIAG-SETCFG-3614648d-B: pytest-B: 5 finding(s)

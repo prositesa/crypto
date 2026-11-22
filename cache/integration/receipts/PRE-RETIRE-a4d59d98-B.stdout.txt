@@ -1,0 +1,131 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_protection.py
+......F........F....F                                                    [100%]
+=================================== FAILURES ===================================
+__ test_actual_protection_origin_refuses_missing_primary_fill_without_writes ___
+tests/unit/service/test_native_paper_protection.py:130: in test_actual_protection_origin_refuses_missing_primary_fill_without_writes
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_protection.py:119: in scenario
+    await case.paper.owner.run(
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_protection.py:120: in <lambda>
+    lambda writer: case.paper._read_native_protection_origin(
+src/trader/store/repos/paper.py:3621: in _read_native_protection_origin
+    return _protection_store_operation("capture_protection_origin")(
+src/trader/store/repos/paper_protection.py:315: in capture_protection_origin
+    return _capture_protection_origin(paper, writer, publication_id, event_ordinal)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:514: in _capture_protection_origin
+    origin = _protection_origin_at(paper, writer, publication_id, event_ordinal, current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:368: in _protection_origin_at
+    observed, dispatch = _protection_observation_at(
+src/trader/store/repos/paper_protection.py:332: in _protection_observation_at
+    raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED")
+E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED
+___ test_actual_protection_missing_origin_retires_source_without_issued_loan ___
+tests/unit/service/test_native_paper_protection.py:343: in test_actual_protection_missing_origin_retires_source_without_issued_loan
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_protection.py:334: in scenario
+    await producer.protect_primary(
+src/trader/sys/service/paper_protection.py:247: in protect_primary
+    await asyncio.shield(retained)
+src/trader/sys/service/paper_protection.py:256: in _run
+    origin = await source_module.read_origin(
+src/trader/sys/service/paper_protection_source.py:487: in read_origin
+    result = await paper.owner.run(
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:488: in <lambda>
+    lambda writer: method(
+src/trader/store/repos/paper.py:3621: in _read_native_protection_origin
+    return _protection_store_operation("capture_protection_origin")(
+src/trader/store/repos/paper_protection.py:315: in capture_protection_origin
+    return _capture_protection_origin(paper, writer, publication_id, event_ordinal)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:514: in _capture_protection_origin
+    origin = _protection_origin_at(paper, writer, publication_id, event_ordinal, current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:368: in _protection_origin_at
+    observed, dispatch = _protection_observation_at(
+src/trader/store/repos/paper_protection.py:332: in _protection_observation_at
+    raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED")
+E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED
+_ test_actual_economic_cleanup_retires_the_protection_witness_after_the_barrier _
+tests/unit/service/test_native_paper_protection.py:558: in test_actual_economic_cleanup_retires_the_protection_witness_after_the_barrier
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_protection.py:550: in scenario
+    observed = await currentness._run_setting(actual, currentness._Hooks(at_start=witness))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_economic_currentness.py:191: in _run_setting
+    assert len(observed.operations) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = _Observed(operations=[], outcomes=[], worker=[]).operations
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes
+FAILED tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan
+FAILED tests/unit/service/test_native_paper_protection.py::test_actual_economic_cleanup_retires_the_protection_witness_after_the_barrier
+3 failed, 18 passed in 78.12s (0:01:18)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-22T20:59:38.728953+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 294328, "steps": {"snapshot": {"exit": 0, "seconds": 31.7, "tail": "{\"files\": 2630, \"directories\": 203, \"skipped\": 0}", "files": 2630, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 80.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 18}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes", "kind": "failed", "fingerprint": "55ab047541facd6edd9ef61ffe644751c524a62b1b50b726f2fdba2a0263645c", "lines": ["E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED"]}, {"id": "tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan", "kind": "failed", "fingerprint": "55ab047541facd6edd9ef61ffe644751c524a62b1b50b726f2fdba2a0263645c", "lines": ["E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED"]}, {"id": "tests/unit/service/test_native_paper_protection.py::test_actual_economic_cleanup_retires_the_protection_witness_after_the_barrier", "kind": "failed", "fingerprint": "7ecd76f93725da3d891d6d19d0eb47b8e2d662631188dcde697adc28d6eca9c6", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])", "E    +    where [] = _Observed(operations=[], outcomes=[], worker=[]).operations"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes
+  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan
+  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_economic_cleanup_retires_the_protection_witness_after_the_barrier
+RED PRE-RETIRE-a4d59d98-B: pytest-B: 4 finding(s)

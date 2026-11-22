@@ -2293,6 +2293,7 @@ class PaperRepository:
                 plan_origin_json=None,
             )
             retired: PaperSaved | None = None
+            retired_trust: _Trust | None = None
             with writer.transaction():
                 work.check(caller=False)
                 if (
@@ -2309,8 +2310,10 @@ class PaperRepository:
                     # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the O2 STEP (NOT_SENT or
                     # RESTART_NO_TX2) releases a never-sent reservation; the saved cut drops
                     # its margin in this same FULL unit.
-                    retired, economic, publish_cut = self._retire_reservation_economic(
-                        writer, step, calculated.after.books[RiskBook.PAPER].ledger
+                    retired, economic, publish_cut, retired_trust = (
+                        self._retire_reservation_economic(
+                            writer, step, calculated.after.books[RiskBook.PAPER].ledger
+                        )
                     )
                     value = _after_retired_economic(value, economic, publish_cut)
                 if journal.append_records_pending(writer, value):
@@ -2342,14 +2345,17 @@ class PaperRepository:
                 # past the 30 s job window): as the native work publish does, only this
                 # original Writer's confirmed FULL append extends the verified prefix (no other
                 # connection committed: data_version unchanged) and the sync verifies every new
-                # row once; anything else still replays the whole history.
+                # row once; anything else still replays the whole history. With a retired
+                # reservation the prefix is the one its in-FULL replay verified (NATIVE-PATH-
+                # 4fd07ec8-B: dropping that trust kept the whole-history replay on O2).
                 after = self._fingerprint(writer)
+                reference = retired_trust if retired is not None else trusted
                 if (
-                    still_trusted
-                    and trusted is not None
-                    and trusted.writer() is writer
-                    and trusted.fingerprint == before
-                    and after[1] == before[1]
+                    reference is not None
+                    and (still_trusted or retired is not None)
+                    and reference.writer() is writer
+                    and (retired is not None or reference.fingerprint == before)
+                    and after[1] == reference.fingerprint[1]
                 ):
                     self._trust = _Trust(weakref.ref(writer), after)
                 self._sync(writer, self._financial_scopes)
@@ -3354,8 +3360,10 @@ class PaperRepository:
                         if work._kind is NativePaperWorkKind.EXPIRY:  # noqa: SLF001
                             # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the expired never-sent
                             # reservation leaves the saved cut in this same FULL unit.
-                            retired, economic, publish_cut = self._retire_reservation_economic(
-                                writer, raw, calculated.after.books[RiskBook.PAPER].ledger
+                            retired, economic, publish_cut, _own = (
+                                self._retire_reservation_economic(
+                                    writer, raw, calculated.after.books[RiskBook.PAPER].ledger
+                                )
                             )
                             value = _after_retired_economic(value, economic, publish_cut)
                         sequences = journal.append_records_pending(writer, value)
@@ -4366,7 +4374,7 @@ class PaperRepository:
 
     def _retire_reservation_economic(
         self, writer: WriterConnection, step: bytes, ledger: ReservationLedger
-    ) -> tuple[PaperSaved, PaperRiskPublication, PaperFinancialCut]:
+    ) -> tuple[PaperSaved, PaperRiskPublication, PaperFinancialCut, _Trust | None]:
         """EXPIRY-REPUBLISHES-ECONOMIC-20261122: re-save the economic cut in the FULL unit that
         retires a never-sent reservation (EXPIRED by the expiry work, RELEASED by NOT_SENT).
 
@@ -4412,7 +4420,9 @@ class PaperRepository:
         self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
         self._known.update(known)
         self._sync(writer, self._financial_scopes)
-        # ... which never stays trusted: committed or rolled back, the next sync replays fully.
+        # ... which never stays trusted: committed or rolled back, the next sync replays fully,
+        # unless the caller confirms this same Writer's FULL committed (its own extension).
+        own = self._trust
         self._trust = None
         current, retired = self._risk_publication, self._financial_cut
         if (
@@ -4422,7 +4432,7 @@ class PaperRepository:
             or retired.inputs.reservation_ledger != ledger
         ):
             raise RepositoryConflictError("PAPER_RESERVATION_RETIRED_ECONOMIC_PAIR_REQUIRED")
-        return retired_saved, current, retired
+        return retired_saved, current, retired, own
 
     def _install_retired(self, saved: PaperSaved) -> None:
         """After the FULL commits, the bound venue's installed row follows the retired row."""

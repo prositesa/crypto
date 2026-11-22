@@ -5,8 +5,10 @@ JOURNAL FULL committed 2.6-2.8 s into its Writer job; the post-commit sync then 
 whole history again (29.9-30.6 s, 9 full context replays) and the job missed its 30 s window.
 Like the native work publish, the journal now extends the verified prefix only after this same
 original Writer's own FULL (same Writer, the trust captured before the FULL still installed, the
-pre-FULL fingerprint, data_version unchanged), so the sync verifies only the new rows. RED if the
-extension disappears, loses one of those conditions, or moves after the post-commit sync.
+pre-FULL fingerprint, data_version unchanged), so the sync verifies only the new rows. When the
+FULL retired a never-sent reservation (O2), the reference is the trust its in-FULL replay of its
+own economic rows installed (NATIVE-PATH-4fd07ec8-B: dropping it kept the whole-history replay).
+RED if the extension disappears, loses one of those conditions, or moves after the sync.
 """
 
 from __future__ import annotations
@@ -19,11 +21,11 @@ from trader.store.repos import paper
 
 EXTENSION = "self._trust = _Trust(weakref.ref(writer), after)"
 CONDITIONS = (
-    "still_trusted",
-    "trusted is not None",
-    "trusted.writer() is writer",
-    "trusted.fingerprint == before",
-    "after[1] == before[1]",
+    "reference is not None",
+    "still_trusted or retired is not None",
+    "reference.writer() is writer",
+    "retired is not None or reference.fingerprint == before",
+    "after[1] == reference.fingerprint[1]",
 )
 
 
@@ -64,3 +66,12 @@ def test_the_extension_follows_the_full_and_precedes_the_post_commit_sync() -> N
     post_sync = text.index("self._sync(writer, self._financial_scopes)", extension)
     assert text.index("trusted = self._trust") < full < captured < extension < post_sync
     assert text.count(EXTENSION) == 1
+
+
+def test_the_reference_is_the_retired_in_full_trust_or_the_pre_full_trust() -> None:
+    text = ast.unparse(_journal_publish())
+    assert "reference = retired_trust if retired is not None else trusted" in text
+    retire = textwrap.dedent(inspect.getsource(paper.PaperRepository._retire_reservation_economic))
+    body = ast.unparse(ast.parse(retire))
+    assert body.index("own = self._trust") < body.index("self._trust = None")
+    assert "return (retired_saved, current, retired, own)" in body

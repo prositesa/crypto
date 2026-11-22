@@ -65,6 +65,20 @@ _LATIN1: Final = "latin-1"
 # connection" and not "the peer sent something that is not HTTP". Only the CLASS depends on them;
 # the phase never does. If a release changes the wording the contract suite fails.
 _PEER_CLOSED_MARKERS: Final = ("disconnected", "closed connection", "incomplete")
+# The trace events that open and end the establishment of a connection: the TCP connect and the
+# TLS handshake. Inside them the new stream is held only by a local of the library (anyio's
+# connect_tcp and httpcore2's start_tls), so a cancellation delivered there leaves it open.
+_ESTABLISHMENT_STARTED: Final = frozenset(
+    {"connection.connect_tcp.started", "connection.start_tls.started"}
+)
+_ESTABLISHMENT_ENDED: Final = frozenset(
+    {
+        "connection.connect_tcp.complete",
+        "connection.connect_tcp.failed",
+        "connection.start_tls.complete",
+        "connection.start_tls.failed",
+    }
+)
 
 
 class PhaseTracker:
@@ -74,6 +88,8 @@ class PhaseTracker:
         """Start in CONNECT: nothing has been written."""
         self.phase = FaultPhase.CONNECT
         self.connect_attempts = 0
+        self._establishing = asyncio.Event()  # set while no TCP connect or TLS handshake runs
+        self._establishing.set()
 
     async def on_event(self, name: str, info: Mapping[str, object]) -> None:
         """The ``trace`` extension callback of httpcore: called with the event name and details.
@@ -81,6 +97,10 @@ class PhaseTracker:
         It must be a coroutine function because the asynchronous interface awaits it.
         """
         del info
+        if name in _ESTABLISHMENT_STARTED:
+            self._establishing.clear()
+        elif name in _ESTABLISHMENT_ENDED:
+            self._establishing.set()
         if name == "connection.connect_tcp.started":
             self.connect_attempts += 1
         elif name == "http11.send_request_headers.started":
@@ -97,6 +117,11 @@ class PhaseTracker:
         therefore still leaves the phase at WRITE.
         """
         return self.phase
+
+    async def establishment_settled(self) -> None:
+        """Return once no TCP connect or TLS handshake of this request is running."""
+        while not self._establishing.is_set():
+            await self._establishing.wait()
 
 
 def map_httpx2_exception(
@@ -123,6 +148,43 @@ def _classify_after_connect(exc: BaseException) -> tuple[FaultClass, FaultReason
     if isinstance(exc, httpx2.NetworkError | OSError):
         return classify_stream_error(exc)
     return FaultClass.PROTOCOL, FaultReason.UNEXPECTED_ERROR
+
+
+async def _send_settling_establishment(
+    client: httpx2.AsyncClient, request: httpx2.Request, tracker: PhaseTracker
+) -> httpx2.Response:
+    """``client.send`` of ``request``, never cancelled inside the establishment of its connection.
+
+    anyio's ``connect_tcp`` drops a socket it has already connected when its task is cancelled
+    before it returns (measured DIAG-LEAKOWNER-4c22b653-B: the market marks job, cancelled while
+    its mark poll was in ``connect_tcp``, left the connected socket open until garbage
+    collection), and httpcore2's ``start_tls`` closes its stream only on an ``Exception``. The
+    send therefore runs in its own task: a cancellation or deadline of the caller waits until no
+    connect or handshake runs (each is bounded by the request's connect deadline), then cancels
+    the send, which closes the connection, and is raised unchanged.
+    """
+    sending = asyncio.create_task(client.send(request, stream=True, follow_redirects=False))
+    try:
+        return await asyncio.shield(sending)
+    except BaseException:
+        retiring = asyncio.create_task(_retire_send(sending, tracker))
+        while not retiring.done():
+            # A repeated cancellation of the caller must not leave the send unretired.
+            with suppress(asyncio.CancelledError):
+                await asyncio.shield(retiring)
+        raise
+
+
+async def _retire_send(sending: asyncio.Task[httpx2.Response], tracker: PhaseTracker) -> None:
+    """Cancel ``sending`` outside an establishment, wait for its end, close what it returned."""
+    if not sending.done():
+        await tracker.establishment_settled()
+        sending.cancel()
+    await asyncio.wait((sending,))
+    if sending.cancelled() or sending.exception() is not None:
+        return
+    with suppress(Exception):  # closing must not hide the cause of the retirement
+        await sending.result().aclose()
 
 
 class _Holder:
@@ -325,7 +387,7 @@ class Httpx2Transport:
             timeout=timeout,
             extensions={"trace": tracker.on_event},
         )
-        response = await client.send(request, stream=True, follow_redirects=False)
+        response = await _send_settling_establishment(client, request, tracker)
         try:
             return await self._collect(response, prepared, start_ns)
         finally:

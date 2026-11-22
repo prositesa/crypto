@@ -3955,18 +3955,13 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_FINANCIAL_ORIGINAL_BOOTSTRAP_TASK_REQUIRED"
             )
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('boot')  # DIAG
         binding.task = weakref.ref(cast("asyncio.Task[object]", task))
         paper = _paper(binding)
         try:
             await _core_generation(origin)
-            _L.step('core_generation')  # DIAG
             history = await _NATIVE_FLAT_HISTORY(paper)
-            _L.step('flat_history')  # DIAG
             if _existing_economic_history(history):
                 await self._restore_existing_history(history)
-                _L.step('restore_existing')  # DIAG
                 return
             _pristine_history(history)
             for key in origin.keys:
@@ -4038,8 +4033,6 @@ class NativePaperFinancialSource:
     async def _restore_existing_history(self, history: _NativeFlatHistory) -> None:
         """Restore only the complete original paired history; never issue GENESIS."""
         origin, binding = _task(self)
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('rex')  # DIAG
         paper = _paper(binding)
         _complete_restore_history(history, origin.settings_by_scope)
         for key in origin.keys:
@@ -4049,26 +4042,20 @@ class NativePaperFinancialSource:
                 max_age_ns=origin.max_age_ns,
             )
             _task(self)
-        _L.step('refresh')  # DIAG
         cut = origin.funding.capture(max_age_ns=origin.max_age_ns)
         await _core_generation(origin)
         _task(self)
 
-        _L.step('capture_coregen')  # DIAG
         def restore(writer: WriterConnection) -> tuple[PaperVenue, ...]:
             if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
                 raise NativePaperFinancialUnavailableError(
                     "PAPER_FINANCIAL_ORIGINAL_WRITER_REQUIRED"
                 )
-            from trader import _diagt as _dg2  # DIAG
-            _L2 = _dg2.L('rexw')  # DIAG
             _NATIVE_FLAT_CHECK_HISTORY(paper, history, writer)
-            _L2.step('flatcheck0')  # DIAG
             _complete_restore_history(history, origin.settings_by_scope)
             origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
             origin.funding.require_source(origin.market, origin.keys)
             hub, bundle = origin.market._hub_required(), origin.market._bundle
-            _L2.step('validate_source')  # DIAG
             venues = []
             for settings, saved in zip(origin.settings_by_scope, history.latest, strict=True):
                 if saved is None or saved.transition.utc_ns > cut.utc_ns:
@@ -4076,7 +4063,6 @@ class NativePaperFinancialSource:
                         "PAPER_FINANCIAL_RESTORE_CHRONOLOGY_REQUIRED"
                     )
                 _NATIVE_FLAT_CHECK_HISTORY(paper, history, writer)
-                _L2.step('flatcheck_loop')  # DIAG
                 venue = PaperVenue(
                     settings,
                     PaperMarket(
@@ -4091,24 +4077,20 @@ class NativePaperFinancialSource:
                     AsyncioWaiter(origin.clock),
                     financial_store=paper,
                 )
-                _L2.step('venue_ctor')  # DIAG
                 _initial_local_state(venue, saved)
                 if _initial_venue_inputs(venue)[8] is not saved:
                     raise NativePaperFinancialUnavailableError(
                         "PAPER_FINANCIAL_RESTORE_ORIGINAL_SAVED_REQUIRED"
                     )
-                _L2.step('initial_local_state')  # DIAG
                 venues.append(venue)
             _NATIVE_FLAT_CHECK_HISTORY(paper, history, writer)
             return tuple(venues)
 
         venues = await paper.owner.run(restore)
-        _L.step('writer_restore')  # DIAG
         _task(self)
         await _core_generation(origin)
         _task(self)
         origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
-        _L.step('coregen_validate')  # DIAG
         for venue, saved in zip(venues, history.latest, strict=True):
             _initial_local_state(venue, saved)
         binding.venues.extend(venues)
@@ -4116,18 +4098,14 @@ class NativePaperFinancialSource:
             binding.venue_inputs[id(venue)] = _initial_venue_inputs(venue)[:8]
         binding.restored_history = history
         binding.restored_cut = cut
-        _L.step('tail')  # DIAG
 
     def check_restored_runtime(
         self, runtime: NativePaperRuntime, repository: NativePaperRiskRepository
     ) -> None:
         """Failure-only final same-history join, before Runtime exposes its owner."""
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('crr')  # DIAG
         origin, binding = _bound(self)
         if binding.runtime() is not runtime:
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_RUNTIME_REQUIRED")
-        _L.step('bound')  # DIAG
         history = binding.restored_history
         if history is None:
             return
@@ -4138,12 +4116,9 @@ class NativePaperFinancialSource:
         # initialisation (measured 4392 ms old here, DIAG-PATH-c0b69cd3-B); the final age check
         # judges a fresh production observation and cut instead, same 4000 ms limit, and the
         # funding period must still be the restored one.
-        _L.step('pre')  # DIAG
         cut = _fresh_restore_cut(origin, binding)
-        _L.step('fresh_cut')  # DIAG
         same_restore_period(restored, cut)
         origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
-        _L.step('period_validate')  # DIAG
         paper = _paper(binding)
         original = PaperRepository._check_native_restored_history
         _complete_restore_history(history, origin.settings_by_scope)
@@ -4153,25 +4128,23 @@ class NativePaperFinancialSource:
             )
 
         def check(writer: WriterConnection) -> None:
-            from trader import _diagt as _dg3  # DIAG
-            _L3 = _dg3.L('crrw')  # DIAG
-            _dg3.mark('outbox', repr(writer.query('SELECT kind, count(*), sum(length(payload_json)) FROM event_outbox GROUP BY kind')))  # DIAG
             origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
-            _L3.step('validate_outbox')  # DIAG
             original(paper, writer, history, repository)
-            _L3.step('original1')  # DIAG
             for venue, saved in zip(binding.venues, history.latest, strict=True):
                 _initial_local_state(venue, saved)
                 if _initial_venue_inputs(venue)[8] is not saved:
                     raise NativePaperFinancialUnavailableError(
                         "PAPER_FINANCIAL_RESTORE_ORIGINAL_SAVED_REQUIRED"
                     )
-            _L3.step('venues')  # DIAG
 
-        _L.step('define')  # DIAG
+        # RESTORE-JOIN-ONCE-IN-JOB-20261122 (measured DIAG-REOPEN2-0d06a6e0-B, trader-test):
+        # this one Writer job took 18325 ms of the 30000 ms start bound on the reopen. It ran
+        # the final join twice (9130 + 8984 ms) with only read-only RAM comparisons between
+        # (SIMPLIFY-SELF-TAMPER-FENCES-20261119: validated once), and outside the publish-job
+        # replay scope, so each of its four root decodes replayed the stored decision context
+        # again (8 full context replays, 12369 ms on the reopen; the same graph snapshot took
+        # 4087 ms here against 1741 ms in the job-scoped restore read). The job has no await.
         paper.owner.call(_in_job_scope(check))
-        _L.step('owner_call_check')  # DIAG
-        _dg.dump('CRR.after_check')  # DIAG
         _bound(self)
 
     async def read_system_origin(

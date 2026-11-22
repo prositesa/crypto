@@ -631,7 +631,6 @@ class NativePaperService:
         _service_inputs(self)
 
     async def _start(self) -> NativePaperRuntime | None:  # noqa: C901 -- One original preparation/runtime/S9/activation lifetime; no retry or alternate authority path.
-        __import__("trader._diagt").__dict__["_diagt"].mark("S._start_begin")  # DIAG
         inputs = self._current()
         if self._financial is None:
             if not self._preparation.uncollected:
@@ -646,7 +645,6 @@ class NativePaperService:
             if type(financial) is not NativePaperFinancialSource:
                 raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_SOURCE_REQUIRED")
             self._financial = financial
-        __import__("trader._diagt").__dict__["_diagt"].mark("S.prepared")  # DIAG
         self._current()
         if self._runtime is None:
             self._runtime = _runtime_construct(inputs, self._financial)
@@ -658,10 +656,8 @@ class NativePaperService:
         storage = metadata.storage.__get__(runtime, metadata.runtime.cls)
         if storage.get("_job") is not self._runtime_job:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_JOB_REQUIRED")
-        __import__("trader._diagt").__dict__["_diagt"].mark("S.runtime_start")  # DIAG
         repository = await _runtime_operation(runtime, "start")(runtime)
         self._current()
-        __import__("trader._diagt").__dict__["_diagt"].mark("S.runtime_started", str(repository is None))  # DIAG
         if repository is None:
             return None
         if type(repository) is not NativePaperRiskRepository:
@@ -672,11 +668,9 @@ class NativePaperService:
                 "OwnedClockService", _clock_operation(self._clock, "service")(self._clock)
             )
             await clock_service.calibrate_adapter()
-        __import__("trader._diagt").__dict__["_diagt"].mark("S.clock_calibrated")  # DIAG
         self._current()
         await self._stage_inputs(inputs, runtime, repository)
         self._current()
-        __import__("trader._diagt").__dict__["_diagt"].mark("S.staged")  # DIAG
         try:
             deadline = inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
             await _runtime_operation(runtime, "restore_startup_risk")(runtime, deadline_ns=deadline)
@@ -686,7 +680,6 @@ class NativePaperService:
             # Preserve the original refusal and stored history. No alternate
             # restore, GENESIS, reset, synthetic facts or old approval is issued.
             raise NativePaperServiceRecoveryHeldError(str(failure)) from failure
-        __import__("trader._diagt").__dict__["_diagt"].mark("S.restored")  # DIAG
         self._current()
         configuration = repository.paper_configuration(RiskBook.PAPER)
         if type(configuration) is not NativePaperConfigurationOwner:
@@ -694,8 +687,6 @@ class NativePaperService:
                 "PAPER_SERVICE_ORIGINAL_CONFIGURATION_REQUIRED"
             )
         activated = await configuration.activate_initial_async()
-        __import__("trader._diagt").__dict__["_diagt"].mark("S.activated")  # DIAG
-        __import__("trader._diagt").__dict__["_diagt"].dump("S.end")  # DIAG
         self._current()
         if activated.availability is not PaperConfigAvailability.ACTIVE:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CONFIGURATION_HELD")
@@ -722,8 +713,6 @@ class NativePaperService:
             async with asyncio.timeout(self._report_wait * NS_PER_MS / 1_000_000_000):
                 return await asyncio.shield(task)
         except TimeoutError:
-            __import__("trader._diagt").__dict__["_diagt"].mark("S.start_timeout")  # DIAG
-            __import__("trader._diagt").__dict__["_diagt"].dump("S.at_timeout")  # DIAG
             if task.done():
                 return task.result()
             return None

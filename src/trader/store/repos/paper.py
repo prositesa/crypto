@@ -1407,14 +1407,11 @@ class PaperRepository:
                         or self.financial is not financial
                     ):
                         raise RepositoryError("PAPER_NATIVE_FLAT_COMMITTED_READER_REQUIRED")
-                    from trader import _diagt as _dg  # DIAG
-                    _L = _dg.L('nfh')  # DIAG
                     # This is the SAME original journal binding that initialization
                     # uses; binding DATA early makes an existing risk history visible.
                     if self._risk is None:
                         self.bind_native_risk(PaperRiskRepository(owner))
                     self._sync(writer, self._financial_scopes)
-                    _L.step('bind_sync')  # DIAG
                     if set(self._chains) - self._financial_keys:
                         raise RepositoryConflictError("PAPER_NATIVE_FLAT_UNDECLARED_HISTORY")
                     fingerprint = self._fingerprint(writer)
@@ -1422,13 +1419,11 @@ class PaperRepository:
                         None if (chain := self._chains.get(_scope(scope))) is None else chain.latest
                         for scope in self._financial_scopes
                     )
-                    _L.step('fp_latest')  # DIAG
                     risk = None
                     if self._risk_publication is not None:
                         if self._risk is None or self._financial_cut is None:
                             raise RepositoryError("PAPER_NATIVE_FLAT_RISK_HISTORY_INCOMPLETE")
                         risk = self._risk.capture_source(writer, self._financial_cut)
-                    _L.step('capture_source')  # DIAG
                     if self._fingerprint(writer) != fingerprint:
                         raise RepositoryConflictError("PAPER_NATIVE_FLAT_READ_CHANGED")
                     snapshot = _NativeFlatHistory(
@@ -1438,7 +1433,6 @@ class PaperRepository:
                         weakref.ref(writer),
                         _native_flat_history_bytes(snapshot),
                     )
-                    _L.step('snapshot_bytes')  # DIAG
                     return snapshot
             except NativePaperPrimaryReadDeadlineError:
                 # A cut during capture_source is after _sync; its trust cannot survive.
@@ -1453,8 +1447,6 @@ class PaperRepository:
         self, snapshot: _NativeFlatHistory, writer: WriterConnection
     ) -> None:
         """Authenticate the actual read AND recheck its physical predecessor."""
-        from trader import _diagt as _dg  # DIAG
-        _ds = _dg.now()  # DIAG
         issued = (
             self._native_flat_reads.get(snapshot) if type(snapshot) is _NativeFlatHistory else None
         )
@@ -1467,7 +1459,6 @@ class PaperRepository:
             or self._fingerprint(writer) != snapshot.fingerprint
         ):
             raise RepositoryConflictError("PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED")
-        _dg.acc('flatcheck.total', _ds)  # DIAG
 
     def _check_native_restored_history(
         self,
@@ -1476,8 +1467,6 @@ class PaperRepository:
         repository: NativePaperRiskRepository,
     ) -> None:
         """Join actual restored RAM to the same issued committed startup census."""
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('cnrh')  # DIAG
         _native_system_return_owner(self)
         _journal_repository_definition(repository)
         backend = self._native_backend
@@ -1492,28 +1481,22 @@ class PaperRepository:
             or not self.owner.audit_connection_is_owned(writer)
         ):
             raise RepositoryConflictError("PAPER_NATIVE_RESTORE_ACTUAL_OWNER_REQUIRED")
-        _L.step('owner_checks')  # DIAG
         self._check_native_flat_history(history, writer)
         for scope, saved in zip(history.scopes, history.latest, strict=True):
             chain = self._chains.get(_scope(scope))
             if chain is None or chain.latest is not saved:
                 raise RepositoryConflictError("PAPER_NATIVE_RESTORE_ORIGINAL_SAVED_REQUIRED")
-        _L.step('flat1_chains')  # DIAG
         journal, cut = self._risk, self._financial_cut
         if journal is None or cut is None or history.financial is None or history.risk is None:
             raise RepositoryConflictError("PAPER_NATIVE_RESTORE_COMPLETE_PAIR_REQUIRED")
         raw, digest = journal.restore_snapshot(writer)
-        _L.step('restore_snapshot')  # DIAG
         source = journal.capture_source(writer, cut)
-        _L.step('capture_source')  # DIAG
         machine = self._capture_machine_pending(writer, digest)
-        _L.step('machine_pending')  # DIAG
         for saved in history.latest:
             if saved is not None and any(
                 engine.orders for engine in saved.transition.state.engines
             ):
                 journal.check_primary_core_projection(writer, saved)
-        _L.step('core_projection')  # DIAG
         installed = repository.machine_snapshot()
         if (
             encode_financial(cut) != encode_financial(history.financial)
@@ -1533,9 +1516,7 @@ class PaperRepository:
             )
         ):
             raise RepositoryConflictError("PAPER_NATIVE_RESTORE_FINAL_JOIN_CHANGED")
-        _L.step('final_compare')  # DIAG
         self._check_native_flat_history(history, writer)
-        _L.step('flat2')  # DIAG
 
     def _read_native_operating_recovery(
         self,
@@ -1551,10 +1532,7 @@ class PaperRepository:
         NativePaperProtectionCensus,
     ]:
         """Read the complete original committed census; no effect is acknowledged here."""
-        from trader import _diagt as _dg  # DIAG
-        _L = _dg.L('rnor')  # DIAG
         self._check_native_restored_history(writer, history, repository)
-        _L.step('cnrh')  # DIAG
         journal = self._risk
         if journal is None:
             raise RepositoryConflictError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
@@ -1562,9 +1540,7 @@ class PaperRepository:
         actual = self._capture_machine_pending(writer, journal.current_digest(writer))
         if actual != machine:
             raise RepositoryConflictError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
-        _L.step('machine')  # DIAG
         effects = self._native_primary_effects(writer, machine)
-        _L.step('effects')  # DIAG
         orders = dict(machine.orders)
         states = dict(machine.dispatch_states)
         unresolved = []
@@ -1584,13 +1560,11 @@ class PaperRepository:
                     unresolved.append(key)
             elif state not in {"OUTCOME", "NOT_SENT"}:
                 unresolved.append(key)
-        _L.step('unresolved')  # DIAG
         result = tuple(unresolved)
         protection = cast(
             "NativePaperProtectionCensus",
             self._read_native_protection_census(writer, deadline_ns=deadline_ns),
         )
-        _L.step('protection')  # DIAG
         self._check_native_operating_recovery(
             writer,
             history,
@@ -1600,7 +1574,6 @@ class PaperRepository:
             result,
             protection=(protection, deadline_ns),
         )
-        _L.step('check_operating')  # DIAG
         return machine, effects, result, protection
 
     def _check_native_operating_recovery(
@@ -3607,9 +3580,6 @@ class PaperRepository:
             incremental = self._trusted(writer, fingerprint)
             self._trust = None
             audit = AuditLog(writer, self.owner.clock)
-            from trader import _diagt as _dg  # noqa: PLC0415 DIAG
-
-            _ds = _dg.now()  # DIAG
             if incremental:
                 audit.verify_new()
             else:
@@ -3617,10 +3587,7 @@ class PaperRepository:
                     self._risk.reset_replay(writer)
                 self._reset()
                 audit.verify()
-            _dg.acc("sync.audit_verify_" + str(incremental), _ds)  # DIAG
-            _ds = _dg.now()  # DIAG
             self._consume(writer)
-            _dg.acc("sync.consume_" + str(incremental), _ds)  # DIAG
             for key, chain in self._chains.items():
                 if chain.mirrored:
                     self._verify_changed(writer, chain)
@@ -4098,31 +4065,24 @@ class PaperRepository:
                 raise RepositoryConflictError("PAPER_NATIVE_GENESIS_OWNER_CHANGED")
             if writer.transaction_active:
                 raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
-            from trader import _diagt as _dg  # DIAG
-            _L = _dg.L('init')  # DIAG
             before = self._fingerprint(writer)
             self._sync(writer, self._financial_scopes)
-            _L.step('fp_sync')  # DIAG
             journal, cut = self._risk, self._financial_cut
             if journal is None or cut is None:
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_FINANCIAL_GENESIS_REQUIRED")
             if self._risk_publication is not None:
                 raw, _digest = journal.restore_snapshot(writer)
-                _L.step('restore_snapshot')  # DIAG
                 installed = decode_paper_root(raw).financial.books[0]
-                _L.step('decode')  # DIAG
                 expected_scopes = {RiskScope.of_venue(row.venue) for row in financial.policy.pools}
                 expected_scopes.add(RiskScope.aggregate())
                 if {state.scope for state in installed.states} != expected_scopes:
                     raise RepositoryConflictError(
                         "PAPER_NATIVE_EXISTING_SCOPE_CONFIGURATION_CHANGED"
                     )
-                _L.step('scopes')  # DIAG
                 current = journal.capture_source(writer, cut)
                 if self._fingerprint(writer) != before:
                     self._trust = None
                     raise RepositoryConflictError("PAPER_NATIVE_GENESIS_SOURCE_CHANGED")
-                _L.step('capture_source')  # DIAG
                 return current
             if set(self._chains) != self._financial_keys or any(
                 chain.latest.revision != 1
@@ -4194,22 +4154,16 @@ class PaperRepository:
         def restore(writer: WriterConnection) -> NativePaperRestoreData:
             if writer.transaction_active:
                 raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
-            from trader import _diagt as _dg  # DIAG
-            _L = _dg.L('rnr')  # DIAG
             before = self._fingerprint(writer)
             self._sync(writer, self._financial_scopes)
             if self._risk is None or self._financial_cut is None:
                 raise RepositoryError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
-            _L.step('fp_sync')  # DIAG
             risk, digest = self._risk.restore_snapshot(writer)
-            _L.step('restore_snapshot')  # DIAG
             source = self._risk.capture_source(writer, self._financial_cut)
             if self._fingerprint(writer) != before:
                 self._trust = None
                 raise AuditIntegrityError("PAPER_NATIVE_RESTORE_CAPTURE_CHANGED")
-            _L.step('capture_source_fp')  # DIAG
             machine = self._capture_machine_pending(writer, digest)
-            _L.step('machine')  # DIAG
             return NativePaperRestoreData(risk, source, digest, machine)
 
         return self.owner.call(_in_job_scope(restore))

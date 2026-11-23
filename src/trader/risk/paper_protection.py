@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass
-from types import FunctionType
 from typing import TYPE_CHECKING
 
 from trader.risk.memory_store import InvalidCommit
@@ -16,6 +15,8 @@ from trader_domain.exec_machine import LocalAction, LocalEvidence
 from trader_domain.paper_protection import protection_journal_data
 
 if TYPE_CHECKING:
+    from types import FunctionType
+
     from trader.risk.native_paper import (
         NativePaperMachineSnapshot,
         PaperSystemCalculation,
@@ -33,7 +34,6 @@ class _ProtectionIssuer:
 
 
 _ACTOR: _ProtectionIssuer | None = None
-_PRODUCER: tuple[type[object], dict[str, FunctionType]] | None = None
 
 
 def complete_protection_actor() -> _ProtectionIssuer:
@@ -49,8 +49,6 @@ def complete_protection_actor() -> _ProtectionIssuer:
         "_system_request",
         "_corrected_sample",
         "_system_capture_current",
-        "_system_runtime_metadata",
-        "_system_runtime_storage",
         "_finish_system_capture",
         "_system_outcome_json",
         "_source_stage",
@@ -157,24 +155,3 @@ def prepare_protection_system(
         outcome_json=data.outcome_json,
         applied=applied,
     )
-
-
-def complete_protection_producer() -> object:
-    global _PRODUCER  # noqa: PLW0603 -- Ordinary import-completion registration.
-    module = sys.modules["trader.sys.service.paper_protection"]
-    kind = module.NativePaperProtection
-    # Ordinary discovery supplies callable dispatch; it authenticates no code or class image.
-    operations = {
-        name: value for name, value in vars(module).items() if isinstance(value, FunctionType)
-    }
-    operations.update(
-        (name, value) for name, value in vars(kind).items() if isinstance(value, FunctionType)
-    )
-    _PRODUCER = kind, operations
-    return object()
-
-
-def protection_producer_operations() -> tuple[type[object], dict[str, FunctionType]]:
-    if _PRODUCER is None:
-        raise InvalidCommit("PAPER_PROTECTION_PRODUCER_UNAVAILABLE")
-    return _PRODUCER

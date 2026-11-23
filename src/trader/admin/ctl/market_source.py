@@ -391,7 +391,7 @@ class BinanceMarketSource:
         """
         if not self._ready:
             return None
-        return _CONTRACT_SOURCE_CONTEXT(self)
+        return _contract_source_context(self)
 
     def _check_links(self, hub: MarketHub) -> None:
         """The hub parts share one store/tracker/clock/rest graph; checked once, at bind."""
@@ -2060,15 +2060,6 @@ def _contract_source_context(source: BinanceMarketSource) -> _ContractSourceCont
         stamp,
         _context_current,
     )
-
-
-_CONTRACT_SOURCE_CONTEXT = _contract_source_context
-# SHIM-UNTIL-S17: sys/service/paper_inputs.py (S13) unpacks (function, Code, globals).
-_CONTRACT_SOURCE_CONTEXT_ROLE = (
-    _CONTRACT_SOURCE_CONTEXT,
-    _CONTRACT_SOURCE_CONTEXT.__code__,
-    _CONTRACT_SOURCE_CONTEXT.__globals__,
-)
 
 
 def _contract_price_update(

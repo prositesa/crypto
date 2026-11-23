@@ -2620,6 +2620,17 @@ _SYSTEM_WORK: ContextVar[NativePaperWork | None] = ContextVar(
 )
 
 
+def _system_runtime_owner(captured: object, runtime: object) -> None:
+    """The actor's actual runtime and repository remain the physical execution owner."""
+    system = cast("_NativePaperSystemInput", captured)
+    actor = system.actor()
+    if actor is None:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_ACTOR_REQUIRED")
+    owner = _system_actor_operation("_cleanup_owned", system)(actor)
+    if owner.runtime is not runtime or owner.repository is not system.repository:
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_RUNTIME_REQUIRED")
+
+
 def _system_execution_current(work: NativePaperWork) -> tuple[object, ...]:
     """Actual pending physical execution, never authority from copied Context alone."""
     captured = work._capture  # noqa: SLF001 -- Original issued work/physical execution custody.
@@ -2629,15 +2640,14 @@ def _system_execution_current(work: NativePaperWork) -> tuple[object, ...]:
     runtime, job, future, pool, retained, writer_pool, writer_thread, retained_id, writer_id = cast(
         "tuple[Any, ...]", execution
     )
-    storage = _system_actor_operation("_system_runtime_storage", captured.system)(
-        captured.system, runtime
-    )
+    _system_runtime_owner(captured.system, runtime)
     writer = captured.backend._writer  # noqa: SLF001 -- Original issued work/physical execution custody.
     if (
-        storage.get("_job") is not job
-        or storage.get("_writer") is not writer
+        getattr(runtime, "_job", None) is not job
+        or getattr(runtime, "_writer", None) is not writer
         or getattr(job, "_native", None) is not future
         or getattr(job, "_pool", None) is not pool
+        or future is None
         or future.done()
         or not future.running()
         or getattr(writer, "_executor", None) is not writer_pool
@@ -2660,14 +2670,8 @@ def _bind_system_execution(work: NativePaperWork, runtime: object) -> None:
     captured = work._capture  # noqa: SLF001 -- Original issued work/physical execution custody.
     if captured.kind is not NativePaperWorkKind.SYSTEM or captured.system_execution is not None:
         raise InvalidCommit("PAPER_SYSTEM_EXECUTION_BOUND_ONCE")
-    storage = _system_actor_operation("_system_runtime_storage", captured.system)(
-        captured.system, runtime
-    )
-    metadata = _system_actor_operation("_system_runtime_metadata", captured.system)(captured.system)
-    operation = dict(metadata.runtime.slots).get("_capture_system_execution")
-    if type(operation) is not FunctionType:
-        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_CAPTURE_REQUIRED")
-    execution = operation(runtime)
+    _system_runtime_owner(captured.system, runtime)
+    execution = cast("Any", runtime)._capture_system_execution()  # noqa: SLF001 -- Actual in-flight runtime job.
     if (
         type(execution) is not tuple
         or len(execution)
@@ -2684,7 +2688,7 @@ def _bind_system_execution(work: NativePaperWork, runtime: object) -> None:
                 "writer_id",
             )
         )
-        or storage.get("_job") is not execution[1]
+        or getattr(runtime, "_job", None) is not execution[1]
     ):
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_REQUIRED")
     replacement = replace(captured, system_execution=execution)
@@ -3029,7 +3033,7 @@ class NativePaperWork:
             or captured.operating_execution is not None
         ):
             raise InvalidCommit("PAPER_OPERATING_STATE_EXECUTION_BOUND_ONCE")
-        actual, _metadata, storage, *_rest = _runtime_capture(captured.owner)
+        actual, _metadata, _storage, *_rest = _runtime_capture(captured.owner)
         if actual is not runtime:
             raise InvalidCommit("PAPER_OPERATING_STATE_ORIGINAL_RUNTIME_REQUIRED")
         execution = cast("Any", runtime)._capture_system_execution()  # noqa: SLF001 -- Actual bound runtime job capture.
@@ -3037,7 +3041,7 @@ class NativePaperWork:
             type(execution) is not tuple
             or len(execution) != _SYSTEM_EXECUTION_WIDTH
             or execution[0] is not runtime
-            or storage.get("_job") is not execution[1]
+            or getattr(runtime, "_job", None) is not execution[1]
         ):
             raise InvalidCommit("PAPER_OPERATING_STATE_ORIGINAL_EXECUTION_REQUIRED")
         replacement = replace(captured, operating_execution=execution)
@@ -3058,16 +3062,16 @@ class NativePaperWork:
         runtime, job, future, pool, retained, writer_pool, writer_thread, retained_id, writer_id = (
             cast("tuple[Any, ...]", execution)
         )
-        current = vars(runtime)  # Actual state of the bound in-flight runtime job.
         writer = captured.backend._writer  # noqa: SLF001 -- Same physical Store/Writer.
         if (
-            current.get("_closed") is not False
-            or current.get("repository") is not captured.owner
-            or current.get("_backend") is not captured.backend
-            or current.get("_job") is not job
-            or current.get("_writer") is not writer
+            getattr(runtime, "_closed", None) is not False
+            or getattr(runtime, "repository", None) is not captured.owner
+            or getattr(runtime, "_backend", None) is not captured.backend
+            or getattr(runtime, "_job", None) is not job
+            or getattr(runtime, "_writer", None) is not writer
             or getattr(job, "_native", None) is not future
             or getattr(job, "_pool", None) is not pool
+            or future is None
             or future.done()
             or not future.running()
             or getattr(writer, "_executor", None) is not writer_pool
@@ -4269,7 +4273,6 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:
         ("operation", True),
         ("_home", True),
         ("_native_economic_source_for", False),
-        ("_DECLARE_NATIVE_FLAT_SOURCE", False),
     )
     return _NativePaperIssuer(
         kind,
@@ -4364,8 +4367,6 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
         "_system_ledger_owner",
         "_setting_plan_methods",
         "_setting_source_method",
-        "_system_runtime_metadata",
-        "_system_runtime_storage",
         "_system_recovery_task",
         "_recover_system_created",
         "_system_stage",
@@ -4767,8 +4768,6 @@ def _issue_native_paper_journal_commit(
 # Plain compatibility names for the not-yet-cleaned Sys consumer until S17.
 _NATIVE_PAPER_READ_CLASS = NativePaperRiskRepository
 _NATIVE_PAPER_JOURNAL_CLASS = NativePaperRiskRepository
-_NATIVE_PAPER_READ_ORIGINALS: tuple[tuple[str, FunctionType, object, object], ...] = ()
-_NATIVE_PAPER_JOURNAL_ORIGINALS: tuple[tuple[str, FunctionType, object, object], ...] = ()
 
 
 def _journal_repository_definition(repository: NativePaperRiskRepository) -> None:
@@ -4823,8 +4822,6 @@ def _protection_risk_operation(name: str) -> FunctionType:
         "protection_actor_operation",
         "protection_data_operation",
         "prepare_protection_system",
-        "complete_protection_producer",
-        "protection_producer_operations",
     }:
         raise InvalidCommit("PAPER_PROTECTION_UNKNOWN_RISK_OPERATION")
     return cast("FunctionType", getattr(paper_protection, name))

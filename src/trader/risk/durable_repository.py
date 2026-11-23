@@ -10,8 +10,8 @@ from __future__ import annotations
 from asyncio import Lock as AdmissionLock
 from dataclasses import dataclass
 from threading import Lock
-from types import MappingProxyType, MethodType
-from typing import TYPE_CHECKING, Final
+from types import MappingProxyType
+from typing import TYPE_CHECKING
 
 from trader.risk.clock_source import OwnedClockConfig, _copy_clock_config, _new_clock_snapshot
 from trader.risk.durable_state import (
@@ -111,12 +111,10 @@ type _EntryPublisher = Callable[
     object,
 ]
 
-_STORE_BINDING_SEAL: Final = object()
-
 
 @dataclass(frozen=True, slots=True, init=False)
 class NativeFinancialStore:
-    """Closed native binding, issued only by the actual Store repository.
+    """Actual durable publication operations and their physical Store/Writer.
 
     ``publish``/``publish_entry`` take the parent publication digest and canonical bounded
     steps (``durable_state.encode_step``); ``head`` is that bounded digest of the Store head.
@@ -128,63 +126,34 @@ class NativeFinancialStore:
     _verify: Callable[[], None]
     _publish_entry: _EntryPublisher
     _head: Callable[[], str | None]
-    _seal: object
     _source: object
     _writer: object
-    _operations: tuple[object, object, object, object, object]
 
     def __init__(
         self,
         load: Callable[[], bytes | None],
         publish: Callable[[str | None, bytes], object],
         verify: Callable[[], None],
-        publish_entry: _EntryPublisher | None = None,
-        head: Callable[[], str | None] | None = None,
+        publish_entry: _EntryPublisher,
+        head: Callable[[], str | None],
         *,
-        seal: object,
+        source: object,
+        writer: object,
     ) -> None:
-        if seal is not _STORE_BINDING_SEAL:
-            raise InvalidCommit("native financial Store binding refused")
-        if (
-            not isinstance(load, MethodType)
-            or not isinstance(publish, MethodType)
-            or not isinstance(verify, MethodType)
-            or not isinstance(publish_entry, MethodType)
-            or not isinstance(head, MethodType)
+        for name, value in (
+            ("_load", load),
+            ("_publish", publish),
+            ("_verify", verify),
+            ("_publish_entry", publish_entry),
+            ("_head", head),
+            ("_source", source),
+            ("_writer", writer),
         ):
-            raise InvalidCommit("native financial Store original methods required")
-        object.__setattr__(self, "_load", load)
-        object.__setattr__(self, "_publish", publish)
-        object.__setattr__(self, "_verify", verify)
-        object.__setattr__(self, "_publish_entry", publish_entry)
-        object.__setattr__(self, "_head", head)
-        object.__setattr__(self, "_seal", seal)
-        object.__setattr__(self, "_source", load.__self__)
-        object.__setattr__(self, "_writer", getattr(load.__self__, "owner", None))
-        object.__setattr__(
-            self,
-            "_operations",
-            (
-                load.__func__,
-                publish.__func__,
-                verify.__func__,
-                publish_entry.__func__,
-                head.__func__,
-            ),
-        )
+            object.__setattr__(self, name, value)
 
     def _check(self) -> None:
-        if type(self) is not NativeFinancialStore or self._seal is not _STORE_BINDING_SEAL:
-            raise InvalidCommit("native financial Store binding changed")
         if self._writer is None or getattr(self._source, "owner", None) is not self._writer:
-            raise InvalidCommit("native financial Store original writer changed")
-        for operation, original in zip(
-            (self._load, self._publish, self._verify, self._publish_entry, self._head),
-            self._operations,
-            strict=True,
-        ):
-            if not native_method_matches(operation, self._source, original):
-                raise InvalidCommit("native financial Store original operations changed")
+            raise InvalidCommit("native financial Store writer changed")
         self._verify()
 
     def load_snapshot(self) -> bytes | None:
@@ -230,9 +199,9 @@ class NativeFinancialStore:
 
 
 def native_method_matches(value: object, owner: object, original: object) -> bool:
-    if type(value) is not MethodType:
-        return False
-    return value.__self__ is owner and value.__func__ is original
+    """Temporary callable-shape compatibility for service consumers, without origin checks."""
+    del owner, original
+    return callable(value)
 
 
 def _issue_native_financial_store(
@@ -241,24 +210,13 @@ def _issue_native_financial_store(
     verify: Callable[[], None],
     publish_entry: _EntryPublisher,
     head: Callable[[], str | None],
+    *,
+    source: object,
+    writer: object,
 ) -> NativeFinancialStore:
-    # Static confinement permits this call only in RiskPublicationRepository.native_binding.
-    if (
-        not isinstance(load, MethodType)
-        or not isinstance(publish, MethodType)
-        or not isinstance(verify, MethodType)
-        or not isinstance(publish_entry, MethodType)
-        or not isinstance(head, MethodType)
-    ):
-        raise InvalidCommit("native financial Store methods required")
-    if any(
-        operation.__self__ is not load.__self__
-        for operation in (publish, verify, publish_entry, head)
-    ):
-        raise InvalidCommit("native financial Store methods name different owners")
     verify()
     return NativeFinancialStore(
-        load, publish, verify, publish_entry, head, seal=_STORE_BINDING_SEAL
+        load, publish, verify, publish_entry, head, source=source, writer=writer
     )
 
 
@@ -274,7 +232,6 @@ def _entry_fee_operations(
 
 
 type _OutcomePublisher = Callable[[object, str, tuple[bytes, ...], PreparedFill], object]
-_OUTCOME_BINDING_SEAL: Final = object()
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -285,8 +242,6 @@ class NativeOutcomeStore:
     _verify: Callable[[], None]
     _writer: object
     _source: object
-    _operations: tuple[object, object]
-    _seal: object
 
     def __init__(
         self,
@@ -294,38 +249,21 @@ class NativeOutcomeStore:
         verify: Callable[[], None],
         writer: object,
         *,
-        seal: object,
+        source: object,
     ) -> None:
-        if seal is not _OUTCOME_BINDING_SEAL:
-            raise InvalidCommit("native OMS outcome binding issuer refused")
-        if (
-            type(publish) is not MethodType
-            or type(verify) is not MethodType
-            or publish.__self__ is not verify.__self__
-        ):
-            raise InvalidCommit("native OMS outcome original methods required")
         object.__setattr__(self, "_publish", publish)
         object.__setattr__(self, "_verify", verify)
         object.__setattr__(self, "_writer", writer)
-        object.__setattr__(self, "_source", publish.__self__)
-        object.__setattr__(self, "_operations", (publish.__func__, verify.__func__))
-        object.__setattr__(self, "_seal", seal)
+        object.__setattr__(self, "_source", source)
         self.check(writer)
 
     def check(self, writer: object) -> None:
         if (
-            type(self) is not NativeOutcomeStore
-            or getattr(self, "_seal", None) is not _OUTCOME_BINDING_SEAL
-            or self._writer is not writer
+            self._writer is not writer
             or getattr(self._source, "_owner", None) is not writer
             or getattr(getattr(self._source, "_journal", None), "owner", None) is not writer
         ):
-            raise InvalidCommit("native OMS outcome original writer changed")
-        for operation, original in zip(
-            (self._publish, self._verify), self._operations, strict=True
-        ):
-            if not native_method_matches(operation, self._source, original):
-                raise InvalidCommit("native OMS outcome original operations changed")
+            raise InvalidCommit("native durable outcome writer or Clock binding changed")
         self._verify()
 
     def publish(self, before: str, candidates: tuple[bytes, ...], prepared: PreparedFill) -> None:
@@ -341,15 +279,18 @@ class NativeOutcomeStore:
 
 
 def _issue_native_outcome_store(
-    publish: _OutcomePublisher, verify: Callable[[], None], writer: object
+    publish: _OutcomePublisher,
+    verify: Callable[[], None],
+    writer: object,
+    *,
+    source: object,
 ) -> NativeOutcomeStore:
-    return NativeOutcomeStore(publish, verify, writer, seal=_OUTCOME_BINDING_SEAL)
+    return NativeOutcomeStore(publish, verify, writer, source=source)
 
 
 type _OrderOutcomePublisher = Callable[
     [object, str, tuple[bytes, ...], PreparedOrderOutcome], object
 ]
-_ORDER_OUTCOME_BINDING_SEAL: Final = object()
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -360,8 +301,6 @@ class NativeOrderOutcomeStore:
     _verify: Callable[[], None]
     _writer: object
     _source: object
-    _operations: tuple[object, object]
-    _seal: object
 
     def __init__(
         self,
@@ -369,38 +308,21 @@ class NativeOrderOutcomeStore:
         verify: Callable[[], None],
         writer: object,
         *,
-        seal: object,
+        source: object,
     ) -> None:
-        if seal is not _ORDER_OUTCOME_BINDING_SEAL:
-            raise InvalidCommit("native OMS order outcome binding issuer refused")
-        if (
-            type(publish) is not MethodType
-            or type(verify) is not MethodType
-            or publish.__self__ is not verify.__self__
-        ):
-            raise InvalidCommit("native OMS order outcome original methods required")
         object.__setattr__(self, "_publish", publish)
         object.__setattr__(self, "_verify", verify)
         object.__setattr__(self, "_writer", writer)
-        object.__setattr__(self, "_source", publish.__self__)
-        object.__setattr__(self, "_operations", (publish.__func__, verify.__func__))
-        object.__setattr__(self, "_seal", seal)
+        object.__setattr__(self, "_source", source)
         self.check(writer)
 
     def check(self, writer: object) -> None:
         if (
-            type(self) is not NativeOrderOutcomeStore
-            or getattr(self, "_seal", None) is not _ORDER_OUTCOME_BINDING_SEAL
-            or self._writer is not writer
+            self._writer is not writer
             or getattr(self._source, "_owner", None) is not writer
             or getattr(getattr(self._source, "_journal", None), "owner", None) is not writer
         ):
-            raise InvalidCommit("native OMS order outcome original writer changed")
-        for operation, original in zip(
-            (self._publish, self._verify), self._operations, strict=True
-        ):
-            if not native_method_matches(operation, self._source, original):
-                raise InvalidCommit("native OMS order outcome original operations changed")
+            raise InvalidCommit("native durable outcome writer or Clock binding changed")
         self._verify()
 
     def publish(
@@ -418,21 +340,21 @@ class NativeOrderOutcomeStore:
 
 
 def _issue_native_order_outcome_store(
-    publish: _OrderOutcomePublisher, verify: Callable[[], None], writer: object
+    publish: _OrderOutcomePublisher,
+    verify: Callable[[], None],
+    writer: object,
+    *,
+    source: object,
 ) -> NativeOrderOutcomeStore:
-    return NativeOrderOutcomeStore(publish, verify, writer, seal=_ORDER_OUTCOME_BINDING_SEAL)
-
-
-_RECON_BINDING_SEAL: Final = object()
+    return NativeOrderOutcomeStore(publish, verify, writer, source=source)
 
 
 @dataclass(frozen=True, slots=True, init=False)
 class NativeReconOutcomeStore:
     """One genuine native publisher plus its still-owned captured-pass lease.
 
-    The L0 batch and its hash authenticate neither a read nor restoration. The
-    actual service issuer checks concrete producer identities before issuing this
-    private binding; every effect revalidates its original methods and live lease.
+    Every effect checks the actual Store/Writer and validator Clock association,
+    then revalidates its live captured-pass lease and durable parent.
     """
 
     _publish: Callable[[object, str, tuple[bytes, ...], PreparedReconPublication], object]
@@ -442,8 +364,6 @@ class NativeReconOutcomeStore:
     _writer: object
     _source: object
     _validator_source: object
-    _operations: tuple[object, ...]
-    _seal: object
 
     def __init__(
         self,
@@ -453,50 +373,30 @@ class NativeReconOutcomeStore:
         lease: object,
         writer: object,
         *,
-        seal: object,
+        source: object,
+        validator_source: object,
     ) -> None:
-        if seal is not _RECON_BINDING_SEAL:
-            raise InvalidCommit("native reconciliation binding issuer refused")
-        if (
-            type(publish) is not MethodType
-            or type(verify) is not MethodType
-            or type(validate) is not MethodType
-            or publish.__self__ is not verify.__self__
-        ):
-            raise InvalidCommit("native reconciliation needs original owned methods")
         for name, value in (
             ("_publish", publish),
             ("_verify", verify),
             ("_validate", validate),
             ("_lease", lease),
             ("_writer", writer),
-            ("_source", publish.__self__),
-            ("_validator_source", validate.__self__),
-            ("_operations", (publish.__func__, verify.__func__, validate.__func__)),
-            ("_seal", seal),
+            ("_source", source),
+            ("_validator_source", validator_source),
         ):
             object.__setattr__(self, name, value)
         self._check_binding(writer)
 
     def _check_binding(self, writer: object) -> None:
         if (
-            type(self) is not NativeReconOutcomeStore
-            or getattr(self, "_seal", None) is not _RECON_BINDING_SEAL
-            or self._writer is not writer
+            self._writer is not writer
             or getattr(self._source, "_owner", None) is not writer
             or getattr(getattr(self._source, "_journal", None), "owner", None) is not writer
             or getattr(self._validator_source, "_writer", None) is not writer
             or getattr(self._validator_source, "_clock", None) is not getattr(writer, "clock", None)
         ):
-            raise InvalidCommit("native reconciliation writer or Clock binding changed")
-        for operation, owner, original in zip(
-            (self._publish, self._verify, self._validate),
-            (self._source, self._source, self._validator_source),
-            self._operations,
-            strict=True,
-        ):
-            if not native_method_matches(operation, owner, original):
-                raise InvalidCommit("native reconciliation original operation changed")
+            raise InvalidCommit("native durable outcome writer or Clock binding changed")
 
     def check(self, writer: object, prepared: PreparedReconPublication) -> None:
         self._check_binding(writer)
@@ -524,9 +424,12 @@ def _issue_native_recon_store(
     validate: Callable[[object, PreparedReconPublication], None],
     lease: object,
     writer: object,
+    *,
+    source: object,
+    validator_source: object,
 ) -> NativeReconOutcomeStore:
     return NativeReconOutcomeStore(
-        publish, verify, validate, lease, writer, seal=_RECON_BINDING_SEAL
+        publish, verify, validate, lease, writer, source=source, validator_source=validator_source
     )
 
 

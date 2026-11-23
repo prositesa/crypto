@@ -37,7 +37,6 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
 from queue import Queue
-from types import MethodType
 from typing import Final, Protocol
 
 from trader.adapters.base.face_context import (
@@ -107,23 +106,6 @@ class GateFaceRefusedError(ValueError):
     """Local builder/admission refusal before RPC; it is no remote gate outcome."""
 
 
-_CLIENT_METHODS: Final = tuple(
-    (name, getattr(SignedVenueClient, name))
-    for name in (
-        "write",
-        "_remaining",
-        "_profile",
-        "_admit",
-        "_exchange",
-        "_roundtrip",
-        "_send",
-        "_receive",
-    )
-)
-_CLIENT_CLOSE: Final = SignedVenueClient._close  # noqa: SLF001 -- Capture actual socket retirement.
-_CLIENT_PEER: Final = SignedVenueClient._check_peer  # noqa: SLF001 -- Capture the original native authentication operation.
-
-
 class NativeGateData:
     """One native PRIMARY reply slot, DATA only, with no permission or SQL effect.
 
@@ -133,12 +115,11 @@ class NativeGateData:
     """
 
     def __init__(self, gate: SignedVenueClient, clock: Clock) -> None:
-        if type(gate) is not SignedVenueClient:
+        if not isinstance(gate, SignedVenueClient):
             raise GateFaceRefusedError("TRADE_NATIVE_CHANNEL_REQUIRED")
         self._gate, self.clock = gate, clock
         self._face: object | None = None
         self._signed_slot: Queue[tuple[object, DispatchKey, str, int, str]] | None = None
-        self._original_slot: Queue[tuple[object, DispatchKey, str, int, str]] | None = None
         self._signed_token: object | None = None
         self._profile = gate._profile_source  # noqa: SLF001 -- Bind the actual original channel producers.
         self._lock = gate._live_lock  # noqa: SLF001 -- Bind the actual original channel producers.
@@ -149,25 +130,12 @@ class NativeGateData:
     def _check(self) -> None:
         gate = self._gate
         if (
-            type(self) is not NativeGateData
-            or type(gate) is not SignedVenueClient
-            or self._signed_slot is not self._original_slot
-            or (self._signed_slot is not None and self._signed_slot.maxsize != 1)
+            (self._signed_slot is not None and self._signed_slot.maxsize != 1)
             or gate._clock is not self.clock  # noqa: SLF001 -- SAME native channel Clock.
             or gate._profile_source is not self._profile  # noqa: SLF001 -- Actual producer identity.
             or gate._live_lock is not self._lock  # noqa: SLF001 -- Actual producer identity.
-            or gate._check_peer is not _CLIENT_PEER  # noqa: SLF001 -- Never accept a substituted peer check.
-            or gate._close is not _CLIENT_CLOSE  # noqa: SLF001 -- Preserve actual socket retirement.
         ):
             raise GateFaceRefusedError("TRADE_NATIVE_CHANNEL_CHANGED")
-        for name, original in _CLIENT_METHODS:
-            method = getattr(gate, name)
-            if (
-                type(method) is not MethodType
-                or method.__self__ is not gate
-                or method.__func__ is not original
-            ):
-                raise GateFaceRefusedError("TRADE_NATIVE_CHANNEL_CHANGED")
 
     def bind_signed_channel(
         self, slot: Queue[tuple[object, DispatchKey, str, int, str]], token: object
@@ -181,7 +149,7 @@ class NativeGateData:
             or self._signed_token is not None
         ):
             raise GateFaceRefusedError("TRADE_NATIVE_CHANNEL_BINDING_REFUSED")
-        self._signed_slot = self._original_slot = slot
+        self._signed_slot = slot
         self._signed_token = token
 
     def _begin(self, face: object, key: DispatchKey, wire: WriteRequest) -> None:
@@ -441,23 +409,19 @@ class GateFaceCore:
         self._banned_until_ns: int | None = None
         self._halted = False
         self._native_data: NativeGateData | None = None
-        self._original_data: NativeGateData | None = None
 
     def bind_native_data(self, owner: NativeGateData) -> None:
         """Pre-use composition of the actual channel's one DATA slot."""
         if (
-            type(self) is not GateFaceCore
-            or type(owner) is not NativeGateData
-            or owner._gate is not self._gate  # noqa: SLF001 -- Bind the actual channel owner.
+            owner._gate is not self._gate  # noqa: SLF001 -- Bind the actual channel owner.
             or owner.clock is not self._clock
             or (owner._face is not None and owner._face is not self)  # noqa: SLF001 -- One actual face per slot.
-            or self._native_data is not self._original_data
             or (self._native_data is not None and self._native_data is not owner)
         ):
             raise GateFaceRefusedError("TRADE_NATIVE_DATA_BINDING_REFUSED")
-        owner._check()  # noqa: SLF001 -- Native method/Clock identity.
+        owner._check()  # noqa: SLF001 -- Actual shared channel Clock/resources.
         owner._face = self  # noqa: SLF001 -- One actual face per slot.
-        self._native_data = self._original_data = owner
+        self._native_data = owner
 
     @property
     def scope(self) -> VenueScope:
@@ -637,7 +601,7 @@ class GateFaceCore:
         self, key: DispatchKey, wire: WriteRequest, send_by: int, deadline: int
     ) -> GateOutcome:
         data = self._native_data
-        if data is not self._original_data or self._gate is None:
+        if self._gate is None:
             raise GateFaceRefusedError("TRADE_NATIVE_DATA_BINDING_CHANGED")
         if data is not None and key.purpose is DispatchPurpose.PRIMARY:
             return await data._write(self, key, wire, send_by, deadline)  # noqa: SLF001 -- Original prepared native call only.

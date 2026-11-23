@@ -11,13 +11,11 @@ import weakref
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
-from trader.admin.ctl import virtual_account as _virtual_configuration
 from trader.admin.ctl.virtual_account import (
-    _LOCAL_FUNCTIONS,
-    _LOCAL_METHODS,
     _NativePaperConfiguration,
+    _seed_config,
 )
 from trader.config.keys import default_registry
 from trader.config.rows import ConfigRow
@@ -56,19 +54,11 @@ if TYPE_CHECKING:
 _STARTUP_CALL = _PAPER_PROFILE_STARTUP_CALL
 _GENERATION = _PAPER_PROFILE_CONFIGURATION_GENERATION
 _OBSERVE = _PAPER_PROFILE_OBSERVE_CONFIGURATION
-_LOAD_COMPILER = next(
-    function
-    for kind, name, function in _LOCAL_METHODS
-    if kind is _NativePaperConfiguration and name == "__init__"
-)
 _OPENED_STORE = NativePaperRuntime.require_opened_configuration_store
 _STARTED = NativePaperRuntime.require_started_repository
 _CURRENT_METADATA = NativePaperRuntime.require_current_metadata
 _SOURCE_SEAL = object()
-_PROFILE_SEED = cast(
-    "Callable[[Settings, tuple[ConfigRow, ...], RiskBook], VirtualAccountConfig]",
-    dict(_LOCAL_FUNCTIONS)["_seed_config"],
-)
+_PROFILE_SEED = _seed_config
 
 
 def _settings_value_identity(settings: Settings) -> bytes:
@@ -134,7 +124,6 @@ class NativePaperConfiguration:
             or ExecutionStoreRuntime.startup_call is not _STARTUP_CALL
             or ExecutionStoreRuntime.configuration_generation is not _GENERATION
             or ExecutionStoreRuntime.observe_configuration is not _OBSERVE
-            or _NativePaperConfiguration.__init__ is not _LOAD_COMPILER
         ):
             raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_ORIGINAL_METHOD_CHANGED")
         store = _OPENED_STORE(runtime)
@@ -207,7 +196,6 @@ class NativePaperConfiguration:
             or NativePaperRuntime.require_current_metadata is not _CURRENT_METADATA
             or NativePaperRuntime.require_started_repository is not _STARTED
             or NativePaperRuntime.require_opened_configuration_store is not _OPENED_STORE
-            or _NativePaperConfiguration.__init__ is not _LOAD_COMPILER
             or _OPENED_STORE(origin.runtime) is not origin.store
             or origin.runtime._configuration_load is not self  # noqa: SLF001 -- Exact actual startup return, not an alternate load.
             or origin.compiled.settings is not origin.settings
@@ -238,8 +226,6 @@ class NativePaperConfiguration:
             or NativePaperRuntime.require_current_metadata is not _CURRENT_METADATA
             or NativePaperRuntime.require_opened_configuration_store is not _OPENED_STORE
             or ExecutionStoreRuntime.observe_configuration is not _OBSERVE
-            or _NativePaperConfiguration.__init__ is not _LOAD_COMPILER
-            or _virtual_configuration._seed_config is not _PROFILE_SEED  # noqa: SLF001 -- Current defining-module slot against its original census.
             or _OPENED_STORE(origin.runtime) is not origin.store
             or origin.runtime._configuration_load is not self  # noqa: SLF001 -- Original actual load, never a donated source.
             or origin.compiled.settings is not origin.settings

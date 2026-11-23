@@ -941,7 +941,7 @@ class PaperGuardOwner:
         return self.snapshot()[0]
 
     def _guard_current(
-        self, root: _Root, active: _GuardActive, _unused: object, _slots: tuple[object, ...]
+        self, root: _Root, active: _GuardActive, _unused: object, _slots: tuple[()]
     ) -> bool:
         """The same actual owner, active configuration and financial publication."""
         repository, load = self._repository, self._load
@@ -971,7 +971,7 @@ class PaperGuardOwner:
         ceiling: CeilingView | None,
         facts: GuardFacts | None,
         origin: GuardOrigin | None,
-    ) -> tuple[_GuardActive, None, tuple[object, ...]]:
+    ) -> tuple[_GuardActive, None, tuple[()]]:
         """Match the full declared financial operand to this root's derived facts."""
         if (
             type(ceiling) is not CeilingView

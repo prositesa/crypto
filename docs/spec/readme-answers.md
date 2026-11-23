@@ -2230,3 +2230,7 @@ User 2026-11-23: «مرحلة ٥ بس», then «ابدا ولاتوقف لين �
 ## WAVE-B-AND-START-MARGIN-TO-CODEX-20261123
 
 User 2026-11-23, asked who does simplification wave B (Claude at 98% of its 99% limit, or Claude after the reset): «كوديكس». Codex does wave B now: remove the still-present self-tamper fences together with their tests (SIMPLIFY-SELF-TAMPER-FENCES-20261119), which also removes the risk<->store import cycle and the inherited HYG findings, in stages with their checks. The native start-margin work goes with it: verified checkpoints so startup verifies from the last checkpoint instead of the whole history, and the measured repeated startup work done once; the 30 s bound is not raised.
+
+## CLAUDE-LIMIT-100-20261123
+
+User 2026-11-23: «شيل الحد حدك ١٠٠٪». Supersedes CLAUDE-AT-99-TO-CODEX-20261123 for this week: Claude works until its weekly all-models window is used up (100%), committing and recording every finished piece continuously so nothing is lost when it ends. Phase 5 stays with Codex (P5-FULL-CLOSURE-SOLE-CODEX-20261123, WAVE-B-AND-START-MARGIN-TO-CODEX-20261123); Claude takes only work the user names that does not overlap it (first: router cleanup under CLEAN-AFTER-EVERY-RUN).

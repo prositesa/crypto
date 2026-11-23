@@ -32,7 +32,7 @@ from trader_domain.candles import Timeframe
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_financial import native_paper_projection
-from trader_domain.risk_inputs import ReconciliationStatus
+from trader_domain.risk_inputs import NativePaperSourceV2, ReconciliationStatus
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import InstrumentKey
 
@@ -545,7 +545,7 @@ def test_native_engine_collection_keeps_scope_registration_and_financial_join(
                     paper_inputs.NativePaperInputs.collect.__code__,
                     paper_inputs._RefreshingCollector._capture_native_paper.__code__,
                 ]
-                assert packet.inputs.native_paper is not None
+                assert isinstance(packet.inputs.native_paper, NativePaperSourceV2)
                 assert packet.inputs.native_paper.risk_revision == snapshot.stamp.revision
                 assert packet.inputs.native_paper.risk_audit_head == snapshot.stamp.audit_head
                 assert preview._pending == {}

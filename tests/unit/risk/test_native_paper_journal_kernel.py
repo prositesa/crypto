@@ -164,3 +164,8 @@ def test_journal_replay_cannot_pair_tx2_with_an_o2_financial_release() -> None:
             LocalEvidence(LocalAction.TX2_COMMITTED, 1, 1, record.horizon_local_ns),
             release.step,
         )
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.PAPER.value == "PAPER"

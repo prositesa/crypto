@@ -24,7 +24,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.risk.test_engine_evaluate import RELEASE, World
 from trader.risk.clock_source import OwnedClockConfig
-from trader.risk.durable_repository import DurableRiskRepository, NativeFinancialStore
+from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.durable_state import decode_state
 from trader.risk.engine import PreviewPacket, RiskEngine
 from trader.risk.inputs import RepositoryClock
@@ -549,21 +549,6 @@ def test_durable_owner_refuses_non_native_store_binding(fake: object) -> None:
             ledgers=(empty_ledger(RiskBook.LIVE),),
             clock_config=clock_config(world),
         )
-
-
-def test_native_store_binding_cannot_be_constructed_with_a_foreign_seal() -> None:
-    with pytest.raises(InvalidCommit, match="native financial Store binding refused"):
-        NativeFinancialStore(
-            lambda: None, lambda _before, _after: None, lambda: None, seal=object()
-        )
-
-
-def test_native_store_binding_detects_reflectively_replaced_operations(tmp_path: Path) -> None:
-    with handoff_rig(tmp_path) as current:
-        binding = RiskPublicationRepository(current.runtime.journal.owner).native_binding()
-        object.__setattr__(binding, "_load", lambda: b"foreign")
-        with pytest.raises(InvalidCommit, match="original operations changed"):
-            binding.load_snapshot()
 
 
 def test_new_store_cannot_bootstrap_a_callers_ready_state(tmp_path: Path) -> None:

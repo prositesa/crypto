@@ -371,3 +371,9 @@ def test_native_paper_genesis_is_one_real_full_event_without_revaluing_original_
         assert clock.now_utc_ns() != cut.inputs.utc_ns
     finally:
         owner.close()
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert FINANCIAL_EVENT_KIND == "PAPER_FINANCIAL_V1"
+    assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"

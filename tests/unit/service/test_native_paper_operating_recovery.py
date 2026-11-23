@@ -856,3 +856,8 @@ def test_unknown_inventory_is_never_an_empty_recovery_census(
             assert await physical_census(case) == before
 
     asyncio.run(scenario())
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.PAPER.value == "PAPER"

@@ -81,7 +81,7 @@ def test_hub_and_store_require_an_explicit_writer_without_a_production_default()
 
 
 @pytest.mark.parametrize("donor", [None, object(), "BINANCE"])
-def test_a_caller_cannot_donate_a_backend_or_public_frame(donor: Any) -> None:
+def test_market_source_constructor_rejects_invalid_bundle_data(donor: Any) -> None:
     with pytest.raises((TypeError, ValueError, AttributeError)):
         build_binance_market_source(donor)
 
@@ -158,7 +158,7 @@ def test_diagnostic_writer_is_explicit_fresh_and_never_native_authority() -> Non
     }
 
 
-def test_native_market_binds_to_same_restored_durable_root_without_donating_frames(
+def test_native_market_binds_to_same_restored_durable_root(
     tmp_path: "Path",
 ) -> None:
 

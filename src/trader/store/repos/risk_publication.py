@@ -255,7 +255,7 @@ class RiskPublicationRepository:
             self.publish_entry,
             self.head_digest,
         )
-        return _issue_native_financial_store(*methods)
+        return _issue_native_financial_store(*methods, source=self, writer=self.owner)
 
     def _cached(self, writer: WriterConnection) -> _Verified | None:
         """This writer's last verified head, only while its committed row is unchanged."""

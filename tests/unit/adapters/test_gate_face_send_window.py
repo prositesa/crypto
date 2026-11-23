@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Final
 
 import pytest
 
+from trader_domain.risk_codes import RiskCode
+
 if TYPE_CHECKING:
     from pathlib import Path
 
@@ -747,3 +749,9 @@ def _root_native_gate_data_cases(scratch: object) -> dict[str, object]:
         "phase_accepted": False,
         "guard_or_factory_accepted": False,
     }
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    riskcode_calc_failure: str = RiskCode.CALC_FAILURE
+    assert riskcode_calc_failure == "RISK.CALC_FAILURE"

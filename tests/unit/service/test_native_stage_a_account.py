@@ -128,3 +128,8 @@ def test_native_stage_a_uses_actual_read_and_keeps_task_root_epoch_and_deadline_
                     configured.read_account_keys(root)
 
     run_async(scenario())
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.PAPER.value == "PAPER"

@@ -1027,7 +1027,7 @@ def test_native_surviving_intents_read_is_owned_off_loop_until_writer_retires(  
 
 
 @pytest.mark.parametrize("foreign_client", [False, True])
-def test_native_protection_refuses_donated_cover_without_committed_plan_origin(
+def test_native_protection_refuses_cover_without_committed_plan_origin(
     tmp_path: Path, *, foreign_client: bool
 ) -> None:
     """Actual Store refusal; the donated simulation cover is DATA, not restoration."""

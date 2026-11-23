@@ -237,3 +237,8 @@ def test_unowned_legacy_engine_keeps_original_collection_without_native_financia
         _unchanged(before, repository, clock, time_source)
 
     run_async(scenario())
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.PAPER.value == "PAPER"

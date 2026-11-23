@@ -555,8 +555,8 @@ def check_checkpoint(
         )
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_CLOSED_CHECKPOINT_REQUIRED")
-    current = paper._risk_publication
-    if current is None:
+    journal, current = paper._risk, paper._risk_publication
+    if journal is None or current is None:
         raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
     origin = _protection_origin_at(
         paper,
@@ -564,7 +564,7 @@ def check_checkpoint(
         payload["primary_publication_id"],
         payload["event_ordinal"],
         current,
-        at_sequence=paper._risk._event(writer, payload["source_publication_id"]).sequence,
+        at_sequence=journal._event(writer, payload["source_publication_id"]).sequence,
         source_publication_id=payload["source_publication_id"],
     )
     raw = payload["cover_json"].encode("ascii")
@@ -1196,9 +1196,12 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
     with writer.read_budget(budget):
         paper._sync(writer, paper._financial_scopes)
         origin = check_checkpoint(paper, writer, payload)
-        image = _checkpoint_image(paper, writer, payload["cover_json"].encode("ascii"))
-        current = paper._risk_publication
-        if current is None:
+        cover_json = payload.get("cover_json")
+        if type(cover_json) is not str:
+            raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_FIELDS_CHANGED")
+        image = _checkpoint_image(paper, writer, cover_json.encode("ascii"))
+        journal, current = paper._risk, paper._risk_publication
+        if journal is None or current is None:
             raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
         previous = latest_checkpoint(paper, writer, origin)
         if payload["previous_cover_sha256"] != (None if previous is None else previous[0]):
@@ -1221,7 +1224,7 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
             writer, paper.owner.clock, context, PROTECTION_CHECKPOINT_KIND, payload, audit.sequence
         )
         with writer.read_budget(budget):
-            checkpoint = paper._risk._event(writer, checkpoint_id)
+            checkpoint = journal._event(writer, checkpoint_id)
             processing = _checkpoint_saved(paper, writer, checkpoint, image.trade.scope)
             closure = checkpoint_completion_candidate(
                 paper, writer, checkpoint, image, origin, processing
@@ -1235,7 +1238,7 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
             ):
                 raise RepositoryConflictError("PAPER_PROTECTION_TERMINAL_CONSUMPTION_REQUIRED")
             if closure is not None:
-                debt = paper._risk._event(writer, closure.origin.publication_id)
+                debt = journal._event(writer, closure.origin.publication_id)
                 value = PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
                 proof = ProtectionEffectProof(checkpoint, closure.saved.event_id, closure.rule)
                 expected = derive_primary_effect_completion_v2(
@@ -1253,7 +1256,7 @@ def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/eff
             )
         if expected is not None:
             effect_payload = loads_strict(expected.to_bytes())
-            effect_context = paper._risk.context
+            effect_context = journal.context
             effect_audit = AuditLog(writer, paper.owner.clock).append_pending(
                 PAPER_PRIMARY_EFFECT_COMPLETION_V2_ACTION, effect_payload, effect_context
             )
@@ -1551,13 +1554,18 @@ def completion_proof(
         return None
     value = PaperPrimaryEffectCompletionV2.from_bytes(canonical_bytes(row.payload))
     discharges = loads_strict(value.discharges_json.encode("ascii"))
+    if not isinstance(discharges, list):
+        raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_DISCHARGES_REQUIRED")
     refs = [item for item in discharges if isinstance(item, dict) and "checkpoint_event_id" in item]
     if not refs:
         return None
     if any(item != refs[0] for item in refs):
         raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_CHECKPOINT_CHANGED")
     data = refs[0]
-    checkpoint = paper._risk._event(writer, data["checkpoint_event_id"])
+    journal = paper._risk
+    if journal is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+    checkpoint = journal._event(writer, data["checkpoint_event_id"])
     if (
         checkpoint.sequence >= row.sequence
         or checkpoint.audit_sequence >= row.audit_sequence
@@ -1629,7 +1637,10 @@ def consume_delivery(paper: PaperRepository, writer: WriterConnection, row: Outb
         )
     ]:
         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_AUDIT_OWNER_CHANGED")
-    checkpoint = paper._risk._event(writer, payload["checkpoint_event_id"])
+    journal = paper._risk
+    if journal is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+    checkpoint = journal._event(writer, payload["checkpoint_event_id"])
     saved = _saved_id(paper, writer, payload["transition_event_id"])
     ordinal = payload["event_ordinal"]
     if (
@@ -1639,17 +1650,18 @@ def consume_delivery(paper: PaperRepository, writer: WriterConnection, row: Outb
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_CAUSAL_ORDER_CHANGED")
     event = _delivery_event(saved, ordinal)
-    received = TypeAdapter(AlgoEvent | OrderEvent).validate_json(
-        payload["received_event_json"], strict=True
-    )
+    adapter: TypeAdapter[AlgoEvent | OrderEvent] = TypeAdapter(AlgoEvent | OrderEvent)
+    received = adapter.validate_json(payload["received_event_json"], strict=True)
     if (
         canonical_bytes(loads_strict(payload["received_event_json"].encode("ascii")))
         != payload["received_event_json"].encode("ascii")
         or received.stamp.received_mono_ns >= payload["deadline_mono_ns"]
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_CANONICAL_HORIZON_REQUIRED")
-    original_body = loads_strict(TypeAdapter(AlgoEvent | OrderEvent).dump_json(event))
-    received_body = loads_strict(TypeAdapter(AlgoEvent | OrderEvent).dump_json(received))
+    original_body = loads_strict(adapter.dump_json(event))
+    received_body = loads_strict(adapter.dump_json(received))
+    if not isinstance(original_body, dict) or not isinstance(received_body, dict):
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_RECEIVED_BODY_CHANGED")
     original_stamp, received_stamp = original_body.pop("stamp"), received_body.pop("stamp")
     if (
         original_body != received_body
@@ -1682,6 +1694,18 @@ def consume_delivery(paper: PaperRepository, writer: WriterConnection, row: Outb
     _check_delivery_prefix(paper, writer, row, saved, ordinal)
 
 
+def _delivery_cursor_through(
+    paper: PaperRepository, writer: WriterConnection, consumer: str, audit_sequence: object
+) -> int:
+    if type(audit_sequence) is not int:
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_CURSOR_AUDIT_CHANGED")
+    cursor = AuditLog(writer, paper.owner.clock).payload(audit_sequence)
+    through = cursor.get("through")
+    if cursor.get("consumer") != consumer or type(through) is not int:
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_CURSOR_AUDIT_CHANGED")
+    return through
+
+
 def _check_delivery_prefix(
     paper: PaperRepository,
     writer: WriterConnection,
@@ -1690,6 +1714,9 @@ def _check_delivery_prefix(
     ordinal: int,
 ) -> None:
     payload = row.payload
+    current = paper._risk_publication
+    if current is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
     from trader.store.repos.paper import _scope  # noqa: PLC0415 -- Exact original durable cursor grammar.
 
     consumer = "paper-events:" + _scope(saved.transition.scope)
@@ -1702,10 +1729,7 @@ def _check_delivery_prefix(
         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_CURSOR_PARENT_CHANGED")
     through = 0
     if cursors:
-        cursor = AuditLog(writer, paper.owner.clock).payload(cursors[0][0])
-        if cursor.get("consumer") != consumer or type(cursor.get("through")) is not int:
-            raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_CURSOR_AUDIT_CHANGED")
-        through = cursor["through"]
+        through = _delivery_cursor_through(paper, writer, consumer, cursors[0][0])
     if through >= saved.sequence:
         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_ALREADY_ACKNOWLEDGED")
     # Only the unacknowledged Saved suffix is inspected; older consumed history is not rescanned.
@@ -1729,7 +1753,7 @@ def _check_delivery_prefix(
                     DispatchRecord.from_body(loads_strict(body.encode("ascii"))).client_id
                     == prior.client_id
                     and key.purpose is DispatchPurpose.PRIMARY
-                    for key, body in read_items(writer, paper._risk_publication.machine.dispatches)
+                    for key, body in read_items(writer, current.machine.dispatches)
                 )
                 if primary:
                     receipts = writer.query(

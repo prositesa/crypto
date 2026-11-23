@@ -1003,3 +1003,11 @@ def test_pure_replay_set_check_refuses_a_second_row_for_one_publication(model: _
                 malformed,  # type: ignore[arg-type]
                 head_sequence=debt.sequence,
             )
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"
+    assert RiskBook.PAPER.value == "PAPER"
+    assert ReservationEventKind.TERMINAL.value == "TERMINAL"
+    assert ReservationEventKind.UNKNOWN.value == "UNKNOWN"

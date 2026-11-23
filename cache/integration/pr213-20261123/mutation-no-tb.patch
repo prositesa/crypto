@@ -1,0 +1,11 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 041c9fbe1b..220a0fde54 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -828,7 +828,7 @@ def leg_command(
+     return [
+         python, "-m", "pytest", "-p", PLUGIN_MODULE, REPORT_OPTION, report,
+         f"--basetemp={scratch}/basetemp", "--continue-on-collection-errors", *ASSERTION_DETAIL,
+-        SHORT_TRACEBACK, "-q", *extra,
++        "-q", *extra,
+     ]  # fmt: skip

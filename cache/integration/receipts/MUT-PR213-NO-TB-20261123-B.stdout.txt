@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_prints_short_tracebacks_without_argument_reprs
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_the_pytest_command_records_every_outcome_and_runs_every_module ______
+tests/unit/scaffold/test_linux_gate.py:217: in test_the_pytest_command_records_every_outcome_and_runs_every_module
+    assert [arg for arg in command if arg.startswith("--tb")] == ["--tb=short"]
+E   AssertionError: assert [] == ['--tb=short']
+E     
+E     Right contains one more item: '--tb=short'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     '--tb=short',
+E     - ]
+_______ test_a_router_leg_prints_short_tracebacks_without_argument_reprs _______
+tests/unit/scaffold/test_linux_gate_router.py:229: in test_a_router_leg_prints_short_tracebacks_without_argument_reprs
+    assert [arg for arg in command if arg.startswith("--tb")] == ["--tb=short"]
+E   AssertionError: assert [] == ['--tb=short']
+E     
+E     Right contains one more item: '--tb=short'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     '--tb=short',
+E     - ]
+----------------------------- Captured stdout call -----------------------------
+===== pytest-A: /data/test-venv/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /data/s/A/report-pytest-A.json --basetemp=/data/s/A/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/x.py
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_prints_short_tracebacks_without_argument_reprs
+2 failed in 0.54s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-23T17:29:52.449039+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93584, "steps": {"snapshot": {"exit": 0, "seconds": 60.2, "tail": "{\"files\": 2492, \"directories\": 205, \"skipped\": 0}", "files": 2492, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module", "kind": "failed", "fingerprint": "f70a083a402d6e44865fcf9b406d1c9ceec881c947cd443f04d3807f5578c0d5", "lines": ["E   AssertionError: assert [] == ['--tb=short']", "E", "E     Right contains one more item: '--tb=short'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     '--tb=short',", "E     - ]"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_prints_short_tracebacks_without_argument_reprs", "kind": "failed", "fingerprint": "f70a083a402d6e44865fcf9b406d1c9ceec881c947cd443f04d3807f5578c0d5", "lines": ["E   AssertionError: assert [] == ['--tb=short']", "E", "E     Right contains one more item: '--tb=short'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     '--tb=short',", "E     - ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_prints_short_tracebacks_without_argument_reprs
+RED MUT-PR213-NO-TB-20261123-B: pytest-B: 4 finding(s)

@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-codex\\pr213-mut-no-tb",
+ "label": "MUT-PR213-NO-TB-20261123-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-PR213-NO-TB-20261123-B",
+  "--",
+  "--tb=short",
+  "tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module",
+  "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_prints_short_tracebacks_without_argument_reprs"
+ ],
+ "before": {
+  "utc": "2026-11-23T17:29:47Z",
+  "head": "3f810ced90184951df134349db493dfad3904726",
+  "tree": "d7030338082e1eac709813095459d5de27adcc12",
+  "status_porcelain": [],
+  "tracked_files": 2491,
+  "tracked_index_sha256": "0c0a9d6009989e374ef8c462006b7880bf1a2d17f0702847e90df6cfc93af26e"
+ },
+ "after": {
+  "utc": "2026-11-23T17:30:56Z",
+  "head": "3f810ced90184951df134349db493dfad3904726",
+  "tree": "d7030338082e1eac709813095459d5de27adcc12",
+  "status_porcelain": [],
+  "tracked_files": 2491,
+  "tracked_index_sha256": "0c0a9d6009989e374ef8c462006b7880bf1a2d17f0702847e90df6cfc93af26e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module",
+  "  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_prints_short_tracebacks_without_argument_reprs",
+  "RED MUT-PR213-NO-TB-20261123-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

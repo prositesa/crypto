@@ -1,0 +1,78 @@
+{
+ "label": "MUT-PR213-NO-TB-20261123-B",
+ "head": "3f810ced90184951df134349db493dfad3904726",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module",
+  "failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_prints_short_tracebacks_without_argument_reprs"
+ ],
+ "started_utc": "2026-11-23T17:29:52.449039+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93584,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 60.2,
+   "tail": "{\"files\": 2492, \"directories\": 205, \"skipped\": 0}",
+   "files": 2492,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module",
+      "kind": "failed",
+      "fingerprint": "f70a083a402d6e44865fcf9b406d1c9ceec881c947cd443f04d3807f5578c0d5",
+      "lines": [
+       "E   AssertionError: assert [] == ['--tb=short']",
+       "E",
+       "E     Right contains one more item: '--tb=short'",
+       "E",
+       "E     Full diff:",
+       "E     + []",
+       "E     - [",
+       "E     -     '--tb=short',",
+       "E     - ]"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_prints_short_tracebacks_without_argument_reprs",
+      "kind": "failed",
+      "fingerprint": "f70a083a402d6e44865fcf9b406d1c9ceec881c947cd443f04d3807f5578c0d5",
+      "lines": [
+       "E   AssertionError: assert [] == ['--tb=short']",
+       "E",
+       "E     Right contains one more item: '--tb=short'",
+       "E",
+       "E     Full diff:",
+       "E     + []",
+       "E     - [",
+       "E     -     '--tb=short',",
+       "E     - ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

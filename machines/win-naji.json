@@ -131,7 +131,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "e6150ce7f1a8133f4946285064bb1963bfd9e681",
+ "commit": "ee45c056f48bf806fc9598acea67ee85d1ef78cf",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -61337,6 +61337,11 @@
   {
    "bytes": 25354,
    "path": "cache/integration/run-logs/codex-checks-20261123/newfail-6c383c93.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3072,
+   "path": "cache/integration/run-logs/pr213-20261123/MUT-PR213-NO-TB-20261123-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -224283,16 +224288,6 @@
    "bytes": 13751,
    "path": "wf/codex-01a187fc/claim_version_productive_durable27_20261114.py",
    "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 935,
-   "path": "wf/codex-01a187fc/inbox/inbox_new.txt",
-   "reason": "FileNotFoundError"
-  },
-  {
-   "bytes": 11613,
-   "path": "wf/codex-01a187fc/inbox/seen.txt",
-   "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
@@ -224303,7 +224298,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "e6150ce7f1a8133f4946285064bb1963bfd9e681",
+   "commit": "ee45c056f48bf806fc9598acea67ee85d1ef78cf",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -224339,9 +224334,45 @@
   },
   {
    "branch": "",
+   "commit": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-claude\\nat51-6c383c93"
+  },
+  {
+   "branch": "claude/tool-tb-short",
+   "commit": "379d2f3a538e2512d32a4bdfe16f6942f6ab1541",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-codex\\pr213-integration"
+  },
+  {
+   "branch": "",
+   "commit": "379d2f3a538e2512d32a4bdfe16f6942f6ab1541",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-codex\\pr213-native-379d2f3a"
+  },
+  {
+   "branch": "",
+   "commit": "46d0c4cd82bab8546820e7f4d668b545b1a2ab45",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-codex\\pr213-native-46d0c4cd"
+  },
+  {
+   "branch": "",
    "commit": "ed918e6a788e4b7cb883f0c67667586134b50530",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-codex\\pr213-native-ed918e6a"
+  },
+  {
+   "branch": "",
+   "commit": "379d2f3a538e2512d32a4bdfe16f6942f6ab1541",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-codex\\pr213-x86-379d2f3a"
+  },
+  {
+   "branch": "",
+   "commit": "46d0c4cd82bab8546820e7f4d668b545b1a2ab45",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-codex\\pr213-x86-46d0c4cd"
   },
   {
    "branch": "",

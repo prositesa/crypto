@@ -2250,3 +2250,7 @@ User 2026-11-23, after Claude listed 13 proposals to go faster with efficiency a
 ## AUTOSTART-TO-CODEX-20261123
 
 User 2026-11-23: «وعطه مشكله التحديث كمان حقه السجلات وتاريخ المنصات». The trader-vps auto-start task (AUTOSTART-SERVICES-20261123: the container starts the market recorder and the exchange-history mirrors on every start, as trader, through the image entrypoint) passes from Claude to Codex, with the plan recorded in HANDOFF (derive from the pinned 0.1.2, change only the entrypoint, trial on trader-test3, the user swaps the container in RouterOS).
+
+## ALL-OPEN-WORK-ACK-CODEX-20261123
+
+The user explicitly checked that Codex has read all current open work: full Phase5 closure, WaveB simplification, all13 proposals and the recorder/history automatic-start task. Root read the complete SPEEDUP-13 and AUTOSTART entries and accepts all four without depending on stopped Claude. Phase5 remains the priority; the independent named work must not block it. The original AUTOSTART image-only plan and user-only RouterOS container swap remain. SPEEDUP item11 still requires the user's decision for each proposed exit/component removal; no blanket removal was authorized.

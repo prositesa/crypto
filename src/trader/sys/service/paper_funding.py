@@ -228,6 +228,25 @@ def _forecast(
         or observation.page.request.symbol != key.symbol
         or observation.page.request.venue is not key.segment
     ):
+        diagnostic_two_rows = len(rows) == _HISTORY_ROWS
+        print("DIAG_SETTING_FUNDING_PAIR", {
+            "max_age_ms": max_age_ns / NS_PER_MS,
+            "received_age_ms": (point.mono_ns - received) / NS_PER_MS,
+            "event_age_ms": (point.utc_ns - mark.event_ms * NS_PER_MS) / NS_PER_MS,
+            "two_rows": diagnostic_two_rows,
+            "increasing": diagnostic_two_rows and rows[0].funding_time_ms < rows[1].funding_time_ms,
+            "regular": all(row.rate_type in (None, "Regular") for row in rows),
+            "same_next": history.next_funding_ms == mark.next_funding_ms,
+            "period_matches": diagnostic_two_rows and mark.next_funding_ms - rows[1].funding_time_ms
+                              == rows[1].funding_time_ms - rows[0].funding_time_ms,
+            "event_in_period": diagnostic_two_rows and rows[1].funding_time_ms <= mark.event_ms < mark.next_funding_ms,
+            "next_after_now": mark.next_funding_ms * NS_PER_MS > point.utc_ns,
+            "received_fresh": 0 <= point.mono_ns - received <= max_age_ns,
+            "event_fresh": 0 <= point.utc_ns - mark.event_ms * NS_PER_MS <= max_age_ns,
+            "history_order": observation.body_available_mono_ns <= observation.page_accepted_mono_ns <= point.mono_ns,
+            "symbol_matches": observation.page.request.symbol == key.symbol,
+            "venue_matches": observation.page.request.venue is key.segment,
+        }, flush=True)
         raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
     return PaperFundingForecast(
         key=key,

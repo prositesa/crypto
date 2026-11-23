@@ -2242,3 +2242,19 @@ User 2026-11-23: «شيل الحد حدك ١٠٠٪». Supersedes CLAUDE-AT-99-TO
 ## ROOT-IN-TEST-CONTAINERS-20261123
 
 User 2026-11-23, about four root-owned leftovers in trader-test: «الغي القاعده وتاكد ان مامنهم فايده اول شي». The rule 'never run anything by hand as root' in the throwaway test containers (trader-test, trader-test2, trader-test3) is cancelled; root by hand is allowed there (for example cleanup). Before deleting anything, the assistant first proves it is useless (not referenced in HANDOFF, its archives, receipts or .cache; not a mount or root-dir of an existing RouterOS container). trader-vps keeps refusing root and stays untouched.
+
+## AUTOSTART-SERVICES-20261123
+
+User 2026-11-23, after Claude found the market recorder and the history mirrors stopped since 2026-10-23 (the trader-vps entrypoint starts only sshd, so every container restart leaves them stopped): «الحل الدائم: الحاوية تشغّلهم لحالها كل ما اشتغلت». The trader-vps container starts the recorder (start-recorder.sh) and the history mirrors (start-venues.sh) on every start, as the trader user. The safe place is the image entrypoint (root-owned image code that runs the trader-owned start scripts as trader); a root-executed script in a trader-writable folder or a RouterOS entrypoint override with shell quoting is not used.
+
+## SPEEDUP-13-TO-CODEX-20261123
+
+User 2026-11-23, after Claude listed 13 proposals to go faster with efficiency and lighter rules: «قول لكوديكس يسويها كلها ال ١٣». Codex carries out all 13 (list in the HANDOFF entry 'TO CODEX: SPEEDUP-13'). Not touched by any of them: protection of money, durable writes, races between operations, the final train on laptop and router together, and fixing only after measuring the cause. Item 11 removes exit rows or component obligations only with the user's word on each one.
+
+## AUTOSTART-TO-CODEX-20261123
+
+User 2026-11-23: «وعطه مشكله التحديث كمان حقه السجلات وتاريخ المنصات». The trader-vps auto-start task (AUTOSTART-SERVICES-20261123: the container starts the market recorder and the exchange-history mirrors on every start, as trader, through the image entrypoint) passes from Claude to Codex, with the plan recorded in HANDOFF (derive from the pinned 0.1.2, change only the entrypoint, trial on trader-test3, the user swaps the container in RouterOS).
+
+## ALL-OPEN-WORK-ACK-CODEX-20261123
+
+The user explicitly checked that Codex has read all current open work: full Phase5 closure, WaveB simplification, all13 proposals and the recorder/history automatic-start task. Root read the complete SPEEDUP-13 and AUTOSTART entries and accepts all four without depending on stopped Claude. Phase5 remains the priority; the independent named work must not block it. The original AUTOSTART image-only plan and user-only RouterOS container swap remain. SPEEDUP item11 still requires the user's decision for each proposed exit/component removal; no blanket removal was authorized.

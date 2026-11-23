@@ -809,13 +809,18 @@ class PaperVenue:
             raise _LocalRefusalError("deadline")
         return clock
 
-    async def _local_plan(self, clock: PaperOperationClock) -> tuple[PaperState, WirePlan]:
+    async def _local_plan(
+        self, deadline_ns: int
+    ) -> tuple[PaperState, PaperOperationClock, WirePlan]:
         try:
-            before = await self._genesis(clock)
+            before = await self._genesis(self._clock())
         except ValueError as error:
             raise _LocalRefusalError("genesis_refused") from error
+        # The Store load above yields to live market producers. Capture the operation
+        # instant after it, in the same synchronous section as _prepare's market read.
+        clock = self._local_clock(deadline_ns)
         try:
-            return before, self._plan(before, clock)
+            return before, clock, self._plan(before, clock)
         except ValueError as error:
             raise _LocalRefusalError("measured_rtt_unavailable") from error
 
@@ -932,10 +937,7 @@ class PaperVenue:
             raise ValueError("native monotonic deadline required")
         async with _economic_lock(self):
             try:
-                clock = self._local_clock(deadline_ns)
                 native, methods = _economic_access(self.store)
-                if native is not None:
-                    methods["capture_economic_clock"](native, self, clock)
                 identity = self._dispatch_id(request.dispatch_key)
                 digest = sha256(
                     canonical_json((operation, _model_json(request))).encode("ascii")
@@ -946,6 +948,7 @@ class PaperVenue:
                     else await methods["economic_operation"](native, self, identity)
                 )
                 if prior is not None:
+                    self._local_clock(deadline_ns)
                     if prior.transition.input_digest != digest:
                         # Paper's own durable dispatch identity, not a venue answer: a changed
                         # request under an identity that already has a durable outcome.
@@ -959,7 +962,9 @@ class PaperVenue:
                             None,
                         )
                     return self._duplicate(prior, reply_type)
-                before, plan = await self._local_plan(clock)
+                before, clock, plan = await self._local_plan(deadline_ns)
+                if native is not None:
+                    methods["capture_economic_clock"](native, self, clock)
             except _LocalRefusalError as refusal:
                 return self._local_refusal(refusal.cause)
             if plan.fault == "BEFORE_NOT_SENT":

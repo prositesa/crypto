@@ -566,6 +566,18 @@ async def _actual_setting_chain(
             prices.close()
 
 
+@asynccontextmanager
+async def _live_setting_peer(actual: _ActualSettingChain) -> AsyncIterator[None]:
+    """Keep the actual loopback exchange live during the positive setting operation."""
+    case = actual.original.active.case
+    await actor_cases._resume_declared_peer(actual.original)
+    try:
+        yield
+    finally:
+        case.peer_quiet[0] = True
+        case.peer_emitting[0] = False
+
+
 def _assert_actual_setting_history(
     events: tuple[tuple[str, PaperRiskEvent], ...],
     key: DispatchKey,
@@ -1553,18 +1565,21 @@ def test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
-            intake = await original.intake.evaluate(
-                original.intent,
-                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
-            )
-            assert intake.answer is not None
-            assert intake.answer.approval is not None
-            intake.answer.approval.verify()
-            deadline = (
-                active.case.paper.owner.clock.monotonic_ns()
-                + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
-            )
-            result = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            # The real exchange stays live through intake and the setting write.
+            # Pausing this fixture previously aged funding past its actual 4s limit.
+            async with _live_setting_peer(actual):
+                intake = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert intake.answer is not None
+                assert intake.answer.approval is not None
+                intake.answer.approval.verify()
+                deadline = (
+                    active.case.paper.owner.clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                )
+                result = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
             assert result.verdict is SettingsVerdict.READY
             assert result.leverage is not None
             key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)

@@ -13,16 +13,10 @@ from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
 from heapq import heappop, heappush
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 from pydantic import TypeAdapter
 
-from trader.risk.native_paper import (
-    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION as _ACCESS_TOKEN,
-)
-from trader.risk.native_paper import (
-    _require_native_paper_system_execution as _access_require,
-)
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import _NATIVE_STORE_HEALTH_CONNECTION
 from trader.store.repos.base import RepositoryConflictError, outbox_pending
@@ -64,7 +58,7 @@ if TYPE_CHECKING:
 
     from trader.store.connection import WriterConnection
     from trader.store.repos.events import OutboxEvent
-    from trader.store.repos.paper import PaperRepository
+    from trader.store.repos.paper import PaperRepository, _NativeFlatSource
     from trader.store.repos.paper_risk import PaperRiskPublication
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.paper_financial import PaperFinancialCut
@@ -283,12 +277,8 @@ class _CheckpointImage:
 
 
 def protection_cover_kind(paper: PaperRepository) -> type[object]:
-    """Use the already authenticated Source declaration for its original DATA kind."""
-    operation = _access_require(_ACCESS_TOKEN, "_native_paper_economic_access")
-    source, methods = operation(paper)
-    if source is None:
-        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
-    kind = methods["protection_cover_kind"](source)
+    source = _checkpoint_source(paper)
+    kind = source.protection_cover_kind()
     if type(kind) is not type:
         raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COVER_TYPE_REQUIRED")
     return kind
@@ -845,16 +835,10 @@ def check_checkpoint_closure(
         raise AuditIntegrityError("PAPER_PROTECTION_CLOSED_COMPLETION_RULE_REQUIRED")
 
 
-def _checkpoint_source(
-    paper: PaperRepository,
-) -> tuple[object, dict[str, Callable[..., object]]]:
-    from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL  # noqa: PLC0415 -- Defining original completion before any Source method lookup.
-
-    ports = paper._native_flat_ports
-    if ports is None or paper.financial is None:
+def _checkpoint_source(paper: PaperRepository) -> _NativeFlatSource:
+    if paper._native_flat_ports is None or paper.financial is None:
         raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
-    _NATIVE_FLAT_PORTS_CANONICAL(ports)
-    return paper.financial.source, dict(tuple.__getitem__(ports, 3))
+    return cast("_NativeFlatSource", paper.financial.source)
 
 
 def checkpoint_completion_candidate(
@@ -862,8 +846,8 @@ def checkpoint_completion_candidate(
 ) -> ProtectionCheckpointClosure | None:
     """A closing candidate from the actual retained capture; never append an ACK here."""
     _checkpoint_row(paper, writer, checkpoint)
-    source, operations = _checkpoint_source(paper)
-    if operations["require_protection_checkpoint"](source, captured, writer) != checkpoint.payload:
+    source = _checkpoint_source(paper)
+    if source.require_protection_checkpoint(captured, writer) != checkpoint.payload:
         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_CAPTURE_CHANGED")
     raw = _checkpoint_text(checkpoint, "cover_json").encode("ascii")
     image = _checkpoint_image(paper, writer, raw)
@@ -1086,13 +1070,13 @@ def checkpoint_consumption_candidate(
 ) -> ProtectionDeliveryConsumption | None:
     """Only an original terminal capture can nominate a contiguous delivery receipt."""
     _checkpoint_row(paper, writer, checkpoint)
-    source, operations = _checkpoint_source(paper)
-    data = operations["protection_checkpoint_delivery"](source, captured, writer)
+    source = _checkpoint_source(paper)
+    data = source.protection_checkpoint_delivery(captured, writer)
     if data is None:
         return None
     if type(data) is not ProtectionCheckpointDeliveryData:
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_TERMINAL_DELIVERY_DATA_REQUIRED")
-    lent = operations["protection_delivery_lent"](source, data.delivery)
+    lent = source.protection_delivery_lent(data.delivery)
     if type(lent) is not bool:
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_DELIVERY_LENT_REQUIRED")
     if not lent:
@@ -1166,18 +1150,9 @@ def publish_checkpoint(
     captured: object,
 ) -> str:
     """Actual audited FULL from the fixed Source's retained checkpoint capture."""
-    from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL  # noqa: PLC0415 -- Original defining completion precedes callback lookup.
-
-    ports = paper._native_flat_ports
-    if ports is None or paper.financial is None:
-        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
-    _NATIVE_FLAT_PORTS_CANONICAL(ports)
-    source = paper.financial.source
-    check = dict(tuple.__getitem__(ports, 3))["require_protection_checkpoint"]
-    payload = check(source, captured, writer)
-    deadline = dict(tuple.__getitem__(ports, 3))["protection_checkpoint_read_deadline"](
-        source, captured, writer
-    )
+    source = _checkpoint_source(paper)
+    payload = source.require_protection_checkpoint(captured, writer)
+    deadline = source.protection_checkpoint_read_deadline(captured, writer)
     budget = read_check(paper, writer, deadline)
     with writer.read_budget(budget):
         paper._sync(writer, paper._financial_scopes)
@@ -1194,7 +1169,10 @@ def publish_checkpoint(
         before = paper._fingerprint(writer)
     with writer.transaction():
         with writer.read_budget(budget):
-            if check(source, captured, writer) != payload or paper._fingerprint(writer) != before:
+            if (
+                source.require_protection_checkpoint(captured, writer) != payload
+                or paper._fingerprint(writer) != before
+            ):
                 raise RepositoryConflictError("PAPER_PROTECTION_CHECKPOINT_CAPTURE_CHANGED")
         context = AuditContext("SYSTEM", "paper.protection.checkpoint", RiskBook.PAPER)
         audit = AuditLog(writer, paper.owner.clock).append_pending(

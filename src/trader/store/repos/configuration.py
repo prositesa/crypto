@@ -8,7 +8,6 @@ publication audit payload and match the materialized row. No schema is changed.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from types import MethodType
 from typing import TYPE_CHECKING, Final
 
 from trader.store.audit_db import AuditHead, AuditIntegrityError, AuditLog
@@ -24,7 +23,6 @@ if TYPE_CHECKING:
 
 
 _KEY_COLUMNS: Final = ("key", "version", "audit_seq")
-_ORIGINAL_CALL: Final = WriterThread.call
 
 
 class ConfigurationUnavailableError(ValueError):
@@ -91,14 +89,7 @@ class NativeConfigurationRepository:
         self.owner, self.clock = owner, owner.clock
 
     def capture(self) -> ConfigurationCapture | None:
-        operation = self.owner.call
-        if (
-            type(operation) is not MethodType
-            or operation.__self__ is not self.owner
-            or operation.__func__ is not _ORIGINAL_CALL
-        ):
-            raise ConfigurationUnavailableError("CONFIGURATION_NATIVE_CALL_CHANGED")
-        return _ORIGINAL_CALL(self.owner, self._capture)
+        return self.owner.call(self._capture)
 
     def _capture(self, writer: WriterConnection) -> ConfigurationCapture | None:
         if (

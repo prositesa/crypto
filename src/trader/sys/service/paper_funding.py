@@ -211,6 +211,41 @@ def _forecast(
     if type(observation) is not UsdFundingHistoryObservation:
         raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_OBSERVATION_REQUIRED")
     rows = observation.page.rows
+    if len(rows) == _HISTORY_ROWS and not (
+        rows[0].funding_time_ms < rows[1].funding_time_ms
+        and all(row.rate_type in (None, "Regular") for row in rows)
+        and history.next_funding_ms == mark.next_funding_ms
+        and mark.next_funding_ms - rows[1].funding_time_ms
+        == rows[1].funding_time_ms - rows[0].funding_time_ms
+        and rows[1].funding_time_ms <= mark.event_ms < mark.next_funding_ms
+        and mark.next_funding_ms * NS_PER_MS > point.utc_ns
+        and 0 <= point.mono_ns - received <= max_age_ns
+        and 0 <= point.utc_ns - mark.event_ms * NS_PER_MS <= max_age_ns
+        and observation.body_available_mono_ns <= observation.page_accepted_mono_ns <= point.mono_ns
+        and observation.page.request.symbol == key.symbol
+        and observation.page.request.venue is key.segment
+    ):
+        print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+            "DIAG_FUNDING_PAIR",
+            {
+                "rows_ordered": rows[0].funding_time_ms < rows[1].funding_time_ms,
+                "rate_types_ok": all(row.rate_type in (None, "Regular") for row in rows),
+                "next_same": history.next_funding_ms == mark.next_funding_ms,
+                "period_regular": mark.next_funding_ms - rows[1].funding_time_ms
+                == rows[1].funding_time_ms - rows[0].funding_time_ms,
+                "event_in_period": rows[1].funding_time_ms <= mark.event_ms < mark.next_funding_ms,
+                "next_after_point": mark.next_funding_ms * NS_PER_MS > point.utc_ns,
+                "received_age_ms": (point.mono_ns - received) / 1e6,
+                "event_age_ms": (point.utc_ns - mark.event_ms * NS_PER_MS) / 1e6,
+                "max_age_ms": max_age_ns / 1e6,
+                "page_order_ok": observation.body_available_mono_ns
+                <= observation.page_accepted_mono_ns
+                <= point.mono_ns,
+                "symbol_ok": observation.page.request.symbol == key.symbol,
+                "venue_ok": observation.page.request.venue is key.segment,
+            },
+            flush=True,
+        )
     if (
         len(rows) != _HISTORY_ROWS
         or rows[0].funding_time_ms >= rows[1].funding_time_ms

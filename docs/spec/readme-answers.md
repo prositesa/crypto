@@ -2221,3 +2221,8 @@ User 2026-11-23, after Cline reported that it was stopped between messages and t
 ## CLEAN-AFTER-EVERY-RUN-20261123
 
 User 2026-11-23, after Claude listed and (on his «احذفها») deleted eight superseded Docker images: «كل حاويه تخلص لازم تنحذف من الراوتر والجهاز حطها بالقوانين مابي ملفات بالراوتر او الجهاز مالها داعي تاكد من ملفات اللابتوب الحين». Every container, image, frozen worktree, router run directory and temporary file that a run or task creates is removed when it ends, on the router and the laptop, after its receipt and logs are kept compactly in the canonical .cache. RouterOS files remain the user's act (the assistant lists them and gives exact commands); trader-vps is never touched. AGENTS.md section 4 'CLEAN AFTER EVERY RUN' carries the rule; the tools are to enforce it (META rule).
+
+
+## P5-FULL-CLOSURE-SOLE-CODEX-20261123
+
+User 2026-11-23: «مرحلة ٥ بس», then «ابدا ولاتوقف لين تتقفل وتنغلق مرحله ٥ كامله», then «كلاودي بيوقف الحين لاتعامد عليه بشي». Codex owns the complete Phase5 continuation without relying on further Claude work or returning routine tasks to him. Continue the SAME unfinished branches, preserve and monitor already-running jobs, reuse valid checks, and finish all genuine Phase5 acceptance/integration/release/deployment obligations. This latest explicit continuation takes precedence over the earlier Codex98 handover for this goal; actual service limits still apply. Scope remains Phase5 only. Existing safety, file leases, measured fixes, source receipts, current-main-before-qualification, ONE FINAL TRAIN, independent integrated review, verified merges and official deployment rules remain. LIVE, paid/provider calls, credential entry and RouterOS user-only acts are not authorized.

@@ -1458,28 +1458,3 @@ def _issued_contract_row(
     ):
         raise ValueError("PAPER_CONTRACT_PUBLISHED_PRICE_REQUIRED")
     return issued, (), context.binding_stamp
-
-
-# SHIM-UNTIL-S17: ctl/market_source (S05) and paper_contract_prices (S05) unpack these
-# (function, Code, globals) triples; plain DATA, no checker.
-_CONTRACT_CANDLE_DICT = vars(CandleStore)["__dict__"]
-_CONTRACT_CANDLE_STAGE_ROLE = (
-    CandleStore._stage_contract_price,  # noqa: SLF001 - plain shim DATA
-    CandleStore._stage_contract_price.__code__,  # noqa: SLF001 - plain shim DATA
-    CandleStore._stage_contract_price.__globals__,  # noqa: SLF001 - plain shim DATA
-)
-_CONTRACT_CANDLE_READ_ROLE = (
-    CandleStore.contract_publication,
-    CandleStore.contract_publication.__code__,
-    CandleStore.contract_publication.__globals__,
-)
-_CONTRACT_CANDLE_PUBLISHED_ROLE = (
-    CandleStore._contract_published,  # noqa: SLF001 - plain shim DATA
-    CandleStore._contract_published.__code__,  # noqa: SLF001 - plain shim DATA
-    CandleStore._contract_published.__globals__,  # noqa: SLF001 - plain shim DATA
-)
-_CONTRACT_CANDLE_ROLES = (
-    _CONTRACT_CANDLE_STAGE_ROLE,
-    _CONTRACT_CANDLE_READ_ROLE,
-    _CONTRACT_CANDLE_PUBLISHED_ROLE,
-)

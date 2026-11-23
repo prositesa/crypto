@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from pydantic import TypeAdapter
 
+from trader.config.keys import PHASE_5_JOURNAL_KEYS
 from trader.risk.commit_admission import commit_moment, current_restriction, same_financial_root
 from trader.risk.memory_store import (
     DecisionReceipt,
@@ -44,31 +45,14 @@ from trader_domain.risk_verdict import ApprovedOrderIntent
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable
-    from types import FunctionType, ModuleType
+    from types import ModuleType
 
+    from trader.config.registry import Key
     from trader.risk.engine import RiskEngine
     from trader_domain.clock import Clock
     from trader_domain.exec_journal import DispatchRecord
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.risk_reservations import ReservationSpec
-
-
-@dataclass(frozen=True, slots=True, weakref_slot=True)
-class _Surface:
-    """Temporary ordinary class/callable description for existing consumers."""
-
-    cls: type[object]
-    slots: tuple[tuple[str, object], ...]
-    functions: tuple[tuple[FunctionType, object, object], ...] = ()
-    mro: tuple[type[object], ...] = ()
-
-    def check(self) -> None:
-        """Compatibility shim until later slices remove their callers."""
-
-
-def _surface(cls: type[object], fields: tuple[str, ...] = ()) -> _Surface:
-    del fields
-    return _Surface(cls, tuple(vars(cls).items()))
 
 
 def _module(name: str) -> ModuleType:
@@ -77,19 +61,7 @@ def _module(name: str) -> ModuleType:
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class _RuntimeMetadata:
-    runtime: _Surface
-    settings: _Surface
-    storage: object
-    get: Callable[..., Any]
-    values: Any
-    versions: Any
-    key: object
-    declaration: object
-    started: Callable[[object], object]
-    store: Callable[[object], object]
-    store_origin: Callable[[object], object]
-    system_worker: tuple[_Surface, ...] | None = None
-    query_boot: tuple[FunctionType, FunctionType, FunctionType] | None = None
+    key: Key[Any]
 
     def check(self) -> None:
         """Compatibility shim; actual lifetime checks live on the runtime."""
@@ -97,23 +69,8 @@ class _RuntimeMetadata:
 
 @cache
 def _runtime_metadata() -> _RuntimeMetadata:
-    runtime = vars(_module("trader.sys.service.paper_runtime"))["NativePaperRuntime"]
-    settings = vars(_module("trader.config.settings"))["Settings"]
-    keys = vars(_module("trader.sys.service.paper_runtime"))["PHASE_5_JOURNAL_KEYS"]
-    key = next(key for key in keys if key.name == "exec.journal.db_timeout_ms")
-    return _RuntimeMetadata(
-        _surface(runtime),
-        _surface(settings),
-        None,
-        settings.get,
-        settings.values,
-        settings.versions,
-        key,
-        None,
-        runtime.require_started_repository,
-        runtime.require_configuration_store,
-        runtime.require_configuration_store,
-    )
+    key = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
+    return _RuntimeMetadata(key)
 
 
 def _declare_native_paper_preparation_runtime() -> _RuntimeMetadata:
@@ -122,26 +79,21 @@ def _declare_native_paper_preparation_runtime() -> _RuntimeMetadata:
 
 
 def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, Any]:
+    """Current actual runtime fields consumed by preparation and physical cleanup."""
     del metadata
-    return vars(runtime)
-
-
-@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
-class _EngineMetadata:
-    surface: _Surface
-    retained: Callable[..., Any]
-
-    def check(self, engine: object) -> None:
-        del engine
-
-
-_ENGINE_METADATA_CHECK = _EngineMetadata.check
-
-
-def _complete_native_paper_entry_engine() -> _EngineMetadata:
-    """Plain description for remaining plan consumers; never patches RiskEngine."""
-    engine = vars(_module("trader.risk.engine"))["RiskEngine"]
-    return _EngineMetadata(_surface(engine), engine._retained_entry_root)
+    return {
+        name: getattr(runtime, name, None)
+        for name in (
+            "_loop",
+            "_settings",
+            "_configuration_load",
+            "_read_wait",
+            "_store",
+            "_job",
+            "_closed",
+            "_writer",
+        )
+    }
 
 
 @dataclass(frozen=True, slots=True)
@@ -438,12 +390,10 @@ def _prepared_capture(entry: NativePaperPreparedEntry) -> _Capture:
 
 
 _PUBLISHER_CHECK = NativePaperPublisher.check
-_PUBLISHER_SURFACE = _surface(NativePaperPublisher)
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class _EntryPlanMetadata:
-    surface: _Surface
     take: Callable[..., Any]
     check_stage: Callable[..., Any]
 
@@ -452,11 +402,10 @@ class _EntryPlanMetadata:
 
 
 def _entry_plan_metadata() -> _EntryPlanMetadata:
-    module = vars(_module("trader.sys.service.paper_plans"))
+    module = _module("trader.sys.service.paper_plans")
     return _EntryPlanMetadata(
-        _surface(module["NativePaperPlans"]),
-        module["_take_native_paper_entry_stage"],
-        module["_check_native_paper_entry_stage"],
+        module._take_native_paper_entry_stage,
+        module._check_native_paper_entry_stage,
     )
 
 
@@ -591,12 +540,6 @@ def _finish_native_paper_entry(loan: object) -> None:
     if type(loan) is not _EntryLoan or loan.retired:
         raise InvalidCommit("PAPER_ENTRY_ORIGINAL_RETIREMENT_LOAN_REQUIRED")
     object.__setattr__(loan, "retired", True)
-
-
-_ENTRY_PLAN_METADATA_CHECK = _EntryPlanMetadata.check
-_ENTRY_PLAN_METADATA_SURFACE = _surface(_EntryPlanMetadata)
-_ENTRY_PLAN_DATA_SURFACE = _surface(_EntryPlanData)
-_ENTRY_LOAN_SURFACE = _surface(_EntryLoan)
 
 
 def _entry_plan_data_type() -> type[_EntryPlanData]:

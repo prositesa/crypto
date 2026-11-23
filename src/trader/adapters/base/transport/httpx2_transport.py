@@ -439,8 +439,10 @@ class Httpx2Transport:
         return self._faults.build(phase, fault_class, reason, prepared.description, exc)
 
 
-def _original_paper_funding_transport_state(owner: Httpx2Transport) -> tuple[Clock, bool]:
-    """Read the transport's one clock and actual closed state without I/O."""
+def _original_paper_funding_transport_state(owner: object) -> tuple[Clock, bool]:
+    """Read the supported transport's one clock and actual closed state without I/O."""
+    if not isinstance(owner, Httpx2Transport):
+        raise TypeError("PAPER_TRANSPORT_KIND_UNSUPPORTED")
     if type(owner._closed) is not bool:  # noqa: SLF001 -- Same-module transport state.
         raise ValueError("PAPER_TRANSPORT_STATE_INVALID")
     return owner._clock, owner._closed  # noqa: SLF001 -- Same-module transport state.

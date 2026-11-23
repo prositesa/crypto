@@ -95,8 +95,10 @@ from trader_domain.virtual_account import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
+    from _typeshed import DataclassInstance
     from pydantic import BaseModel
 
+    from trader.config.settings import Settings
     from trader.risk.memory_store import (
         DecisionReceipt,
         MemoryRiskRepository,
@@ -290,7 +292,7 @@ class _Prepared:
     signing_cap_ns: int
 
 
-def _record[T](original: T, kind: type[T]) -> dict[str, object]:
+def _record(original: object, kind: type[DataclassInstance]) -> dict[str, object]:
     if type(original) is not kind:
         raise TypeError("paper configuration evidence has an invalid record type")
     return {field.name: getattr(original, field.name) for field in fields(kind)}
@@ -986,9 +988,11 @@ class PaperConfigurationOwner:
             return result
 
     def _read_risk_selection(self) -> PaperRiskSelection:
+        from trader.risk.virtual_account import _OwnedVirtual
+
         root = self._repository._capture_root()
         current = root.books.get(self._book)
-        if current is None or current.virtual is None:
+        if current is None or not isinstance(current.virtual, _OwnedVirtual):
             raise PaperConfigurationUnavailable("owned risk source book is absent")
         active = _state(current.virtual)
         if not isinstance(active, _ConfigActive) or not self._fee_current(root, active, ()):
@@ -1387,7 +1391,7 @@ class _NativeConfigurationSource(Protocol):
     def check_historical_origin(
         self, sequence: int, row_hash: str, *, deadline_ns: int
     ) -> None: ...
-    def historical_settings(self) -> object: ...
+    def historical_settings(self) -> Settings: ...
 
 
 def _native_configuration_source(source: object) -> _NativeConfigurationSource:
@@ -1444,7 +1448,7 @@ class NativePaperConfigurationOwner:
                 "native configuration original compiler inputs lost"
             )
         self._repository, self._source = (repository, source)
-        self._inputs = cast("tuple[bytes, bytes]", inputs_raw)
+        self._inputs = inputs_raw
         self._epoch: object = object()
         self._closed = self._attempted = False
         self._record: _NativeConfigurationRecord | None = None

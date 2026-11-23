@@ -26,7 +26,6 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mappin
 from contextlib import asynccontextmanager, contextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
-from types import FunctionType
 from typing import TYPE_CHECKING, Annotated, Final, Protocol, runtime_checkable
 
 from pydantic import Field, StrictStr, TypeAdapter
@@ -54,7 +53,6 @@ from trader.risk.memory_store import (
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_prepared import (
     NativePaperPreparedEntry,
-    _complete_native_paper_entry_engine,
     _prepare_native_paper_entry,
     _runtime_capture,
 )
@@ -2070,10 +2068,6 @@ class RiskEngine:
             return result
 
 
-# Temporary plain metadata for older plan/publication consumers; no method is patched.
-_NATIVE_PAPER_ENTRY_PREPARATION = _complete_native_paper_entry_engine()
-
-
 @dataclass(frozen=True, slots=True)
 class PaperSettingInputs:
     """Detached coherent H5 inputs; constructing/copying these DATA grants nothing."""
@@ -2179,7 +2173,9 @@ async def _read_native_paper_setting_inputs(
     return result
 
 
-def _native_paper_setting_read_definition(engine: RiskEngine) -> FunctionType:
+def _native_paper_setting_read_definition(
+    engine: RiskEngine,
+) -> Callable[..., Awaitable[PaperSettingInputs]]:
     """Plain compatibility getter for remaining plan consumers."""
     del engine
     return RiskEngine.read_paper_setting_inputs
@@ -2188,6 +2184,8 @@ def _native_paper_setting_read_definition(engine: RiskEngine) -> FunctionType:
 _NATIVE_PAPER_SETTING_READ_COMPLETION = None
 
 
-def _require_native_paper_setting_read(candidate: object) -> Callable[[RiskEngine], FunctionType]:
+def _require_native_paper_setting_read(
+    candidate: object,
+) -> Callable[[RiskEngine], Callable[..., Awaitable[PaperSettingInputs]]]:
     del candidate
     return _native_paper_setting_read_definition

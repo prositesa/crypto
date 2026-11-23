@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-AUTOSTART-d515-X86-B",
+ "label": "QUAL-AUTOSTART-d515-X86-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-AUTOSTART-d515-X86-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_router_autostart_image.py",
+  "tests/unit/scaffold/test_router_test_image.py"
+ ],
+ "before": {
+  "utc": "2026-11-23T20:45:13Z",
+  "head": "d5152cc8e253a1315009710d2ed313d1ffc1cb5a",
+  "tree": "6ee2c4b90b698f2dd097c9e299668862a4ef1410",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "7cf06c006388ea7fd3306586e16064ab894143c65685b2018688940119474536"
+ },
+ "after": {
+  "utc": "2026-11-23T20:50:49Z",
+  "head": "d5152cc8e253a1315009710d2ed313d1ffc1cb5a",
+  "tree": "6ee2c4b90b698f2dd097c9e299668862a4ef1410",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "7cf06c006388ea7fd3306586e16064ab894143c65685b2018688940119474536"
+ },
+ "scope": {
+  "base": "7299027ea1d0fcab95be629af35ea358687d74cb",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_router_autostart_image.py",
+   "tests/unit/scaffold/test_router_test_image.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-AUTOSTART-d515-X86-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 760088
+}

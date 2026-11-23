@@ -1,0 +1,229 @@
+line-too-long: Line too long (113 > 100)
+  --> .cache\workflow-tools\qualify.py:26:101
+   |
+24 | from typing import Any
+25 |
+26 | _spec = importlib.util.spec_from_file_location("shared_receipt", Path(__file__).with_name("run_with_receipt.py"))
+   |                                                                                                     ^^^^^^^^^^^^^
+27 | if _spec is None or _spec.loader is None:
+28 |     raise RuntimeError("shared receipt tool unavailable")
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> .cache\workflow-tools\qualify.py:40:101
+   |
+38 |     parser.add_argument("--leg", required=True, choices=("A", "B"))
+39 |     parser.add_argument("--target", choices=("x86", "test", "test2", "test3"), default="x86")
+40 |     parser.add_argument("--base", help="pinned commit (default: resolved merge-base with origin/main)")
+   |                                                                                                     ^^^
+41 |     parser.add_argument("--diagnostic", action="store_true")
+42 |     parser.add_argument("--router-reason", default="")
+   |
+
+line-too-long: Line too long (154 > 100)
+  --> .cache\workflow-tools\qualify.py:49:101
+   |
+47 | …
+48 | …
+49 | …") or p.rstrip("/") == "tests" or ".." in p.split("/") or "\\" in p for p in args.selectors):
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+50 | … tests/ paths or node IDs")
+51 | …rip():
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> .cache\workflow-tools\qualify.py:71:101
+   |
+71 | def run_logged(command: list[str], cwd: Path, output: Path, name: str) -> subprocess.CompletedProcess[str]:
+   |                                                                                                     ^^^^^^^
+72 |     with (output / f"{name}.stdout.txt").open("xb") as stdout, (output / f"{name}.stderr.txt").open("xb") as stderr:
+73 |         child = subprocess.Popen(command, cwd=cwd, stdout=stdout, stderr=stderr, env=receipt.ENV)
+   |
+
+line-too-long: Line too long (116 > 100)
+  --> .cache\workflow-tools\qualify.py:72:101
+   |
+71 | def run_logged(command: list[str], cwd: Path, output: Path, name: str) -> subprocess.CompletedProcess[str]:
+72 |     with (output / f"{name}.stdout.txt").open("xb") as stdout, (output / f"{name}.stderr.txt").open("xb") as stderr:
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+73 |         child = subprocess.Popen(command, cwd=cwd, stdout=stdout, stderr=stderr, env=receipt.ENV)
+74 |         receipt.write_json(output / f"{name}.process.json", {"pid": child.pid, "terminal": False})
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> .cache\workflow-tools\qualify.py:76:101
+   |
+74 |         receipt.write_json(output / f"{name}.process.json", {"pid": child.pid, "terminal": False})
+75 |         code = child.wait()
+76 |     receipt.write_json(output / f"{name}.process.json", {"pid": child.pid, "terminal": True, "exit": code})
+   |                                                                                                     ^^^^^^^
+77 |     return subprocess.CompletedProcess(command, code,
+78 |         (output / f"{name}.stdout.txt").read_text(encoding="utf-8", errors="replace"),
+   |
+
+line-too-long: Line too long (141 > 100)
+   --> .cache\workflow-tools\qualify.py:127:101
+    |
+125 | …fication failed")
+126 | …
+127 | …st() != before[name] or hashlib.sha256(path.read_bytes()).hexdigest() != before[name]:
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+128 | … verification failed")
+129 | …_bytes()).hexdigest()
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> .cache\workflow-tools\qualify.py:134:101
+    |
+132 | def cleanup(frozen: Path, parent: Path, source: Path, before: dict[str, Any]) -> None:
+133 |     """Remove only this invocation's verified explicit detached worktree, never its parent."""
+134 |     if frozen.resolve().parent != parent.resolve() or frozen.resolve() == source or not frozen.is_relative_to(CANON.resolve()):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+135 |         raise RuntimeError("cleanup target outside the exact owned frozen parent")
+136 |     if frozen.is_symlink() or frozen.is_junction():
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> .cache\workflow-tools\qualify.py:139:101
+    |
+137 |         raise RuntimeError("linked frozen target refused")
+138 |     current = receipt.ident(frozen)
+139 |     if not current["detached"] or current["status_porcelain"] or not receipt.unchanged(before, current):
+    |                                                                                                     ^^^^
+140 |         raise RuntimeError("frozen source dirty, attached or changed; retained")
+141 |     gitdir = Path(receipt.git(frozen, "rev-parse", "--absolute-git-dir").stdout.strip())
+    |
+
+line-too-long: Line too long (161 > 100)
+   --> .cache\workflow-tools\qualify.py:145:101
+    |
+143 | …ks) and any(marks.iterdir())):
+144 | …ined")
+145 | …t(CANON, "worktree", "list", "--porcelain").stdout.splitlines() if line.startswith("worktree ")]
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+146 | …in registered):
+147 | …; retained")
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> .cache\workflow-tools\qualify.py:172:101
+    |
+170 | …atus", "--porcelain").stdout.splitlines()}
+171 | …ata)
+172 | …pts/linux_gate.py", *gate_args(args, args.selectors)], source, output, "diagnostic")
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+173 | …=[line for line in result.stdout.splitlines() if line.startswith(("GREEN ", "RED "))],
+174 | …atus", "--porcelain").stdout.splitlines(),
+    |
+
+line-too-long: Line too long (138 > 100)
+   --> .cache\workflow-tools\qualify.py:173:101
+    |
+171 | …ta)
+172 | …ts/linux_gate.py", *gate_args(args, args.selectors)], source, output, "diagnostic")
+173 | …[line for line in result.stdout.splitlines() if line.startswith(("GREEN ", "RED "))],
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+174 | …tus", "--porcelain").stdout.splitlines(),
+175 | …arse", "HEAD").stdout.strip())
+    |
+
+line-too-long: Line too long (143 > 100)
+   --> .cache\workflow-tools\qualify.py:184:101
+    |
+182 | …
+183 | …
+184 | …level").stdout.strip()).resolve() != source or common_dir(source) != common_dir(CANON):
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+185 | …orktree of the canonical repository")
+186 | …ications"
+    |
+
+line-too-long: Line too long (198 > 100)
+   --> .cache\workflow-tools\qualify.py:202:101
+    |
+200 | …
+201 | …
+202 | …stdout.strip() if args.base else receipt.git(source, "merge-base", "origin/main", source_id["head"]).stdout.strip()
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+203 | … base,
+204 | …r(frozen),
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> .cache\workflow-tools\qualify.py:215:101
+    |
+213 | …     before = receipt.ident(frozen)
+214 | …     data["before"] = before
+215 | …     if not before["detached"] or before["status_porcelain"] or before["head"] != source_id["head"]:
+    |                                                                                                   ^^^
+216 | …         raise RuntimeError("frozen source not clean/detached at the pinned head")  # noqa: TRY301 -- Record refusal in the common p…
+217 | …     receipt.git(CANON, "worktree", "lock", "--reason", f"qualify pre-gate {args.label}", str(frozen))
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> .cache\workflow-tools\qualify.py:217:101
+    |
+215 | …     if not before["detached"] or before["status_porcelain"] or before["head"] != source_id["head"]:
+216 | …         raise RuntimeError("frozen source not clean/detached at the pinned head")  # noqa: TRY301 -- Record refusal in the common p…
+217 | …     receipt.git(CANON, "worktree", "lock", "--reason", f"qualify pre-gate {args.label}", str(frozen))
+    |                                                                                                   ^^^^^
+218 | …     pre = run_logged([sys.executable, "-I", str(receipt.PREGATE), str(frozen), "--base", base], frozen, output, "pregate")
+219 | …     receipt.git(CANON, "worktree", "unlock", str(frozen))
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> .cache\workflow-tools\qualify.py:218:101
+    |
+216 | …         raise RuntimeError("frozen source not clean/detached at the pinned head")  # noqa: TRY301 -- Record refusal in the common p…
+217 | …     receipt.git(CANON, "worktree", "lock", "--reason", f"qualify pre-gate {args.label}", str(frozen))
+218 | …     pre = run_logged([sys.executable, "-I", str(receipt.PREGATE), str(frozen), "--base", base], frozen, output, "pregate")
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+219 | …     receipt.git(CANON, "worktree", "unlock", str(frozen))
+220 | …     data["pregate_exit"] = pre.returncode
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> .cache\workflow-tools\qualify.py:234:101
+    |
+232 | …     data["leg_launched"] = "POSSIBLE_UNTIL_RECEIPT"
+233 | …     receipt.write_json(output / "source.json", data)
+234 | …     code, run = receipt.run_receipted(frozen, args.label, gate_args(args, paths), delta=base, pre=pre, expected=before)
+    |                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+235 | …     data.update(receipt=str(CANON / ".cache/integration/receipts" / f"{args.label}.json"), gate_exit=run["exit"], leg_launched=True)
+236 | …     proven = run["identity"] == "PROVEN_CLEAN_AND_UNCHANGED"
+    |
+
+line-too-long: Line too long (144 > 100)
+   --> .cache\workflow-tools\qualify.py:235:101
+    |
+233 | …", data)
+234 | …, args.label, gate_args(args, paths), delta=base, pre=pre, expected=before)
+235 | …integration/receipts" / f"{args.label}.json"), gate_exit=run["exit"], leg_launched=True)
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+236 | …N_AND_UNCHANGED"
+237 | …(frozen, args, run)
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> .cache\workflow-tools\qualify.py:238:101
+    |
+236 |                 proven = run["identity"] == "PROVEN_CLEAN_AND_UNCHANGED"
+237 |                 can_remove = proven and terminal_summary(frozen, args, run)
+238 |                 data["status"] = ("GREEN" if run["exit"] == 0 else "RED") if can_remove else "TERMINALITY_OR_IDENTITY_UNPROVEN"
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+239 |                 if not can_remove:
+240 |                     code = 3
+    |
+
+line-too-long: Line too long (170 > 100)
+   --> .cache\workflow-tools\qualify.py:257:101
+    |
+255 | …
+256 | …
+257 | …t.unchanged(before, data["after"]) and not data["after"]["status_porcelain"] else "IDENTITY_UNPROVEN"
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+258 | …reserves this worktree and the original error.
+259 | …
+    |
+
+Found 23 errors (2 fixed, 21 remaining).

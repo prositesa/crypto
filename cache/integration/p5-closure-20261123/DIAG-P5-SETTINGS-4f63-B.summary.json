@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P5-SETTINGS-4f63-B",
+ "head": "4f63b8e13f20a55964a7b9892e6c3965620ec735",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack"
+ ],
+ "started_utc": "2026-11-23T20:55:34.524371+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 275328,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 34.0,
+   "tail": "{\"files\": 2652, \"directories\": 205, \"skipped\": 0}",
+   "files": 2652,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 16.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+      "kind": "failed",
+      "fingerprint": "8f6394f60483433c005eb166ca02a379732d53ffae8f31e7d245a644ec5e66b4",
+      "lines": [
+       "E   TypeError: tuple indices must be integers or slices, not str"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

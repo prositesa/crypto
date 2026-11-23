@@ -1,0 +1,65 @@
+{
+  "format": "crypto.independent-source-review.v1",
+  "reviewer": "Codex /root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "reviewed_base": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+  "initial_review_head": "2289d6c4d392f2eac1e14eaa86114d1b6b935fca",
+  "reviewed_head": "007d3a78fce4b31d730b17d572559c4bc2763b6e",
+  "branch": "claude/p5-path-merge",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "open_findings": 0,
+  "original_review_artifact": "phase5-integrated-source-review-2289d6c4d3.json",
+  "scope": {
+    "goal": "Independent integrated Phase5 WaveB S08-S14/S16/S17 and actual MARKET protection-delivery source review, extended over the exact integration-repair delta.",
+    "initial_scope": "The 27 source paths and 10 control groups recorded in the original review artifact.",
+    "delta_paths": [
+      "src/trader/adapters/paper/venue.py",
+      "src/trader/sys/service/paper_order_records.py"
+    ],
+    "delta_contracts_rechecked": [
+      "Store _native_flat_ports stores the actual financial Source.",
+      "Source latest/install are asynchronous and enroll/retire_transition are synchronous with the same signatures used by the new typed genesis adapter.",
+      "Native genesis still requires a Source, uses its current Saved, enrolls the actual transition, commits through the same Store and retires the transition in finally.",
+      "Both SYSTEM wait checks now use the actual _ActorOwner.runtime and retain positive wait, runtime consistency and original deadline logic."
+    ],
+    "policy_applied": "SIMPLIFY and SPEEDUP13; no own-code/DATA authenticity fence requested or restored."
+  },
+  "findings": [
+    {
+      "id": "P5-IR-01",
+      "priority": "P1",
+      "title": "Use the ActorOwner runtime directly in SYSTEM wait checks",
+      "file": "src/trader/sys/service/paper_order_records.py",
+      "original_lines": [
+        987,
+        853
+      ],
+      "original_defect": "owner.owner.runtime access raised AttributeError because _ActorOwner has no owner member, blocking real SYSTEM publication and CREATED recovery.",
+      "resolution": "Root changed both accesses to owner.runtime._report_wait.",
+      "fixed_in": "007d3a78fce4b31d730b17d572559c4bc2763b6e",
+      "disposition": "CLOSED_SOURCE_DELTA_REVIEW",
+      "validation": "Exact source contract and two-line delta reviewed; runtime qualification remains with Root."
+    }
+  ],
+  "known_integration_issue": {
+    "description": "Old _genesis_ports tuple consumer versus actual Source return",
+    "original_owner": "Root",
+    "resolution": "Root replaced the obsolete tuple/method family with _NativeGenesisSource lifecycle calls.",
+    "fixed_in": "007d3a78fce4b31d730b17d572559c4bc2763b6e",
+    "disposition": "CLOSED_SOURCE_DELTA_REVIEW"
+  },
+  "conclusions": [
+    "No additional actionable source finding after the repaired delta.",
+    "Checkpoint, PROTECT_FILL V2 discharge and SYSTEM delivery consumption are written in one Writer transaction.",
+    "Replay uses historical Saved coordinates, verifies original audit/event/checkpoint joins and requires a contiguous prior-delivery/cursor prefix.",
+    "Retained MARKET and protection receiver Tasks preserve the actual loan and Writer barrier; protection has a separate economic binding.",
+    "SYSTEM clock-at-read retains original caller/send horizons and freshness limits; first-fill verification uses the original fill-based bound.",
+    "Financial/configuration/ownership CAS remains while pure volatile Root movement is carried forward."
+  ],
+  "limits": [
+    "SOURCE REVIEW ONLY: runtime after the two integration repairs is UNRUN by this reviewer.",
+    "No tests, product imports, Docker, router, sync, git or source/docs mutations performed; only these review artifacts were written.",
+    "Ordinary carried current-main deployment/SI9/runner changes remain outside the named Phase5 source scope and retain their independent evidence/debt.",
+    "This closes only the named independent integrated source review; authoritative gates, phase exits, acceptance, merge and deployment remain Root's separate obligations."
+  ]
+}

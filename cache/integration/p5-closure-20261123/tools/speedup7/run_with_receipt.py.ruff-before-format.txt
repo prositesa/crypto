@@ -1,0 +1,147 @@
+line-too-long: Line too long (105 > 100)
+  --> .cache\workflow-tools\run_with_receipt.py:44:101
+   |
+42 |     )
+43 |     if check and result.returncode:
+44 |         raise RuntimeError(f"git {args!r} exited {result.returncode}:\n{result.stdout}\n{result.stderr}")
+   |                                                                                                     ^^^^^
+45 |     return result
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> .cache\workflow-tools\run_with_receipt.py:51:101
+   |
+49 | def valid_label(label: str) -> str:
+50 |     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", label):
+51 |         raise ReceiptRefusedError("LABEL: use 1-64 ASCII letters, digits, dots, underscores or hyphens")
+   |                                                                                                     ^^^^
+52 |     return label
+   |
+
+complex-structure: `run_receipted` is too complex (18 > 12)
+   --> .cache\workflow-tools\run_with_receipt.py:121:5
+    |
+121 | def run_receipted(
+    |     ^^^^^^^^^^^^^
+122 |     wt: Path, label: str, args: list[str], *, delta: str | None = None,
+123 |     diagnostic: bool = False, pre: subprocess.CompletedProcess[str] | None = None,
+    |
+
+too-many-branches: Too many branches (17 > 12)
+   --> .cache\workflow-tools\run_with_receipt.py:121:5
+    |
+121 | def run_receipted(
+    |     ^^^^^^^^^^^^^
+122 |     wt: Path, label: str, args: list[str], *, delta: str | None = None,
+123 |     diagnostic: bool = False, pre: subprocess.CompletedProcess[str] | None = None,
+    |
+
+too-many-statements: Too many statements (68 > 50)
+   --> .cache\workflow-tools\run_with_receipt.py:121:5
+    |
+121 | def run_receipted(
+    |     ^^^^^^^^^^^^^
+122 |     wt: Path, label: str, args: list[str], *, delta: str | None = None,
+123 |     diagnostic: bool = False, pre: subprocess.CompletedProcess[str] | None = None,
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> .cache\workflow-tools\run_with_receipt.py:148:101
+    |
+146 |             pre = subprocess.run(
+147 |                 [sys.executable, "-I", str(PREGATE), str(wt), "--base", against, "--affected-only"],
+148 |                 capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV, check=False,
+    |                                                                                                     ^^^^^
+149 |             )
+150 |         elif expected is None:
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> .cache\workflow-tools\run_with_receipt.py:154:101
+    |
+152 |         (receipts / f"{label}.pregate.stdout.txt").write_text(pre.stdout, encoding="utf-8")
+153 |         (receipts / f"{label}.pregate.stderr.txt").write_text(pre.stderr or "", encoding="utf-8")
+154 |         if pre.returncode or not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
+    |                                                                                                     ^^^^^^^^
+155 |             raise ReceiptRefusedError("PREGATE: official pre-gate was not GREEN; raw output preserved")
+156 |         required = selected_scope(pre.stdout, leg)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> .cache\workflow-tools\run_with_receipt.py:155:101
+    |
+153 |         (receipts / f"{label}.pregate.stderr.txt").write_text(pre.stderr or "", encoding="utf-8")
+154 |         if pre.returncode or not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
+155 |             raise ReceiptRefusedError("PREGATE: official pre-gate was not GREEN; raw output preserved")
+    |                                                                                                     ^^^
+156 |         required = selected_scope(pre.stdout, leg)
+157 |         checked_scope(args, required)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> .cache\workflow-tools\run_with_receipt.py:168:101
+    |
+166 |     mark = marks / f"{label}-{os.getpid()}"
+167 |     mark.write_text(str(os.getpid()), encoding="ascii")
+168 |     locked = git(CANON, "worktree", "lock", "--reason", f"receipt run {label}", str(wt), check=False)
+    |                                                                                                     ^
+169 |     if locked.returncode:
+170 |         raise ReceiptRefusedError("LOCK: " + locked.stderr.strip())
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> .cache\workflow-tools\run_with_receipt.py:174:101
+    |
+172 |     record: dict[str, Any] = {
+173 |         "worktree": str(wt), "label": label, "command": ["scripts/linux_gate.py", *args],
+174 |         "before": before, "after": None, "scope": "DIAGNOSTIC_NOT_QUALIFYING" if diagnostic else scope,
+    |                                                                                                     ^^^
+175 |         "state": "RUNNING", "identity": "IDENTITY_UNPROVEN", "exit": None, "result_lines": [],
+176 |         "worktree_lock": "locked", "child_pid": None,
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> .cache\workflow-tools\run_with_receipt.py:180:101
+    |
+178 |     for path in (local, receipt_path):
+179 |         write_json(path, record)
+180 |     with (receipts / f"{label}.stdout.txt").open("xb") as stdout, (receipts / f"{label}.stderr.txt").open("xb") as stderr:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+181 |         child = subprocess.Popen([sys.executable, "-I", "scripts/linux_gate.py", *args], cwd=wt, stdout=stdout, stderr=stderr)
+182 |         record["child_pid"] = child.pid
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> .cache\workflow-tools\run_with_receipt.py:181:101
+    |
+179 |         write_json(path, record)
+180 |     with (receipts / f"{label}.stdout.txt").open("xb") as stdout, (receipts / f"{label}.stderr.txt").open("xb") as stderr:
+181 |         child = subprocess.Popen([sys.executable, "-I", "scripts/linux_gate.py", *args], cwd=wt, stdout=stdout, stderr=stderr)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+182 |         record["child_pid"] = child.pid
+183 |         mark.write_text(json.dumps({"owner_pid": os.getpid(), "child_pid": child.pid}), encoding="ascii")
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> .cache\workflow-tools\run_with_receipt.py:183:101
+    |
+181 |         child = subprocess.Popen([sys.executable, "-I", "scripts/linux_gate.py", *args], cwd=wt, stdout=stdout, stderr=stderr)
+182 |         record["child_pid"] = child.pid
+183 |         mark.write_text(json.dumps({"owner_pid": os.getpid(), "child_pid": child.pid}), encoding="ascii")
+    |                                                                                                     ^^^^^
+184 |         for path in (local, receipt_path):
+185 |             write_json(path, record)
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> .cache\workflow-tools\run_with_receipt.py:193:101
+    |
+191 |     output = (receipts / f"{label}.stdout.txt").read_text(encoding="utf-8", errors="replace")
+192 |     errors = (receipts / f"{label}.stderr.txt").read_text(encoding="utf-8", errors="replace")
+193 |     lines = [line for line in output.splitlines() if line.startswith((f"GREEN {label}:", f"RED {label}:"))]
+    |                                                                                                     ^^^^^^^
+194 |     proven = unchanged(before, after) and not after.get("status_porcelain")
+195 |     record.update(after=after, state="TERMINAL", exit=code, result_lines=lines,
+    |
+
+Found 16 errors (2 fixed, 14 remaining).

@@ -1,0 +1,116 @@
+{
+ "label": "DIAG-P5-CONTRACT-007d-B",
+ "head": "007d3a78fce4b31d730b17d572559c4bc2763b6e",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "started_utc": "2026-11-23T20:46:00.356717+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 291984,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.9,
+   "tail": "{\"files\": 2652, \"directories\": 205, \"skipped\": 0}",
+   "files": 2652,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 27.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+      "kind": "failed",
+      "fingerprint": "894a933640323eb347812adf97b7ac5394fb27f17497be028c096d02e3473b5b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":822236134,\"events\":[[\"DRAIN\",\"START\",130979248849792,415996],[\"BOOTSTRAP\",\"START\",130979248849792,205762846],[\"FUNDING_REFRESH\",\"START\",130979248849792,207453791],[\"OWNED_POINT\",\"START\",130979248849792,207469703],[\"OWNED_POINT\",\"RETURN\",130979248849792,207679964],[\"HISTORY_IO\",\"START\",1309"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+      "kind": "failed",
+      "fingerprint": "7905b0da0d7fcf2d9d244d9dc969fa444476d1fbc5a5bff7b8113c5676da008b",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'UNRETIRED_OPERATION_DEBT'",
+       "E     Actual message: 'PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED\\nINITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":821706567,\"events\":[[\"DRAIN\",\"START\",130979248849792,469664],[\"BOOTSTRAP\",\"START\",130979248849792,209002700],[\"FUNDING_REFRESH\",\"START\",130979248849792,210710048],[\"OWNED_POINT\",\"START\",130979248849792,210743319],[\"OWNED_POINT\",\""
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+      "kind": "failed",
+      "fingerprint": "4fad72aaed3a188f3cacfb3433f902d88d770e481b7ab9c76775d8c6695f310b",
+      "lines": [
+       "E   AssertionError: Regex pattern did not match.",
+       "E     Expected regex: 'UNRETIRED_OPERATION_DEBT'",
+       "E     Actual message: 'PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED\\nINITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":811442891,\"events\":[[\"DRAIN\",\"START\",130979248849792,401569],[\"BOOTSTRAP\",\"START\",130979248849792,198734692],[\"FUNDING_REFRESH\",\"START\",130979248849792,200211556],[\"OWNED_POINT\",\"START\",130979248849792,200222561],[\"OWNED_POINT\",\""
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+      "kind": "failed",
+      "fingerprint": "0ad39c1af4ba4673f3bf97eda88997a4cc55da2aad041b9f4fa7fbc1d642d7c6",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":851461156,\"events\":[[\"DRAIN\",\"START\",130979248849792,515976],[\"BOOTSTRAP\",\"START\",130979248849792,237393440],[\"FUNDING_REFRESH\",\"START\",130979248849792,239346377],[\"OWNED_POINT\",\"START\",130979248849792,239357579],[\"OWNED_POINT\",\"RETURN\",130979248849792,239557581],[\"HISTORY_IO\",\"START\",1309"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+      "kind": "failed",
+      "fingerprint": "40ea5b7736dedbe2cdcda304ff345ff1f35d370d052497bccde2b3aa69b7f30f",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":836658177,\"events\":[[\"DRAIN\",\"START\",130979248849792,341931],[\"BOOTSTRAP\",\"START\",130979248849792,207768954],[\"FUNDING_REFRESH\",\"START\",130979248849792,223844690],[\"OWNED_POINT\",\"START\",130979248849792,223863589],[\"OWNED_POINT\",\"RETURN\",130979248849792,224084966],[\"HISTORY_IO\",\"START\",1309"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+      "kind": "failed",
+      "fingerprint": "d44ff0936c2b6cabe197afa7b1dddaef4ddc7bba66cebefad0c9a399e2248e5f",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":842690913,\"events\":[[\"DRAIN\",\"START\",130979248849792,354179],[\"BOOTSTRAP\",\"START\",130979248849792,221502833],[\"FUNDING_REFRESH\",\"START\",130979248849792,231027233],[\"OWNED_POINT\",\"START\",130979248849792,231043234],[\"OWNED_POINT\",\"RETURN\",130979248849792,231342682],[\"HISTORY_IO\",\"START\",1309"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+      "kind": "failed",
+      "fingerprint": "13b98755fdfb5e918a6743214b471d7c5214640d44d005008acbdcbbf15a0013",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":828304826,\"events\":[[\"DRAIN\",\"START\",130979248849792,569124],[\"BOOTSTRAP\",\"START\",130979248849792,214976550],[\"FUNDING_REFRESH\",\"START\",130979248849792,216703549],[\"OWNED_POINT\",\"START\",130979248849792,216719693],[\"OWNED_POINT\",\"RETURN\",130979248849792,216980422],[\"HISTORY_IO\",\"START\",1309"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

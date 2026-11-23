@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_router_autostart_image.py tests/unit/scaffold/test_router_test_image.py
+...................................                                      [100%]
+35 passed in 0.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-23T20:53:31.667395+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 69996, "steps": {"snapshot": {"exit": 0, "seconds": 27.7, "tail": "{\"files\": 2496, \"directories\": 205, \"skipped\": 0}", "files": 2496, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 1.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 35}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN QUAL-AUTOSTART-d515-X86-A: pytest-A

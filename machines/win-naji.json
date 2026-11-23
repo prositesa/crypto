@@ -131,7 +131,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "37e99cc7204c3948664008582a74facac2d2898f",
+ "commit": "0cf4fbbbf924ad58946d0cba2ea48d3e7a9e52c4",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -60275,6 +60275,181 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 74,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14809,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 35080,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/integration/frozen/QUAL-AUTOSTART-d515-NATIVE-B/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 35080,
    "path": "cache/integration/p5-closure-20261123/main-merge/tests/unit/service/test_app.py.main",
    "reason": "possible secret (private key)"
@@ -60918,6 +61093,11 @@
    "bytes": 19862083,
    "path": "cache/integration/receipts/NATIVE-SEL51B-6c383c93-B.stdout.txt",
    "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1253,
+   "path": "cache/integration/receipts/QUAL-AUTOSTART-d515-NATIVE-B.stdout.txt",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 16564,
@@ -61590,6 +61770,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 6469,
+   "path": "cache/integration/run-logs/QUAL-AUTOSTART-d515-X86-A.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 6714,
+   "path": "cache/integration/run-logs/QUAL-AUTOSTART-d515-X86-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 2597,
    "path": "cache/integration/run-logs/claude-20261123/NATIVE-PATH-6c383c93-B/run-0001/router-pytest-B.log",
    "reason": "possible secret (secret assignment)"
@@ -61705,6 +61895,16 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 6950,
+   "path": "cache/integration/run-logs/p5-closure-20261123/DIAG-P5-COHERENT-2289-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13350,
+   "path": "cache/integration/run-logs/p5-closure-20261123/DIAG-P5-CONTRACT-007d-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 3774,
    "path": "cache/integration/run-logs/p5-closure-20261123/DIAG-P5-FUNDINGPAIR-20261123-B.zip",
    "reason": "excluded suffix"
@@ -61712,6 +61912,11 @@
   {
    "bytes": 3553,
    "path": "cache/integration/run-logs/p5-closure-20261123/DIAG-P5-LIVESETTING-20261123-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4416,
+   "path": "cache/integration/run-logs/p5-closure-20261123/DIAG-P5-POLICY-03d1-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -61727,6 +61932,11 @@
   {
    "bytes": 3593,
    "path": "cache/integration/run-logs/p5-closure-20261123/DIAG-P5-SETTING-EXC-20261123-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4356,
+   "path": "cache/integration/run-logs/p5-closure-20261123/DIAG-P5-SETTINGS-4f63-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -224692,7 +224902,6 @@
  ],
  "wip_refs": [
   "sync-wip/win-naji/claude/p5-path-merge",
-  "sync-wip/win-naji/codex/autostart-recorder-20261123",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
   "sync-wip/win-naji/p07r6a-src",
   "sync-wip/win-naji/p5-stdlib3148-typing-input-b2"
@@ -224700,20 +224909,20 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "37e99cc7204c3948664008582a74facac2d2898f",
+   "commit": "0cf4fbbbf924ad58946d0cba2ea48d3e7a9e52c4",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "88a033cad05b87574b30c20e64cdeac1176c330b",
+   "commit": "4f63b8e13f20a55964a7b9892e6c3965620ec735",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
   {
    "branch": "codex/autostart-recorder-20261123",
-   "commit": "37decd4d8c20d3de8ff471cbf3b902ef4fd1ccd5",
-   "dirty": true,
+   "commit": "d5152cc8e253a1315009710d2ed313d1ffc1cb5a",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\autostart-recorder-20261123"
   },
   {
@@ -224742,6 +224951,12 @@
   },
   {
    "branch": "",
+   "commit": "d5152cc8e253a1315009710d2ed313d1ffc1cb5a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-AUTOSTART-d515-NATIVE-B"
+  },
+  {
+   "branch": "",
    "commit": "c14f2dbf28b97ee0376941454aae0734d0a7fa5c",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-fix-p14"
@@ -224757,12 +224972,6 @@
    "commit": "07681a1ce89a893f81c28ca1b52fc721790993cc",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-p6trial"
-  },
-  {
-   "branch": "",
-   "commit": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-claude\\nat51-6c383c93"
   },
   {
    "branch": "",

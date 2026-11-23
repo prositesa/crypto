@@ -1,0 +1,47 @@
+fence-guard: base 64997bf81de1b13a9e3de07577d1ed70be59e366 merge-base 64997bf81d HEAD 15c31b7528; 348 changed src/tests .py files scanned
+ - NET-NEW src/trader/adapters/base/gate_face.py: __func__ unjustified at HEAD 1 > all at merge-base 0 (+1); lines 168
+ - NET-NEW src/trader/adapters/binance/client.py: vars() unjustified at HEAD 1 > all at merge-base 0 (+1); lines 463
+ - NET-NEW src/trader/admin/ctl/market_source.py: __code__ unjustified at HEAD 1 > all at merge-base 0 (+1); lines 2069
+ - NET-NEW src/trader/admin/ctl/market_source.py: __globals__ unjustified at HEAD 1 > all at merge-base 0 (+1); lines 2070
+ - NET-NEW src/trader/marketdata/candle_store.py: __code__ unjustified at HEAD 3 > all at merge-base 0 (+3); lines 1468, 1473, 1478
+ - NET-NEW src/trader/marketdata/candle_store.py: __globals__ unjustified at HEAD 3 > all at merge-base 0 (+3); lines 1469, 1474, 1479
+ - NET-NEW src/trader/marketdata/candle_store.py: __dict__ unjustified at HEAD 1 > all at merge-base 0 (+1); lines 1465
+ - NET-NEW src/trader/marketdata/candle_store.py: vars() unjustified at HEAD 1 > all at merge-base 0 (+1); lines 1465
+ - NET-NEW src/trader/risk/durable_repository.py: __func__ unjustified at HEAD 13 > all at merge-base 10 (+3); lines 235, 168, 169, 170, 171, 172, 311, 311, 386, 386, 475, 475
+ - NET-NEW src/trader/risk/native_paper.py: vars() unjustified at HEAD 1 > all at merge-base 0 (+1); lines 3061
+ - NET-NEW src/trader/risk/native_paper.py: _ORIGINAL unjustified at HEAD 2 > all at merge-base 0 (+2); lines 4770, 4771
+ - NET-NEW src/trader/risk/paper_prepared.py: vars() unjustified at HEAD 7 > all at merge-base 0 (+7); lines 126, 455, 100, 101, 102, 143, 71
+ - NET-NEW src/trader/risk/paper_protection.py: vars() unjustified at HEAD 2 > all at merge-base 0 (+2); lines 168, 171
+ - NET-NEW src/trader/store/repos/order_machine.py: vars() unjustified at HEAD 1 > all at merge-base 0 (+1); lines 952
+ - NET-NEW src/trader/store/repos/order_machine.py: _ORIGINAL unjustified at HEAD 2 > all at merge-base 0 (+2); lines 256, 257
+ - NET-NEW src/trader/sys/service/operating_reader.py: __code__ unjustified at HEAD 1 > all at merge-base 0 (+1); lines 132
+ - NET-NEW src/trader/sys/service/operating_reader.py: __globals__ unjustified at HEAD 1 > all at merge-base 0 (+1); lines 132
+ - NET-NEW src/trader/sys/service/operating_reader.py: __mro__ unjustified at HEAD 1 > all at merge-base 0 (+1); lines 129
+ - NET-NEW src/trader/sys/service/operating_reader.py: vars() unjustified at HEAD 1 > all at merge-base 0 (+1); lines 129
+ - NET-NEW src/trader/sys/service/paper_clock.py: vars() unjustified at HEAD 2 > all at merge-base 0 (+2); lines 483, 180
+ - NET-NEW src/trader/sys/service/paper_entry.py: _ORIGINAL unjustified at HEAD 1 > all at merge-base 0 (+1); lines 190
+ - NET-NEW src/trader/sys/service/paper_financial_source.py: vars() unjustified at HEAD 3 > all at merge-base 0 (+3); lines 5994, 6553, 6757
+ - NET-NEW src/trader/sys/service/paper_funding.py: vars() unjustified at HEAD 3 > all at merge-base 0 (+3); lines 431, 257, 308
+ - NET-NEW src/trader/sys/service/paper_order_records.py: vars() unjustified at HEAD 1 > all at merge-base 0 (+1); lines 815
+ - NET-NEW src/trader/sys/service/paper_protection_records.py: vars() unjustified at HEAD 1 > all at merge-base 0 (+1); lines 681
+ - NET-NEW src/trader/sys/service/runtime_inputs.py: __func__ unjustified at HEAD 5 > all at merge-base 0 (+5); lines 257, 258, 259, 596, 614
+ - NET-NEW src/trader/sys/service/runtime_inputs.py: weak-registry unjustified at HEAD 1 > all at merge-base 0 (+1); lines 248
+ - NET-NEW src/trader_domain/exec_plan.py: __code__ unjustified at HEAD 5 > all at merge-base 0 (+5); lines 895, 871, 910, 878, 923
+ - NET-NEW src/trader_domain/exec_plan.py: __globals__ unjustified at HEAD 5 > all at merge-base 0 (+5); lines 896, 871, 910, 879, 924
+ - NET-NEW src/trader_domain/exec_plan.py: __closure__ unjustified at HEAD 6 > all at merge-base 0 (+6); lines 872, 897, 911, 880, 925, 898
+ - NET-NEW src/trader_domain/exec_plan.py: cell_contents unjustified at HEAD 5 > all at merge-base 0 (+5); lines 873, 898, 912, 882, 927
+ - NET-NEW tests/unit/ctl/test_market_source_wiring.py: donor-test unjustified at HEAD 2 > all at merge-base 1 (+1); lines 84, 161
+ - NET-NEW tests/unit/service/test_native_paper_initial_state.py: donor-test unjustified at HEAD 1 > all at merge-base 0 (+1); lines 846
+ - NET-NEW tests/unit/service/test_native_paper_query_lifecycle.py: donor-test unjustified at HEAD 2 > all at merge-base 0 (+2); lines 528, 777
+ - NET-NEW tests/unit/service/test_native_recon_adoption.py: donor-test unjustified at HEAD 1 > all at merge-base 0 (+1); lines 1030
+ - NET-NEW tests/unit/service/test_paper_runtime.py: donor-test unjustified at HEAD 1 > all at merge-base 0 (+1); lines 1172
+ - NET-NEW tests/unit/service/test_sbox_channel.py: donor-test unjustified at HEAD 1 > all at merge-base 0 (+1); lines 229
+ - NET-NEW tests/unit/service/test_sbox_write_profile.py: donor-test unjustified at HEAD 1 > all at merge-base 0 (+1); lines 206
+ - NET-NEW tests/unit/store/test_paper_protection_checkpoint.py: donor-test unjustified at HEAD 2 > all at merge-base 0 (+2); lines 204, 238
+SHIM-UNTIL-S17 rows at HEAD in changed files: 5 (merge-base 0)
+   shim src/trader_domain/venues.py:427 __code__
+   shim src/trader_domain/venues.py:428 __globals__
+   shim src/trader_domain/venues.py:429 __closure__
+   shim src/trader_domain/venues.py:431 __defaults__
+   shim src/trader_domain/venues.py:432 __kwdefaults__
+FENCE-GUARD RED net_new=82 files_red=26 shim=5 (base 0) real=0 head=15c31b7528

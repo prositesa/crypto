@@ -1,0 +1,114 @@
+{
+ "label": "DIAG-P5-COHERENT-2289-B",
+ "head": "2289d6c4d392f2eac1e14eaa86114d1b6b935fca",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "started_utc": "2026-11-23T20:38:51.519170+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 288860,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 78.5,
+   "tail": "{\"files\": 2652, \"directories\": 205, \"skipped\": 0}",
+   "files": 2652,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 25.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+      "kind": "failed",
+      "fingerprint": "21728859674db4810dd7d563e9e50d3467722b5df8209f7e2a6f73b43eec29ec",
+      "lines": [
+       "E   TypeError: descriptor '__getitem__' requires a 'tuple' object but received a 'NativePaperFinancialSource'",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":800303158,\"events\":[[\"DRAIN\",\"START\",127029562127232,446610],[\"BOOTSTRAP\",\"START\",127029562127232,190982925],[\"FUNDING_REFRESH\",\"START\",127029562127232,192876381],[\"OWNED_POINT\",\"START\",127029562127232,192891434],[\"OWNED_POINT\",\"RETURN\",127029562127232,193089750],[\"HISTORY_IO\",\"START\",1270"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+      "kind": "failed",
+      "fingerprint": "1a8b293286ec2bf389d59ee9f4aba65b610e5937a3dd4fb1e50c59f829919611",
+      "lines": [
+       "E   TypeError: descriptor '__getitem__' requires a 'tuple' object but received a 'NativePaperFinancialSource'",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":813335681,\"events\":[[\"DRAIN\",\"START\",127029562127232,383826],[\"BOOTSTRAP\",\"START\",127029562127232,200959053],[\"FUNDING_REFRESH\",\"START\",127029562127232,202803134],[\"OWNED_POINT\",\"START\",127029562127232,202819504],[\"OWNED_POINT\",\"RETURN\",127029562127232,203034344],[\"HISTORY_IO\",\"START\",1270"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+      "kind": "failed",
+      "fingerprint": "c7d82e72b17c6ad5a711c225ca6c18d800491286210f38325f26380f4d25b1a4",
+      "lines": [
+       "E   TypeError: descriptor '__getitem__' requires a 'tuple' object but received a 'NativePaperFinancialSource'",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":823615597,\"events\":[[\"DRAIN\",\"START\",127029562127232,354539],[\"BOOTSTRAP\",\"START\",127029562127232,214542735],[\"FUNDING_REFRESH\",\"START\",127029562127232,216411958],[\"OWNED_POINT\",\"START\",127029562127232,216426213],[\"OWNED_POINT\",\"RETURN\",127029562127232,216649335],[\"HISTORY_IO\",\"START\",1270"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+      "kind": "failed",
+      "fingerprint": "adb046d612ad81739a22de5c32b0b40bf308b1d2d2e95af405409c38e2d9c8e9",
+      "lines": [
+       "E   TypeError: descriptor '__getitem__' requires a 'tuple' object but received a 'NativePaperFinancialSource'",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":807546866,\"events\":[[\"DRAIN\",\"START\",127029562127232,358474],[\"BOOTSTRAP\",\"START\",127029562127232,195329802],[\"FUNDING_REFRESH\",\"START\",127029562127232,196893000],[\"OWNED_POINT\",\"START\",127029562127232,196903607],[\"OWNED_POINT\",\"RETURN\",127029562127232,197111653],[\"HISTORY_IO\",\"START\",1270"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+      "kind": "failed",
+      "fingerprint": "2141f41ea080daabcd7a155d158a680011e75e0b8daed72b442cec14408737f1",
+      "lines": [
+       "E   TypeError: descriptor '__getitem__' requires a 'tuple' object but received a 'NativePaperFinancialSource'",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":799939792,\"events\":[[\"DRAIN\",\"START\",127029562127232,387619],[\"BOOTSTRAP\",\"START\",127029562127232,191458985],[\"FUNDING_REFRESH\",\"START\",127029562127232,193272137],[\"OWNED_POINT\",\"START\",127029562127232,193286485],[\"OWNED_POINT\",\"RETURN\",127029562127232,193509643],[\"HISTORY_IO\",\"START\",1270"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+      "kind": "failed",
+      "fingerprint": "a5bce70bd109857d63d2363d320f2624be2cbadeb549b99e2b4a4cbffe188b9b",
+      "lines": [
+       "E   TypeError: descriptor '__getitem__' requires a 'tuple' object but received a 'NativePaperFinancialSource'",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":798871996,\"events\":[[\"DRAIN\",\"START\",127029562127232,346116],[\"BOOTSTRAP\",\"START\",127029562127232,189314661],[\"FUNDING_REFRESH\",\"START\",127029562127232,190911449],[\"OWNED_POINT\",\"START\",127029562127232,190923511],[\"OWNED_POINT\",\"RETURN\",127029562127232,191145433],[\"HISTORY_IO\",\"START\",1270"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+      "kind": "failed",
+      "fingerprint": "5ce270ad26965e22b6de83c558aacd25f19098e085687efb97b77c2bad4b0ed1",
+      "lines": [
+       "E   TypeError: descriptor '__getitem__' requires a 'tuple' object but received a 'NativePaperFinancialSource'",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":795103371,\"events\":[[\"DRAIN\",\"START\",127029562127232,383188],[\"BOOTSTRAP\",\"START\",127029562127232,185240076],[\"FUNDING_REFRESH\",\"START\",127029562127232,186659648],[\"OWNED_POINT\",\"START\",127029562127232,186671265],[\"OWNED_POINT\",\"RETURN\",127029562127232,186855335],[\"HISTORY_IO\",\"START\",1270"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

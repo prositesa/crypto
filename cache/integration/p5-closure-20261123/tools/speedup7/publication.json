@@ -1,0 +1,22 @@
+{
+  "original_sha256": {
+    "run_with_receipt.py": "980ec61641083e399abc188e99b7fda6655ace0db4913870a4ed12a0a0a888e8",
+    "pregate.py": "6fa3806f657fbfd86b94917b256dfcfef9c259311012dbb4e2723bb6eccc7c64"
+  },
+  "published_sha256": {
+    "qualify.py": "487853cb6196f603da58e3ce423c3cba0b4410ec1d0ea6caf2e043839c14de46",
+    "run_with_receipt.py": "5ff4771c8d37f1097ed174d05de9c32751880047a6df0ff1d8bd2c99da085ae1"
+  },
+  "pregate_unchanged": true,
+  "runtime": "UNRUN-PENDING-ROOT",
+  "api": "qualify.py SOURCE UNIQUE_LABEL --leg A|B [--target x86|test|test2|test3] [--base PINNED_SHA]",
+  "diag": "qualify.py SOURCE UNIQUE_LABEL --leg B --diagnostic -- tests/PATH::NODE; native requires --target test|test2|test3 --router-reason TEXT",
+  "outputs": {
+    "qualification": ".cache/integration/qualifications/LABEL/result.json",
+    "receipt": ".cache/integration/receipts/LABEL.json (launched legs)",
+    "archive": ".cache/integration/run-logs/LABEL.zip",
+    "light_diag": ".cache/integration/diagnostics/LABEL/diagnostic.json"
+  },
+  "cleanup": "terminal GREEN/RED and pre-gate RED/NOT_REQUIRED may remove only created, unchanged detached clean source after byte-verified archive and zero locks/run markers/registered descendants; native complete/removal mandatory",
+  "finish_helper_sha256": "9f0c9d2999ef34c04ca43193f1319fb446fee9d91d5adbe25a262e3632a3a810"
+}

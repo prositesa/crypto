@@ -1,0 +1,82 @@
+{
+  "format": "crypto.independent-source-review.v1",
+  "reviewer": "Codex /root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "reviewed_base": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+  "reviewed_head": "2289d6c4d392f2eac1e14eaa86114d1b6b935fca",
+  "branch": "claude/p5-path-merge",
+  "status": "OPEN_FINDING_SOURCE_REVIEW_ONLY",
+  "scope": {
+    "goal": "Independent integrated review of Phase5 WaveB S08-S14/S16/S17 simplification and actual MARKET protection delivery 8f4343d4ad.",
+    "paths": [
+      "src/trader/risk/engine.py",
+      "src/trader/risk/native_paper.py",
+      "src/trader/risk/paper_prepared.py",
+      "src/trader/risk/paper_guard.py",
+      "src/trader/risk/paper_config.py",
+      "src/trader/risk/inputs.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/store/repos/paper_protection.py",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_protection.py",
+      "src/trader/sys/service/paper_protection_source.py",
+      "src/trader/sys/service/paper_order_records.py",
+      "src/trader/sys/service/paper_plans.py",
+      "src/trader/sys/service/paper_settings.py",
+      "src/trader/sys/service/paper_configuration.py",
+      "src/trader/sys/service/paper_inputs.py",
+      "src/trader/sys/service/paper_entry.py",
+      "src/trader/sys/service/paper_entry_publication.py",
+      "src/trader/sys/service/paper_execution.py",
+      "src/trader/sys/service/paper_runtime.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/adapters/paper/venue.py",
+      "src/trader/adapters/paper/state.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader_domain/risk_evaluate.py"
+    ],
+    "controls_examined": [
+      "Original SYSTEM caller/send deadline and approval expiry through clock-at-read repair",
+      "Financial/configuration CAS and preservation of latest volatile Root children",
+      "Admission Task ownership, once-only claim and actual physical FULL accounting",
+      "PRIMARY fill reception before cursor ACK",
+      "Separate protection economic binding and retained borrower Task",
+      "First-fill verification deadline and physical retirement barriers",
+      "Atomic checkpoint, PROTECT_FILL V2 discharge and PAPER_PROTECTION_DELIVERY_V1 receipt",
+      "Historical Saved selection and causal predecessor joins during replay",
+      "Contiguous delivery/cursor prefix and duplicate-consumption refusal",
+      "Execution/Runtime/Source close and recovery ordering"
+    ],
+    "policy_applied": "SIMPLIFY and SPEEDUP13; no return of own-code/DATA donor, origin, census or definition authenticators requested."
+  },
+  "findings": [
+    {
+      "id": "P5-IR-01",
+      "priority": "P1",
+      "title": "Use the ActorOwner runtime directly in SYSTEM wait checks",
+      "file": "src/trader/sys/service/paper_order_records.py",
+      "line": 987,
+      "related_line": 853,
+      "defect": "Both newly simplified wait checks access owner.owner.runtime._report_wait. The actual _ActorOwner dataclass at lines114-120 has runtime but has no owner member.",
+      "scenario": "For a positive configured EXEC_REPORT_WAIT_MS, _system_request raises AttributeError before every real settings TX1/TX2/O2 publication. The same access in _recover_system_created raises before a durable CREATED setting can be recovered to NOT_SENT.",
+      "consequence": "The genuine SYSTEM leverage path and its CREATED restart recovery are unusable even after the separately owned bootstrap Source interface repair.",
+      "recommendation": "Read owner.runtime._report_wait at both locations while retaining the real positive setting and runtime consistency/deadline checks.",
+      "evidence": "Exact source contracts and diff inspection; no product import or runtime test.",
+      "root_acknowledged": true,
+      "disposition": "Root reported repair in progress; exact repaired head still needs delta review."
+    }
+  ],
+  "excluded_known_issue": {
+    "description": "PaperVenue._genesis_ports still expected the removed tuple family while Source.venue_inputs returns the actual Source.",
+    "owner": "Root",
+    "reason": "Already measured by Root's 7-failure diagnostic and independently owned before this review finding; not duplicated."
+  },
+  "limits": [
+    "Read-only source review; no runtime tests, product imports, Docker, router, sync, git or source/docs mutations performed.",
+    "Ordinary carried current-main deployment/SI9/runner changes are outside the named Phase5 source-review scope and retain their existing evidence/debt.",
+    "Authored MARKET rollback/cancellation positives are UNRUN here; source inspection grants no gate, phase, merge or deployment acceptance.",
+    "This review must be extended over the exact repaired delta before independent source-review closure."
+  ]
+}

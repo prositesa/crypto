@@ -1,0 +1,62 @@
+{
+  "scope": "READ_ONLY_CURRENT_LOAD_NOT_HISTORICAL_CAUSAL_PROOF",
+  "comparison": "Native51 source6c vs x86 source1048 are different heads; neither source nor load isolated",
+  "production_services_started": "2026-11-23T19:07Z",
+  "current_test_jobs": "No Root native job; old native51 terminal and already archived/cleaned",
+  "samples": [
+    {
+      "utc": "2026-11-23T20:51:27.690261+00:00",
+      "sample": 0,
+      "role": "production",
+      "host": "172.31.0.2",
+      "exit": 0,
+      "stdout": "1.10 1.33 1.66 2/341 1854\n201086.37 3188867.87\nCOMMAND         %CPU %MEM\npython          37.9  0.3\npython          28.2  0.3\npython          20.4  0.3\npython          10.7  0.3\npython           9.9  0.3\nsshd-session     9.0  0.0\npython           4.0  0.7\npython           0.0  0.2\npython           0.0  0.1\nsed              0.0  0.0\nsshd             0.0  0.0\ntrader-vps-entr  0.0  0.0\nsshd-session     0.0  0.0\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-23T20:51:27.852300+00:00",
+      "sample": 0,
+      "role": "test",
+      "host": "172.31.0.3",
+      "exit": 0,
+      "stdout": "1.09 1.32 1.66 1/343 5187\n201086.50 3188869.73\nCOMMAND         %CPU %MEM\nsshd-session    10.0  0.0\nsed              0.0  0.0\nsshd             0.0  0.0\ntrader-vps-entr  0.0  0.0\nsshd-session     0.0  0.0\nbash             0.0  0.0\nps               0.0  0.0\nhead             0.0  0.0\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-23T20:51:37.979876+00:00",
+      "sample": 1,
+      "role": "production",
+      "host": "172.31.0.2",
+      "exit": 0,
+      "stdout": "1.08 1.31 1.65 2/346 1864\n201096.63 3189022.53\nCOMMAND         %CPU %MEM\npython          37.9  0.3\npython          28.2  0.3\npython          20.4  0.3\npython          10.7  0.3\nsshd-session    10.0  0.0\npython           9.9  0.3\npython           4.0  0.7\nsshd-session     0.0  0.0\npython           0.0  0.2\npython           0.0  0.1\nsed              0.0  0.0\nsshd             0.0  0.0\ntrader-vps-entr  0.0  0.0\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-23T20:51:38.108584+00:00",
+      "sample": 1,
+      "role": "test",
+      "host": "172.31.0.3",
+      "exit": 0,
+      "stdout": "1.08 1.31 1.65 1/348 5194\n201096.76 3189024.44\nCOMMAND         %CPU %MEM\nsshd-session    10.0  0.0\nsshd-session     0.0  0.0\nsed              0.0  0.0\nsshd             0.0  0.0\ntrader-vps-entr  0.0  0.0\nsshd-session     0.0  0.0\nsshd-session     0.0  0.0\nbash             0.0  0.0\nps               0.0  0.0\nhead             0.0  0.0\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-23T20:51:48.237777+00:00",
+      "sample": 2,
+      "role": "production",
+      "host": "172.31.0.2",
+      "exit": 0,
+      "stdout": "0.99 1.29 1.64 1/350 1872\n201106.89 3189175.69\nCOMMAND         %CPU %MEM\npython          37.9  0.3\npython          28.2  0.3\npython          20.4  0.3\npython          10.7  0.3\nsshd-session    10.0  0.0\npython           9.9  0.3\npython           4.0  0.7\nsshd-session     0.0  0.0\nsshd-session     0.0  0.0\npython           0.0  0.2\npython           0.0  0.1\nsed              0.0  0.0\nsshd             0.0  0.0\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-23T20:51:48.366231+00:00",
+      "sample": 2,
+      "role": "test",
+      "host": "172.31.0.3",
+      "exit": 0,
+      "stdout": "0.99 1.29 1.64 2/350 5201\n201107.01 3189177.45\nCOMMAND         %CPU %MEM\nsshd-session    11.1  0.0\nsshd-session     0.0  0.0\nsshd-session     0.0  0.0\nsed              0.0  0.0\nsshd             0.0  0.0\ntrader-vps-entr  0.0  0.0\nsshd-session     0.0  0.0\nsshd-session     0.0  0.0\nsshd-session     0.0  0.0\nbash             0.0  0.0\nps               0.0  0.0\nhead             0.0  0.0\n",
+      "stderr": ""
+    }
+  ]
+}

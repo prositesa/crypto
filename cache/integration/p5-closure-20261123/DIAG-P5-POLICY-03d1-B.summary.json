@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P5-POLICY-03d1-B",
+ "head": "03d14d05bbacde6fa95c385f6bc6e861da051add",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack"
+ ],
+ "started_utc": "2026-11-23T20:50:32.690339+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 261688,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 43.3,
+   "tail": "{\"files\": 2652, \"directories\": 205, \"skipped\": 0}",
+   "files": 2652,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 15.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+      "kind": "failed",
+      "fingerprint": "eb652b04f67669b75cf6ecd36f2c66e8752af6496acb14f38adde90896f5edc8",
+      "lines": [
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PREPARATION_SETTINGS_GENERATION_CHANGED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

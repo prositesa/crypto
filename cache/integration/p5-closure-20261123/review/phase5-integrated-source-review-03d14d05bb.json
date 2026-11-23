@@ -1,0 +1,34 @@
+{
+  "format": "crypto.independent-source-review.v1",
+  "reviewer": "Codex /root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "reviewed_base": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+  "previous_closed_head": "007d3a78fce4b31d730b17d572559c4bc2763b6e",
+  "reviewed_head": "03d14d05bbacde6fa95c385f6bc6e861da051add",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "open_findings": 0,
+  "prior_integrated_artifact": "phase5-integrated-source-review-007d3a78fc.json",
+  "scope": {
+    "carried_scope": "The independent integrated WaveB/actual MARKET protection review closed at 007d3a78fc; the closed P1 SYSTEM/recovery finding remains recorded there.",
+    "delta": "007d3a78fc..03d14d05bb changes only Source.require_policy and removes an unused identity helper, plus Root coordination/ledger.",
+    "paths": [
+      "src/trader/sys/service/paper_financial_source.py"
+    ],
+    "contracts_checked": [
+      "PaperFinancialRepository.__init__ at paper_financial.py:89-91 intentionally canonical-encodes and strict-decodes PaperFinancialPolicy into an equivalent distinct instance.",
+      "PaperFinancialPolicy uses strict frozen Pydantic fields: version, policy_id, pools, instruments, ceilings and steps; normal model equality compares the financial configuration content.",
+      "Direct require_policy now refuses unequal financial content and allows the equivalent validated repository policy copy.",
+      "The removed _require_source_policy helper has no remaining caller.",
+      "Store callers at construction and before financial FULL still invoke require_policy; no limit, TTL, deadline, policy field or transaction control changed."
+    ],
+    "policy": "SIMPLIFY permits equivalent trusted in-process DATA; genuine financial configuration mismatch remains refused."
+  },
+  "delta_findings": [],
+  "conclusion": "No actionable source finding in this policy-copy delta; integrated source-review closure extended to the exact reviewed head.",
+  "limits": [
+    "SOURCE REVIEW ONLY; no runtime tests, imports, Docker, router or sync performed.",
+    "Only review artifacts were written. Source/docs/git were not mutated.",
+    "Runtime after this repair is UNRUN by this reviewer; Root's changed-input diagnostic is a separate causal measurement.",
+    "No authoritative gate, phase, merge or deployment acceptance implied."
+  ]
+}

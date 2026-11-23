@@ -1451,3 +1451,7 @@ Preparation caught an unrelated workflow mistake before commit: selecting RUF100
 ### S11 consumer integration (Root,2026-11-23)
 
 The canceled SELF_TAMPER machinery has producer and consumer halves. Source slice 725ae2a8d9231833422aff8c0472e6372f8e0751 is brought into the current-main P5 carrier with the consumer change in the same integration commit. A plain callable table may bridge real dispatch until all callers move, but its old Code/globals/issued witness columns must never remain as an authentication requirement. Retired donor-only tests do not retire deadlines, actual Task/lock/resource ownership, external DATA validation, durable FULL/recovery or risk invariants. Static preparation is recorded separately from still-pending coherent Linux qualification.
+
+### S09 consumer integration (Root,2026-11-23)
+
+The canceled SELF_TAMPER machinery has producer and consumer halves. Source slice 87d4b35e54211153f2d882dd706fd7fb53139f0c is brought into the current-main P5 carrier with the consumer change in the same integration commit. A plain callable table may bridge real dispatch until all callers move, but its old Code/globals/issued witness columns must never remain as an authentication requirement. Retired donor-only tests do not retire deadlines, actual Task/lock/resource ownership, external DATA validation, durable FULL/recovery or risk invariants. Static preparation is recorded separately from still-pending coherent Linux qualification.

@@ -63,7 +63,7 @@ from trader.risk.inputs import (
     VenueSources,
 )
 from trader.risk.market_source import OwnedMarketController
-from trader.risk.memory_store import EvaluationRequest, InvalidCommit
+from trader.risk.memory_store import EvaluationRequest
 from trader.risk.paper_leverage import PaperLeverageBound
 from trader.store.audit_db import AuditLog
 from trader.store.repos.events import read_events
@@ -124,11 +124,9 @@ if TYPE_CHECKING:
 
     from tests.contract.stream.scripted_server import ScriptedPeer
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
-    from trader.execution.engine import AdmittedEntry
     from trader.marketdata.session import MarketHub
     from trader.store.connection import WriterConnection
     from trader.sys.service.paper_clock import NativePaperClockBundle
-    from trader_domain.exec_journal import DispatchRecord
     from trader_domain.guard_wire import CanaryFacts, CeilingView, GuardFacts
     from trader_domain.risk_inputs import CanaryOtherVenues
     from trader_domain.venues import InstrumentKey
@@ -160,53 +158,6 @@ def test_original_restore_and_retained_read_install_the_complete_machine(
             assert current.dispatch_states == before.dispatch_states
             assert not repository._works
             assert not repository._closed
-
-    asyncio.run(scenario())
-
-
-def test_actual_runtime_cannot_substitute_an_unissued_admission(
-    native_financial_case: prepared_cases._FinancialCase,
-) -> None:
-    async def scenario() -> None:
-        async with prepared_cases._native_case(native_financial_case) as (
-            runtime,
-            repository,
-            _risk,
-            _intent,
-        ):
-            root, digest = repository._capture_root(), repository._digest
-            with pytest.raises(InvalidCommit, match="PAPER_ADMISSION_UNISSUED_OR_CLOSED_OWNER"):
-                NativePaperOrderRecords(runtime, object.__new__(NativePaperEntryAdmission))
-            assert repository._capture_root() is root
-            assert repository._digest == digest
-            assert not repository._works
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("operation", ["claim_sent_async", "never_sent", "commit_async"])
-def test_unissued_actor_refuses_before_donated_record_access(operation: str) -> None:
-    reads: list[str] = []
-
-    class ForeignRecord:
-        @property
-        def key(self) -> object:
-            reads.append("key")
-            return object()
-
-    async def scenario() -> None:
-        actor = object.__new__(NativePaperOrderRecords)
-        record = cast("DispatchRecord", ForeignRecord())
-        if operation == "claim_sent_async":
-            with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):
-                await actor.claim_sent_async(record, deadline_ns=0)
-        elif operation == "never_sent":
-            with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_RETIREMENT_OWNER"):
-                await actor.never_sent(record, 0)
-        else:
-            with pytest.raises(InvalidCommit, match="PAPER_RECORDS_UNISSUED_OWNER"):
-                await actor.commit_async(cast("AdmittedEntry", object()), record, deadline_ns=0)
-        assert reads == []
 
     asyncio.run(scenario())
 

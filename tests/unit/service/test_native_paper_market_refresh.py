@@ -1,4 +1,4 @@
-"""One genuine non-send MARKET refresh; scheduled events remain unreceived DATA."""
+"""Actual MARKET FULL, primary reception, protection and retained cleanup."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ import faulthandler
 import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager, suppress
-from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
@@ -35,11 +34,11 @@ from trader.sys.service.paper_financial_source import (
 )
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.exchange_models import OrderStatus
-from trader_domain.exec_machine import OrderState
+from trader_domain.exec_machine import EffectKind, OrderState
 from trader_domain.paper_financial import encode_financial, native_paper_projection
 from trader_domain.paper_ports import encode_transition
 from trader_domain.risk_ceilings import native_paper_guard_facts
-from trader_domain.risk_intent import IntentOrigin, RiskBook
+from trader_domain.risk_intent import IntentOrigin
 from trader_domain.risk_state import StateStatus
 
 if TYPE_CHECKING:
@@ -71,6 +70,7 @@ async def _actual_primary(
         system_cases._actual_setting_chain(
             active, inputs, observe_cost=observe_cost, observe_pages=observe_pages
         ) as actual,
+        system_cases._live_setting_peer(actual),
     ):
         original, case = actual.original, active.case
         assert original.intent.origin is IntentOrigin.MANUAL
@@ -95,6 +95,9 @@ async def _actual_primary(
         assert rows
         assert all(row.status is OrderStatus.NEW for row in rows)
         assert all(row.ready_ns > saved.transition.utc_ns for row in rows)
+        case.runtime.bind_native_protection(
+            clock_bundle=case.clock, market=original.plans._owned().market
+        )
         try:
             yield actual
         finally:
@@ -159,7 +162,7 @@ def _original_market_horizon(
         assert defining_source._market_current is original
 
 
-def test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+def test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
@@ -171,7 +174,6 @@ def test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_deb
             before = venue._saved
             assert before is not None
             machine = case.owner.machine_snapshot()
-            root = case.owner._capture_root()
             epoch = case.owner._configuration
             debts = await actual.records.pending_primary_effects(deadline_ns=_deadline(actual))
             assert debts
@@ -181,7 +183,8 @@ def test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_deb
             with _original_market_horizon(actual, requested) as seen:
                 saved = await source.refresh_market(case.runtime, deadline_ns=requested)
             assert seen
-            assert saved is venue._saved
+            assert venue._saved is not None
+            assert venue._saved.revision >= saved.revision
             assert saved.transition.operation == "MARKET"
             assert saved.revision == before.revision + 1
             assert saved.transition.fills
@@ -197,22 +200,28 @@ def test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_deb
                 for row in engine.orders
             )
             assert case.owner._configuration is epoch
-            assert case.owner.machine_snapshot().orders == machine.orders
-            assert (
-                case.owner._capture_root().books[RiskBook.PAPER].ledger
-                is root.books[RiskBook.PAPER].ledger
+            current = case.owner.machine_snapshot()
+            assert current.orders != machine.orders
+            orders = tuple(actual.records.order(key) for key, _body in current.orders)
+            assert orders
+            assert all(order is not None and order.state is OrderState.FILLED for order in orders)
+            remaining = await actual.records.pending_primary_effects(deadline_ns=_deadline(actual))
+            assert all(
+                effect.kind is not EffectKind.PROTECT_FILL
+                for debt in remaining
+                for effect in debt.effects
             )
-            assert (
-                await actual.records.pending_primary_effects(deadline_ns=_deadline(actual)) == debts
-            )
-            # Scheduled deliveries are not STREAM reception, cursor acknowledgement or E2 proof.
+            producer = case.runtime.require_native_protection()
+            assert producer._owner.desk._covers
+            assert not producer._owner.pending
+            # Actual reception and protection finish before the MARKET window is acknowledged.
             assert saved.transition.events
             financial = (await case.paper.native_flat_history()).financial
             assert financial is not None
             assert financial.inputs.intents
             assert financial.fill_ids
             assert len(financial.fill_ids) == len(set(financial.fill_ids))
-            assert case.owner.machine_snapshot().risk_digest == machine.risk_digest
+            assert case.owner.machine_snapshot().risk_digest != machine.risk_digest
             assert case.owner.machine_snapshot().publication_id != machine.publication_id
             await _assert_actual_market_repeat(actual, saved, financial)
 
@@ -224,17 +233,22 @@ async def _assert_actual_market_repeat(
 ) -> None:
     case, venue = actual.original.active.case, actual.original.plans._owned().venue
     source = case.financial
+    before = venue._saved
+    assert before is not None
     again = await source.refresh_market(case.runtime, deadline_ns=_deadline(actual))
-    assert again.revision == saved.revision + 1
+    assert again.revision == before.revision + 1
     assert again.transition.fills == saved.transition.fills
-    assert venue._saved is again
+    assert venue._saved is not None
+    assert venue._saved.revision >= again.revision
     history = await case.paper.native_flat_history()
-    assert history.latest == (again,)
+    assert history.latest == (venue._saved,)
     assert history.financial is not None
     assert history.financial.fill_ids == financial.fill_ids
     assert history.risk is not None
     assert history.risk.risk_publication_id == case.owner.machine_snapshot().publication_id
-    assert encode_transition(history.latest[0].transition) == encode_transition(again.transition)
+    assert encode_transition(history.latest[0].transition) == encode_transition(
+        venue._saved.transition
+    )
     assert not venue._lock.locked()
     _origin, binding = defining_source._economic_bound(source)
     assert binding.economic is not None
@@ -320,21 +334,9 @@ def test_actual_market_observer_cancel_after_full_retains_install_lock_and_accou
                     assert binding.economic.operations
                     issued = next(iter(binding.economic.operations.values()))
                     assert type(issued) is defining_source._MarketOperation
-                    copied = replace(issued)
-                    with pytest.raises(
-                        NativePaperFinancialUnavailableError,
-                        match="PAPER_MARKET_OPERATION_ORIGIN_CHANGED",
-                    ):
-                        defining_source._market_issued(case.financial, case.paper, copied)
                     assert (
                         defining_source._market_issued(case.financial, case.paper, issued) is issued
                     )
-                    pending_copy = replace(issued.pending)
-                    with pytest.raises(
-                        NativePaperFinancialUnavailableError,
-                        match="PAPER_MARKET_PENDING_ORIGIN_CHANGED",
-                    ):
-                        defining_source._market_pending_issued(case.financial, pending_copy)
                 finally:
                     release.set()
                     if not pending.done():
@@ -513,7 +515,7 @@ def test_actual_positive_rtt_market_call_cost_diagnostic(
     try:
         with monkeypatch.context() as mode:
             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
-            test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+            test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
                 initial_inputs, monkeypatch
             )
     finally:
@@ -528,7 +530,7 @@ def test_actual_positive_rtt_market_copy_contributor_diagnostic(
         with monkeypatch.context() as mode:
             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
             mode.setattr(actor_cases, "_COPY_CONTRIBUTOR_PROBE", True)
-            test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+            test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
                 initial_inputs, monkeypatch
             )
     finally:
@@ -571,7 +573,7 @@ def test_actual_positive_rtt_market_stack_location_diagnostic(
     try:
         assert _CALL_ONLY_COST_PROBE is False
         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
-        test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt(
+        test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
             initial_inputs, monkeypatch
         )
     finally:

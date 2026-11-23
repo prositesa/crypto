@@ -202,7 +202,7 @@ async def _actual_owners(
             finally:
                 await case.financial.quiesce_economic()
                 prices.close()
-                if admission not in entry_module._CLOSED:
+                if not admission._closed:
                     admission.close()
 
 

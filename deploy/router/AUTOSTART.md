@@ -18,6 +18,12 @@ accounts, SSH configuration, environment, mounts and packages stay unchanged;
 only image version/history metadata and the new layer are added. Building the
 archive executes no ARM code.
 
+Each build writes through its own exclusively created temporary file and keeps
+that file open through serialization and fsync. Publication uses an atomic
+same-filesystem link that refuses any existing final path; a concurrent build or
+dangling symlink cannot cause an earlier artifact to be replaced. Cleanup removes
+only the temporary file owned by that build, after its handle closes.
+
 The inserted `autostart-services.sh` block starts after SSH's child is created.
 The original `as_trader` function drops UID/GID to 1000 and clears supplementary
 groups **before** opening `/data/boot.log` or inspecting/executing trader-owned

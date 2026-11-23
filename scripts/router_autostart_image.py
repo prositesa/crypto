@@ -12,8 +12,10 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -94,7 +96,7 @@ def overlay_layer(entry: image.Entry, content: bytes, epoch: int) -> bytes:
 
 def derived_config(base: Mapping[str, Any], diff_id: str) -> dict[str, Any]:
     """Preserve the full runtime config, adding only image provenance and one layer."""
-    result = json.loads(image.compact_json(base))
+    result: dict[str, Any] = json.loads(image.compact_json(base))
     result["rootfs"]["diff_ids"].append(diff_id)
     labels = result.setdefault("config", {}).setdefault("Labels", {})
     labels["org.opencontainers.image.version"] = VERSION
@@ -110,6 +112,33 @@ def derived_config(base: Mapping[str, Any], diff_id: str) -> dict[str, Any]:
     return result
 
 
+def publish_layout(
+    source: tarfile.TarFile,
+    out: Path,
+    base: image.Base,
+    blobs: Mapping[str, bytes],
+    documents: Mapping[str, bytes],
+) -> None:
+    """Own one exclusive temporary file and atomically publish without replacement."""
+    owned_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w+b", prefix=out.name + ".partial-", dir=out.parent, delete=False
+        ) as owned:
+            owned_path = Path(owned.name)
+            image._write_layout(  # noqa: SLF001 -- Shared writer re-verifies every copied base layer.
+                source, owned_path, base, blobs, documents, fileobj=owned
+            )
+            owned.flush()
+            os.fsync(owned.fileno())
+        # Same-filesystem atomic create-if-absent preserves any late final file or
+        # symlink. Cleanup happens after closing our handle, also on Windows.
+        os.link(owned_path, out)
+    finally:
+        if owned_path is not None:
+            owned_path.unlink(missing_ok=True)
+
+
 def build(
     base_tar: Path,
     out: Path,
@@ -120,7 +149,7 @@ def build(
 ) -> image.Built:
     """Write an OCI archive through our own partial path; never execute target code."""
     partial = out.with_name(out.name + ".partial")
-    if out.exists() or partial.exists():
+    if os.path.lexists(out) or os.path.lexists(partial):
         image.fail("the output or partial file already exists; preserve it before rebuilding")
     hook_bytes = HOOK.read_bytes() if hook is None else hook
     with tarfile.open(base_tar, mode="r:") as source:
@@ -172,12 +201,7 @@ def build(
             "manifest.json": image.compact_json(docker),
             image.OCI_LAYOUT: base.oci_layout,
         }
-        try:
-            image._write_layout(source, partial, base, blobs, documents)  # noqa: SLF001 -- Shared writer re-verifies every copied base layer.
-            partial.replace(out)
-        except BaseException:
-            partial.unlink(missing_ok=True)
-            raise
+        publish_layout(source, out, base, blobs, documents)
     hasher = hashlib.sha256()
     with out.open("rb") as built:
         while chunk := built.read(image.CHUNK):

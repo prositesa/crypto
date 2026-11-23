@@ -1,7 +1,6 @@
 """Real same-paper.db startup/retirement; declared market/policy DATA is explicit."""
 
 import asyncio
-import copy
 import gc
 import inspect
 import json
@@ -53,7 +52,6 @@ from trader.risk.native_paper import (
     encode_paper_root,
 )
 from trader.risk.paper_config import (
-    _CONFIGURATION_WORK_SEAL,
     NativePaperConfigurationOwner,
     NativePaperConfigurationWork,
     PaperConfigurationUnavailable,
@@ -1239,42 +1237,6 @@ def test_cancelled_store_open_keeps_original_pending_worker_until_actual_reap(
             asyncio.run(scenario())
 
 
-def test_copied_runtime_cannot_donate_genuine_store_open_origin(tmp_path: Path) -> None:
-    settings = settings_at(tmp_path / "settings")
-    with _existing_financial_store(settings) as (store, configured, policy, source):
-
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(
-                settings, store, configured, financial_policy=policy, financial_source=source
-            )
-            try:
-                owner = await _started(runtime)
-                counterfeit = copy.copy(runtime)
-                assert type(counterfeit) is NativePaperRuntime
-                assert counterfeit.repository is owner
-                assert counterfeit._store_paper_origin is runtime._store_paper_origin
-                assert counterfeit._opened_paper is runtime._opened_paper
-                assert counterfeit._job is runtime._job
-                with pytest.raises(RuntimeError, match="ORIGINAL_STORE_RESULT_REQUIRED"):
-                    counterfeit.require_configuration_store()
-                original_configuration = runtime._configuration_load
-                assert type(original_configuration) is NativePaperConfiguration
-                copied_configuration = copy.copy(original_configuration)
-                assert type(copied_configuration) is NativePaperConfiguration
-                assert copied_configuration._origin is original_configuration._origin
-                with pytest.raises(PaperConfigurationUnavailable, match="UNISSUED_SOURCE"):
-                    copied_configuration.check_capture()
-                original_configuration.check_capture()
-                assert runtime.require_configuration_store() is store
-                assert runtime.require_started_repository() is owner
-                assert not owner._closed
-            finally:
-                await runtime.close()
-            assert _physical_reaped(runtime)
-
-        asyncio.run(scenario())
-
-
 class _DeclaredPublicClock:
     """Unsigned server-time DATA; original controller measures with the real SystemClock."""
 
@@ -1399,13 +1361,6 @@ def test_native_configuration_full_activation_and_same_task_source_read(  # noqa
                 gc.collect()
                 assert child_ref() is None
                 assert len(configuration._observations) == 1
-                unissued = NativePaperConfigurationWork(
-                    configuration, seal=_CONFIGURATION_WORK_SEAL
-                )
-                with pytest.raises(PaperConfigurationUnavailable, match="was not issued"):
-                    owner._store.publish(unissued)
-                assert paper._configuration_publication is publication
-                assert not configuration._works
                 current_task = asyncio.current_task()
                 assert current_task is not None
                 original_observation = configuration._observations[current_task]

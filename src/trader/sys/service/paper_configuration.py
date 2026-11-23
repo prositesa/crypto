@@ -10,7 +10,6 @@ from __future__ import annotations
 import weakref
 from dataclasses import dataclass
 from pathlib import Path
-from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from trader.admin.ctl.virtual_account import (
@@ -23,14 +22,6 @@ from trader.config.settings import Settings
 from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.store.audit_db import AuditHead, AuditLog
 from trader.store.repos.configuration import NativeConfigurationRepository
-from trader.store.runtime import (
-    _PAPER_PROFILE_CONFIGURATION_GENERATION,
-    _PAPER_PROFILE_OBSERVE_CONFIGURATION,
-    _PAPER_PROFILE_STARTUP_CALL,
-    ConfigurationGeneration,
-    ExecutionStoreRuntime,
-)
-from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.paper_config import (
     PaperFeeSelection,
@@ -47,18 +38,10 @@ if TYPE_CHECKING:
 
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
+    from trader.store.runtime import ConfigurationGeneration, ExecutionStoreRuntime
     from trader.store.writer_thread import WriterThread
+    from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.virtual_account import VirtualAccountConfig
-
-
-_STARTUP_CALL = _PAPER_PROFILE_STARTUP_CALL
-_GENERATION = _PAPER_PROFILE_CONFIGURATION_GENERATION
-_OBSERVE = _PAPER_PROFILE_OBSERVE_CONFIGURATION
-_OPENED_STORE = NativePaperRuntime.require_opened_configuration_store
-_STARTED = NativePaperRuntime.require_started_repository
-_CURRENT_METADATA = NativePaperRuntime.require_current_metadata
-_SOURCE_SEAL = object()
-_PROFILE_SEED = _seed_config
 
 
 def _settings_value_identity(settings: Settings) -> bytes:
@@ -98,7 +81,7 @@ class PaperBootstrapProfileData:
     seed_inputs: VirtualAccountConfig
 
 
-@dataclass(frozen=True, slots=True, weakref_slot=True)
+@dataclass(frozen=True, slots=True)
 class _ConfigurationOrigin:
     runtime: NativePaperRuntime
     store: ExecutionStoreRuntime
@@ -116,23 +99,14 @@ class _ConfigurationOrigin:
 class NativePaperConfiguration:
     """ONE actual original loader invocation, without donated Settings or history."""
 
-    def __init__(self, runtime: NativePaperRuntime, *, seal: object) -> None:
-        if seal is not _SOURCE_SEAL or type(runtime) is not NativePaperRuntime:
-            raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_ORIGINAL_RUNTIME_REQUIRED")
-        if (
-            NativePaperRuntime.require_opened_configuration_store is not _OPENED_STORE
-            or ExecutionStoreRuntime.startup_call is not _STARTUP_CALL
-            or ExecutionStoreRuntime.configuration_generation is not _GENERATION
-            or ExecutionStoreRuntime.observe_configuration is not _OBSERVE
-        ):
-            raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_ORIGINAL_METHOD_CHANGED")
-        store = _OPENED_STORE(runtime)
+    def __init__(self, runtime: NativePaperRuntime) -> None:
+        store = runtime.require_opened_configuration_store()
         self._closed = False
 
         def capture(owner: WriterThread, writer: WriterConnection) -> _ConfigurationOrigin:
             if owner.settings.path.parent != Path(runtime._settings.bootstrap.paths.data_dir):  # noqa: SLF001 -- Original bootstrap and actual Core owner must describe the same graph.
                 raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_BOOTSTRAP_STORE_MISMATCH")
-            before = _GENERATION(store, writer)
+            before = store.configuration_generation(writer)
             repository = NativeConfigurationRepository(owner)
             captured = repository.capture()
             if captured is None:
@@ -150,7 +124,7 @@ class NativePaperConfiguration:
                     or captured.schema_version != before.schema_version
                 ):
                     raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_CAPTURE_CHANGED")
-            after = _GENERATION(store, writer)
+            after = store.configuration_generation(writer)
             if before != after or owner.clock is not store.clock:
                 raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_CAPTURE_CHANGED")
             compiled = _NativePaperConfiguration(
@@ -165,7 +139,7 @@ class NativePaperConfiguration:
                 or compiled.genesis is not None
                 or compiled.settings.values != runtime._settings.values  # noqa: SLF001
                 or compiled.settings.versions != runtime._settings.versions  # noqa: SLF001
-                or _GENERATION(store, writer) != before
+                or store.configuration_generation(writer) != before
             ):
                 raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED")
             return _ConfigurationOrigin(
@@ -185,20 +159,15 @@ class NativePaperConfiguration:
                 ),
             )
 
-        self._origin = _STARTUP_CALL(store, capture)
+        self._origin = store.startup_call(capture)
 
     def check_capture(self) -> None:
-        """Actual constructor registry and current observed runtime; no SQL here."""
-        _CHECK_CONFIGURATION(self)
+        """The current actual runtime/load lifetime; no SQL here."""
         origin = self._origin
         if (
             self._closed
-            or NativePaperRuntime.require_current_metadata is not _CURRENT_METADATA
-            or NativePaperRuntime.require_started_repository is not _STARTED
-            or NativePaperRuntime.require_opened_configuration_store is not _OPENED_STORE
-            or _OPENED_STORE(origin.runtime) is not origin.store
+            or origin.runtime.require_opened_configuration_store() is not origin.store
             or origin.runtime._configuration_load is not self  # noqa: SLF001 -- Exact actual startup return, not an alternate load.
-            or origin.compiled.settings is not origin.settings
             or origin.compiled.stage != "LOADED"
             or origin.compiled.bundle is not None
             or origin.compiled.account is not None
@@ -206,7 +175,7 @@ class NativePaperConfiguration:
             or origin.compiled.alive is not True
         ):
             raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_LIFETIME_CHANGED")
-        _STARTED(origin.runtime)
+        origin.runtime.require_started_repository()
 
     def fee_selection(self) -> PaperFeeSelection:
         self.check_capture()
@@ -219,16 +188,11 @@ class NativePaperConfiguration:
         Only the original completed constructor and still-current Core load can
         answer; the returned record is DATA, not a financial or startup receipt.
         """
-        _CHECK_CONFIGURATION(self)
         origin = self._origin
         if (
             self._closed
-            or NativePaperRuntime.require_current_metadata is not _CURRENT_METADATA
-            or NativePaperRuntime.require_opened_configuration_store is not _OPENED_STORE
-            or ExecutionStoreRuntime.observe_configuration is not _OBSERVE
-            or _OPENED_STORE(origin.runtime) is not origin.store
+            or origin.runtime.require_opened_configuration_store() is not origin.store
             or origin.runtime._configuration_load is not self  # noqa: SLF001 -- Original actual load, never a donated source.
-            or origin.compiled.settings is not origin.settings
             or origin.compiled.stage != "LOADED"
             or origin.compiled.bundle is not None
             or origin.compiled.account is not None
@@ -236,8 +200,8 @@ class NativePaperConfiguration:
             or origin.compiled.alive is not True
         ):
             raise PaperConfigurationUnavailable("PAPER_PROFILE_CONFIGURATION_LIFETIME_CHANGED")
-        _CURRENT_METADATA(origin.runtime)
-        observed = _OBSERVE(origin.store, origin.generation, deadline_ns=deadline_ns)
+        origin.runtime.require_current_metadata()
+        observed = origin.store.observe_configuration(origin.generation, deadline_ns=deadline_ns)
         if observed is None or observed != origin.generation:
             raise PaperConfigurationUnavailable("PAPER_PROFILE_CONFIGURATION_GENERATION_CHANGED")
         if (
@@ -255,10 +219,9 @@ class NativePaperConfiguration:
             _SETTINGS_VALUE_IDENTITY(origin.settings),
             canonical_bytes(dict(origin.settings.versions)),
             origin.publication_inputs,
-            _PROFILE_SEED(origin.settings, origin.compiled.rows, RiskBook.PAPER),
+            _seed_config(origin.settings, origin.compiled.rows, RiskBook.PAPER),
         )
-        _CHECK_CONFIGURATION(self)
-        _CURRENT_METADATA(origin.runtime)
+        origin.runtime.require_current_metadata()
         if self._closed or origin.store.clock.monotonic_ns() >= deadline_ns:  # type: ignore[redundant-expr]  # Concurrent local withdrawal during the original observation.
             raise PaperConfigurationUnavailable("PAPER_PROFILE_CONFIGURATION_OBSERVATION_EXPIRED")
         return result
@@ -274,7 +237,7 @@ class NativePaperConfiguration:
 
     def repository(self) -> NativePaperRiskRepository:
         self.check_capture()
-        return _STARTED(self._origin.runtime)
+        return self._origin.runtime.require_started_repository()
 
     def runtime(self) -> NativePaperRuntime:
         self.check_capture()
@@ -293,9 +256,7 @@ class NativePaperConfiguration:
         """Original bounded off-loop observer; missing/busy is never current approval."""
         self.check_capture()
         origin = self._origin
-        if ExecutionStoreRuntime.observe_configuration is not _OBSERVE:
-            raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_OBSERVER_CHANGED")
-        observed = _OBSERVE(origin.store, origin.generation, deadline_ns=deadline_ns)
+        observed = origin.store.observe_configuration(origin.generation, deadline_ns=deadline_ns)
         self.check_capture()
         if observed is None or observed != origin.generation:
             raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_GENERATION_UNAVAILABLE")
@@ -321,14 +282,14 @@ class NativePaperConfiguration:
             now = owner.clock.monotonic_ns()
             if type(now) is not int or now >= deadline_ns:
                 raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_OBSERVATION_EXPIRED")
-            before = _GENERATION(origin.store, writer)
+            before = origin.store.configuration_generation(writer)
             if owner is not origin.owner or before != origin.generation:
                 raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_GENERATION_UNAVAILABLE")
             rows = writer.query("SELECT row_hash FROM audit_log WHERE seq=?", (sequence,))
-            if rows != [(row_hash,)] or _GENERATION(origin.store, writer) != before:
+            if rows != [(row_hash,)] or origin.store.configuration_generation(writer) != before:
                 raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_AUDIT_ORIGIN_CHANGED")
 
-        _STARTUP_CALL(origin.store, prefix)
+        origin.store.startup_call(prefix)
         self.check_generation(deadline_ns=deadline_ns)
 
     def close(self) -> None:
@@ -336,82 +297,21 @@ class NativePaperConfiguration:
         self._closed = True
 
 
-def _make_configuration_construction() -> tuple[
-    Callable[[NativePaperRuntime], NativePaperConfiguration],
-    Callable[[NativePaperConfiguration], None],
-]:
-    completed: weakref.WeakKeyDictionary[
-        NativePaperConfiguration, weakref.ReferenceType[_ConfigurationOrigin]
-    ] = weakref.WeakKeyDictionary()
-    attempts: weakref.WeakKeyDictionary[NativePaperRuntime, object] = weakref.WeakKeyDictionary()
-    constructor = NativePaperConfiguration.__init__
-    methods = MappingProxyType(
-        {
-            name: vars(NativePaperConfiguration)[name]
-            for name in (
-                "__init__",
-                "check_capture",
-                "check_generation",
-                "close",
-                "fee_selection",
-                "risk_selection",
-                "historical_settings",
-                "repository",
-                "runtime",
-                "publication_inputs",
-                "configuration_audit",
-                "check_historical_origin",
-            )
-        }
-    )
+def _make_configuration_construction() -> Callable[[NativePaperRuntime], NativePaperConfiguration]:
+    # Consume the runtime's one actual load attempt, including failed loads. This
+    # does not register/authenticate returned sources or their in-process fields.
+    attempts: weakref.WeakKeyDictionary[NativePaperRuntime, bool] = weakref.WeakKeyDictionary()
 
     def construct(runtime: NativePaperRuntime) -> NativePaperConfiguration:
-        if type(runtime) is not NativePaperRuntime or runtime in attempts:
+        if runtime in attempts:
             raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_LOAD_ALREADY_ATTEMPTED")
-        attempts[runtime] = object()
-        if NativePaperConfiguration.__init__ is not constructor:
-            raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_CONSTRUCTOR_CHANGED")
-        source = NativePaperConfiguration(runtime, seal=_SOURCE_SEAL)
-        completed[source] = weakref.ref(source._origin)  # noqa: SLF001 -- Original completed ctor only.
-        return source
+        attempts[runtime] = True
+        return NativePaperConfiguration(runtime)
 
-    def check(source: NativePaperConfiguration) -> None:
-        if type(source) is not NativePaperConfiguration:
-            raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_ORIGINAL_SOURCE_REQUIRED")
-        if any(
-            vars(NativePaperConfiguration).get(name) is not method
-            for name, method in methods.items()
-        ):
-            raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_SOURCE_METHOD_CHANGED")
-        witness = completed.get(source)
-        if witness is None or witness() is not source._origin:  # noqa: SLF001
-            raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_UNISSUED_SOURCE")
-
-    return construct, check
+    return construct
 
 
-_CONSTRUCT_CONFIGURATION, _CHECK_CONFIGURATION = _make_configuration_construction()
-_NATIVE_CONFIGURATION_COMPOSITION = MappingProxyType(
-    {
-        "kind": NativePaperConfiguration,
-        "constructor": NativePaperConfiguration.__init__,
-        "check_capture": NativePaperConfiguration.check_capture,
-        "check_generation": NativePaperConfiguration.check_generation,
-        "close": NativePaperConfiguration.close,
-        "fee_selection": NativePaperConfiguration.fee_selection,
-        "risk_selection": NativePaperConfiguration.risk_selection,
-        "historical_settings": NativePaperConfiguration.historical_settings,
-        "repository": NativePaperConfiguration.repository,
-        "runtime": NativePaperConfiguration.runtime,
-        "publication_inputs": NativePaperConfiguration.publication_inputs,
-        "configuration_audit": NativePaperConfiguration.configuration_audit,
-        "check_historical_origin": NativePaperConfiguration.check_historical_origin,
-        "construct": _CONSTRUCT_CONFIGURATION,
-        "check": _CHECK_CONFIGURATION,
-    }
-)
-
-# Freeze at the defining module's completed trusted load. A later consumer must
-# not authenticate a replacement by reading the then-current class attribute.
+_CONSTRUCT_CONFIGURATION = _make_configuration_construction()
+# Plain callable aliases used by the profile's real configuration comparison.
 _BOOTSTRAP_PROFILE_DATA = NativePaperConfiguration.bootstrap_profile_data
 _SETTINGS_VALUE_IDENTITY = _settings_value_identity

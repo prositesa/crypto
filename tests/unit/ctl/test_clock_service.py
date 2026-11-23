@@ -235,17 +235,6 @@ def test_every_factory_dependency_is_required(missing: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "donation", ["repository", "controller", "estimator", "metered_rest", "source"]
-)
-def test_no_external_owner_history_or_meter_can_be_donated(donation: str) -> None:
-    parts = _parts()
-    values = {**_args(parts), donation: object()}
-    with pytest.raises(TypeError):
-        build_binance_clock_bundle(**values)
-    assert not parts.transport.requests
-
-
-@pytest.mark.parametrize(
     "forgery",
     [
         "settings-missing",

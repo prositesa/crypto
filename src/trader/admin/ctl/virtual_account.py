@@ -18,39 +18,20 @@ from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 from types import (
-    CellType,
-    CodeType,
-    FunctionType,
     MappingProxyType,
-    MemberDescriptorType,
-    ModuleType,
 )
-from typing import TYPE_CHECKING, Final, Literal, cast
+from typing import Final, Literal, cast
 
 from pydantic import BaseModel
 
-import trader.admin.ctl.clock_service as _clock_service_module
 import trader.config.keys as _keys_module
-import trader.config.settings as _settings_module
 import trader.risk as _risk_package
-import trader.risk.memory_store as _memory_store_module
-import trader.risk.paper_config as _paper_config_module
-import trader.risk.paper_guard as _paper_guard_module
 import trader_domain as _domain_package
-import trader_domain.canonical_json as _canonical_json_module
-import trader_domain.clock as _clock_module
-import trader_domain.clock_plan as _clock_plan_module
-import trader_domain.guard_wire as _guard_wire_module
 import trader_domain.paper_config as _paper_domain_module
-import trader_domain.risk_ceilings as _risk_ceilings_module
-import trader_domain.risk_inputs as _risk_inputs_module
 import trader_domain.risk_limits as _risk_limits_module
-import trader_domain.risk_records as _risk_records_module
 from trader.adapters.base.transport import HttpTransport
 from trader.adapters.binance.budget import WeightBudget
-from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.endpoints import HostKind
-from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.admin.ctl.public_settings import production_read_settings
 from trader.config.bootstrap import (
@@ -77,12 +58,10 @@ from trader.config.keys import (
     RISK_GUARD_FACTS_MAX_AGE_MS,
     RISK_GUARD_FENCE_MARGIN,
 )
-from trader.config.registry import DefaultKind, DefaultSpec, Key
+from trader.config.registry import DefaultKind, Key
 from trader.config.rows import ActorRef, ConfigRow
 from trader.config.settings import Settings, build_settings
 from trader.config.vocab import ActorKind, IpcKind, KeyClass
-from trader.marketdata.clock_sync import RestTimeSource
-from trader.marketdata.restmeter import MeteredRest
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import (
     FundingReader,
@@ -99,9 +78,7 @@ from trader.risk.inputs import (
     VenueSources,
     VenueStatusReader,
 )
-from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
 from trader.risk.paper_config import (
-    _NATIVE_ABSENT,
     PaperConfigInitialStatus,
     PaperConfigurationOwner,
     PaperConfigurationUnavailable,
@@ -110,7 +87,6 @@ from trader.risk.paper_config import (
     _NativePaperConfigLoad,
 )
 from trader.risk.paper_guard import (
-    _GUARD_DISPATCH_NATIVE,
     PaperGuardAvailability,
     PaperGuardInitialStatus,
     PaperGuardOwner,
@@ -118,43 +94,8 @@ from trader.risk.paper_guard import (
     PaperGuardUnavailable,
     PaperGuardView,
     _build_initial_profile,
+    _GuardActive,
     _NativePaperGuardLoad,
-)
-from trader.risk.paper_guard import (
-    _FinancialAnchor as _GuardNativeFinancialAnchor,
-)
-from trader.risk.paper_guard import (
-    _GuardActive as _GuardNativeGuardActive,
-)
-from trader.risk.paper_guard import (
-    _GuardClosed as _GuardNativeGuardClosed,
-)
-from trader.risk.paper_guard import (
-    _GuardDispatch as _GuardNativeGuardDispatch,
-)
-from trader.risk.paper_guard import (
-    _GuardUnavailable as _GuardNativeGuardUnavailable,
-)
-from trader.risk.paper_guard import (
-    _HistoricalCopies as _GuardNativeHistoricalCopies,
-)
-from trader.risk.paper_guard import (
-    _NativeBinding as _GuardNativeNativeBinding,
-)
-from trader.risk.paper_guard import (
-    _NativeGuardCompositionSeal as _GuardNativeNativeGuardCompositionSeal,
-)
-from trader.risk.paper_guard import (
-    _NativePaperGuardLoad as _GuardNativeNativePaperGuardLoad,
-)
-from trader.risk.paper_guard import (
-    _Prepared as _GuardNativePrepared,
-)
-from trader.risk.paper_guard import (
-    _PreparedAssociation as _GuardNativePreparedAssociation,
-)
-from trader.risk.paper_guard import (
-    _Shells as _GuardNativeShells,
 )
 from trader.risk.paper_leverage import PaperLeverageBound
 from trader.risk.virtual_account import (
@@ -164,10 +105,8 @@ from trader.risk.virtual_account import (
     VirtualGenesisUnavailable,
     _OwnedVirtual,
 )
-from trader_domain import venues as _venues_module
-from trader_domain.clock import Clock, ClockOffsetEstimator, SystemClock
+from trader_domain.clock import Clock, SystemClock
 from trader_domain.clock_service import ClockRefreshResult
-from trader_domain.contract_family import ContractFamily
 from trader_domain.paper_config import (
     PAPER_RISK_CONTROL_KEYS,
     PAPER_RISK_KEYS,
@@ -187,18 +126,14 @@ from trader_domain.paper_config import (
     same_paper_risk_selection,
 )
 from trader_domain.risk_book import BookTerms
-from trader_domain.risk_ceilings import _PaperAmounts
 from trader_domain.risk_evaluate import GatePolicy
-from trader_domain.risk_inputs import _Input as _GuardInput
 from trader_domain.risk_intent import LiveStage, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
     LIMIT_KEYS,
     FamilyLimits,
-    LimitOrdering,
     LimitSetStatus,
     RiskLimitSet,
     RiskMethod,
-    _Limits,
 )
 from trader_domain.risk_ports import (
     CandleReader,
@@ -426,1044 +361,6 @@ _SAME_RISK_SELECTION_NATIVE = same_paper_risk_selection
 
 # Fixed native implementation identities are retained before any supplied callback.
 # These are local-custody associations, never human/store-history authentication.
-_NATIVE_KEY_FIELDS = tuple(
-    (
-        key,
-        tuple(
-            (name, object.__getattribute__(key, name))
-            for name in (
-                "name",
-                "cls",
-                "annotation",
-                "type_name",
-                "default",
-                "source",
-                "check",
-                "restrictable",
-                "secret_reference",
-            )
-        ),
-        tuple((name, object.__getattribute__(key.default, name)) for name in ("kind", "value")),
-    )
-    for key in (PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE, *_RISK_KEYS_NATIVE)
-)
-_NATIVE_ORDERING_FIELDS = tuple(
-    (
-        ordering,
-        tuple(
-            (LimitOrdering.__dict__[name], object.__getattribute__(ordering, name))
-            for name in ("rule", "smaller", "larger")
-        ),
-    )
-    for ordering in _risk_limits_module.HARD_LIMIT_ORDERINGS
-)
-
-_GUARD_RECORD_KINDS = (
-    PaperFeeSelection,
-    PaperConfigKeyOrigin,
-    PaperConfigRowOrigin,
-    _paper_guard_module.PaperGuardCoordinate,
-    _paper_guard_module.PaperGuardEvent,
-    _paper_guard_module.PaperGuardProfile,
-    _paper_guard_module.PaperGuardActivationPayload,
-    _paper_guard_module.PaperGuardActivation,
-    _paper_guard_module.PaperGuardClosure,
-    _paper_guard_module.PaperGuardView,
-    _paper_guard_module.PaperGuardInitialResult,
-    _GuardNativeNativeGuardCompositionSeal,
-    _GuardNativeNativePaperGuardLoad,
-    _GuardNativeGuardUnavailable,
-    _GuardNativeFinancialAnchor,
-    _GuardNativePreparedAssociation,
-    _GuardNativeGuardActive,
-    _GuardNativeGuardClosed,
-    _GuardNativeNativeBinding,
-    _GuardNativeGuardDispatch,
-    _GuardNativeHistoricalCopies,
-    _GuardNativeShells,
-    _GuardNativePrepared,
-    _guard_wire_module.BandToleranceRule,
-    _guard_wire_module.LiquidityLimits,
-    _guard_wire_module.CeilingView,
-    _guard_wire_module.VenueSteps,
-    _guard_wire_module.GlobalSteps,
-    _guard_wire_module.StepsPending,
-    _guard_wire_module.B3Steps,
-    _guard_wire_module.PositionFact,
-    _guard_wire_module.CanaryFacts,
-    _guard_wire_module.VenueGuardFacts,
-    _guard_wire_module.GuardFacts,
-    _risk_ceilings_module.PaperPool,
-    _risk_ceilings_module.PaperPosition,
-    _risk_ceilings_module.PaperPendingEntry,
-    _risk_ceilings_module.PaperVenueAccount,
-    _risk_ceilings_module.PaperAccount,
-    _risk_ceilings_module.PaperSteps,
-    _PaperAmounts,
-    _risk_ceilings_module.FenceLeg,
-    _risk_ceilings_module.FenceRiskCase,
-    _risk_ceilings_module.FenceRiskResult,
-    _risk_ceilings_module.FenceFundingCase,
-    _risk_ceilings_module.FenceFundingResult,
-)
-_GUARD_ENUM_KINDS = (
-    RiskBook,
-    VenueId,
-    _guard_wire_module.CeilingKey,
-    _guard_wire_module.MarginMode,
-    _guard_wire_module.PermissionState,
-    _guard_wire_module.VenueSwitchState,
-    _risk_inputs_module.GuardSource,
-    _risk_inputs_module.CanarySource,
-    _risk_inputs_module.CanaryOtherVenues,
-    _paper_guard_module.PaperGuardAvailability,
-    _paper_guard_module.PaperGuardUnavailableReason,
-    _paper_guard_module.PaperGuardInitialStatus,
-    _paper_guard_module.PaperGuardCloseReason,
-    _paper_guard_module.PaperGuardReloadStatus,
-)
-_GUARD_METHOD_NAMES = (
-    *tuple(
-        (kind, ("__init__", "__slots__", *kind.__dict__["__slots__"]))
-        for kind in _GUARD_RECORD_KINDS
-    ),
-    *tuple((kind, ()) for kind in _GUARD_ENUM_KINDS),
-    (
-        PaperGuardOwner,
-        (
-            "__init__",
-            "__dict__",
-            "_registered_in",
-            "_register_native",
-            "capture",
-            "ceilings",
-            "facts",
-            "close",
-            "reload",
-            "_prepare",
-            "_historical_result",
-            "_retire",
-            "_activate_initial_native",
-            "_publish_initial",
-            "_check_guard_model",
-            "_guard_current",
-        ),
-    ),
-    (
-        _risk_inputs_module.GuardOrigin,
-        (
-            "model_config",
-            "__pydantic_fields__",
-            "__pydantic_validator__",
-            "__pydantic_core_schema__",
-            "__pydantic_decorators__",
-        ),
-    ),
-    (_GuardInput, ("model_config",)),
-)
-
-_NATIVE_METHOD_NAMES = (
-    *_GUARD_METHOD_NAMES,
-    (LimitOrdering, ("__init__", "__slots__", "rule", "smaller", "larger")),
-    (ContractFamily, ("is_known",)),
-    (ActorKind, ()),
-    (KeyClass, ()),
-    (_Limits, ("model_config",)),
-    (
-        PaperRiskRowOrigin,
-        (
-            "__init__",
-            "__slots__",
-            "key",
-            "key_class",
-            "type_name",
-            "value_json",
-            "version",
-            "ts_utc_ns",
-            "actor_kind",
-            "actor_role",
-            "actor_episode_id",
-            "rationale",
-            "evidence_refs",
-        ),
-    ),
-    (
-        PaperRiskKeyOrigin,
-        (
-            "__init__",
-            "__slots__",
-            "key",
-            "key_class",
-            "type_name",
-            "default_kind",
-            "default_value",
-            "registry_source",
-            "selected_version",
-            "source",
-            "history",
-            "selected_history_index",
-        ),
-    ),
-    (
-        PaperRiskControls,
-        (
-            "__init__",
-            "__slots__",
-            "facts_max_age_ns",
-            "authority_margin_ns",
-            "fence_margin",
-            "depth_snapshot_max_age_ns",
-            "instrument_max_age_ns",
-            "account_max_age_ns",
-            "execution_verdict_max_age_ns",
-            "intent_ttl_ns",
-        ),
-    ),
-    (
-        PaperRiskSelection,
-        (
-            "__init__",
-            "__slots__",
-            "book",
-            "source_kind",
-            "configured_limits",
-            "method",
-            "controls",
-            "origins",
-        ),
-    ),
-    (
-        BaseModel,
-        (
-            "__init__",
-            "__dict__",
-            "model_validate",
-            "__getattr__",
-            "__setattr__",
-            "__delattr__",
-            "__pydantic_fields_set__",
-            "__pydantic_extra__",
-            "__pydantic_private__",
-        ),
-    ),
-    (
-        RiskLimitSet,
-        (
-            "from_values",
-            "to_values",
-            "_one_entry_per_family",
-            "_no_contradiction",
-            "model_config",
-            "__pydantic_fields__",
-            "__pydantic_validator__",
-            "__pydantic_core_schema__",
-            "__pydantic_decorators__",
-        ),
-    ),
-    (
-        RiskMethod,
-        (
-            "from_values",
-            "_lambda_of_the_half_life",
-            "model_config",
-            "__pydantic_fields__",
-            "__pydantic_validator__",
-            "__pydantic_core_schema__",
-            "__pydantic_decorators__",
-        ),
-    ),
-    (
-        FamilyLimits,
-        (
-            "_known_family",
-            "model_config",
-            "__pydantic_fields__",
-            "__pydantic_validator__",
-            "__pydantic_core_schema__",
-            "__pydantic_decorators__",
-        ),
-    ),
-    (
-        Key,
-        (
-            "__init__",
-            "name",
-            "cls",
-            "annotation",
-            "type_name",
-            "default",
-            "source",
-            "check",
-            "restrictable",
-            "secret_reference",
-        ),
-    ),
-    (DefaultSpec, ("__init__", "kind", "value")),
-    (BinanceClockBundle, ("__init__", "_require_ready", "repository", "service")),
-    (_clock_service_module._BinanceClockService, ("__init__", "refresh_once")),
-    (
-        _clock_service_module._Provider,
-        ("__init__", "bind", "reject_reentry", "begin", "activate", "end", "server_time_ms"),
-    ),
-    (_clock_service_module._OwnedExchangeTime, ("__init__", "estimate")),
-    (_clock_service_module._InvalidationCell, ("__init__", "bind", "invalidate")),
-    (MemoryRiskRepository, ("__init__", "_capture_root", "clock_source", "virtual_account")),
-    (
-        PaperConfigurationOwner,
-        (
-            "__init__",
-            "__dict__",
-            "fee_rates",
-            "risk_selection",
-            "_read_risk_selection",
-            "_check_fee_model",
-            "_fee_current",
-            "_check_risk_model",
-            "_risk_current",
-            "_registered_in",
-            "_register_native",
-            "capture",
-            "close",
-            "reload",
-            "_prepare",
-            "_historical_result",
-            "_retire",
-            "_activate_initial_native",
-            "_publish_initial",
-        ),
-    ),
-    (OwnedClockController, ("__init__", "probe_once", "invalidate")),
-    (
-        ClockOffsetEstimator,
-        ("__init__", "probe_once_async", "_probe_start", "_probe_finish", "_allowance_ns"),
-    ),
-    (RestTimeSource, ("__init__", "server_time_ms")),
-    (MeteredRest, ("__init__", "fetch_server_time", "_note")),
-    (BinanceMarketClient, ("__init__", "fetch_server_time", "_get", "_local", "_whole")),
-    (ReadClient, ("__init__", "get", "require_clock_binding", "_request", "_send", "_interpret")),
-    (VirtualAccount, ("__init__", "initialize")),
-    (SystemClock, ("read_bracket", "now_utc_ns", "monotonic_ns")),
-    (
-        _clock_module.ClockBracketRead,
-        ("__init__", "__post_init__", "monotonic_before_ns", "host_utc_ns", "monotonic_after_ns"),
-    ),
-)
-_NATIVE_METHODS = tuple(
-    (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
-)
-_NATIVE_DISPATCH = (
-    (
-        tuple(
-            (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-            for kind, _ in _NATIVE_METHOD_NAMES
-            for name in (
-                "__getattribute__",
-                "__getattr__",
-                "__setattr__",
-                "__delattr__",
-                "__new__",
-                "__post_init__",
-                *(("_initial_guard",) if kind is VirtualAccount else ()),
-            )
-        )
-        + tuple(
-            (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-            for kind, names in _RISK_MODEL_FIELDS_NATIVE.items()
-            for name in ("model_validate", "__init__", *names)
-        )
-        + tuple(
-            (_Limits, name, _Limits.__dict__.get(name, _NATIVE_ABSENT))
-            for name in (
-                "model_validate",
-                "__init__",
-                *tuple(name for names in _RISK_MODEL_FIELDS_NATIVE.values() for name in names),
-            )
-        )
-    )
-    + tuple(
-        (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-        for kind in _GUARD_ENUM_KINDS
-        for name in ("value", "__hash__", "__eq__")
-    )
-    + tuple(
-        (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-        for kind in (_risk_inputs_module.GuardOrigin, _GuardInput)
-        for name in (
-            "model_validate",
-            "__init__",
-            "book",
-            "source",
-            "virtual_account_hash",
-            "canary_source",
-            "canary_other_venues",
-        )
-    )
-    + (
-        (ContractFamily, "value", ContractFamily.__dict__.get("value", _NATIVE_ABSENT)),
-        (ActorKind, "value", _NATIVE_ABSENT),
-        (KeyClass, "value", _NATIVE_ABSENT),
-    )
-)
-_NATIVE_GLOBAL_NAMES = (
-    (_memory_store_module.__dict__, ()),
-    (json.__dict__, ("dumps",)),
-    (hashlib.__dict__, ("sha256",)),
-    (
-        _paper_guard_module.__dict__,
-        (
-            "PaperGuardOwner",
-            "_GUARD_DISPATCH_NATIVE",
-            "_HISTORICAL_COPIES_NATIVE",
-            "_build_initial_profile",
-            "_make_profile_builder",
-            "_GUARD_COMMIT_CELL_PARTS",
-            "_GUARD_COMMIT_CUTSET_PARTS",
-            "_GUARD_COMMIT_FINANCIAL_PARTS",
-            "_GUARD_COMMIT_OWNER_VALUES",
-            "_guard_commit_slots",
-            "_guard_commit_native_keys",
-            "_make_guard_map_retainer",
-            "_make_guard_origin_retention",
-            "_guard_commit_record_slots",
-            "_guard_commit_evidence_keys",
-            "_make_guard_evidence_visitor",
-            "_guard_commit_capture_native",
-            "_guard_commit_slots_current",
-            "_guard_commit_storages_current",
-            "_guard_commit_completion",
-            "_make_guard_link_current",
-            "_make_guard_evidence_current",
-            "_make_guard_owner_current",
-            "_guard_commit_require_finite",
-            "_guard_commit_cutset_shape",
-            "_guard_commit_evidence_entry",
-            "_make_guard_commit_cutset",
-            "_CAPTURE_GUARD_COMMIT",
-            "_GUARD_COMMIT_SOURCE_CURRENT",
-            "_GUARD_COMMIT_SLOTS",
-            "_GUARD_COMMIT_ENCODE",
-            "_make_guard_commit_cell",
-            "_make_guard_commit_cell_reader",
-            "_GUARD_COMMIT_READ_CELL",
-            "_make_retained_copier",
-            "_make_typed_copier",
-            "_make_native_guard_composition",
-            "_native_composition_descriptor",
-            "_checked_composition",
-            "_checked_load",
-            "_binding_current",
-            "_native_validate",
-            "_core_current",
-            "_capture_core_guards",
-            "_record",
-            "_state",
-            "_current_reason",
-            "_prepare_guard_activation",
-            "_copy_guard_activation_payload",
-            "_copy_guard_activation",
-            "_copy_guard_view",
-            "_READ_BRACKET",
-            "_PAPER_GUARD_SNAPSHOT",
-            "_LOAD_FIELDS",
-            "_LOAD_DESCRIPTORS",
-            "_RAW_COPY",
-            "_COPY_DECIMAL",
-            "_LEAF_COPY",
-            "PaperRiskSelection",
-            "copy_paper_risk_selection",
-            "SystemClock",
-            "PaperAccount",
-            "PaperSteps",
-            "paper_guard_snapshot",
-            "GuardOrigin",
-            "content_hash",
-            "ContractFamily",
-            "RiskBook",
-            "VenueId",
-            "Decimal",
-            "MappingProxyType",
-            "PaperGuardCoordinate",
-            "PaperGuardEvent",
-            "PaperGuardProfile",
-            "PaperGuardActivationPayload",
-            "PaperGuardActivation",
-            "PaperGuardClosure",
-            "PaperGuardView",
-            "PaperGuardInitialResult",
-            "_NativeGuardCompositionSeal",
-            "_NativePaperGuardLoad",
-            "_GuardUnavailable",
-            "_FinancialAnchor",
-            "_PreparedAssociation",
-            "_GuardActive",
-            "_GuardClosed",
-            "_NativeBinding",
-            "_GuardDispatch",
-            "_HistoricalCopies",
-            "_Shells",
-            "_Prepared",
-            "PaperGuardUnavailable",
-            "PaperGuardAvailability",
-            "PaperGuardUnavailableReason",
-            "PaperGuardInitialStatus",
-            "PaperGuardCloseReason",
-            "PaperGuardReloadStatus",
-            "_make_decimal_copier",
-            "_make_leaf_copier",
-            "_record_descriptors",
-            "_unregistered_guard",
-            "_capture_profile_slots",
-            "_class_guards",
-            "_active",
-            "_coordinate",
-            "_slots",
-            "_install_state",
-            "_initial_financial_current",
-            "_financial_anchor",
-            "_view",
-            "_owner_storage_preflight",
-            "_hold_owner_core",
-            "_make_prepare_guard_activation",
-            "_capture_import_guards",
-            "_PROFILE_SLOTS_CURRENT",
-            "_NATIVE_ABSENT",
-            "_BOOKS",
-            "_PROFILE_DOMAIN",
-            "_EVENT_BASIS",
-            "_GUARD_OWNER_FIELDS",
-            "_CONTROL_IMPORT_GUARDS",
-            "_POSITIVE_IMPORT_GUARDS",
-            "_RETAINED_CLOCK_RECORDS",
-            "_RETAINED_CONFIG_RECORDS",
-            "_RETAINED_WIRE_RECORDS",
-            "_read_retained_slots",
-            "_RiskSlotSnapshot",
-            "_risk_slots_current",
-            "_Root",
-            "_Book",
-            "_OwnedVirtual",
-            "AdmissionStamp",
-            "VirtualGenesisReceipt",
-            "_ConfigActive",
-            "_ConfigClosed",
-            "_ConfigUnavailable",
-            "ClockOffsetPolicy",
-            "BaseModel",
-            "MemberDescriptorType",
-            "GetSetDescriptorType",
-            "FunctionType",
-            "MethodType",
-            "fields",
-            "cast",
-        ),
-    ),
-    (
-        _guard_wire_module.__dict__,
-        (
-            "BandToleranceRule",
-            "LiquidityLimits",
-            "CeilingView",
-            "VenueSteps",
-            "GlobalSteps",
-            "StepsPending",
-            "B3Steps",
-            "PositionFact",
-            "CanaryFacts",
-            "VenueGuardFacts",
-            "GuardFacts",
-            "CeilingKey",
-            "MarginMode",
-            "PermissionState",
-            "VenueSwitchState",
-            "_BAND_MIN_BPS",
-            "_BAND_MIN_TICKS",
-        ),
-    ),
-    (
-        _risk_ceilings_module.__dict__,
-        (
-            "PaperPool",
-            "PaperPosition",
-            "PaperPendingEntry",
-            "PaperVenueAccount",
-            "PaperAccount",
-            "PaperSteps",
-            "_PaperAmounts",
-            "FenceLeg",
-            "FenceRiskCase",
-            "FenceRiskResult",
-            "FenceFundingCase",
-            "FenceFundingResult",
-            "_ceiling_fraction",
-            "_coin_pool_k",
-            "_decimal",
-            "_money",
-            "_next_funding",
-            "_nonnegative",
-            "_paper_amounts",
-            "_paper_collateral_stop",
-            "_paper_projection",
-            "_paper_venue_facts",
-            "_pending_n",
-            "_pending_w",
-            "_require_type",
-            "_share",
-            "_side",
-            "paper_guard_facts",
-            "paper_guard_snapshot",
-            "CeilingView",
-            "CeilingKey",
-            "GuardFacts",
-            "VenueGuardFacts",
-            "GuardOrigin",
-            "GuardSource",
-            "CanarySource",
-            "CanaryOtherVenues",
-            "RiskBook",
-            "VenueId",
-            "Decimal",
-            "MappingProxyType",
-            "B3Steps",
-            "CanaryFacts",
-            "Fraction",
-            "GlobalSteps",
-            "Mapping",
-            "PermissionState",
-            "PositionDirection",
-            "PositionFact",
-            "RegisteredAuthority",
-            "StepsPending",
-            "StrEnum",
-            "VenueSteps",
-            "VenueSwitch",
-            "VenueSwitchState",
-            "_EXACT",
-            "_MONEY_QUANTUM",
-            "_NS_PER_SECOND",
-            "_TWO",
-            "_boolean",
-            "_integer",
-            "_label",
-            "_positive",
-            "_records",
-            "content_hash",
-            "dataclass",
-            "field",
-            "fields",
-            "is_dataclass",
-            "math",
-            "replace",
-        ),
-    ),
-    (
-        _risk_inputs_module.__dict__,
-        (
-            "GuardOrigin",
-            "_Input",
-            "GuardSource",
-            "CanarySource",
-            "CanaryOtherVenues",
-            "RiskBook",
-            "BaseModel",
-            "_label",
-        ),
-    ),
-    (
-        _risk_records_module.__dict__,
-        (
-            "content_hash",
-            "plain_object",
-            "plain",
-            "canonical_sha256",
-            "_plain_object",
-            "Decimal",
-            "Enum",
-            "BaseModel",
-            "Mapping",
-            "Sequence",
-            "decimal_text",
-        ),
-    ),
-    (
-        _canonical_json_module.__dict__,
-        (
-            "canonical_sha256",
-            "canonical_bytes",
-            "_plain",
-            "_scalar",
-            "_decimal",
-            "_text",
-            "Decimal",
-            "Mapping",
-            "decimal_text",
-            "json",
-            "hashlib",
-            "CanonicalJsonError",
-            "DECIMAL_MAX_DIGITS",
-            "DECIMAL_MAX_EXPONENT",
-            "MAX_NESTING",
-            "_SEPARATORS",
-        ),
-    ),
-    (
-        _risk_limits_module.__dict__,
-        (
-            "RiskLimitSet",
-            "RiskMethod",
-            "FamilyLimits",
-            "_Limits",
-            "LimitSetStatus",
-            "LimitOrdering",
-            "LIMIT_KEYS",
-            "METHOD_KEYS",
-            "LIMIT_FAMILIES",
-            "SCALAR_LIMIT_FIELDS",
-            "FAMILY_LIMIT_NAMES",
-            "LIMIT_PREFIX",
-            "METHOD_PREFIX",
-            "FAMILY_PREFIX",
-            "_KNOWN_KEYS",
-            "family_key",
-            "limit_contradictions",
-            "ewma_lambda_for",
-            "_hourly",
-            "Timeframe",
-            "Decimal",
-            "Fraction",
-            "ContractFamily",
-            "_LAMBDA_CONTEXT",
-            "_ONE",
-            "_HALF",
-            "_exact",
-            "ordering_contradictions",
-            "HARD_LIMIT_ORDERINGS",
-            "LimitContradiction",
-            "MARGIN_RULE",
-            "_GROSS",
-            "_LEVERAGE",
-            "_MARGIN",
-        ),
-    ),
-    (
-        _paper_domain_module.__dict__,
-        (
-            "PaperFeeSelection",
-            "PaperConfigKeyOrigin",
-            "PaperConfigRowOrigin",
-            "copy_paper_fee_selection",
-            "copy_paper_config_key_origin",
-            "copy_paper_config_row",
-            "_rate",
-            "_fee_key",
-            "_class_label",
-            "_type_name",
-            "paper_fee_selection_record",
-            "paper_fee_model_record",
-            "_fee_origin_record",
-            "_fee_row_record",
-            "plain_object",
-            "MAX_INT64",
-            "_storage",
-            "_text",
-            "_integer",
-            "_tuple",
-            "_book",
-            "_actor_kind",
-            "_none",
-            "_origin_source",
-            "_default_kind",
-            "_risk_decimal",
-            "_risk_enum_tuple",
-            "_risk_field_kind",
-            "_risk_key_shape",
-            "_risk_value",
-            "_risk_model_storage",
-            "_risk_limit_values",
-            "_risk_method_values",
-            "_same_risk_scalar",
-            "_same_risk_objects",
-            "_same_risk_native",
-            "_risk_control_values",
-            "_risk_controls_from_values",
-            "_risk_default_matches",
-            "copy_paper_risk_row",
-            "copy_paper_risk_key_origin",
-            "copy_paper_risk_controls",
-            "copy_paper_risk_selection",
-            "same_paper_risk_selection",
-            "_make_retained_enum_copier",
-            "_make_retained_family_copier",
-            "_make_retained_leaf_copier",
-            "_make_retained_model_cloner",
-            "_make_retained_paper_risk_copier",
-            "_clone_retained_risk_model",
-            "_copy_retained_paper_risk_selection",
-            "_BASE_MODEL_DICT_DESCRIPTOR",
-            "_LIMIT_FROM_VALUES",
-            "_METHOD_FROM_VALUES",
-            "_LIMIT_MODEL_FIELDS",
-            "_METHOD_MODEL_FIELDS",
-            "_FAMILY_MODEL_FIELDS",
-            "_LIMIT_INTEGER_FIELDS",
-            "_METHOD_INTEGER_FIELDS",
-            "_RISK_DURATION_FIELDS",
-            "_MAX_JSON_INTEGER",
-            "PAPER_RISK_CONTROL_KEYS",
-            "PAPER_RISK_KEYS",
-            "LIMIT_KEYS",
-            "METHOD_KEYS",
-            "SCALAR_LIMIT_FIELDS",
-            "LIMIT_PREFIX",
-            "FAMILY_LIMIT_NAMES",
-            "LIMIT_FAMILIES",
-            "NS_PER_MS",
-            "NS_PER_S",
-            "Decimal",
-            "isfinite",
-            "cast",
-            "fields",
-            "is_dataclass",
-            "family_key",
-            "GetSetDescriptorType",
-            "BaseModel",
-            "Timeframe",
-            "ContractFamily",
-            "MarginType",
-            "DrawdownAction",
-            "FamilyLimits",
-            "LimitSetStatus",
-            "RiskLimitSet",
-            "RiskMethod",
-            "RiskBook",
-            "PaperRiskSelection",
-            "PaperRiskControls",
-            "PaperRiskKeyOrigin",
-            "PaperRiskRowOrigin",
-            "MemberDescriptorType",
-            "_MODEL_ALLOCATOR",
-            "_BASE_MODEL_FIELDS_SET_DESCRIPTOR",
-            "_BASE_MODEL_EXTRA_DESCRIPTOR",
-            "_BASE_MODEL_PRIVATE_DESCRIPTOR",
-        ),
-    ),
-    (
-        _settings_module.__dict__,
-        (
-            "build_settings",
-            "default_registry",
-            "_current_value",
-            "_check_row",
-            "_check_class_a_row",
-            "_apply_defaults",
-            "check_consistency",
-            "directories_within",
-        ),
-    ),
-    (
-        _keys_module.__dict__,
-        (
-            "PAPER_FEE_MAKER_RATE",
-            "PAPER_FEE_TAKER_RATE",
-            "RISK_LIMIT_KEYS",
-            "RISK_INV_KEYS",
-            "RISK_GUARD_KEYS",
-            "PHASE_4_KEYS",
-            "RISK_GUARD_FACTS_MAX_AGE_MS",
-            "RISK_GUARD_AUTHORITY_MARGIN_MS",
-            "RISK_GUARD_FENCE_MARGIN",
-            "DATA_MAX_AGE_DEPTH_SNAPSHOT_MS",
-            "DATA_MAX_AGE_INSTRUMENT_SPEC_MS",
-            "RECON_ACCOUNT_MAX_AGE_MS",
-            "EXEC_RISK_MAX_VERDICT_AGE_MS",
-            "EXEC_INTENT_TTL_S",
-        ),
-    ),
-    (
-        _clock_module.__dict__,
-        ("SystemClock", "ClockBracketRead", "time", "_offset_allowance_ns", "OffsetSample"),
-    ),
-    (
-        cast(
-            "ModuleType",
-            cast("FunctionType", SystemClock.__dict__["read_bracket"]).__globals__["time"],
-        ).__dict__,
-        ("time_ns", "monotonic_ns"),
-    ),
-    (
-        _clock_plan_module.__dict__,
-        (
-            "compile_clock_plan",
-            "check_clock_plan",
-            "_reading",
-            "_ceil_div",
-            "_keep_uncertainty",
-            "_health_component",
-            "_covers",
-            "_disjoint",
-            "_usable_interval",
-            "_membership",
-            "ClockMismatch",
-            "NS_PER_MS",
-        ),
-    ),
-)
-_NATIVE_GLOBALS = tuple(
-    (storage, name, storage[name]) for storage, names in _NATIVE_GLOBAL_NAMES for name in names
-)
-
-
-def _original_ordering_fields() -> None:
-    """Only original finite ordering records and held builtin slot reads."""
-    for ordering, fields in _NATIVE_ORDERING_FIELDS:
-        if type(ordering) is not LimitOrdering:
-            raise PaperConfigurationUnavailable("native ordering record class changed")
-        for descriptor, expected in fields:
-            if (
-                type(descriptor) is not MemberDescriptorType
-                or descriptor.__get__(ordering, LimitOrdering) is not expected
-            ):
-                raise PaperConfigurationUnavailable("native ordering record field changed")
-
-
-def _original_native_functions() -> None:
-    for kind, name, expected in (*_NATIVE_METHODS, *_NATIVE_DISPATCH):
-        if kind.__dict__.get(name, _NATIVE_ABSENT) is not expected:
-            raise PaperConfigurationUnavailable("native configuration implementation changed")
-    for key, fields, defaults in _NATIVE_KEY_FIELDS:
-        if any(object.__getattribute__(key, name) is not expected for name, expected in fields):
-            raise PaperConfigurationUnavailable("native fee key definition changed")
-        if any(
-            object.__getattribute__(key.default, name) is not expected
-            for name, expected in defaults
-        ):
-            raise PaperConfigurationUnavailable("native fee key default changed")
-    for storage, name, expected in _NATIVE_GLOBALS:
-        if storage.get(name, _NATIVE_ABSENT) is not expected:
-            raise PaperConfigurationUnavailable("native configuration implementation changed")
-    for local_kind, local_name, local_expected in (*_LOCAL_METHODS, *_LOCAL_DISPATCH):
-        if local_kind.__dict__.get(local_name, _NATIVE_ABSENT) is not local_expected:
-            raise PaperConfigurationUnavailable("native source implementation changed")
-    for name, expected in _LOCAL_FUNCTIONS:
-        if globals().get(name, _NATIVE_ABSENT) is not expected or (
-            name == "_PAPER_SEGMENT_ROOT"
-            and (
-                _PAPER_SEGMENT_ROOT[0] is not _PAPER_SEGMENT_EARLY
-                or _PAPER_SEGMENT_ROOT[0][2].get("_NATIVE_SEGMENT_SUPPLIER")
-                is not _PAPER_SEGMENT_ROOT[0][1]
-                or _PAPER_SEGMENT_ROOT[0][2].get("_native_segment_operations")
-                is not _PAPER_SEGMENT_ROOT[0][0][1][0]
-                or _PAPER_SEGMENT_ROOT[0][3].get("_original_native_functions")
-                is not _PAPER_SEGMENT_ROOT[0][0][2][0]
-                or _PAPER_SEGMENT_ROOT[0][3].get("_original_ordering_fields")
-                is not _PAPER_SEGMENT_ROOT[0][0][3][0]
-                or _PAPER_SEGMENT_ROOT[0][0][0][0] is not _PAPER_SEGMENT_ROOT[0][5][2]
-                or any(
-                    type(operation) is not FunctionType
-                    or operation.__code__ is not code
-                    or operation.__globals__ is not scope
-                    or operation.__closure__ is not cells
-                    or operation.__defaults__ is not defaults
-                    or operation.__kwdefaults__ is not keywords
-                    or len(operation.__closure__ or ()) != len(values)
-                    or any(
-                        cell.cell_contents is not value
-                        for cell, value in zip(operation.__closure__ or (), values, strict=True)
-                    )
-                    for (
-                        operation,
-                        code,
-                        scope,
-                        cells,
-                        values,
-                        defaults,
-                        keywords,
-                    ) in _PAPER_SEGMENT_ROOT[0][0]
-                )
-                or any(
-                    scope.get(key, _PAPER_SEGMENT_ROOT[0][6]) is not value
-                    for scope, key, value in (*_PAPER_SEGMENT_ROOT[0][4], *_PAPER_SEGMENT_ROOT[1])
-                )
-            )
-        ):
-            raise PaperConfigurationUnavailable("native configuration invocation changed")
-    _original_ordering_fields()
-
-
-_paper_segment_rows = tuple(
-    row
-    for row in _NATIVE_GLOBALS
-    if row[0] is _paper_config_module.__dict__ and row[1] == "require_binance_segment"
-)
-if len(_paper_segment_rows) != 1 or any(
-    type(operation) is not FunctionType
-    for operation in (
-        _paper_segment_rows[0][2],
-        _venues_module.__dict__["_native_segment_operations"],
-        _original_native_functions,
-        _original_ordering_fields,
-    )
-):
-    raise PaperConfigurationUnavailable("native original segment dependencies required")
-_paper_segment_home = globals()
-_paper_segment_builtins = object.__getattribute__(_original_native_functions, "__builtins__")
-type _PaperSegmentFunction = tuple[
-    object,
-    CodeType,
-    dict[str, object],
-    tuple[CellType, ...] | None,
-    tuple[object, ...],
-    tuple[object, ...] | None,
-    dict[str, object] | None,
-]
-
-_paper_segment_functions: tuple[_PaperSegmentFunction, ...] = tuple(
-    (
-        operation,
-        operation.__code__,
-        operation.__globals__,
-        operation.__closure__,
-        tuple(cell.cell_contents for cell in operation.__closure__ or ()),
-        operation.__defaults__,
-        operation.__kwdefaults__,
-    )
-    for operation in (
-        _paper_segment_rows[0][2],
-        _venues_module.__dict__["_native_segment_operations"],
-        _original_native_functions,
-        _original_ordering_fields,
-    )
-    if isinstance(operation, FunctionType)
-)
-_PAPER_SEGMENT_EARLY = (
-    _paper_segment_functions,
-    _venues_module.__dict__["_NATIVE_SEGMENT_SUPPLIER"],
-    _venues_module.__dict__,
-    _paper_segment_home,
-    tuple(
-        (scope, name, scope.get(name, _NATIVE_ABSENT))
-        for scope, names in (
-            (
-                _paper_segment_home,
-                (
-                    "globals",
-                    "type",
-                    "any",
-                    "object",
-                    "len",
-                    "zip",
-                    "FunctionType",
-                    "PaperConfigurationUnavailable",
-                    "_NATIVE_ABSENT",
-                ),
-            ),
-            (_paper_segment_builtins, ("globals", "type", "any", "object", "len", "zip")),
-        )
-        for name in names
-    ),
-    _paper_segment_rows[0],
-    _NATIVE_ABSENT,
-)
-del _paper_segment_rows, _paper_segment_home, _paper_segment_builtins, _paper_segment_functions
 
 
 def _risk_row_origin(row: ConfigRow, key: Key[object]) -> PaperRiskRowOrigin:
@@ -1557,7 +454,6 @@ def _risk_controls(settings: Settings) -> PaperRiskControls:
 def _risk_selection(
     settings: Settings, rows: tuple[ConfigRow, ...], book: RiskBook
 ) -> PaperRiskSelection:
-    _original_native_functions()
     origin = _RISK_ORIGIN_NATIVE
     controls = _RISK_CONTROLS_NATIVE
     limits_factory, method_factory = _LIMITS_FROM_VALUES_NATIVE, _METHOD_FROM_VALUES_NATIVE
@@ -1732,9 +628,6 @@ class _NativeClockGraph:
             raise PaperConfigurationUnavailable("native configuration resource owner changed")
 
 
-_GRAPH_FIELDS: dict[type, tuple[str, ...]] = {}
-
-
 _VALIDATE_GRAPH_NATIVE = _NativeClockGraph.validate
 _REGISTER_PAPER_NATIVE = PaperConfigurationOwner._register_native
 _ACTIVATE_PAPER_NATIVE = PaperConfigurationOwner._activate_initial_native
@@ -1745,21 +638,6 @@ _BUILD_GUARD_PROFILE_NATIVE = _build_initial_profile
 _COPY_BOOTSTRAP_NATIVE = _copy_bootstrap
 _COPY_ROW_NATIVE = _copy_row
 _BUILD_SETTINGS_NATIVE = build_settings
-
-
-def _validate_guard_links(
-    source: "_NativePaperConfiguration", binding: _NativePaperGuardLoad
-) -> None:
-    """Compatibility for the removed field-origin census."""
-    del source, binding
-
-
-_VALIDATE_GUARD_LINKS_NATIVE = _validate_guard_links
-
-
-def _hold_guard_operation[**P, R](operation: Callable[P, R]) -> Callable[P, R]:
-    """Compatibility decorator; normal method dispatch carries no origin proof."""
-    return operation
 
 
 class _NativePaperConfiguration:
@@ -2039,205 +917,6 @@ class _NativePaperConfiguration:
         self.stage = "ENDED"
 
 
-def _make_native_finalizer(
-    kind: type[_NativePaperConfiguration], descriptor: object
-) -> Callable[[_NativePaperConfiguration], Callable[[], None]]:
-    del kind, descriptor
-    return lambda source: source.finish
-
-
-_NATIVE_GUARD_NAMESPACE = _NativePaperConfiguration.__dict__
-
-
-# Immutable trusted composition metadata; its identity belongs to this module.
-
-
-_BIND_GUARD_NATIVE = _NativePaperConfiguration._guard_binding_record
-
-
-_FINISH_PAPER_NATIVE = _make_native_finalizer(
-    _NativePaperConfiguration, _NativePaperConfiguration.__dict__["__dict__"]
-)
-
-
-_LOCAL_METHODS = tuple(
-    (kind, name, kind.__dict__[name])
-    for kind, names in (
-        (_NativeClockGraph, ("__init__", "validate")),
-        (
-            _NativePaperConfiguration,
-            (
-                "__init__",
-                "_build_bundle",
-                "_materialize",
-                "_bind_terminal",
-                "_binding_record",
-                "validate",
-                "finish",
-                "_guard_binding_record",
-                "validate_guard",
-            ),
-        ),
-    )
-    for name in names
-)
-_LOCAL_DISPATCH = tuple(
-    (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-    for kind in (_NativeClockGraph, _NativePaperConfiguration)
-    for name in (
-        "__getattribute__",
-        "__getattr__",
-        "__setattr__",
-        "__delattr__",
-        "__new__",
-        *(
-            ("configuration_owner", "guard_owner", "__dict__")
-            if kind is _NativeClockGraph
-            else ("alive", "stage", "risk_selection", "_guard_binding", "_guard_profile")
-        ),
-    )
-)
-if TYPE_CHECKING:
-    _LOCAL_FUNCTIONS: tuple[tuple[str, object], ...]
-
-_LOCAL_FUNCTIONS = (
-    ("_fixed_guard_owner", _fixed_guard_owner),
-    ("_hold_guard_operation", _hold_guard_operation),
-    ("_NATIVE_GUARD_NAMESPACE", _NATIVE_GUARD_NAMESPACE),
-    ("_validate_guard_links", _validate_guard_links),
-    ("_VALIDATE_GUARD_LINKS_NATIVE", _VALIDATE_GUARD_LINKS_NATIVE),
-    ("_BIND_GUARD_NATIVE", _BIND_GUARD_NATIVE),
-    ("_REGISTER_GUARD_NATIVE", _REGISTER_GUARD_NATIVE),
-    ("_ACTIVATE_GUARD_NATIVE", _ACTIVATE_GUARD_NATIVE),
-    ("_CAPTURE_GUARD_NATIVE", _CAPTURE_GUARD_NATIVE),
-    ("_BUILD_GUARD_PROFILE_NATIVE", _BUILD_GUARD_PROFILE_NATIVE),
-    ("_GUARD_DISPATCH_NATIVE", _GUARD_DISPATCH_NATIVE),
-    ("_GUARD_RECORD_KINDS", _GUARD_RECORD_KINDS),
-    ("_GUARD_ENUM_KINDS", _GUARD_ENUM_KINDS),
-    ("_GUARD_METHOD_NAMES", _GUARD_METHOD_NAMES),
-    ("PaperGuardOwner", PaperGuardOwner),
-    ("PaperGuardProfile", PaperGuardProfile),
-    ("PaperGuardView", PaperGuardView),
-    ("PaperGuardAvailability", PaperGuardAvailability),
-    ("PaperGuardInitialStatus", PaperGuardInitialStatus),
-    ("PaperGuardUnavailable", PaperGuardUnavailable),
-    ("_NativePaperGuardLoad", _NativePaperGuardLoad),
-    ("_build_initial_profile", _build_initial_profile),
-    ("_paper_guard_module", _paper_guard_module),
-    ("_guard_wire_module", _guard_wire_module),
-    ("_risk_ceilings_module", _risk_ceilings_module),
-    ("_risk_inputs_module", _risk_inputs_module),
-    ("_risk_records_module", _risk_records_module),
-    ("_canonical_json_module", _canonical_json_module),
-    ("_original_ordering_fields", _original_ordering_fields),
-    ("_NATIVE_ORDERING_FIELDS", _NATIVE_ORDERING_FIELDS),
-    ("LimitOrdering", LimitOrdering),
-    ("MemberDescriptorType", MemberDescriptorType),
-    ("_risk_keys_native", _risk_keys_native),
-    ("_RISK_CONTROL_KEYS_NATIVE", _RISK_CONTROL_KEYS_NATIVE),
-    ("_RISK_KEYS_NATIVE", _RISK_KEYS_NATIVE),
-    ("_BASE_MODEL_DICT_NATIVE", _BASE_MODEL_DICT_NATIVE),
-    ("_RISK_MODEL_FIELDS_NATIVE", _RISK_MODEL_FIELDS_NATIVE),
-    ("_LIMITS_FROM_VALUES_NATIVE", _LIMITS_FROM_VALUES_NATIVE),
-    ("_METHOD_FROM_VALUES_NATIVE", _METHOD_FROM_VALUES_NATIVE),
-    ("_COPY_RISK_SELECTION_NATIVE", _COPY_RISK_SELECTION_NATIVE),
-    ("_SAME_RISK_SELECTION_NATIVE", _SAME_RISK_SELECTION_NATIVE),
-    ("_RISK_ROW_ORIGIN_NATIVE", _RISK_ROW_ORIGIN_NATIVE),
-    ("_RISK_ORIGIN_NATIVE", _RISK_ORIGIN_NATIVE),
-    ("_COPY_RISK_ORIGIN_NATIVE", _COPY_RISK_ORIGIN_NATIVE),
-    ("_RISK_INTEGER_NATIVE", _RISK_INTEGER_NATIVE),
-    ("_RISK_CONTROLS_NATIVE", _RISK_CONTROLS_NATIVE),
-    ("_RISK_SELECTION_NATIVE", _RISK_SELECTION_NATIVE),
-    ("_risk_row_origin", _risk_row_origin),
-    ("_risk_origin", _risk_origin),
-    ("_risk_integer", _risk_integer),
-    ("_risk_controls", _risk_controls),
-    ("_risk_selection", _risk_selection),
-    ("_paper_domain_module", _paper_domain_module),
-    ("_risk_limits_module", _risk_limits_module),
-    ("RiskLimitSet", RiskLimitSet),
-    ("RiskMethod", RiskMethod),
-    ("FamilyLimits", FamilyLimits),
-    ("_Limits", _Limits),
-    ("ContractFamily", ContractFamily),
-    ("LimitSetStatus", LimitSetStatus),
-    ("PAPER_RISK_CONTROL_KEYS", PAPER_RISK_CONTROL_KEYS),
-    ("PAPER_RISK_KEYS", PAPER_RISK_KEYS),
-    ("PaperRiskSelection", PaperRiskSelection),
-    ("PaperRiskControls", PaperRiskControls),
-    ("PaperRiskKeyOrigin", PaperRiskKeyOrigin),
-    ("PaperRiskRowOrigin", PaperRiskRowOrigin),
-    ("copy_paper_risk_key_origin", copy_paper_risk_key_origin),
-    ("copy_paper_risk_selection", copy_paper_risk_selection),
-    ("same_paper_risk_selection", same_paper_risk_selection),
-    ("RISK_GUARD_FACTS_MAX_AGE_MS", RISK_GUARD_FACTS_MAX_AGE_MS),
-    ("RISK_GUARD_AUTHORITY_MARGIN_MS", RISK_GUARD_AUTHORITY_MARGIN_MS),
-    ("RISK_GUARD_FENCE_MARGIN", RISK_GUARD_FENCE_MARGIN),
-    ("DATA_MAX_AGE_DEPTH_SNAPSHOT_MS", DATA_MAX_AGE_DEPTH_SNAPSHOT_MS),
-    ("DATA_MAX_AGE_INSTRUMENT_SPEC_MS", DATA_MAX_AGE_INSTRUMENT_SPEC_MS),
-    ("RECON_ACCOUNT_MAX_AGE_MS", RECON_ACCOUNT_MAX_AGE_MS),
-    ("EXEC_RISK_MAX_VERDICT_AGE_MS", EXEC_RISK_MAX_VERDICT_AGE_MS),
-    ("EXEC_INTENT_TTL_S", EXEC_INTENT_TTL_S),
-    ("_fixed_configuration_owner", _fixed_configuration_owner),
-    ("_make_native_finalizer", _make_native_finalizer),
-    ("_FINISH_PAPER_NATIVE", _FINISH_PAPER_NATIVE),
-    ("_paper_config_module", _paper_config_module),
-    ("_VALIDATE_GRAPH_NATIVE", _VALIDATE_GRAPH_NATIVE),
-    ("_REGISTER_PAPER_NATIVE", _REGISTER_PAPER_NATIVE),
-    ("_ACTIVATE_PAPER_NATIVE", _ACTIVATE_PAPER_NATIVE),
-    ("PaperConfigurationOwner", PaperConfigurationOwner),
-    ("_COPY_BOOTSTRAP_NATIVE", _COPY_BOOTSTRAP_NATIVE),
-    ("_COPY_ROW_NATIVE", _COPY_ROW_NATIVE),
-    ("_BUILD_SETTINGS_NATIVE", _BUILD_SETTINGS_NATIVE),
-    ("copy_paper_fee_selection", copy_paper_fee_selection),
-    ("PAPER_FEE_MAKER_RATE", PAPER_FEE_MAKER_RATE),
-    ("PAPER_FEE_TAKER_RATE", PAPER_FEE_TAKER_RATE),
-    ("BinanceClockBundle", BinanceClockBundle),
-    ("SystemClock", SystemClock),
-    ("Settings", Settings),
-    ("ActorRef", ActorRef),
-    ("ConfigRow", ConfigRow),
-    ("KeyClass", KeyClass),
-    ("ActorKind", ActorKind),
-    ("parse_bootstrap", parse_bootstrap),
-    ("_NativeClockGraph", _NativeClockGraph),
-    ("_NativePaperConfiguration", _NativePaperConfiguration),
-    ("_storage", _storage),
-    ("_copy_bootstrap", _copy_bootstrap),
-    ("_copy_row", _copy_row),
-    ("_seed_config", _seed_config),
-    ("build_settings", build_settings),
-    ("production_read_settings", production_read_settings),
-    ("_fee_origin", _fee_origin),
-    ("_fee_selection", _fee_selection),
-    ("_original_native_functions", _original_native_functions),
-)
-
-
-_PAPER_SEGMENT_ROOT = (
-    _PAPER_SEGMENT_EARLY,
-    tuple(
-        (_PAPER_SEGMENT_EARLY[3], name, _PAPER_SEGMENT_EARLY[3][name])
-        for name in (
-            "_NATIVE_METHODS",
-            "_NATIVE_DISPATCH",
-            "_NATIVE_KEY_FIELDS",
-            "_NATIVE_GLOBALS",
-            "_LOCAL_METHODS",
-            "_LOCAL_DISPATCH",
-            "_original_ordering_fields",
-            "_NATIVE_ORDERING_FIELDS",
-            "LimitOrdering",
-            "MemberDescriptorType",
-        )
-    ),
-)
-_LOCAL_FUNCTIONS += (
-    ("_PAPER_SEGMENT_EARLY", _PAPER_SEGMENT_EARLY),
-    ("_PAPER_SEGMENT_ROOT", _PAPER_SEGMENT_ROOT),
-)
-
-
 async def build_virtual_account_runtime(
     *,
     bootstrap: BootstrapConfig,
@@ -2265,12 +944,10 @@ async def build_virtual_account_runtime(
     register_native = _REGISTER_PAPER_NATIVE
     activate_native = _ACTIVATE_PAPER_NATIVE
     validate_native = _NativePaperConfiguration.validate
-    bind_finalizer = _FINISH_PAPER_NATIVE
     register_guard, activate_guard = _REGISTER_GUARD_NATIVE, _ACTIVATE_GUARD_NATIVE
-    capture_guard, bind_guard = _CAPTURE_GUARD_NATIVE, _BIND_GUARD_NATIVE
+    capture_guard = _CAPTURE_GUARD_NATIVE
     validate_guard = _NativePaperConfiguration.validate_guard
     source = _NativePaperConfiguration(bootstrap, rows, book, static_positions)
-    finish_native = bind_finalizer(source)
     try:
         await source._materialize(transport, clock, budgets)
         bundle, account, result, graph = source.bundle, source.account, source.result, source.graph
@@ -2300,7 +977,7 @@ async def build_virtual_account_runtime(
         guard_owner = graph.guard_owner
         if guard_owner is not bundle.repository._paper_guards[book]:
             raise PaperGuardUnavailable("native guard owner association changed")
-        guard_binding = bind_guard(source)
+        guard_binding = source._guard_binding_record()
         register_guard(guard_owner, guard_binding)
         validate_guard(source, guard_binding)
         guard_result = activate_guard(guard_owner)
@@ -2310,7 +987,7 @@ async def build_virtual_account_runtime(
             virtual = root.books[book].virtual
             if (
                 type(virtual) is not _OwnedVirtual
-                or type(virtual.guard) is not _GuardNativeGuardActive
+                or type(virtual.guard) is not _GuardActive
                 or virtual.guard.registration is not guard_binding
                 or guard_result.status
                 not in (
@@ -2322,7 +999,7 @@ async def build_virtual_account_runtime(
                 raise PaperGuardUnavailable("native guard activation unavailable")
         return VirtualAccountRuntime(clock_bundle=bundle, account=account, genesis=result.receipt)
     finally:
-        finish_native()
+        source.finish()
 
 
 # ---------------------------------------------------------------------------------------------

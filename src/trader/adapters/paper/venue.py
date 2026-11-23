@@ -1747,36 +1747,3 @@ class PaperVenue:
             if cursor is None:
                 raise RuntimeError("committed event cursor unavailable")
             sequence, revision = cursor
-
-
-# Native bootstrap uses THIS completed module declaration, never a later
-# consumer's snapshot of current attributes. This is DATA about fixed callees.
-_NATIVE_FLAT_VENUE_ABSENT = object()
-_NATIVE_FLAT_VENUE_DECLARATION = (
-    PaperVenue,
-    tuple(
-        (name, value)
-        for name, value in vars(PaperVenue).items()
-        if callable(value) or isinstance(value, (property, classmethod))
-    )
-    + tuple(
-        (name, vars(PaperVenue).get(name, _NATIVE_FLAT_VENUE_ABSENT))
-        for name in ("__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
-    ),
-    _NATIVE_FLAT_VENUE_ABSENT,
-)
-
-# Defining function/code identities supplement the existing original class
-# declaration. Consumers never capture current business methods after import.
-_NATIVE_PAPER_ECONOMIC_VENUE_CODES = tuple(
-    (operation, operation.__code__, operation.__globals__)
-    for value in vars(PaperVenue).values()
-    for operation in (
-        value.fget
-        if isinstance(value, property)
-        else value.__func__
-        if isinstance(value, (classmethod, staticmethod))
-        else value,
-    )
-    if callable(operation) and hasattr(operation, "__code__")
-)

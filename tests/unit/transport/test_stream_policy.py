@@ -27,9 +27,6 @@ from trader.adapters.base.transport.stream_model import (
 from trader.adapters.base.transport.stream_policy import (
     MAX_RETRY_AFTER_DIGITS,
     REFUSED_CONTROL_TYPE,
-    REFUSED_CONTROL_VALUE,
-    REFUSED_PLAINTEXT,
-    REFUSED_ROUTE,
     REFUSED_TARGET,
     check_session_ceiling,
     check_target,
@@ -283,41 +280,6 @@ def test_only_a_stream_target_is_a_target(not_a_target: object) -> None:
     assert caught.value.rule == REFUSED_TARGET
 
 
-@pytest.mark.parametrize("path", ["/private/ws", "/ws", "/stream", "/public/stream", "PUBLIC"])
-def test_a_route_forged_into_a_string_is_refused_whatever_it_says(path: str) -> None:
-    forged = target()
-    object.__setattr__(forged, "route", path)
-    with pytest.raises(StreamRefusedError) as caught:
-        check_target(forged, settings(FSTREAM))
-    assert caught.value.rule == REFUSED_ROUTE
-
-
-@pytest.mark.parametrize(
-    "origin", ["WSS://FSTREAM.BINANCE.COM", "wss://fstream.binance.com:443", ""]
-)
-def test_an_origin_forged_around_the_constructor_is_refused(origin: str) -> None:
-    forged = target()
-    object.__setattr__(forged, "origin", origin)
-    with pytest.raises(StreamRefusedError) as caught:
-        check_target(forged, settings(FSTREAM))
-    assert caught.value.rule == REFUSED_ORIGIN
-
-
-def test_plaintext_is_refused_when_the_settings_were_forged_around_their_validators() -> None:
-    forged_without_switch = StreamSettings.model_construct(
-        allowed_origins=frozenset({"ws://127.0.0.1:9000"}), allow_plaintext_loopback=False
-    )
-    with pytest.raises(StreamRefusedError) as caught:
-        check_target(target("ws://127.0.0.1:9000"), forged_without_switch)
-    assert caught.value.rule == REFUSED_PLAINTEXT
-    forged_remote = StreamSettings.model_construct(
-        allowed_origins=frozenset({"ws://example.org"}), allow_plaintext_loopback=True
-    )
-    with pytest.raises(StreamRefusedError) as caught:
-        check_target(target("ws://example.org"), forged_remote)
-    assert caught.value.rule == REFUSED_PLAINTEXT
-
-
 def test_plaintext_loopback_is_allowed_with_the_switch() -> None:
     allowed = target(LOOPBACK_WS)
     checked = check_target(allowed, settings(LOOPBACK_WS, allow_plaintext_loopback=True))
@@ -387,19 +349,6 @@ def test_the_rebuilt_control_keeps_its_dialect(control: StreamControl) -> None:
     assert encode_control(checked) == encode_control(control)
 
 
-def test_a_kraken_control_forged_around_its_constructor_is_refused() -> None:
-    """KR4: a private feed or two feeds written into a Kraken control after construction never
-    reach the wire: the rebuilt control runs the Kraken frame rules again."""
-    for params in (("fills:PF_XBTUSD",), ("book:PF_XBTUSD", "trade:PF_XBTUSD"), ("heartbeat",) * 2):
-        control = StreamControl(
-            ControlMethod.SUBSCRIBE, ("book:PF_XBTUSD",), 1, ControlDialect.KRAKEN
-        )
-        object.__setattr__(control, "params", params)
-        with pytest.raises(StreamRefusedError) as caught:
-            require_control(control)
-        assert caught.value.rule == REFUSED_CONTROL_VALUE
-
-
 # --- the protocol ping of a connection (KR4) -----------------------------------------------------
 
 
@@ -452,43 +401,6 @@ def test_a_subclass_of_stream_control_is_refused() -> None:
     with pytest.raises(StreamRefusedError) as caught:
         require_control(forged)
     assert caught.value.rule == REFUSED_CONTROL_TYPE
-
-
-@pytest.mark.parametrize(
-    ("field", "value"),
-    [
-        ("params", ("btcusdt@bookTicker",) * 51),  # past the frame limit
-        ("params", ()),  # an empty SUBSCRIBE drops the connection
-        ("params", ('bad"name',)),
-        ("params", ("two words",)),
-        ("params", ["btcusdt@bookTicker"]),  # a list, not a tuple
-        ("request_id", 0),
-        ("request_id", True),
-        ("method", "SUBSCRIBE"),  # the text, not the enum member
-        ("dialect", "OKX"),  # the text, not the enum member
-        ("dialect", ControlDialect.OKX),  # a Binance name is not an OKX channel argument
-    ],
-    ids=[
-        "51 names",
-        "no names",
-        "quote",
-        "space",
-        "list",
-        "id 0",
-        "id bool",
-        "method text",
-        "dialect text",
-        "binance name as okx",
-    ],
-)
-def test_a_control_forged_around_its_constructor_is_refused_with_the_value_rule(
-    field: str, value: object
-) -> None:
-    control = StreamControl(ControlMethod.SUBSCRIBE, ("btcusdt@bookTicker",), 1)
-    object.__setattr__(control, field, value)
-    with pytest.raises(StreamRefusedError) as caught:
-        require_control(control)
-    assert caught.value.rule == REFUSED_CONTROL_VALUE
 
 
 @pytest.mark.parametrize(

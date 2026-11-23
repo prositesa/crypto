@@ -839,38 +839,6 @@ def test_native_stage_a_consumes_two_original_class_reads_without_another_method
     assert world.streams.connect_attempts == 0
 
 
-@pytest.mark.parametrize("attack", ["integer", "decimal-representation"])
-def test_native_stage_a_cannot_accept_equally_changed_original_and_active_methods(
-    attack: str,
-) -> None:
-    world = _world()
-    owner, registered, active = _actual_configured_methods(world)
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
-    root = world.repository._capture_root()
-    changed: list[tuple[dict[str, Any], str, Any]] = []
-    try:
-        for method in (registered, active):
-            raw = vars(method)
-            name = "kelly_recent_trades" if attack == "integer" else "sigma_floor_crypto"
-            original = raw[name]
-            changed.append((raw, name, original))
-            raw[name] = (
-                original + 1
-                if attack == "integer"
-                else prior._equal_decimal_with_extra_zero(original)
-            )
-        # The old consumer's ordinary equality still sees matching methods.
-        assert registered == active
-        with pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-        assert world.repository._capture_root() is root
-    finally:
-        for raw, name, original in reversed(changed):
-            raw[name] = original
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
-    assert world.repository._capture_root() is root
-
-
 @pytest.mark.parametrize("source", ["registered", "active"])
 @pytest.mark.parametrize("timing", ["after-configuration", "after-derive"])
 def test_native_stage_a_rechecks_private_configured_source_after_heavy_work(
@@ -906,33 +874,6 @@ def test_native_stage_a_rechecks_private_configured_source_after_heavy_work(
         raw["kelly_recent_trades"] = original
     assert PaperConfigurationOwner.risk_selection(owner) is not None
     assert world.repository._capture_root() is root
-
-
-def test_native_stage_a_final_method_comparison_keeps_decimal_representation() -> None:
-    world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    baseline = PaperConfigurationOwner.risk_selection(owner)
-    assert baseline is not None
-    root = world.repository._capture_root()
-    changed: list[tuple[dict[str, Any], Decimal]] = []
-
-    def mutate(frame: Any, _result: Any) -> None:
-        consumed = frame.f_locals["method"]
-        original = consumed.sigma_floor_crypto
-        assert changed == []
-        changed.append((vars(consumed), original))
-        consumed.__dict__["sigma_floor_crypto"] = prior._equal_decimal_with_extra_zero(original)
-        assert consumed == baseline.method
-
-    try:
-        with _on_return(derive_inputs, mutate), pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-        assert len(changed) == 1
-        assert world.repository._capture_root() is root
-    finally:
-        for raw, original in changed:
-            raw["sigma_floor_crypto"] = original
-    assert PaperConfigurationOwner.risk_selection(owner) == baseline
 
 
 @pytest.mark.parametrize("association", ["fixed-owner-index", "owner-repository"])

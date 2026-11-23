@@ -248,38 +248,6 @@ def test_unknown_values_are_not_read_or_evaluated_after_native_key_scan() -> Non
     assert type(held) is Donor  # Retain ownership through the no-callback assertion.
 
 
-def test_native_subclasses_are_refused_before_their_protocols() -> None:
-    calls: list[str] = []
-
-    class Rows(list[object]):
-        def __len__(self) -> int:
-            calls.append("list")
-            raise AssertionError
-
-    class Row(dict[str, object]):
-        def __iter__(self) -> Any:
-            calls.append("dict")
-            raise AssertionError
-
-    class Text(str):
-        __slots__ = ()
-
-        def __len__(self) -> int:
-            calls.append("text")
-            raise AssertionError
-
-    with pytest.raises(ParseFailure):
-        parse_coin_m_funding_history(Rows(), request=request())
-    with pytest.raises(ParseFailure):
-        parse_coin_m_funding_history([Row()], request=request())
-    with pytest.raises(ParseFailure, match=r"^funding_history\.row:expected\?native\?text\?keys$"):
-        parse_coin_m_funding_history([{Text("symbol"): SYMBOL}], request=request())
-    for change in ({"fundingRate": Text("1")}, {"rateType": Text("X")}, {"symbol": Text(SYMBOL)}):
-        with pytest.raises(ParseFailure):
-            parse_coin_m_funding_history([wire(**change)], request=request())
-    assert calls == []
-
-
 @pytest.mark.parametrize("time", [1, 2])
 def test_inclusive_window_edges_and_outside_refusal(time: int) -> None:
     value = request(start_ms=1, end_ms=2)

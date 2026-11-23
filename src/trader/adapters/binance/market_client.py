@@ -918,18 +918,3 @@ __all__ = [
     "MarketReadDiagnostics",
     "exchange_now_from_owned",
 ]
-
-
-# Defining-module originals for the concrete native funding owner. A later
-# consumer never authenticates a replacement against its current class slot.
-_USDM_FUNDING_NATIVE_METHODS = (
-    ("_usdm_funding_request", BinanceMarketClient._usdm_funding_request),  # noqa: SLF001
-    ("fetch_usdm_funding_history", BinanceMarketClient.fetch_usdm_funding_history),
-    (
-        "fetch_usdm_funding_history_observed",
-        BinanceMarketClient.fetch_usdm_funding_history_observed,
-    ),
-    ("_get_observed", BinanceMarketClient._get_observed),  # noqa: SLF001
-    ("_local", BinanceMarketClient._local),  # noqa: SLF001
-    ("_whole", BinanceMarketClient._whole),  # noqa: SLF001
-)

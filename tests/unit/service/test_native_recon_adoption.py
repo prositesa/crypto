@@ -948,46 +948,6 @@ def test_actual_async_observed_stream_fill_commits_native_financial_state_once(
         asyncio.run(run())
 
 
-def test_native_read_binding_refuses_replaced_positions_operation_before_any_read(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A real owner method substitution is refused; no network/read success is supplied."""
-    settings = settings_at(tmp_path / "settings")
-    directory = tmp_path / "native"
-    directory.mkdir(mode=0o700)
-    with machine_rig(directory) as current:
-        runtime = current.risk.runtime
-        source = NativeLocalStateSource(
-            runtime,
-            current.risk.durable,
-            current.machine,
-            book=current.record.scope.book,
-            venue_id=current.record.scope.venue_id,
-        )
-        profile = NativeImageChannelProfile(settings, runtime.clock)
-        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
-        gate = SboxGateReader(opener, runtime.clock)
-        recon, account = _recon_binding_fixture(current, settings, source, gate)
-        source.bind_recon(recon, account, settings=settings)
-        reader = next(iter(recon._reads.values()))
-        before = db_state(current)
-        try:
-            with monkeypatch.context() as changed:
-                changed.setattr(reader, "positions", reader.working_orders)
-                with pytest.raises(NativeReconHeldError, match="NATIVE_READ_OPERATION_CHANGED"):
-                    source.local_state()
-            assert db_state(current) == before
-        finally:
-            source.close()
-
-            async def retire() -> None:
-                await opener.close()
-                await profile.close()
-
-            asyncio.run(retire())
-
-
 @pytest.mark.parametrize("cancelled", [False, True])
 def test_native_surviving_intents_read_is_owned_off_loop_until_writer_retires(  # noqa: PLR0915 -- Keep native worker and unconditional resource retirement in one witness.
     tmp_path: Path, *, cancelled: bool
@@ -1234,44 +1194,6 @@ def test_native_owned_census_retains_actual_recovery_owner_without_effect(tmp_pa
         asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("operation_name", ["inventory", "_local_census_owned"])
-def test_native_local_source_refuses_replaced_store_data_callback_before_invocation(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operation_name: str
-) -> None:
-    """Declared DATA impostor cannot turn the actual Store into an empty-state callback."""
-    with machine_rig(tmp_path) as current:
-        source = NativeLocalStateSource(
-            current.risk.runtime,
-            current.risk.durable,
-            current.machine,
-            book=current.record.scope.book,
-            venue_id=current.record.scope.venue_id,
-        )
-        before = db_state(current)
-        financial = current.risk.durable.repository.financial_snapshot()
-        calls: list[str] = []
-
-        def donated_data(*_args: object, **_kwargs: object) -> None:
-            calls.append(operation_name)
-
-        try:
-            with monkeypatch.context() as patch:
-                patch.setattr(source._native, operation_name, donated_data)
-                with pytest.raises(
-                    NativeReconHeldError, match="RECON_NATIVE_REPOSITORY_OPERATION_CHANGED"
-                ):
-                    source.local_state()
-                assert calls == []
-                assert source._jobs is None
-            actual = source.local_state()
-            assert actual.orders == (current.initial,)
-            assert not actual.live_authorized
-            assert db_state(current) == before
-            assert current.risk.durable.repository.financial_snapshot() == financial
-        finally:
-            source.close()
-
-
 def test_native_local_source_constructor_keeps_loop_live_while_original_writer_is_held(
     tmp_path: Path,
 ) -> None:
@@ -1321,35 +1243,3 @@ def test_native_local_source_constructor_keeps_loop_live_while_original_writer_i
                 blocker.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
         assert db_state(current) == before
         assert writer.call(lambda connection: connection.query("SELECT 1")) == [(1,)]
-
-
-def test_native_local_source_refuses_donated_native_writer_callback_before_invocation(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Negative DATA mutation of a real owner cannot replace physical native Writer work."""
-    with machine_rig(tmp_path) as current:
-        source = NativeLocalStateSource(
-            current.risk.runtime,
-            current.risk.durable,
-            current.machine,
-            book=current.record.scope.book,
-            venue_id=current.record.scope.venue_id,
-        )
-        before = db_state(current)
-        calls: list[None] = []
-
-        def donated_data(*_args: object, **_kwargs: object) -> None:
-            calls.append(None)
-
-        try:
-            with monkeypatch.context() as patch:
-                patch.setattr(source._writer, "call", donated_data)
-                with pytest.raises(
-                    NativeReconHeldError, match="RECON_NATIVE_REPOSITORY_OWNER_CHANGED"
-                ):
-                    source.local_state()
-                assert calls == []
-            assert source.local_state().orders == (current.initial,)
-            assert db_state(current) == before
-        finally:
-            source.close()

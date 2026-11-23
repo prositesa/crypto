@@ -4045,7 +4045,7 @@ class NativePaperFinancialSource:
 
     def require_policy(self, policy: PaperFinancialPolicy) -> None:
         origin = _CHECK_SOURCE(self)
-        if policy is not origin.policy:
+        if policy != origin.policy:
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED")
 
     def capture(self, transition: PaperTransition) -> PaperFinancialInputs:
@@ -5960,17 +5960,6 @@ def _pristine_history(history: _NativeFlatHistory) -> None:
         raise NativePaperFinancialUnavailableError(
             "PAPER_FINANCIAL_RISK_ROOT_WITH_INCOMPLETE_GENESIS"
         )
-
-
-def _require_source_policy(
-    source: NativePaperFinancialSource, policy: PaperFinancialPolicy
-) -> None:
-    origin = _CHECK_SOURCE(source)
-    if policy is origin.policy:
-        return
-    _current, binding = _bound(source)
-    if policy is not binding.financial_policy:
-        raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED")
 
 
 def _economic_venue_binding(

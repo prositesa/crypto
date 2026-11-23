@@ -2262,3 +2262,7 @@ User 2026-11-23, on Claude's list of measured costs in the entry path and the re
 ## SIMPLIFY-ALL-PHASES-BASELINE-20261124
 
 User 2026-11-24, after Claude proposed simplifying Phase 6 code and the plans of Phases 7-20 (not reopening 1-4): «اكتب لكوديكس وانت حسب الانجاز يعني مو شرط احد فيكم يمسكها لكن تكونون اثنينكم لنفس البينه لما اقول لاحد فيكم يشتغل على المرحله». No assistant owns it in advance; both follow ONE shared baseline, docs/spec/simplification-baseline.md, and whichever the user assigns to a phase applies it.
+
+## MONITOR-ALERT-EARLY-20261124
+
+User 2026-11-24, on Claude's review of a pasted list of ten containers («اعتمده»): approved the monitoring and alerting item, moved EARLIER than Phase 19: a small health check inside the system (not a new heavy container such as Uptime Kuma) that alerts the user when the bot, the market recorder or the exchange-history mirrors stop or stall (no new tape/log writes, process gone, sync not finished by its time). It would have caught the recorder outage of 2026-10-23..11-23 on its first day. Lightweight on the router; alerts through an existing project channel (outside the safe box nothing signs, seals or mails, AR-SB-03), a new channel such as Telegram needs the user's own setup. The other nine containers of that list were not adopted (Redis, PostgreSQL/TimescaleDB, LiteLLM, Dozzle, Unbound, Cloudflare Tunnel, Grafana; backups and RouterOS NTP checked separately if asked).

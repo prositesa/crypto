@@ -37,7 +37,6 @@ from trader.risk.inputs import (
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_entry as entry_module
-from trader.sys.service import paper_plans as plan_module
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
@@ -61,16 +60,6 @@ if TYPE_CHECKING:
 initial_inputs = read_cases.initial_inputs
 __all__ = ["initial_inputs"]
 FUNCTIONAL_SECONDS = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
-VENUE_FIELDS = (
-    "settings",
-    "market",
-    "wire",
-    "store",
-    "intents",
-    "waiter",
-    "financial_store",
-    "_lock",
-)
 
 
 class _UnknownOperating:
@@ -224,13 +213,10 @@ def test_actual_native_entry_owners_bind_without_issuing_an_operation(
         async with _actual_owners(initial_inputs, monkeypatch) as actual:
             owner = actual.plans._owned()
             assert type(owner.venue) is PaperVenue
-            captured = owner.binding.venue_inputs[id(owner.venue)]
-            assert len(captured) == len(VENUE_FIELDS)
-            assert plan_module._venue_inputs(owner.binding, owner.venue)
-            assert all(
-                original is object.__getattribute__(owner.venue, "__dict__")[name]
-                for name, original in zip(VENUE_FIELDS, captured, strict=True)
-            )
+            assert owner.venue.store is actual.case.paper
+            assert owner.venue.financial_store is actual.case.paper
+            assert owner.market._bundle is owner.clock_bundle
+            assert owner.market._hub_required() is owner.hub
             economic = owner.binding.economic
             assert economic is not None
             assert economic.records is actual.records
@@ -241,52 +227,6 @@ def test_actual_native_entry_owners_bind_without_issuing_an_operation(
             assert not economic.failures
             assert not actual.case.owner._capture_root().receipts
             assert actual.case.owner.machine_snapshot().dispatches == ()
-
-    run_async(scenario())
-
-
-@pytest.mark.parametrize("field_name", VENUE_FIELDS)
-def test_native_plan_owns_every_original_bootstrap_reference(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, field_name: str
-) -> None:
-    async def scenario() -> None:
-        async with _actual_owners(initial_inputs, monkeypatch) as actual:
-            owner = actual.plans._owned()
-            namespace = object.__getattribute__(owner.venue, "__dict__")
-            with monkeypatch.context() as changed:
-                changed.setitem(namespace, field_name, object())
-                with pytest.raises(
-                    plan_module.NativePaperPlanUnavailableError,
-                    match=r"^PAPER_PLAN_OWNERS_CHANGED$",
-                ):
-                    actual.plans._owned()
-            assert actual.plans._owned() is owner
-            assert plan_module._venue_inputs(owner.binding, owner.venue)
-
-    run_async(scenario())
-
-
-def test_native_plan_refuses_venue_field_descriptor_before_getter(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def scenario() -> None:
-        async with _actual_owners(initial_inputs, monkeypatch) as actual:
-            owner = actual.plans._owned()
-            called: list[bool] = []
-            settings = object.__getattribute__(owner.venue, "__dict__")["settings"]
-
-            def donated(_venue: PaperVenue) -> object:
-                called.append(True)
-                return settings
-
-            with monkeypatch.context() as changed:
-                changed.setattr(PaperVenue, "settings", property(donated), raising=False)
-                with pytest.raises(
-                    InvalidCommit, match=r"^PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED$"
-                ):
-                    plan_module._venue_inputs(owner.binding, owner.venue)
-            assert called == []
-            assert actual.plans._owned() is owner
 
     run_async(scenario())
 

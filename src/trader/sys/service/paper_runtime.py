@@ -671,6 +671,18 @@ class NativePaperRuntime:
             # Late successful constructors are captured before their worker
             # returns. Restrict them even when the original observer vanished.
             self._revoke_exposure()
+        # A canceled observer may have left a retained protection child after
+        # the last publisher job. Its actual finally must finish before Runtime
+        # can release its Store/Source lifetime.
+        if self._protection is not None:
+            try:
+                await cast("NativePaperProtection", self._protection).close()
+            except BaseException as cleanup:
+                if self._failure is not None:
+                    raise BaseExceptionGroup(
+                        "PAPER runtime protection retirement held", [self._failure, cleanup]
+                    ) from None
+                raise
         self._retired = self._job.physical_reaped
         repository = self.repository
         if self._retired and repository is not None:

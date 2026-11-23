@@ -613,19 +613,17 @@ class NativePaperExecution:
                 *(asyncio.shield(task) for task in tasks), return_exceptions=True
             )
             errors.extend(value for value in outcomes if isinstance(value, BaseException))
-        if (
-            self._recovery is not None
-            or self._startup is not None
-            or any(task is not retirement for task in requests)
-        ):
-            try:
-                await self._financial.quiesce_economic()
-            except BaseException as failure:
-                if errors:
-                    raise BaseExceptionGroup(
-                        "PAPER execution physical retirement held", [*errors, failure]
-                    ) from None
-                raise
+        # A request observer can finish while its Source still owns a retained
+        # MARKET/receiver child. Drain the physical owner even with no request
+        # Tasks left in this facade.
+        try:
+            await self._financial.quiesce_economic()
+        except BaseException as failure:
+            if errors:
+                raise BaseExceptionGroup(
+                    "PAPER execution physical retirement held", [*errors, failure]
+                ) from None
+            raise
         requests.clear()
         self._admission.close()
         self._settings.close()

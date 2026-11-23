@@ -8,7 +8,6 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Concrete original native owners, never a caller-supplied port.
 import asyncio
-import weakref
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Never, cast
@@ -21,13 +20,11 @@ from trader.execution.guard import Guard, GuardJob, GuardJobKind
 from trader.execution.intake import IntentIntake
 from trader.execution.protection import ProtectionDesk, ProtectionKeys, ProtectionStatus
 from trader.risk.memory_store import InvalidCommit
-from trader.risk.paper_prepared import _surface
 from trader.risk.paper_protection import complete_protection_producer
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_financial_source
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
-from trader.sys.service.paper_plans import _original
 from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
 
 if TYPE_CHECKING:
@@ -119,7 +116,6 @@ class _Writer:
         safety_exit: bool,
         deadline_ns: int,
     ) -> SystemReport:
-        _WRITER_SURFACE.check()
         stage = source_module.protection_stage(self._records)
         if stage.request is not None:
             raise InvalidCommit("PAPER_PROTECTION_ONE_ORIGINAL_REQUEST_REQUIRED")
@@ -156,9 +152,6 @@ class _Owner:
     closed: bool = False
 
 
-_OWNERS: weakref.WeakKeyDictionary[NativePaperProtection, _Owner] = weakref.WeakKeyDictionary()
-
-
 class NativePaperProtection:
     def __init__(
         self,
@@ -167,12 +160,9 @@ class NativePaperProtection:
         clock_bundle: NativePaperClockBundle,
         market: BinanceMarketSource,
     ) -> None:
-        _PRODUCER_SURFACE.check()
-        if type(self) is not NativePaperProtection or self in _OWNERS:
-            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PRODUCER_REQUIRED")
         records = NativePaperProtectionRecords(runtime)
         actor = records_module._owned(records)
-        source = actor.storage.get("_open_source")
+        source = actor.runtime._open_source
         if type(source) is not paper_financial_source.NativePaperFinancialSource:
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
         original, binding = paper_financial_source._economic_bound(source)
@@ -223,7 +213,7 @@ class NativePaperProtection:
         desk = ProtectionDesk(clock=actor.clock, writer=writer, reads=reads, keys=keys)
         desk._bind_native_checkpoint(records)
         guard = Guard(clock=actor.clock, desk=desk, writer=writer, keys=keys)
-        _OWNERS[self] = _Owner(records, native, engine, desk, guard, keys, writer, reads)
+        self._owner = _Owner(records, native, engine, desk, guard, keys, writer, reads)
 
     async def protect_primary(
         self, publication_id: str, event_ordinal: int, *, deadline_ns: int
@@ -247,17 +237,22 @@ class NativePaperProtection:
                 await asyncio.shield(retained)
         except BaseException:
             source_module.revoke(owner.binding, retained)
+            await _join_market_retirement(retained)
             raise
 
     async def _run(self, publication_id: str, event_ordinal: int, deadline_ns: int) -> None:
         owner = _owner(self)
         stage = None
+        failure: BaseException | None = None
         try:
             origin = await source_module.read_origin(
                 owner.binding,
                 publication_id,
                 event_ordinal,
                 deadline_ns=deadline_ns,
+            )
+            deadline_ns = min(
+                deadline_ns, origin.first_fill_mono_ns + owner.keys.verify_deadline_ms * 1_000_000
             )
             binding, fills = records_module.initial_binding(
                 origin,
@@ -287,13 +282,11 @@ class NativePaperProtection:
             ):
                 raise InvalidCommit("PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED")  # noqa: TRY301 -- Preserve real retained failure until physical retirement.
         except BaseException as error:
+            failure = error
             owner.failures.append(error)
             raise
         finally:
-            await source_module.retire_stage(owner.binding, stage)
-            task = asyncio.current_task()
-            if task is not None:
-                owner.pending.pop(cast("asyncio.Task[None]", task), None)
+            await _retire_protection(owner, stage, asyncio.current_task(), failure)
 
     async def receive_market(self, captured: object) -> None:
         """Retain one original MARKET delivery; only durable rows can acknowledge it."""
@@ -307,6 +300,7 @@ class NativePaperProtection:
         owner.pending[retained] = caller
         retained.add_done_callback(_observe_task)
         try:
+            owner.binding.source.bind_protection_delivery(captured, retained)
             await asyncio.shield(retained)
         except BaseException:
             try:
@@ -326,7 +320,10 @@ class NativePaperProtection:
         if retained is None or retained not in owner.pending:
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RETAINED_RECEIVER_REQUIRED")
         stage = None
+        failure: BaseException | None = None
         try:
+            if await source_module.delivery_receipt(owner.binding, captured) is not None:
+                return
             stage, event, fills = await source_module.begin_market_stage(
                 owner.binding,
                 captured,
@@ -338,14 +335,14 @@ class NativePaperProtection:
             # original Source issues its terminal capture only after processing.
             await source_module.finish_market_stage(stage, captured)
         except BaseException as error:
+            failure = error
             owner.failures.append(error)
             raise
         finally:
-            await source_module.retire_stage(owner.binding, stage)
-            owner.pending.pop(cast("asyncio.Task[None]", retained), None)
+            await _retire_protection(owner, stage, retained, failure)
 
     async def close(self) -> None:
-        owner = _owner(self)
+        owner = self._owner
         owner.closed = True
         for task in owner.pending:
             source_module.revoke(owner.binding, task)
@@ -355,6 +352,23 @@ class NativePaperProtection:
         await source_module.quiesce(owner.binding.source)
         if owner.pending or any(isinstance(result, BaseException) for result in results):
             raise InvalidCommit("PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT")
+
+
+async def _retire_protection(
+    owner: _Owner,
+    stage: source_module._ProtectionStage | None,
+    task: asyncio.Task[object] | None,
+    failure: BaseException | None,
+) -> None:
+    try:
+        await source_module.retire_stage(owner.binding, stage)
+    except BaseException as cleanup:
+        owner.failures.append(cleanup)
+        if failure is None:
+            raise
+    finally:
+        if task is not None:
+            owner.pending.pop(cast("asyncio.Task[None]", task), None)
 
 
 async def _join_market_retirement(retained: asyncio.Task[None]) -> None:
@@ -393,42 +407,9 @@ def _registered(settings: Settings, name: str) -> int:
 
 
 def _owner(producer: NativePaperProtection) -> _Owner:
-    for surface in (
-        _PRODUCER_SURFACE,
-        _OWNER_SURFACE,
-        _DESK_SURFACE,
-        _GUARD_SURFACE,
-        _WRITER_SURFACE,
-        _NO_ENTRY_SURFACE,
-        _UNCERTAINTY_SURFACE,
-    ):
-        surface.check()
-    if type(producer) is not NativePaperProtection:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PRODUCER_REQUIRED")
-    _original(producer, _PRODUCER_SURFACE)
-    owner = _OWNERS.get(producer)
-    if type(owner) is not _Owner:
-        raise InvalidCommit("PAPER_PROTECTION_UNISSUED_PRODUCER")
+    owner = producer._owner
     records_module._cleanup_owned(owner.records)
-    if (
-        owner.desk._checkpoint_owner is not owner.records
-        or owner.guard._desk is not owner.desk
-        or owner.guard._writer is not owner.writer
-        or owner.desk._writer is not owner.writer
-        or owner.desk._reads is not owner.reads
-        or owner.writer._records is not owner.records
-        or owner.writer._engine is not owner.engine
-    ):
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_GUARD_DESK_REQUIRED")
     return owner
 
-
-_PRODUCER_SURFACE = _surface(NativePaperProtection)
-_OWNER_SURFACE = _surface(_Owner)
-_DESK_SURFACE = _surface(ProtectionDesk)
-_GUARD_SURFACE = _surface(Guard)
-_WRITER_SURFACE = _surface(_Writer)
-_NO_ENTRY_SURFACE = _surface(_NoEntry)
-_UNCERTAINTY_SURFACE = _surface(_Uncertainty)
 
 _PROTECTION_PRODUCER_DECLARATION = complete_protection_producer()

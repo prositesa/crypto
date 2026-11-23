@@ -1,0 +1,508 @@
+{
+  "lease": "STATIC-CLOSURE-STORE-20261124",
+  "base": "15c31b752847ef580daa744490cfcd13feb2a6b3",
+  "branch": "codex/p5-static-store-20261124",
+  "grade": "SOURCE_PREPARATION_ONLY_IMPORT_GRAPH_PENDING_INTEGRATION",
+  "runtime": "UNRUN",
+  "linux_native": "UNRUN",
+  "phase_acceptance": "NOT_CLAIMED",
+  "source_files": [
+    {
+      "path": "src/trader/store/repos/order_machine.py",
+      "baseline_sha256": "1c5be1c1192beff01ff8eb8447028c838aa9f00653dbbcbfcf1cc362130be64f",
+      "sha256": "4b16b48b18986ab8facea7ce40813557560fc4fc348b3716e1d74d853cbc057b",
+      "ast": "GREEN"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "baseline_sha256": "d94fb8addb63b3908eb5712ee99c1533413ec6a31b136599a86da0163a97abfb",
+      "sha256": "ac24df2375ebec90c5e970c896b0dd2caf72cb08f2579e1a225610a592a5e0ea",
+      "ast": "GREEN"
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "baseline_sha256": "9c079cdef1438a32f23cab5cc6e257570adbdd0c1c3edc22171f23b906ff3f24",
+      "sha256": "fb63f6488baedf7eebddf948cf503668845695ff91b2d9e0bd36836d02d85d66",
+      "ast": "GREEN"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "baseline_sha256": "c5080b034dd429587deb025582c6a7de0e5705d3d0537c9b3d8e8124650e4db1",
+      "sha256": "93dcdbe9bf3dd66a061f0fde5e4c2e0013b36e225140517d9ad71b4489fb9ce5",
+      "ast": "GREEN"
+    },
+    {
+      "path": "src/trader/store/repos/risk_publication.py",
+      "baseline_sha256": "1868737e52ea466e658bcc94a8fe64cdb3f450aebbea9936a935cc9b01479d73",
+      "sha256": "228c47c604e1777a5625733f055e085bc1218040b8504a9c117e3dae4c335cd6",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/hardening/h4/catalogue.py",
+      "baseline_sha256": "6d3f36b0325e83efb6b50ec3c13fedcebedc540559ea1c7929b2715afc942972",
+      "sha256": "8496bcd46675ba9516ae3d6881fa2374665ad25c1e17666e49f248883bfd0fe0",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/adapters/test_gate_face_send_window.py",
+      "baseline_sha256": "328468401ebfc44eebf69fc4170832f75a27aad10cf755d5cf365f79372432d7",
+      "sha256": "8a6a9b1419fe214ff9eb52537724392497981dd16a2c55e79b0ee9e844c8be24",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/binance_market/test_usdm_funding_history.py",
+      "baseline_sha256": "2f431c40cadf48406e479e693217f6dbb1803a55786afe7880e0c13e4b9c69a6",
+      "sha256": "0ff8e659f4b918eb201e8d5fc574fa69ebc96ad20198a98296fabb40abcff3a1",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/ctl/test_market_source_wiring.py",
+      "baseline_sha256": "6fcb872047546c1e36b3f63852099b4feffc26fca516488a6f7e1a90b82030d8",
+      "sha256": "5fbffa69209e5ab7a3637bbce0920e5af03dd9698fff01b574fe11e11411f79a",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+      "baseline_sha256": "b5dee79eb4196d1b7cadb7f9d438b8759b7aec58c34d684eb413766ee09e9767",
+      "sha256": "b88c40bb5817d265d0d28e84299fb10837ee1711829e714af9b0b16bacac8f48",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/execution/test_async_dispatch_uncertainty.py",
+      "baseline_sha256": "b7067cab15a50a52a2b70fbaf2197b8489a619b8cd96ee147522d8aba1b7cb18",
+      "sha256": "d16d2165c8e0101bee424fd92ae4d80f250fdcb6a6284d5b8382ac04051bc647",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/execution/test_async_native_publication.py",
+      "baseline_sha256": "d685e499e27b94ce131d1f7aab3907365e3d10da0ed7d50bf6de272762991604",
+      "sha256": "7bcd3fd15795e29098794a96fa5bf33600ff148ee1256a81627c01c944337f4e",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/execution/test_async_slice_lifecycle.py",
+      "baseline_sha256": "eaa26b1bb98fa1047c04c5b9b28ebb3de67ae1b8428ced2c42d47f90cdc1dfa6",
+      "sha256": "85e41c79323dac8bb9bb9ceb489ba2e6aa521d57995b110ca866c131fa23de57",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/execution/test_intake.py",
+      "baseline_sha256": "e1f10c9e5ea72feea15a0e9ed26ed109fd75de99e54102d55698265c61be3032",
+      "sha256": "03d8765eeee6e4f1a53b5051cbce8ffcf8e07e89fd9de78620b0c5c6c3fc6b5f",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/execution/test_plan.py",
+      "baseline_sha256": "6d4e2e6686a3df53a619717633a7eebd8d570a6242fbd1209994cc73594f4c0d",
+      "sha256": "7194f558165ecf2f06b686375f3451a12642dbb66ec5b5e4006918e21f051951",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/execution/test_reservations_handoff.py",
+      "baseline_sha256": "2f0f907401cd276537d4febffe47deb6f231ece8080406f2fd672009aad90594",
+      "sha256": "52672f890a50174f54fad6a455b50e22d05a66ffa8906b74d95422c1f3c4df67",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/recon/test_recon.py",
+      "baseline_sha256": "c55999377f21cd8b2d985660279d0eaec5720342338fad2627dbc7023f5308a6",
+      "sha256": "63e24c8fdb52326088c8cc1a0fd08603dae33fe3c8b8b7a00ac2f7e8511b7434",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/recon/test_recon_fakebinance.py",
+      "baseline_sha256": "10d4da0b2f4527189fa892b12ea039618150864bfd110180701eaf94c0fd41f2",
+      "sha256": "2db3d190bd7e08616ee32219ff0b7c1b59e064f7b648c02f0c2cdfb48a440d7f",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "baseline_sha256": "9ec40bc880c41479b704978273ce796db450c23ea200255cf3fcbdc9448a7b91",
+      "sha256": "df230bdb6eb2bd83806f2cafcf6ffd6163645b4558fec56a88bba805e7e70b58",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/risk/test_native_paper_journal_kernel.py",
+      "baseline_sha256": "e1da68e78ca791672ea70c381eed10b37840dc60bf3d828a9ac0930543e696ff",
+      "sha256": "4435f3685fbeca25c72b3b194ad62e41204e24927d2a63852ff6c0cf0fd5049d",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "baseline_sha256": "22f2cf961ee85114f47b95e4d95dc4ffeb376f74ed5968464f8d0f1cf1f9d904",
+      "sha256": "f5930fab72f3533c479d852e83edd1465c56f66d4d44c36e6e1a5a324589dba6",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/risk/test_paper_native_issuer.py",
+      "baseline_sha256": "98c500a82b93694938ce827ec4def3d8fa47e62fca4666ebf43c69c704d095dc",
+      "sha256": "94904b6fb569550470ef7d868a6b9e7f08ed6c263cd8fbc2fb8514250db31ecd",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "baseline_sha256": "2cb2d8125c43df12a5e6bd538c639d1696e551f59cd1feaddcb61356727edeb0",
+      "sha256": "4bbb839e36a443516ca95c7f2f9acae3ccb91d54f0aff466ff54dc3421a938ba",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_economic_currentness.py",
+      "baseline_sha256": "43a94689a986b1ee0634fb7936c9d984ad03167530d840580fee1a974f141a4a",
+      "sha256": "1be6e1d3b836cbc99775e592c794de65c1e2f7c3c2cbb3b3564cce34d11b8461",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "baseline_sha256": "f310731c0f04d8f8ca3bb3b22746004cfd570c9af2b1dc1f6365addb16a35e50",
+      "sha256": "bb8a010d68db541c92f6d9363e1ea3dbfbae60110a08c0c5245aa8c34ebf1ed2",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "baseline_sha256": "d2c0e5ad0551f3b8ad58f0db49641d0ea94eb5afcb047fe233b25ab79f8d5a52",
+      "sha256": "e8215c504c7a2036fcd0d94f7c0831b74d6eed8a7e84136a6594d995ba2b0f85",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_nonflat_recovery.py",
+      "baseline_sha256": "fb6a09825cb844bd8f60d990c3d429210aeaeee09af409f482adde303e1874bd",
+      "sha256": "f1695a2c62adc721c5113dd840720ad054b0a57c36221422fbfeee93a10966dc",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+      "baseline_sha256": "049dc81e87d58637bc50d0e0ac40e56cfa062a8a5988f7f2bc81b46bde4c19ef",
+      "sha256": "074f89a98b1b7b35ba1e936d98d4b4a0418600e513b1e77b5ed05b44dad75989",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "baseline_sha256": "0569497ed8d68f6cd41669d6bae1480dd52cdabc3c6c7db2fee8b09f7effdc91",
+      "sha256": "15ae0055c1348df1074c2b939cda66ede7233559a057e11a5d8b5dfc92645f19",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "baseline_sha256": "9e34fa0cc0ad2aaf8988339a5cf2331ba252dcce499059bea78ea310625a7f38",
+      "sha256": "d5fe356280b1c2caee6de2be8db028f4daed4a32b5dabab232393f21cd675e73",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "baseline_sha256": "d5e144fc0bfb8062c294cd230fc6b64ceb8376b7be1b49b6e312566f5dcbf4f1",
+      "sha256": "2e063cb0f0207ab40ca4846c797f3815d57db81d03b88240453bfde6807e5406",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_native_recon_adoption.py",
+      "baseline_sha256": "c04484c5a9d349345a02668d428188cf2e65eaf4bfc8d45ce318695bb76b816f",
+      "sha256": "cd0f6538c213539e7f1de5b75c40d96f92c45d6c43646f244fc6e6a3618a86ee",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_native_stage_a_account.py",
+      "baseline_sha256": "561579f8917635e264f3787a47cb51a47edff20af4d3021f042d0617b9437693",
+      "sha256": "2437f64cbf1baa0975da8385374fed601673cb5e536684ac6e60b77ef1e27829",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_paper_configuration.py",
+      "baseline_sha256": "6890dfb563306a532a235f06c89c12a4446bbbe9f617062ba3614121eba027df",
+      "sha256": "6f876743ffe865b6d7c0ef9b1d1a81d702e34415a2b6a9315660d461b24168bd",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "baseline_sha256": "68173bbb156bd9d69d4a33dc158794e5fb9d42340ef4e997e405a94e0aea153a",
+      "sha256": "b389cf8c1265a248df4d36dd8a57a0dc70011d1df8531096c43014bd5a390ee1",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_runtime_inputs.py",
+      "baseline_sha256": "f942f94518621d30af18cec685ed29b396b46a0490e51f8a14d6f8f1fbce5dce",
+      "sha256": "f89d97d6825973e1624f1005647458477f73871a2ce61cf65c2133b047640b95",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_sbox_channel.py",
+      "baseline_sha256": "2fb961df698179b66009d7162bdc1674415144621c3dd0bbb58bbf4c550dcebc",
+      "sha256": "06f4fc221ba3fb9d2e90e42b51af47e6450df5fd0bc9e083d0565ea5218d357b",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/service/test_sbox_write_profile.py",
+      "baseline_sha256": "edd83393a81af53a0a9a59e3c00561e8a0e5afe2a118adef26a3836707711b16",
+      "sha256": "762e1b20e3596c1b7ab5e343f6c74c42aacd4ab769023230d1e5c0f74a5c975d",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/store/test_e4_paper.py",
+      "baseline_sha256": "86d3a9216180834d57f9126dbd333231d917d503c3346b4ad6f8a229d2a43557",
+      "sha256": "369201150d4a9d08414e9cf53e1df33b2837096d54f5dba31aaaf45c49eb4110",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_completion.py",
+      "baseline_sha256": "e2ae9e8b4b1939aa3ad9e77fde4015241f7208958f3733190b4581dc13692e1e",
+      "sha256": "5eb3ebfdc05a0d18bc18cdf16a182f6cdcfbb862c403fcf3cbd65da9c2a6db11",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+      "baseline_sha256": "0c2bfc3bdb8119adfd102fa34a66982b8abbc419ddb42ca0b1133c60f19fc87a",
+      "sha256": "d41705844d93a0dc22e0c5844cab1f3266a225b729e5951a517639c5d6810c49",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_index.py",
+      "baseline_sha256": "cd49e9bdab27d78a4582f910cbaecbb4f2078c0ecb073d90de33ef8d67ddad72",
+      "sha256": "fbb92587b900e48a89eebe63e6cb0202da6f1f2b48bc3545b240b8d32cfe8e77",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/store/test_paper_protection_checkpoint.py",
+      "baseline_sha256": "f7b74d5845b8b67942edcead2294164f3dc58ee789303958eaa3f4ca0b39190f",
+      "sha256": "539f23e20ba61f76e9b788043329787718b75cdfc4e45df9d99a45f1d362c956",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/store/test_paper_protection_history.py",
+      "baseline_sha256": "7717300ac7f2f96ce5786313c8b1282dd17898064010fcf8fd70c4bb8bbf284d",
+      "sha256": "fc0c999051a4e7053cbf5d67137e0f646b906c93521b080d6d2149c0429d7027",
+      "ast": "GREEN"
+    },
+    {
+      "path": "tests/unit/transport/test_paper_funding_provenance.py",
+      "baseline_sha256": "46ed03d5c60a935fa6f88e14dd5ef6da608b139ef969c4ecefb098eafbce08ae",
+      "sha256": "69c038d8e0dee3ea83671ce31a6918c885fa711c41e015647d5b8e4ad89d4635",
+      "ast": "GREEN"
+    }
+  ],
+  "ast_ruff_format": "GREEN_45_EXACT_PATHS",
+  "self_oracle_guard": {
+    "result": "GREEN",
+    "unchanged_guard": true,
+    "test_files": 40
+  },
+  "mypy": {
+    "raw_returncode": 1,
+    "remaining_error_rows": [
+      {
+        "path": "src/trader/risk/paper_config.py",
+        "line": 296,
+        "message": "Argument 1 to \"fields\" has incompatible type \"type[T]\"; expected \"DataclassInstance | type[DataclassInstance]\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/risk/paper_config.py",
+        "line": 993,
+        "message": "Argument 1 to \"_state\" has incompatible type \"_PendingVirtual | _OwnedVirtual\"; expected \"_OwnedVirtual\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/risk/paper_config.py",
+        "line": 1447,
+        "message": "Redundant cast to \"tuple[bytes, bytes]\"  [redundant-cast]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/risk/native_paper.py",
+        "line": 2641,
+        "message": "Item \"None\" of \"Any | None\" has no attribute \"done\"  [union-attr]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/risk/native_paper.py",
+        "line": 2642,
+        "message": "Item \"None\" of \"Any | None\" has no attribute \"running\"  [union-attr]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/risk/native_paper.py",
+        "line": 3071,
+        "message": "Item \"None\" of \"Any | None\" has no attribute \"done\"  [union-attr]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/risk/native_paper.py",
+        "line": 3072,
+        "message": "Item \"None\" of \"Any | None\" has no attribute \"running\"  [union-attr]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/risk/paper_prepared.py",
+        "line": 297,
+        "message": "\"object\" has no attribute \"values\"  [attr-defined]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/risk/paper_prepared.py",
+        "line": 298,
+        "message": "\"object\" has no attribute \"versions\"  [attr-defined]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/risk/paper_prepared.py",
+        "line": 299,
+        "message": "\"object\" has no attribute \"get\"  [attr-defined]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/risk/engine.py",
+        "line": 2185,
+        "message": "Incompatible return value type (got \"def read_paper_setting_inputs(self: RiskEngine, intent: TradeIntent, *, deadline_ns: int, prior: GateAnswer | None = ...) -> Coroutine[Any, Any, PaperSettingInputs]\", expected \"FunctionType\")  [return-value]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/adapters/paper/venue.py",
+        "line": 125,
+        "message": "Redundant cast to \"tuple[object | None, dict[str, FunctionType]]\"  [redundant-cast]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/store/repos/risk_publication.py",
+        "line": 258,
+        "message": "Unexpected keyword argument \"source\" for \"_issue_native_financial_store\"  [call-arg]",
+        "disposition": "expected_CORE_factory_API_until_integration"
+      },
+      {
+        "path": "src/trader/store/repos/risk_publication.py",
+        "line": 258,
+        "message": "Unexpected keyword argument \"writer\" for \"_issue_native_financial_store\"  [call-arg]",
+        "disposition": "expected_CORE_factory_API_until_integration"
+      },
+      {
+        "path": "src/trader/sys/service/paper_funding.py",
+        "line": 118,
+        "message": "Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"object\"; expected \"Httpx2Transport\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/sys/service/paper_order_records.py",
+        "line": 803,
+        "message": "Argument 1 to \"_cleanup_owned\" has incompatible type \"object\"; expected \"NativePaperOrderRecords\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/sys/service/paper_order_records.py",
+        "line": 812,
+        "message": "Argument 1 to \"_cleanup_owned\" has incompatible type \"object\"; expected \"NativePaperOrderRecords\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/sys/service/paper_protection_source.py",
+        "line": 911,
+        "message": "Argument 2 to \"same_financial_root\" has incompatible type \"object\"; expected \"_Root\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "line": 73,
+        "message": "Module \"trader.store.repos.paper\" has no attribute \"_DECLARE_NATIVE_FLAT_SOURCE\"  [attr-defined]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "line": 4713,
+        "message": "Value of type \"_NativeConfigurationSource\" is not indexable  [index]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "line": 5003,
+        "message": "Redundant cast to \"NativePaperRecoveryOperations\"  [redundant-cast]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/sys/service/paper_settings.py",
+        "line": 67,
+        "message": "Argument 3 to \"_system_stage\" has incompatible type \"Task[Any] | None\"; expected \"Task[object]\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "src/trader/sys/service/paper_execution.py",
+        "line": 191,
+        "message": "Need more than 3 values to unpack (4 expected)  [misc]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "tests/unit/service/test_default_paper_bootstrap.py",
+        "line": 212,
+        "message": "Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"HttpTransport\"; expected \"Httpx2Transport\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "tests/unit/service/test_default_paper_bootstrap.py",
+        "line": 221,
+        "message": "Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"HttpTransport\"; expected \"Httpx2Transport\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "tests/unit/service/test_default_paper_bootstrap.py",
+        "line": 465,
+        "message": "Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"HttpTransport | None\"; expected \"Httpx2Transport\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_service.py",
+        "line": 234,
+        "message": "Module has no attribute \"_source_operation\"  [attr-defined]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_service.py",
+        "line": 237,
+        "message": "Module has no attribute \"_providers\"  [attr-defined]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_service.py",
+        "line": 275,
+        "message": "Module has no attribute \"_source_operation\"  [attr-defined]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_service.py",
+        "line": 278,
+        "message": "Module has no attribute \"_providers\"  [attr-defined]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_service.py",
+        "line": 662,
+        "message": "Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"HttpTransport\"; expected \"Httpx2Transport\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_service.py",
+        "line": 681,
+        "message": "Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"HttpTransport\"; expected \"Httpx2Transport\"  [arg-type]",
+        "disposition": "unmerged_other_lane_dependency"
+      }
+    ],
+    "original_owned_errors_remaining": 0,
+    "coordinated_factory_API_rows": 2
+  },
+  "retired_node_inventory": "retired-nodes-final.json",
+  "shadowed_handler": "shadowed-query-handler.json",
+  "physical_hash_pins": [],
+  "real_controls_retained": [
+    "UNKNOWN reservation transition and actual durable stage debts",
+    "actual query Work/capture/disposition debt until physical reap",
+    "body rollback, post-FULL accounting, cancellation, Task/deadline and SQL read budgets",
+    "machine publication CAS under actual publication lock",
+    "stop coverage, position/fill joins, committed plan and missing-actor refusal",
+    "SafeBox late policy read/expiry and actual owner lifetime",
+    "full declared DispatchRow immutable SQL fields comparison",
+    "audited checkpoint/delivery/cursor/root ordering and same-FULL completion"
+  ],
+  "head": "b86d1cd2989fd1ad0da746456a2640144f042faa",
+  "pushed_branch": "codex/p5-static-store-20261124",
+  "fence": {
+    "full_verdict": "FENCE-GUARD RED net_new=69 files_red=17 shim=5 (base 0) real=0 head=b86d1cd298",
+    "full_returncode": 1,
+    "owned_source_test_red_rows": 0,
+    "remaining": "unmerged other-lane source",
+    "raw_stdout": "fence.stdout.txt"
+  }
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "        raise AuditIntegrityError(\"PAPER_PROTECTION_CLOSED_CHECKPOINT_REQUIRED\")\n    current = paper._risk_publication\n    if current is None:\n        raise AuditIntegrityError(\"PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED\")\n    origin = _protection_origin_at(",
+    "after": "        raise AuditIntegrityError(\"PAPER_PROTECTION_CLOSED_CHECKPOINT_REQUIRED\")\n    journal, current = paper._risk, paper._risk_publication\n    if journal is None or current is None:\n        raise AuditIntegrityError(\"PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED\")\n    origin = _protection_origin_at("
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "        at_sequence=paper._risk._event(writer, payload[\"source_publication_id\"]).sequence,",
+    "after": "        at_sequence=journal._event(writer, payload[\"source_publication_id\"]).sequence,"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "        image = _checkpoint_image(paper, writer, payload[\"cover_json\"].encode(\"ascii\"))\n        current = paper._risk_publication\n        if current is None:",
+    "after": "        cover_json = payload.get(\"cover_json\")\n        if type(cover_json) is not str:\n            raise AuditIntegrityError(\"PAPER_PROTECTION_CHECKPOINT_FIELDS_CHANGED\")\n        image = _checkpoint_image(paper, writer, cover_json.encode(\"ascii\"))\n        journal, current = paper._risk, paper._risk_publication\n        if journal is None or current is None:"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "            checkpoint = paper._risk._event(writer, checkpoint_id)",
+    "after": "            checkpoint = journal._event(writer, checkpoint_id)"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "                debt = paper._risk._event(writer, closure.origin.publication_id)",
+    "after": "                debt = journal._event(writer, closure.origin.publication_id)"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "            effect_context = paper._risk.context",
+    "after": "            effect_context = journal.context"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "    discharges = loads_strict(value.discharges_json.encode(\"ascii\"))\n    refs =",
+    "after": "    discharges = loads_strict(value.discharges_json.encode(\"ascii\"))\n    if not isinstance(discharges, list):\n        raise AuditIntegrityError(\"PAPER_PROTECTION_EFFECT_DISCHARGES_REQUIRED\")\n    refs ="
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "    checkpoint = paper._risk._event(writer, data[\"checkpoint_event_id\"])",
+    "after": "    journal = paper._risk\n    if journal is None:\n        raise AuditIntegrityError(\"PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED\")\n    checkpoint = journal._event(writer, data[\"checkpoint_event_id\"])"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "    checkpoint = paper._risk._event(writer, payload[\"checkpoint_event_id\"])",
+    "after": "    journal = paper._risk\n    if journal is None:\n        raise AuditIntegrityError(\"PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED\")\n    checkpoint = journal._event(writer, payload[\"checkpoint_event_id\"])"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "    received = TypeAdapter(AlgoEvent | OrderEvent).validate_json(\n        payload[\"received_event_json\"], strict=True\n    )",
+    "after": "    adapter: TypeAdapter[AlgoEvent | OrderEvent] = TypeAdapter(AlgoEvent | OrderEvent)\n    received = adapter.validate_json(payload[\"received_event_json\"], strict=True)"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "    original_body = loads_strict(TypeAdapter(AlgoEvent | OrderEvent).dump_json(event))\n    received_body = loads_strict(TypeAdapter(AlgoEvent | OrderEvent).dump_json(received))\n    original_stamp, received_stamp",
+    "after": "    original_body = loads_strict(adapter.dump_json(event))\n    received_body = loads_strict(adapter.dump_json(received))\n    if not isinstance(original_body, dict) or not isinstance(received_body, dict):\n        raise AuditIntegrityError(\"PAPER_PROTECTION_DELIVERY_RECEIVED_BODY_CHANGED\")\n    original_stamp, received_stamp"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "    payload = row.payload\n    from trader.store.repos.paper import _scope",
+    "after": "    payload = row.payload\n    current = paper._risk_publication\n    if current is None:\n        raise AuditIntegrityError(\"PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED\")\n    from trader.store.repos.paper import _scope"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "        cursor = AuditLog(writer, paper.owner.clock).payload(cursors[0][0])\n        if cursor.get(\"consumer\") != consumer or type(cursor.get(\"through\")) is not int:\n            raise AuditIntegrityError(\"PAPER_PROTECTION_DELIVERY_CURSOR_AUDIT_CHANGED\")\n        through = cursor[\"through\"]",
+    "after": "        audit_sequence = cursors[0][0]\n        if type(audit_sequence) is not int:\n            raise AuditIntegrityError(\"PAPER_PROTECTION_DELIVERY_CURSOR_AUDIT_CHANGED\")\n        cursor = AuditLog(writer, paper.owner.clock).payload(audit_sequence)\n        cursor_through = cursor.get(\"through\")\n        if cursor.get(\"consumer\") != consumer or type(cursor_through) is not int:\n            raise AuditIntegrityError(\"PAPER_PROTECTION_DELIVERY_CURSOR_AUDIT_CHANGED\")\n        through = cursor_through"
+  },
+  {
+    "path": "src/trader/store/repos/paper_protection.py",
+    "before": "                    for key, body in read_items(writer, paper._risk_publication.machine.dispatches)",
+    "after": "                    for key, body in read_items(writer, current.machine.dispatches)"
+  }
+]

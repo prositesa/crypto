@@ -1,0 +1,187 @@
+[
+  {
+    "path": "tests/hardening/h4/catalogue.py",
+    "independent_assertions": [
+      "    assert DispatchPurpose.PROTECT_STOP.value == 'PROTECT_STOP'"
+    ]
+  },
+  {
+    "path": "tests/unit/adapters/test_gate_face_send_window.py",
+    "independent_assertions": [
+      "    assert RiskCode.CALC_FAILURE.value == 'RISK.CALC_FAILURE'"
+    ]
+  },
+  {
+    "path": "tests/unit/binance_market/test_usdm_funding_history.py",
+    "independent_assertions": [
+      "    assert RefusalReason.WEIGHT_CAP.value == 'weight_cap'",
+      "    assert FUNDING_REQUESTS_PER_WINDOW == 500",
+      "    assert FUNDING_REQUEST_WINDOW_NS == 300000000000"
+    ]
+  },
+  {
+    "path": "tests/unit/execution/test_async_dispatch_uncertainty.py",
+    "independent_assertions": [
+      "    assert RiskCode.CLOCK_SKEW.value == 'NTC.CLOCK_SKEW'"
+    ]
+  },
+  {
+    "path": "tests/unit/execution/test_async_native_publication.py",
+    "independent_assertions": [
+      "    assert RiskCode.CALC_FAILURE.value == 'RISK.CALC_FAILURE'"
+    ]
+  },
+  {
+    "path": "tests/unit/execution/test_async_slice_lifecycle.py",
+    "independent_assertions": [
+      "    assert RiskCode.CALC_FAILURE.value == 'RISK.CALC_FAILURE'",
+      "    assert RiskCode.CLOCK_SKEW.value == 'NTC.CLOCK_SKEW'"
+    ]
+  },
+  {
+    "path": "tests/unit/execution/test_intake.py",
+    "independent_assertions": [
+      "    assert IntentAction.CANCEL_ENTRY.value == 'CANCEL_ENTRY'",
+      "    assert IntentAction.CLOSE.value == 'CLOSE'",
+      "    assert IntentAction.MOVE_PROTECTION.value == 'MOVE_PROTECTION'",
+      "    assert IntentAction.REDUCE.value == 'REDUCE'"
+    ]
+  },
+  {
+    "path": "tests/unit/execution/test_plan.py",
+    "independent_assertions": [
+      "    assert RiskCode.CALC_FAILURE.value == 'RISK.CALC_FAILURE'",
+      "    assert LiquidationStatus.CALC_FAILURE.value == 'CALC_FAILURE'",
+      "    assert LiquidationStatus.IMMEDIATE.value == 'IMMEDIATE'",
+      "    assert LiquidationStatus.NONE.value == 'NONE'",
+      "    assert LiquidationStatus.PRICE.value == 'PRICE'"
+    ]
+  },
+  {
+    "path": "tests/unit/recon/test_recon.py",
+    "independent_assertions": [
+      "    assert RiskCode.RECONCILIATION_PENDING.value == 'NTC.RECONCILIATION_PENDING'"
+    ]
+  },
+  {
+    "path": "tests/unit/recon/test_recon_fakebinance.py",
+    "independent_assertions": [
+      "    assert RiskCode.RECONCILIATION_PENDING.value == 'NTC.RECONCILIATION_PENDING'"
+    ]
+  },
+  {
+    "path": "tests/unit/risk/test_native_paper_entry_kernel.py",
+    "independent_assertions": [
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/risk/test_native_paper_journal_kernel.py",
+    "independent_assertions": [
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/risk/test_native_paper_prepared_entry.py",
+    "independent_assertions": [
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/risk/test_paper_native_issuer.py",
+    "independent_assertions": [
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_full_path.py",
+    "independent_assertions": [
+      "    assert WriteOperation.LEVERAGE.value == 'LEVERAGE'"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_nonflat_recovery.py",
+    "independent_assertions": [
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+    "independent_assertions": [
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_primary_observed.py",
+    "independent_assertions": [
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+    "independent_assertions": [
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_system_journal.py",
+    "independent_assertions": [
+      "    assert PAPER_RISK_EVENT_KIND == 'PAPER_RISK_PUBLICATION_V2'",
+      "    assert RiskBook.PAPER.value == 'PAPER'",
+      "    assert WriteOperation.LEVERAGE.value == 'LEVERAGE'"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_stage_a_account.py",
+    "independent_assertions": [
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_paper_configuration.py",
+    "independent_assertions": [
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_paper_runtime.py",
+    "independent_assertions": [
+      "    assert RiskBook.LIVE.value == 'LIVE'"
+    ]
+  },
+  {
+    "path": "tests/unit/store/test_e4_paper.py",
+    "independent_assertions": [
+      "    assert FINANCIAL_EVENT_KIND == 'PAPER_FINANCIAL_V1'",
+      "    assert PAPER_RISK_EVENT_KIND == 'PAPER_RISK_PUBLICATION_V2'"
+    ]
+  },
+  {
+    "path": "tests/unit/store/test_paper_primary_effect_completion.py",
+    "independent_assertions": [
+      "    assert PAPER_RISK_EVENT_KIND == 'PAPER_RISK_PUBLICATION_V2'",
+      "    assert RiskBook.PAPER.value == 'PAPER'",
+      "    assert ReservationEventKind.TERMINAL.value == 'TERMINAL'",
+      "    assert ReservationEventKind.UNKNOWN.value == 'UNKNOWN'"
+    ]
+  },
+  {
+    "path": "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+    "independent_assertions": [
+      "    assert PAPER_RISK_EVENT_KIND == 'PAPER_RISK_PUBLICATION_V2'",
+      "    assert RiskBook.PAPER.value == 'PAPER'"
+    ]
+  },
+  {
+    "path": "tests/unit/store/test_paper_primary_effect_index.py",
+    "independent_assertions": [
+      "    assert PAPER_RISK_EVENT_KIND == 'PAPER_RISK_PUBLICATION_V2'"
+    ]
+  },
+  {
+    "path": "tests/unit/store/test_paper_protection_history.py",
+    "independent_assertions": [
+      "    assert PAPER_RISK_EVENT_KIND == 'PAPER_RISK_PUBLICATION_V2'"
+    ]
+  }
+]

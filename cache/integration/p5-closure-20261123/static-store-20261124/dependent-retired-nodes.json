@@ -1,0 +1,20 @@
+[
+  {
+    "path": "tests/unit/execution/test_reservations_handoff.py",
+    "node": "test_native_store_binding_detects_reflectively_replaced_operations",
+    "line": 561,
+    "ast_sha256": "09ffae5c7cf1594899534bcb1d3a2b87d9bfcc6546b0f9291ac021ba73cc8b4c",
+    "source_sha256": "b9a29966297fc50023bceec51c2ba9ef322f00038064d220440c3a0d865d2c4e",
+    "reason": "Canceled own-code reflective callback substitution only; adjacent actual FULL/concurrent owner tests remain.",
+    "disposition": "retired"
+  },
+  {
+    "path": "tests/unit/execution/test_reservations_handoff.py",
+    "node": "test_native_store_binding_cannot_be_constructed_with_a_foreign_seal",
+    "line": 554,
+    "ast_sha256": "0fef791a06883fc8b0df2740eb76d1b6a8fa2689d49a47b0b395f7d16ff9cf37",
+    "source_sha256": "c83325f2597ca59bf0882666eec19c0244be10949db1f0b92cd8743738fd7f60",
+    "reason": "Canceled factory seal authentication; no real Writer, FULL or resource is involved.",
+    "disposition": "retired"
+  }
+]

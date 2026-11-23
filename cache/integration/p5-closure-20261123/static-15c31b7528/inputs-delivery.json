@@ -1,0 +1,143 @@
+{
+  "task": "STATIC-CLOSURE-INPUTS-20261124",
+  "branch": "codex/p5-static-inputs-20261124",
+  "base": "15c31b752847ef580daa744490cfcd13feb2a6b3",
+  "head": "1e4eca2cc501fe289331f4f9f4af0195421197a4",
+  "origin_head": "1e4eca2cc501fe289331f4f9f4af0195421197a4",
+  "clean": true,
+  "files": [
+    "src/trader/sys/service/entry_admission.py",
+    "src/trader/sys/service/financial_owner.py",
+    "src/trader/sys/service/oms_publication.py",
+    "src/trader/sys/service/oms_runtime.py",
+    "src/trader/sys/service/operating_reader.py",
+    "src/trader/sys/service/order_records.py",
+    "src/trader/sys/service/paper_clock.py",
+    "src/trader/sys/service/paper_entry.py",
+    "src/trader/sys/service/paper_execution.py",
+    "src/trader/sys/service/paper_funding.py",
+    "src/trader/sys/service/paper_order_records.py",
+    "src/trader/sys/service/paper_protection_records.py",
+    "src/trader/sys/service/paper_settings.py",
+    "src/trader/sys/service/recon_runtime.py",
+    "src/trader/sys/service/runtime_inputs.py",
+    "src/trader/sys/service/trade_wiring.py",
+    "tests/unit/service/test_default_paper_bootstrap.py",
+    "tests/unit/service/test_native_paper_service.py",
+    "tests/unit/service/test_native_paper_system_settings.py"
+  ],
+  "patch_sha256": "2acdc0afa04dae03fb335278c5c069aa83bed897ac179b7339f0a52efe418637",
+  "static_input_patch_matches_commit": true,
+  "runtime": "UNRUN-PENDING-LINUX",
+  "qualification": "NONE; Root integrates current main and all ABI prerequisites before frozen qualification",
+  "static": {
+    "ast": "GREEN19",
+    "ruff_no_cache": "GREEN19",
+    "format": "GREEN19",
+    "git_diff_check": "GREEN",
+    "strict_mypy": "RED68 errors17files including imported dependencies; owned diagnostics are8 agreed pending CORE ABIs",
+    "owned_type_diagnostics": [
+      "src\\trader\\sys\\service\\oms_publication.py:34: error: Unexpected keyword argument \"source\" for \"_issue_native_outcome_store\"  [call-arg]",
+      "src\\trader\\sys\\service\\oms_publication.py:36: error: Unexpected keyword argument \"source\" for \"_issue_native_order_outcome_store\"  [call-arg]",
+      "src\\trader\\sys\\service\\paper_funding.py:118: error: Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"object\"; expected \"Httpx2Transport\"  [arg-type]",
+      "tests\\unit\\service\\test_default_paper_bootstrap.py:212: error: Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"HttpTransport\"; expected \"Httpx2Transport\"  [arg-type]",
+      "tests\\unit\\service\\test_default_paper_bootstrap.py:221: error: Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"HttpTransport\"; expected \"Httpx2Transport\"  [arg-type]",
+      "tests\\unit\\service\\test_default_paper_bootstrap.py:466: error: Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"HttpTransport\"; expected \"Httpx2Transport\"  [arg-type]",
+      "tests\\unit\\service\\test_native_paper_service.py:646: error: Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"HttpTransport\"; expected \"Httpx2Transport\"  [arg-type]",
+      "tests\\unit\\service\\test_native_paper_service.py:665: error: Argument 1 to \"_original_paper_funding_transport_state\" has incompatible type \"HttpTransport\"; expected \"Httpx2Transport\"  [arg-type]"
+    ],
+    "mypy_raw": "inputs-scoped-mypy.stdout.txt",
+    "full_mypy_raw": "inputs-mypy.stdout.txt"
+  },
+  "removed_module_symbols": {
+    "src/trader/sys/service/entry_admission.py": [
+      "_ORIGINAL_COMMIT",
+      "_ORIGINAL_PREPARE"
+    ],
+    "src/trader/sys/service/financial_owner.py": [
+      "_ORIGINAL"
+    ],
+    "src/trader/sys/service/operating_reader.py": [
+      "_NATIVE_OPERATING_CLASS",
+      "_NATIVE_OPERATING_LAYOUT",
+      "_NATIVE_OPERATING_METHODS",
+      "_NATIVE_OPERATING_STORE_BINDING"
+    ],
+    "src/trader/sys/service/order_records.py": [
+      "_BINANCE_PREPARE",
+      "_BINANCE_RUN",
+      "_BINANCE_WRITE",
+      "_CONTEXT_METHODS",
+      "_CORE_PREPARE",
+      "_CORE_RUN",
+      "_CORE_WRITE",
+      "_FACE_METHODS",
+      "_READ_RUN",
+      "_READ_START"
+    ],
+    "src/trader/sys/service/paper_entry.py": [
+      "_PAPER_VENUE_HANDOFF_ORIGINAL"
+    ],
+    "src/trader/sys/service/paper_order_records.py": [
+      "_system_runtime_metadata",
+      "_system_runtime_storage"
+    ],
+    "src/trader/sys/service/paper_protection_records.py": [
+      "_system_runtime_metadata",
+      "_system_runtime_storage"
+    ],
+    "src/trader/sys/service/recon_runtime.py": [
+      "_NATIVE_RECON_READ_METHODS",
+      "_NATIVE_RECON_STORE_OPERATIONS",
+      "_NATIVE_WRITER_CALL",
+      "_OWNERSHIP_SNAPSHOT"
+    ],
+    "src/trader/sys/service/runtime_inputs.py": [
+      "_INTAKE_LATEST",
+      "_POSITION_FACTS",
+      "_RECON_POSITION_RECEIPTS",
+      "_RISK_EVALUATE",
+      "_RISK_RECHECK"
+    ]
+  },
+  "removed_definition_checks": [
+    "all service native_method_matches call-site checks and unused method census tables",
+    "five runtime_inputs retained __func__ checks",
+    "operating class/MRO/Code/globals completion",
+    "actor Runtime vars metadata/storage adapters"
+  ],
+  "real_states_preserved": [
+    "once-per-Task TX1 planned/origin handoff",
+    "one Recon conversion attempt per actual live pass",
+    "one-use PositionFacts/ProjectionResult consumed flag on object",
+    "actual Store/Writer/Clock/source/config owner and closed state joins",
+    "Future/Thread/Task ownership and cleanup",
+    "external schema, bounds, freshness, risk, SafeBox and LIVE boundaries"
+  ],
+  "real_guard_annotation": "runtime_inputs._planned: fence-guard REAL one-use TX1 Task handoff; approved by Root from measured pop/store path",
+  "abi_dependencies": [
+    "CORE: _issue_native_outcome_store and _issue_native_order_outcome_store explicit source=oms",
+    "CORE: readonly transport state accepts object and narrows to Httpx2Transport inside package",
+    "CORE: SYSTEM bridge uses Runtime directly; actor metadata/storage callbacks and exports removed, _cleanup_owned retained",
+    "Clock values adapter keeps consumed keys _runtime/_repository/_clock/_settings/_budgets; funding _OWNER_METHODS keeps same functional operation keys"
+  ],
+  "test_nodes_deleted": [],
+  "mixed_test_rewrites": [
+    "test_native_paper_system_settings::_actual_system_worker_controls uses real ContextVar.get; foreign Task/Thread/Writer/revocation controls kept",
+    "test_native_paper_system_settings::_actual_bootstrap_backend_order observes actual PaperRepository.native_binding",
+    "test_native_paper_service::_quote_construction_returns and _assert_quote_construction_returns observe direct factory and3 true constructor returns; canceled repeated declaration getter order and wrong-object shell assertion retired",
+    "test_default_paper_bootstrap::_observe_original_runtime_exit asserts real HTTP object exists before readonly lifecycle observation"
+  ],
+  "cross_lease_test_changes_reported": [
+    "STORE test_runtime_inputs.py: _issued/_native_results assertions move to actual consumed state",
+    "ROOT economic_operation.py: two handoff alias reads change to _venue_handoff_owner (Root acknowledged done)",
+    "STORE donor-only method replacement controls against removed service census symbols must retire without dropping mixed real controls"
+  ],
+  "cache_cleanup": {
+    "fresh_scoped_cache_removed_after_terminal": true,
+    "initial_cache_removed": true,
+    "initial_cleanup_guard_refusal_preserved": "Unexpected generated missing_stubs metadata; measured installed mypy/build.py writer then bounded cleanup succeeded; raw reports retained"
+  },
+  "sync": "Root attempt LOCK_HELD; no bypass or independent worktree sync",
+  "lesson": "A removed authentication adapter may also have supplied real callable/resource routing. Migrate consumed factory/context/ownership contracts to normal methods and explicit source/Writer inputs; do not restore aliases or cast incompatible contracts away."
+}

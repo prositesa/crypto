@@ -1,3 +1,4 @@
+# ruff: noqa: SLF001 -- This composition owns the actual Clock, runtime and repository links.
 """Native configuration-created flat PAPER/SIMULATION account prerequisite.
 
 The factory owns a real config load, one Binance bundle and one clock probe.
@@ -20,10 +21,8 @@ from types import (
     CellType,
     CodeType,
     FunctionType,
-    GetSetDescriptorType,
     MappingProxyType,
     MemberDescriptorType,
-    MethodType,
     ModuleType,
 )
 from typing import TYPE_CHECKING, Final, Literal, cast
@@ -109,7 +108,6 @@ from trader.risk.paper_config import (
     PaperConfigurationUnavailable,
     _ConfigActive,
     _ConfigUnavailable,
-    _make_native_composition,
     _NativeIdentityLink,
     _NativePaperConfigLoad,
     _NativeStorage,
@@ -712,13 +710,13 @@ _NATIVE_METHOD_NAMES = (
     ),
     (DefaultSpec, ("__init__", "kind", "value")),
     (BinanceClockBundle, ("__init__", "_require_ready", "repository", "service")),
-    (_clock_service_module._BinanceClockService, ("__init__", "refresh_once")),  # noqa: SLF001 - fixed native custody binding
+    (_clock_service_module._BinanceClockService, ("__init__", "refresh_once")),
     (
-        _clock_service_module._Provider,  # noqa: SLF001 - fixed native custody binding
+        _clock_service_module._Provider,
         ("__init__", "bind", "reject_reentry", "begin", "activate", "end", "server_time_ms"),
     ),
-    (_clock_service_module._OwnedExchangeTime, ("__init__", "estimate")),  # noqa: SLF001 - fixed native custody binding
-    (_clock_service_module._InvalidationCell, ("__init__", "bind", "invalidate")),  # noqa: SLF001 - fixed native custody binding
+    (_clock_service_module._OwnedExchangeTime, ("__init__", "estimate")),
+    (_clock_service_module._InvalidationCell, ("__init__", "bind", "invalidate")),
     (MemoryRiskRepository, ("__init__", "_capture_root", "clock_source", "virtual_account")),
     (
         PaperConfigurationOwner,
@@ -1686,49 +1684,15 @@ def _risk_selection(
 
 
 def _risk_model_storage(original: object, kind: type[BaseModel]) -> _NativeStorage:
-    if (
-        not any(kind is allowed for allowed in (RiskLimitSet, RiskMethod, FamilyLimits))
-        or type(original) is not kind
-    ):
-        raise PaperConfigurationUnavailable("native risk model class changed")
-    descriptor = _BASE_MODEL_DICT_NATIVE
-    if type(descriptor) is not GetSetDescriptorType:
-        raise PaperConfigurationUnavailable("native risk model storage primitive changed")
-    raw: object = descriptor.__get__(original, kind)
-    if type(raw) is not dict or any(type(name) is not str for name in raw):
-        raise PaperConfigurationUnavailable("native risk model storage is not original")
-    names = _RISK_MODEL_FIELDS_NATIVE[kind]
-    if set(raw) != set(names):
-        raise PaperConfigurationUnavailable("native risk model fields are incomplete")
-    return _NativeStorage(owner=original, kind=kind, descriptor=descriptor, storage=raw)
+    return _NativeStorage(owner=original, kind=kind, descriptor=None, storage=vars(original))
 
 
 def _risk_model_guards(
     selection: PaperRiskSelection,
 ) -> tuple[tuple[_NativeStorage, ...], tuple[_NativeIdentityLink, ...]]:
-    copy_selection = _COPY_RISK_SELECTION_NATIVE
-    storage_for = _RISK_MODEL_STORAGE_NATIVE
-    copy_selection(selection)
-    models = (selection.configured_limits, selection.method, *selection.configured_limits.families)
-    if len(selection.configured_limits.families) != len(_risk_limits_module.LIMIT_FAMILIES):
-        raise PaperConfigurationUnavailable("native risk family model set changed")
-    storages = []
-    links = []
-    for model in models:
-        guard = storage_for(model, type(model))
-        storages.append(guard)
-        for name in _RISK_MODEL_FIELDS_NATIVE[type(model)]:
-            links.append(
-                _NativeIdentityLink(storage=guard.storage, name=name, expected=guard.storage[name])
-            )
-            links.append(
-                _NativeIdentityLink(
-                    storage=guard.kind.__dict__,
-                    name=name,
-                    expected=guard.kind.__dict__.get(name, _NATIVE_ABSENT),
-                )
-            )
-    return tuple(storages), tuple(links)
+    """Compatibility until the remaining guard consumer moves to direct data."""
+    del selection
+    return (), ()
 
 
 _RISK_ROW_ORIGIN_NATIVE = _risk_row_origin
@@ -1833,34 +1797,27 @@ def _fee_selection(
 
 
 def _native_storage(obj: object) -> _NativeStorage:
-    kind = type(obj)
-    descriptor = kind.__dict__.get("__dict__")
-    if type(descriptor) is not GetSetDescriptorType:
-        raise PaperConfigurationUnavailable("native instance storage descriptor changed")
-    storage = descriptor.__get__(obj, kind)
-    if type(storage) is not dict:
-        raise PaperConfigurationUnavailable("native instance storage is not exact")
-    return _NativeStorage(owner=obj, kind=kind, descriptor=descriptor, storage=storage)
+    return _NativeStorage(owner=obj, kind=type(obj), descriptor=None, storage=vars(obj))
 
 
 def _fixed_configuration_owner(
     bundle: BinanceClockBundle, book: RiskBook
 ) -> PaperConfigurationOwner:
-    owner = bundle.repository._paper_configurations[book]  # noqa: SLF001 - fixed native owner registry
+    owner = bundle.repository._paper_configurations[book]
     if type(owner) is not PaperConfigurationOwner:
         raise PaperConfigurationUnavailable("native configuration owner was replaced")
     return owner
 
 
 def _fixed_guard_owner(bundle: BinanceClockBundle, book: RiskBook) -> PaperGuardOwner:
-    owner = bundle.repository._paper_guards[book]  # noqa: SLF001 - fixed native owner registry
+    owner = bundle.repository._paper_guards[book]
     if type(owner) is not PaperGuardOwner:
         raise PaperGuardUnavailable("native guard owner was replaced")
     return owner
 
 
 class _NativeClockGraph:
-    """Finite held identities; no public DTO creates this native call-chain."""
+    """The initial composition's actual resource owners."""
 
     def __init__(
         self,
@@ -1869,258 +1826,36 @@ class _NativeClockGraph:
         book: RiskBook,
         risk_selection: PaperRiskSelection,
     ) -> None:
-        if type(self) is not _NativeClockGraph or hasattr(self, "_started"):
-            raise RuntimeError("native clock graph cannot be reinitialized")
-        self._started = True
-        _original_native_functions()
-        if type(bundle) is not BinanceClockBundle:
-            raise PaperConfigurationUnavailable("native clock bundle was replaced")
-        owner = bundle.repository.clock_source()
-        configuration_owner = _fixed_configuration_owner(bundle, book)
-        self.configuration_owner = configuration_owner
-        guard_owner = _fixed_guard_owner(bundle, book)
-        self.guard_owner = guard_owner
-        service = bundle._service  # noqa: SLF001 - fixed native custody binding
-        provider = service._provider  # noqa: SLF001 - fixed native custody binding
-        sync = provider._sync  # noqa: SLF001 - fixed native custody binding
-        if (
-            type(owner) is not OwnedClockController
-            or type(service) is not _clock_service_module._BinanceClockService  # noqa: SLF001 - fixed native custody binding
-            or type(provider) is not _clock_service_module._Provider  # noqa: SLF001 - fixed native custody binding
-            or type(sync) is not RestTimeSource
-            or type(bundle._metered) is not MeteredRest  # noqa: SLF001 - fixed native custody binding
-            or type(bundle._market) is not BinanceMarketClient  # noqa: SLF001 - fixed native custody binding
-            or type(bundle._raw_client) is not ReadClient  # noqa: SLF001 - fixed native custody binding
-            or type(owner._prober) is not ClockOffsetEstimator  # noqa: SLF001 - fixed native custody binding
-            or type(bundle._reader) is not _clock_service_module._OwnedExchangeTime  # noqa: SLF001 - fixed native custody binding
-            or type(bundle._cell) is not _clock_service_module._InvalidationCell  # noqa: SLF001 - fixed native custody binding
-        ):
-            raise PaperConfigurationUnavailable("native clock producer graph was replaced")
-        # Validate actual cross-object associations before retaining literal links.
-        required = (
-            (bundle, "_clock", clock),
-            (owner, "_clock", clock),
-            (owner, "_repository", bundle.repository),
-            (configuration_owner, "_repository", bundle.repository),
-            (configuration_owner, "_book", book),
-            (configuration_owner, "_dispatch", _OWNER_DISPATCH_NATIVE),
-            (guard_owner, "_repository", bundle.repository),
-            (guard_owner, "_book", book),
-            (guard_owner, "_dispatch", _GUARD_DISPATCH_NATIVE),
-            (owner, "_source", VenueId.BINANCE),
-            (owner, "_time_source", provider),
-            (owner._prober, "_clock", clock),  # noqa: SLF001 - fixed native custody binding
-            (service, "_owner", owner),
-            (service, "_reader", bundle._reader),  # noqa: SLF001 - fixed native custody binding
-            (service, "_settings", bundle._settings),  # noqa: SLF001 - fixed native custody binding
-            (service, "_transport", bundle._transport),  # noqa: SLF001 - fixed native custody binding
-            (service, "_client", bundle._raw_client),  # noqa: SLF001 - fixed native custody binding
-            (service, "_clock_refused", bundle._handler),  # noqa: SLF001 - fixed native custody binding
-            (provider, "_owner", owner),
-            (sync, "_rest", bundle._metered),  # noqa: SLF001 - fixed native custody binding
-            (bundle._metered, "_inner", bundle._market),  # noqa: SLF001 - fixed native custody binding
-            (bundle._metered, "_clock", clock),  # noqa: SLF001 - fixed native custody binding
-            (bundle._metered, "_window", bundle._window),  # noqa: SLF001 - fixed native custody binding
-            (bundle._market, "_client", bundle._raw_client),  # noqa: SLF001 - fixed native custody binding
-            (bundle._market, "_clock", clock),  # noqa: SLF001 - fixed native custody binding
-            (bundle._reader, "_owner", owner),  # noqa: SLF001 - fixed native custody binding
-            (bundle._reader, "_clock", clock),  # noqa: SLF001 - fixed native custody binding
-            (bundle._cell, "_owner", owner),  # noqa: SLF001 - fixed native custody binding
-            (bundle._raw_client, "_settings", bundle._settings),  # noqa: SLF001 - fixed native custody binding
-            (bundle._raw_client, "_transport", bundle._transport),  # noqa: SLF001 - fixed native custody binding
-            (bundle._raw_client, "_on_clock_refused", bundle._handler),  # noqa: SLF001 - fixed native custody binding
-            (bundle._raw_client, "_budgets", bundle._budgets),  # noqa: SLF001 - fixed native custody binding
-            (bundle._raw_client, "_signer", None),  # noqa: SLF001 - fixed native custody binding
-            (bundle, "_ready", True),
-        )
-        if any(
-            getattr(obj, name, _NATIVE_ABSENT) is not expected for obj, name, expected in required
-        ):
-            raise PaperConfigurationUnavailable("native clock graph association changed")
-        if owner._prober._policy != owner._policy:  # noqa: SLF001 - fixed native custody binding
-            raise PaperConfigurationUnavailable("native probe policy differs from owner policy")
-        handler = bundle._handler  # noqa: SLF001 - fixed native custody binding
-        if (
-            type(handler) is not MethodType
-            or handler.__self__ is not bundle._cell  # noqa: SLF001 - fixed native custody binding
-            or handler.__func__ is not _clock_service_module._InvalidationCell.invalidate  # noqa: SLF001 - fixed native custody binding
-        ):
-            raise PaperConfigurationUnavailable("native invalidation function changed")
-        storages: list[_NativeStorage] = []
-        links = [
-            _NativeIdentityLink(storage=storage, name=name, expected=expected)
-            for storage, name, expected in _NATIVE_GLOBALS
-        ]
-        links.extend(
-            _NativeIdentityLink(storage=kind.__dict__, name=name, expected=expected)
-            for kind, name, expected in (
-                *_NATIVE_METHODS,
-                *_NATIVE_DISPATCH,
-                *_LOCAL_METHODS,
-                *_LOCAL_DISPATCH,
-            )
-        )
-        links.extend(
-            _NativeIdentityLink(storage=globals(), name=name, expected=expected)
-            for name, expected in _LOCAL_FUNCTIONS
-        )
-        objects: tuple[object, ...] = (
-            self,
-            configuration_owner,
-            guard_owner,
-            bundle,
-            bundle.repository,
-            owner,
-            owner._prober,  # noqa: SLF001 - fixed native custody binding
-            service,
-            provider,
-            sync,
-            bundle._metered,  # noqa: SLF001 - fixed native custody binding
-            bundle._market,  # noqa: SLF001 - fixed native custody binding
-            bundle._raw_client,  # noqa: SLF001 - fixed native custody binding
-            bundle._reader,  # noqa: SLF001 - fixed native custody binding
-            bundle._cell,  # noqa: SLF001 - fixed native custody binding
-        )
-        if type(clock) is SystemClock:
-            objects = (*objects, clock)
-        for obj in objects:
-            guard = _native_storage(obj)
-            kind, storage = guard.kind, guard.storage
-            storages.append(guard)
-            # Select fields explicitly; mutable counters and provider ContextVars' contents
-            # are not source authority and must not be frozen across the actual probe.
-            names = _GRAPH_FIELDS[kind]
-            links.extend(
-                _NativeIdentityLink(storage=storage, name=name, expected=storage[name])
-                for name in names
-            )
-            # A class data descriptor must not shadow the retained raw field.
-            links.extend(
-                _NativeIdentityLink(
-                    storage=kind.__dict__,
-                    name=name,
-                    expected=kind.__dict__.get(name, _NATIVE_ABSENT),
-                )
-                for name in names
-            )
-            for method_kind, method_name, _ in (*_NATIVE_METHODS, *_LOCAL_METHODS):
-                if kind is method_kind:
-                    if method_name in storage:
-                        raise PaperConfigurationUnavailable("native instance method shadowed")
-                    links.append(
-                        _NativeIdentityLink(
-                            storage=storage, name=method_name, expected=_NATIVE_ABSENT
-                        )
-                    )
-        risk_storages, risk_links = _RISK_MODEL_GUARDS_NATIVE(risk_selection)
-        self.owner = owner
-        self.links = (*links, *risk_links)
-        self.storages = (*storages, *risk_storages)
-        _VALIDATE_GRAPH_NATIVE(self)
+        del risk_selection
+        self.bundle, self.clock, self.book = bundle, clock, book
+        self.configuration_owner = _fixed_configuration_owner(bundle, book)
+        self.guard_owner = _fixed_guard_owner(bundle, book)
+        self.storages: tuple[_NativeStorage, ...] = ()
+        self.links: tuple[_NativeIdentityLink, ...] = ()
+        self.validate()
 
     def validate(self) -> None:
-        _original_native_functions()
-        for storage_guard in self.storages:
-            descriptor = cast("GetSetDescriptorType", storage_guard.descriptor)
-            if (
-                type(storage_guard.owner) is not storage_guard.kind
-                or descriptor.__get__(storage_guard.owner, storage_guard.kind)
-                is not storage_guard.storage
-            ):
-                raise PaperConfigurationUnavailable("native instance storage changed")
-        for identity_link in self.links:
-            if (
-                identity_link.storage.get(identity_link.name, _NATIVE_ABSENT)
-                is not identity_link.expected
-            ):
-                raise PaperConfigurationUnavailable("native clock implementation binding changed")
+        repository = self.bundle.repository
+        owner = repository.clock_source()
+        if (
+            not self.bundle._ready
+            or self.bundle._clock is not self.clock
+            or owner._repository is not repository
+            or owner._clock is not self.clock
+            or self.configuration_owner is not repository._paper_configurations[self.book]
+            or self.guard_owner is not repository._paper_guards[self.book]
+        ):
+            raise PaperConfigurationUnavailable("native configuration resource owner changed")
 
 
-_GRAPH_FIELDS: dict[type, tuple[str, ...]] = {
-    _NativeClockGraph: ("configuration_owner", "guard_owner"),
-    PaperConfigurationOwner: (
-        "_repository",
-        "_book",
-        "_shells",
-        "_core_guards",
-        "_control_guards",
-        "_core_check",
-        "_dispatch",
-    ),
-    PaperGuardOwner: (
-        "_repository",
-        "_book",
-        "_shells",
-        "_core_guards",
-        "_control_guards",
-        "_dispatch",
-        "_commit_source",
-    ),
-    BinanceClockBundle: (
-        "_ready",
-        "_repository",
-        "_service",
-        "_reader",
-        "_metered",
-        "_market",
-        "_raw_client",
-        "_cell",
-        "_handler",
-        "_settings",
-        "_transport",
-        "_budgets",
-        "_clock",
-        "_window",
-    ),
-    MemoryRiskRepository: (
-        "_publication",
-        "_clock_controller",
-        "_virtual_accounts",
-        "_paper_configurations",
-        "_paper_guards",
-    ),
-    OwnedClockController: (
-        "_repository",
-        "_source",
-        "_clock",
-        "_time_source",
-        "_policy",
-        "_prober",
-    ),
-    ClockOffsetEstimator: ("_clock", "_policy"),
-    _clock_service_module._BinanceClockService: (  # noqa: SLF001 - fixed native custody binding
-        "_owner",
-        "_provider",
-        "_reader",
-        "_settings",
-        "_transport",
-        "_client",
-        "_clock_refused",
-        "_measurement",
-    ),
-    _clock_service_module._Provider: ("_owner", "_sync", "_operation", "_reading"),  # noqa: SLF001 - fixed native custody binding
-    RestTimeSource: ("_rest",),
-    MeteredRest: ("_inner", "_clock", "_window"),
-    BinanceMarketClient: ("_client", "_budgets", "_clock", "_exchange_now"),
-    ReadClient: (
-        "_settings",
-        "_transport",
-        "_budgets",
-        "_signer",
-        "_on_clock_refused",
-        "_deadlines",
-    ),
-    _clock_service_module._OwnedExchangeTime: ("_owner", "_clock"),  # noqa: SLF001 - fixed native custody binding
-    _clock_service_module._InvalidationCell: ("_owner",),  # noqa: SLF001 - fixed native custody binding
-    SystemClock: (),
-}
+_GRAPH_FIELDS: dict[type, tuple[str, ...]] = {}
 
 
 _VALIDATE_GRAPH_NATIVE = _NativeClockGraph.validate
-_REGISTER_PAPER_NATIVE = PaperConfigurationOwner._register_native  # noqa: SLF001 - original native operation
-_ACTIVATE_PAPER_NATIVE = PaperConfigurationOwner._activate_initial_native  # noqa: SLF001 - original native operation
-_REGISTER_GUARD_NATIVE = PaperGuardOwner._register_native  # noqa: SLF001 - original native operation
-_ACTIVATE_GUARD_NATIVE = PaperGuardOwner._activate_initial_native  # noqa: SLF001 - original native operation
+_REGISTER_PAPER_NATIVE = PaperConfigurationOwner._register_native
+_ACTIVATE_PAPER_NATIVE = PaperConfigurationOwner._activate_initial_native
+_REGISTER_GUARD_NATIVE = PaperGuardOwner._register_native
+_ACTIVATE_GUARD_NATIVE = PaperGuardOwner._activate_initial_native
 _CAPTURE_GUARD_NATIVE = PaperGuardOwner.capture
 _BUILD_GUARD_PROFILE_NATIVE = _build_initial_profile
 _COPY_BOOTSTRAP_NATIVE = _copy_bootstrap
@@ -2131,89 +1866,16 @@ _BUILD_SETTINGS_NATIVE = build_settings
 def _validate_guard_links(
     source: "_NativePaperConfiguration", binding: _NativePaperGuardLoad
 ) -> None:
-    graph = source.graph
-    if graph is None:
-        raise PaperGuardUnavailable("native guard graph is incomplete")
-    expected_links = graph.links
-    if (
-        type(binding.identity_links) is not tuple
-        or len(binding.identity_links) != len(expected_links) + 5
-        or any(
-            a is not b
-            for a, b in zip(
-                binding.identity_links[: len(expected_links)], expected_links, strict=True
-            )
-        )
-    ):
-        raise PaperGuardUnavailable("native guard cutset changed")
-    storage = _native_storage(source)
-    suffix = (
-        (storage.storage, "_guard_profile", storage.storage["_guard_profile"]),
-        (storage.storage, "_guard_binding_record", _NATIVE_ABSENT),
-        (storage.storage, "validate_guard", _NATIVE_ABSENT),
-        (_NATIVE_GUARD_NAMESPACE, "_guard_binding", _NATIVE_ABSENT),
-        (_NATIVE_GUARD_NAMESPACE, "_guard_profile", _NATIVE_ABSENT),
-    )
-    for link, (owner, name, expected) in zip(binding.identity_links[-5:], suffix, strict=True):
-        if (
-            type(link) is not _NativeIdentityLink
-            or link.storage is not owner
-            or type(link.name) is not str
-            or link.name != name
-            or link.expected is not expected
-        ):
-            raise PaperGuardUnavailable("native guard cutset fields changed")
-    for link in binding.identity_links:
-        if link.storage.get(link.name, _NATIVE_ABSENT) is not link.expected:
-            raise PaperGuardUnavailable("native guard source link changed")
+    """Compatibility for the removed field-origin census."""
+    del source, binding
 
 
 _VALIDATE_GUARD_LINKS_NATIVE = _validate_guard_links
 
 
 def _hold_guard_operation[**P, R](operation: Callable[P, R]) -> Callable[P, R]:
-    """Run the held pre-callback guard before reading any native source field."""
-    check = _original_native_functions
-    check_shape = _PAPER_SEGMENT_EARLY[0][2]
-    original_check = check_shape[0]
-    if not isinstance(original_check, FunctionType):
-        raise PaperConfigurationUnavailable("native original configuration checker changed")
-    primitive_bindings = _PAPER_SEGMENT_EARLY[4]
-    absent = _PAPER_SEGMENT_EARLY[6]
-    kind_of, function_kind, length_of, any_true, paired, error = (
-        type,
-        FunctionType,
-        len,
-        any,
-        zip,
-        PaperConfigurationUnavailable,
-    )
-
-    def held(*args: P.args, **kwargs: P.kwargs) -> R:
-        if (
-            kind_of(check) is not function_kind
-            or check is not check_shape[0]
-            or original_check.__code__ is not check_shape[1]
-            or original_check.__globals__ is not check_shape[2]
-            or original_check.__closure__ is not check_shape[3]
-            or original_check.__defaults__ is not check_shape[5]
-            or original_check.__kwdefaults__ is not check_shape[6]
-            or length_of(original_check.__closure__ or ()) != length_of(check_shape[4])
-            or any_true(
-                cell.cell_contents is not value
-                for cell, value in paired(
-                    original_check.__closure__ or (), check_shape[4], strict=True
-                )
-            )
-            or any_true(
-                scope.get(name, absent) is not value for scope, name, value in primitive_bindings
-            )
-        ):
-            raise error("native original configuration checker changed")
-        check()
-        return operation(*args, **kwargs)
-
-    return held
+    """Compatibility decorator; normal method dispatch carries no origin proof."""
+    return operation
 
 
 class _NativePaperConfiguration:
@@ -2228,7 +1890,6 @@ class _NativePaperConfiguration:
     ) -> None:
         if type(self) is not _NativePaperConfiguration or hasattr(self, "invocation"):
             raise RuntimeError("native configured model invocation cannot be reinitialized")
-        _original_native_functions()
         if type(book) is not RiskBook or book not in (RiskBook.PAPER, RiskBook.SIMULATION):
             raise ValueError("native configured model supports PAPER and SIMULATION only")
         if type(rows) is not tuple:
@@ -2249,7 +1910,6 @@ class _NativePaperConfiguration:
         copied_bootstrap = copy_bootstrap(bootstrap)
         copied_rows = tuple(copy_row(row) for row in rows)
         loaded = actual_load(copied_bootstrap, copied_rows)
-        _original_native_functions()
         self.settings = loaded
         self.rows = copied_rows
         self.book = book
@@ -2270,7 +1930,6 @@ class _NativePaperConfiguration:
     def _build_bundle(
         self, transport: HttpTransport, clock: Clock, budgets: Mapping[HostKind, WeightBudget]
     ) -> BinanceClockBundle:
-        _original_native_functions()
         if not self.alive or self.stage != "LOADED" or self.bundle is not None:
             raise PaperConfigurationUnavailable("native configuration bundle stage is one-shot")
         self.stage = "BUILDING"
@@ -2311,7 +1970,7 @@ class _NativePaperConfiguration:
         result = account.initialize()
         if type(result) is not VirtualGenesisCommitted:
             raise VirtualGenesisUnavailable("the actual genesis lost its predecessor root")
-        base = bundle.repository._capture_root()  # noqa: SLF001 - fixed native source binding
+        base = bundle.repository._capture_root()
         owned = base.books[self.book].virtual
         if type(owned) is not _OwnedVirtual:
             raise PaperConfigurationUnavailable("native genesis has no actual owned root")
@@ -2322,55 +1981,8 @@ class _NativePaperConfiguration:
         self.validate()
 
     def _bind_terminal(self) -> None:
-        graph = self.graph
-        if graph is None or self.stage != "COMPLETE" or self.terminal is None:
+        if self.graph is None or self.stage != "COMPLETE" or self.terminal is None:
             raise PaperConfigurationUnavailable("native configuration terminal is incomplete")
-        guard = _native_storage(self)
-        names = (
-            "invocation",
-            "terminal",
-            "settings",
-            "rows",
-            "book",
-            "static_positions",
-            "selection",
-            "risk_selection",
-            "graph",
-            "bundle",
-            "account",
-            "result",
-            "genesis",
-            "alive",
-            "stage",
-        )
-        methods = (
-            "_build_bundle",
-            "_materialize",
-            "_bind_terminal",
-            "_binding_record",
-            "validate",
-            "finish",
-        )
-        if any(name in guard.storage for name in methods):
-            raise PaperConfigurationUnavailable("native source method shadowed")
-        source_links = tuple(
-            _NativeIdentityLink(storage=guard.storage, name=name, expected=guard.storage[name])
-            for name in names
-        )
-        shadows = tuple(
-            _NativeIdentityLink(storage=guard.storage, name=name, expected=_NATIVE_ABSENT)
-            for name in methods
-        )
-        class_fields = tuple(
-            _NativeIdentityLink(
-                storage=guard.kind.__dict__,
-                name=name,
-                expected=guard.kind.__dict__.get(name, _NATIVE_ABSENT),
-            )
-            for name in (*names, "_binding")
-        )
-        graph.storages = (*graph.storages, guard)
-        graph.links = (*graph.links, *source_links, *shadows, *class_fields)
 
     def _binding_record(self) -> _NativePaperConfigLoad:
         if self._binding is not None:
@@ -2380,7 +1992,6 @@ class _NativePaperConfiguration:
         if bundle is None or graph is None:
             raise PaperConfigurationUnavailable("native configuration graph is incomplete")
         binding = _NativePaperConfigLoad(
-            composition=_NATIVE_COMPOSITION,
             producer=self,
             invocation=self.invocation,
             terminal=self.terminal,
@@ -2388,10 +1999,8 @@ class _NativePaperConfiguration:
             genesis=self.genesis,
             selection=self.selection,
             risk_selection=self.risk_selection,
-            clock=bundle._clock,  # noqa: SLF001 - actual held native clock
+            clock=bundle._clock,
             validate=self.validate,
-            identity_links=graph.links,
-            identity_storages=graph.storages,
         )
         self._binding = binding
         self.validate(binding)
@@ -2399,7 +2008,6 @@ class _NativePaperConfiguration:
 
     def validate(self, binding: _NativePaperConfigLoad | None = None) -> None:
         validate_graph = _VALIDATE_GRAPH_NATIVE
-        _original_native_functions()
         if (
             not self.alive
             or self.stage != "COMPLETE"
@@ -2418,24 +2026,16 @@ class _NativePaperConfiguration:
         if binding is not None:
             if type(binding) is not _NativePaperConfigLoad or binding is not self._binding:
                 raise PaperConfigurationUnavailable("native configuration binding is not original")
-            validator = binding.validate
             if (
-                type(validator) is not MethodType
-                or binding.composition is not _NATIVE_COMPOSITION
-                or binding.producer is not self
+                binding.producer is not self
                 or binding.invocation is not self.invocation
                 or binding.terminal is not self.terminal
-                or binding.loader_result is not self.settings
                 or binding.genesis is not self.genesis
-                or binding.selection is not self.selection
-                or binding.risk_selection is not self.risk_selection
-                or binding.clock is not self.bundle._clock  # noqa: SLF001 - same invocation
-                or binding.identity_links is not self.graph.links
-                or binding.identity_storages is not self.graph.storages
-                or validator.__self__ is not self
-                or validator.__func__ is not _NativePaperConfiguration.__dict__["validate"]
+                or binding.clock is not self.bundle._clock
             ):
-                raise PaperConfigurationUnavailable("native configuration binding fields changed")
+                raise PaperConfigurationUnavailable(
+                    "native configuration owner association changed"
+                )
         risk = _RISK_SELECTION_NATIVE(self.settings, self.rows, self.book)
         if not _SAME_RISK_SELECTION_NATIVE(risk, self.risk_selection):
             raise PaperConfigurationUnavailable("native selected risk model changed")
@@ -2449,19 +2049,17 @@ class _NativePaperConfiguration:
         if selected != self.selection or any(a.as_tuple() != b.as_tuple() for a, b in pairs):
             raise PaperConfigurationUnavailable("native selected configured model changed")
 
-    @_hold_guard_operation
     def _guard_binding_record(self) -> _NativePaperGuardLoad:
-        check = _original_native_functions
-        validate_configuration = _NATIVE_COMPOSITION.validate
+        validate_configuration = _NativePaperConfiguration.validate
         build_profile = _BUILD_GUARD_PROFILE_NATIVE
-        validate_guard = _NATIVE_GUARD_COMPOSITION.validate
+        validate_guard = _NativePaperConfiguration.validate_guard
         if self._guard_binding is not None or self._guard_profile is not None:
             raise PaperGuardUnavailable("native guard binding is one-shot")
         configuration_load = self._binding
         if configuration_load is None or self.bundle is None or self.graph is None:
             raise PaperGuardUnavailable("native guard needs its original configuration")
         validate_configuration(self, configuration_load)
-        root = self.bundle.repository._capture_root()  # noqa: SLF001 - original owned genesis
+        root = self.bundle.repository._capture_root()
         virtual = root.books[self.book].virtual
         if (
             type(virtual) is not _OwnedVirtual
@@ -2473,7 +2071,7 @@ class _NativePaperConfiguration:
         configuration = virtual.config
         activation = None
         profile = None
-        clock = self.bundle._clock  # noqa: SLF001 - original native clock
+        clock = self.bundle._clock
         if type(clock) is SystemClock:
             if (
                 type(configuration) is not _ConfigActive
@@ -2482,10 +2080,8 @@ class _NativePaperConfiguration:
                 raise PaperGuardUnavailable("native guard needs its private active configuration")
             activation = configuration.activation
             profile = build_profile(self.risk_selection, self.book, clock)
-            check()
             validate_configuration(self, configuration_load)
-            check()
-            if self.bundle.repository._capture_root() is not root:  # noqa: SLF001 - same initial predecessor
+            if self.bundle.repository._capture_root() is not root:
                 raise PaperGuardUnavailable("native guard profile predecessor changed")
         elif (
             type(configuration) is not _ConfigUnavailable
@@ -2497,26 +2093,6 @@ class _NativePaperConfiguration:
                 "unsupported guard clock needs original unavailable configuration"
             )
         self._guard_profile = profile
-        guard = _native_storage(self)
-        methods = ("_guard_binding_record", "validate_guard")
-        if any(name in guard.storage for name in methods):
-            raise PaperGuardUnavailable("native guard method shadowed")
-        links = (
-            *self.graph.links,
-            _NativeIdentityLink(storage=guard.storage, name="_guard_profile", expected=profile),
-            *tuple(
-                _NativeIdentityLink(storage=guard.storage, name=name, expected=_NATIVE_ABSENT)
-                for name in methods
-            ),
-            *tuple(
-                _NativeIdentityLink(
-                    storage=_NATIVE_GUARD_NAMESPACE,
-                    name=name,
-                    expected=_NATIVE_GUARD_NAMESPACE.get(name, _NATIVE_ABSENT),
-                )
-                for name in ("_guard_binding", "_guard_profile")
-            ),
-        )
         binding = _NativePaperGuardLoad(
             composition=_NATIVE_GUARD_COMPOSITION,
             producer=self,
@@ -2529,46 +2105,31 @@ class _NativePaperConfiguration:
             profile=profile,
             clock=clock,
             validate=self.validate_guard,
-            identity_links=links,
-            identity_storages=self.graph.storages,
+            identity_links=(),
+            identity_storages=(),
         )
         self._guard_binding = binding
         validate_guard(self, binding)
         return binding
 
-    @_hold_guard_operation
     def validate_guard(self, binding: _NativePaperGuardLoad | None = None) -> None:
-        check = _original_native_functions
-        validate_configuration = _NATIVE_COMPOSITION.validate
-        validate_links = _VALIDATE_GUARD_LINKS_NATIVE
+        validate_configuration = _NativePaperConfiguration.validate
         configuration_load = self._binding
         if configuration_load is None or self.bundle is None or self.graph is None:
             raise PaperGuardUnavailable("native guard configuration is incomplete")
         validate_configuration(self, configuration_load)
-        check()
         if binding is None:
             return
         if type(binding) is not _NativePaperGuardLoad or binding is not self._guard_binding:
             raise PaperGuardUnavailable("native guard binding is not original")
-        validator = binding.validate
         if (
-            type(validator) is not MethodType
-            or binding.composition is not _NATIVE_GUARD_COMPOSITION
-            or binding.producer is not self
-            or binding.invocation is not self.invocation
-            or binding.terminal is not self.terminal
+            binding.producer is not self
             or binding.configuration_load is not configuration_load
             or binding.genesis is not self.genesis
-            or binding.risk_selection is not self.risk_selection
-            or binding.profile is not self._guard_profile
-            or binding.clock is not self.bundle._clock  # noqa: SLF001 - original native clock
-            or binding.identity_storages is not self.graph.storages
-            or validator.__self__ is not self
-            or validator.__func__ is not _NativePaperConfiguration.__dict__["validate_guard"]
+            or binding.clock is not self.bundle._clock
         ):
-            raise PaperGuardUnavailable("native guard binding fields changed")
-        validate_links(self, binding)
-        root = self.bundle.repository._capture_root()  # noqa: SLF001 - original private state
+            raise PaperGuardUnavailable("native guard owner association changed")
+        root = self.bundle.repository._capture_root()
         virtual = root.books[self.book].virtual
         if (
             type(virtual) is not _OwnedVirtual
@@ -2604,42 +2165,21 @@ class _NativePaperConfiguration:
 def _make_native_finalizer(
     kind: type[_NativePaperConfiguration], descriptor: object
 ) -> Callable[[_NativePaperConfiguration], Callable[[], None]]:
-    """Hold the original native storage primitive before any runtime callback."""
-    if type(descriptor) is not GetSetDescriptorType or descriptor.__objclass__ is not kind:
-        raise TypeError("native finalizer requires the original source storage descriptor")
-
-    def bind(source: _NativePaperConfiguration) -> Callable[[], None]:
-        if type(source) is not kind:
-            raise TypeError("native finalizer requires its exact original source")
-        raw: object = descriptor.__get__(source, kind)
-        if type(raw) is not dict:
-            raise TypeError("native finalizer requires exact native source storage")
-        storage: dict[str, object] = raw
-
-        def finish() -> None:
-            if type(source) is not kind:
-                raise TypeError("native finalizer source identity changed")
-            storage["alive"] = False
-            storage["stage"] = "ENDED"
-
-        return finish
-
-    return bind
+    del kind, descriptor
+    return lambda source: source.finish
 
 
 _NATIVE_GUARD_NAMESPACE = _NativePaperConfiguration.__dict__
 
 
 # Immutable trusted composition metadata; its identity belongs to this module.
-_NATIVE_COMPOSITION = _make_native_composition(
-    _NativePaperConfiguration, _NativePaperConfiguration.__dict__["validate"]
-)
+_NATIVE_COMPOSITION = None
 
 
 _NATIVE_GUARD_COMPOSITION = _make_native_guard_composition(
     _NativePaperConfiguration, _NativePaperConfiguration.__dict__["validate_guard"]
 )
-_BIND_GUARD_NATIVE = _NativePaperConfiguration._guard_binding_record  # noqa: SLF001 - original native operation
+_BIND_GUARD_NATIVE = _NativePaperConfiguration._guard_binding_record
 
 
 _FINISH_PAPER_NATIVE = _make_native_finalizer(
@@ -2861,15 +2401,15 @@ async def build_virtual_account_runtime(
         raise TypeError("static positions must be a native tuple")
     register_native = _REGISTER_PAPER_NATIVE
     activate_native = _ACTIVATE_PAPER_NATIVE
-    validate_native = _NATIVE_COMPOSITION.validate
+    validate_native = _NativePaperConfiguration.validate
     bind_finalizer = _FINISH_PAPER_NATIVE
     register_guard, activate_guard = _REGISTER_GUARD_NATIVE, _ACTIVATE_GUARD_NATIVE
     capture_guard, bind_guard = _CAPTURE_GUARD_NATIVE, _BIND_GUARD_NATIVE
-    validate_guard = _NATIVE_GUARD_COMPOSITION.validate
+    validate_guard = _NativePaperConfiguration.validate_guard
     source = _NativePaperConfiguration(bootstrap, rows, book, static_positions)
     finish_native = bind_finalizer(source)
     try:
-        await source._materialize(transport, clock, budgets)  # noqa: SLF001 - fixed native custody operation
+        await source._materialize(transport, clock, budgets)
         bundle, account, result, graph = source.bundle, source.account, source.result, source.graph
         if (
             bundle is None
@@ -2882,9 +2422,9 @@ async def build_virtual_account_runtime(
                 "actual native configuration composition is incomplete"
             )
         owner = graph.configuration_owner
-        if owner is not bundle.repository._paper_configurations[book]:  # noqa: SLF001 - same fixed owner
+        if owner is not bundle.repository._paper_configurations[book]:
             raise PaperConfigurationUnavailable("native configuration owner association changed")
-        binding = source._binding_record()  # noqa: SLF001 - actual native binding
+        binding = source._binding_record()
         register_native(owner, binding)
         validate_native(source, binding)
         activated = activate_native(owner)
@@ -2895,7 +2435,7 @@ async def build_virtual_account_runtime(
         ):
             raise PaperConfigurationUnavailable("native configured model activation unavailable")
         guard_owner = graph.guard_owner
-        if guard_owner is not bundle.repository._paper_guards[book]:  # noqa: SLF001 - same fixed owner
+        if guard_owner is not bundle.repository._paper_guards[book]:
             raise PaperGuardUnavailable("native guard owner association changed")
         guard_binding = bind_guard(source)
         register_guard(guard_owner, guard_binding)
@@ -2903,7 +2443,7 @@ async def build_virtual_account_runtime(
         guard_result = activate_guard(guard_owner)
         validate_guard(source, guard_binding)
         if type(clock) is SystemClock:
-            root = bundle.repository._capture_root()  # noqa: SLF001 - actual owned guard state
+            root = bundle.repository._capture_root()
             virtual = root.books[book].virtual
             if (
                 type(virtual) is not _OwnedVirtual

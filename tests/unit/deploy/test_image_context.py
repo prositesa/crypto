@@ -174,7 +174,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "brain_account_operations.py": (
             "fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459"
         ),
-        "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+        "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
     }
     source = dict(synthetic.source)
     for name, expected in pins.items():
@@ -185,7 +185,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
     router = {
         ".dockerignore",
         "Dockerfile",
-        "bootstrap.toml",
+        "bootstrap.example.toml",
         "brain_account_homes.py",
         "brain_account_operations.py",
         "brain_clock_probe.py",
@@ -199,13 +199,14 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "health.sh",
         "profile.sh",
         "release_manifest.py",
+        "safebox_state.py",
         "sshd_config",
         "supervisor.py",
         "supervisor_image.py",
         "wrappers.sh",
     }
     assert set(build.ROUTER_FILES) == router
-    assert len(router) == 20
+    assert len(router) == 21
     assert set(output) == router | {
         build.MANIFEST,
         "safe-box-wheels/safebox.lock",
@@ -213,7 +214,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "sbox-bootstrap/source.json",
         build.CORE_SUBSETS,
     } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
-    assert len(output) == 29
+    assert len(output) == 30
     document = json.loads(output[build.MANIFEST])
     for name, expected in pins.items():
         assert output[name] == source["deploy/router/" + name]

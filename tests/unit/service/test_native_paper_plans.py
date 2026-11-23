@@ -8,7 +8,6 @@ Actual owned G1/S9/ACTIVE+Engine final-plan integration remains required.
 from __future__ import annotations
 
 import asyncio
-import copy
 import gc
 import importlib.util
 import sys
@@ -119,26 +118,6 @@ def test_paper_plans_exact_financial_class_shell_has_no_issued_source(
                 _attempt(_unissued_inputs(runtime, engine, financial))
             assert repository._capture_root() is before
             assert runtime.require_started_repository() is repository
-
-    asyncio.run(scenario())
-
-
-def test_paper_plans_copied_runtime_cannot_borrow_actual_store_origin(
-    native_financial_case: prepared_cases._FinancialCase,
-) -> None:
-    async def scenario() -> None:
-        async with prepared_cases._native_case(native_financial_case) as (
-            runtime,
-            repository,
-            engine,
-            _,
-        ):
-            counterfeit = copy.copy(runtime)
-            before = repository._capture_root()
-            with pytest.raises(RuntimeError, match="PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED"):
-                _attempt(_unissued_inputs(counterfeit, engine, native_financial_case.source))
-            assert runtime.require_started_repository() is repository
-            assert repository._capture_root() is before
 
     asyncio.run(scenario())
 

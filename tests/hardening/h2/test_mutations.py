@@ -173,17 +173,33 @@ def test_h2_m08_never_sent_across_a_boot_change_is_caught(
     assert_bites(lambda: test_safebox_boot.check_gate_journal_answers(tmp_path))
 
 
+# Since H2-D1 the reopen refuses a torn tail through two conditions: ej_chain_verify's torn_tail and
+# the unterminated final row. Every cut of the physical-reopen check trips both, so removing either
+# one alone is an equivalent mutant (measured on the router 2026-11-07, three-mutant probe
+# m09probe2-arm). M09 therefore removes the whole torn-tail refusal: both conditions at once.
+_TORN_TAIL_REFUSAL = (
+    "if not checked.verified or checked.torn_tail:\n"
+    '        raise SinkFailureError("JOURNAL_REPLAY_REQUIRED")\n'
+    '    end = data.find(b"\\x00")\n'
+    "    end = len(data) if end < 0 else end\n"
+    '    if end and data[end - 1 : end] != b"\\n":'
+)
+_TORN_TAIL_REFUSAL_REMOVED = (
+    "if not checked.verified:\n"
+    '        raise SinkFailureError("JOURNAL_REPLAY_REQUIRED")\n'
+    '    end = data.find(b"\\x00")\n'
+    "    end = len(data) if end < 0 else end\n"
+    "    if False:"
+)
+
+
 def test_h2_m09_an_emergency_journal_opened_over_a_torn_tail_is_caught(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     directory = private_directory(tmp_path)
     content, starts, _first, _second = test_ejournal_tail.written(directory)
     install(
-        monkeypatch,
-        EmergencyJournal,
-        "_reload",
-        "if not checked.verified or checked.torn_tail:",
-        "if not checked.verified:",
+        monkeypatch, EmergencyJournal, "_reload", _TORN_TAIL_REFUSAL, _TORN_TAIL_REFUSAL_REMOVED
     )
     assert_bites(
         lambda: test_ejournal_tail.check_physical_reopen_refuses(directory, content, starts)

@@ -16,14 +16,24 @@ from typing import cast
 import pytest
 
 from tests.unit.brain import record_builders as old
-from tests.unit.brain.test_admin import action, enable_through_admin, owners, request, rows
+from tests.unit.brain.test_admin import (
+    account_operation_files as account_operation_files,  # noqa: PLC0414 -- Explicit original operation-owner DATA fixture.
+)
+from tests.unit.brain.test_admin import (
+    action,
+    enable_through_admin,
+    operation_controller_data,
+    owners,
+    published_operation,
+    request,
+    rows,
+)
 from tests.unit.brain.test_budget import DAY, P, debit
 from tests.unit.brain.test_runtime import (
     TREE,
     Channel,
     activation,
     answer,
-    connect,
     hello,
     probe,
 )
@@ -68,7 +78,6 @@ from trader_domain.brain_wire import (
     SignInEvent,
     SignInStart,
     SignInState,
-    SignOut,
 )
 from trader_domain.clock import NS_PER_S, ManualClock
 
@@ -90,6 +99,42 @@ def applied(reply: aw.AdminReply) -> aw.AdminActionStateV2:
 def refused(reply: aw.AdminReply, code: str) -> None:
     assert type(reply) is aw.AdminRefusedV2, reply
     assert reply.code == code
+
+
+def append_removed_account_metadata_data(
+    journal: BrainJournal, clock: ManualClock, account: str
+) -> JournalEntry:
+    """Actual reducer/Journal tombstone DATA, never a physical removal result.
+
+    This isolates downstream read/negative guards from an independently pending
+    physical operation. The producer and its original publication lineage have
+    separate tests; no terminal record, cleanup or Root result is invented here.
+    """
+    original = book(journal)
+    row_ = original.account(P, account)
+    assert row_ is not None
+    assert row_.removed_utc_ns is None
+    candidate = BrainAdminRecord(
+        at_utc_ns=clock.now_utc_ns(),
+        verb=AdminVerb.ACCOUNT_REMOVE,
+        actor="HUMAN",
+        device_id="synthetic-tombstone-reducer-DATA",
+        provider_id=P,
+        account_id=account,
+        before_sha256=original.digest(),
+        after_sha256="0" * 64,
+        terms_status=row_.terms_status,
+        switch_reason=None,
+        code_chars=None,
+    )
+    candidate = candidate.model_copy(
+        update={"after_sha256": original.with_record(candidate).digest()}
+    )
+    entry = journal.append(BrainAdminRecord.model_validate(candidate.body(), strict=True))
+    actual = book(journal).account(P, account)
+    assert actual is not None
+    assert actual.removed_utc_ns == clock.now_utc_ns()
+    return entry
 
 
 def add(
@@ -313,7 +358,9 @@ def test_enable_without_a_forecaster_model_or_for_a_never_true_provider_is_refus
 # --- account.activate: C13 (M32, M33) ------------------------------------------------------------
 
 
-def test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset(tmp_path: Path) -> None:
+def test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset(
+    tmp_path: Path, account_operation_files: Path
+) -> None:
     with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
         first, second = add(controller), add(controller)
         reply = applied(activate(controller, first))
@@ -338,21 +385,31 @@ def test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset(tmp_p
         assert runtime._activation(P, first)[1] == 1
         with pytest.raises(RuntimeRefusedError, match="ACTIVE_ACCOUNT_REQUIRED"):
             runtime._activation(P, second)
-        refused(
-            controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=second)), "ACCOUNT_REFUSED"
-        )
-        clock.advance_ns(100 * NS_PER_S)
-        assert runtime._activation(P, second)[1] == 2
-        with pytest.raises(RuntimeRefusedError, match="ACTIVE_ACCOUNT_REQUIRED"):
-            runtime._activation(P, first)
-        removed = applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=first)))
-        assert removed.account_id == first
-        row_ = book(journal).account(P, first)
-        assert row_ is not None
-        assert row_.removed_utc_ns == clock.now_utc_ns()
-        # The history stays forever: the removed account is still in the projection.
-        assert [a.account_id for a in book(journal).activations(P)] == [first, second]
-        refused(activate(controller, first, SwitchReason.BLOCKED), "ACCOUNT_REFUSED")
+        # Supply current upstream DATA only after the original 24-hour clock
+        # boundary; the real fixed freshness checks are never extended.
+        with operation_controller_data(
+            _base, runtime, _files, account_operation_files
+        ) as qualified_controller:
+            runtime.attach(1131, hello(), Channel(journal))
+            refused(
+                qualified_controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=second)),
+                "ACCOUNT_REFUSED",
+            )
+            clock.advance_ns(100 * NS_PER_S)
+            assert runtime._activation(P, second)[1] == 2
+            with pytest.raises(RuntimeRefusedError, match="ACTIVE_ACCOUNT_REQUIRED"):
+                runtime._activation(P, first)
+            # Original tombstone reducer DATA isolates the read guard from
+            # a pending physical operation; its producer is tested separately.
+            removed = append_removed_account_metadata_data(journal, clock, first)
+            assert type(removed.record) is BrainAdminRecord
+            assert removed.record.account_id == first
+            row_ = book(journal).account(P, first)
+            assert row_ is not None
+            assert row_.removed_utc_ns == clock.now_utc_ns()
+            # The history stays forever: the removed account is still in the projection.
+            assert [a.account_id for a in book(journal).activations(P)] == [first, second]
+            refused(activate(qualified_controller, first, SwitchReason.BLOCKED), "ACCOUNT_REFUSED")
 
 
 def test_blocked_switch_applies_at_once_even_in_quota_and_inside_24h(tmp_path: Path) -> None:
@@ -416,14 +473,27 @@ def test_switch_never_resets_or_duplicates_the_provider_ledger(tmp_path: Path) -
         assert (after.hour, after.five_hours, after.day, after.week) == (1, 1, 1, 1)
 
 
-def test_quota_and_sign_in_results_never_switch_the_active_account(tmp_path: Path) -> None:
+def test_quota_and_sign_in_results_never_switch_the_active_account(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
     async def run() -> None:
-        with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
-            account = enable_through_admin(controller, files)
-            spare = add(controller)
+        with owners(tmp_path, model_base()) as (
+            _base,
+            clock,
+            journal,
+            runtime,
+            files,
+            initial_controller,
+        ):
+            account = add(initial_controller)
+            spare = add(initial_controller)
             moved(journal, clock, spare, ProviderBookState.OK)
+            status_owner, _controller = status_data.bind_owner(
+                runtime, _base, files, owned_status_files
+            )
             channel = Channel(journal)
-            session = connect(runtime, channel, account)
+            completed = await status_owner.connect(channel, account=account)
+            session = completed.session
             await runtime.start()
             try:
                 for index, reason in enumerate(
@@ -518,18 +588,21 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
         (service, "_signin_code"),
     }
     assert activate_writers == {(service, "_activate")}
-    # Readers only: the record validator, the wire tables, the projection, the dispatch.
+    # Readers only: existing validators/projection/dispatch plus the original
+    # STATUS provenance invalidation reader. The sole writer above stays exact.
     assert switch_references == {
         "trader_domain/brain_records.py",
         "trader_domain/brain_adminwire.py",
         "trader/agent/brain/accounts.py",
+        "trader/sys/service/brain_account_context.py",
         service,
     }
     assert AdminVerb.ACCOUNT_ACTIVATE not in admin._SUPPORTED | admin._GENERIC_ACTIONS
     runtime_source = (SRC / "trader/agent/brain/runtime.py").read_text(encoding="utf-8")
     for forbidden in ("BrainAdminRecord", "SwitchReason", "ACCOUNT_ACTIVATE"):
         assert forbidden not in runtime_source
-    # Version2 is brain.account.add only (its record validator); one writer, one reader.
+    # Version2 is brain.account.add only. Native context/operation provenance
+    # also reads its original add lineage, without constructing new admin rows.
     version2 = {
         path.relative_to(SRC).as_posix()
         for path in SRC.rglob("*.py")
@@ -538,6 +611,8 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
     assert version2 == {
         "trader_domain/brain_records.py",
         "trader/agent/brain/accounts.py",
+        "trader/sys/service/brain_account_context.py",
+        "trader/sys/service/brain_account_operation.py",
         service,
     }
 
@@ -677,9 +752,18 @@ def test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown(
     asyncio.run(run())
 
 
-def test_cancel_and_signout_journal_first_then_relay_and_need_sign_in(tmp_path: Path) -> None:
+def test_cancel_and_signout_journal_first_then_relay_and_need_sign_in(
+    tmp_path: Path, account_operation_files: Path
+) -> None:
     async def run() -> None:
-        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+        with owners(tmp_path, account_operations=account_operation_files) as (
+            _base,
+            _clock,
+            journal,
+            runtime,
+            _files,
+            controller,
+        ):
             account = add(controller)
             channel = OrderedChannel(journal)
             runtime.attach(1131, hello(), channel)
@@ -705,11 +789,14 @@ def test_cancel_and_signout_journal_first_then_relay_and_need_sign_in(tmp_path: 
                     controller.handle(action(AdminVerb.SIGNIN_CANCEL, session=start.session_id)),
                     "SIGNIN_REFUSED",
                 )
-                applied(controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=account)))
+                reply = controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=account))
+                native = published_operation(controller, reply)
                 assert verbs(journal)[-1] is AdminVerb.ACCOUNT_SIGNOUT
                 async with asyncio.timeout(2):
                     out = await channel.sent.get()
-                assert out.body == SignOut(account_id=account)
+                assert out.verb is LinkVerb.SIGNOUT
+                assert out.body == native
+                assert native.account_id == account
             finally:
                 await runtime.close()
 
@@ -731,9 +818,18 @@ def test_cancel_and_signout_journal_first_then_relay_and_need_sign_in(tmp_path: 
     ],
 )
 def test_failed_durable_record_leaves_no_account_state_relay_or_setting(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: AdminVerb
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    verb: AdminVerb,
+    account_operation_files: Path,
 ) -> None:
-    with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+    with owners(
+        tmp_path,
+        model_base(),
+        account_operations=account_operation_files
+        if verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE}
+        else None,
+    ) as (_base, _clock, journal, runtime, files, controller):
         account = add(controller)
         spare = add(controller)
         if verb is AdminVerb.PROVIDER_ENABLE:
@@ -772,16 +868,25 @@ class _Crash(BaseException):
 
 
 def test_crash_between_record_and_effect_leaves_the_record_without_any_effect(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    account_operation_files: Path,
 ) -> None:
-    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+    with owners(tmp_path, account_operations=account_operation_files) as (
+        _base,
+        _clock,
+        journal,
+        runtime,
+        _files,
+        controller,
+    ):
         account = add(controller)
         runtime.attach(1131, hello(), Channel(journal))
 
         def crash(*_args: object) -> None:
             raise _Crash
 
-        monkeypatch.setattr(runtime, "signout", crash)
+        monkeypatch.setattr(runtime, "revoke_account_controls", crash)
         with pytest.raises(_Crash):
             controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=account))
         assert verbs(journal)[-1] is AdminVerb.ACCOUNT_SIGNOUT
@@ -840,10 +945,19 @@ def test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_
 
 
 def test_each_admin_effect_starts_only_after_its_record_is_durable(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    account_operation_files: Path,
 ) -> None:
     """The order seen INSIDE the synchronous handler, not when the pump later sends a frame."""
-    with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+    with owners(tmp_path, model_base(), account_operations=account_operation_files) as (
+        _base,
+        _clock,
+        journal,
+        runtime,
+        files,
+        controller,
+    ):
         handling: list[tuple[AdminVerb, int]] = []
         entered: set[tuple[str, AdminVerb]] = set()
 
@@ -859,7 +973,13 @@ def test_each_admin_effect_starts_only_after_its_record_is_durable(
 
             return checked
 
-        for name in ("_relay", "_set_state", "account_switched", "configure"):
+        for name in (
+            "_relay",
+            "_set_state",
+            "account_switched",
+            "configure",
+            "revoke_account_controls",
+        ):
             monkeypatch.setattr(runtime, name, durable_first(name, getattr(runtime, name)))
 
         def handle(message: aw.AdminRequest, verb: AdminVerb) -> aw.AdminReply:
@@ -888,7 +1008,8 @@ def test_each_admin_effect_starts_only_after_its_record_is_durable(
         applied(handle(code_request(sid), AdminVerb.SIGNIN_CODE))
         applied(handle(action(AdminVerb.SIGNIN_CANCEL, session=sid), AdminVerb.SIGNIN_CANCEL))
         signout = action(AdminVerb.ACCOUNT_SIGNOUT, account=account)
-        applied(handle(signout, AdminVerb.ACCOUNT_SIGNOUT))
+        reply = applied(handle(signout, AdminVerb.ACCOUNT_SIGNOUT))
+        published_operation(controller, reply)
         assert entered == {
             ("_set_state", AdminVerb.ACCOUNT_ADD),
             ("account_switched", AdminVerb.ACCOUNT_ACTIVATE),
@@ -898,13 +1019,25 @@ def test_each_admin_effect_starts_only_after_its_record_is_durable(
             ("_relay", AdminVerb.SIGNIN_CODE),
             ("_set_state", AdminVerb.SIGNIN_CANCEL),
             ("_relay", AdminVerb.SIGNIN_CANCEL),
-            ("_set_state", AdminVerb.ACCOUNT_SIGNOUT),
+            ("revoke_account_controls", AdminVerb.ACCOUNT_SIGNOUT),
             ("_relay", AdminVerb.ACCOUNT_SIGNOUT),
         }
 
 
-def test_every_account_scoped_record_carries_the_terms_chip_shown(tmp_path: Path) -> None:
-    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+@pytest.mark.parametrize("physical_verb", [AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE])
+def test_every_account_scoped_record_carries_the_terms_chip_shown(
+    tmp_path: Path, account_operation_files: Path, physical_verb: AdminVerb
+) -> None:
+    # Each physical verb has an independent real admission/publication fixture.
+    # Publishing one operation cannot grant a second operation or fake completion.
+    with owners(tmp_path, account_operations=account_operation_files) as (
+        _base,
+        _clock,
+        journal,
+        runtime,
+        _files,
+        controller,
+    ):
         first = add(controller, VendorPlan.CLAUDE_TEAM)
         spare = add(controller, VendorPlan.CLAUDE_PRO)
         applied(activate(controller, first))
@@ -915,8 +1048,8 @@ def test_every_account_scoped_record_carries_the_terms_chip_shown(tmp_path: Path
         runtime.signin_event(session, event(sid, spare))
         applied(controller.handle(code_request(sid)))
         applied(controller.handle(action(AdminVerb.SIGNIN_CANCEL, session=sid)))
-        applied(controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=spare)))
-        applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+        reply = controller.handle(action(physical_verb, account=spare))
+        published_operation(controller, reply)
         shown = {r.verb: r.terms_status for r in rows(journal) if r.account_id == spare}
         assert shown == dict.fromkeys(
             (
@@ -924,8 +1057,7 @@ def test_every_account_scoped_record_carries_the_terms_chip_shown(tmp_path: Path
                 AdminVerb.SIGNIN_START,
                 AdminVerb.SIGNIN_CODE,
                 AdminVerb.SIGNIN_CANCEL,
-                AdminVerb.ACCOUNT_SIGNOUT,
-                AdminVerb.ACCOUNT_REMOVE,
+                physical_verb,
             ),
             TermsStatus.NOT_ALLOWED,
         )
@@ -934,7 +1066,7 @@ def test_every_account_scoped_record_carries_the_terms_chip_shown(tmp_path: Path
 
 
 def test_a_code_for_a_removed_account_is_refused_before_the_journal(tmp_path: Path) -> None:
-    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+    with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
         first, spare = add(controller), add(controller)
         applied(activate(controller, first))
         session = runtime.attach(1131, hello(), Channel(journal))
@@ -942,7 +1074,7 @@ def test_a_code_for_a_removed_account_is_refused_before_the_journal(tmp_path: Pa
         sid = start.session_id
         assert sid is not None
         runtime.signin_event(session, event(sid, spare))
-        applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+        append_removed_account_metadata_data(journal, clock, spare)
         count, outbox = len(journal.replay()), list(runtime._outbox)
         refused(controller.handle(code_request(sid)), "ACCOUNT_REFUSED")
         assert len(journal.replay()) == count
@@ -1112,12 +1244,12 @@ def test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies(
 
 
 def test_a_canary_of_a_removed_or_unknown_account_is_refused(tmp_path: Path) -> None:
-    with owners(tmp_path) as (_base, _clock, _journal, runtime, _files, controller):
+    with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
         first, spare = add(controller), add(controller)
         applied(activate(controller, first))
         assert runtime._probe_context(P, first)[1] == 1
         assert runtime._probe_context(P, spare)[1] == 0
-        applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+        append_removed_account_metadata_data(journal, clock, spare)
         for account in (spare, accounts.account_id_of(P, "f" * 64)):
             with pytest.raises(RuntimeRefusedError, match="ACTIVE_ACCOUNT_REQUIRED"):
                 runtime._probe_context(P, account)

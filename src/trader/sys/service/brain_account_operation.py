@@ -1279,6 +1279,9 @@ class AccountOperationOwner:
             )
         )
         try:
+            # Validate the HUMAN tip and retain INTENT before cleanup can append
+            # state. The new operation is not pending while old work is retired.
+            self.runtime.revoke_account_controls(provider, cast("str", account))
             previous_witness = self.contexts.read_operation_current(provider, cast("str", account))
             if previous_witness is not None:
                 previous = cast("dict[str, object]", loads_strict(previous_witness))

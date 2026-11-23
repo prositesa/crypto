@@ -143,6 +143,7 @@ def _synthetic_reaper(
     ordinary.child = kernel.Child(236, -1)
     owner.services = {"sshd": ordinary}
     owner._installation_run = None
+    owner._source_migration = None
     owner._helper_group = group
     records = {234: (100, 234, 234, 11), 235: (100, 234, 234, 12), 236: (100, 236, 236, 13)}
     consumed: list[int] = []

@@ -2456,13 +2456,16 @@ class NativePaperFinancialSource:
         operation = _economic_operation_current(self, venue)
         if operation.setting is None:
             return None
-        cut = operation.phase.funding
         origin = _CHECK_SOURCE(self)
-        if cut is None or operation.phase.clock is not None:
+        if operation.phase.funding is not None or operation.phase.clock is not None:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_SETTING_ORIGINAL_FUNDING_CUT_REQUIRED"
             )
+        # Pair the actual funding cut with the synchronous venue market read, after
+        # the awaited operation lookup and Store load, as for MARKET refresh.
+        cut = origin.funding.capture(max_age_ns=origin.max_age_ns)
         origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+        operation.phase.funding = cut
         return PaperOperationClock(cut.utc_ns, cut.mono_ns)
 
     async def submit_protection(
@@ -3003,8 +3006,7 @@ class NativePaperFinancialSource:
                     max_age_ns=origin.max_age_ns,
                 )
             await resources.enter_async_context(venue._lock)
-            funding = origin.funding.capture(max_age_ns=origin.max_age_ns)
-            phase = _EconomicPhase(resources=resources, funding=funding)
+            phase = _EconomicPhase(resources=resources)
             operation = _EconomicOperation(
                 weakref.ref(self),
                 economic,

@@ -636,10 +636,10 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
     if ports.bootstrap is not None and type(ports.server_factory) is AdminServerFactory:
         ports.server_factory.bind_lifetime(halted)
     owned = AsyncExitStack()
-    resources = _ResourceClose(ports)
-    owned.push_async_callback(resources.close)
     shutdown = owned
     brain_owned = owned
+    resources = _ResourceClose(ports)
+    owned.push_async_callback(resources.close)
     installed: tuple[signal.Signals, ...] = ()
     try:
         installed = _signals(halted, enabled=install_signals)

@@ -22,7 +22,13 @@ from types import MappingProxyType
 from typing import Final
 
 from trader_safebox.gate.admission import AcceptedConnection, AdmissionError
-from trader_safebox.gate.conn import FrameError, read_request, send_answer
+from trader_safebox.gate.conn import (
+    FrameError,
+    close_import_descriptors,
+    read_import_request,
+    read_request,
+    send_answer,
+)
 from trader_safebox.gate.peers import socket_policy
 from trader_safebox.gate.server import ConnectionHandler, ServerError
 from trader_safebox.vault.clock import Clock
@@ -113,5 +119,41 @@ def serve_table(
                 send_answer(lease, request.verb, answer)
             except FrameError:
                 return
+
+    return handle
+
+
+def serve_root_import(
+    importer: Callable[
+        [AcceptedConnection, Mapping[str, object], tuple[int, ...]], Mapping[str, object]
+    ],
+    clock: Clock,
+) -> ConnectionHandler:
+    """Only the explicit import verb has a producer; every other verb stays unavailable.
+
+    The import owner finishes its owned stage before returning. Received FDs are
+    closed BEFORE sending a result, so cleanup failure cannot become a clean ACK.
+    The Root retains its own descriptors/lock for independent final attestation.
+    """
+    if "vault.import_legacy" not in root_verbs():
+        raise ServerError("root import verb unavailable")
+
+    def handle(lease: AcceptedConnection) -> None:
+        owned: tuple[int, ...] = ()
+        try:
+            request, owned = read_import_request(lease, clock=clock)
+            if request.verb != "vault.import_legacy":
+                return
+            answer = importer(lease, request.payload, owned)
+            closing, owned = owned, ()
+            close_import_descriptors(closing)
+            send_answer(lease, request.verb, answer)
+        except (OSError, ValueError):
+            return
+        finally:
+            if owned:
+                closing, owned = owned, ()
+                close_import_descriptors(closing)
+        # The listener closes the lease/socket after this ONE import exchange.
 
     return handle

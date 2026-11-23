@@ -249,8 +249,13 @@ EXCLUDED_DIRS: Final = frozenset(
         "venv", ".venv", "venv-private", "clean-venv", "private-runtime", "site-packages",
         "__pycache__", "node_modules", ".hypothesis", "hypothesis", ".mypy_cache", ".ruff_cache",
         ".pytest_cache", ".import_linter_cache", ".git", ".tox", ".nox",
+        "pt-tmp", "basetemp",
     }
 )  # fmt: skip
+# A directory beside an archive of the same name (``source/`` next to ``source.zip``) is an
+# extracted copy of that archive: the archive and its manifest already hold it, so the copy is
+# never mirrored.
+EXTRACTED_ARCHIVE_SUFFIX: Final = ".zip"
 # The secret directories of the project's .gitignore (``secrets/``, ``secret/``), at any depth.
 SECRET_DIRS: Final = frozenset({"secrets", "secret"})
 # Tool caches at the top of .cache/ (mypy, ruff, import-linter, hypothesis and their variants).
@@ -621,6 +626,8 @@ class Context:
     algo: str
     trailers: tuple[str, ...] = ()
     allow_deletions: bool = False
+    # fnmatch patterns of state paths whose local deletions this run propagates past the mass guard.
+    retire: tuple[str, ...] = ()
     # Set (by a timer) when the hook's time budget is used up; None outside the hook.
     budget: threading.Event | None = None
 
@@ -1130,10 +1137,22 @@ def _visit_directory(folder: Folder, name: str, relative: str, walk: Walk) -> st
     if folder.is_cache and top and name == ROUTER_DIR:
         return None
     reason = dir_reason(name, top_of_cache=folder.is_cache and top)
+    if reason is None and folder.is_cache and _beside_its_archive(folder, relative):
+        reason = "extracted archive copy"
     if reason is not None:
         walk.skipped.append(Skip(f"{folder.prefix}/{relative}/", 0, reason))
         return None
     return relative
+
+
+def _beside_its_archive(folder: Folder, relative: str) -> bool:
+    """Whether ``<relative>.zip`` exists as a regular file beside the directory ``relative``."""
+    parts = relative.split("/")
+    sibling = folder.root.joinpath(*parts[:-1], parts[-1] + EXTRACTED_ARCHIVE_SUFFIX)
+    try:
+        return sibling.is_file()
+    except OSError:
+        return False
 
 
 def _visit_file(folder: Folder, entry: os.DirEntry[str], state_path: str, walk: Walk) -> None:
@@ -1778,6 +1797,7 @@ class Plan:
     items: list[Item] = field(default_factory=list)
     refused_deletions: int = 0
     refused_trash: int = 0
+    retired: int = 0
 
 
 def make_plan(
@@ -1813,19 +1833,31 @@ def make_plan(
         act = decide(local.versions.get(path), remote.get(path), base_version, on_disk=on_disk)
         plan.items.append(Item(path, act, local.versions.get(path), remote.get(path), base_version))
     if not ctx.allow_deletions:
-        plan.refused_deletions = _refuse_mass(plan, Act.DROP)
+        plan.retired = sum(
+            1 for item in plan.items if item.act is Act.DROP and _retired(ctx, item.path)
+        )
+        plan.refused_deletions = _refuse_mass(plan, Act.DROP, lambda path: _retired(ctx, path))
         plan.refused_trash = _refuse_mass(plan, Act.TRASH)
     plan.items = separate_names(plan.items, [*fixed, *(f"{path}/" for path in local_dirs)])
     return plan
 
 
-def _refuse_mass(plan: Plan, act: Act) -> int:
-    """Turn more than MAX_LOCAL_DELETIONS items of ``act`` into KEEP; returns how many."""
-    count = sum(1 for item in plan.items if item.act is act)
+def _retired(ctx: Context, path: str) -> bool:
+    """Whether a local deletion of ``path`` was named by a ``--retire`` pattern of this run."""
+    return any(fnmatch.fnmatchcase(path, pattern) for pattern in ctx.retire)
+
+
+def _refuse_mass(plan: Plan, act: Act, exempt: Callable[[str], bool] = lambda _path: False) -> int:
+    """Turn more than MAX_LOCAL_DELETIONS items of ``act`` into KEEP; returns how many.
+
+    ``exempt`` paths (the local deletions a ``--retire`` pattern names) neither count nor turn."""
+    count = sum(1 for item in plan.items if item.act is act and not exempt(item.path))
     if count <= MAX_LOCAL_DELETIONS:
         return 0
     plan.items = [
-        Item(item.path, Act.KEEP, item.local, item.remote, item.base) if item.act is act else item
+        Item(item.path, Act.KEEP, item.local, item.remote, item.base)
+        if item.act is act and not exempt(item.path)
+        else item
         for item in plan.items
     ]
     return count
@@ -2402,6 +2434,8 @@ def plan_notes(scan: Scan) -> list[str]:
         for count, what, verb in refusals
         if count
     ]
+    if scan.plan.retired:
+        notes.append(f"retired {scan.plan.retired} local deletions named by --retire")
     return notes
 
 
@@ -3648,6 +3682,14 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help=f"propagate more than {MAX_LOCAL_DELETIONS} local deletions",
     )
+    common.add_argument(
+        "--retire",
+        action="append",
+        default=[],
+        metavar="PATTERN",
+        help="propagate the local deletions of state paths matching this fnmatch pattern"
+        " (e.g. 'cache/a/*/source/*') past the mass-deletion guard; other deletions stay guarded",
+    )
     parser = argparse.ArgumentParser(
         prog="sync_state.py",
         description="Sync the project between the laptop, GitHub and the router.",
@@ -3699,6 +3741,7 @@ def dispatch(args: argparse.Namespace, host: Host) -> tuple[int, list[str]]:
         create=not read_only,
         allow_deletions=args.allow_deletions,
     )
+    ctx = dataclasses.replace(ctx, retire=tuple(args.retire))
     if args.command in {"install-task", "uninstall-task"}:
         return install_task(ctx, remove=args.command == "uninstall-task")
     if args.command == "hook":

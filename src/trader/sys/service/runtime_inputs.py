@@ -11,8 +11,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from decimal import Context, Decimal, localcontext
-from functools import partial
-from types import CodeType, FunctionType, MappingProxyType
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 from weakref import WeakKeyDictionary, WeakSet
 
@@ -43,9 +42,6 @@ from trader.recon.recon import Recon
 from trader.recon.repairs import RepairExecutor
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import (
-    _NATIVE_REPOSITORY_CLOCK_CLASS,
-    _NATIVE_REPOSITORY_CLOCK_LAYOUT,
-    _NATIVE_REPOSITORY_CLOCK_METHODS,
     GuardSources,
     OperatingReader,
     OwnedInstruments,
@@ -62,13 +58,7 @@ from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
 from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.entry_publication import NativeEntryPublication
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionInputs, OmsRuntime
-from trader.sys.service.operating_reader import (
-    _NATIVE_OPERATING_CLASS,
-    _NATIVE_OPERATING_LAYOUT,
-    _NATIVE_OPERATING_METHODS,
-    _NATIVE_OPERATING_STORE_BINDING,
-    NativeOperatingReader,
-)
+from trader.sys.service.operating_reader import NativeOperatingReader
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.risk_wiring import DurableRiskPublication
@@ -154,84 +144,6 @@ class _UnobservedOperating:
         return None
 
 
-def _check_operating_definition(
-    current: type,
-    original: type,
-    layout: tuple[tuple[type, tuple[tuple[str, object], ...]], ...],
-    methods: tuple[tuple[str, object, CodeType, dict[str, object]], ...],
-) -> frozenset[str]:
-    if current is not original:
-        raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
-    mro = type.__getattribute__(original, "__mro__")
-    if len(mro) != len(layout) or any(a is not b[0] for a, b in zip(mro, layout, strict=True)):
-        raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
-    names: set[str] = set()
-    for base, members in layout:
-        namespace = vars(base)
-        if len(namespace) != len(members) or any(
-            namespace.get(name) is not value for name, value in members
-        ):
-            raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
-        names.update(namespace)
-    if any(
-        type(method) is not FunctionType
-        or method.__code__ is not code
-        or method.__globals__ is not globals_
-        for _, method, code, globals_ in methods
-    ):
-        raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
-    return frozenset(names)
-
-
-def _check_native_operating_reader(
-    reader: OperatingReader | None,
-    hub: MarketHub,
-    clock: Clock,
-    repository: object,
-    *,
-    store: ExecutionStoreRuntime | None = None,
-) -> None:
-    if reader is None:
-        return
-    reader_names = _check_operating_definition(
-        NativeOperatingReader,
-        _NATIVE_OPERATING_CLASS,
-        _NATIVE_OPERATING_LAYOUT,
-        _NATIVE_OPERATING_METHODS,
-    )
-    clock_names = _check_operating_definition(
-        RepositoryClock,
-        _NATIVE_REPOSITORY_CLOCK_CLASS,
-        _NATIVE_REPOSITORY_CLOCK_LAYOUT,
-        _NATIVE_REPOSITORY_CLOCK_METHODS,
-    )
-    if type(reader) is not _NATIVE_OPERATING_CLASS:
-        raise TypeError("NATIVE_OPERATING_READER_REQUIRED")
-    namespace = object.__getattribute__(reader, "__dict__")
-    if type(namespace) is not dict or reader_names.intersection(namespace):
-        raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
-    owned = namespace.get("_owned")
-    if type(owned) is not _NATIVE_REPOSITORY_CLOCK_CLASS:
-        raise ValueError("NATIVE_OPERATING_READER_OWNER_CHANGED")
-    owned_namespace = object.__getattribute__(owned, "__dict__")
-    if type(owned_namespace) is not dict or clock_names.intersection(owned_namespace):
-        raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
-    if (
-        namespace.get("hub") is not hub
-        or namespace.get("clock") is not clock
-        or namespace.get("repository") is not repository
-        or owned_namespace.get("_repository") is not repository
-        or owned_namespace.get("_clock") is not clock
-    ):
-        raise ValueError("NATIVE_OPERATING_READER_OWNER_CHANGED")
-    health_store = namespace.get("_store")
-    if health_store is not None and (
-        (store is not None and health_store is not store)
-        or _NATIVE_OPERATING_STORE_BINDING(reader) is None
-    ):
-        raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
-
-
 def _native_operating_port(
     reader: OperatingReader | None,
     hub: MarketHub,
@@ -240,41 +152,17 @@ def _native_operating_port(
     *,
     store: ExecutionStoreRuntime | None = None,
 ) -> OperatingReader:
-    if reader is not None:
-        _check_native_operating_reader(reader, hub, clock, repository, store=store)
-        return reader
-    _check_operating_definition(
-        _UnobservedOperating,
-        _UNOBSERVED_OPERATING_CLASS,
-        _UNOBSERVED_OPERATING_LAYOUT,
-        _UNOBSERVED_OPERATING_METHODS,
-    )
-    return _UNOBSERVED_OPERATING_CLASS()
-
-
-def _check_bound_operating_reader(
-    expected: OperatingReader,
-    hub: MarketHub,
-    clock: Clock,
-    repository: object,
-    current: OperatingReader,
-    *,
-    store: ExecutionStoreRuntime | None = None,
-) -> None:
-    if current is not expected:
+    if reader is None:
+        return _UnobservedOperating()
+    if type(reader) is not NativeOperatingReader:
+        raise TypeError("NATIVE_OPERATING_READER_REQUIRED")
+    if reader.hub is not hub or reader.clock is not clock or reader.repository is not repository:
         raise ValueError("NATIVE_OPERATING_READER_OWNER_CHANGED")
-    if type(expected) is _UNOBSERVED_OPERATING_CLASS:
-        names = _check_operating_definition(
-            _UnobservedOperating,
-            _UNOBSERVED_OPERATING_CLASS,
-            _UNOBSERVED_OPERATING_LAYOUT,
-            _UNOBSERVED_OPERATING_METHODS,
-        )
-        namespace = object.__getattribute__(expected, "__dict__")
-        if type(namespace) is not dict or names.intersection(namespace):
-            raise ValueError("NATIVE_OPERATING_ORIGINAL_DEFINITION_REQUIRED")
-        return
-    _check_native_operating_reader(current, hub, clock, repository, store=store)
+    if reader._store is not None and (
+        (store is not None and reader._store is not store) or reader._store_health() is None
+    ):
+        raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
+    return reader
 
 
 @dataclass(frozen=True, slots=True)
@@ -1209,14 +1097,6 @@ class RuntimeInputs:
             self.financial.repository,
             venues=self._venues,
             operating=operating_port,
-            operating_guard=partial(
-                _check_bound_operating_reader,
-                operating_port,
-                hub,
-                store.clock,
-                financial.repository,
-                store=store,
-            ),
             # The same AI-health producer still answers when the reader's facts are unknown.
             ai_health=operating_port.ai if type(operating_port) is NativeOperatingReader else None,
             clock=RepositoryClock(self.financial.repository),
@@ -1586,17 +1466,3 @@ def _registered_int(settings: Settings, name: str) -> int:
 def _observe_lifetime(task: asyncio.Task[None]) -> None:
     if not task.cancelled():
         task.exception()
-
-
-# The absent-source port is pinned too; it never reports favourable health.
-_UNOBSERVED_OPERATING_CLASS = _UnobservedOperating
-_UNOBSERVED_OPERATING_LAYOUT = tuple(
-    (base, tuple(vars(base).items())) for base in _UnobservedOperating.__mro__
-)
-_UNOBSERVED_OPERATING_METHODS = tuple(
-    (name, method, method.__code__, method.__globals__)
-    for name, method in (
-        ("operating", _UnobservedOperating.operating),
-        ("global_quality", _UnobservedOperating.global_quality),
-    )
-)

@@ -1417,6 +1417,25 @@ def _system_capture_current(  # noqa: C901 -- Separate issued recovery and send 
             cleanup=captured.phase is NativePaperSystemPhase.O2,
             metadata_owner=None if caller else witness[-1],
         )
+        _diag_root = captured.repository._capture_root()
+        _diag_now = owner.clock.monotonic_ns()
+        print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+            "DIAG_SYSTEM_CAPTURE_CURRENT",
+            {
+                "caller": caller,
+                "phase": str(captured.phase),
+                "lease_changed": owner.state.tasks.get(task) is not captured.lease,
+                "root_changed": _diag_root is not captured.root,
+                "financial_coordinate_changed": None
+                if _diag_root is captured.root
+                else captured.repository._financial_coordinate()  # noqa: SLF001 -- DIAG
+                != getattr(captured, "coordinate", "n/a"),
+                "root_type_same": type(_diag_root) is type(captured.root),
+                "machine_changed": _snapshot(actor) is not captured.machine,
+                "deadline_left_ms": (captured.deadline_ns - _diag_now) / 1e6,
+            },
+            flush=True,
+        )
         if (
             owner.state.tasks.get(task) is not captured.lease
             or captured.repository._capture_root() is not captured.root

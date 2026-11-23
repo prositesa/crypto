@@ -12,22 +12,18 @@ import asyncio
 import weakref
 from contextlib import AsyncExitStack, nullcontext
 from dataclasses import dataclass, field
-from types import FunctionType
 from typing import TYPE_CHECKING, Any, cast
 
 from pydantic import TypeAdapter
 
-from trader.adapters.paper.venue import _NATIVE_FLAT_VENUE_DECLARATION, PaperVenue
 from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+from trader.execution.dispatch import _bind, send_window
+from trader.execution.dispatch import _write as _dispatch_write
 from trader.execution.system import SystemReport
+from trader.risk.commit_admission import same_financial_root
 from trader.risk.memory_store import InvalidCommit
-from trader.risk.native_paper import (
-    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION as _RISK_TOKEN,
-)
-from trader.risk.native_paper import (
-    _require_native_paper_system_execution as _risk_require,
-)
-from trader.risk.paper_prepared import _runtime_capture, _surface
+from trader.risk.paper_prepared import _runtime_capture
+from trader.risk.paper_protection import protection_producer_operations
 from trader.risk.prepared import _fingerprint
 from trader.store.repos.paper import _NativeEconomicCommit
 from trader.store.repos.paper_protection import (
@@ -38,15 +34,6 @@ from trader.store.repos.paper_risk import PaperRiskPublication
 from trader.sys.service import paper_financial_source as source_module
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
-from trader.sys.service.paper_plans import (
-    _HUB,
-    _MARKET,
-    _MARKET_HUB,
-    _MARKET_LINKS,
-    _MARKET_RISK_LINKS,
-    _REPOSITORY_MARKET,
-    _original,
-)
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
@@ -58,7 +45,9 @@ from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
     from contextlib import AbstractContextManager
+    from types import FunctionType
 
+    from trader.adapters.paper.venue import PaperVenue
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.execution.engine import ExecEngine
     from trader.execution.protection import Cover, ProtectionDesk
@@ -114,6 +103,7 @@ class _ProtectionBinding:
     failures: list[BaseException] = field(default_factory=list)
     closing: bool = False
     revoked: weakref.WeakSet[asyncio.Task[object]] = field(default_factory=weakref.WeakSet)
+    origins: dict[asyncio.Task[object], PaperProtectionOrigin] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -140,6 +130,7 @@ class _Checkpoint:
     root: object
     machine: object
     delivery: ProtectionCheckpointDeliveryData | None = None
+    active: list[bool] = field(default_factory=lambda: [True])
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -148,16 +139,9 @@ class _ProtectionOutcome:
     record: DispatchRecord
     saved: PaperSaved
     payload: str
+    result: object
 
 
-_CHECKPOINTS: weakref.WeakKeyDictionary[_Checkpoint, tuple[object, ...]] = (
-    weakref.WeakKeyDictionary()
-)
-_OUTCOMES: weakref.WeakKeyDictionary[_ProtectionOutcome, tuple[object, ...]] = (
-    weakref.WeakKeyDictionary()
-)
-_ORIGINS: dict[int, tuple[PaperProtectionOrigin, _ProtectionBinding, asyncio.Task[object]]] = {}
-_STAGES: dict[int, tuple[object, ...]] = {}
 _MARKET_ORIGIN_ARITY = 2
 
 
@@ -177,29 +161,24 @@ def bind_protection(
     scope: VenueScope,
 ) -> _ProtectionBinding:
     """Bind one genuine market/Clock/Store graph without requiring ENTRY admission."""
-    _originals()
     owner = records_module._owned(records)
-    source = owner.storage.get("_open_source")
+    source = owner.runtime._open_source
     if type(source) is not source_module.NativePaperFinancialSource:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
     origin, binding = source_module._economic_bound(source)
     values = native_paper_market_bundle_values(clock_bundle)
-    _original(market, _MARKET)
-    hub = _MARKET_HUB(market)
-    _original(hub, _HUB)
+    hub = market._hub_required()
     if (
         binding.runtime() is not owner.runtime
         or values["_runtime"] is not owner.runtime
         or values["_repository"] is not owner.repository
         or values["_clock"] is not owner.clock
         or market._bundle is not clock_bundle
-        or market._controller is not _REPOSITORY_MARKET(owner.repository)
+        or market._controller is not owner.repository.market_source()
         or hub._clock is not owner.clock
-        or source is not owner.storage.get("_open_source")
+        or source is not owner.runtime._open_source
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_MARKET_CLOCK_STORE_REQUIRED")
-    _MARKET_LINKS(market, hub)
-    _MARKET_RISK_LINKS(market)
     venues = tuple(venue for venue in binding.venues if venue.scope == scope)
     if len(venues) != 1 or scope.book is not RiskBook.PAPER:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OWNED_VENUE_REQUIRED")
@@ -236,9 +215,8 @@ def bind_protection(
 def protection_stage(
     records: NativePaperProtectionRecords, *, cleanup: bool = False
 ) -> _ProtectionStage:
-    _originals()
     owner = records_module._retiring_owned(records)
-    source = owner.storage.get("_open_source")
+    source = owner.runtime._open_source
     if type(source) is not source_module.NativePaperFinancialSource:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
     task = asyncio.current_task()
@@ -256,49 +234,8 @@ def protection_stage(
 
 
 def _stage_current(stage: _ProtectionStage, *, cleanup: bool = False) -> None:
-    _originals()
-    _STAGE_SURFACE.check()
     if type(stage) is not _ProtectionStage:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_STAGE_REQUIRED")
-    fixed = _STAGES.get(id(stage))
-    if (
-        fixed is None
-        or stage.delivery is not fixed[6]
-        or (
-            stage.delivery is not None
-            and type(stage.delivery) is not ProtectionCheckpointDeliveryData
-        )
-    ):
-        raise InvalidCommit("PAPER_PROTECTION_STAGE_DELIVERY_CHANGED")
-    if any(
-        before is not current
-        for before, current in zip(
-            fixed,
-            (
-                stage,
-                stage.binding,
-                stage.caller,
-                stage.origin,
-                stage.deadline_ns,
-                stage.desk,
-                stage.delivery,
-                *(
-                    ()
-                    if stage.delivery is None
-                    else (
-                        stage.delivery.delivery,
-                        stage.delivery.scope,
-                        stage.delivery.saved,
-                        stage.delivery.event_ordinal,
-                        stage.delivery.received_event_json,
-                        stage.delivery.deadline_ns,
-                    )
-                ),
-            ),
-            strict=True,
-        )
-    ):
-        raise InvalidCommit("PAPER_PROTECTION_STAGE_ORIGIN_CHANGED")
     binding = stage.binding
     source_module._CHECK_SOURCE(binding.source, allow_closed=cleanup)
     if (
@@ -330,7 +267,6 @@ def select_economic(
     saved: PaperSaved | None = None,
 ) -> _EconomicBinding | None:
     """Select only an already issued own operation; ordinary ENTRY keeps its binding."""
-    _originals()
     origin = source_module._CHECK_SOURCE(source, allow_closed=operation is not None)
     if len(origin.bound) != 1:
         raise InvalidCommit("PAPER_PROTECTION_ONE_SOURCE_BINDING_REQUIRED")
@@ -363,7 +299,6 @@ def select_economic(
 
 
 def economic_bindings(source: NativePaperFinancialSource) -> tuple[_EconomicBinding, ...]:
-    _originals()
     origin = source_module._CHECK_SOURCE(source, allow_closed=True)
     if len(origin.bound) != 1:
         raise InvalidCommit("PAPER_PROTECTION_ONE_SOURCE_BINDING_REQUIRED")
@@ -373,16 +308,8 @@ def economic_bindings(source: NativePaperFinancialSource) -> tuple[_EconomicBind
     )
 
 
-def _risk_operation(name: str) -> FunctionType:
-    resolver = _risk_require(_RISK_TOKEN, "_protection_risk_operation")
-    return cast("FunctionType", resolver(name))
-
-
 def protection_cover_kind() -> type[object]:
-    _originals()
-    return cast(
-        "type[object]", _risk_operation("protection_data_operation")("protection_cover_type")()
-    )
+    return records_module.protection_cover_type()
 
 
 def construct_protection(
@@ -393,11 +320,10 @@ def construct_protection(
 ) -> NativePaperProtection:
     from trader.sys.service import paper_protection  # noqa: PLC0415 -- Original producer declares at EOF before its first construction.
 
-    _originals()
     _origin, binding = source_module._economic_bound(source)
     if binding.runtime() is not runtime:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RUNTIME_REQUIRED")
-    kind, operations = _risk_operation("protection_producer_operations")()
+    kind, operations = protection_producer_operations()
     if kind is not paper_protection.NativePaperProtection:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PRODUCER_CLASS_REQUIRED")
     producer = paper_protection.NativePaperProtection(
@@ -417,8 +343,7 @@ def require_protection(
     runtime: NativePaperRuntime,
     producer: object,
 ) -> NativePaperProtection:
-    _originals()
-    kind, operations = _risk_operation("protection_producer_operations")()
+    kind, operations = protection_producer_operations()
     if type(producer) is not kind:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PRODUCER_REQUIRED")
     owner = operations["_owner"](producer)
@@ -434,10 +359,7 @@ def actor_operations(
     binding: _EconomicBinding,
 ) -> tuple[object, ExecEngine, dict[str, FunctionType]] | None:
     """Fixed original protection actor path; never a settings/ENTRY role alias."""
-    _originals()
-    _risk_operation("protection_data_operation")("protection_cover_type")
     issuer = records_module._NATIVE_PAPER_PROTECTION_ISSUER
-    issuer.check()
     if type(binding.records) is not issuer.actor:
         return None
     actor = cast("NativePaperProtectionRecords", binding.records)
@@ -460,7 +382,6 @@ async def read_origin(
     deadline_ns: int,
 ) -> PaperProtectionOrigin:
     """Real same-Writer observation; the parent retained task must survive its waiter."""
-    _originals()
     source = binding.source
     origin, runtime_binding = source_module._economic_bound(source)
     owner = records_module._owned(binding.records)
@@ -490,15 +411,15 @@ async def read_origin(
                 )
             )
         if (
-            owner.repository._capture_root() is not root
-            or owner.repository.machine_snapshot() is not machine
+            not same_financial_root(owner.repository._capture_root(), root)
+            or owner.repository.machine_snapshot() != machine
             or type(result) is not PaperProtectionOrigin
             or result.current_publication_id != machine.publication_id
             or origin.clock.monotonic_ns() >= deadline_ns
             or caller in binding.revoked
         ):
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_READ_RETURN_CHANGED")
-        _ORIGINS[id(result)] = result, binding, caller
+        binding.origins[caller] = result
         return result
     finally:
         # Actual queue barrier, even on cancellation; parent never cancels this
@@ -514,7 +435,6 @@ def require_protection_envelope(
     request: AlgoRequest | OrderRequest | CancelRequest,
     deadline_ns: int,
 ) -> None:
-    _originals()
     operation = source_module._economic_operation_current(source, venue)
     stage = operation.protection
     if type(stage) is not _ProtectionStage:
@@ -541,7 +461,6 @@ def protection_in_task(
     request: AlgoRequest | OrderRequest | CancelRequest,
     deadline_ns: int,
 ) -> bool:
-    _originals()
     economic = select_economic(source)
     task = asyncio.current_task()
     operation = None if economic is None or task is None else economic.operations.get(task)
@@ -608,7 +527,6 @@ def protection_order_data(
 
 
 def transition_operation(operation: _EconomicOperation) -> str:
-    _originals()
     if type(operation.protection) is not _ProtectionStage:
         raise InvalidCommit("PAPER_PROTECTION_ISSUED_STAGE_REQUIRED")
     request = operation.request
@@ -642,7 +560,6 @@ def check_economic_stage(source: NativePaperFinancialSource, operation: _Economi
 
 
 async def dispatch_economic(operation: _EconomicOperation) -> object:
-    _originals()
     stage = operation.protection
     if type(stage) is not _ProtectionStage:
         raise InvalidCommit("PAPER_PROTECTION_ISSUED_STAGE_REQUIRED")
@@ -659,11 +576,7 @@ async def dispatch_economic(operation: _EconomicOperation) -> object:
         "CANCEL_ALGO": WriteOperation.ALGO_CANCEL,
         "CANCEL_ORDER": WriteOperation.ORDER_CANCEL,
     }[transition_operation(operation)]
-    source_module._declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
-    original = source_module._economic_dispatch_originals()["_write"]
-    return await original(
-        venue, selected, operation.token, operation.request, operation.deadline_ns
-    )
+    return await _dispatch_write(venue, selected, token, request, operation.deadline_ns)
 
 
 def check_core_data(
@@ -671,7 +584,6 @@ def check_core_data(
     operation: _EconomicOperation,
     transition: PaperTransition,
 ) -> None:
-    _originals()
     request = operation.request
     token = operation.token
     if type(token) is not DispatchToken:
@@ -757,9 +669,7 @@ def _retain_protection_operation(
     retained = runtime_binding.loop.create_task(source._run_economic(operation, ready))
     operation.phase.task = retained
     operation.binding.operations[retained] = operation
-    witness = tuple(getattr(operation, name) for name in source_module._ECONOMIC_OPERATION_FIELDS)
-    operation.binding.issued[id(operation)] = operation, witness
-    source_module._ECONOMIC_ORIGINS[operation] = witness
+    operation.binding.issued[id(operation)] = operation, ()
     ready.set()
     return retained
 
@@ -769,7 +679,6 @@ async def _observe_protection_operation(
 ) -> VenueResult[VenueAlgo | VenueOrder]:
     try:
         outcome = await asyncio.shield(retained)
-        _originals()
     except BaseException:
         operation.phase.revoked = True
         raise
@@ -789,7 +698,6 @@ async def submit_protection(
     deadline_ns: int,
 ) -> VenueResult[VenueAlgo | VenueOrder]:
     """Actual TX2 handoff into the original retained economic transaction worker."""
-    _originals()
     origin, runtime_binding = source_module._economic_bound(source)
     economic = select_economic(source)
     if economic is None or economic.venue is not venue:
@@ -820,7 +728,6 @@ async def submit_protection(
     records_module.check_reducing_dispatch(record, request, stage.origin)
     if dict(lease.entries).get(record.key) != canonical_bytes(record.body()):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_TX1_TASK_REQUIRED")
-    originals = source_module._economic_dispatch_originals()
     verb = (
         WriteOperation.ALGO_NEW
         if isinstance(request, AlgoRequest)
@@ -835,9 +742,9 @@ async def submit_protection(
         )
     )
     row = engine._row(verb, record.scope.segment)
-    if originals["_bind"](verb, row, request, record, venue, engine._boot_id) != request:
+    if _bind(verb, row, request, record, venue, engine._boot_id) != request:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_BINDING_CHANGED")
-    _handoff, sign = originals["send_window"](record, engine.bounds)
+    _handoff, sign = send_window(record, engine.bounds)
     deadline = min(deadline_ns, sign, stage.deadline_ns)
     if record.key.purpose is DispatchPurpose.PROTECT_STOP:
         deadline = min(
@@ -904,24 +811,18 @@ async def begin_stage(
     deadline_ns: int,
     verify_deadline_ms: int,
 ) -> _ProtectionStage:
-    _originals()
     caller = asyncio.current_task()
-    witness = _ORIGINS.get(id(origin))
     if (
         caller is None
-        or witness is None
-        or witness[0] is not origin
-        or witness[1] is not binding
-        or witness[2] is not caller
+        or binding.origins.get(caller) != origin
         or binding.stages
         or desk._checkpoint_owner is not binding.records
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OBSERVED_ORIGIN_REQUIRED")
     _require_receiver_idle(binding.source)
     stage = _ProtectionStage(binding, caller, origin, deadline_ns, None, desk)
-    _STAGES[id(stage)] = stage, binding, caller, origin, deadline_ns, desk, None
     binding.stages[caller] = stage
-    del _ORIGINS[id(origin)]
+    del binding.origins[caller]
     paper = source_module._paper(source_module._CHECK_SOURCE(binding.source).bound[0])
     method = source_module._economic_store_method(paper, "_read_native_protection_checkpoint")
     previous = await paper.owner.run(
@@ -984,9 +885,6 @@ async def checkpoint_protection(
     capture = _Checkpoint(
         stage, image, payload, canonical_bytes(payload), owner.repository._capture_root(), current
     )
-    _CHECKPOINTS[capture] = tuple(
-        getattr(capture, name) for name in _Checkpoint.__dataclass_fields__
-    )
     method = source_module._economic_store_method(paper, "_publish_native_protection_checkpoint")
     try:
         result = await paper.owner.run(lambda writer: method(paper, writer, capture))
@@ -994,21 +892,16 @@ async def checkpoint_protection(
             raise InvalidCommit("PAPER_PROTECTION_ACTUAL_CHECKPOINT_RETURN_REQUIRED")
     finally:
         await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
-        _CHECKPOINTS.pop(capture, None)
+        capture.active[0] = False
 
 
 def require_protection_checkpoint(
     source: NativePaperFinancialSource, captured: object, writer: WriterConnection
 ) -> dict[str, Any]:
-    _originals()
     if type(captured) is not _Checkpoint:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CHECKPOINT_CAPTURE_REQUIRED")
-    witness = _CHECKPOINTS.get(captured)
-    if witness is None or any(
-        getattr(captured, name) is not value
-        for name, value in zip(_Checkpoint.__dataclass_fields__, witness, strict=True)
-    ):
-        raise InvalidCommit("PAPER_PROTECTION_CHECKPOINT_CAPTURE_CHANGED")
+    if not captured.active[0]:
+        raise InvalidCommit("PAPER_PROTECTION_CHECKPOINT_RETIRED")
     stage = captured.stage
     _stage_current(stage)
     owner = records_module._cleanup_owned(stage.binding.records)
@@ -1016,8 +909,8 @@ def require_protection_checkpoint(
     if (
         stage.binding.source is not source
         or not paper.owner.audit_connection_is_owned(writer)
-        or owner.repository._capture_root() is not captured.root
-        or owner.repository.machine_snapshot() is not captured.machine
+        or not same_financial_root(owner.repository._capture_root(), captured.root)
+        or owner.repository.machine_snapshot() != captured.machine
         or stage.cover is None
         or records_module.cover_bytes(stage.cover) != captured.image
         or canonical_bytes(captured.payload) != captured.payload_bytes
@@ -1054,7 +947,6 @@ async def _market_origin(
     binding: _ProtectionBinding, captured: object
 ) -> tuple[PaperProtectionOrigin, ProtectionCheckpointDeliveryData]:
     """The existing retained read lifetime, with a genuine reception-owned deadline."""
-    _originals()
     source = binding.source
     origin, runtime_binding = source_module._economic_bound(source)
     owner = records_module._owned(binding.records)
@@ -1086,8 +978,8 @@ async def _market_origin(
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_MARKET_DELIVERY_REQUIRED")
         observed, data = result
         if (
-            owner.repository._capture_root() is not root
-            or owner.repository.machine_snapshot() is not machine
+            not same_financial_root(owner.repository._capture_root(), root)
+            or owner.repository.machine_snapshot() != machine
             or observed.current_publication_id != machine.publication_id
             or data.delivery is not captured
             or data.scope != binding.economic.venue.scope
@@ -1095,7 +987,7 @@ async def _market_origin(
             or caller in binding.revoked
         ):
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_MARKET_RETURN_CHANGED")
-        _ORIGINS[id(observed)] = observed, binding, caller
+        binding.origins[caller] = observed
         return observed, data
     finally:
         await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
@@ -1119,21 +1011,6 @@ async def begin_market_stage(
         verify_deadline_ms=verify_deadline_ms,
     )
     stage.delivery = data
-    _STAGES[id(stage)] = (
-        stage,
-        binding,
-        stage.caller,
-        observed,
-        stage.deadline_ns,
-        desk,
-        data,
-        data.delivery,
-        data.scope,
-        data.saved,
-        data.event_ordinal,
-        data.received_event_json,
-        data.deadline_ns,
-    )
     _stage_current(stage)
     event: AlgoEvent | OrderEvent = TypeAdapter(AlgoEvent | OrderEvent).validate_json(
         data.received_event_json, strict=True
@@ -1222,9 +1099,6 @@ async def finish_market_stage(stage: _ProtectionStage, captured: object) -> None
         current,
         data,
     )
-    _CHECKPOINTS[capture] = tuple(
-        getattr(capture, name) for name in _Checkpoint.__dataclass_fields__
-    )
     method = source_module._economic_store_method(paper, "_publish_native_protection_checkpoint")
     try:
         result = await paper.owner.run(lambda writer: method(paper, writer, capture))
@@ -1232,7 +1106,7 @@ async def finish_market_stage(stage: _ProtectionStage, captured: object) -> None
             raise InvalidCommit("PAPER_PROTECTION_ACTUAL_CHECKPOINT_RETURN_REQUIRED")
     finally:
         await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
-        _CHECKPOINTS.pop(capture, None)
+        capture.active[0] = False
 
 
 def prepare_request(stage: _ProtectionStage, request: object) -> None:
@@ -1248,7 +1122,6 @@ def prepare_request(stage: _ProtectionStage, request: object) -> None:
 
 def retain_outcome(operation: _EconomicOperation, result: object) -> None:
     """Retain the actual installed Source FULL, including an uncertain observed reply."""
-    _originals()
     stage = operation.protection
     if type(stage) is not _ProtectionStage or type(operation.record) is not DispatchRecord:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_OPERATION_REQUIRED")
@@ -1285,29 +1158,14 @@ def retain_outcome(operation: _EconomicOperation, result: object) -> None:
             ).decode("ascii"),
         }
     ).decode("ascii")
-    proof = _ProtectionOutcome(stage, operation.record, saved, payload)
-    _OUTCOMES[proof] = (stage, operation.record, saved, payload, operation, result, receipt)
+    proof = _ProtectionOutcome(stage, operation.record, saved, payload, result)
     stage.outcome = proof
 
 
 def outcome_payload(records: NativePaperProtectionRecords, proof: object) -> str:
-    _originals()
     if type(proof) is not _ProtectionOutcome:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_PROOF_REQUIRED")
-    witness = _OUTCOMES.get(proof)
-    if (
-        witness is None
-        or any(
-            getattr(proof, name) is not value
-            for name, value in zip(
-                ("stage", "record", "saved", "payload"),
-                witness[:4],
-                strict=True,
-            )
-        )
-        or proof.stage.binding.records is not records
-        or proof.stage.outcome is not proof
-    ):
+    if proof.stage.binding.records is not records or proof.stage.outcome is not proof:
         raise InvalidCommit("PAPER_PROTECTION_ACTUAL_OUTCOME_PROOF_CHANGED")
     _stage_current(proof.stage)
     return proof.payload
@@ -1316,12 +1174,10 @@ def outcome_payload(records: NativePaperProtectionRecords, proof: object) -> str
 async def finish_dispatch(stage: _ProtectionStage, report: object) -> None:
     _stage_current(stage)
     if stage.outcome is not None:
-        witness = _OUTCOMES.get(stage.outcome)
         if (
             type(report) is not SystemReport
-            or witness is None
             or report.key != stage.outcome.record.key
-            or report.result is not witness[5]
+            or report.result is not stage.outcome.result
         ):
             raise InvalidCommit("PAPER_PROTECTION_ACTUAL_REPORT_RESULT_CHANGED")
         await stage.binding.records.record_outcome()
@@ -1337,8 +1193,6 @@ def retire_request(stage: _ProtectionStage) -> None:
     ):
         stage.revoked = True
         return
-    if stage.outcome is not None:
-        _OUTCOMES.pop(stage.outcome, None)
     stage.outcome = None
     stage.request = None
 
@@ -1365,16 +1219,13 @@ async def retire_stage(binding: _ProtectionBinding, stage: _ProtectionStage | No
     if stage is not None:
         retire_request(stage)
         binding.stages.pop(stage.caller, None)
-        _STAGES.pop(id(stage), None)
     # Only this retained caller's unused loan retires, after the physical barrier.
     # A different task/binding can never clear another operation's issued origin.
-    for key, (_origin, original_binding, original_caller) in tuple(_ORIGINS.items()):
-        if original_binding is binding and original_caller is caller:
-            del _ORIGINS[key]
+    if caller is not None:
+        binding.origins.pop(caller, None)
 
 
 def revoke(binding: _ProtectionBinding, task: asyncio.Task[object]) -> None:
-    _originals()
     binding.revoked.add(task)
     stage = binding.stages.get(task)
     if stage is not None:
@@ -1384,14 +1235,13 @@ def revoke(binding: _ProtectionBinding, task: asyncio.Task[object]) -> None:
 
 
 async def quiesce(source: NativePaperFinancialSource) -> None:
-    _originals()
     for binding in tuple(_BINDINGS.get(source, {}).values()):
         binding.closing = True
         stages = tuple(
             dict.fromkeys(
                 (
                     *binding.stages,
-                    *(caller for _origin, owner, caller in _ORIGINS.values() if owner is binding),
+                    *binding.origins,
                     *(
                         task
                         for task, entry in _PENDING.get(source, {}).items()
@@ -1408,7 +1258,7 @@ async def quiesce(source: NativePaperFinancialSource) -> None:
             binding.stages
             or binding.economic.operations
             or binding.economic.issued
-            or any(owner is binding for _origin, owner, _caller in _ORIGINS.values())
+            or binding.origins
         ):
             raise InvalidCommit("PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT")
         binding.prices.close()
@@ -1416,11 +1266,10 @@ async def quiesce(source: NativePaperFinancialSource) -> None:
 
 
 def has_pending(source: NativePaperFinancialSource) -> bool:
-    _originals()
     source_module._CHECK_SOURCE(source, allow_closed=True)
     return bool(_PENDING.get(source)) or any(
         binding.stages
-        or any(owner is binding for _origin, owner, _caller in _ORIGINS.values())
+        or binding.origins
         or binding.economic.operations
         or binding.economic.issued
         or records_module._retiring_owned(binding.records).state.captures
@@ -1429,7 +1278,6 @@ def has_pending(source: NativePaperFinancialSource) -> bool:
 
 
 def close_pending(source: NativePaperFinancialSource) -> bool:
-    _originals()
     for binding in _BINDINGS.get(source, {}).values():
         binding.closing = True
         for task in tuple(binding.stages):
@@ -1451,7 +1299,6 @@ _RECEIVER_QUERIES: dict[object, _ReceiverQuery] = {}
 
 
 def _receiver_loan(scope: _ReceiverQuery) -> _PrimaryReadLoan:
-    _originals()
     if type(scope) is not _ReceiverQuery:
         raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
     source_module._CHECK_SOURCE(scope.source, allow_closed=True)
@@ -1468,7 +1315,6 @@ def _receiver_current(scope: _ReceiverQuery) -> _PrimaryReadLoan:
 
 
 def _require_receiver_idle(source: NativePaperFinancialSource) -> None:
-    _originals()
     source_module._CHECK_SOURCE(source)
     if source_module.NativePaperFinancialSource.primary_stage_active(source):
         raise InvalidCommit("PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE")
@@ -1476,7 +1322,6 @@ def _require_receiver_idle(source: NativePaperFinancialSource) -> None:
 
 def receiver_reads(source: NativePaperFinancialSource, captured: object) -> ProtectionReads:
     """Only the existing Source's genuine task-bound one-query loan opens this role."""
-    _originals()
     source_module._CHECK_SOURCE(source)
     loan, _key = source_module.NativePaperFinancialSource._require_primary_read_loan(
         source, captured
@@ -1518,7 +1363,6 @@ def _query_saved(scope: _ProtectionStage | _ReceiverQuery, saved: object) -> Non
 
 
 def _query_scope_retire(scope: _ReceiverQuery) -> None:
-    _originals()
     if _RECEIVER_QUERIES.get(scope.loan) is not scope or scope.reads != 1:
         raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")
     del _RECEIVER_QUERIES[scope.loan]
@@ -1598,7 +1442,6 @@ class ProtectionReads:
 
     @property
     def scope(self) -> VenueScope:
-        _READS_SURFACE.check()
         binding = self._binding
         if type(binding) is _ReceiverQuery:
             return _receiver_current(binding).venue.scope
@@ -1723,18 +1566,14 @@ class ProtectionReads:
     async def _read(
         self, name: str, args: tuple[object, ...], deadline_ns: int, **kwargs: int | None
     ) -> object:
-        _originals()
-        _READS_SURFACE.check()
         stage, source, venue, deadline = _read_scope(self._binding, name, args, deadline_ns, kwargs)
-        source_module._declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
-        methods = dict(_NATIVE_FLAT_VENUE_DECLARATION[1])
-        operation = methods.get(name)
-        if type(operation) is not FunctionType or stage.reads:
+        operation = getattr(venue, name)
+        if stage.reads:
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_METHOD_REQUIRED")
         _query_enter(stage)
         failure: BaseException | None = None
         try:
-            result = await operation(venue, *args, deadline_ns=deadline, **kwargs)
+            result = await operation(*args, deadline_ns=deadline, **kwargs)
             _query_result(source, stage, result)
         except BaseException as error:
             failure = error
@@ -1748,7 +1587,6 @@ class ProtectionReads:
 def query_current(
     source: NativePaperFinancialSource, venue: PaperVenue
 ) -> _ProtectionStage | _ReceiverQuery | None:
-    _originals()
     source_module._CHECK_SOURCE(source)
     loan = source_module.NativePaperFinancialSource.primary_read_loan(source, venue)
     if loan is not None:
@@ -1795,8 +1633,8 @@ async def query_latest(source: NativePaperFinancialSource, venue: PaperVenue) ->
     _query_scope_current(stage)
     if (
         result is None
-        or repository._capture_root() is not before
-        or repository.machine_snapshot() is not machine
+        or not same_financial_root(repository._capture_root(), before)
+        or repository.machine_snapshot() != machine
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_SAVED_REQUIRED")
     return result
@@ -1819,60 +1657,7 @@ async def query_install(
             ):
                 raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_INSTALL_REQUIRED")
             _query_saved(stage, saved)
-            source_module._declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
             venue._install(saved)
 
     await paper.owner.run(install)
     _query_scope_current(stage)
-
-
-def _originals() -> None:
-    for name, operation, code, namespace in _FUNCTIONS:
-        if (
-            globals().get(name) is not operation
-            or operation.__code__ is not code
-            or operation.__globals__ is not namespace
-        ):
-            raise InvalidCommit("PAPER_PROTECTION_SOURCE_DEFINITION_CHANGED")
-    for kind, surface in _SURFACES:
-        if globals().get(kind.__name__) is not kind:
-            raise InvalidCommit("PAPER_PROTECTION_SOURCE_HOLDER_CHANGED")
-        surface.check()
-
-
-_STAGE_SURFACE = _surface(_ProtectionStage)
-_READS_SURFACE = _surface(ProtectionReads)
-_SURFACES = tuple(
-    (
-        kind,
-        _surface(
-            kind,
-            ("__pydantic_core_schema__", "__pydantic_validator__", "__pydantic_serializer__")
-            if kind in (AlgoEvent, OrderEvent)
-            else (),
-        ),
-    )
-    for kind in (
-        _ProtectionPlanOwners,
-        _ProtectionBinding,
-        _ProtectionStage,
-        _ReceiverQuery,
-        _Checkpoint,
-        _ProtectionOutcome,
-        ProtectionReads,
-        ProtectionCheckpointDeliveryData,
-        TypeAdapter,
-        nullcontext,
-        AlgoEvent,
-        OrderEvent,
-        Ownership,
-    )
-)
-_FUNCTIONS = tuple(
-    (name, value, value.__code__, value.__globals__)
-    for name, value in tuple(globals().items())
-    if type(value) is FunctionType and value.__globals__ is globals()
-)
-
-# One defining EOF declaration: consumers cannot register a replacement helper.
-_PROTECTION_SOURCE_DECLARED = source_module._DECLARE_PROTECTION_SOURCE()

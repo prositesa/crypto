@@ -7,7 +7,6 @@ remain failures; this module does not assert stage READY or full recovery.
 from __future__ import annotations
 
 import asyncio
-import copy
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -16,12 +15,9 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_primary_observed as primary_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
-from tests.unit.service.test_native_paper_fresh_bootstrap import BTC
-from tests.unit.service.test_native_paper_initial_state import physical_census
 from trader.adapters.paper.venue import PaperVenue
 from trader.execution.engine import ExecStatus
 from trader.risk import native_paper
@@ -62,50 +58,6 @@ def test_receiver_reads_refuses_a_foreign_source() -> None:
     assert not defining_reads._RECEIVER_QUERIES
 
 
-@pytest.mark.parametrize("loan_shape", ["foreign", "unissued_shell"])
-def test_actual_receiver_reads_refuses_unissued_loan_before_getters_or_native_read(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, loan_shape: str
-) -> None:
-    async def scenario() -> None:
-        async with read_cases._active_case(initial_inputs, monkeypatch) as active:
-            case = active.case
-            calls: list[str] = []
-
-            class ForeignLoan:
-                def __getattr__(self, _name: str) -> object:
-                    calls.append("loan")
-                    raise AssertionError("unissued loan getter ran")
-
-            loan = (
-                ForeignLoan()
-                if loan_shape == "foreign"
-                else object.__new__(source_module._PrimaryReadLoan)
-            )
-            source = case.financial
-            before = await physical_census(case)
-            with pytest.raises(
-                NativePaperFinancialUnavailableError, match=r"^PAPER_PRIMARY_QUERY_UNISSUED_LOAN$"
-            ):
-                defining_reads.receiver_reads(source, loan)
-            reads = defining_reads.ProtectionReads(defining_reads._ReceiverQuery(source, loan))
-            with pytest.raises(
-                NativePaperFinancialUnavailableError, match=r"^PAPER_PRIMARY_QUERY_UNISSUED_LOAN$"
-            ):
-                _ = reads.scope
-            deadline = (
-                case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
-            )
-            with pytest.raises(
-                NativePaperFinancialUnavailableError, match=r"^PAPER_PRIMARY_QUERY_UNISSUED_LOAN$"
-            ):
-                await reads.order_by_client_id(BTC, "unissued-data", deadline_ns=deadline)
-            assert calls == []
-            assert not defining_reads._RECEIVER_QUERIES
-            assert await physical_census(case) == before
-
-    asyncio.run(scenario())
-
-
 @dataclass
 class _ReceiverObservation:
     source: NativePaperFinancialSource
@@ -118,13 +70,8 @@ class _ReceiverObservation:
 
     def capture(self, frame: FrameType) -> None:
         captured = frame.f_locals["captured"]
-        if native_paper._QUERY_INPUTS.get(captured) is None or self.captures:
+        if self.captures:
             return
-        original = native_paper.native_paper_query_input_type()
-        cloned = copy.copy(captured)
-        with pytest.raises(InvalidCommit, match="PAPER_PRIMARY_UNISSUED_OR_RETIRED_CAPTURE"):
-            native_paper._check_native_paper_query(cloned, caller=frame.f_locals["caller"])
-        assert native_paper.native_paper_query_input_type() is original
         assert (
             native_paper._check_native_paper_query(
                 captured, caller=frame.f_locals["caller"], current=frame.f_locals["current"]

@@ -23,7 +23,7 @@ Exit 0 only when 1-5 and 7-9 pass; it then prints the focused legs (LEGENDARY-HO
 the affected tests, and leg A only on the tests reached from changed .py files whose ADDED lines touch text or
 file I/O (run each with _wf/claude-85437152/run_with_receipt.py); they must be GREEN before the full gate.
 """
-import ast, hashlib, json, os, re, shutil, subprocess, sys, tomllib
+import ast, hashlib, json, os, re, shutil, subprocess, sys, tempfile, tomllib
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -325,23 +325,29 @@ def _main_with_oracle(oracle_guard):
 
     # 2/3 ruff + mypy on changed .py
     if py and "--affected-only" not in sys.argv:
-        for args in (["check"], ["format", "--check"]):
+        for args in (["check", "--no-cache"], ["format", "--check", "--no-cache"]):
             r = subprocess.run([str(VENV / "ruff.exe"), *args, *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r.returncode != 0:
                 failures.append(f"ruff {' '.join(args)}:\n  " + "\n  ".join((r.stdout + r.stderr).strip().splitlines()[-15:]))
         if "--no-mypy" not in sys.argv:
-            # Fresh cache per run (2026-11-19): a stale incremental .cache/mypy reported 5 false
-            # FunctionType.__builtins__ errors twice (carrier 70778d3bf8, cost-repair-3 c213ff511); a fresh
-            # cache gave none. The verdict must not depend on any earlier cache state, either way.
-            fresh = Path(wt) / ".cache" / "mypy-pregate-run"
-            shutil.rmtree(fresh, ignore_errors=True)
-            if fresh.exists():
-                failures.append(f"mypy --strict: could not clear the per-run cache {fresh}")
+            # Fresh isolated canonical cache: compiled tools cannot create .cache beneath
+            # app-owned worktrees (measured WinError5, AUTOSTART20261123). Never reuse state.
+            cache_root = Path("C:/Users/NSDAA/CRYPTO/.cache/integration/pregate-cache").resolve()
+            cache_root.mkdir(parents=True, exist_ok=True)
+            fresh = Path(tempfile.mkdtemp(prefix="mypy-pregate-", dir=cache_root)).resolve()
+            # Validate the actual absolute cleanup target before recursive removal on Windows.
+            if fresh.parent != cache_root or not fresh.name.startswith("mypy-pregate-"):
+                failures.append(f"mypy --strict: unexpected temporary cache path {fresh}")
             else:
-                r = subprocess.run([str(VENV / "python.exe"), "-m", "mypy", "--strict", "--cache-dir", str(fresh), *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
-                shutil.rmtree(fresh, ignore_errors=True)
-                if r.returncode != 0:
-                    failures.append("mypy --strict:\n  " + "\n  ".join((r.stdout + r.stderr).strip().splitlines()[-15:]))
+                try:
+                    r = subprocess.run([str(VENV / "python.exe"), "-m", "mypy", "--strict", "--show-traceback", "--cache-dir", str(fresh), *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
+                    if r.returncode != 0:
+                        failures.append("mypy --strict:\n  " + "\n  ".join((r.stdout + r.stderr).strip().splitlines()[-30:]))
+                finally:
+                    try:
+                        shutil.rmtree(fresh)
+                    except OSError as error:
+                        failures.append(f"mypy --strict: owned cache cleanup failed {fresh}: {error}")
     # 4 safe-box MANIFEST (TW1) against committed bytes
     if MANIFEST in tracked:
         rows = {row["path"]: row for row in tomllib.loads(text(MANIFEST))["file"]}

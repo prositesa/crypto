@@ -1,0 +1,62 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-codex\\newfail-6c383c93",
+ "label": "NATIVE-NEWFAIL-6c383c93-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "NATIVE-NEWFAIL-6c383c93-B",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+  "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore"
+ ],
+ "before": {
+  "utc": "2026-11-23T16:13:25Z",
+  "head": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+  "tree": "4e475debd6cd65231b158d3ff015e512c3d6f68b",
+  "status_porcelain": [],
+  "tracked_files": 2631,
+  "tracked_index_sha256": "b01885698eff95e9bd867a022f285c1a387660f12573ac07eee8da628a74a18a"
+ },
+ "after": {
+  "utc": "2026-11-23T16:21:10Z",
+  "head": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+  "tree": "4e475debd6cd65231b158d3ff015e512c3d6f68b",
+  "status_porcelain": [],
+  "tracked_files": 2631,
+  "tracked_index_sha256": "b01885698eff95e9bd867a022f285c1a387660f12573ac07eee8da628a74a18a"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+  "  - new pytest failed in leg B: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "  - new pytest failed in leg B: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "  - new pytest failed in leg B: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - new pytest failed in leg B: tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+  "RED NATIVE-NEWFAIL-6c383c93-B: router pytest-B: 14 strict finding(s); pytest-B {'failed': 14, 'passed': 1}; .cache/linux-gate/NATIVE-NEWFAIL-6c383c93-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

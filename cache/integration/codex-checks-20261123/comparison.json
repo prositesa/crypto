@@ -1,0 +1,537 @@
+{
+  "utc": "2026-11-23T16:23:16.191240+00:00",
+  "current_x86": {
+    "label": "PRE-SYSINC-6c383c93-B",
+    "head": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+    "scope": {
+      "base": "f10b4f55d7",
+      "delta": true,
+      "required": [
+        "tests/architecture",
+        "tests/unit/paper",
+        "tests/unit/service/test_default_paper_execution.py",
+        "tests/unit/service/test_default_paper_full_path.py",
+        "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+        "tests/unit/service/test_native_paper_initial_port_custody.py",
+        "tests/unit/service/test_native_paper_initial_state.py",
+        "tests/unit/service/test_native_paper_inputs.py",
+        "tests/unit/service/test_native_paper_market_refresh.py",
+        "tests/unit/service/test_native_paper_nonflat_recovery.py",
+        "tests/unit/service/test_native_paper_operating_recovery.py",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+        "tests/unit/service/test_native_paper_primary_observed.py",
+        "tests/unit/service/test_native_paper_query_lifecycle.py",
+        "tests/unit/service/test_native_paper_read_data.py",
+        "tests/unit/service/test_native_paper_read_deadline.py",
+        "tests/unit/service/test_native_paper_receiver_reads.py",
+        "tests/unit/service/test_native_paper_service.py",
+        "tests/unit/service/test_native_paper_system_journal.py",
+        "tests/unit/service/test_native_paper_system_settings.py",
+        "tests/unit/service/test_paper_clock.py",
+        "tests/unit/service/test_paper_profiles.py",
+        "tests/unit/service/test_paper_runtime.py",
+        "tests/unit/store/test_e4_paper.py",
+        "tests/unit/store/test_journal_incremental_after_own_full.py",
+        "tests/unit/store/test_native_paper_flat_root.py",
+        "tests/unit/store/test_paper_commit_admission_placement.py",
+        "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+        "tests/unit/store/test_paper_primary_effect_index.py",
+        "tests/unit/store/test_paper_startup_repository.py",
+        "tests/unit/store/test_system_incremental_after_own_full.py"
+      ]
+    },
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "outcomes": {
+      "failed": 91,
+      "passed": 2213
+    },
+    "failures": {
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract": {
+        "class": "E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"tra",
+        "fingerprint": "b7a7b46dc3c75da797294e840b4789e741b933be3dd76bed86f2a8202bc77347"
+      },
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src": {
+        "class": "E   AssertionError: assert ['src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level', 'src/trader/admin/ctl/virtual_account.py:N [HYG-1] Raise at module level', 'src/t",
+        "fingerprint": "e2e7585f4f2ae82fdfbc3aa69614c5482b9e42bab8a86b9c999481a9fb880be5"
+      },
+      "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows": {
+        "class": "E   AssertionError: assert [('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_mo",
+        "fingerprint": "2edaccac45e82068c0102cf24ca17c9ff783ebba6e214bbcfed34dc5e229c36d"
+      },
+      "tests/unit/paper/test_financial_schema_adapters.py::test_proxy_policy_builds_only_required_final_root_adapter": {
+        "class": "E   AssertionError: assert [typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)], typing.Annotated[tuple[trader_domain.paper_financial.PaperPool",
+        "fingerprint": "32bd960abcb25fe74e2c8d6f6b32984e3774810f08de5f0f103c13ba77ec7b3f"
+      },
+      "tests/unit/paper/test_financial_schema_adapters.py::test_original_final_strict_json_validation_runs_for_every_encode": {
+        "class": "E   AssertionError: assert typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)] is <class 'trader_domain.paper_financial.PaperFinancialPolicy'>",
+        "fingerprint": "67d48630624871f48a076e57db3cfd38a8683917caf76e129ac14293c92cd80b"
+      },
+      "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent": {
+        "class": "E   AssertionError: assert None is not None",
+        "fingerprint": "e9b7acf63d83bae244455426ac180a030ad38e32a80f6c5b302c0da10193dc37"
+      },
+      "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent": {
+        "class": "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED",
+        "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7"
+      },
+      "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it": {
+        "class": "E   RuntimeError: actual detached original MARKET failure",
+        "fingerprint": "964a7da70d75445d81e6ac5cfc4d436aad156a16dbc4f5ec776f4350a3b8e153"
+      },
+      "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset": {
+        "class": "TIMEOUT_CHAIN_REQUIRES_FIRST_FRAME",
+        "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1"
+      },
+      "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]": {
+        "class": "TIMEOUT_CHAIN_REQUIRES_FIRST_FRAME",
+        "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3"
+      },
+      "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]": {
+        "class": "TIMEOUT_CHAIN_REQUIRES_FIRST_FRAME",
+        "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3"
+      },
+      "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state": {
+        "class": "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED",
+        "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7"
+      },
+      "tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_issued_scope_after_preview_field_replacement": {
+        "class": "E   assert <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?> is None",
+        "fingerprint": "b6831bcb7561c9f7213c6defc301de1168c3ad0c92dea27f252ef0ed8b809731"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt": {
+        "class": "E   AssertionError: assert None is not None",
+        "fingerprint": "9101a3c269ed91be4cb268dfce83dc804925f9dec932187d24f71136784e1259"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier": {
+        "class": "E   AssertionError: assert None is not None",
+        "fingerprint": "f513b62f5d90b4faea0824e452ff7a95a4ab3654e3bfbd10dfa642de05c88d1d"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic": {
+        "class": "E   AssertionError: assert None is not None",
+        "fingerprint": "addbef7975b3fe9b26c38ab4fe3174295d2a9237ae6323bb9326e6211fa4358e"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores": {
+        "class": "E   assert _Root(head='b79f54b60555467b845163a11c0cab5193839852437791990c63b159d20281e3', books=mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(revision=1, states=(RiskState(book=<R",
+        "fingerprint": "a2a591f3660a3ac8d69405cdb6386555f718c0c6af30c8845d89888f54fbc2d6"
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary": {
+        "class": "FUNDING_CURRENT_PAIR_UNAVAILABLE",
+        "fingerprint": "56043bc9f623196985165958fe8f45f36d9915d09785a3c828c79349b43c4e31"
+      },
+      "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job": {
+        "class": "E   ValueError: Phase3 market verdict does not permit current Paper matching",
+        "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8"
+      },
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]": {
+        "class": "E   assert None is not None",
+        "fingerprint": "95fddecb0b883b4a6881be8c69b9b3dc736321489fc6dfc9b95621f329edd3df"
+      },
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "86cc854b704bd90ac1da0708df3a64bd16a742c15957ed6a53afc142f31140ef"
+      },
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]": {
+        "class": "PRIMARY_DECISION_NOT_APPROVED",
+        "fingerprint": "5e84872db43732675425d37485a7350eb641545b427e572a35d3b7a9950241e9"
+      },
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]": {
+        "class": "PRIMARY_DECISION_NOT_APPROVED",
+        "fingerprint": "5e84872db43732675425d37485a7350eb641545b427e572a35d3b7a9950241e9"
+      },
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]": {
+        "class": "PRIMARY_DECISION_NOT_APPROVED",
+        "fingerprint": "5e84872db43732675425d37485a7350eb641545b427e572a35d3b7a9950241e9"
+      },
+      "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt": {
+        "class": "E   AssertionError: assert MarkPriceTick(symbol='BTCUSDT', mark=Decimal('82786.24'), index=Decimal('82830.84'), next_funding_ms=1795444389755, event_ms=1795440858369, source=<DataS",
+        "fingerprint": "d060b12daa0f4d80108f6b48f447cdaf568b3ed1c98b1009529e1f1d6ffc8d4e"
+      },
+      "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "3633bc6752a80ee0d9ba28f44b33de32d589c3e64240effbbcbd74847f65245f"
+      },
+      "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "6e0f37f00924523cef0030a4ad753aba7eee9bed32907c73d3405a0816998b16"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "752ffe05dd1c39c4693327fc8ea020c1f69aedf53ec01fb8c7a2516be0f9d39e"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "538201a7853ecdcbada86cca9e87e5bded7e25891423bde316273f57489fa121"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "3c15a1a5e0f29eef6da543e4c4d34c8eade3b82df39f9a6a3204727938ca8ff4"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "53a72cef843ad7c819584ed47f0c100b0d4b149c05fd251d2e44fa08de878ed2"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "753c86f16e0cb6e2e041866b0e9870ae1142c22edeaa8a1c37f9955344eb0f31"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "021b156cb95991e4b97f84c015ead228599f490e326bbe2035d2944fc2cc89e1"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay": {
+        "class": "E   Failed: actual native history/quality unavailable; coverage_count=499; coverage_incomplete=False; coverage_gaps=0; required_days=30; http_pages=16; state=UNKNOWN; HANDLER_GENER",
+        "fingerprint": "cf126795cff20adab427b7911738a012b3c28938ca05b312a1c432eef954b02b"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_final_census_refuses_donated_reservation_roles_and_original_unknown_math": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "b589a639d9a52bcb8032e0310d8b41ebde3e71a277dfab653eb0900bcde1d75c"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "b1f4f575d4e88f048d815daad04410880c0117d2869b56bc9ea4c17db0b0e558"
+      },
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "2f269675cf10b819ccdeace4eed894576bfa61b9122792850488c45f22d9405c"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph": {
+        "class": "E   AssertionError: assert ['open_paper', 'load_native_flat_financial_source', '__init__'] == ['open_paper', 'load', '__init__']",
+        "fingerprint": "73fe6e8056ab85c34f4d6fe82a88d31afdf90900a6bacd46a3b8c84e49cbd457"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[store_open-cold]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "6922a4c9a6b05727cebf036dceb5142dcc86c470844c14ba768f7a56ce563487"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[store_open-bound]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "1313cad031edf31e8450d7f483f906a5f91bd0bb7b7f09d8a5d90d5bd064fd22"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[parts_property-cold]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "a6e24b9fc324092e666c92f3e72d2eb43288d57be25b0a63dabd791c16b91e72"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[parts_property-bound]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "f50f9e5fd409a8c4d63828e83ec56ead564cbf0efb3dd6e5f36714800c311d0a"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[wiring_wrapper-cold]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "d5704a546ba92fa351d6ff3ba8392266336570610d2d260129c2e7862789bec9"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[wiring_wrapper-bound]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "0da161a47f077d7098986e0374ee408627ad09dc564283f97e673f1724ec7149"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[generator_code-cold]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "d65ba6447ea9a3ce3b8506091551ceb1b8eed94ffa843bd714f93ebcab7f6fd2"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[generator_code-bound]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "04e305317459dc52a293899c3d32b760eb853a6f541a3e0e1635cc8cff0e862c"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-cold]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "c8490a3b5e9f7a5324a2425909c32cfd54e432f8e995aa9b0609eb6217beff48"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-bound]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "6e8ff24f8051c06cc2933d4c3617f5384af078524f19a12cac80351a19d03912"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-cold]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "eb176e57e1968321fd7440904d066c6f379b638183b881a9839ea6d3c27c86a5"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "b401d82d57ee67a853d200bc4f80b2fcc4d2a03fa988ad3b7767ba5901e945f8"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-cold]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "922a2374dff33f0bf2325be2412783497716f59bdc6c633f54b247f173686dde"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "e36bc8fe5102895da9a402b74ffd69ea8ab04ecf977fea0c0f9ef9419f47bb60"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-cold]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "a3a693cbd66de2c6091e2f7879b0d7d756c9fceaa754ea606d7b6b583554661b"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "7f4e3f2d151560ce52a1dfe69b379adc7a0ec22e342154f44a5d6b6d0a9d89b2"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-cold]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "468b23746516d141b0634f86b8ff4243d7e9c6dec501c9e60b57e12d77ad4d0b"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "7cdcef4aa24993f302ed7146b6fe44ddb76792080168b29cc423daabde15bcdc"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-cold]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "43c4c8bd43e76f3fc917c6eaddf0c7cb0e4ebb7e89e9e965985ebac08ad2ad30"
+      },
+      "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-bound]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "0a6bb4a9c5264a7a85e6f3a706317da7cc8ea0d8223922007e70f9d3472fb8af"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "65baf6b6321cbd112feada583abd85a27538e70f6aa59c667f654f9a6fddf239"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt": {
+        "class": "E   Failed: actual setting economic FULL was not reached",
+        "fingerprint": "6c1180f9f97cf9a697f0ce74a33ea5705592c3e3595e4bc67c6a98a79ba3e57a"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once": {
+        "class": "E   StopIteration",
+        "fingerprint": "9c3cb13e108d9e02329a052935550135f90849d19a7401b7dcff4a8165b7b179"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_context_originals_refuse_before_first_consumer_donor[closure]": {
+        "class": "E   AssertionError: Traceback (most recent call last):",
+        "fingerprint": "4ee5e208a2c7a8246869e7fd64db94f27206c6c408faab2cd22e65ce7b117591"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_property]": {
+        "class": "E   AssertionError: Traceback (most recent call last):",
+        "fingerprint": "80c01116c0f65a00c91e966eabbdeac0fbec49036a2a609bba99527a247df6cd"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_subclass]": {
+        "class": "E   AssertionError: Traceback (most recent call last):",
+        "fingerprint": "0d5551fbe7ec400fc14769c70bf8a384c519f1a571dfff2fe4fbd5ed260314c1"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_history]": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[missing_pair]": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_saved]": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]": {
+        "class": "E   Failed: actual native history/quality unavailable; coverage_count=499; coverage_incomplete=False; coverage_gaps=0; required_days=30; http_pages=14; state=FRESH; HANDLER_GENERAT",
+        "fingerprint": "7b8df8f20e720c4eafe92747f93d43bcbae66a21da404e5a9f18322e2f850008"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work": {
+        "class": "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[instance]": {
+        "class": "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34"
+      },
+      "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[class]": {
+        "class": "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34"
+      },
+      "tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[code]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "1b841d49ec564362d98acdeea3dd312f12986f4fde44474451454b944033b3a8"
+      },
+      "tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[getter]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "1cb15154af22d9a121d04edc2c8955045029a9aeb78f09b0c5a3369a1c3fcec2"
+      },
+      "tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[code]": {
+        "class": "E   AssertionError:",
+        "fingerprint": "b8bbea8bb994695344aa5e65ee7e49a425a786d84c7ccbe9696f28545d7271c9"
+      },
+      "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution": {
+        "class": "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "fingerprint": "43b8af17123f7d08df90a41a2ff67a9c42a12395af374e66a5ceec715b0dffac"
+      },
+      "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "37df5ef71ff867ecd4fa339c99d1643eb353ee09c58501e0ef014682ed899a84"
+      },
+      "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "f1d7d75c0cc32b223cfd5fc5ee1b53619c806e04818a3fb587011578706a28fc"
+      },
+      "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer]": {
+        "class": "E   AssertionError: ('', 'Traceback (most recent call last):",
+        "fingerprint": "69bde625f5de0a4672b8cc82dd734adc66aa9becf6c238e51a0e187b2e1ff499"
+      },
+      "tests/unit/service/test_paper_runtime.py::test_native_configuration_positive_diagnostic_profile": {
+        "class": "TIMEOUT_CHAIN_REQUIRES_FIRST_FRAME",
+        "fingerprint": "548af1cb1e4282240645ce2676c44fd5087f7e9599ed7cf39305121b328de86b"
+      },
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "607f6f6ef9bc826f16afe73367958e2b5aaf0530e7c1b07a6e732414a6fa26da"
+      },
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "8333adca3ccbaa8cf9d1eafa09d100178f402da637a5ca3f6efaf70f87faf1a4"
+      },
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "9d25f3ddcb2ae1bc78e0ab375e037ec1939f18307393bafe2c105cc5cc23b91b"
+      },
+      "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore": {
+        "class": "SETTING_NOT_SENT",
+        "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1"
+      }
+    },
+    "classes": {
+      "E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"tra": 1,
+      "E   AssertionError: assert ['src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level', 'src/trader/admin/ctl/virtual_account.py:N [HYG-1] Raise at module level', 'src/t": 1,
+      "E   AssertionError: assert [('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_mo": 1,
+      "E   AssertionError: assert [typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)], typing.Annotated[tuple[trader_domain.paper_financial.PaperPool": 1,
+      "E   AssertionError: assert typing.Annotated[str, Strict(strict=True), AfterValidator(func=<function _text at 0x?>)] is <class 'trader_domain.paper_financial.PaperFinancialPolicy'>": 1,
+      "E   AssertionError: assert None is not None": 4,
+      "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED": 2,
+      "E   RuntimeError: actual detached original MARKET failure": 1,
+      "TIMEOUT_CHAIN_REQUIRES_FIRST_FRAME": 4,
+      "E   assert <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?> is None": 1,
+      "SETTING_NOT_SENT": 12,
+      "E   assert _Root(head='b79f54b60555467b845163a11c0cab5193839852437791990c63b159d20281e3', books=mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(revision=1, states=(RiskState(book=<R": 1,
+      "FUNDING_CURRENT_PAIR_UNAVAILABLE": 1,
+      "E   ValueError: Phase3 market verdict does not permit current Paper matching": 1,
+      "E   assert None is not None": 1,
+      "STALE_MARKET_DATA_OR_CLOSED_GATE": 16,
+      "PRIMARY_DECISION_NOT_APPROVED": 3,
+      "E   AssertionError: assert MarkPriceTick(symbol='BTCUSDT', mark=Decimal('82786.24'), index=Decimal('82830.84'), next_funding_ms=1795444389755, event_ms=1795440858369, source=<DataS": 1,
+      "E   Failed: actual native history/quality unavailable; coverage_count=499; coverage_incomplete=False; coverage_gaps=0; required_days=30; http_pages=16; state=UNKNOWN; HANDLER_GENER": 1,
+      "E   AssertionError: assert ['open_paper', 'load_native_flat_financial_source', '__init__'] == ['open_paper', 'load', '__init__']": 1,
+      "E   AssertionError: ('', 'Traceback (most recent call last):": 25,
+      "E   Failed: actual setting economic FULL was not reached": 1,
+      "E   StopIteration": 1,
+      "E   AssertionError: Traceback (most recent call last):": 3,
+      "E   Failed: actual native history/quality unavailable; coverage_count=499; coverage_incomplete=False; coverage_gaps=0; required_days=30; http_pages=14; state=FRESH; HANDLER_GENERAT": 1,
+      "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED": 4,
+      "E   AssertionError:": 1
+    },
+    "receipt_sha256": "ba5c5757235e39bf900ea94c139fb677416b86d3d919a139f23f4c1fbd816428",
+    "raw_stdout_sha256": "002c848b65e52effd82fd4d515b46ea09b3dcbde11a3ecaa56b3a8e34ec5e101",
+    "native_complete": null
+  },
+  "native_pending": false,
+  "baseline_pending": true,
+  "classification": "First reported exception signature; not an inferred causal diagnosis",
+  "qualification": "Diagnostic comparison only; no phase, merge or full-gate acceptance",
+  "native": {
+    "label": "NATIVE-NEWFAIL-6c383c93-B",
+    "head": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "outcomes": {
+      "failed": 14,
+      "passed": 1
+    },
+    "failures": {
+      "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset": {
+        "class": "TIMEOUT_CHAIN_REQUIRES_FIRST_FRAME",
+        "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1"
+      },
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]": {
+        "class": "PRIMARY_DECISION_NOT_APPROVED",
+        "fingerprint": "5e84872db43732675425d37485a7350eb641545b427e572a35d3b7a9950241e9"
+      },
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]": {
+        "class": "PRIMARY_DECISION_NOT_APPROVED",
+        "fingerprint": "5e84872db43732675425d37485a7350eb641545b427e572a35d3b7a9950241e9"
+      },
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]": {
+        "class": "PRIMARY_DECISION_NOT_APPROVED",
+        "fingerprint": "5e84872db43732675425d37485a7350eb641545b427e572a35d3b7a9950241e9"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "e2377e39707df82c8b8dfa088602ebb84f6b2909828b63aa6953cf49962fc7e8"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "b45151d8639108095b4dfc48ec234bb8f0cb9813fd446586a41ee188291b7d5f"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "55605cadddecc5d0227726256619a5d5ff4a5986cea20f9ffe2573f2a42abe85"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "47bc45c980335f26bdf139e48f8681afd975b14e22737ed37611b66a6a6434a4"
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "b30841850e898b36dbef82f8b8ea442e0c3151c489d00640cea9749412ecf4c5"
+      },
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "8e1cf94b0e2d697eda00575bb12d5a018e74e5ec8896cfb56b412fa24de59409"
+      },
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "b32355d51bcda7b2be612899ce32680a3c518c73dfd87d8ae61046cdaf2ca6f6"
+      },
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "f4427185abd9df603eafa085b5fa03e3c059c075e4b5449b4a140caaffcc4719"
+      },
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]": {
+        "class": "STALE_MARKET_DATA_OR_CLOSED_GATE",
+        "fingerprint": "f404940168b1fab07dc93ca4c22394e9eaa8c8b5678b4dc746f99b58c2bbb7e9"
+      },
+      "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore": {
+        "class": "E   AssertionError: assert None is not None",
+        "fingerprint": "407a969512f917ccb2e28204ca892df7ffdebab8a2770f605301827abdfac3b2"
+      }
+    },
+    "classes": {
+      "TIMEOUT_CHAIN_REQUIRES_FIRST_FRAME": 1,
+      "PRIMARY_DECISION_NOT_APPROVED": 3,
+      "STALE_MARKET_DATA_OR_CLOSED_GATE": 9,
+      "E   AssertionError: assert None is not None": 1
+    },
+    "receipt_sha256": "c49ae6f086a1bdd81af706dd36e8c3d734d5406038c143dfd5135bac5c425dfe",
+    "raw_stdout_sha256": "a7b82e5d1d5069baa93ebf627a9618b696925db4239c9a5330b8db8175849ea8",
+    "native_complete": true
+  },
+  "native_cleanup": {
+    "run": "/data/test-runs/NATIVE-NEWFAIL-6c383c93-B-20261123T161424Z",
+    "stale_lock": "",
+    "swept": [],
+    "host": "root@172.31.0.3",
+    "removed": true
+  }
+}

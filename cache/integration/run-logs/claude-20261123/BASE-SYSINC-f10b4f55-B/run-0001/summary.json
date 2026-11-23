@@ -1,0 +1,41 @@
+{
+ "label": "BASE-SYSINC-f10b4f55-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 4",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through"
+ ],
+ "started_utc": "2026-11-23T15:57:08.253015+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 72780,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 72.5,
+   "tail": "{\"files\": 2631, \"directories\": 203, \"skipped\": 0}",
+   "files": 2631,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 4,
+   "seconds": 2.7,
+   "tail": "",
+   "report": {
+    "exit_status": 4,
+    "outcomes": {},
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

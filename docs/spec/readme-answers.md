@@ -2214,6 +2214,10 @@ User 2026-11-23, to the Cline assistant (Claude model) in VS Code, after it list
 
 User 2026-11-23, to Cline after the Phase 5 status list: «اشتغل وركز على مرحله 5 الى ان يكون رصيدك 198 دولار وقتها وقف واحفظ كل الشغل عشان يكملون بعدك» (work and focus on Phase 5 until your balance is 198 dollars; then stop and save all the work so the others continue after you). So Cline works only on Phase 5 items (the P5 path line closure, then the next Phase 5 exit items in HANDOFF order) and, at that budget point, commits and pushes everything, writes one 'TO CODEX / CLAUDE: CLINE STOPPED AT BUDGET' entry in HANDOFF naming every branch, running or queued run, measured cause and exact next step, and stops. Cline cannot read its own account balance from the tools it has; it therefore commits the state to HANDOFF after every step, so that whenever the user stops it at 198 dollars nothing is lost.
 
+## CLINE-HANDS-TO-CODEX-20261123
+
+User 2026-11-23, after Cline reported that it was stopped between messages and that its two last runs had finished: «سلم لكوديكس» (hand over to Codex). Cline stops working; Codex 01a187fc continues the P5 path line closure on claude/p5-path-merge from the HANDOFF entry 'TO CODEX 01a187fc: CLINE STOPS' under every existing rule (AGENTS.md 1c method, NO GUESSING, pre-gate, receipts, CLEAN AFTER EVERY RUN). Cline left no running job, container or worktree.
+
 ## CLEAN-AFTER-EVERY-RUN-20261123
 
 User 2026-11-23, after Claude listed and (on his «احذفها») deleted eight superseded Docker images: «كل حاويه تخلص لازم تنحذف من الراوتر والجهاز حطها بالقوانين مابي ملفات بالراوتر او الجهاز مالها داعي تاكد من ملفات اللابتوب الحين». Every container, image, frozen worktree, router run directory and temporary file that a run or task creates is removed when it ends, on the router and the laptop, after its receipt and logs are kept compactly in the canonical .cache. RouterOS files remain the user's act (the assistant lists them and gives exact commands); trader-vps is never touched. AGENTS.md section 4 'CLEAN AFTER EVERY RUN' carries the rule; the tools are to enforce it (META rule).

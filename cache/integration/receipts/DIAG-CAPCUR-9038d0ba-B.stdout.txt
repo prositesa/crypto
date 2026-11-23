@@ -1,0 +1,307 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt _
+src/trader/sys/service/retained_job.py:99: in collect
+    return await self._collect()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:86: in _collect
+    result = await asyncio.shield(bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_native_paper_system_journal.py:559: in _actual_setting_chain
+    yield _ActualSettingChain(original, records, engine, coordinator)
+tests/unit/service/test_native_paper_system_journal.py:775: in scenario
+    await operation  # Preserve an original pre-target failure.
+    ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:769: in prepare
+    await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+src/trader/sys/service/paper_settings.py:284: in prepare
+    outcome = await writer_kind.prepare(writer, target)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/settings_writes.py:179: in prepare
+    await self._write(target, WriteOperation.LEVERAGE, leverage)
+src/trader/execution/settings_writes.py:247: in _write
+    report = await self._writer.submit_system(
+src/trader/execution/engine.py:1279: in submit_system
+    return await self._submit_system(
+src/trader/execution/engine.py:1368: in _submit_system
+    return await self._system_handoff(operation, request, record)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:1438: in _system_handoff
+    observation = await dispatch(
+src/trader/execution/dispatch.py:295: in dispatch
+    else await claim_owner.claim_sent_async(record, deadline_ns=cutoff)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:679: in claim_sent_async
+    return await _SYSTEM_CLAIM(actor, record, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:519: in claim_sent_async
+    return await owner.repository.commit_system_async(capture)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:4870: in commit_system_async
+    result = await publisher._publish(work)  # noqa: SLF001 -- Original retained publication worker and physical reaper.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:983: in _publish
+    result = await self._observe(
+src/trader/sys/service/paper_runtime.py:870: in _observe
+    outcome = await self._job.collect(deadline_ns=deadline)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:98: in collect
+    async with asyncio.timeout(self._seconds(deadline_ns)):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_system_journal.py:748: in scenario
+    _actual_setting_chain(active, initial_inputs) as actual,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_system_journal.py:525: in _actual_setting_chain
+    async with actor_cases._controlled_manual_chain(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_order_records.py:2657: in _controlled_manual_chain
+    admission.close()
+src/trader/sys/service/paper_entry.py:207: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:237: in _owner
+    runtime, metadata, _storage, _clock, _wait, _pins, _publisher, _config = _runtime_capture(
+src/trader/risk/paper_prepared.py:1828: in _runtime_capture
+    runtime_metadata.started(runtime)
+src/trader/sys/service/paper_runtime.py:548: in require_started_repository
+    self.require_current_metadata()
+src/trader/sys/service/paper_runtime.py:511: in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_system_journal.py:805: in test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:747: in scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_initial_state.py:593: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:984: in <lambda>
+    lambda: backend.publish(work),
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:2728: in publish
+    result = self._publish(work)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3053: in _publish_native_decision
+    result = _PAPER_SYSTEM_PUBLISH(self, work)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3026: in _publish_native_system
+    configured.check_generation(deadline_ns=deadline)
+src/trader/risk/paper_config.py:2490: in check_generation
+    self._current()
+src/trader/risk/paper_config.py:2482: in _current
+    raise PaperConfigurationUnavailable("native configuration is not this current source")
+E   trader.risk.paper_config.PaperConfigurationUnavailable: native configuration is not this current source
+----------------------------- Captured stdout call -----------------------------
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5971.663654}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5966.09001}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5960.769158}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5955.090431}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5949.700131}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5943.577127}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5896.789831}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5853.015643}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5808.756453}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5766.000711}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5721.121362}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5632.555467}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX1', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 5550.296448}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1751.473335}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1746.26979}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1741.076786}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1735.620475}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1730.413471}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': True, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1724.707505}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1680.25441}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1637.741905}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1594.220864}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1551.264149}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1508.311577}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1424.677343}
+DIAG_SYSTEM_CAPTURE_CURRENT {'caller': False, 'phase': 'NativePaperSystemPhase.TX2', 'lease_changed': False, 'root_changed': False, 'financial_coordinate_changed': None, 'root_type_same': True, 'machine_changed': False, 'deadline_left_ms': 1348.619512}
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007c2f367fc6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007c2f357fa6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 323 in call
+  File "/work/src/trader/store/repos/paper.py", line 3020 in _publish_native_system
+  File "/work/src/trader/store/repos/paper.py", line 3053 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2728 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 984 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 943 in _run_system
+  File "/work/src/trader/sys/service/paper_runtime.py", line 833 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007c2f34ff96c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 373 in wait
+  File "/usr/local/lib/python3.14/threading.py", line 670 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007c2f36ffd6c0 [store-writer_0] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 607 in dump_python
+  File "/work/src/trader_domain/paper_financial.py", line 530 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 538 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 518 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 535 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 545 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 585 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 576 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 72 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 576 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2131 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1095 in to_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1104 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1290 in _decode_decision_context_full
+  File "/work/src/trader_domain/risk_replay.py", line 1272 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 109 in once_by_bytes_detached
+  File "/work/src/trader_domain/risk_replay.py", line 1269 in decode_decision_context
+  File "/work/src/trader_domain/risk_replay.py", line 1307 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 159 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x00007c2f377fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007c2f37fff6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007c2f449ea6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007c2f451eb6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007c2f459ec6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007c2f502cb380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_system_journal.py", line 805 in test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt
+1 failed in 44.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-23T01:03:43.141113+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 333212, "steps": {"snapshot": {"exit": 0, "seconds": 134.8, "tail": "{\"files\": 2630, \"directories\": 203, \"skipped\": 0}", "files": 2630, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 46.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt", "kind": "failed", "fingerprint": "c4e29c5fdb6a8fab6ce8eababb0893ab79d2035ca41306f9305fbbbf1e8d356c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED", "E   trader.risk.paper_config.PaperConfigurationUnavailable: native configuration is not this current source"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt
+RED DIAG-CAPCUR-9038d0ba-B: pytest-B: 3 finding(s)

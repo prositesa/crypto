@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_47989846-87e-1/_wf/diag-9038d0ba",
+ "label": "DIAG-CAPCUR-9038d0ba-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-CAPCUR-9038d0ba-B",
+  "--",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt"
+ ],
+ "before": {
+  "utc": "2026-11-23T01:03:40Z",
+  "head": "9038d0baa144b3312814532789cf4fa7601aeff9",
+  "tree": "7b558933010ba6bff360e98f199c3bbc7feaf7d6",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "cbfd74638c01cb207b1618fd457b215b59dbf2859487a7ed0bfdf02704b047aa"
+ },
+ "after": {
+  "utc": "2026-11-23T01:06:46Z",
+  "head": "9038d0baa144b3312814532789cf4fa7601aeff9",
+  "tree": "7b558933010ba6bff360e98f199c3bbc7feaf7d6",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "cbfd74638c01cb207b1618fd457b215b59dbf2859487a7ed0bfdf02704b047aa"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+  "RED DIAG-CAPCUR-9038d0ba-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

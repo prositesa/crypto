@@ -289,11 +289,13 @@ def _configuration_association(
     ):
         raise InvalidCommit("PAPER_PREPARATION_CONFIGURATION_ASSOCIATION_REQUIRED")
     historical = source.historical_settings()
+    settings = storage.get("_settings")
     if (
         source.runtime() is not runtime
         or source.repository() is not repository
-        or historical.values != storage.get("_values")
-        or historical.versions != storage.get("_versions")
+        or settings is None
+        or historical.values != settings.values
+        or historical.versions != settings.versions
         or historical.get(metadata.key) != storage.get("_read_wait")
     ):
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_CONFIGURATION_SETTINGS_REQUIRED")
@@ -324,8 +326,6 @@ def _runtime_capture(
     settings = storage.get("_settings")
     if settings is None:
         raise InvalidCommit("PAPER_PREPARATION_SETTINGS_REQUIRED")
-    if settings.values != storage.get("_values") or settings.versions != storage.get("_versions"):
-        raise InvalidCommit("PAPER_PREPARATION_SETTINGS_GENERATION_CHANGED")
     wait = settings.get(metadata.key)
     if type(wait) is not int or wait <= 0 or storage.get("_read_wait") != wait:
         raise InvalidCommit("PAPER_PREPARATION_REGISTERED_HORIZON_CHANGED")

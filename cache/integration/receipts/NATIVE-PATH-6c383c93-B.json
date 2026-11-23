@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/fz-claude/nat-6c383c93",
+ "label": "NATIVE-PATH-6c383c93-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "NATIVE-PATH-6c383c93-B",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_startup_selector_read_runs_in_one_replay_job",
+  "tests/unit/service/test_paper_profiles.py::test_settings_identity_runs_once_per_immutable_snapshot",
+  "tests/unit/service/test_paper_profiles.py::test_settings_values_replacement_recomputes_loan_identity"
+ ],
+ "before": {
+  "utc": "2026-11-23T15:56:46Z",
+  "head": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+  "tree": "4e475debd6cd65231b158d3ff015e512c3d6f68b",
+  "status_porcelain": [],
+  "tracked_files": 2631,
+  "tracked_index_sha256": "b01885698eff95e9bd867a022f285c1a387660f12573ac07eee8da628a74a18a"
+ },
+ "after": {
+  "utc": "2026-11-23T16:05:56Z",
+  "head": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+  "tree": "4e475debd6cd65231b158d3ff015e512c3d6f68b",
+  "status_porcelain": [],
+  "tracked_files": 2631,
+  "tracked_index_sha256": "b01885698eff95e9bd867a022f285c1a387660f12573ac07eee8da628a74a18a"
+ },
+ "scope": null,
+ "exit": 0,
+ "result_lines": [
+  "GREEN NATIVE-PATH-6c383c93-B: router pytest-B: strict checks passed; pytest-B {'passed': 8}; .cache/linux-gate/NATIVE-PATH-6c383c93-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,158 @@
+{
+  "utc": "2026-11-23T16:13:25.523036+00:00",
+  "source": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "reason": "Previously unrun target-hardware diagnosis of real financial/deadline/recovery failures; no GREEN replay",
+  "raw_report_sha256": {
+    "PRE-SYSINC-6c383c93-B": "002c848b65e52effd82fd4d515b46ea09b3dcbde11a3ecaa56b3a8e34ec5e101",
+    "PRE-SYSCAP-f10b4f55-B": "f4cc98c80e56385a484c38f5f3c03081b8f2e6a7f77b923918c16554fad75e4d",
+    "PRE-PMERGE-f8057066-B": "976e027fc1b0071700f4831f5a03f434b1cf409420320f07156f2bd31a80354f"
+  },
+  "all_22_ids": [
+    "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+    "tests/unit/paper/test_financial_schema_adapters.py::test_original_final_strict_json_validation_runs_for_every_encode",
+    "tests/unit/paper/test_financial_schema_adapters.py::test_proxy_policy_builds_only_required_final_root_adapter",
+    "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_final_census_refuses_donated_reservation_roles_and_original_unknown_math",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+    "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore"
+  ],
+  "selected": [
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+      "line": 778,
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+      "line": 875,
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]",
+      "line": 2463,
+      "decorators": [
+        "pytest.mark.parametrize(\"metadata_change\", [\"quality\", \"probe\", \"invalidate\"])"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+      "line": 2463,
+      "decorators": [
+        "pytest.mark.parametrize(\"metadata_change\", [\"quality\", \"probe\", \"invalidate\"])"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+      "line": 2463,
+      "decorators": [
+        "pytest.mark.parametrize(\"metadata_change\", [\"quality\", \"probe\", \"invalidate\"])"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+      "line": 446,
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+      "line": 468,
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+      "line": 405,
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+      "line": 183,
+      "decorators": [
+        "pytest.mark.parametrize(\"phase\", [\"in_body\", \"post_commit\"])"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "line": 183,
+      "decorators": [
+        "pytest.mark.parametrize(\"phase\", [\"in_body\", \"post_commit\"])"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "line": 236,
+      "decorators": []
+    },
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+      "line": 397,
+      "decorators": [
+        "pytest.mark.parametrize(\"mode\", [\"commit\", \"body_rollback\", \"budget_cut\"])"
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+      "line": 397,
+      "decorators": [
+        "pytest.mark.parametrize(\"mode\", [\"commit\", \"body_rollback\", \"budget_cut\"])"
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "line": 397,
+      "decorators": [
+        "pytest.mark.parametrize(\"mode\", [\"commit\", \"body_rollback\", \"budget_cut\"])"
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+      "line": 355,
+      "decorators": []
+    }
+  ],
+  "wrapper_sha256": "980ec61641083e399abc188e99b7fda6655ace0db4913870a4ed12a0a0a888e8",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-codex\\newfail-6c383c93",
+    "NATIVE-NEWFAIL-6c383c93-B",
+    "--diagnostic",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--label",
+    "NATIVE-NEWFAIL-6c383c93-B",
+    "--",
+    "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+    "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore"
+  ]
+}

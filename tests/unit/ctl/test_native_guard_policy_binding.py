@@ -80,8 +80,10 @@ def test_real_finalized_original_guard_publishes_exact_financial_positive(book: 
     assert owner is not None
     load = owner._load
     assert load is not None
-    assert load.producer.alive is False
-    assert load.producer.stage == "ENDED"
+    producer = load.producer
+    assert isinstance(producer, ctl_virtual._NativePaperConfiguration)
+    assert producer.alive is False
+    assert producer.stage == "ENDED"
     original = owner.capture().activation
     assert original is not None
     case = _current_case(runtime)

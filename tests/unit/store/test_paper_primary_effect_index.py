@@ -116,7 +116,7 @@ def test_original_empty_replay_guard_is_not_an_outside_cache(
             journal._replaying_effects_pending(writer)
         # Entering a replay without an event does not expose cached predecessor debt.
         with journal.replay_primary_effects(writer, paper._after):
-            assert journal._effect_index_state == "REPLAYING"
+            assert str(journal._effect_index_state) == "REPLAYING"
             assert journal._consuming_event is None
             with pytest.raises(
                 RepositoryConflictError, match="PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED"

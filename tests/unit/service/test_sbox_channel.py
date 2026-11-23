@@ -226,7 +226,7 @@ def test_profile_native_worker_is_retained_after_bounded_observation(
     asyncio.run(scenario())
 
 
-def test_completed_late_policy_data_is_not_donated_to_a_fresh_read(
+def test_completed_late_policy_data_is_not_reused_for_a_fresh_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings = settings_at(tmp_path)

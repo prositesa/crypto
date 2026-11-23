@@ -947,8 +947,11 @@ class MarketHub:
         """
         if self._stats is None:
             raise MarketRestError(MarketRestFault.UNREADABLE, "24h statistics are not available")
-        record = self._tracker.record(symbol)
-        if record is None or not record.is_trading or record.venue is not ContractVenue.USD_M:
+        # The record is looked up in the USD-M listing itself (every record of a listing belongs
+        # to its venue), so no two-way branch over the segments decides the admission (VEN-1).
+        listing = self._tracker.listing(ContractVenue.USD_M)
+        record = None if listing is None else listing.get(symbol)
+        if record is None or not record.is_trading:
             raise MarketRestError(
                 MarketRestFault.REJECTED, "24h statistics require a listed TRADING USD-M symbol"
             )

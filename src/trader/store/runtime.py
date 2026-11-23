@@ -643,6 +643,9 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
             raise ValueError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
         require_bridge = (role[0] for name, role in operations if name == "require").__next__()
         service_operations = require_bridge(bridge_declaration)
+        if service_operations is None:
+            # No native PAPER service exists in this process: no engine has a native collection.
+            return None
         service_home = service_operations.constructor.__globals__
         return service_home["_native_inputs_for_engine"](engine)
 

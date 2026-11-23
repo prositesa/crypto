@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field, replace
+from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
 
 from trader.adapters.base.transport import httpx2_transport as transport_package
@@ -423,8 +424,11 @@ def same_restore_period(restored: NativePaperFundingCut, fresh: NativePaperFundi
 
 
 # SHIM-UNTIL-S13/S14: paper_financial_source._FUNDING (read by paper_inputs and
-# paper_service) is this plain name-to-function table; it carries no check.
-_OWNER_METHODS = {
-    name: vars(NativePaperFunding)[name]
-    for name in ("__init__", "refresh", "capture", "require_source", "validate", "close")
-}
+# paper_service) is this plain name-to-function table; it carries no check. Read-only, so it
+# is a constant and not mutable global state (HYG-2).
+_OWNER_METHODS = MappingProxyType(
+    {
+        name: vars(NativePaperFunding)[name]
+        for name in ("__init__", "refresh", "capture", "require_source", "validate", "close")
+    }
+)

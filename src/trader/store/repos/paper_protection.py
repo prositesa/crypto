@@ -8,6 +8,7 @@ No Core/Recon database or caller-provided fill/stop is used here.
 from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Same-package original PAPER replay, on its owned Writer.
+from bisect import bisect_right
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
@@ -21,9 +22,13 @@ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import _NATIVE_STORE_HEALTH_CONNECTION
 from trader.store.repos.base import RepositoryConflictError, outbox_pending
 from trader.store.repos.paper_risk import (
+    PAPER_PRIMARY_EFFECT_COMPLETION_V2_ACTION,
+    PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
     PAPER_RISK_EVENT_KIND,
     PaperRiskEvent,
+    ProtectionEffectProof,
     _native_primary_observed_origin,
+    derive_primary_effect_completion_v2,
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
@@ -344,6 +349,9 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
     publication_id: str,
     event_ordinal: int,
     at: PaperRiskPublication,
+    *,
+    at_sequence: int | None = None,
+    source_publication_id: str | None = None,
 ) -> PaperProtectionOrigin:
     paper._home(writer)
     journal, current = paper._risk, at
@@ -366,9 +374,12 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_ORDER_REQUIRED")
     order = TypeAdapter(OrderRecord).validate_json(body, strict=True)
     head = journal._event(writer, current.event_id)
+    limit = head.sequence if at_sequence is None else at_sequence
+    if limit > head.sequence:
+        raise AuditIntegrityError("PAPER_PROTECTION_FUTURE_SOURCE_REFUSED")
     rows = writer.query(
         "SELECT event_id FROM event_outbox WHERE kind=? AND seq<=? ORDER BY seq",
-        (PAPER_RISK_EVENT_KIND, head.sequence),
+        (PAPER_RISK_EVENT_KIND, limit),
     )
     plan: str | None = None
     first: int | None = None
@@ -377,10 +388,14 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
             raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_EVENT_REQUIRED")
         prior_event = journal._event(writer, row[0])
         prior = PaperRiskEvent.from_bytes(canonical_bytes(prior_event.payload))
-        if prior.dispatch_json is None or prior.plan_origin_json is None:
+        if prior.dispatch_json is None:
             continue
         previous = DispatchRecord.from_body(loads_strict(prior.dispatch_json.encode("ascii")))
         if previous.key != dispatch.key:
+            continue
+        if prior.order_json is not None:
+            order = TypeAdapter(OrderRecord).validate_json(prior.order_json, strict=True)
+        if prior.plan_origin_json is None:
             continue
         document = loads_strict(prior.plan_origin_json.encode("ascii"))
         if type(document) is not dict:
@@ -417,9 +432,9 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
         # An ADD needs the original existing trade/checkpoint; never start a new one.
         raise RepositoryConflictError("PAPER_PROTECTION_NEW_TRADE_ORIGINAL_RESERVATION_REQUIRED")
     current_saves = tuple(
-        chain.latest
+        paper._saved_at(writer, chain, bisect_right(chain.sequences, limit) - 1)
         for chain in read_items(writer, paper._chains.values())
-        if chain.latest.transition.scope == dispatch.scope
+        if chain.scope == dispatch.scope and bisect_right(chain.sequences, limit) > 0
     )
     if len(current_saves) != 1:
         raise AuditIntegrityError("PAPER_PROTECTION_CURRENT_SAVED_REQUIRED")
@@ -451,7 +466,7 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
     return PaperProtectionOrigin(
         publication_id,
         event_ordinal,
-        current.event_id,
+        current.event_id if source_publication_id is None else source_publication_id,
         dispatch,
         order,
         approval,
@@ -544,6 +559,8 @@ def check_checkpoint(paper: PaperRepository, writer: WriterConnection, payload: 
         payload["primary_publication_id"],
         payload["event_ordinal"],
         current,
+        at_sequence=paper._risk._event(writer, payload["source_publication_id"]).sequence,
+        source_publication_id=payload["source_publication_id"],
     )
     raw = payload["cover_json"].encode("ascii")
     image = loads_strict(raw)
@@ -649,7 +666,9 @@ def _checkpoint_saved(
 ) -> PaperSaved:
     """Current replay position, never a later committed Reader or donated Saved."""
     matches = tuple(
-        chain.latest for chain in read_items(writer, paper._chains.values()) if chain.scope == scope
+        paper._saved_at(writer, chain, bisect_right(chain.sequences, checkpoint.sequence - 1) - 1)
+        for chain in read_items(writer, paper._chains.values())
+        if chain.scope == scope and bisect_right(chain.sequences, checkpoint.sequence - 1) > 0
     )
     if len(matches) != 1 or matches[0].sequence >= checkpoint.sequence:
         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_SAVED_POSITION_REQUIRED")
@@ -1144,7 +1163,7 @@ def latest_checkpoint(
     return result
 
 
-def publish_checkpoint(
+def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/effect receipts share one atomic FULL.
     paper: PaperRepository,
     writer: WriterConnection,
     captured: object,
@@ -1180,9 +1199,64 @@ def publish_checkpoint(
             payload,
             context,
         )
-        outbox_pending(
+        checkpoint_id = outbox_pending(
             writer, paper.owner.clock, context, PROTECTION_CHECKPOINT_KIND, payload, audit.sequence
         )
+        with writer.read_budget(budget):
+            checkpoint = paper._risk._event(writer, checkpoint_id)
+            closure = checkpoint_completion_candidate(paper, writer, checkpoint, captured)
+            consumption = checkpoint_consumption_candidate(paper, writer, checkpoint, captured)
+            if (
+                source.protection_checkpoint_delivery(captured, writer) is not None
+                and consumption is None
+            ):
+                raise RepositoryConflictError("PAPER_PROTECTION_TERMINAL_CONSUMPTION_REQUIRED")
+            if closure is not None:
+                debt = paper._risk._event(writer, closure.origin.publication_id)
+                value = PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
+                proof = ProtectionEffectProof(checkpoint, closure.saved.event_id, closure.rule)
+                expected = derive_primary_effect_completion_v2(
+                    debt.event_id,
+                    debt.audit_sequence,
+                    value,
+                    debt=debt,
+                    queries=(),
+                    protection=proof,
+                )
+            else:
+                expected = None
+            consumption_payload = (
+                None if consumption is None else _consumption_payload(writer, consumption)
+            )
+        if expected is not None:
+            effect_payload = loads_strict(expected.to_bytes())
+            effect_context = paper._risk.context
+            effect_audit = AuditLog(writer, paper.owner.clock).append_pending(
+                PAPER_PRIMARY_EFFECT_COMPLETION_V2_ACTION, effect_payload, effect_context
+            )
+            outbox_pending(
+                writer,
+                paper.owner.clock,
+                effect_context,
+                PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
+                effect_payload,
+                effect_audit.sequence,
+            )
+        if consumption_payload is not None:
+            consumption_context = AuditContext(
+                "SYSTEM", "paper.protection.delivery", RiskBook.PAPER
+            )
+            consumption_audit = AuditLog(writer, paper.owner.clock).append_pending(
+                PROTECTION_CONSUMPTION_KIND, consumption_payload, consumption_context
+            )
+            outbox_pending(
+                writer,
+                paper.owner.clock,
+                consumption_context,
+                PROTECTION_CONSUMPTION_KIND,
+                consumption_payload,
+                consumption_audit.sequence,
+            )
     paper._trust = None
     with writer.read_budget(budget):
         paper._sync(writer, paper._financial_scopes)
@@ -1400,3 +1474,228 @@ def protection_journal_value(
         else canonical_bytes(note["evidence"]).decode("ascii"),
         plan_origin_json=origin_json,
     )
+
+
+PROTECTION_CONSUMPTION_KIND = "PAPER_PROTECTION_DELIVERY_V1"
+
+
+def _consumption_payload(
+    writer: WriterConnection, data: ProtectionDeliveryConsumption
+) -> dict[str, Any]:
+    from trader.store.repos.paper import _scope  # noqa: PLC0415 -- Exact original cursor grammar.
+
+    cursor = writer.query(
+        "SELECT audit_seq FROM event_cursor WHERE consumer=?",
+        ("paper-events:" + _scope(data.scope),),
+    )
+    return {
+        "cursor_audit_sequence": None if not cursor else cursor[0][0],
+        "format": "trader.native-paper-protection-delivery.v1",
+        "transition_event_id": data.transition_event_id,
+        "event_ordinal": data.event_ordinal,
+        "received_event_json": data.received_event_json.decode("ascii"),
+        "dispatch_key": [
+            data.dispatch_key.intent_id,
+            data.dispatch_key.purpose.value,
+            data.dispatch_key.attempt,
+            data.dispatch_key.slice,
+        ],
+        "trade_id": data.trade_id,
+        "checkpoint_event_id": data.checkpoint_event_id,
+        "processing_saved_event_id": data.processing_saved.event_id,
+    }
+
+
+def _saved_id(paper: PaperRepository, writer: WriterConnection, identity: str) -> PaperSaved:
+    found = tuple(
+        paper._saved_at(writer, chain, index)
+        for chain in read_items(writer, paper._chains.values())
+        for index, row in enumerate(read_items(writer, chain.revisions))
+        if row.event_id == identity
+    )
+    if len(found) != 1:
+        raise AuditIntegrityError("PAPER_PROTECTION_DURABLE_SAVED_REQUIRED")
+    return found[0]
+
+
+def completion_proof(
+    paper: PaperRepository, writer: WriterConnection, row: OutboxEvent, debt: OutboxEvent
+) -> ProtectionEffectProof | None:
+    """Read and verify only the exact durable checkpoint referenced by this completion."""
+    text = row.payload.get("discharges_json")
+    if not isinstance(text, str):
+        return None
+    discharges = loads_strict(text.encode("ascii"))
+    refs = [item for item in discharges if isinstance(item, dict) and "checkpoint_event_id" in item]
+    if not refs:
+        return None
+    if any(item != refs[0] for item in refs):
+        raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_CHECKPOINT_CHANGED")
+    data = refs[0]
+    checkpoint = paper._risk._event(writer, data["checkpoint_event_id"])
+    if (
+        checkpoint.sequence >= row.sequence
+        or checkpoint.audit_sequence >= row.audit_sequence
+        or checkpoint.payload.get("primary_publication_id") != debt.event_id
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_CAUSAL_ORDER_CHANGED")
+    saved = _saved_id(paper, writer, data["saved_event_id"])
+    check_checkpoint_closure(paper, writer, checkpoint, data["rule"], saved)
+    return ProtectionEffectProof(checkpoint, saved.event_id, data["rule"])
+
+
+def consume_delivery(paper: PaperRepository, writer: WriterConnection, row: OutboxEvent) -> None:
+    """Replay the audited, contiguous SYSTEM event receipt without advancing the cursor."""
+    payload = row.payload
+    fields = {
+        "format",
+        "transition_event_id",
+        "event_ordinal",
+        "received_event_json",
+        "dispatch_key",
+        "trade_id",
+        "checkpoint_event_id",
+        "processing_saved_event_id",
+        "cursor_audit_sequence",
+    }
+    if (
+        type(payload) is not dict
+        or set(payload) != fields
+        or payload["format"] != "trader.native-paper-protection-delivery.v1"
+        or AuditLog(writer, paper.owner.clock).payload(row.audit_sequence) != payload
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_CLOSED_DELIVERY_REQUIRED")
+    anchors = writer.query(
+        "SELECT action,book,component,database_name,actor,risk_record_hash "
+        "FROM audit_log WHERE seq=?",
+        (row.audit_sequence,),
+    )
+    if anchors != [
+        (
+            PROTECTION_CONSUMPTION_KIND,
+            RiskBook.PAPER.value,
+            "paper.protection.delivery",
+            "paper.db",
+            "SYSTEM",
+            None,
+        )
+    ]:
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_AUDIT_OWNER_CHANGED")
+    checkpoint = paper._risk._event(writer, payload["checkpoint_event_id"])
+    saved = _saved_id(paper, writer, payload["transition_event_id"])
+    ordinal = payload["event_ordinal"]
+    if (
+        checkpoint.sequence >= row.sequence
+        or checkpoint.audit_sequence >= row.audit_sequence
+        or saved.sequence >= checkpoint.sequence
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_CAUSAL_ORDER_CHANGED")
+    event = _delivery_event(saved, ordinal)
+    received = TypeAdapter(AlgoEvent | OrderEvent).validate_json(
+        payload["received_event_json"], strict=True
+    )
+    original_body = loads_strict(TypeAdapter(AlgoEvent | OrderEvent).dump_json(event))
+    received_body = loads_strict(TypeAdapter(AlgoEvent | OrderEvent).dump_json(received))
+    original_stamp, received_stamp = original_body.pop("stamp"), received_body.pop("stamp")
+    if (
+        original_body != received_body
+        or original_stamp["scope"] != received_stamp["scope"]
+        or original_stamp["event_time_ms"] != received_stamp["event_time_ms"]
+        or original_stamp["transaction_time_ms"] != received_stamp["transaction_time_ms"]
+        or received.stamp.received_utc_ns < saved.transition.events[ordinal].due_utc_ns
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_RECEIVED_BODY_CHANGED")
+    key = _delivery_key(writer, saved, event)
+    record = _delivery_record(paper, writer, key)
+    if payload["dispatch_key"] != [key.intent_id, key.purpose.value, key.attempt, key.slice]:
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_DISPATCH_CHANGED")
+    check_delivery_consumption_owner(paper, writer, checkpoint, record, saved, ordinal)
+    image = _checkpoint_image(
+        paper, writer, _checkpoint_text(checkpoint, "cover_json").encode("ascii")
+    )
+    if payload["trade_id"] != image.trade.trade_id or _saved_id(
+        paper, writer, payload["processing_saved_event_id"]
+    ) != _checkpoint_saved(paper, writer, checkpoint, saved.transition.scope):
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_PROCESSING_CHANGED")
+    earlier = writer.query(
+        "SELECT seq FROM event_outbox WHERE kind=? AND seq<? AND "
+        "json_extract(payload_json,'$.transition_event_id')=? AND "
+        "json_extract(payload_json,'$.event_ordinal')=?",
+        (PROTECTION_CONSUMPTION_KIND, row.sequence, saved.event_id, ordinal),
+    )
+    if earlier:
+        raise AuditIntegrityError("PAPER_PROTECTION_DUPLICATE_DELIVERY_CONSUMPTION")
+    _check_delivery_prefix(paper, writer, row, saved, ordinal)
+
+
+def _check_delivery_prefix(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    row: OutboxEvent,
+    saved: PaperSaved,
+    ordinal: int,
+) -> None:
+    payload = row.payload
+    from trader.store.repos.paper import _scope  # noqa: PLC0415 -- Exact original durable cursor grammar.
+
+    consumer = "paper-events:" + _scope(saved.transition.scope)
+    cursors = writer.query(
+        "SELECT seq,payload_json FROM audit_log WHERE action='OUTBOX_ACK' AND seq<? AND "
+        "json_extract(payload_json,'$.consumer')=? ORDER BY seq DESC LIMIT 1",
+        (row.audit_sequence, consumer),
+    )
+    if payload["cursor_audit_sequence"] != (None if not cursors else cursors[0][0]):
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_CURSOR_PARENT_CHANGED")
+    through = 0
+    if cursors:
+        cursor = AuditLog(writer, paper.owner.clock).payload(cursors[0][0])
+        if cursor.get("consumer") != consumer or type(cursor.get("through")) is not int:
+            raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_CURSOR_AUDIT_CHANGED")
+        through = cursor["through"]
+    if through >= saved.sequence:
+        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_ALREADY_ACKNOWLEDGED")
+    # Only the unacknowledged Saved suffix is inspected; older consumed history is not rescanned.
+    for chain in read_items(writer, paper._chains.values()):
+        if chain.scope != saved.transition.scope:
+            continue
+        for index in range(
+            bisect_right(chain.sequences, through), bisect_right(chain.sequences, saved.sequence)
+        ):
+            previous = paper._saved_at(writer, chain, index)
+            stop = (
+                ordinal if previous.event_id == saved.event_id else len(previous.transition.events)
+            )
+            for prior_ordinal, delivery in enumerate(
+                read_items(writer, previous.transition.events[:stop])
+            ):
+                prior = delivery.event
+                if not isinstance(prior, (AlgoEvent, OrderEvent)):
+                    continue
+                primary = isinstance(prior, OrderEvent) and any(
+                    DispatchRecord.from_body(loads_strict(body.encode("ascii"))).client_id
+                    == prior.client_id
+                    and key.purpose is DispatchPurpose.PRIMARY
+                    for key, body in read_items(writer, paper._risk_publication.machine.dispatches)
+                )
+                if primary:
+                    receipts = writer.query(
+                        "SELECT seq FROM event_outbox WHERE kind=? AND seq<? AND "
+                        "json_extract(json_extract(payload_json,'$.plan_origin_json'),"
+                        "'$.transition_event_id')=? AND "
+                        "json_extract(json_extract(payload_json,'$.plan_origin_json'),'$.event_ordinal')=?",
+                        (PAPER_RISK_EVENT_KIND, row.sequence, previous.event_id, prior_ordinal),
+                    )
+                else:
+                    receipts = writer.query(
+                        "SELECT seq FROM event_outbox WHERE kind=? AND seq<? AND "
+                        "json_extract(payload_json,'$.transition_event_id')=? AND "
+                        "json_extract(payload_json,'$.event_ordinal')=?",
+                        (
+                            PROTECTION_CONSUMPTION_KIND,
+                            row.sequence,
+                            previous.event_id,
+                            prior_ordinal,
+                        ),
+                    )
+                if len(receipts) != 1:
+                    raise AuditIntegrityError("PAPER_PROTECTION_NONCONTIGUOUS_DELIVERY")

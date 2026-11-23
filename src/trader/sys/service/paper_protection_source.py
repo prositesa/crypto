@@ -23,7 +23,6 @@ from trader.execution.system import SystemReport
 from trader.risk.commit_admission import same_financial_root
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.paper_prepared import _runtime_capture
-from trader.risk.paper_protection import protection_producer_operations
 from trader.risk.prepared import _fingerprint
 from trader.store.repos.paper import _NativeEconomicCommit
 from trader.store.repos.paper_protection import (
@@ -323,13 +322,10 @@ def construct_protection(
     _origin, binding = source_module._economic_bound(source)
     if binding.runtime() is not runtime:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RUNTIME_REQUIRED")
-    kind, operations = protection_producer_operations()
-    if kind is not paper_protection.NativePaperProtection:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PRODUCER_CLASS_REQUIRED")
     producer = paper_protection.NativePaperProtection(
         runtime, clock_bundle=clock_bundle, market=market
     )
-    owner = operations["_owner"](producer)
+    owner = paper_protection._owner(producer)
     if (
         owner.binding.source is not source
         or records_module._retiring_owned(owner.records).runtime is not runtime
@@ -343,16 +339,17 @@ def require_protection(
     runtime: NativePaperRuntime,
     producer: object,
 ) -> NativePaperProtection:
-    kind, operations = protection_producer_operations()
-    if type(producer) is not kind:
+    from trader.sys.service import paper_protection  # noqa: PLC0415 -- Avoid the producer/Source import cycle.
+
+    if not isinstance(producer, paper_protection.NativePaperProtection):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PRODUCER_REQUIRED")
-    owner = operations["_owner"](producer)
+    owner = paper_protection._owner(producer)
     if (
         owner.binding.source is not source
         or records_module._retiring_owned(owner.records).runtime is not runtime
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PRODUCER_GRAPH_REQUIRED")
-    return cast("NativePaperProtection", producer)
+    return producer
 
 
 def actor_operations(
@@ -370,7 +367,7 @@ def actor_operations(
     return (
         owner,
         engine,
-        {name: operation for name, operation, _code, _globals in issuer.operations},
+        issuer.operations,
     )
 
 

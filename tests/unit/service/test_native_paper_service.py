@@ -293,6 +293,7 @@ def _assert_quote_construction_returns(
 def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph(  # noqa: PLR0915 -- One fresh Core/public/actual native startup, persisted GENESIS/S9/config and physical retirement lifecycle.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    assert RiskBook.PAPER.value == "PAPER"
     with loopback_rig() as rig, peer.LoopbackStreams() as streams:
         assert type(rig.clock) is SystemClock
         with actual_core(tmp_path, rig.clock) as (settings, store, core):

@@ -1,0 +1,47 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\fz-codex\\pr213-native-379d2f3a",
+ "label": "NATIVE-PR213-CURRENT-20261123-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "NATIVE-PR213-CURRENT-20261123-B",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_admission.py",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/risk/test_determinism.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py",
+  "tests/unit/service/test_admin_native.py",
+  "tests/unit/store/test_volume.py"
+ ],
+ "before": {
+  "utc": "2026-11-23T17:25:16Z",
+  "head": "379d2f3a538e2512d32a4bdfe16f6942f6ab1541",
+  "tree": "5ccabc0a3bdb19b391c5a02ecf78ac92cf22c726",
+  "status_porcelain": [],
+  "tracked_files": 2491,
+  "tracked_index_sha256": "7145f31c5fe458cbdf2c8280489eb22ca2c40534eb7be7265fd93b5989ebb261"
+ },
+ "after": {
+  "utc": "2026-11-23T17:51:26Z",
+  "head": "379d2f3a538e2512d32a4bdfe16f6942f6ab1541",
+  "tree": "5ccabc0a3bdb19b391c5a02ecf78ac92cf22c726",
+  "status_porcelain": [],
+  "tracked_files": 2491,
+  "tracked_index_sha256": "7145f31c5fe458cbdf2c8280489eb22ca2c40534eb7be7265fd93b5989ebb261"
+ },
+ "scope": null,
+ "exit": 0,
+ "result_lines": [
+  "GREEN NATIVE-PR213-CURRENT-20261123-B: router pytest-B: strict checks passed; pytest-B {'passed': 2185}; .cache/linux-gate/NATIVE-PR213-CURRENT-20261123-B/run-0001; target test (trader-test at root@172.31.0.3)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

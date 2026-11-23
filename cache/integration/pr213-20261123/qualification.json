@@ -1,0 +1,112 @@
+{
+  "utc": "2026-11-23T17:52:12.830372+00:00",
+  "source_head": "379d2f3a538e2512d32a4bdfe16f6942f6ab1541",
+  "source_tree": "5ccabc0a3bdb19b391c5a02ecf78ac92cf22c726",
+  "main_parent": "ee45c056f48bf806fc9598acea67ee85d1ef78cf",
+  "scope": [
+    "tests/architecture",
+    "tests/safebox/gate/test_admission.py",
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/unit/risk/test_determinism.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py",
+    "tests/unit/service/test_admin_native.py",
+    "tests/unit/store/test_volume.py"
+  ],
+  "leg_a": [],
+  "x86": {
+    "label": "QUAL-PR213-CURRENT-20261123-B",
+    "pending": false,
+    "head": "379d2f3a538e2512d32a4bdfe16f6942f6ab1541",
+    "tree": "5ccabc0a3bdb19b391c5a02ecf78ac92cf22c726",
+    "exit": 0,
+    "scope": {
+      "base": "ee45c056f48bf806fc9598acea67ee85d1ef78cf",
+      "delta": true,
+      "required": [
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ]
+    },
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "result_lines": [
+      "GREEN QUAL-PR213-CURRENT-20261123-B: pytest-B"
+    ],
+    "receipt_sha256": "81cca911d57b45cc9b8ab632fc8b647e4330fe45c153cabae3225505dbb50a28",
+    "stdout_sha256": "3429fcad64061a982188e6fccd104ddec436715593144ab96fb6244fd82afca0",
+    "machine": "x86_64",
+    "outcomes": {
+      "passed": 2184,
+      "skipped": 1
+    },
+    "failed_ids": [],
+    "seconds": 342.0
+  },
+  "native": {
+    "label": "NATIVE-PR213-CURRENT-20261123-B",
+    "pending": false,
+    "head": "379d2f3a538e2512d32a4bdfe16f6942f6ab1541",
+    "tree": "5ccabc0a3bdb19b391c5a02ecf78ac92cf22c726",
+    "exit": 0,
+    "scope": null,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "result_lines": [
+      "GREEN NATIVE-PR213-CURRENT-20261123-B: router pytest-B: strict checks passed; pytest-B {'passed': 2185}; .cache/linux-gate/NATIVE-PR213-CURRENT-20261123-B/run-0001; target test (trader-test at root@172.31.0.3)"
+    ],
+    "receipt_sha256": "808cc20fe6c0d2a88d378cdc8e2014b85a9aafdb0f3c9001c23778934ad8e464",
+    "stdout_sha256": "c588b130c9b296639647f01d8463f57c13f61ba26dd5b283208cd6ef59b6dbb3",
+    "machine": "aarch64",
+    "outcomes": {
+      "passed": 2185
+    },
+    "failed_ids": [],
+    "seconds": 1514.8,
+    "native_cleanup": {
+      "run": "/data/test-runs/NATIVE-PR213-CURRENT-20261123-B-20261123T172559Z",
+      "stale_lock": "",
+      "swept": [],
+      "host": "root@172.31.0.3",
+      "removed": true
+    },
+    "native_verdict": "GREEN"
+  },
+  "mutation": {
+    "label": "MUT-PR213-NO-TB-20261123-B",
+    "pending": false,
+    "head": "3f810ced90184951df134349db493dfad3904726",
+    "tree": "d7030338082e1eac709813095459d5de27adcc12",
+    "exit": 1,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "result_lines": [
+      "  - step pytest-B failed with exit 1",
+      "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "  - failed: tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module",
+      "  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_prints_short_tracebacks_without_argument_reprs",
+      "RED MUT-PR213-NO-TB-20261123-B: pytest-B: 4 finding(s)"
+    ],
+    "receipt_sha256": "414fdf3c78387cc3bd62a5856e6e275620391705f3cdcdb5e7d4cf68878458ea",
+    "stdout_sha256": "717a17ccf6691744dd6dfcc03f4df0eb6942e525dd803c9c76d5e2db4ae5e98f",
+    "machine": "x86_64",
+    "outcomes": {
+      "failed": 2
+    },
+    "failed_ids": [
+      "tests/unit/scaffold/test_linux_gate.py::test_the_pytest_command_records_every_outcome_and_runs_every_module",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_prints_short_tracebacks_without_argument_reprs"
+    ],
+    "seconds": 1.8
+  },
+  "mutation_detected_by_both_controls": true,
+  "focused_qualification_green": true,
+  "whole_gate": "UNRUN: ONE FINAL TRAIN remains required; no phase or merge acceptance",
+  "review": "Root reviewed the unchanged three Python files and ledger preservation; no actionable finding. Whole-train integrated review remains open."
+}

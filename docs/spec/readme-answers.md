@@ -2242,3 +2242,7 @@ User 2026-11-23, about four root-owned leftovers in trader-test: «الغي ال
 ## AUTOSTART-SERVICES-20261123
 
 User 2026-11-23, after Claude found the market recorder and the history mirrors stopped since 2026-10-23 (the trader-vps entrypoint starts only sshd, so every container restart leaves them stopped): «الحل الدائم: الحاوية تشغّلهم لحالها كل ما اشتغلت». The trader-vps container starts the recorder (start-recorder.sh) and the history mirrors (start-venues.sh) on every start, as the trader user. The safe place is the image entrypoint (root-owned image code that runs the trader-owned start scripts as trader); a root-executed script in a trader-writable folder or a RouterOS entrypoint override with shell quoting is not used.
+
+## SPEEDUP-13-TO-CODEX-20261123
+
+User 2026-11-23, after Claude listed 13 proposals to go faster with efficiency and lighter rules: «قول لكوديكس يسويها كلها ال ١٣». Codex carries out all 13 (list in the HANDOFF entry 'TO CODEX: SPEEDUP-13'). Not touched by any of them: protection of money, durable writes, races between operations, the final train on laptop and router together, and fixing only after measuring the cause. Item 11 removes exit rows or component obligations only with the user's word on each one.

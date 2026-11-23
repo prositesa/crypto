@@ -934,8 +934,6 @@ class PaperVenue:
             try:
                 clock = self._local_clock(deadline_ns)
                 native, methods = _economic_access(self.store)
-                if native is not None:
-                    methods["capture_economic_clock"](native, self, clock)
                 identity = self._dispatch_id(request.dispatch_key)
                 digest = sha256(
                     canonical_json((operation, _model_json(request))).encode("ascii")
@@ -960,6 +958,10 @@ class PaperVenue:
                         )
                     return self._duplicate(prior, reply_type)
                 before, plan = await self._local_plan(clock)
+                clock = self._local_clock(deadline_ns)
+                plan = self._plan(before, clock)
+                if native is not None:
+                    methods["capture_economic_clock"](native, self, clock)
             except _LocalRefusalError as refusal:
                 return self._local_refusal(refusal.cause)
             if plan.fault == "BEFORE_NOT_SENT":

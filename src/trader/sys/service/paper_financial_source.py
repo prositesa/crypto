@@ -2462,7 +2462,9 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_SETTING_ORIGINAL_FUNDING_CUT_REQUIRED"
             )
+        cut = origin.funding.capture(max_age_ns=origin.max_age_ns)
         origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+        operation.phase.funding = cut
         return PaperOperationClock(cut.utc_ns, cut.mono_ns)
 
     async def submit_protection(

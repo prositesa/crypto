@@ -2238,3 +2238,7 @@ User 2026-11-23: «شيل الحد حدك ١٠٠٪». Supersedes CLAUDE-AT-99-TO
 ## ROOT-IN-TEST-CONTAINERS-20261123
 
 User 2026-11-23, about four root-owned leftovers in trader-test: «الغي القاعده وتاكد ان مامنهم فايده اول شي». The rule 'never run anything by hand as root' in the throwaway test containers (trader-test, trader-test2, trader-test3) is cancelled; root by hand is allowed there (for example cleanup). Before deleting anything, the assistant first proves it is useless (not referenced in HANDOFF, its archives, receipts or .cache; not a mount or root-dir of an existing RouterOS container). trader-vps keeps refusing root and stays untouched.
+
+## AUTOSTART-SERVICES-20261123
+
+User 2026-11-23, after Claude found the market recorder and the history mirrors stopped since 2026-10-23 (the trader-vps entrypoint starts only sshd, so every container restart leaves them stopped): «الحل الدائم: الحاوية تشغّلهم لحالها كل ما اشتغلت». The trader-vps container starts the recorder (start-recorder.sh) and the history mirrors (start-venues.sh) on every start, as the trader user. The safe place is the image entrypoint (root-owned image code that runs the trader-owned start scripts as trader); a root-executed script in a trader-writable folder or a RouterOS entrypoint override with shell quoting is not used.

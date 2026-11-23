@@ -1438,7 +1438,9 @@ def _system_capture_current(  # noqa: C901 -- Separate issued recovery and send 
                     == getattr(captured.machine, "publication_id", None),
                     "deadline_left_ms": (captured.deadline_ns - owner.clock.monotonic_ns()) / 1e6,
                     "task": getattr(task, "get_name", lambda: "?")(),
-                    "current_task": getattr(asyncio.current_task(), "get_name", lambda: None)(),
+                    "lease_type": type(owner.state.tasks.get(task)).__name__,
+                    "captured_lease_type": type(captured.lease).__name__,
+                    "task_done": task.done(),
                 },
                 flush=True,
             )

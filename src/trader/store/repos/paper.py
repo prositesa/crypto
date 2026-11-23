@@ -556,6 +556,9 @@ class _NativeFlatSource(Protocol):
         self, captured: object, writer: WriterConnection
     ) -> ProtectionCheckpointDeliveryData | None: ...
     def protection_delivery_lent(self, captured: object) -> bool: ...
+    def check_protection_delivery(
+        self, captured: object, writer: WriterConnection
+    ) -> ProtectionCheckpointDeliveryData: ...
 
 
 @dataclass(slots=True)
@@ -2020,9 +2023,7 @@ class PaperRepository:
         source_owner, source_methods = _native_economic_source_for(self)
         if source_owner is None:
             raise RepositoryError("PAPER_PRIMARY_ACTUAL_ACCOUNT_SOURCE_REQUIRED")
-        observed_saved = source_methods["primary_observation_saved"](
-            source_owner, captured.reception
-        )
+        observed_saved = source_owner.primary_observation_saved(captured.reception)
 
         def publish(writer: WriterConnection) -> PaperObservedCalculation:
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
@@ -2726,11 +2727,17 @@ class PaperRepository:
             if self._risk is not None or self.owner.clock is not repository.owner.clock:
                 raise RepositoryError("PAPER_NATIVE_RISK_JOURNAL_ALREADY_BOUND")
             self._risk = repository
+            repository._protection_completion = self._check_protection_completion
             # The next original sync replays the complete actual audit/outbox.
             # No previously ignored combined event can become a trusted prefix.
             self._trust = None
 
         self.owner.call(bind)
+
+    def _check_protection_completion(
+        self, writer: WriterConnection, row: OutboxEvent, debt: OutboxEvent
+    ) -> object:
+        return paper_protection.completion_proof(self, writer, row, debt)
 
     def risk_publication(self) -> PaperRiskPublication | None:
         """Verified journal coordinates/graph DATA, never an installed Risk owner."""
@@ -2838,6 +2845,19 @@ class PaperRepository:
         with writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)):
             self._sync(writer, self._financial_scopes)
             return paper_protection.latest_checkpoint(self, writer, origin)
+
+    def _read_native_protection_delivery(
+        self, writer: WriterConnection, captured: object
+    ) -> object:
+        source = paper_protection._checkpoint_source(self)
+        data = source.check_protection_delivery(captured, writer)
+        if not isinstance(data, paper_protection.ProtectionCheckpointDeliveryData):
+            raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_DATA_REQUIRED")
+        with writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)):
+            self._sync(writer, self._financial_scopes)
+            if source.check_protection_delivery(captured, writer) != data:
+                raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_CHANGED")
+            return paper_protection.capture_delivery_protection_origin(self, writer, data), data
 
     def _publish_native_protection_checkpoint(
         self, writer: WriterConnection, captured: object

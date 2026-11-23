@@ -370,7 +370,7 @@ def actor_operations(
     return (
         owner,
         engine,
-        {name: operation for name, operation, _code, _globals in issuer.operations},
+        issuer.operations,
     )
 
 

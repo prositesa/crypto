@@ -2278,3 +2278,7 @@ User 2026-11-24: «اكتب لكوديكس وحمل كل التاريخ». MORE-
 ## AGGTRADES-TOP50-20261124
 
 User 2026-11-24, after Claude measured the Binance USD-M aggTrades archives (all 1067 symbols 1155 GB zipped; top50 396 GB; ~681 GB free on the 916 GB NVMe): «خلنا على ال ٥٠ الحين». The aggTrades history of MORE-MARKET-DATA-ALL-HISTORY-TO-CODEX-20261124 covers the top 50 symbols by size/volume (~396 GB zipped, full history), kept zipped; more only with a bigger disk.
+
+## AGGTRADES-LIVE-STREAM-20261124
+
+User 2026-11-24: «اي اكتبعا له انه يسجل البث الحي». Besides the full aggTrades history of the top 50 symbols, the recorder on trader-vps subscribes to Binance's live aggTrade WebSocket stream for those same 50 symbols and records every trade as it happens, 24/7; the daily archive file then verifies the recorded day and fills any gap. Covered by AUTOSTART and MONITOR-ALERT-EARLY; files kept compressed.

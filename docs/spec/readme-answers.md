@@ -2201,3 +2201,7 @@ Decision APPROVAL-VALIDITY-30S-20261122. Natively on trader-test the PAPER path 
 ## FIX-INHERITED-101-20261123
 
 User 2026-11-23, after Claude's 96% handover listed «إصلاح الـ١٠١ فشل الموروث»: «سوها». Claude resumes the inherited-failure clusters (settings policy-hash blocker, production settings preparation, fixture/test-hygiene items) until its 98% rule (CLAUDE-AT-98-TO-CODEX-20261121) applies, then records the state for Codex. Wave B stays with Codex as handed over.
+
+## CLAUDE-AT-99-TO-CODEX-20261123
+
+User 2026-11-23: «وقف وسلم كوديكس على ٩٩٪ مو ٩٨٪». Supersedes the threshold of CLAUDE-AT-98-TO-CODEX-20261121 for Claude: at 99% of the weekly all-models window Claude pushes everything, writes ONE 'TO CODEX: CLAUDE AT 99%, CODEX CONTINUES ALL' entry in HANDOFF, stops workflows/jobs and stops. Everything else in CLAUDE-AT-98-TO-CODEX-20261121 stays (Codex follows AGENTS.md section 1c). Codex keeps its own 98% handover to Claude.

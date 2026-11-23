@@ -11,11 +11,14 @@ import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
 from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def test_initial_environment_projection_exact_l6_current_next() -> None:
@@ -328,12 +331,25 @@ image.require_root = lambda: None
 image.RELEASES = release.parent
 image.DEPLOY_UID = os.geteuid()
 image.CORE_UID = os.geteuid()
-image.read_pid1_payload = lambda: bytearray(b'current=innocent-native-fixture\nnext=\n')
+# This port is DATA only; the old oracle proves native FIFO exec, not Root registration.
+order = []
+def register_data(_kernel, verb):
+    assert verb == 'core-key-borrow'
+    order.append('registered-DATA')
+    return {'format':'trader.vps.sbox-source.v1','operation_id':None,
+            'stage':'UNARMED','generation':None,'accepted':True}
+def key_data():
+    assert order == ['registered-DATA']
+    order.append('key-DATA')
+    return bytearray(b'current=innocent-native-fixture\nnext=\n')
+image._source_control = register_data
+image.read_pid1_payload = key_data
 k = SimpleNamespace(
     harden_root=lambda: None, KeyPayload=kernel.KeyPayload, ServiceSpec=kernel.ServiceSpec
 )
 original_exec = os.execve
 def native_exec(_path, argv, env):
+    assert order == ['registered-DATA', 'key-DATA']
     assert argv[:3] == ('/usr/bin/setpriv', '--reuid=1001', '--regid=1001')
     assert '--no-new-privs' in argv and '--bounding-set=-all' in argv
     assert '--vault-key-fd' in argv and argv[-4:] == ('--vault-key-fd', '3', 'vault', 'status')
@@ -429,6 +445,10 @@ def test_product_data_or_pid_io_refusal_selects_only_maintenance(  # noqa: C901 
         def close(self) -> None:
             calls.append("closed")
 
+    def source_unavailable_data() -> bool:
+        calls.append("source-unavailable-DATA")
+        return False  # Explicit missing private mount; never a native Root approval.
+
     key_data = SimpleNamespace(close=lambda: calls.append("keys-closed"))
     api = SimpleNamespace(
         take_root_key=lambda _fd: key_data,
@@ -437,12 +457,14 @@ def test_product_data_or_pid_io_refusal_selects_only_maintenance(  # noqa: C901 
         Supervisor=SupervisorData,
         LogSink=SinkData,
         NativeClock=object,
+        source_private_mount=source_unavailable_data,
     )
     monkeypatch.setattr(image, "require_root", lambda: None)
     monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
     monkeypatch.setattr(image, "_proc", lambda _pid: ("S", 1, 2))
     image.run_services(cast("image.Kernel", api), None, strict_modes_no=False)
     assert "ordinary" not in calls
+    assert calls.index("source-unavailable-DATA") < calls.index("pid-retired")
     assert calls.count("maintenance") == calls.count("serve") == 1
     assert calls.index("pid-retired") < calls.index("pid-write") < calls.index("maintenance")
     assert ("unpersisted" in calls) == (fault == "logs")
@@ -512,6 +534,7 @@ def test_unavailable_root_control_never_uses_a_maintenance_fallback(
         LogSink=lambda *_args: object(),
         ServiceSpec=kernel.ServiceSpec,
         Supervisor=SupervisorData,
+        source_private_mount=lambda: False,  # DATA prerequisite only; original Root failure stays.
     )
     monkeypatch.setattr(image, "require_root", lambda: None)
     monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
@@ -672,3 +695,94 @@ def test_main_role_retirement_refuses_without_finally_return_or_suppressing_clea
     assert output.out == ""
     assert output.err == ("IMAGE role retirement unconfirmed\n" if retirement_fails else "")
     assert "PUBLIC_ERROR_SENTINEL" not in output.err
+
+
+def test_sbox_import_wrapper_routes_only_literal_command_without_core_release_or_key_io(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Route DATA only; a stubbed return does not prove Root role or import authority."""
+    observed: list[tuple[str, ...]] = []
+
+    def import_data(arguments: Sequence[str]) -> int:
+        observed.append(tuple(arguments))
+        return 78
+
+    def forbidden_release() -> bool:
+        raise AssertionError("Core activation must not be consulted for sbox import")
+
+    monkeypatch.setattr(image, "_import_legacy", import_data)
+    monkeypatch.setattr(image, "release_declared", forbidden_release)
+    assert image._wrapper("vault", ("import-legacy", "/mnt/oldvault")) == 78
+    assert observed == [("import-legacy", "/mnt/oldvault")]
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ("import-legacy",),
+        ("import-legacy", "/another/source"),
+        ("import-legacy", "/mnt/oldvault", "extra"),
+    ],
+)
+def test_sbox_import_wrapper_refuses_alternate_shapes_before_core_or_import_io(
+    monkeypatch: pytest.MonkeyPatch, arguments: tuple[str, ...]
+) -> None:
+    def forbidden(*_args: object) -> bool:
+        raise AssertionError("malformed sbox import must have no effect path")
+
+    monkeypatch.setattr(image, "_import_legacy", forbidden)
+    monkeypatch.setattr(image, "release_declared", forbidden)
+    with pytest.raises(image.ImageError, match=r"^IMAGE sbox import command refused$"):
+        image._wrapper("vault", arguments)
+
+
+# These are closed DATA codec witnesses, not native Root admission or deployment proof.
+def _source_response_data() -> dict[str, object]:
+    return {
+        "format": "trader.vps.sbox-source.v1",
+        "operation_id": "a" * 32,
+        "stage": "UNKNOWN_HELD",
+        "generation": None,
+        "accepted": True,
+    }
+
+
+def test_source_response_unknown_is_metadata_not_prepared_success() -> None:
+    value = _source_response_data()
+    assert image._source_reply(json.dumps(value).encode()) == value
+    value.update(stage="PREPARED", generation=2**64 - 1)
+    assert image._source_reply(json.dumps(value).encode()) == value
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("accepted", 1),
+        ("accepted", False),
+        ("generation", True),
+        ("generation", -1),
+        ("generation", 2**64),
+        ("operation_id", "A" * 32),
+        ("operation_id", "a" * 31),
+        ("stage", "READY"),
+        ("stage", []),
+        ("format", "helper.account-operation.ready.v1"),
+        ("caller_ready", True),
+    ],
+)
+def test_source_response_closed_data_rejects_wrong_types_and_authority_fields(
+    field: str,
+    value: object,
+) -> None:
+    data = _source_response_data()
+    data[field] = value
+    with pytest.raises(image.ImageError, match="response refused"):
+        image._source_reply(json.dumps(data).encode())
+
+
+@pytest.mark.parametrize("field", ["format", "operation_id", "stage", "generation", "accepted"])
+def test_source_response_all_fields_are_required(field: str) -> None:
+    data = _source_response_data()
+    del data[field]
+    with pytest.raises(image.ImageError, match="response refused"):
+        image._source_reply(json.dumps(data).encode())

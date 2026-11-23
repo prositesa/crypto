@@ -630,3 +630,31 @@ def test_init_rejects_unsupported_arguments_without_prompt_or_native_operation(
     assert console.interactive_checks == []
     assert console.prompts == []
     assert (world.directory / "vault.tv1").read_bytes() == before
+
+
+def test_real_cli_private_source_preparation_reuses_seven_verbs_and_ciphertext(
+    world: World,
+) -> None:
+    world.initialize()
+    world.store(b"public CLI source fixture")
+    primary = world.directory / "vault.tv1"
+    before, image = primary.stat(), primary.read_bytes()
+    assert before.st_nlink > 1
+    assert world.run("backup", "--prepare-sbox-import") == 0
+    assert world.out.getvalue() == "vault source prepared: generation 2; changed=True\n"
+    assert world.err.getvalue() == ""
+    assert primary.read_bytes() == image
+    assert primary.stat().st_nlink == 1
+    assert world.fetch() == b"public CLI source fixture"
+    assert {name for group, name in command_registry() if group == "vault"} == VAULT_VERBS
+    assert world.run("backup", "--prepare-sbox-import") == 0
+    assert world.out.getvalue() == "vault source prepared: generation 2; changed=False\n"
+
+
+def test_private_source_preparation_option_refuses_ambiguous_extra_arguments(world: World) -> None:
+    world.initialize()
+    primary = world.directory / "vault.tv1"
+    before, image = primary.stat(), primary.read_bytes()
+    assert world.run("backup", "--prepare-sbox-import", "--export", "/public-DATA") == 2
+    assert primary.stat() == before
+    assert primary.read_bytes() == image

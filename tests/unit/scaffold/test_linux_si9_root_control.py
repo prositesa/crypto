@@ -1,5 +1,6 @@
 """Closed-control DATA grammar oracles, not a native Root/Role acceptance receipt."""
 
+import ast
 import copy
 import errno
 import hashlib
@@ -706,43 +707,119 @@ def test_installed_role_subreaper_refuses_an_existing_unowned_child() -> None:
         control._retire((timer,), sandbox, reaped=reaped)
 
 
-@pytest.mark.parametrize(
-    ("raw", "expected"),
-    [
-        ("", set()),
-        ("7 19\n", {7, 19}),
-        ("7\t19 23\n", {7, 19, 23}),
-        ("007 9", {7, 9}),
-        ("7 7", None),
-        ("0", None),
-        ("7\u00a019", None),
-        ("\u0667 19", None),
-        ("7\u200319", None),
-        ("7 \uff11\uff19", None),
-    ],
-)
-def test_role_children_keeps_ascii_pid_grammar(
-    raw: str, expected: set[int] | None, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Exercise only the original parser, never native constructor or process operations."""
-    owner = object.__new__(control._RoleChildren)
-    owner.pid = os.getpid()
-    target = Path(f"/proc/self/task/{owner.pid}/children")
-    reads: list[Path] = []
+def test_role_native_proc_record_matches_actual_self_parent_and_birth() -> None:
+    """Ordinary Linux metadata evidence, not Root or installed-role acceptance."""
+    root = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        parent, birth = control._RoleChildren._record(root, os.getpid())
+        assert parent == os.getppid()
+        assert birth > 0
+        assert control._RoleChildren._record(root, os.getpid()) == (parent, birth)
+    finally:
+        os.close(root)
 
-    def read_proc(path: Path, *, encoding: str) -> str:
-        assert path == target
-        assert encoding == "utf-8"
-        reads.append(path)
-        return raw
 
-    monkeypatch.setattr(Path, "read_text", read_proc)
-    if expected is None:
-        with pytest.raises(control.ControlError):
-            owner.children()
+@pytest.mark.parametrize("damage", ["pid", "parent", "birth", "truncated", "newline"])
+def test_role_proc_record_refuses_malformed_data(tmp_path: Path, damage: str) -> None:
+    """Parser DATA only; this directory is never admitted as native procfs."""
+    process = tmp_path / "123"
+    process.mkdir()
+    fields = ["S", "1", "123", "123", *(["0"] * 15), "42"]
+    assert len(fields) == 20
+    prefix = "123"
+    ending = "\n"
+    if damage == "pid":
+        prefix = "124"
+    elif damage == "parent":
+        fields[1] = "-1"
+    elif damage == "birth":
+        fields[19] = "0"
+    elif damage == "truncated":
+        fields = fields[:2]
     else:
-        assert owner.children() == expected
-    assert reads == [target]
+        ending = ""
+    (process / "stat").write_bytes(
+        f"{prefix} (DATA ) name) {' '.join(fields)}{ending}".encode("ascii")
+    )
+    root = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(control.ControlError):
+            control._RoleChildren._record(root, 123)
+    finally:
+        os.close(root)
+
+
+def test_role_disappeared_census_entry_cannot_ignore_actual_live_foreign_process() -> None:
+    """ECHILD alone cannot turn a missing record into an empty process view."""
+    with pytest.raises(control.ControlError, match="SBOX_ROLE_PROCESS_CENSUS_CHANGED"):
+        control._RoleChildren._gone_unowned(os.getpid())
+
+
+def test_metadata_payload_requires_its_distinct_closed_format_and_eighth_artifact() -> None:
+    """Codec DATA only; no Root/native installation authority is synthesized."""
+    original = _role_manifest()
+    assert control.role_payload_document(_role_bytes(original)) == original
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(original), metadata=True)
+    body = _role_manifest()
+    body["format"] = control.METADATA_PAYLOAD_FORMAT
+    body["artifacts"][control.METADATA_ARTIFACT] = {"sha256": "e" * 64, "size": 10}
+    assert control.role_payload_document(_role_bytes(body), metadata=True) == body
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(body))
+    body["artifacts"]["caller-choice.json"] = {"sha256": "f" * 64, "size": 10}
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(body), metadata=True)
+
+
+@pytest.mark.parametrize(("field", "bad"), [("size", True), ("sha256", "X" * 64), ("size", 0)])
+def test_metadata_payload_rejects_noncanonical_eighth_artifact(field: str, bad: object) -> None:
+    body = _role_manifest()
+    body["format"] = control.METADATA_PAYLOAD_FORMAT
+    body["artifacts"][control.METADATA_ARTIFACT] = {"sha256": "e" * 64, "size": 10}
+    body["artifacts"][control.METADATA_ARTIFACT][field] = bad
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(body), metadata=True)
+
+
+def test_metadata_cleanup_does_not_adopt_an_unknown_lock_or_foreign_sibling(tmp_path: Path) -> None:
+    """Real local files, no declared/native Root UID acceptance."""
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+    prefix = control._OwnedPrefix(parent, "metadata")
+    try:
+        prefix.create()
+        (tmp_path / "metadata/policy.lock").write_bytes(b"")
+        with pytest.raises(control.ControlError):
+            control._metadata_retirement(prefix, -1)
+        foreign = tmp_path / "metadata/foreign.json"
+        foreign.write_bytes(b"PUBLIC FOREIGN DATA")
+        prefix.seal()
+        with pytest.raises(control.ControlError):
+            control._metadata_retirement(prefix, -1)
+        assert foreign.read_bytes() == b"PUBLIC FOREIGN DATA"
+        assert (tmp_path / "metadata/policy.lock").read_bytes() == b""
+    finally:
+        prefix.close()
+        os.close(parent)
+
+
+def test_metadata_oracle_pin_covers_actual_complete_source_and_old_oracle_stays_distinct() -> None:
+    tree = ast.parse(Path(control.__file__).read_text(encoding="utf-8"))
+    names = {"_metadata_read", "_metadata_retirement", "_metadata_oracle_case", "_metadata_oracle"}
+    nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
+    assert len(nodes) == len(names)
+    actual = hashlib.sha256(
+        ast.dump(
+            ast.Module(body=list[ast.stmt](nodes), type_ignores=[]), include_attributes=False
+        ).encode()
+    ).hexdigest()
+    assert actual == control.METADATA_ORACLE_AST_SHA256
+    assert (
+        sum(isinstance(node, ast.Assert) for function in nodes for node in ast.walk(function))
+        == control.METADATA_NATIVE_ASSERTIONS
+    )
+    assert control.ROLE_NATIVE_ASSERTIONS == 18
+    assert control.METADATA_PREFIX not in control.ROLE_PREFIXES
 
 
 @pytest.mark.parametrize(

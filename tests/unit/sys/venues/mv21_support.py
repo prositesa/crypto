@@ -21,12 +21,16 @@ over a directory of ledgers only (``ledger_directory``). A ``hung`` venue's time
 private stream never answer until its
 ``holds`` event is set (the usual way a venue is down). No host clock is read: one
 ``ManualClock``.
+
+The staged registry of E17 (``stage_registry`` then ``finalize``) has its own helpers at the end
+(``stage_spec``, ``staged_registry``, ``fake_lanes``, ``finisher``, ``finishers``) over the same
+world, so the legacy ``World.specs``/``World.registry`` stay exactly as they were.
 """
 
 import asyncio
 import json
 import os
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
@@ -48,10 +52,14 @@ from trader.recon.repairs import RepairOutcome, RepairResult
 from trader.sys.venues.registry import (
     LaneRead,
     StartLane,
+    VenueFinished,
+    VenueFinisher,
     VenueParts,
     VenueRegistry,
     VenueSpec,
+    VenueStageSpec,
     build_registry,
+    stage_registry,
 )
 from trader.sys.venues.start import (
     VenueStart,
@@ -606,3 +614,78 @@ def label(record: VenueStepRecord) -> str:
     if record.venue is None:
         return record.step.value
     return f"{record.venue.value}:{record.step.value}"
+
+
+# --- the staged registry (E17: stage, then finalize once) ----------------------------------------
+
+
+def stage_spec(
+    world: World, venue: VenueId, books: frozenset[RiskBook] | None = None
+) -> VenueStageSpec:
+    """``World._spec`` without its lane and Guard factories, plus the venue's declared books
+    (default: the world's one book)."""
+    seed = world.seed.get(venue)
+    return VenueStageSpec(
+        venue=venue,
+        books=frozenset({world.book}) if books is None else books,
+        rate_policy=VenueRatePolicy(10, 0.5, 2, 0.5),
+        budget_factory=WeightBudget,
+        time_source=AsyncTime(world.sources[venue], world.holds.get(venue)),
+        stream=world.streams[venue],
+        seed={} if seed is None else {world.book: seed},
+        persist=world._persist(venue),
+    )
+
+
+def staged_registry(world: World, books: frozenset[RiskBook] | None = None) -> VenueRegistry:
+    """The four venues STAGED (no lane, no Guard yet)."""
+    return stage_registry([stage_spec(world, venue, books) for venue in VENUES], clock=world.clock)
+
+
+def fake_lanes(
+    world: World,
+    venue: VenueId,
+    parts: VenueParts,
+    books: Iterable[RiskBook],
+    *,
+    ledger: VenueId | None = None,
+) -> dict[RiskBook, StartLane]:
+    """One ``FakeLane`` per book over the fake venue ``ledger`` (default: ``venue`` itself; another
+    venue's ledger makes lanes of THAT venue: another venue's plans substituted)."""
+    hook = world.hook
+    told = None if hook is None else (lambda what: hook(venue, what))
+    return {
+        book: FakeLane(
+            world.ledgers[venue if ledger is None else ledger],
+            parts,
+            world.clock,
+            book=book,
+            gate=world.gates.get(venue),
+            hook=told,
+            notes=world.notes,
+            fail_at=world.fail_at.get(venue),
+        )
+        for book in RiskBook
+        if book in frozenset(books)
+    }
+
+
+def finisher(
+    world: World, venue: VenueId, books: frozenset[RiskBook] | None = None
+) -> VenueFinisher:
+    """The genuine finisher of one fake venue: its own lanes over the registry's parts and its
+    own Guard jobs."""
+    held = frozenset({world.book}) if books is None else books
+
+    def finish(parts: VenueParts) -> VenueFinished:
+        return VenueFinished(
+            lanes=fake_lanes(world, venue, parts, held), guard=FakeGuard(parts.venue)
+        )
+
+    return finish
+
+
+def finishers(
+    world: World, books: frozenset[RiskBook] | None = None
+) -> dict[VenueId, VenueFinisher]:
+    return {venue: finisher(world, venue, books) for venue in VENUES}

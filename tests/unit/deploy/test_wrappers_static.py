@@ -5,6 +5,8 @@
 import tomllib
 from pathlib import Path
 
+from trader.config import parse_bootstrap
+
 ROOT = Path(__file__).resolve().parents[3]
 DEPLOY = ROOT / "deploy/router"
 
@@ -16,7 +18,9 @@ def test_wrappers_root_only_env_i_and_no_secret_shell_handling() -> None:
     assert "--wrapper-vault" in text
     assert "--wrapper-ctl" in text
     assert '"$mode" "$@"' in text
-    assert "TRADER_VAULT_KEY" not in text
+    unset_keys = "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
+    assert text.count(unset_keys) == 1
+    assert "TRADER_VAULT_KEY" not in text.replace(unset_keys, "", 1)
     assert "/proc/1/environ" not in text
     docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault" in docker
@@ -38,7 +42,11 @@ def test_health_is_fixed_liveness_only_and_has_no_external_endpoint() -> None:
 
 
 def test_bootstrap_matches_native_disjoint_paths_and_human_portal_host() -> None:
-    value = tomllib.loads((DEPLOY / "bootstrap.toml").read_text(encoding="utf-8"))
+    text = (DEPLOY / "bootstrap.example.toml").read_text(encoding="utf-8")
+    value = tomllib.loads(text)
+    config = parse_bootstrap(text)
+    assert config.model_dump(mode="json", exclude_none=True) == value
+    assert config.ipc_socket_path() == Path("/run/trader-core/core.sock")
     assert value["dashboard"] == {"host": "172.31.0.2", "port": 8443}
     assert value["ipc"] == {"kind": "unix_socket", "allowed_peer_uids": [0, 1002, 1003]}
     assert value["service"] == {"shutdown_timeout_s": 20}
@@ -63,7 +71,8 @@ def test_documentation_keeps_c3_and_unimplemented_runtime_explicit() -> None:
         "never declared: no portal listener exists",
         "runtime.heartbeat.interval_s",
         "do not authenticate the producer",
-        "No new image build",
+        "No image build, router deployment, official CLI download, provider call or sign-in",
+        "not built or accepted",
         "Retained0.1.2 historical source",
         "Q-SI3-1/A3",
     ):

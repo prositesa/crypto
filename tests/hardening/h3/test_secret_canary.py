@@ -40,12 +40,11 @@ before the test is still seen. Core's durable audit rows hold no key input on th
 keyless apart from the A3 interim vault, which only ctl reads); the vault-backed KeyManager itself
 is the SI4 suite's.
 
-Product finding (signer owner, not fixed here: tests only): core's legacy RequestSigner raises
-SigningRefusedError ``from None`` INSIDE its ``except`` block (signing.py ``_timestamp_ms``), so
-``__suppress_context__`` hides the estimator's exception from the standard renderers but
-``__context__`` still holds it; a renderer that walks ``__context__`` without honouring
-``__suppress_context__`` would print whatever the estimator put in its text. The fix is to raise
-after leaving the ``except`` block. The test below pins what the standard renderers show.
+Product finding, fixed by PR119 (signing.py ``_timestamp_ms``): core's legacy RequestSigner used
+to raise SigningRefusedError ``from None`` INSIDE its ``except`` block, so ``__suppress_context__``
+hid the estimator's exception from the standard renderers while ``__context__`` still held it. It
+now raises after leaving the ``except`` block, keeping only the exception type name; the test below
+pins that nothing is chained at all (``__cause__`` and ``__context__`` both None).
 """
 
 import asyncio
@@ -659,9 +658,8 @@ def test_core_legacy_read_signer_never_renders_the_canary(
     _assert_absent("the signed read headers", repr(signed.headers))
     clock_down = _clock_down()
     assert clock_down.__cause__ is None
-    # The standard renderers honour this; __context__ itself still holds the estimator's
-    # exception (the product finding of the module docstring, reported to the signer owner).
-    assert clock_down.__suppress_context__ is True
+    # Nothing chained (module docstring, PR119): no renderer can reach the estimator's text.
+    assert clock_down.__context__ is None
     for error in (clock_down, _preset_parameter()):
         for text in _exception_texts(error):
             _assert_absent("a core signer refusal", text)

@@ -34,7 +34,11 @@ from trader_safebox.wire import FaultPhase, Venue
 
 HOST = "fapi.binance.com"
 PACKAGE = Path(__file__).resolve().parents[3] / "src" / "trader_safebox"
-_HOST_LITERAL = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|co)", re.ASCII)
+# The trailing boundary is test_si5c_system.HOST_TEXT's: "turn.completed" or "charter.core" is a
+# dotted event/frame name, not the host "turn.com" or "charter.co".
+_HOST_LITERAL = re.compile(
+    r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|co)(?![A-Za-z0-9_-])", re.ASCII
+)
 
 
 @pytest.fixture(scope="module")

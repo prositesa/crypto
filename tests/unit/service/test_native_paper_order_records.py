@@ -138,6 +138,9 @@ initial_inputs = read_cases.initial_inputs
 def test_original_restore_and_retained_read_install_the_complete_machine(
     native_financial_case: prepared_cases._FinancialCase,
 ) -> None:
+    assert RiskBook.PAPER.value == "PAPER"
+    assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"
+
     async def scenario() -> None:
         async with prepared_cases._native_case(native_financial_case) as (
             _runtime,

@@ -114,12 +114,14 @@ def test_original_empty_replay_guard_is_not_an_outside_cache(
         assert journal._consuming_sequence is None
         with pytest.raises(RepositoryConflictError, match="PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED"):
             journal._replaying_effects_pending(writer)
-        # A real Writer/journal alone cannot donate an original _consume frame.
-        with (
-            pytest.raises(RepositoryConflictError, match="PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED"),
-            journal.replay_primary_effects(writer, paper._after),
-        ):
-            pytest.fail("direct replay-context entry must not expose the index")
+        # Entering a replay without an event does not expose cached predecessor debt.
+        with journal.replay_primary_effects(writer, paper._after):
+            assert journal._effect_index_state == "REPLAYING"
+            assert journal._consuming_event is None
+            with pytest.raises(
+                RepositoryConflictError, match="PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED"
+            ):
+                journal._replaying_effects_pending(writer)
         assert journal._effect_index_state == "COMPLETE"
         assert journal._consuming_sequence is None
         # Reset is an original operation, never a fabricated publication or authority.

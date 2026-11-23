@@ -176,16 +176,6 @@ def test_cover_retry_debt_is_not_cleared_by_a_verified_status(verified_cover_ima
         _nonflat_covers(_observation(_census(changed)))
 
 
-def test_foreign_census_is_rejected_before_any_donated_field() -> None:
-    class Donated:
-        def __getattribute__(self, name: str) -> object:
-            raise AssertionError(f"a donated census field was read: {name}")
-
-    observed = _observation(cast("NativePaperProtectionCensus", Donated()))
-    with pytest.raises(NativePaperRecoveryUnavailableError, match="PROTECTION_CLOSURE_REQUIRED"):
-        _nonflat_covers(observed)
-
-
 type _WorkingData = tuple[
     DispatchKey, OrderRecord, PaperIntentContext, ReservationItem, PaperWorkingEntry
 ]

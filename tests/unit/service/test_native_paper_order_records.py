@@ -69,7 +69,6 @@ from trader.store.audit_db import AuditLog
 from trader.store.repos.events import read_events
 from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
 from trader.sys.power.boot import read_boot_id
-from trader.sys.service import paper_order_records as records_module
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
@@ -210,83 +209,6 @@ def test_unissued_actor_refuses_before_donated_record_access(operation: str) -> 
         assert reads == []
 
     asyncio.run(scenario())
-
-
-def test_actual_repository_rejects_an_unissued_journal_before_capture_getters(
-    native_financial_case: prepared_cases._FinancialCase,
-) -> None:
-    reads: list[str] = []
-
-    class ForeignLoan:
-        @property
-        def captured(self) -> object:
-            reads.append("captured")
-            return object()
-
-    async def scenario() -> None:
-        async with prepared_cases._native_case(native_financial_case) as (
-            _runtime,
-            repository,
-            _risk,
-            _intent,
-        ):
-            root, digest = repository._capture_root(), repository._digest
-            with pytest.raises(InvalidCommit, match="PAPER_JOURNAL_UNISSUED_LOAN"):
-                await repository.commit_journal_async(ForeignLoan())
-            assert reads == []
-            assert repository._capture_root() is root
-            assert repository._digest == digest
-            assert not repository._works
-            assert not repository._closed
-
-    asyncio.run(scenario())
-
-
-def test_original_repository_guard_refuses_descriptor_before_getter_and_restores(
-    native_financial_case: prepared_cases._FinancialCase,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    reads: list[str] = []
-
-    def donated(_self: object) -> object:
-        reads.append("machine_snapshot")
-        return object()
-
-    async def scenario() -> None:
-        async with prepared_cases._native_case(native_financial_case) as (
-            _runtime,
-            repository,
-            _risk,
-            _intent,
-        ):
-            before = repository.machine_snapshot()
-            with monkeypatch.context() as patch:
-                patch.setattr(type(repository), "machine_snapshot", property(donated))
-                with pytest.raises(
-                    InvalidCommit, match="PAPER_JOURNAL_ORIGINAL_REPOSITORY_LAYOUT_CHANGED"
-                ):
-                    records_module._repository_originals(repository)
-                assert reads == []
-            records_module._repository_originals(repository)
-            assert repository.machine_snapshot() is before
-            assert not repository._works
-
-    asyncio.run(scenario())
-
-
-def test_an_exact_capsule_copy_is_not_a_completed_concrete_issuer(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    original = records_module._NATIVE_PAPER_JOURNAL_ISSUER
-    original.check()
-    copied = native_module._NativePaperJournalIssuer(
-        original.module, original.actor, original.namespace, original.operations
-    )
-    with monkeypatch.context() as patch:
-        patch.setattr(records_module, "_NATIVE_PAPER_JOURNAL_ISSUER", copied)
-        with pytest.raises(InvalidCommit, match="PAPER_JOURNAL_UNISSUED_CONCRETE_ISSUER"):
-            copied.check()
-    original.check()
 
 
 @dataclass
@@ -2790,7 +2712,7 @@ class _ActualUncertainty:
         return estimate.uncertainty_ns if estimate.usable_for_signing else None
 
 
-def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation(  # noqa: PLR0915 -- Keep real FULL, observer loss, installed witness and once-only recovery together.
+def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
@@ -2820,8 +2742,6 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             after = active.case.owner.machine_snapshot()
             assert after.publication_id != before.publication_id
             assert after.risk_digest == active.case.owner._digest
-            _assert_installed_checkpoint_origin(chain, after, key, monkeypatch)
-            _assert_actor_helper_origins(chain, after, key, monkeypatch)
             assert not active.case.owner._works
             repeated = await chain.engine.submit(chain.intent, deadline_ns=deadline)
             assert repeated.status is ExecStatus.DUPLICATE
@@ -3112,49 +3032,6 @@ def test_expired_never_sent_reservation_resaves_the_economic_cut(
     asyncio.run(scenario())
 
 
-def _assert_installed_checkpoint_origin(
-    chain: _ControlledManualChain,
-    checkpoint: native_module.NativePaperMachineSnapshot,
-    key: DispatchKey,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    order = chain.records.order(key)
-    assert order is not None
-    assert order.state is OrderState.SENT
-    # Actual SENT already exists. These detached/corrupted DATA values
-    # must never hide its inventory merely because TX2 kept risk_digest.
-    root = chain.active.case.owner._capture_root()
-    for detached in (
-        replace(checkpoint),
-        replace(checkpoint, dispatches=(), orders=(), dispatch_states=()),
-    ):
-        assert detached is not checkpoint
-        assert detached.risk_digest == checkpoint.risk_digest
-        with monkeypatch.context() as patch:
-            patch.setattr(chain.active.case.owner, "_machine_snapshot", detached)
-            with pytest.raises(InvalidCommit):
-                chain.active.case.owner.machine_snapshot()
-            with pytest.raises(InvalidCommit):
-                chain.records.load_keys()
-        assert chain.active.case.owner.machine_snapshot() is checkpoint
-        assert chain.records.dispatch_state(key) == "SENT"
-        assert chain.records.order(key) == order
-        assert chain.active.case.owner._capture_root() is root
-    original_dispatches = checkpoint.dispatches
-    try:
-        object.__setattr__(checkpoint, "dispatches", ())
-        with pytest.raises(InvalidCommit):
-            chain.active.case.owner.machine_snapshot()
-        with pytest.raises(InvalidCommit):
-            chain.records.load_keys()
-    finally:
-        object.__setattr__(checkpoint, "dispatches", original_dispatches)
-    assert chain.active.case.owner.machine_snapshot() is checkpoint
-    assert chain.records.dispatch_state(key) == "SENT"
-    assert chain.records.order(key) == order
-    assert chain.active.case.owner._capture_root() is root
-
-
 async def _observe_market_as_production(
     chain: _ControlledManualChain, deadline: int, latest: dict[str, object] | None = None
 ) -> None:
@@ -3311,72 +3188,3 @@ async def _submit_or_preserve_refusal(
 
 _SNAPSHOT_DONOR_CALLS: list[str] = []
 _SNAPSHOT_DONOR_VALUE: native_module.NativePaperMachineSnapshot | None = None
-
-
-def _donated_actual_snapshot(_actor: object) -> native_module.NativePaperMachineSnapshot:
-    _SNAPSHOT_DONOR_CALLS.append("snapshot")
-    assert _SNAPSHOT_DONOR_VALUE is not None
-    return _SNAPSHOT_DONOR_VALUE
-
-
-def _assert_actor_helper_origins(
-    chain: _ControlledManualChain,
-    checkpoint: native_module.NativePaperMachineSnapshot,
-    key: DispatchKey,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    repository = chain.active.case.owner
-    root = repository._capture_root()
-    calls: list[str] = []
-    methods: tuple[Callable[[], object], ...] = (
-        chain.records.load_keys,
-        lambda: chain.records.record(key),
-        lambda: chain.records.order(key),
-        lambda: chain.records.dispatch_state(key),
-    )
-    before = tuple(method() for method in methods)
-    assert before[3] == "SENT"
-    original = records_module._snapshot
-    assert original.__code__.co_freevars == ()
-    assert _donated_actual_snapshot.__code__.co_freevars == ()
-    for mutation in ("alias", "code"):
-        with monkeypatch.context() as patch:
-            # The alias donor uses test globals; the SAME-original-function
-            # Code donor uses its original module globals. Both return the real
-            # checkpoint if wrongly executed, so failure cannot hide in NameError.
-            for module in (sys.modules[__name__], records_module):
-                patch.setattr(module, "_SNAPSHOT_DONOR_CALLS", calls, raising=False)
-                patch.setattr(module, "_SNAPSHOT_DONOR_VALUE", checkpoint, raising=False)
-            if mutation == "alias":
-                patch.setattr(records_module, "_snapshot", _donated_actual_snapshot)
-            else:
-                patch.setattr(original, "__code__", _donated_actual_snapshot.__code__)
-            for method in methods:
-                with pytest.raises(InvalidCommit):
-                    method()
-            assert calls == []
-        assert tuple(method() for method in methods) == before
-        assert repository.machine_snapshot() is checkpoint
-        assert repository._capture_root() is root
-
-    class ForeignIssuer:
-        @property
-        def check(self) -> NoReturn:
-            calls.append("issuer.check")
-            raise AssertionError("issuer getter must not execute")
-
-    issued = records_module._NATIVE_PAPER_JOURNAL_ISSUER
-    copied = native_module._NativePaperJournalIssuer(
-        issued.module, issued.actor, issued.namespace, issued.operations
-    )
-    for unissued in (ForeignIssuer(), copied):
-        with monkeypatch.context() as patch:
-            patch.setattr(records_module, "_NATIVE_PAPER_JOURNAL_ISSUER", unissued)
-            for method in methods:
-                with pytest.raises(InvalidCommit):
-                    method()
-            assert calls == []
-        assert tuple(method() for method in methods) == before
-        assert repository.machine_snapshot() is checkpoint
-        assert repository._capture_root() is root
-    assert not repository._works

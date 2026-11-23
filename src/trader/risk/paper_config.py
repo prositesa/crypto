@@ -2479,6 +2479,27 @@ class NativePaperConfigurationOwner:
             or repository._paper_configurations.get(RiskBook.PAPER) is not self  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             or _native_configuration_source(self._source) is not self._capsule
         ):
+            _diag_registered = repository._paper_configurations.get(RiskBook.PAPER)  # noqa: SLF001 -- DIAG
+            try:
+                _diag_capsule_same: object = (
+                    _native_configuration_source(self._source) is self._capsule
+                )
+            except Exception as _diag_exc:  # noqa: BLE001 -- DIAG
+                _diag_capsule_same = f"raised {type(_diag_exc).__name__}: {_diag_exc}"
+            print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+                "DIAG_CFGCUR_REFUSED",
+                {
+                    "owner_closed": self._closed,
+                    "repository_closed": repository._closed,  # noqa: SLF001 -- DIAG
+                    "registered_is_self": _diag_registered is self,
+                    "registered_type": type(_diag_registered).__name__,
+                    "registered_closed": getattr(_diag_registered, "_closed", None),
+                    "registered_same_source": getattr(_diag_registered, "_source", None)
+                    is self._source,
+                    "capsule_same": _diag_capsule_same,
+                },
+                flush=True,
+            )
             raise PaperConfigurationUnavailable("native configuration is not this current source")
         if (
             cast("Callable[[object], object]", self._capsule["repository"])(self._source)

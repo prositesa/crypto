@@ -1423,6 +1423,25 @@ def _system_capture_current(  # noqa: C901 -- Separate issued recovery and send 
             or _snapshot(actor) is not captured.machine
             or owner.clock.monotonic_ns() >= captured.deadline_ns
         ):
+            _diag_root, _diag_coord = captured.repository._root_and_coordinate()  # noqa: SLF001 -- DIAG
+            _diag_machine = _snapshot(actor)
+            print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+                "DIAG_CAPCUR2_REFUSED",
+                {
+                    "caller": caller,
+                    "phase": str(captured.phase),
+                    "lease_changed": owner.state.tasks.get(task) is not captured.lease,
+                    "root_pointer_changed": _diag_root is not captured.root,
+                    "root_financial_same": same_financial_root(_diag_root, captured.root),
+                    "machine_changed": _diag_machine is not captured.machine,
+                    "machine_publication_same": getattr(_diag_machine, "publication_id", None)
+                    == getattr(captured.machine, "publication_id", None),
+                    "deadline_left_ms": (captured.deadline_ns - owner.clock.monotonic_ns()) / 1e6,
+                    "task": getattr(task, "get_name", lambda: "?")(),
+                    "current_task": getattr(asyncio.current_task(), "get_name", lambda: None)(),
+                },
+                flush=True,
+            )
             raise InvalidCommit("PAPER_SYSTEM_CURRENT_CAPTURE_CHANGED")
 
 

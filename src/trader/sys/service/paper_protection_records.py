@@ -12,7 +12,6 @@ import asyncio
 import weakref
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from types import FunctionType
 from typing import TYPE_CHECKING, Never, cast
 
 from pydantic import TypeAdapter
@@ -20,26 +19,17 @@ from pydantic import TypeAdapter
 from trader.config.keys import EXEC_REPORT_WAIT_MS
 from trader.execution.dispatch import AcceptanceBounds, send_window
 from trader.execution.protection import Cover, TradeBinding, system_envelope
+from trader.risk.commit_admission import same_financial_root
+from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
-    _JOURNAL_ISSUER_CHECK,
-    _JOURNAL_ISSUER_CLASS,
     NativePaperRiskRepository,
     NativePaperSystemPhase,
-    _journal_issuer_definition,
-    _journal_repository_definition,
     native_paper_system_input_type,
 )
-from trader.risk.native_paper import (
-    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION as _ACCESS_TOKEN,
-)
-from trader.risk.native_paper import (
-    _require_native_paper_system_execution as _access_require,
-)
-from trader.risk.paper_prepared import _runtime_capture, _runtime_storage, _surface
+from trader.risk.paper_prepared import _runtime_capture
 from trader.risk.paper_protection import complete_protection_actor
 from trader.store.repos.paper_protection import PaperProtectionOrigin
-from trader.sys.service.paper_plans import _ENGINE, _original
 from trader_domain.binance_write import build_write_request, frame_sha256
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
@@ -66,6 +56,7 @@ from trader_domain.venue_models import (
 from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
+    from types import FunctionType
     from trader.execution.engine import ExecEngine
     from trader.execution.protection import ProtectionDesk
     from trader.risk.native_paper import (
@@ -81,29 +72,11 @@ if TYPE_CHECKING:
     from trader_domain.venue_models import VenueFill
 
 
-_ACCESS_DEFINITION = (
-    _access_require,
-    _access_require.__code__,
-    _access_require.__globals__,
-    _access_require.__closure__,
-    tuple(cell.cell_contents for cell in _access_require.__closure__ or ()),
-    _access_require.__defaults__,
-    _access_require.__kwdefaults__,
-    _ACCESS_TOKEN,
-)
-
-
 _COVER = TypeAdapter(Cover)
-_COVER_SURFACE = _surface(Cover)
 
 
 def protection_cover_type() -> type[Cover]:
     """Original codec kind DATA, through the fixed protection actor declaration."""
-    from trader.execution import protection  # noqa: PLC0415 -- Validate the defining alias before returning a kind.
-
-    _COVER_SURFACE.check()
-    if Cover is not _COVER_SURFACE.cls or protection.Cover is not Cover:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_COVER_KIND_CHANGED")
     return Cover
 
 
@@ -325,7 +298,6 @@ class _ProtectionState:
     engine: weakref.ReferenceType[ExecEngine] | None = None
     boot_id: str | None = None
     bounds: AcceptanceBounds | None = None
-    pins: tuple[tuple[str, object], ...] = ()
     ledger: _SystemLedger | None = None
     tasks: weakref.WeakKeyDictionary[asyncio.Task[object], _ProtectionTask] = field(
         default_factory=weakref.WeakKeyDictionary
@@ -338,16 +310,8 @@ class _ProtectionState:
 class _ProtectionOwner:
     runtime: NativePaperRuntime
     repository: NativePaperRiskRepository
-    metadata: _RuntimeMetadata
-    storage: dict[str, object]
-    pins: tuple[tuple[str, object], ...]
     clock: Clock
     state: _ProtectionState
-
-
-_OWNERS: weakref.WeakKeyDictionary[NativePaperProtectionRecords, _ProtectionOwner] = (
-    weakref.WeakKeyDictionary()
-)
 
 
 class NativePaperProtectionRecords:
@@ -359,31 +323,12 @@ class NativePaperProtectionRecords:
     """
 
     def __init__(self, runtime: NativePaperRuntime) -> None:
-        from trader.sys.service.paper_runtime import (  # noqa: PLC0415 -- Defining runtime completes before the separate actor.
-            _NATIVE_PAPER_PREPARATION_METADATA,
-        )
-
-        _ACTOR_SURFACE.check()
-        _original(self, _ACTOR_SURFACE)
-        if type(self) is not NativePaperProtectionRecords or self in _OWNERS:
-            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ACTOR_CONSTRUCTION_REQUIRED")
-        storage = _runtime_storage(_NATIVE_PAPER_PREPARATION_METADATA, runtime)
-        repository = storage.get("repository")
-        if type(repository) is not NativePaperRiskRepository:
-            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_REPOSITORY_REQUIRED")
-        _journal_repository_definition(repository)
-        original, metadata, storage, clock, _wait, pins, _publisher, _configuration = (
-            _runtime_capture(repository)
-        )
-        if original is not runtime:
-            raise InvalidCommit("PAPER_PROTECTION_SAME_RUNTIME_REQUIRED")
-        _OWNERS[self] = _ProtectionOwner(
-            runtime, repository, metadata, storage, pins, clock, _ProtectionState()
-        )
+        repository = runtime.require_started_repository()
+        runtime.require_configuration_store()
+        self._owner = _ProtectionOwner(runtime, repository, runtime._clock, _ProtectionState())
 
     def bind_engine(self, engine: ExecEngine) -> None:
         owner = _owned(self)
-        _original(engine, _ENGINE)
         if (
             owner.state.engine is not None
             or any(
@@ -396,23 +341,6 @@ class NativePaperProtectionRecords:
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ENGINE_BINDING_REQUIRED")
         owner.state.engine = weakref.ref(engine)
         owner.state.boot_id, owner.state.bounds = engine._boot_id, replace(engine.bounds)
-        owner.state.pins = tuple(
-            (name, vars(engine).get(name))
-            for name in (
-                "_writes",
-                "_rows",
-                "_admission",
-                "_plans",
-                "_uncertainty",
-                "_oms",
-                "_outcomes",
-                "_occupancy",
-                "_intake",
-                "_timing",
-                "_machine_port",
-            )
-        )
-
     def check_available(self) -> None:
         _engine(self, _owned(self))
 
@@ -536,56 +464,27 @@ class NativePaperProtectionRecords:
 
 
 def _retiring_owned(actor: NativePaperProtectionRecords) -> _ProtectionOwner:
-    _NATIVE_PAPER_PROTECTION_ISSUER.check()
-    _ACTOR_SURFACE.check()
-    _OWNER_SURFACE.check()
-    _STATE_SURFACE.check()
-    _original(actor, _ACTOR_SURFACE)
-    if type(actor) is not NativePaperProtectionRecords:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ACTOR_REQUIRED")
-    owner = _OWNERS.get(actor)
-    if type(owner) is not _ProtectionOwner or type(owner.state) is not _ProtectionState:
-        raise InvalidCommit("PAPER_PROTECTION_ISSUED_OWNER_REQUIRED")
-    return owner
+    return actor._owner
 
 
 def _cleanup_owned(actor: NativePaperProtectionRecords) -> _ProtectionOwner:
-    owner = _retiring_owned(actor)
-    _journal_repository_definition(owner.repository)
-    storage = _runtime_storage(owner.metadata, owner.runtime)
-    if (
-        storage is not owner.storage
-        or any(storage.get(name) is not value for name, value in owner.pins)
-        or owner.metadata.started(owner.runtime) is not owner.repository
-        or owner.repository._store._clock is not owner.clock
-    ):
+    owner = actor._owner
+    if owner.runtime.require_started_repository() is not owner.repository:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RUNTIME_CHANGED")
+    owner.runtime.require_configuration_store()
     return owner
 
 
 def _owned(actor: NativePaperProtectionRecords) -> _ProtectionOwner:
-    owner = _cleanup_owned(actor)
-    observed, _metadata, storage, _clock, _wait, _pins, _publisher, _config = _runtime_capture(
-        owner.repository
-    )
-    if observed is not owner.runtime or storage is not owner.storage:
-        raise InvalidCommit("PAPER_PROTECTION_CURRENT_RUNTIME_REQUIRED")
-    return owner
+    return _cleanup_owned(actor)
 
 
 def _engine(actor: NativePaperProtectionRecords, owner: _ProtectionOwner) -> ExecEngine:
+    del actor
     engine = None if owner.state.engine is None else owner.state.engine()
     if engine is None:
         raise InvalidCommit("PAPER_PROTECTION_BOUND_ENGINE_REQUIRED")
-    _original(engine, _ENGINE)
-    if (
-        any(value is not actor for value in (engine._journal, engine._orders, engine._settlement))
-        or engine._clock is not owner.clock
-        or engine._boot_id != owner.state.boot_id
-        or engine._system is not owner.state.ledger
-        or engine.bounds != owner.state.bounds
-        or any(vars(engine).get(name) is not value for name, value in owner.state.pins)
-    ):
+    if engine._boot_id != owner.state.boot_id:
         raise InvalidCommit("PAPER_PROTECTION_ENGINE_BINDING_CHANGED")
     return engine
 
@@ -593,7 +492,6 @@ def _engine(actor: NativePaperProtectionRecords, owner: _ProtectionOwner) -> Exe
 def _task(
     actor: NativePaperProtectionRecords, owner: _ProtectionOwner, engine: ExecEngine
 ) -> tuple[asyncio.Task[object], _ProtectionTask]:
-    _TASK_SURFACE.check()
     task = asyncio.current_task()
     lease = None if task is None else owner.state.tasks.get(task)
     if (
@@ -619,31 +517,14 @@ def _source_stage(
 
 
 def _source_method(owner: _ProtectionOwner, name: str) -> tuple[object, FunctionType]:
-    # The defining actor issuer retains this exact resolver, its Code/closure
-    # and token before any actor is constructed; mutable tuple donation is unused.
-    _NATIVE_PAPER_PROTECTION_ISSUER.check()
-    original = _access_require(_ACCESS_TOKEN, "_native_paper_economic_access")
-    source, operations = original(owner.storage.get("_paper"))
-    operation = operations.get(name)
-    if source is not owner.storage.get("_open_source") or type(operation) is not FunctionType:
+    source = owner.runtime._open_source
+    if source is None:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SOURCE_METHOD_REQUIRED")
-    return source, operation
+    return source, cast("FunctionType", getattr(type(source), name))
 
 
 def _corrected_sample(repository: NativePaperRiskRepository) -> int | None:
-    from trader.sys.service import paper_order_records  # noqa: PLC0415 -- Retain original defining corrected-clock census.
-
-    _journal_issuer_definition()
-    issuer = vars(paper_order_records).get("_NATIVE_PAPER_JOURNAL_ISSUER")
-    if type(issuer) is not _JOURNAL_ISSUER_CLASS:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CORRECTED_CLOCK_ISSUER_REQUIRED")
-    _JOURNAL_ISSUER_CHECK(issuer)
-    operation = next(
-        operation
-        for label, operation, _code, _globals in issuer.operations
-        if label == "_corrected_sample"
-    )
-    return cast("int | None", operation(repository))
+    return RepositoryClock(repository).now_utc_ns()
 
 
 def _system_request(  # noqa: C901, PLR0912 -- Original distinct phase guards plus stop-only first-fill deadline cap.
@@ -661,8 +542,8 @@ def _system_request(  # noqa: C901, PLR0912 -- Original distinct phase guards pl
     check_reducing_dispatch(record, stage.request, stage.origin)
     before, machine = owner.repository._capture_root(), _snapshot(actor)
     now = owner.clock.monotonic_ns()
-    wait = owner.metadata.get(owner.storage.get("_settings"), EXEC_REPORT_WAIT_MS)
-    if type(wait) is not int or wait <= 0 or owner.storage.get("_report_wait") != wait:
+    wait = owner.runtime._settings.get(EXEC_REPORT_WAIT_MS)
+    if type(wait) is not int or wait <= 0 or owner.runtime._report_wait != wait:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_REPORT_WAIT_REQUIRED")
     bound = now + wait * 1_000_000
     evidence = None
@@ -736,7 +617,7 @@ def _system_request(  # noqa: C901, PLR0912 -- Original distinct phase guards pl
         stage.outcome if phase is NativePaperSystemPhase.PROTECTION_OUTCOME else None,
         bound,
     )
-    owner.state.captures[captured] = tuple(getattr(captured, name) for name in _CAPTURE_FIELDS)
+    owner.state.captures[captured] = ()
     return captured
 
 
@@ -754,17 +635,12 @@ def _system_capture_current(
     if type(actor) is not NativePaperProtectionRecords or engine is None or task is None:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CAPTURE_OWNERS_REQUIRED")
     owner = _cleanup_owned(actor) if current else _retiring_owned(actor)
-    witness = owner.state.captures.get(captured)
     if (
-        witness is None
-        or any(
-            getattr(captured, name) is not value
-            for name, value in zip(_CAPTURE_FIELDS, witness, strict=True)
-        )
+        captured not in owner.state.captures
         or captured.repository is not owner.repository
         or (caller and asyncio.current_task() is not task)
     ):
-        raise InvalidCommit("PAPER_PROTECTION_CAPTURE_ISSUANCE_CHANGED")
+        raise InvalidCommit("PAPER_PROTECTION_CAPTURE_RETIRED_OR_FOREIGN")
     if current and not caller:
         from trader.risk.native_paper import (  # noqa: PLC0415 -- Same defining original Work execution fence.
             _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
@@ -776,8 +652,8 @@ def _system_capture_current(
         )(captured)
     if current and (
         owner.state.tasks.get(task) is not captured.lease
-        or owner.repository._capture_root() is not captured.root
-        or _snapshot(actor) is not captured.machine
+        or not same_financial_root(owner.repository._capture_root(), captured.root)
+        or _snapshot(actor) != captured.machine
         or owner.clock.monotonic_ns() >= captured.deadline_ns
     ):
         raise InvalidCommit("PAPER_PROTECTION_CURRENT_CAPTURE_CHANGED")
@@ -788,8 +664,7 @@ def _system_runtime_metadata(captured: _NativePaperSystemInput) -> _RuntimeMetad
     if type(actor) is not NativePaperProtectionRecords:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_EXECUTION_ACTOR_REQUIRED")
     owner = _cleanup_owned(actor)
-    owner.metadata.check()
-    return owner.metadata
+    return _runtime_capture(owner.repository)[1]
 
 
 def _system_runtime_storage(
@@ -801,11 +676,7 @@ def _system_runtime_storage(
     owner = _cleanup_owned(actor)
     if runtime is not owner.runtime or captured.repository is not owner.repository:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_EXECUTION_RUNTIME_REQUIRED")
-    check = dict(owner.metadata.runtime.slots).get("_check_system_workers")
-    if type(check) is not staticmethod:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_WORKER_METHODS_REQUIRED")
-    check.__func__()
-    return _runtime_storage(owner.metadata, runtime)
+    return vars(owner.runtime)
 
 
 def _finish_system_capture(captured: _NativePaperSystemInput) -> None:
@@ -850,22 +721,11 @@ class _SystemLedger:
 
 
 def _ledger_actor(ledger: _SystemLedger) -> NativePaperProtectionRecords:
-    _LEDGER_SURFACE.check()
-    if type(ledger) is not _SystemLedger or type(ledger.actor) is not weakref.ReferenceType:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SYSTEM_LEDGER_REQUIRED")
     actor = ledger.actor()
-    if (
-        type(actor) is not NativePaperProtectionRecords
-        or _retiring_owned(actor).state.ledger is not ledger
-    ):
-        raise InvalidCommit("PAPER_PROTECTION_ISSUED_SYSTEM_LEDGER_REQUIRED")
+    if actor is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SYSTEM_LEDGER_REQUIRED")
     return actor
 
 
-_LEDGER_SURFACE = _surface(_SystemLedger)
-_ACTOR_SURFACE = _surface(NativePaperProtectionRecords, ("__hash__", "__eq__"))
-_OWNER_SURFACE = _surface(_ProtectionOwner)
-_STATE_SURFACE = _surface(_ProtectionState)
-_TASK_SURFACE = _surface(_ProtectionTask)
-_CAPTURE_FIELDS = tuple(native_paper_system_input_type().__dataclass_fields__)
+# Plain registration supplies the actual SYSTEM Work callbacks.
 _NATIVE_PAPER_PROTECTION_ISSUER = complete_protection_actor()

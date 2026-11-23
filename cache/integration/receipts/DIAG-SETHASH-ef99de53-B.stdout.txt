@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_genuine_created_system_origin_is_readonly_current_machine_data ______
+tests/unit/service/test_native_paper_system_journal.py:934: in test_genuine_created_system_origin_is_readonly_current_machine_data
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:895: in scenario
+    await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+src/trader/sys/service/paper_settings.py:218: in prepare
+    inputs = await records.begin_settings(intent, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:288: in begin_settings
+    _system_stage(self, owner, task)
+src/trader/sys/service/paper_order_records.py:1228: in _system_stage
+    raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_PARENT_OR_HORIZON_CHANGED")
+E   trader.risk.memory_store.InvalidCommit: PAPER_SYSTEM_ORIGINAL_PARENT_OR_HORIZON_CHANGED
+----------------------------- Captured stdout call -----------------------------
+DIAG_SETTING_READ_HASH {'policy': '51eba514f22faf34ced8fff435a70e51614903b5d6cb7d923bdcb38f1ae676d6', 'agg_none': True, 'agg': None, 'bound_agg': None, 'unbound': '51eba514f22faf34ced8fff435a70e51614903b5d6cb7d923bdcb38f1ae676d6', 'bound': '51eba514f22faf34ced8fff435a70e51614903b5d6cb7d923bdcb38f1ae676d6', 'snap_eq': True, 'dry_run': False, 'guard_none': False}
+DIAG_SYSTEM_STAGE_HASH {'cleanup': False, 'verdict_policy': 'f67b2709113bf554bb3f5db0d882e7f3ce592c4b1a96c3bd9f4001a9fea40f8b', 'inputs_policy': '51eba514f22faf34ced8fff435a70e51614903b5d6cb7d923bdcb38f1ae676d6', 'then_policy': None, 'then_agg_none': None, 'then_dry_run': None, 'then_guard_none': None}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data
+1 failed in 15.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-22T23:40:33.241854+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 272856, "steps": {"snapshot": {"exit": 0, "seconds": 110.8, "tail": "{\"files\": 2630, \"directories\": 203, \"skipped\": 0}", "files": 2630, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 17.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data", "kind": "failed", "fingerprint": "581de42a122f71574a682573f8fccf556a0e82782f8b73e60f2a61ea3b70ceb4", "lines": ["E   trader.risk.memory_store.InvalidCommit: PAPER_SYSTEM_ORIGINAL_PARENT_OR_HORIZON_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data
+RED DIAG-SETHASH-ef99de53-B: pytest-B: 3 finding(s)

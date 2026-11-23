@@ -1,11 +1,11 @@
 ---
 name: feedback_stop-at-2-percent
-description: "Weekly quota: since 2026-11-21 (CLAUDE-AT-98-TO-CODEX) Claude at 98% hands everything to Codex in one HANDOFF entry and stops; Codex keeps its own 98% handover to Claude"
+description: "Weekly quota: since 2026-11-23 (CLAUDE-AT-99-TO-CODEX) Claude at 99% hands everything to Codex in one HANDOFF entry and stops; Codex keeps its own 98% handover to Claude"
 metadata:
   node_type: memory
   type: feedback
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-17T11:53:21.546Z
+  modified: 2026-11-23T00:10:29.011Z
 ---
 
 User 2026-10-31: «لما يبقى من رصيدك الأسبوعي ٢ بالميه فقط وقف كل شي وسو ورابين وتسليم واضح وضوح الشمس لكوديكس مع برومبت واضح لكوديكس عشان مايعيد الفحوصات».
@@ -34,3 +34,5 @@ Launch kit (2026-11-18): after the 2026-11-19 reset start from .cache/claude-854
 User 2026-11-19 (LATEST, readme-answers BUDGET-LIMIT-100-20261119): «فك حد الرصيد إلى ١٠٠٪؜». Claude no longer stops at 98%: work until the weekly window is used up, committing and recording every finished piece continuously so nothing is lost when it ends. Codex keeps its own 98% handover.
 
 User 2026-11-21 (LATEST, readme-answers CLAUDE-AT-98-TO-CODEX-20261121, supersedes BUDGET-LIMIT-100 for Claude): «لما تكون ٩٨٪ سلم كل شي لكوديكس وتاكد انه يمشي مثل ما تسوي انت يسالني عن الاشياء الهبله ... وتاكد ان شغله يتوافق بالمراحل مع اللي انت سويته». At 98% of the weekly all-models window: push everything, write ONE 'TO CODEX: CLAUDE AT 98%, CODEX CONTINUES ALL' entry in HANDOFF (replacing the STANDING HANDOVER NOTE), stop workflows/jobs, stop. Codex follows AGENTS.md section 1c (ask the user about costly checks that look unnecessary; stay consistent with the recorded decisions). Check get_usage on every wake-up.
+
+User 2026-11-23 (LATEST, readme-answers CLAUDE-AT-99-TO-CODEX-20261123, supersedes the 98% threshold for Claude): «وقف وسلم كوديكس على ٩٩٪ مو ٩٨٪». Same handover as CLAUDE-AT-98-TO-CODEX but at 99% of the weekly all-models window ('TO CODEX: CLAUDE AT 99%, CODEX CONTINUES ALL'). Do not hand over early: on 2026-11-23 Claude wrote the handover at 96% and the user then asked it to keep fixing («سوها»).

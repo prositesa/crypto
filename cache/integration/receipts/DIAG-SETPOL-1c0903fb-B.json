@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_47989846-87e-1/_wf/diag-1c0903fb",
+ "label": "DIAG-SETPOL-1c0903fb-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-SETPOL-1c0903fb-B",
+  "--",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data"
+ ],
+ "before": {
+  "utc": "2026-11-22T23:44:36Z",
+  "head": "1c0903fbdfbe4e7b42310458ce599d8d790f68e2",
+  "tree": "5fe419325c277d9895412faa913eb51fd2eb342d",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "59272262726e09b76f6feaf109e94345be518fc62a4534746882d1c9dab055da"
+ },
+ "after": {
+  "utc": "2026-11-22T23:46:20Z",
+  "head": "1c0903fbdfbe4e7b42310458ce599d8d790f68e2",
+  "tree": "5fe419325c277d9895412faa913eb51fd2eb342d",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "59272262726e09b76f6feaf109e94345be518fc62a4534746882d1c9dab055da"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data",
+  "RED DIAG-SETPOL-1c0903fb-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,56 @@
+{
+ "label": "DIAG-P5-OUTCOME-e8f8-B",
+ "head": "e8f8e69115a87c9df741c44863c6604c32bcd746",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack"
+ ],
+ "started_utc": "2026-11-23T22:03:14.464715+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 321884,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.6,
+   "tail": "{\"files\": 2654, \"directories\": 205, \"skipped\": 0}",
+   "files": 2654,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 68.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+      "kind": "failed",
+      "fingerprint": "8ef57ed298c9a7fbcad894cfe2699ed17fdc7c6d5160a4fe059b1fbac6e2aec1",
+      "lines": [
+       "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>)",
+       "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+       "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>).status",
+       "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

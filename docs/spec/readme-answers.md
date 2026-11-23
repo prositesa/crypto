@@ -2246,3 +2246,7 @@ User 2026-11-23, after Claude found the market recorder and the history mirrors 
 ## SPEEDUP-13-TO-CODEX-20261123
 
 User 2026-11-23, after Claude listed 13 proposals to go faster with efficiency and lighter rules: «قول لكوديكس يسويها كلها ال ١٣». Codex carries out all 13 (list in the HANDOFF entry 'TO CODEX: SPEEDUP-13'). Not touched by any of them: protection of money, durable writes, races between operations, the final train on laptop and router together, and fixing only after measuring the cause. Item 11 removes exit rows or component obligations only with the user's word on each one.
+
+## AUTOSTART-TO-CODEX-20261123
+
+User 2026-11-23: «وعطه مشكله التحديث كمان حقه السجلات وتاريخ المنصات». The trader-vps auto-start task (AUTOSTART-SERVICES-20261123: the container starts the market recorder and the exchange-history mirrors on every start, as trader, through the image entrypoint) passes from Claude to Codex, with the plan recorded in HANDOFF (derive from the pinned 0.1.2, change only the entrypoint, trial on trader-test3, the user swaps the container in RouterOS).

@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
 from hashlib import sha256
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Protocol, cast
 
 from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.settings import PaperSettings
@@ -109,6 +109,15 @@ _NOT_FOUND = -2013
 _NOT_WORKING = -2011
 _INVALID = -2010
 type WriteRequest = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest
+
+
+class _NativeGenesisSource(Protocol):
+    """The native Source lifecycle used by this adapter, without service imports."""
+
+    async def latest(self, venue: PaperVenue) -> PaperSaved | None: ...
+    async def install(self, venue: PaperVenue, saved: PaperSaved) -> None: ...
+    def enroll(self, venue: PaperVenue, transition: PaperTransition) -> None: ...
+    def retire_transition(self, transition: PaperTransition) -> None: ...
 
 
 def _economic_access(store: object) -> tuple[object | None, dict[str, FunctionType]]:
@@ -280,41 +289,34 @@ class PaperVenue:
     ) -> dict[InstrumentKey, VenueCore]:
         return {row.profile.key: self._restore(row, clock) for row in state.engines}
 
-    def _genesis_ports(self) -> tuple[Any, Any, dict[str, Any]]:
+    def _genesis_source(self) -> _NativeGenesisSource | None:
         native = any(type(row) is NativeFlatCapital for row in self.settings.capital)
-        ports = getattr(self.store, "_native_flat_ports", None) if native else None
-        if native and ports is None:
+        source = getattr(self.store, "_native_flat_ports", None) if native else None
+        if native and source is None:
             raise ValueError("native flat genesis requires the original financial Source")
-        source = (
-            None
-            if ports is None
-            else getattr(getattr(self.store, "financial", None), "source", None)
-        )
-        methods = {} if ports is None else dict(tuple.__getitem__(ports, 3))
-        return ports, source, methods
+        return cast("_NativeGenesisSource | None", source)
 
     async def _load(self) -> PaperState | None:
         """The committed state, installed when the store moved; None before GENESIS."""
-        ports, source, methods = self._genesis_ports()
-        if ports is None:
+        source = self._genesis_source()
+        if source is None:
             current = self.store.latest(self.scope)
         else:
-            tuple.__getitem__(ports, 1)(source)
-            current = await methods["latest"](source, self)
+            current = await source.latest(self)
         if current is not None and (
             self._saved is None or current.revision != self._saved.revision
         ):
-            if ports is None:
+            if source is None:
                 self._install(current)
             else:
-                await methods["install"](source, self, current)
+                await source.install(self, current)
         return self._state
 
     async def _genesis(self, clock: PaperOperationClock) -> PaperState:
         state = await self._load()
         if state is not None:
             return state
-        ports, source, methods = self._genesis_ports()
+        source = self._genesis_source()
         capital = {row.key: row for row in self.settings.capital}
         engines = tuple(
             capture_engine(
@@ -357,15 +359,15 @@ class PaperVenue:
             reply_kind="NONE",
             reply_json="null",
         )
-        if ports is None:
+        if source is None:
             self._install(await self.store.commit(transition))
         else:
-            methods["enroll"](source, self, transition)
+            source.enroll(self, transition)
             try:
                 saved = await self.store.commit(transition)
-                await methods["install"](source, self, saved)
+                await source.install(self, saved)
             finally:
-                methods["retire_transition"](source, transition)
+                source.retire_transition(transition)
         return state
 
     def _plan(self, state: PaperState, clock: PaperOperationClock) -> WirePlan:

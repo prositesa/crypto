@@ -850,7 +850,7 @@ async def _recover_system_created(
         raise InvalidCommit("PAPER_SYSTEM_RECOVERY_CANNOT_RESEND_SENT")
     wait = owner.runtime._settings.get(EXEC_REPORT_WAIT_MS)
     now = owner.clock.monotonic_ns()
-    if type(wait) is not int or wait <= 0 or owner.owner.runtime._report_wait != wait:
+    if type(wait) is not int or wait <= 0 or owner.runtime._report_wait != wait:
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_RECOVERY_WAIT_REQUIRED")
     deadline = now + wait * 1_000_000
     before, machine = owner.repository._capture_root(), _snapshot(actor)
@@ -984,7 +984,7 @@ def _system_request(
     before, machine = owner.repository._capture_root(), _snapshot(actor)
     now = owner.clock.monotonic_ns()
     wait = owner.runtime._settings.get(EXEC_REPORT_WAIT_MS)
-    if type(wait) is not int or wait <= 0 or owner.owner.runtime._report_wait != wait:
+    if type(wait) is not int or wait <= 0 or owner.runtime._report_wait != wait:
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_REPORT_WAIT_REQUIRED")
     bound = now + wait * 1_000_000
     evidence = None

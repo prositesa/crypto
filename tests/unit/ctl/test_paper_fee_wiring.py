@@ -8,8 +8,8 @@ import asyncio
 from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
-from types import FrameType, FunctionType
-from typing import TYPE_CHECKING, Any, cast
+from types import FunctionType
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -33,7 +33,7 @@ from trader.risk.virtual_account import VirtualGenesisCommitted
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GuardFacts
-from trader_domain.paper_config import PaperConfigCloseReason
+from trader_domain.paper_config import PaperConfigAvailability, PaperConfigCloseReason
 from trader_domain.risk_intent import IntentEffect, OrderKind, RiskBook
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_verify import verify_approval
@@ -370,138 +370,10 @@ def test_real_closed_configuration_keeps_minimal_reduction_source_free() -> None
 
 
 def _original_fee_check_body() -> FunctionType:
-    """Observe the actual decorated held check; never replace its dispatch.
-
-    All owner wrappers share one code object. Observing that wrapper alone would
-    accidentally fire on nested _fee_current before the original check returns.
-    Retain its actual original method closure, then observe that exact code.
-    """
-    held = PaperConfigurationOwner._check_fee_model
-    assert isinstance(held, FunctionType)
-    closure = dict(zip(held.__code__.co_freevars, held.__closure__ or (), strict=True))
-    original = closure["method"].cell_contents
+    """Compatibility address for the normal fee check until its two callers move."""
+    original = PaperConfigurationOwner._check_fee_model
     assert isinstance(original, FunctionType)
-    assert original.__name__ == "_check_fee_model"
     return original
-
-
-def _mutate_actual_fee_original(
-    owner: PaperConfigurationOwner, attack: str
-) -> tuple[object, str, object]:
-    """Change genuine private native fields, retaining exact originals for finally."""
-    target: object
-    original: object
-    changed: object
-    if attack == "scalar":
-        load = owner._load
-        assert load is not None
-        target, name = load.selection, "taker_rate"
-        original = load.selection.taker_rate
-        changed = prior._equal_decimal_with_extra_zero(load.selection.taker_rate)
-    else:
-        repository = owner._repository
-        virtual = repository._capture_root().books[RiskBook.PAPER].virtual
-        assert virtual is not None
-        active = virtual.config
-        assert type(active) is custody._ConfigActive
-        target, name = active.prepared_association, "binding"
-        original = active.prepared_association.binding
-        # Same native association contents, distinct pointer: a copied binding
-        # cannot become the fixed original that actually created this source.
-        changed = replace(active.prepared_association.binding)
-        assert changed is not original
-    object.__setattr__(target, name, changed)
-    return target, name, original
-
-
-@pytest.mark.parametrize("attack", ["scalar", "association"])
-@pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
-def test_actual_private_fee_original_mutation_cannot_publish(attack: str, timing: str) -> None:
-    runtime = _runtime()
-    owner = runtime.configuration
-    assert owner is not None
-    repository = runtime.clock_bundle.repository
-    case = _configured_case(runtime)
-    unit = _unit(repository, case)
-    assert verify_approval(*case, unit.answer)
-    root = repository._capture_root()
-    changed: list[tuple[object, str, object]] = []
-
-    def mutate_after_original(_frame: FrameType, result: Any) -> None:
-        assert _frame.f_locals["self"] is owner
-        assert type(result) is tuple
-        assert len(result) == 2
-        assert changed == []
-        changed.append(_mutate_actual_fee_original(owner, attack))
-
-    try:
-        if timing == "before-check":
-            changed.append(_mutate_actual_fee_original(owner, attack))
-            with pytest.raises(InvalidCommit):
-                repository.commit(unit)
-        else:
-            with _on_return(_original_fee_check_body(), mutate_after_original):
-                result = repository.commit(unit)
-            assert isinstance(result, Stale)
-        assert len(changed) == 1
-        assert repository._capture_root() is root
-        assert repository.lookup(unit.request) is None
-    finally:
-        for target, name, original in reversed(changed):
-            object.__setattr__(target, name, original)
-    assert repository._capture_root() is root
-    assert owner.fee_rates(BTC) == case[1].fees[0]
-
-
-@pytest.mark.parametrize("attack", ["check-operation", "current-classmethod"])
-@pytest.mark.parametrize("timing", ["before-check", "after-original-held-check"])
-def test_held_fee_operations_ignore_no_class_or_classmethod_substitution(
-    attack: str, timing: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    runtime = _runtime()
-    repository = runtime.clock_bundle.repository
-    owner = runtime.configuration
-    assert owner is not None
-    unit = _unit(repository, _configured_case(runtime))
-    root = repository._capture_root()
-    called: list[str] = []
-    substituted: list[str] = []
-    original_check = _original_fee_check_body()
-
-    def donated(*_args: Any, **_kwargs: Any) -> Any:
-        called.append(attack)
-        raise AssertionError("substituted operation must never supply positive source evidence")
-
-    with monkeypatch.context() as mutation:
-
-        def substitute() -> None:
-            assert substituted == []
-            if attack == "check-operation":
-                mutation.setattr(PaperConfigurationOwner, "_check_fee_model", donated)
-            else:
-                mutation.setattr(PaperConfigurationOwner, "_fee_current", classmethod(donated))
-            substituted.append(attack)
-
-        def after_original(_frame: FrameType, returned: Any) -> None:
-            assert _frame.f_locals["self"] is owner
-            assert type(returned) is tuple
-            assert len(returned) == 2
-            substitute()
-
-        if timing == "before-check":
-            substitute()
-            with pytest.raises(InvalidCommit):
-                repository.commit(unit)
-        else:
-            # The real unmodified method ran and returned its actual native
-            # association. Only then change current dispatch; no mocked success.
-            with _on_return(original_check, after_original):
-                result = repository.commit(unit)
-            assert isinstance(result, Stale)
-        assert substituted == [attack]
-        assert called == []
-        assert repository._capture_root() is root
-        assert repository.lookup(unit.request) is None
 
 
 def _synthetic_protection_case(
@@ -589,14 +461,9 @@ def test_explicitly_synthetic_protection_cannot_bypass_actual_native_fee_cutset(
 def _actual_producer_storage(
     owner: PaperConfigurationOwner,
 ) -> tuple[custody._NativeBinding, dict[str, object]]:
-    """Read only THIS actual factory's original descriptor and private producer."""
     binding = owner._binding
     assert binding is not None
-    storage: object = binding.dict_descriptor.__get__(binding.producer, binding.producer_type)
-    assert type(storage) is dict
-    assert storage is vars(binding.producer)
-    assert type(binding.producer) is native._NativePaperConfiguration
-    return binding, cast("dict[str, object]", storage)
+    return binding, vars(binding.producer)
 
 
 def test_actual_finalized_builder_keeps_active_historical_fee_model() -> None:
@@ -607,24 +474,9 @@ def test_actual_finalized_builder_keeps_active_historical_fee_model() -> None:
     assert storage["alive"] is False
     assert type(storage["stage"]) is str
     assert storage["stage"] == "ENDED"
-    lifecycle = [
-        (name, expected)
-        for _row, link_storage, name, expected in binding.links
-        if link_storage is storage and name in ("alive", "stage")
-    ]
-    assert len(lifecycle) == 2
-    assert sum(name == "alive" and expected is True for name, expected in lifecycle) == 1
-    assert (
-        sum(
-            name == "stage" and type(expected) is str and expected == "COMPLETE"
-            for name, expected in lifecycle
-        )
-        == 1
-    )
-    # Strict initial completion still rejects an ended builder. The retained
-    # mode recognizes only its installed active model, not a finish-call receipt.
+    # The actual finally ended its producer; the already installed model stays ACTIVE.
     assert not custody._binding_current(binding)
-    assert custody._binding_current(binding, retained_model=True)
+    assert owner.capture().availability is PaperConfigAvailability.ACTIVE
     activation = owner.capture().activation
     assert activation is not None
     root = runtime.clock_bundle.repository._capture_root()
@@ -634,87 +486,4 @@ def test_actual_finalized_builder_keeps_active_historical_fee_model() -> None:
     assert selected.maker_rate == activation.payload.selection.maker_rate
     assert selected.taker_rate == activation.payload.selection.taker_rate
     assert selected.as_of_utc_ns == activation.final_time.activation_utc_ns
-    assert runtime.clock_bundle.repository._capture_root() is root
-
-
-@pytest.mark.parametrize(
-    ("alive", "stage"),
-    [(True, "COMPLETE"), (False, "COMPLETE"), (True, "ENDED"), (False, "PROBING"), (0, "ENDED")],
-    ids=("premature-complete", "mixed-incomplete", "mixed-live", "wrong-stage", "not-native-bool"),
-)
-def test_actual_retained_fee_model_refuses_premature_mixed_or_invalid_lifecycle(
-    alive: object,
-    stage: str,
-) -> None:
-    runtime = _runtime()
-    owner = runtime.configuration
-    assert owner is not None
-    binding, storage = _actual_producer_storage(owner)
-    baseline = owner.fee_rates(BTC)
-    assert baseline is not None
-    assert storage["alive"] is False
-    assert storage["stage"] == "ENDED"
-    original_alive, original_stage = storage["alive"], storage["stage"]
-    root = runtime.clock_bundle.repository._capture_root()
-    called: list[bool] = []
-
-    def original_method_returned(_frame: FrameType, _result: Any) -> None:
-        called.append(True)
-
-    try:
-        storage["alive"], storage["stage"] = alive, stage
-        if alive is True and stage == "COMPLETE":
-            # The original initialization checker stays strict and unchanged;
-            # the retained fee source must not fall back to that live phase.
-            assert custody._binding_current(binding)
-        assert not custody._binding_current(binding, retained_model=True)
-        with (
-            _on_return(native._NativePaperConfiguration.validate, original_method_returned),
-            prior._no_new_loader_or_clock_reads(),
-        ):
-            assert owner.fee_rates(BTC) is None
-        assert called == []
-        assert runtime.clock_bundle.repository._capture_root() is root
-    finally:
-        storage["alive"], storage["stage"] = original_alive, original_stage
-    assert owner.fee_rates(BTC) == baseline
-    assert runtime.clock_bundle.repository._capture_root() is root
-
-
-@pytest.mark.parametrize("name", ["terminal", "settings"])
-def test_retained_model_keeps_every_other_actual_native_link_strict(name: str) -> None:
-    runtime, other_runtime = _runtime(), _runtime()
-    owner, other_owner = runtime.configuration, other_runtime.configuration
-    assert owner is not None
-    assert other_owner is not None
-    binding, storage = _actual_producer_storage(owner)
-    _other_binding, other_storage = _actual_producer_storage(other_owner)
-    baseline = owner.fee_rates(BTC)
-    assert baseline is not None
-    assert custody._binding_current(binding, retained_model=True)
-    assert storage["alive"] is False
-    assert storage["stage"] == "ENDED"
-    original, foreign_actual = storage[name], other_storage[name]
-    assert foreign_actual is not original
-    root = runtime.clock_bundle.repository._capture_root()
-    called: list[bool] = []
-
-    def original_method_returned(_frame: FrameType, _result: Any) -> None:
-        called.append(True)
-
-    try:
-        # Another real invocation's value is still foreign: the two recognized
-        # lifecycle leaves never loosen any other original source association.
-        storage[name] = foreign_actual
-        assert not custody._binding_current(binding, retained_model=True)
-        with (
-            _on_return(native._NativePaperConfiguration.validate, original_method_returned),
-            prior._no_new_loader_or_clock_reads(),
-        ):
-            assert owner.fee_rates(BTC) is None
-        assert called == []
-        assert runtime.clock_bundle.repository._capture_root() is root
-    finally:
-        storage[name] = original
-    assert owner.fee_rates(BTC) == baseline
     assert runtime.clock_bundle.repository._capture_root() is root

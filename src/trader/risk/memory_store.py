@@ -1,3 +1,4 @@
+# ruff: noqa: SLF001 -- Native repository calls the actual configured fee, risk and guard owners.
 """Phase 4 memory repository; durable recovery belongs to Phase 5.
 
 One injected instance owns the book admission locks and the shared audit head.
@@ -34,7 +35,7 @@ from decimal import Decimal
 from fractions import Fraction
 from math import gcd
 from threading import Lock
-from types import FunctionType, MappingProxyType
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, Protocol, TypeGuard
 
 from pydantic import BaseModel, TypeAdapter
@@ -62,9 +63,6 @@ from trader.risk.paper_config import (
     NativePaperConfigurationOwner,
     PaperConfigurationOwner,
     _ConfigActive,
-    _NativeIdentityLink,
-    _NativeStorage,
-    _RiskSlotSnapshot,
 )
 from trader.risk.replay_scope import _decode_replayed_context as _scoped_decode_replayed_context
 from trader.risk.reservations import (
@@ -90,13 +88,11 @@ from trader_domain.clock import ClockOffsetEstimator, ClockOffsetSnapshot, Offse
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.guard_wire import GuardFacts
-from trader_domain.paper_config import PaperFeeSelection
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import (
     Count,
-    FeeRates,
     PaperPoolBalance,
     ReservationView,
     pool_fraction,
@@ -148,13 +144,7 @@ if TYPE_CHECKING:
     from trader.risk.paper_guard import (
         PaperGuardOwner,
         _GuardActive,
-        _GuardCommitCutset,
-        _GuardCommitSlots,
     )
-    from trader_domain.guard_wire import CeilingView
-    from trader_domain.risk_evaluate import EvaluationPolicy
-    from trader_domain.risk_inputs import GuardOrigin
-    from trader_domain.risk_limits import RiskLimitSet
 
 
 type AuditItem = RiskEventRecord | RiskStateRecord | RiskCheckRecord
@@ -1537,75 +1527,23 @@ def _proved_cash_holds(
     return tuple(proven), held, tuple(overlaps)
 
 
-type _GuardAssociation = tuple[_GuardActive, _GuardCommitCutset, _GuardCommitSlots]
-type _GuardMatch = Callable[
-    [PaperGuardOwner, _Root, CeilingView | None, GuardFacts | None, GuardOrigin | None],
-    _GuardAssociation,
-]
-type _GuardCurrent = Callable[
-    [PaperGuardOwner, _Root, _GuardActive, _GuardCommitCutset, _GuardCommitSlots], bool
-]
-type _GuardOperations = tuple[type[PaperGuardOwner], _GuardMatch, _GuardCurrent]
-
-
-def _make_guard_operation_binding() -> tuple[
-    Callable[[type["PaperGuardOwner"], _GuardMatch, _GuardCurrent], None],
-    Callable[[], _GuardOperations],
-]:
-    """Resolve original metadata at runtime owner construction, before source callbacks.
-
-    Imports construct only this empty private cell. Actual guard owners install
-    the same original tuple; repeated identical identities are harmless. A
-    different pre-seeded tuple blocks native owner construction without invoking
-    donor functions. This holds metadata, never guard data or source authority.
-    """
-    binding_lock = Lock()
-    operations: _GuardOperations | None = None
-
-    def bind(kind: type["PaperGuardOwner"], check: _GuardMatch, current: _GuardCurrent) -> None:
-        nonlocal operations
-        with binding_lock:
-            if operations is not None:
-                if operations[0] is kind and operations[1] is check and operations[2] is current:
-                    return
-                raise TypeError("original guard operation metadata is already installed")
-            if type(check) is not FunctionType or type(current) is not FunctionType:
-                raise TypeError("guard operation metadata needs original functions")
-            operations = kind, check, current
-
-    def read() -> _GuardOperations:
-        with binding_lock:
-            if operations is None:
-                raise InvalidCommit("original guard operation metadata is not installed")
-            return operations
-
-    return bind, read
-
-
-_BIND_GUARD_COMMIT_OPERATIONS, _READ_GUARD_COMMIT_OPERATIONS = _make_guard_operation_binding()
+type _GuardAssociation = tuple[_GuardActive, None, tuple[()]]
 
 
 type _RiskAssociation = tuple[
     _ConfigActive,
-    tuple[_RiskSlotSnapshot, ...],
-    tuple[_NativeStorage, ...],
-    tuple[_NativeIdentityLink, ...],
+    tuple[()],
+    tuple[()],
+    tuple[()],
 ]
 
-type _RiskMatch = Callable[
-    [PaperConfigurationOwner, _Root, RiskLimitSet, EvaluationPolicy], _RiskAssociation
-]
 
-type _FeeMatch = Callable[
-    [PaperConfigurationOwner, _Root, PaperFeeSelection, int, tuple[FeeRates, ...]],
-    tuple[_ConfigActive, tuple[_RiskSlotSnapshot, ...]],
-]
 type _FeeCurrent = Callable[
     [
         PaperConfigurationOwner,
         _Root,
         _ConfigActive,
-        tuple[_RiskSlotSnapshot, ...],
+        tuple[()],
         _RiskAssociation,
         PaperGuardOwner,
         _GuardAssociation,
@@ -1617,7 +1555,7 @@ type _FeeAssociate = Callable[
     tuple[
         PaperConfigurationOwner,
         _ConfigActive,
-        tuple[_RiskSlotSnapshot, ...],
+        tuple[()],
         _RiskAssociation,
         PaperGuardOwner,
         _GuardAssociation,
@@ -1634,14 +1572,11 @@ def _fee_association(
     base: _Root,
     candidate: _Root | None,
     key: RequestKey,
-    check_fees: _FeeMatch,
-    check_risk: _RiskMatch,
-    read_guards: Callable[[], _GuardOperations],
 ) -> (
     tuple[
         PaperConfigurationOwner,
         _ConfigActive,
-        tuple[_RiskSlotSnapshot, ...],
+        tuple[()],
         _RiskAssociation,
         "PaperGuardOwner",
         _GuardAssociation,
@@ -1649,7 +1584,7 @@ def _fee_association(
     | None
 ):
     """After full context validation, bind every virtual positive to the actual source."""
-    if candidate is None or repository._capture_root() is not base:  # noqa: SLF001 - winner retained
+    if candidate is None or repository._capture_root() is not base:
         return None
     receipt = candidate.receipts[key]
     answer = receipt.answer
@@ -1677,29 +1612,30 @@ def _fee_association(
             raise InvalidCommit("public configured fees cannot supply a native source")
         return None
     # Pending/lost/closed/unavailable sources never fall back to legacy.
-    owner = repository._paper_configurations.get(key[0])  # noqa: SLF001 - fixed owner index
+    owner = repository._paper_configurations.get(key[0])
     if (
         type(owner) is not PaperConfigurationOwner
-        or owner._repository is not repository  # noqa: SLF001 - exact fixed owner
-        or owner._book is not key[0]  # noqa: SLF001 - exact fixed book
+        or owner._repository is not repository
+        or owner._book is not key[0]
         or selection is None
         or effective is None
     ):
         raise InvalidCommit("virtual risk increase needs its actual configured fees")
     try:
-        risk_association = check_risk(owner, base, context.payload.decision.limits, policy)
-        guard_kind, guard_check, _guard_current = read_guards()
-        guard_owner = repository._paper_guards.get(key[0])  # noqa: SLF001 - fixed actual owner
-        if type(guard_owner) is not guard_kind:
+        risk_association = owner._check_risk_model(base, context.payload.decision.limits, policy)
+        from trader.risk.paper_guard import PaperGuardOwner  # noqa: PLC0415 -- Lazy import preserves the existing owner cycle.
+
+        guard_owner = repository._paper_guards.get(key[0])
+        if not isinstance(guard_owner, PaperGuardOwner):
             raise InvalidCommit("virtual risk increase needs its actual initial guard")
-        guard_association = guard_check(
-            guard_owner, base, policy.ceiling, legacy_guard, policy.guard_origin
+        guard_association = guard_owner._check_guard_model(
+            base, policy.ceiling, legacy_guard, policy.guard_origin
         )
-        active, slots = check_fees(
-            owner, base, selection, effective, context.payload.decision.inputs.fees
+        active, slots = owner._check_fee_model(
+            base, selection, effective, context.payload.decision.inputs.fees
         )
     except (ValueError, TypeError, RiskStoreError, GuardUnavailable) as exc:
-        if repository._capture_root() is not base:  # noqa: SLF001 - existing final CAS decides Stale
+        if repository._capture_root() is not base:
             return None
         raise InvalidCommit("configured fees are not this actual source") from exc
     return owner, active, slots, risk_association, guard_owner, guard_association
@@ -1707,50 +1643,26 @@ def _fee_association(
 
 def _hold_fee_operations[RepositoryT, Result](
     operation: _FeeOperation[RepositoryT, Result],
-) -> "Callable[[RepositoryT, PreparedDecision], Result]":
-    """Retain original private operations before callbacks; public commit ABI stays one unit."""
-    check = PaperConfigurationOwner._check_fee_model  # noqa: SLF001 - original private operation
-    fee_current = PaperConfigurationOwner._fee_current  # noqa: SLF001 - original bounded identity check
-    risk_check = PaperConfigurationOwner._check_risk_model  # noqa: SLF001 - held configured matcher
-    risk_current = PaperConfigurationOwner._risk_current  # noqa: SLF001 - held bounded model check
-    original_association = _fee_association
-    read_guards = _READ_GUARD_COMMIT_OPERATIONS
-
-    def associate(
-        repository: "NativeRiskRepository", base: _Root, candidate: _Root | None, key: RequestKey
-    ) -> (
-        tuple[
-            PaperConfigurationOwner,
-            _ConfigActive,
-            tuple[_RiskSlotSnapshot, ...],
-            _RiskAssociation,
-            "PaperGuardOwner",
-            _GuardAssociation,
-        ]
-        | None
-    ):
-        return original_association(
-            repository, base, candidate, key, check, risk_check, read_guards
-        )
+) -> Callable[[RepositoryT, PreparedDecision], Result]:
+    """Preserve the commit ABI while using normal source method calls."""
 
     def current(
         owner: PaperConfigurationOwner,
         root: _Root,
         active: _ConfigActive,
-        slots: tuple[_RiskSlotSnapshot, ...],
+        slots: tuple[()],
         risk: _RiskAssociation,
         guard_owner: "PaperGuardOwner",
         guard: _GuardAssociation,
     ) -> bool:
-        guard_current = read_guards()[2]
         return (
-            fee_current(owner, root, active, slots)
-            and risk_current(owner, root, *risk)
-            and guard_current(guard_owner, root, *guard)
+            owner._fee_current(root, active, slots)
+            and owner._risk_current(root, *risk)
+            and guard_owner._guard_current(root, *guard)
         )
 
     def invoke(repository: RepositoryT, unit: PreparedDecision) -> Result:
-        return operation(repository, associate, current, unit)
+        return operation(repository, _fee_association, current, unit)
 
     return invoke
 
@@ -1970,7 +1882,7 @@ class MemoryRiskRepository:
         if owner is None:
             return None
         root = self._capture_root()
-        return owner if owner._registered_in(root) else None  # noqa: SLF001 - fixed same-root owner
+        return owner if owner._registered_in(root) else None
 
     def paper_guard(self, book: RiskBook) -> "PaperGuardOwner | None":
         """Expose only actual native registration on this book's owned genesis."""
@@ -1980,7 +1892,7 @@ class MemoryRiskRepository:
         if owner is None:
             return None
         root = self._capture_root()
-        return owner if owner._registered_in(root) else None  # noqa: SLF001 - fixed same-root owner
+        return owner if owner._registered_in(root) else None
 
     def is_durable(self) -> Literal[False]:
         """Memory never survives process loss or establishes durable restoration."""
@@ -2303,17 +2215,17 @@ class OwnedClockController:
         self._time_source = configured.time_source
         self._policy = _copy_clock_policy(configured.policy)
         self._prober = ClockOffsetEstimator(self._clock, _copy_clock_policy(self._policy))
-        with repository._publication:  # noqa: SLF001 - same-root controller
-            self._published: _OwnedClock = repository._root.clock  # noqa: SLF001 - same-root controller
+        with repository._publication:
+            self._published: _OwnedClock = repository._root.clock
 
     def capture(self) -> ClockSourceView:
         """Copy a past root capture outside the publication lock, without time reads."""
-        owned = self._repository._capture_root().clock  # noqa: SLF001 - same-root controller
+        owned = self._repository._capture_root().clock
         return ClockSourceView(owned.source, owned.snapshot)
 
     def estimate(self) -> OffsetEstimate:
         """Project captured history using the existing mono-then-UTC read order."""
-        owned = self._repository._capture_root().clock  # noqa: SLF001 - same-root controller
+        owned = self._repository._capture_root().clock
         mono_now = self._clock.monotonic_ns()
         utc_now = self._clock.now_utc_ns()
         return owned.snapshot.project(host_utc_ns=utc_now, monotonic_ns=mono_now).estimate
@@ -2321,7 +2233,7 @@ class OwnedClockController:
     async def probe_once(self) -> ClockProbeInstalled | ClockInstallStale:
         """Measure off-lock and install only against the actual whole predecessor."""
         repository = self._repository
-        base = repository._capture_root()  # noqa: SLF001 - same-root controller
+        base = repository._capture_root()
         sample = _copy_clock_sample(await self._prober.probe_once_async(self._time_source))
         retained = (*base.clock.snapshot.samples, sample)[-self._policy.sample_count :]
         owned = _OwnedClock(
@@ -2335,9 +2247,9 @@ class OwnedClockController:
         stale = ClockInstallStale(sample)
         # Lost-update CAS on a copy-on-write install: the candidate carries every
         # other root field from ``base``, so a changed root is never overwritten.
-        with repository._publication:  # noqa: SLF001 - same-root controller
-            if repository._root is base:  # noqa: SLF001 - same-root controller
-                repository._root = candidate  # noqa: SLF001 - same-root controller
+        with repository._publication:
+            if repository._root is base:
+                repository._root = candidate
                 self._published = owned
                 published = True
             else:
@@ -2352,11 +2264,11 @@ class OwnedClockController:
             _new_clock_snapshot(policy=self._policy, samples=(), invalidated=True),
         )
         returned = ClockSourceView(owned.source, owned.snapshot)
-        with repository._publication:  # noqa: SLF001 - same-root controller
-            latest = repository._root  # noqa: SLF001 - same-root controller
+        with repository._publication:
+            latest = repository._root
             # The only new work here is a fixed-field native root shell. All
             # graph validation, copying and return construction happened above.
-            repository._root = _Root(  # noqa: SLF001 - same-root controller
+            repository._root = _Root(
                 latest.head,
                 latest.books,
                 latest.receipts,
@@ -2381,7 +2293,7 @@ def is_native_repository(value: object) -> TypeGuard[NativeRiskRepository]:
 def _bound_clock_controller(controller: object, repository: object) -> OwnedClockController:
     if type(controller) is not OwnedClockController:
         raise InvalidCommit("owned Clock exact original controller required")
-    if controller._repository is not repository:  # noqa: SLF001 - same-root controller
+    if controller._repository is not repository:
         raise InvalidCommit("owned Clock original controller owner required")
     return controller
 
@@ -2401,6 +2313,6 @@ def _require_owned_clock_publication(controller: object, repository: object, own
     native = _bound_clock_controller(controller, repository)
     if type(owned) is not _OwnedClock:
         raise InvalidCommit("owned Clock exact original publication required")
-    owner = native._repository  # noqa: SLF001 - same-root controller
-    with owner._publication:  # noqa: SLF001 - same-root controller
-        return native._published is owned and owner._root.clock is owned  # noqa: SLF001 - same-root controller
+    owner = native._repository
+    with owner._publication:
+        return native._published is owned and owner._root.clock is owned

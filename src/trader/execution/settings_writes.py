@@ -254,6 +254,12 @@ class SettingsWriter:
             deadline_ns=self._deadline(),
         )
         code = _exchange_code(report)
+        print("DIAG_SETTING_SYSTEM_REPORT", {
+            "operation": operation.value, "system_status": report.status.value,
+            "risk_code": None if report.code is None else report.code.value,
+            "native_code": code,
+            "outcome": None if report.result is None else report.result.outcome.outcome_class.value,
+        }, flush=True)
         self._audit.record(
             SettingAuditEntry(
                 target.key,

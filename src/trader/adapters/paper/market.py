@@ -74,6 +74,14 @@ class PaperMarket:
         ):
             raise ValueError("actual mark, top and contract-price publications are required")
         now = clock.monotonic_ns()
+        print("DIAG_SETTING_MARKET_CUT", {
+            "symbol": key.symbol, "cut_mono_ns": now,
+            "live_mono_ns": self.clock.monotonic_ns(),
+            "mark_received_ns": snapshot.mark_received_mono_ns,
+            "top_received_ns": snapshot.top_received_mono_ns,
+            "contract_received_ns": contract.received_mono_ns,
+            "max_age_ns": max_age_ns,
+        }, flush=True)
         if any(
             not 0 <= now - stamp <= max_age_ns
             for stamp in (
@@ -98,6 +106,17 @@ class PaperMarket:
         ):
             raise ValueError("book/top lineage is unavailable or inconsistent")
         verdict = self.view.verdict(key.symbol)
+        print("DIAG_SETTING_MARKET_GATE", {
+            "symbol": key.symbol, "state": verdict.state.value,
+            "status": verdict.status.value, "provisional": verdict.provisional,
+            "excluded": verdict.excluded, "gate_open": verdict.gate_open,
+            "book_judged": verdict.book_judged,
+            "as_of_mono_ns": verdict.as_of_mono_ns,
+            "reasons": tuple(reason.value for reason in verdict.reasons),
+            "inputs": tuple((item.kind.value, item.state.value,
+                             tuple(reason.value for reason in item.reasons))
+                            for item in verdict.inputs),
+        }, flush=True)
         if (
             verdict.status is not VerdictStatus.PASS
             or verdict.provisional

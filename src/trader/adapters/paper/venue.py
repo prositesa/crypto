@@ -987,6 +987,10 @@ class PaperVenue:
                 snapshot = action(cores[request.key])
                 reply = _model_json(snapshot)
             except (ValueError, KeyError) as refusal:
+                print("DIAG_SETTING_VENUE_REFUSAL", {
+                    "operation": operation, "exception": type(refusal).__name__,
+                    "message": str(refusal)[:240],
+                }, flush=True)
                 # A VenueRefusal carries its native venue code (-4116, -2011, -2013, -5025,
                 # -5027); any other refusal of the request or market state is -2010.
                 native = isinstance(refusal, VenueRefusal)

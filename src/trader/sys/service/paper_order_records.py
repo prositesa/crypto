@@ -1423,7 +1423,7 @@ def _system_capture_current(  # noqa: C901 -- Separate issued recovery and send 
             or _snapshot(actor) is not captured.machine
             or owner.clock.monotonic_ns() >= captured.deadline_ns
         ):
-            _diag_root, _diag_coord = captured.repository._root_and_coordinate()  # noqa: SLF001 -- DIAG
+            _diag_root, _diag_coord = captured.repository._root_and_coordinate()
             _diag_machine = _snapshot(actor)
             print(  # noqa: T201 -- DIAG (temporary, to be reverted)
                 "DIAG_CAPCUR2_REFUSED",

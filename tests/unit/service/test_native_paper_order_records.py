@@ -2115,13 +2115,17 @@ class _NativeHubReads(HubRiskInputs):
         self.statistics_source = statistics_source
         assert self.statistics_source._hub_required() is hub
         self.statistics: dict[InstrumentKey, HubQuoteStatistics24hRead] = {}
-        self.statistics_max_age_ns = policy_terms_from_settings(
-            active.case.runtime._settings
-        ).book_terms.max_price_age_ns
+        terms = policy_terms_from_settings(active.case.runtime._settings)
+        self.statistics_max_age_ns = terms.book_terms.max_price_age_ns
+        # Production NativePaperInputs.funding/refresh judge the funding pair with
+        # max_guard_age_ns (risk.guard.facts_max_age_ms, GUARD-AGE-10S-20261121); a fixed
+        # 3 s here refused pairs 3047-3111 ms old that production accepts
+        # (DIAG-FUNDPAIR-a1df0b26-B).
+        self.funding_max_age_ns = terms.max_guard_age_ns
 
     def funding(self, key: InstrumentKey) -> FundingSample | None:
-        cut = self.native_funding.capture(max_age_ns=3 * NS_PER_S)
-        self.native_funding.validate(cut, max_age_ns=3 * NS_PER_S)
+        cut = self.native_funding.capture(max_age_ns=self.funding_max_age_ns)
+        self.native_funding.validate(cut, max_age_ns=self.funding_max_age_ns)
         row = next((value for value in cut.forecasts if value.key == key), None)
         if row is None:
             return None
@@ -3208,7 +3212,9 @@ async def _refresh_reads_as_production(chain: _ControlledManualChain, deadline: 
     depth 6703 ms old with its as_of unchanged since setup. Every collection of the flow
     follows this observation step, so the same refresh runs here, right before it."""
     key = chain.intent.instrument_key
-    await chain.reads.native_funding.refresh(key, deadline_ns=deadline, max_age_ns=3 * NS_PER_S)
+    await chain.reads.native_funding.refresh(
+        key, deadline_ns=deadline, max_age_ns=chain.reads.funding_max_age_ns
+    )
     await chain.reads.refresh_statistics(key)
     await _refresh_actual_manual_depth(chain.reads, key)
 

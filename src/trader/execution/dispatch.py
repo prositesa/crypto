@@ -325,7 +325,22 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     token = DispatchToken(record.key)
     try:
         result = await _write(writes, operation, token, command, deadline)
-    except Exception:  # noqa: BLE001 - unknown write failure cannot prove zero bytes
+    except Exception as diagnostic_error:  # noqa: BLE001 - unchanged unknown-write classification
+        import traceback as diagnostic_traceback
+        diagnostic_chain = diagnostic_error
+        for diagnostic_index in range(4):
+            if diagnostic_chain is None:
+                break
+            diagnostic_args = diagnostic_chain.args
+            print("DIAG_SETTING_DISPATCH_EXCEPTION", {
+                "chain": diagnostic_index, "type": type(diagnostic_chain).__name__,
+                "message": (diagnostic_args[0][:240] if diagnostic_args
+                            and type(diagnostic_args[0]) is str else "non-string args omitted"),
+                "frames": tuple((frame.filename, frame.lineno, frame.name)
+                                for frame in diagnostic_traceback.extract_tb(diagnostic_chain.__traceback__, limit=18)),
+            }, flush=True)
+            diagnostic_chain = (diagnostic_chain.__cause__ if diagnostic_chain.__cause__ is not None
+                                else diagnostic_chain.__context__)
         # The native adapter normally returns its precise before/after-frame
         # classification. An uncategorized exception cannot prove zero bytes.
         result = VenueResult(

@@ -756,3 +756,8 @@ def test_native_expiry_keeps_original_dispatched_and_unknown_holds(unknown: bool
     assert result.step is None
     assert base.books[RiskBook.PAPER].ledger is ledger
     assert expire(ledger, 2**62).ledger == ledger
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.PAPER.value == "PAPER"

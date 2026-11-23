@@ -353,3 +353,8 @@ def test_working_data_rejects_foreign_members_before_their_fields(index: int) ->
     members[index] = Donated()
     with pytest.raises(NativePaperRecoveryUnavailableError, match="WORKING_DATA_TYPES_REQUIRED"):
         _working_reservation_data(*cast("_WorkingData", tuple(members)))
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.PAPER.value == "PAPER"

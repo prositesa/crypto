@@ -811,3 +811,9 @@ def test_hostile_data_stable_pair_requires_pending_op_even_with_identical_native
     assert hostile.order.pending_op is not first.order.pending_op
     assert defining._completion_v2_stable_pair((first, hostile), qa.event) is None
     assert defining._completion_v2_stable_pair((first, second), qa.event) == (first, second)
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"
+    assert RiskBook.PAPER.value == "PAPER"

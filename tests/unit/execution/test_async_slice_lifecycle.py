@@ -486,3 +486,11 @@ def test_original_repeated_task_cancellation_keeps_first_and_exact_end_interrupt
 
     asyncio.run(run())
     _assert_original_fault_hold(current, engine, ledger, intent, ending, ended=False, end_calls=1)
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    riskcode_calc_failure: str = RiskCode.CALC_FAILURE
+    assert riskcode_calc_failure == "RISK.CALC_FAILURE"
+    riskcode_clock_skew: str = RiskCode.CLOCK_SKEW
+    assert riskcode_clock_skew == "NTC.CLOCK_SKEW"

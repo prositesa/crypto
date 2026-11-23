@@ -33,6 +33,7 @@ from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GateOutcome
 from trader_domain.recon_model import DriftRule, ReadSet, ReconKind, ReconLocalState, ReconVerdicts
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueFill, VenueOrder, VenueResult, VenueScope
 from trader_domain.venues import InstrumentKey, VenueId
@@ -710,3 +711,9 @@ def test_native_local_census_refuses_actual_live_actor_until_original_leave(
                 assert risk.durable.repository.financial_snapshot() == before
 
         asyncio.run(scenario())
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    riskcode_reconciliation_pending: str = RiskCode.RECONCILIATION_PENDING
+    assert riskcode_reconciliation_pending == "NTC.RECONCILIATION_PENDING"

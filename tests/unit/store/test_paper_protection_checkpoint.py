@@ -201,7 +201,7 @@ def test_historical_verified_does_not_replace_current_saved_stop(
 @pytest.mark.parametrize(
     "mutation", ["pending", "undercovered", "wrong_intent", "wrong_kind", "renewed", "early"]
 )
-def test_cover_machine_cannot_donate_stop_coverage(
+def test_cover_machine_requires_current_stop_coverage(
     physical_writer: WriterConnection,
     mutation: str,
 ) -> None:
@@ -235,7 +235,7 @@ def test_cover_machine_cannot_donate_stop_coverage(
 
 
 @pytest.mark.parametrize("mutation", ["missing_fill", "wrong_position", "wrong_entry_ids"])
-def test_complete_position_join_rejects_missing_or_donated_fill_data(
+def test_complete_position_join_rejects_missing_or_mismatched_fill_data(
     physical_writer: WriterConnection,
     mutation: str,
 ) -> None:

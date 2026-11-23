@@ -573,10 +573,6 @@ class _PrimaryQueryDelivery:
     used: bool = False
 
 
-def _DECLARE_NATIVE_FLAT_SOURCE() -> None:  # noqa: N802 -- Existing Source EOF compatibility name.
-    """Compatibility for the old Source EOF declaration; no runtime authority."""
-
-
 def _native_flat_source_ports(source: object, policy: PaperFinancialPolicy) -> _NativeFlatSource:
     result = cast("_NativeFlatSource", source)
     result.require_policy(policy)
@@ -1839,172 +1835,6 @@ class PaperRepository:
                 raise AuditIntegrityError("PAPER_PRIMARY_QUERY_READBACK_CHANGED")
             writer.check_read_budget()
 
-    def _publish_native_primary_query(  # noqa: C901, PLR0915 -- One original Writer FULL and physical-result accounting boundary.
-        self,
-        work: NativePaperWork,
-        captured: _NativePaperQueryInput,
-    ) -> PaperObservedCalculation:
-        """Same owned Writer FULL for one authenticated QUERY, without a venue write."""
-        if (
-            type(work) is not NativePaperWork
-            or work._owner is not self._native_owner
-            or work._backend is not self._native_backend
-            or work._kind is not NativePaperWorkKind.JOURNAL
-        ):
-            raise RepositoryConflictError("PAPER_JOURNAL_ORIGINAL_WORK_REQUIRED")
-        work.check(caller=False)
-        self._verify_native_owner()
-        _check_native_paper_journal(work._capture.journal, caller=False)
-        owner, financial, clock = self.owner, self.financial, self.owner.clock
-        disposition = native_paper_query_disposition_writer(work, captured)
-
-        def publish(writer: WriterConnection) -> PaperObservedCalculation:  # noqa: C901, PLR0912, PLR0915 -- Keep original FULL and postcommit accounting together.
-            if writer.transaction_active or not owner.audit_connection_is_owned(writer):
-                raise RepositoryError("PAPER_JOURNAL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
-            check = self._primary_read_check(writer, captured.deadline_ns)
-            with writer.read_budget(check):
-                self._sync(writer, self._financial_scopes)
-                before, trusted = self._fingerprint(writer), self._trust
-                journal, current, cut = self._risk, self._risk_publication, self._financial_cut
-                if journal is None or current is None or cut is None:
-                    raise RepositoryError("PAPER_JOURNAL_CURRENT_PUBLICATION_REQUIRED")
-                digest = work._capture.risk_digest
-                machine = self._capture_machine_pending(writer, digest)
-                served = self._primary_query_saved(
-                    writer, {"plan_origin_json": captured.origin_json}
-                )
-                if (
-                    machine != captured.machine
-                    or current.event_id != captured.machine.publication_id
-                    or captured.repository is not work._owner
-                    or captured.root is not work._before
-                    or served is not captured.served
-                    or self._primary_query_source(writer, journal, cut) != captured.source_before
-                ):
-                    raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CURRENT_CAPTURE_CHANGED")
-                calculated = prepare_native_paper_query(
-                    captured.root,
-                    machine,
-                    captured.record,
-                    captured.evidence,
-                    captured.origin_json,
-                    captured.served,
-                    parent=digest,
-                )
-                value = _native_primary_query_value(machine, captured, calculated, current, cut)
-                step = calculated.step
-            try:
-                with writer.transaction():
-                    with disposition.lock:
-                        disposition.markers += ("ENTERED",)
-                    try:
-                        with writer.read_budget(check):
-                            work.check(caller=False)
-                            if (
-                                self._fingerprint(writer) != before
-                                or self.owner is not owner
-                                or self.financial is not financial
-                                or owner.clock is not clock
-                                or self._risk_publication is not current
-                                or self._financial_cut is not cut
-                                or self._primary_query_saved(
-                                    writer, {"plan_origin_json": captured.origin_json}
-                                )
-                                is not captured.served
-                                or captured.repository._source != captured.source_before
-                            ):
-                                raise RepositoryConflictError(  # noqa: TRY301 -- Preserve original FULL/post-FULL failure and physical accounting.
-                                    "PAPER_PRIMARY_QUERY_CAPTURE_CHANGED_BEFORE_EFFECT"
-                                )
-                            journal._check_primary_query(writer, value, captured.served)
-                        if journal.append_records_pending(
-                            writer, value, query_served=captured.served
-                        ):
-                            raise RepositoryConflictError(  # noqa: TRY301 -- Preserve original FULL/post-FULL failure and physical accounting.
-                                "PAPER_JOURNAL_CANNOT_APPEND_RISK_RECORD"
-                            )
-                        publication_id = journal.publish_pending(
-                            writer,
-                            value,
-                            cut,
-                            query_served=captured.served,
-                            read_check=check,
-                        )
-                        with writer.read_budget(check):
-                            machine_after = journal.preview_machine(value)
-                            checkpoint = native_paper_machine_snapshot_type()(
-                                publication_id,
-                                digest if step is None else sha256(step).hexdigest(),
-                                machine_after.dispatches,
-                                machine_after.orders,
-                                machine_after.dispatch_states,
-                            )
-                        with disposition.lock:
-                            disposition.markers += ("BODY_DONE",)
-                    except (
-                        BaseException
-                    ) as body_error:  # Keep the exact FULL-body exception for rollback identity.
-                        with disposition.lock:
-                            disposition.body_error = body_error
-                        raise
-            except (
-                BaseException
-            ) as full_error:  # Distinguish actual body rollback from unproved COMMIT outcome.
-                if (
-                    full_error is disposition.body_error
-                    and not writer.transaction_active  # type: ignore[redundant-expr]  # The original transaction context changes this property after the pre-FULL check.
-                    and disposition.markers == ("ENTERED",)
-                ):
-                    with disposition.lock:
-                        disposition.markers += ("ROLLED_BACK",)
-                raise
-            else:
-                with disposition.lock:
-                    disposition.markers += ("COMMITTED",)
-            post_source: NativePaperSourceV2 | None = None
-            post_error: BaseException | None = None
-            try:
-                with writer.read_budget(check):
-                    after = self._fingerprint(writer)
-                    if (
-                        trusted is not None
-                        and self._trust is trusted
-                        and trusted.writer() is writer
-                        and trusted.fingerprint == before
-                        and after[1] == before[1]
-                    ):
-                        self._trust = _Trust(weakref.ref(writer), after)
-                    else:
-                        self._trust = None
-                    self._sync(writer, self._financial_scopes)
-                    post_cut = self._financial_cut
-                    if post_cut is None:
-                        raise RepositoryError(  # noqa: TRY301 -- Preserve original FULL/post-FULL failure and physical accounting.
-                            "PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED"
-                        )
-                    post_source = _native_journal_source(self, journal, writer, post_cut)
-            except BaseException as failure:  # noqa: BLE001 -- Preserve the actual post-FULL error while accounting the real commit.
-                post_error = failure
-            receipt = _issue_native_paper_journal_commit(
-                work, calculated, owner, publication_id, checkpoint, source=post_source
-            )
-            self._native_commits[work] = receipt
-            self._native_machine_commits[work] = receipt, checkpoint
-            self._native_journal_sources[work] = post_source, post_error
-            work._machine_snapshot, work._physical_commit = checkpoint, receipt
-            with disposition.lock:
-                disposition.markers += ("RECEIPT",)
-            _account_native_paper_journal(work._owner, work, receipt)
-            if post_error is not None:
-                raise post_error
-            work._publication, work._cut = self._risk_publication, self._financial_cut
-            return calculated
-
-        result = owner.call(publish)
-        self._native_returns[work] = result
-        work._physical_result = result
-        return result
-
     def _publish_native_primary_observed(  # noqa: C901, PLR0915 -- Preserve original observed FULL, source capture and failure accounting together.
         self, work: NativePaperWork, captured: _NativePaperObservedInput
     ) -> PaperObservedCalculation:
@@ -2176,8 +2006,6 @@ class PaperRepository:
             if (
                 type(calculated) is not native_paper_system_calculation_type()
                 or calculated.before is not captured.root
-                or calculated.after is not None
-                or calculated.step is not None
                 or calculated.record is not captured.record
                 or calculated.phase is not captured.phase
                 or calculated.evidence is not captured.evidence
@@ -2191,11 +2019,10 @@ class PaperRepository:
             value = _native_system_journal_value(
                 current, cut, captured.record, captured.evidence, origin_json=calculated.origin_json
             )
-            origin = (
-                loads_strict(calculated.origin_json.encode("ascii"))
-                if calculated.origin_json is not None
-                else None
-            )
+            origin_json = calculated.origin_json
+            if origin_json is None:
+                raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_CALCULATION_ORIGIN_CHANGED")
+            origin = loads_strict(origin_json.encode("ascii"))
             if (
                 not isinstance(origin, dict)
                 or origin.get("phase") != calculated.phase.value
@@ -2206,7 +2033,7 @@ class PaperRepository:
                 with writer.read_budget(
                     paper_protection.read_check(self, writer, captured.deadline_ns)
                 ):
-                    paper_protection.check_system_origin(self, writer, calculated.origin_json)
+                    paper_protection.check_system_origin(self, writer, origin_json)
             with writer.transaction():
                 work.check(caller=False)
                 if (
@@ -2312,15 +2139,15 @@ class PaperRepository:
         work.check(caller=False)
         self._verify_native_owner()
         if work._kind is NativePaperWorkKind.SYSTEM:
-            result = self._publish_native_system(work)
-            if type(result) is not PaperSystemCalculation:
+            system_result = self._publish_native_system(work)
+            if type(system_result) is not PaperSystemCalculation:
                 raise RepositoryError("PAPER_SYSTEM_ORIGINAL_RESULT_REQUIRED")
-            return result
+            return system_result
         if work._kind is NativePaperWorkKind.JOURNAL:
-            result = self._publish_native_journal(work)
-            if type(result) not in (PaperJournalCalculation, PaperObservedCalculation):
+            journal_result = self._publish_native_journal(work)
+            if type(journal_result) not in (PaperJournalCalculation, PaperObservedCalculation):
                 raise RepositoryError("PAPER_JOURNAL_ORIGINAL_RESULT_REQUIRED")
-            return cast("PaperJournalCalculation | PaperObservedCalculation", result)
+            return journal_result
         owner, financial, clock = self.owner, self.financial, self.owner.clock
         configured = work._owner.paper_configuration(RiskBook.PAPER)
         initial_ports = None
@@ -2844,6 +2671,8 @@ class PaperRepository:
             raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COMMITTED_WRITER_REQUIRED")
         with writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)):
             self._sync(writer, self._financial_scopes)
+            if not isinstance(origin, paper_protection.PaperProtectionOrigin):
+                raise RepositoryConflictError("PAPER_PROTECTION_ORIGIN_REQUIRED")
             return paper_protection.latest_checkpoint(self, writer, origin)
 
     def _read_native_protection_delivery(
@@ -2885,7 +2714,7 @@ class PaperRepository:
     def _publish_native_protection_checkpoint(
         self, writer: WriterConnection, captured: object
     ) -> str:
-        return cast("str", paper_protection.publish_checkpoint(self, writer, captured))
+        return paper_protection.publish_checkpoint(self, writer, captured)
 
     def _read_native_protection_census(
         self, writer: WriterConnection, *, deadline_ns: int
@@ -2900,7 +2729,7 @@ class PaperRepository:
             return paper_protection.recheck_protection_census(self, writer)
 
     def _native_protection_cover_type(self) -> type[object]:
-        return cast("type[object]", paper_protection.protection_cover_kind(self))
+        return paper_protection.protection_cover_kind(self)
 
     def _consume(self, writer: WriterConnection) -> None:  # noqa: C901, PLR0912 -- Preserve original replay branches and add authenticated protection consumers.
         journal = self._risk
@@ -3015,9 +2844,12 @@ class PaperRepository:
             or origin.get("format") != "trader.native-paper-primary-observed.v1"
         ):
             return self._financial_saved
-        parent = self._risk._event(writer, origin["economic_publication_id"])
+        journal = self._risk
+        if journal is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_NATIVE_HISTORY_REQUIRED")
+        parent = journal._event(writer, origin["economic_publication_id"])
         value = PaperRiskEvent.from_bytes(canonical_bytes(parent.payload))
-        financial = self._risk._event(writer, value.economic_event_id)
+        financial = journal._event(writer, value.economic_event_id)
         matches = tuple(
             self._saved_at(writer, chain, index)
             for chain in self._chains.values()
@@ -3923,7 +3755,10 @@ class PaperRepository:
             full: _NativeEconomicFull | None = None
             self._home(writer)
             if ports is not None:
-                source.require_policy(self.financial.policy)
+                financial = self.financial
+                if financial is None:
+                    raise RepositoryConflictError("PAPER_NATIVE_FINANCIAL_OWNER_REQUIRED")
+                source.require_policy(financial.policy)
                 source.before_full(self, proposed, writer)
             economic_before = (
                 None if economic is None else source.economic_predecessor(self, economic, writer)

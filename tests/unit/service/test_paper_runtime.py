@@ -1169,7 +1169,7 @@ def test_store_open_runtime_retains_original_public_result_and_one_startup(tmp_p
         asyncio.run(scenario())
 
 
-def test_legacy_direct_paper_runtime_cannot_donate_a_store_link(tmp_path: Path) -> None:
+def test_legacy_direct_paper_runtime_requires_an_opened_configuration_store(tmp_path: Path) -> None:
     settings = settings_at(tmp_path / "settings")
     with _financial(tmp_path) as (paper, configured):
 
@@ -2194,3 +2194,8 @@ def test_native_configuration_positive_diagnostic_profile(tmp_path: Path) -> Non
             )
             + "\n"
         )
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.LIVE.value == "LIVE"

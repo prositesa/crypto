@@ -444,3 +444,11 @@ def test_new_entry_refusal_does_not_intercept_original_reduction_or_protection_r
         assert fence.checked == []
 
     asyncio.run(run())
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert IntentAction.CANCEL_ENTRY.value == "CANCEL_ENTRY"
+    assert IntentAction.CLOSE.value == "CLOSE"
+    assert IntentAction.MOVE_PROTECTION.value == "MOVE_PROTECTION"
+    assert IntentAction.REDUCE.value == "REDUCE"

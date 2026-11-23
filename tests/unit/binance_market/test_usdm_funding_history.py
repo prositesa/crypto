@@ -158,3 +158,11 @@ def test_cancelled_original_request_keeps_shared_admission_and_does_not_retry() 
     with pytest.raises(BudgetRefusal):
         reserve_funding_request(budget, instance.clock)
     assert len(instance.transport.requests) == 1
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    refusalreason_weight_cap: str = RefusalReason.WEIGHT_CAP
+    assert refusalreason_weight_cap == "weight_cap"
+    assert FUNDING_REQUESTS_PER_WINDOW == 500
+    assert FUNDING_REQUEST_WINDOW_NS == 300000000000

@@ -27,7 +27,6 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
-from trader.risk import native_paper as native_module
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.service import paper_financial_source as source_module
 from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
@@ -41,7 +40,6 @@ if TYPE_CHECKING:
     from trader.risk.memory_store import DecisionReceipt
     from trader.risk.native_paper import NativePaperMachineSnapshot, NativePaperRiskRepository
     from trader_domain.clock import SystemClock
-    from trader_domain.exec_ids import DispatchKey
 
 initial_inputs = system_cases.initial_inputs
 __all__ = ["initial_inputs"]
@@ -115,10 +113,6 @@ def _observe_economic(hooks: _Hooks) -> Iterator[_Observed]:
         sys.monitoring.free_tool_id(tool)
 
 
-type _Rows = tuple[tuple[DispatchKey, str], ...]
-type _Installed = tuple[NativePaperMachineSnapshot, str, str, _Rows, _Rows, _Rows]
-
-
 @dataclass
 class _SuccessorMachine:
     """Install exactly what an economic FULL installs (native_paper._account_economic_physical):
@@ -127,39 +121,27 @@ class _SuccessorMachine:
     CAS can see it. ``restore`` puts the original back exactly (and only if still installed)."""
 
     repository: NativePaperRiskRepository
-    installed: list[tuple[NativePaperMachineSnapshot, _Installed, NativePaperMachineSnapshot]] = (
-        field(default_factory=list)
+    installed: list[tuple[NativePaperMachineSnapshot, NativePaperMachineSnapshot]] = field(
+        default_factory=list
     )
 
     def install(self, _operation: source_module._EconomicOperation | None = None) -> None:
         repository = self.repository
-        installations = native_module._NATIVE_PAPER_MACHINE_INSTALLATIONS
         with repository._publication:
             machine = repository._machine_snapshot
             assert machine is not None
-            prior = installations[repository]
             publication = sha256(machine.publication_id.encode("ascii")).hexdigest()
             successor = replace(machine, publication_id=publication)
             repository._machine_snapshot = successor
-            installations[repository] = (
-                successor,
-                successor.publication_id,
-                successor.risk_digest,
-                successor.dispatches,
-                successor.orders,
-                successor.dispatch_states,
-            )
-        self.installed.append((machine, prior, successor))
+        self.installed.append((machine, successor))
 
     def restore(self) -> None:
         repository = self.repository
-        installations = native_module._NATIVE_PAPER_MACHINE_INSTALLATIONS
         with repository._publication:
             while self.installed:
-                machine, prior, successor = self.installed.pop()
+                machine, successor = self.installed.pop()
                 if repository._machine_snapshot is successor:
                     repository._machine_snapshot = machine
-                    installations[repository] = prior
 
 
 async def _approved_setting(actual: system_cases._ActualSettingChain) -> None:

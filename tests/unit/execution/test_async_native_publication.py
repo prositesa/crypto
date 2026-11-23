@@ -506,3 +506,9 @@ def test_system_clock_drift_after_owned_wait_preserves_created_or_sent_truth(bou
             assert sink.never == []
 
     asyncio.run(run())
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    riskcode_calc_failure: str = RiskCode.CALC_FAILURE
+    assert riskcode_calc_failure == "RISK.CALC_FAILURE"

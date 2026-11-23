@@ -843,7 +843,7 @@ def test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper(
     run_async(scenario())
 
 
-def test_actual_missing_actor_never_donates_reconciled_or_publishes_state(
+def test_actual_missing_actor_never_publishes_reconciled_state(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:

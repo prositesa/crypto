@@ -122,3 +122,8 @@ def test_genuine_unfilled_primary_history_does_not_query_pending_or_fabricate_pr
 ) -> None:
     """Mutants: retain pending-only historical lookup or accept no PROTECT_FILL -> RED."""
     asyncio.run(_actual_no_fill_history(initial_inputs, monkeypatch))
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"

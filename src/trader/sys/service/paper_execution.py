@@ -40,6 +40,7 @@ from trader.sys.service.paper_plans import NativePaperPlans
 from trader.sys.service.paper_settings import NativePaperSettings
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
+from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
@@ -150,6 +151,9 @@ class _NativeOccupancy:
         owner._current(retiring=True)  # noqa: SLF001 -- Same loop; retiring allowed.
         owners: dict[InstrumentKey, IntentOrigin] = {}
         for key in self._records.load_keys():
+            # Margin/leverage settings have no order or position to occupy the symbol.
+            if key.purpose in (DispatchPurpose.SETTING_MARGIN, DispatchPurpose.SETTING_LEVERAGE):
+                continue
             row = self._records.record(key)
             if row is None:
                 raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_RECORD_REQUIRED")

@@ -2863,6 +2863,9 @@ class PaperRepository:
         def publish(writer: WriterConnection) -> PaperSystemCalculation:  # noqa: C901, PLR0912, PLR0915 -- Preserve original SYSTEM/FULL body plus protection-only physical read budgets.
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_SYSTEM_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+            import time as _diag_time  # noqa: PLC0415 -- DIAG (temporary, to be reverted)
+
+            _diag_t = [("start", _diag_time.perf_counter())]
             if _protection_store_operation("system_origin_is_protection")(captured.origin_json):
                 with writer.read_budget(
                     _protection_store_operation("read_check")(self, writer, captured.deadline_ns)
@@ -2870,6 +2873,7 @@ class PaperRepository:
                     self._sync(writer, self._financial_scopes)
             else:
                 self._sync(writer, self._financial_scopes)
+            _diag_t.append(("pre_sync", _diag_time.perf_counter()))
             before = self._fingerprint(writer)
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
@@ -2890,7 +2894,22 @@ class PaperRepository:
                 or source.reservation_ledger != captured.root.books[RiskBook.PAPER].ledger
             ):
                 raise RepositoryConflictError("PAPER_SYSTEM_FINANCIAL_PREDECESSOR_CHANGED")
+            _diag_t.append(("machine_and_source", _diag_time.perf_counter()))
             calculated = prepare_native_paper_system(captured, machine, parent=digest)
+            _diag_t.append(("prepare_system", _diag_time.perf_counter()))
+            if not calculated.applied:
+                print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+                    "DIAG_SYSTEM_PUBLISH_MS",
+                    {
+                        "phase": str(captured.phase),
+                        "no_effect": True,
+                        **{
+                            name: round((at - _diag_t[i][1]) * 1000, 1)
+                            for i, (name, at) in enumerate(_diag_t[1:])
+                        },
+                    },
+                    flush=True,
+                )
             if (
                 type(calculated) is not native_paper_system_calculation_type()
                 or calculated.before is not captured.root
@@ -2951,6 +2970,7 @@ class PaperRepository:
                     machine_after.orders,
                     machine_after.dispatch_states,
                 )
+            _diag_t.append(("full_tx", _diag_time.perf_counter()))
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
             self._trust = None
@@ -2982,6 +3002,19 @@ class PaperRepository:
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
                 # The FULL already committed: preserve accounting before the same error escapes.
                 post_error = error
+            _diag_t.append(("post_sync_and_source", _diag_time.perf_counter()))
+            print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+                "DIAG_SYSTEM_PUBLISH_MS",
+                {
+                    "phase": str(captured.phase),
+                    **{
+                        name: round((at - _diag_t[i][1]) * 1000, 1)
+                        for i, (name, at) in enumerate(_diag_t[1:])
+                    },
+                    "total": round((_diag_t[-1][1] - _diag_t[0][1]) * 1000, 1),
+                },
+                flush=True,
+            )
             receipt = _issue_native_paper_system_commit(
                 work, calculated, owner, publication_id, checkpoint, source=post_source
             )

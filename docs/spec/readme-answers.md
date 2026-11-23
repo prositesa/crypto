@@ -2274,3 +2274,7 @@ User 2026-11-24 («اي حطها»), on Claude's three selected free data additi
 ## MORE-MARKET-DATA-ALL-HISTORY-TO-CODEX-20261124
 
 User 2026-11-24: «اكتب لكوديكس وحمل كل التاريخ». MORE-MARKET-DATA-20261124 goes to Codex now, and the history download is ALL available free history (not only the last one or two years): Binance aggTrades of the ~top-20 symbols from their first archive month; Deribit: the full free DVOL history plus live options recording from now (full options-chain history is paid elsewhere and stays out); Bybit/OKX long/short and taker ratios: everything their APIs still return, recorded continuously from now. Order: Bybit/OKX ratios first (their history shrinks every day), then Deribit, then the Binance aggTrades history at night. Disk: measure the archive listing sizes before downloading and keep a free-space floor on the 916 GB NVMe; if all history does not fit, stop and ask the user instead of filling the disk.
+
+## AGGTRADES-TOP50-20261124
+
+User 2026-11-24, after Claude measured the Binance USD-M aggTrades archives (all 1067 symbols 1155 GB zipped; top50 396 GB; ~681 GB free on the 916 GB NVMe): «خلنا على ال ٥٠ الحين». The aggTrades history of MORE-MARKET-DATA-ALL-HISTORY-TO-CODEX-20261124 covers the top 50 symbols by size/volume (~396 GB zipped, full history), kept zipped; more only with a bigger disk.

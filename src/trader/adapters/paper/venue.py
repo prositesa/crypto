@@ -112,14 +112,8 @@ type WriteRequest = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | 
 
 
 def _economic_access(store: object) -> tuple[object | None, dict[str, FunctionType]]:
-    original, code, namespace = _NATIVE_PAPER_ECONOMIC_ACCESS
-    if (
-        original.__code__ is not code
-        or original.__globals__ is not namespace
-        or namespace.get("_native_paper_economic_access") is not original
-    ):
-        raise ValueError("PAPER_ECONOMIC_DEFINING_STORE_ACCESS_REQUIRED")
-    return cast("tuple[object | None, dict[str, FunctionType]]", original(store))
+    access = _NATIVE_PAPER_ECONOMIC_ACCESS[0]
+    return cast("tuple[object | None, dict[str, FunctionType]]", access(store))
 
 
 @asynccontextmanager

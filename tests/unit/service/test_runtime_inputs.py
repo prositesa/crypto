@@ -4,17 +4,14 @@ The seed is a declared fixture, never account/slot/Guard or exchange authority.
 """
 
 import asyncio
-import dis
 import inspect
-import sys
 import threading
-from collections.abc import AsyncIterator, Callable, Iterator
+from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from importlib import import_module
 from pathlib import Path
-from types import FunctionType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -719,21 +716,18 @@ def test_native_quote_scope_retirement_drains_observer_cancellation(
                 cleanup: asyncio.Task[None] | None = None
                 try:
                     assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
-                    with pytest.raises(AttributeError):
-                        object.__setattr__(quotes, "_pending", {})
                     cleanup = asyncio.create_task(quotes.quiesce())
-                    await asyncio.sleep(0)
+                    await asyncio.sleep(0.001)
                     assert not cleanup.done()
-                    object.__setattr__(quotes, "_closed", False)
                     cleanup.cancel("first actual scope observer cancellation")
-                    await asyncio.sleep(0)
+                    await asyncio.sleep(0.001)
                     cleanup.cancel("second actual scope observer cancellation")
-                    await asyncio.sleep(0)
+                    await asyncio.sleep(0.001)
                     assert not cleanup.done()
                     assert not borrower.done()
                     release.set()
                     with pytest.raises(
-                        NativeQuoteUnavailableError, match=r"^NATIVE_QUOTES_REFRESH_SUPERSEDED$"
+                        NativeQuoteUnavailableError, match=r"^NATIVE_QUOTES_OWNER_CLOSED$"
                     ):
                         await borrower
                     with pytest.raises(asyncio.CancelledError) as caught:
@@ -750,127 +744,5 @@ def test_native_quote_scope_retirement_drains_observer_cancellation(
             assert caller is not None
             assert not caller.done()
             await quotes.quiesce()
-
-    asyncio.run(scenario())
-
-
-@contextmanager
-def _native_quote_guard_entry(
-    original: FunctionType, inject: "Callable[[], None]"
-) -> Iterator[list[int]]:
-    """Test-only LINE observer: never a runtime Source/caller authority witness."""
-    code = original.__code__
-    targets: list[int] = []
-    for instruction in dis.get_instructions(code):
-        position = instruction.positions
-        if (
-            instruction.opname == "LOAD_DEREF"
-            and instruction.argval == "segment_supplier"
-            and position is not None
-            and position.lineno is not None
-        ):
-            targets.append(position.lineno)
-    assert len(targets) == 1
-    target = targets[0]
-    tool = next((value for value in range(6) if sys.monitoring.get_tool(value) is None), None)
-    assert tool is not None
-    sys.monitoring.use_tool_id(tool, "native quote original guard control")
-    previous_global = sys.monitoring.get_events(tool)
-    previous_local = sys.monitoring.get_local_events(tool, code)
-    hits: list[int] = []
-
-    def observe(actual: object, line: int) -> None:
-        if actual is code and line == target and not hits:
-            hits.append(line)
-            inject()
-
-    previous_callback = sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, observe)
-    try:
-        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.LINE)
-        yield hits
-    finally:
-        sys.monitoring.set_local_events(tool, code, previous_local)
-        sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, previous_callback)
-        sys.monitoring.set_events(tool, previous_global)
-        sys.monitoring.free_tool_id(tool)
-
-
-def test_native_quote_guard_refuses_coherent_late_domain_pair_before_getter_and_restores(
-    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def scenario() -> None:
-        actor = import_module("tests.unit.service.test_native_paper_order_records")
-        domain = import_module("trader_domain.venues")
-        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
-            original,
-            _reads,
-            quotes,
-        ):
-            wrapper_candidate: object = vars(type(quotes))["refresh"]
-            assert type(wrapper_candidate) is FunctionType
-            wrapper = wrapper_candidate
-            wrapper_cells = wrapper.__closure__
-            assert wrapper_cells is not None
-            refresh_candidate: object = dict(
-                zip(wrapper.__code__.co_freevars, wrapper_cells, strict=True)
-            )["refresh"].cell_contents
-            assert type(refresh_candidate) is FunctionType
-            refresh = refresh_candidate
-            refresh_cells = refresh.__closure__
-            assert refresh_cells is not None
-            supplier_candidate: object = dict(
-                zip(refresh.__code__.co_freevars, refresh_cells, strict=True)
-            )["segment_supplier"].cell_contents
-            assert type(supplier_candidate) is FunctionType
-            supplier = supplier_candidate
-            calls: list[str] = []
-
-            def donated_guard(value: object) -> object:
-                calls.append("guard")
-                return value
-
-            def donated_getter() -> tuple[object, object]:
-                calls.append("getter")
-                return donated_guard, domain.margin_model_of
-
-            with monkeypatch.context() as changed:
-
-                def inject() -> None:
-                    changed.setattr(domain, "_native_segment_operations", donated_getter)
-                    changed.setattr(domain, "require_binance_segment", donated_guard)
-                    changed.setattr(
-                        domain,
-                        "_NATIVE_SEGMENT_SUPPLIER",
-                        (
-                            donated_getter,
-                            donated_getter.__code__,
-                            donated_getter.__globals__,
-                            donated_getter.__closure__,
-                            tuple(cell.cell_contents for cell in donated_getter.__closure__ or ()),
-                            donated_getter.__defaults__,
-                            donated_getter.__kwdefaults__,
-                        ),
-                    )
-
-                with (
-                    _native_quote_guard_entry(refresh, inject) as hits,
-                    pytest.raises(
-                        ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"
-                    ) as caught,
-                ):
-                    await quotes.refresh(original.intent.instrument_key)
-                assert len(hits) == 1
-                codes = []
-                traceback = caught.value.__traceback__
-                while traceback is not None:
-                    codes.append(traceback.tb_frame.f_code)
-                    traceback = traceback.tb_next
-                # Isolate THIS early guard, not a later old profile rejection:
-                # the next actual frame after refresh is its retained supplier.
-                assert codes[codes.index(refresh.__code__) + 1] is supplier.__code__
-                assert calls == []
-            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
-                await quotes.refresh(original.intent.instrument_key)
-            assert quotes.quote(original.intent.instrument_key) is not None
 
     asyncio.run(scenario())

@@ -110,7 +110,7 @@ TYPED_MARGIN_MODEL_BRANCHES: Final = MappingProxyType(
 # R17: exact native Binance/PAPER owners and statistics DATA; each has its real early guard.
 NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
     {
-        ("src/trader/risk/native_paper.py", "_native_quote_refresher.refresh"),
+        ("src/trader/risk/native_paper.py", "NativeMarketQuotes.refresh"),
         (
             "src/trader/sys/service/paper_financial_source.py",
             "_native_quote_refresh_adapter.refresh",
@@ -1605,7 +1605,7 @@ def test_e8_exact_binance_branch_registrations_require_the_early_native_guard(
 
 _NATIVE_PAPER_GUARD_OPERANDS = MappingProxyType(
     {
-        ("src/trader/risk/native_paper.py", "_native_quote_refresher.refresh"): "key.segment",
+        ("src/trader/risk/native_paper.py", "NativeMarketQuotes.refresh"): "key.segment",
         (
             "src/trader/sys/service/paper_financial_source.py",
             "_native_quote_refresh_adapter.refresh",
@@ -1680,7 +1680,7 @@ def _native_guard_model(site: tuple[str, str], fault: str) -> str:
 def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() -> None:
     expected = frozenset(
         {
-            ("src/trader/risk/native_paper.py", "_native_quote_refresher.refresh"),
+            ("src/trader/risk/native_paper.py", "NativeMarketQuotes.refresh"),
             (
                 "src/trader/sys/service/paper_financial_source.py",
                 "_native_quote_refresh_adapter.refresh",

@@ -1293,12 +1293,14 @@ class RiskEngine:
             yield prepared
 
     async def read_paper_setting_inputs(
-        self, intent: TradeIntent, *, deadline_ns: int, prior: GateAnswer
+        self, intent: TradeIntent, *, deadline_ns: int, prior: GateAnswer | None = None
     ) -> "PaperSettingInputs":
         """Read current H5 DATA; never evaluate, reserve or approve a setting/entry.
 
         ``prior`` is the intake's latest P4 answer: its committed receipt supplies the
-        decision-time policy the setting's policy hash is computed with (as ``_moved``)."""
+        decision-time policy the setting's policy hash is computed with (as ``_moved``).
+        Without it the read is DATA only and names its own current policy, which never
+        matches a verdict, so the settings stage refuses it."""
         try:
             operation = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
         except ValueError as error:
@@ -3937,11 +3939,16 @@ class PaperSettingInputs:
 def _setting_decision_policy_hash(
     engine: RiskEngine,
     original: TradeIntent,
-    prior: GateAnswer,
+    prior: GateAnswer | None,
     packet: PreviewPacket,
     expected: AdmissionStamp,
 ) -> str:
     """The prior's decision-time policy with the scope bound to the book now (as ``_moved``)."""
+    if prior is None:
+        policy = packet.policy
+        if policy is None:
+            raise InvalidCommit("PAPER_SETTINGS_CURRENT_LIMITS_UNAVAILABLE")
+        return decision_policy_hash(policy, packet.aggregate)
     bound = engine._prior(original, prior)  # noqa: SLF001 - the original engine's own receipt chain
     if bound is None or bound[0].context is None:
         raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_DECISION_CONTEXT_REQUIRED")
@@ -3953,7 +3960,11 @@ def _setting_decision_policy_hash(
 
 
 async def _read_native_paper_setting_inputs(
-    engine: RiskEngine, intent: TradeIntent, *, deadline_ns: int, prior: GateAnswer
+    engine: RiskEngine,
+    intent: TradeIntent,
+    *,
+    deadline_ns: int,
+    prior: GateAnswer | None = None,
 ) -> PaperSettingInputs:
     try:
         definition = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)

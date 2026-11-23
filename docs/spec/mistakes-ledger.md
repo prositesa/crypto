@@ -1459,3 +1459,7 @@ The canceled SELF_TAMPER machinery has producer and consumer halves. Source slic
 ### S10 consumer integration (Root,2026-11-23)
 
 The canceled SELF_TAMPER machinery has producer and consumer halves. Source slice 41b882965e1ee8817000b94a24f85083a36d8e70 is brought into the current-main P5 carrier with the consumer change in the same integration commit. A plain callable table may bridge real dispatch until all callers move, but its old Code/globals/issued witness columns must never remain as an authentication requirement. Retired donor-only tests do not retire deadlines, actual Task/lock/resource ownership, external DATA validation, durable FULL/recovery or risk invariants. Static preparation is recorded separately from still-pending coherent Linux qualification.
+
+### S12 consumer integration (Root,2026-11-23)
+
+The canceled SELF_TAMPER machinery has producer and consumer halves. Source slice 0fe616f1e3780359d152d714bd9241b41b2b3e56 is brought into the current-main P5 carrier with the consumer change in the same integration commit. A plain callable table may bridge real dispatch until all callers move, but its old Code/globals/issued witness columns must never remain as an authentication requirement. Retired donor-only tests do not retire deadlines, actual Task/lock/resource ownership, external DATA validation, durable FULL/recovery or risk invariants. Static preparation is recorded separately from still-pending coherent Linux qualification.

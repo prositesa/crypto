@@ -14,9 +14,6 @@ import pytest
 from tests.unit.ctl.virtual_account_support import pending_world
 from tests.unit.risk.support import REGISTRY_VALUES, make_limits, make_method
 from trader.config.keys import PHASE_4_KEYS
-from trader.risk import paper_config as custody
-from trader.risk.paper_config import PaperConfigurationUnavailable
-from trader.risk.virtual_account import _OwnedVirtual
 from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.paper_config import (
     PAPER_RISK_CONTROL_KEYS,
@@ -254,72 +251,6 @@ def test_generic_pending_and_genesis_have_no_registered_configuration_owner() ->
     world.initialize()
     assert world.repo.paper_configuration(RiskBook.PAPER) is None
     assert world.repo.paper_configuration(RiskBook.LIVE) is None
-
-
-def test_direct_risk_registration_rejects_fake_bound_native_producer_before_callback() -> None:
-    """Valid neutral plumbing cannot turn generic ManualClock genesis into source custody."""
-    world = pending_world()
-    genesis = world.initialize()
-    repository = world.repo
-    base = repository._capture_root()
-    actual_virtual = base.books[RiskBook.PAPER].virtual
-    assert isinstance(actual_virtual, _OwnedVirtual)
-    fixed_owner = repository._paper_configurations[RiskBook.PAPER]
-    called = []
-
-    class FakeProducer:
-        def __init__(self) -> None:
-            self.invocation = object()
-            self.terminal = object()
-            self._binding: object | None = None
-
-        def validate(self) -> None:
-            # Returning normally makes this a regression discriminator: callback-
-            # only plumbing would accept it; sealed native ownership must not.
-            called.append(True)
-
-    producer = FakeProducer()
-    storage = vars(producer)
-    load = custody._NativePaperConfigLoad(
-        composition=custody._NativeCompositionSeal(
-            producer_type=FakeProducer,
-            validate=vars(FakeProducer)["validate"],
-            dict_descriptor=vars(FakeProducer)["__dict__"],
-        ),
-        producer=producer,
-        invocation=producer.invocation,
-        terminal=producer.terminal,
-        loader_result=object(),
-        genesis=actual_virtual.receipt,
-        selection=_selection(),
-        risk_selection=_risk_selection(),
-        clock=repository._clock_controller._clock,
-        validate=producer.validate,
-        identity_links=(
-            custody._NativeIdentityLink(
-                storage=storage, name="invocation", expected=producer.invocation
-            ),
-            custody._NativeIdentityLink(
-                storage=storage, name="terminal", expected=producer.terminal
-            ),
-        ),
-        identity_storages=(
-            custody._NativeStorage(
-                owner=producer,
-                kind=FakeProducer,
-                descriptor=vars(FakeProducer)["__dict__"],
-                storage=storage,
-            ),
-        ),
-    )
-    producer._binding = load
-    assert repository.paper_configuration(RiskBook.PAPER) is None
-    with pytest.raises((TypeError, PaperConfigurationUnavailable)):
-        fixed_owner._register_native(load)
-    assert called == []
-    assert repository._capture_root() is base
-    assert repository.paper_configuration(RiskBook.PAPER) is None
-    assert world.owner.capture() == genesis.receipt
 
 
 def _risk_selection() -> PaperRiskSelection:

@@ -371,6 +371,15 @@ they stay where Claude Code keeps them and on claude.ai.
   before any work is counted complete; separate component passes never count as progress toward closure without it.
   Every status report and HANDOFF summary names the furthest step of this path proven natively, with its evidence, and
   the next blocker. Work that is not on the path waits unless the path's owner says it does not block.
+- CLEAN AFTER EVERY RUN (user 2026-11-23, readme-answers CLEAN-AFTER-EVERY-RUN-20261123, «كل حاويه تخلص لازم تنحذف من الراوتر
+  والجهاز ... مابي ملفات بالراوتر او الجهاز مالها داعي»): whatever a run or task creates is removed as soon as it ends, by its
+  owner, on the laptop AND on the router: Docker containers, images of superseded gate keys and build leftovers, frozen
+  worktrees, router run directories (/data/test-runs) and temporary files. Before removal, the run's receipt and logs are
+  kept compactly in the canonical .cache (receipts in .cache/integration/receipts; worktree logs in one archive). Nothing that
+  is not needed stays. RouterOS files (uploaded .tar images, replaced container root/layer dirs) are the user's act: the
+  assistant lists them and gives him the exact commands. trader-vps and its data are never touched. META rule: the tools
+  enforce this (linux_gate removes its containers and superseded images; the receipt wrapper / worktree helper removes its
+  frozen worktree after archiving its logs); until they do, the owner removes them by hand at the end of each run.
 - TEST CAPACITY (user 2026-11-09, readme-answers WASTE-RULES-20261109): repeated whole gates are replaced by the ONE
   final train and the strict delta rule (FINAL TRAIN above); native runs use the three throwaway test containers
   trader-test, trader-test2 and trader-test3 through the closed target selector of scripts/linux_gate.py once its

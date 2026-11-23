@@ -1843,52 +1843,20 @@ class _GateRun:
             or self.policy.paper_fee_effective_at_utc_ns is not None
         ):
             self.require(self.model_fees_match(), RiskCode.CALC_FAILURE)
-        _diag_steps = [("start", sorted(code.value for code in self.codes))]
-        for _diag_name in (
-            "system",
-            "account",
-            "activation",
-            "mappings",
-            "instrument",
-            "held_instruments",
-            "quality",
-            "sessions",
-            "liquidity",
-            "integrity",
-            "guard",
-            "authority",
-            "settlement",
-            "aggregate_layer",
-        ):
-            _diag_before = set(self.codes)
-            getattr(self, _diag_name)()
-            _diag_new = sorted(code.value for code in self.codes - _diag_before)
-            if _diag_new:
-                _diag_steps.append((_diag_name, _diag_new))
-        if len(self.codes) >= 4:
-            print(  # noqa: T201 -- DIAG (temporary, to be reverted)
-                "DIAG_GATE_STEPS",
-                _diag_steps,
-                "now",
-                self.inputs.now_utc_ns,
-                "spec_none",
-                self.spec is None,
-                "market_none",
-                self.market is None,
-                "account_none",
-                self.inputs.account(self.venue) is None,
-                "operating",
-                repr(self.inputs.operating)[:600],
-                "venue_operating",
-                repr(self.inputs.venue_operating)[:1200],
-                "instrument_keys",
-                repr([row.key for row in self.inputs.instruments])[:400]
-                if hasattr(self.inputs, "instruments")
-                else "n/a",
-                "intent_key",
-                repr(self.intent.instrument_key),
-                flush=True,
-            )
+        self.system()
+        self.account()
+        self.activation()
+        self.mappings()
+        self.instrument()
+        self.held_instruments()
+        self.quality()
+        self.sessions()
+        self.liquidity()
+        self.integrity()
+        self.guard()
+        self.authority()
+        self.settlement()
+        self.aggregate_layer()
         return GateReport(codes=catalogue_order(self.codes), notes=tuple(sorted(self.notes)))
 
 

@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_cash_memory.py
+.....................F...............                                    [100%]
+=================================== FAILURES ===================================
+________ test_cash_evidence_and_views_never_alias_private_owner_budget _________
+tests/unit/risk/test_cash_memory.py:636: in test_cash_evidence_and_views_never_alias_private_owner_budget
+    assert all(view.paying_pool.asset == "USDT" for view in fresh.cash_holds)
+E   assert False
+E    +  where False = all(<generator object test_cash_evidence_and_views_never_alias_private_owner_budget.<locals>.<genexpr> at 0x774fadded7d0>)
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_cash_memory.py::test_cash_evidence_and_views_never_alias_private_owner_budget
+1 failed, 36 passed in 37.40s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-23T02:28:49.549574+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 120516, "steps": {"snapshot": {"exit": 0, "seconds": 94.4, "tail": "{\"files\": 2630, \"directories\": 203, \"skipped\": 0}", "files": 2630, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 38.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 36}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_cash_memory.py::test_cash_evidence_and_views_never_alias_private_owner_budget", "kind": "failed", "fingerprint": "01b794e7c636d86f66a419b90c1630fb2c24800a53ffb30a780f2451076830c9", "lines": ["E   assert False", "E    +  where False = all(<generator object test_cash_evidence_and_views_never_alias_private_owner_budget.<locals>.<genexpr> at 0x?>)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_cash_memory.py::test_cash_evidence_and_views_never_alias_private_owner_budget
+RED BASE-CASH-23a79755-B: pytest-B: 2 finding(s)

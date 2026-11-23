@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_47989846-87e-1/_wf/base-23a79755",
+ "label": "BASE-CASH-23a79755-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "BASE-CASH-23a79755-B",
+  "--",
+  "tests/unit/risk/test_cash_memory.py"
+ ],
+ "before": {
+  "utc": "2026-11-23T02:28:46Z",
+  "head": "23a797556a64a9d7cf39c3fcc180d8efa016d571",
+  "tree": "d1b32441d9408c331b33591d785277330b46dce9",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "56f3c833805834c5de3c5f9ac62e4f1aa83c2c60f0cb07abffcb774578e49acf"
+ },
+ "after": {
+  "utc": "2026-11-23T02:31:04Z",
+  "head": "23a797556a64a9d7cf39c3fcc180d8efa016d571",
+  "tree": "d1b32441d9408c331b33591d785277330b46dce9",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "56f3c833805834c5de3c5f9ac62e4f1aa83c2c60f0cb07abffcb774578e49acf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/risk/test_cash_memory.py::test_cash_evidence_and_views_never_alias_private_owner_budget",
+  "RED BASE-CASH-23a79755-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

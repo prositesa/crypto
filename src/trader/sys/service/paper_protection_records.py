@@ -27,7 +27,6 @@ from trader.risk.native_paper import (
     NativePaperSystemPhase,
     native_paper_system_input_type,
 )
-from trader.risk.paper_prepared import _runtime_capture
 from trader.risk.paper_protection import complete_protection_actor
 from trader.store.repos.paper_protection import PaperProtectionOrigin
 from trader_domain.binance_write import build_write_request, frame_sha256
@@ -64,7 +63,6 @@ if TYPE_CHECKING:
         NativePaperMachineSnapshot,
         _NativePaperSystemInput,
     )
-    from trader.risk.paper_prepared import _RuntimeMetadata
     from trader.sys.service.paper_protection_source import _ProtectionStage
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.clock import Clock
@@ -661,24 +659,8 @@ def _system_capture_current(
         raise InvalidCommit("PAPER_PROTECTION_CURRENT_CAPTURE_CHANGED")
 
 
-def _system_runtime_metadata(captured: _NativePaperSystemInput) -> _RuntimeMetadata:
-    actor = captured.actor()
-    if type(actor) is not NativePaperProtectionRecords:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_EXECUTION_ACTOR_REQUIRED")
-    owner = _cleanup_owned(actor)
-    return _runtime_capture(owner.repository)[1]
 
 
-def _system_runtime_storage(
-    captured: _NativePaperSystemInput, runtime: object
-) -> dict[str, object]:
-    actor = captured.actor()
-    if type(actor) is not NativePaperProtectionRecords:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_EXECUTION_ACTOR_REQUIRED")
-    owner = _cleanup_owned(actor)
-    if runtime is not owner.runtime or captured.repository is not owner.repository:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_EXECUTION_RUNTIME_REQUIRED")
-    return vars(owner.runtime)
 
 
 def _finish_system_capture(captured: _NativePaperSystemInput) -> None:

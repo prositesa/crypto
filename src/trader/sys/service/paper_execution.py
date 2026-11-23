@@ -188,7 +188,7 @@ class NativePaperExecution:
         parts = _selected_parts(preview)
         # Composition joins, checked once: the SAME runtime, Source, clock and Hub.
         paper_inputs.require_native_paper_inputs(preview, runtime, parts.quotes)
-        source, origin, _funding, _methods = paper_inputs._financial_owner(parts)  # noqa: SLF001 -- Exact original native owner association.
+        source, origin, _funding = paper_inputs._financial_owner(parts)  # noqa: SLF001 -- Exact original native owner association.
         if source is not financial or parts.runtime is not runtime:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_SAME_SOURCE_REQUIRED")
         values = native_paper_market_bundle_values(bundle)

@@ -462,6 +462,7 @@ async def _observe_original_runtime_exit(
                 assert not owner._read_opener.release_ready
                 assert not owner._stream_opener.release_ready
                 assert not owner._profile.release_ready
+                assert owner._http is not None
                 assert _original_paper_funding_transport_state(owner._http) == (clock, False)
             else:
                 with pytest.raises(BaseExceptionGroup) as failure:

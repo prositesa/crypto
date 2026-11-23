@@ -54,7 +54,6 @@ if TYPE_CHECKING:
         _NativePaperJournalInput,
         _NativePaperSystemInput,
     )
-    from trader.risk.paper_prepared import _RuntimeMetadata
     from trader.sys.service.paper_plans import NativePaperPlans, NativePaperSettingInputs
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.clock import Clock
@@ -796,23 +795,8 @@ def _setting_plan_methods(owner: _ActorOwner) -> dict[str, FunctionType]:
     return {"setting_inputs": cast("FunctionType", NativePaperPlans.setting_inputs)}
 
 
-def _system_runtime_metadata(captured: _NativePaperSystemInput) -> _RuntimeMetadata:
-    actor = captured.actor()
-    if actor is None:
-        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_ACTOR_REQUIRED")
-    return _runtime_capture(_cleanup_owned(actor).repository)[1]
 
 
-def _system_runtime_storage(
-    captured: _NativePaperSystemInput, runtime: object
-) -> dict[str, object]:
-    actor = captured.actor()
-    if actor is None:
-        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_ACTOR_REQUIRED")
-    owner = _cleanup_owned(actor)
-    if owner.runtime is not runtime or owner.repository is not captured.repository:
-        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_RUNTIME_REQUIRED")
-    return vars(owner.runtime)
 
 
 def _system_recovery_task(

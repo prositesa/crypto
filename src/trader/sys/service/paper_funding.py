@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field, replace
-from types import MappingProxyType
+from types import FunctionType, MappingProxyType
 from typing import TYPE_CHECKING, cast
 
 from trader.adapters.base.transport import httpx2_transport as transport_package
@@ -253,8 +253,10 @@ def _age(value: object) -> int:
 class NativePaperFunding:
     """One finite actual public source graph; never a financial or ENTRY grant."""
 
+    _constructed = False
+
     def __init__(self, source: BinanceMarketSource, keys: tuple[InstrumentKey, ...]) -> None:
-        if "_origin" in vars(self) or type(source) is not BinanceMarketSource:
+        if self._constructed or type(source) is not BinanceMarketSource:
             # A closed or live owner is never rebound by re-running __init__.
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_CONSTRUCTION_REQUIRED")
         if (
@@ -301,11 +303,12 @@ class NativePaperFunding:
             keys,
         )
         _check(origin)
+        self._constructed = True
         self._closed = False
         self._origin = origin
 
     def _require_open(self) -> _Origin:
-        if vars(self).get("_origin") is None or self._closed:
+        if self._closed:
             raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_OWNER_REQUIRED")
         _check(self._origin)
         return self._origin
@@ -423,12 +426,14 @@ def same_restore_period(restored: NativePaperFundingCut, fresh: NativePaperFundi
         raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
 
 
-# SHIM-UNTIL-S13/S14: paper_financial_source._FUNDING (read by paper_inputs and
-# paper_service) is this plain name-to-function table; it carries no check. Read-only, so it
-# is a constant and not mutable global state (HYG-2).
+# The financial Source dispatches these ordinary funding operations by name.
 _OWNER_METHODS = MappingProxyType(
     {
-        name: vars(NativePaperFunding)[name]
-        for name in ("__init__", "refresh", "capture", "require_source", "validate", "close")
+        "__init__": cast("FunctionType", NativePaperFunding.__init__),
+        "refresh": cast("FunctionType", NativePaperFunding.refresh),
+        "capture": cast("FunctionType", NativePaperFunding.capture),
+        "require_source": cast("FunctionType", NativePaperFunding.require_source),
+        "validate": cast("FunctionType", NativePaperFunding.validate),
+        "close": cast("FunctionType", NativePaperFunding.close),
     }
 )

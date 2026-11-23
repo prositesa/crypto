@@ -187,4 +187,3 @@ def _lease(admitted: NativePaperAdmittedEntry) -> _AdmissionLease:
 
 
 # SHIM-UNTIL-S17: PaperVenue still consumes this forwarding shape.
-_PAPER_VENUE_HANDOFF_ORIGINAL = (_venue_handoff_owner, None, None)

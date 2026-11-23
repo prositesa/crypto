@@ -1,0 +1,52 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/cline-dg-56dad994",
+ "label": "DIAG-CAPCUR3-56dad994-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-CAPCUR3-56dad994-B",
+  "--",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal"
+ ],
+ "before": {
+  "utc": "2026-11-23T11:24:38Z",
+  "head": "56dad994064a0ce05588e2ee53dd67280c88158b",
+  "tree": "14e4344a6c4892d8c5e9aed0e6839c2d09836901",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "9909cf1cb750c70e5f706df56c1278968288b4ad2ddda8289652079ede474df6"
+ },
+ "after": {
+  "utc": "2026-11-23T11:29:24Z",
+  "head": "56dad994064a0ce05588e2ee53dd67280c88158b",
+  "tree": "14e4344a6c4892d8c5e9aed0e6839c2d09836901",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "9909cf1cb750c70e5f706df56c1278968288b4ad2ddda8289652079ede474df6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_history]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[missing_pair]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_saved]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "  - failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+  "RED DIAG-CAPCUR3-56dad994-B: pytest-B: 11 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/cline-mt-42a03d3e",
+ "label": "MUT-SYSCAP-42a03d3e-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-SYSCAP-42a03d3e-B",
+  "--",
+  "tests/unit/service/test_system_capture_content.py",
+  "tests/unit/service/test_journal_capture_content.py"
+ ],
+ "before": {
+  "utc": "2026-11-23T11:35:26Z",
+  "head": "42a03d3efe015fc01405a710883628273468b744",
+  "tree": "75713269e94c3c6ab4afc43f1daa69f33b4ea295",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "10bff363d187604375d96b2d2a5718a29b9b6c0a2437bcaef33a793f9f614fa5"
+ },
+ "after": {
+  "utc": "2026-11-23T11:36:30Z",
+  "head": "42a03d3efe015fc01405a710883628273468b744",
+  "tree": "75713269e94c3c6ab4afc43f1daa69f33b4ea295",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "10bff363d187604375d96b2d2a5718a29b9b6c0a2437bcaef33a793f9f614fa5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_system_capture_content.py::test_a_volatile_root_replacement_still_proceeds",
+  "RED MUT-SYSCAP-42a03d3e-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

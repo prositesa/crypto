@@ -866,8 +866,32 @@ class NativePaperRuntime:
                 gate.set()
         else:
             self._job.start(lambda: self._run(operation), deadline_ns=deadline)
+        _diag_start = self._clock.monotonic_ns()
+        _diag_kind = str(getattr(work, "_kind", None))
         try:
-            outcome = await self._job.collect(deadline_ns=deadline)
+            try:
+                outcome = await self._job.collect(deadline_ns=deadline)
+            except TimeoutError:
+                print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+                    "DIAG_OBSERVE_TIMEOUT",
+                    {
+                        "kind": _diag_kind,
+                        "wait_ms": wait_ms,
+                        "budget_ms": (deadline - _diag_start) / 1e6,
+                        "waited_ms": (self._clock.monotonic_ns() - _diag_start) / 1e6,
+                    },
+                    flush=True,
+                )
+                raise
+            print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+                "DIAG_OBSERVE_DONE",
+                {
+                    "kind": _diag_kind,
+                    "budget_ms": (deadline - _diag_start) / 1e6,
+                    "took_ms": (self._clock.monotonic_ns() - _diag_start) / 1e6,
+                },
+                flush=True,
+            )
             self._current()
             if type(outcome) is not _Outcome:
                 raise RuntimeError("PAPER_RUNTIME_PHYSICAL_OUTCOME_REQUIRED")  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.

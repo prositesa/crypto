@@ -22,13 +22,11 @@ from trader.execution.oms import OMS, FillTransition, OrderOutcomeTransition, Or
 from trader.risk.durable_repository import (
     DurableRiskRepository,
     NativeFinancialStore,
-    native_method_matches,
 )
 from trader.store.journal_db import DbJournal
 from trader.store.repos.order_machine import OrderMachineDataHeldError
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
-from trader.store.writer_thread import WriterThread
 from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.financial_owner import FinancialOwner
 from trader.sys.service.oms_publication import NativeOmsPublication
@@ -110,15 +108,6 @@ class OmsRuntime:
             or self._publication._writer is not self._writer
         ):
             raise ValueError("OMS_BORROWED_BINDING_CHANGED")
-        methods = (
-            (self._writer.call, self._writer, WriterThread.call),
-            (self._oms.acknowledge, self._oms, OMS.acknowledge),
-            (self._publication.fill, self._publication, NativeOmsPublication.fill),
-            (self._publication.outcome, self._publication, NativeOmsPublication.outcome),
-        )
-        for operation, owner, original in methods:
-            if not native_method_matches(operation, owner, original):
-                raise ValueError("OMS_ORIGINAL_OPERATION_CHANGED")
         if self._store.core_writer is not self._writer:
             raise ValueError("OMS_CORE_WRITER_CHANGED")
 

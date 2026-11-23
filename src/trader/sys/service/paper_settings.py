@@ -64,7 +64,10 @@ class _SettingCheck:
         self, key: InstrumentKey, *, leverage: int, margin_type: MarginType
     ) -> tuple[RiskCode, ...]:
         owners = _owned(self.settings)
-        _system_stage(owners.records, owners.actor, asyncio.current_task())
+        task = asyncio.current_task()
+        if task is None:
+            raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ORIGINAL_TASK_REQUIRED")
+        _system_stage(owners.records, owners.actor, task)
         return check_setting_change(
             self.inputs.inputs.inputs,
             self.inputs.inputs.limits,

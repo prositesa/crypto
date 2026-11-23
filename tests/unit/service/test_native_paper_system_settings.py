@@ -28,6 +28,7 @@ from trader.execution.settings_writes import SettingsVerdict
 from trader.risk import engine as risk_module
 from trader.risk import native_paper as native_module
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit
+from trader.store.repos.paper import PaperRepository
 from trader.sys.service import paper_financial_source as source_module
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 
@@ -37,7 +38,6 @@ if TYPE_CHECKING:
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.store.connection import WriterConnection
-    from trader.store.repos.paper import PaperRepository
     from trader.sys.service.paper_financial_source import NativePaperFinancialSource
 
 initial_inputs = economic_cases.initial_inputs
@@ -98,7 +98,7 @@ def _actual_system_worker_controls(  # noqa: PLR0915 -- One retained callback an
         if code is not enter_code or seen["controls"]:
             return
         seen["controls"] = True
-        work = native_module._SYSTEM_CONTEXT_GET(native_module._SYSTEM_WORK)
+        work = native_module._SYSTEM_WORK.get()
         assert type(work) is native_module.NativePaperWork
         captured = work._capture.system
         assert require(captured) is work
@@ -188,8 +188,7 @@ def _observe_bootstrap_binding(
 @contextmanager
 def _actual_bootstrap_backend_order() -> Iterator[dict[str, bool]]:
     """Observe original constructors/returns, with no substituted bootstrap port."""
-    issuer = native_module._native_paper_issuer()
-    bind = issuer.wrapped_binding
+    bind = PaperRepository.native_binding
     bootstrap = source_module.NativePaperFinancialSource.bootstrap
     constructor = native_module.NativePaperRiskRepository.__init__
     bind_code, bootstrap_code, constructor_code = (

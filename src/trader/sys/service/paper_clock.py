@@ -176,8 +176,10 @@ class _ClockService:
 
 
 class NativePaperClockBundle:
+    _constructed = False
+
     def __init__(self, *, parts: BinanceNativeClockParts, runtime: NativePaperRuntime) -> None:
-        if vars(self).get("_parts") is not None:
+        if self._constructed:
             # A closed or live lifetime is never reopened by re-running __init__.
             raise TypeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
         repository = runtime.require_started_repository()
@@ -207,6 +209,7 @@ class NativePaperClockBundle:
             or provider._sync is not None
         ):
             raise TypeError("PAPER_CLOCK_ORIGINAL_UNBOUND_PROVIDER_REQUIRED")
+        self._constructed = True
         self._parts, self._runtime, self._repository, self._backend = (
             parts,
             runtime,
@@ -480,7 +483,13 @@ def native_paper_market_bundle_values(value: object) -> dict[str, Any]:
     if type(value) is not NativePaperClockBundle:
         raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
     value._require_open()
-    return vars(value)
+    return {
+        "_runtime": value._runtime,
+        "_repository": value._repository,
+        "_clock": value._clock,
+        "_settings": value._settings,
+        "_budgets": value._budgets,
+    }
 
 
 def native_paper_market_owned_reader(value: NativePaperClockBundle) -> _OwnedExchangeTime:

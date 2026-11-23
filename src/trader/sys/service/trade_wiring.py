@@ -13,7 +13,7 @@ from fractions import Fraction
 from typing import TYPE_CHECKING
 
 from trader.execution.intake import OccupiedInstruments
-from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
+from trader.risk.durable_repository import DurableRiskRepository
 from trader.store.journal_db import key_text
 from trader.store.repos.execution import IntentRepository, OwnershipSnapshot, intent_row
 from trader.store.repos.native import intent_copy
@@ -421,11 +421,7 @@ class StoreOccupiedInstruments:
         self._store = self._repository._store  # noqa: SLF001 - fixed native owner binding
         self._writer = self._store._writer  # noqa: SLF001 - original writer identity
         self._clock = self._repository.clock_source()
-        self._capture = self._clock.capture
-        self._capture_function = type(self._clock).capture
         self._owned_clock = self._clock._clock  # noqa: SLF001 - fixed native clock port
-        self._query = intents.ownership_snapshot
-        self._query_function = IntentRepository.ownership_snapshot
         self._max_age_ns = book_terms.max_account_age_ns
         self._check()
 
@@ -436,11 +432,7 @@ class StoreOccupiedInstruments:
             or self._store._writer is not self._writer  # noqa: SLF001 - original writer identity
             or self._intents.owner is not self._writer
             or self._repository.clock_source() is not self._clock
-            or not native_method_matches(
-                self._intents.ownership_snapshot, self._intents, self._query_function
-            )
             or self._clock._clock is not self._owned_clock  # noqa: SLF001 - original clock identity
-            or not native_method_matches(self._clock.capture, self._clock, self._capture_function)
         ):
             raise OwnershipUnavailableError("OWNERSHIP_ORIGINAL_NATIVE_OWNER_CHANGED")
         self._store._check()  # noqa: SLF001 - original FULL Store verification
@@ -448,7 +440,7 @@ class StoreOccupiedInstruments:
     def occupied(self, intent: TradeIntent) -> OccupiedInstruments:
         intent = intent_copy(intent)
         self._check()
-        captured = self._capture()
+        captured = self._clock.capture()
         with self._repository._publication:  # noqa: SLF001 - native publication/read lock order
             self._check()
             root = self._repository._root  # noqa: SLF001 - same coherent native root
@@ -461,7 +453,7 @@ class StoreOccupiedInstruments:
                 reason="OWNERSHIP_CLOCK_SOURCE_CHANGED_OR_FOREIGN",
             )
             expected = self._repository._digest  # noqa: SLF001 - bounded identity of this same root
-            rows = self._query(intent.book, expected)
+            rows = self._intents.ownership_snapshot(intent.book, expected)
             _require(
                 value=type(rows) is OwnershipSnapshot,
                 reason="OWNERSHIP_NATIVE_OBSERVATION_REQUIRED",

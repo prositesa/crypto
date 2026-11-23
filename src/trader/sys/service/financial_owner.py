@@ -15,7 +15,6 @@ from trader.execution.oms import FillTransition, OrderOutcomeTransition
 from trader.risk.durable_repository import (
     DurableRiskRepository,
     NativeFinancialStore,
-    native_method_matches,
 )
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
@@ -31,7 +30,6 @@ if TYPE_CHECKING:
     from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
 
 type FinancialResult = FillTransition | OrderOutcomeTransition
-_ORIGINAL = (NativeOmsPublication.fill, NativeOmsPublication.outcome)
 
 
 class FinancialOwner:
@@ -63,7 +61,6 @@ class FinancialOwner:
             store.clock,
         )
         self._financial_store, self._native_store = financial._store, self._repository._store
-        self._operations = (publication.fill, publication.outcome)
         self._jobs = RetainedJob[FinancialResult](self._clock, wait_ms=wait)
         self._check()
 
@@ -95,9 +92,6 @@ class FinancialOwner:
             or self._publication._repository is not self._repository
         ):
             raise ValueError("FINANCIAL_BORROWED_BINDING_CHANGED")
-        for current, original in zip(self._operations, _ORIGINAL, strict=True):
-            if not native_method_matches(current, self._publication, original):
-                raise ValueError("FINANCIAL_ORIGINAL_OPERATION_CHANGED")
 
     def _invoke(self, operation: Callable[[], FinancialResult]) -> FinancialResult:
         self._check()
@@ -108,7 +102,7 @@ class FinancialOwner:
     ) -> FillTransition:
         self._check()
         self._jobs.start(
-            lambda: self._invoke(lambda: self._operations[0](key, order, evidence)),
+            lambda: self._invoke(lambda: self._publication.fill(key, order, evidence)),
             deadline_ns=deadline_ns,
         )
         result = await self._jobs.collect(deadline_ns=deadline_ns)
@@ -126,7 +120,7 @@ class FinancialOwner:
     ) -> OrderOutcomeTransition:
         self._check()
         self._jobs.start(
-            lambda: self._invoke(lambda: self._operations[1](key, order, evidence)),
+            lambda: self._invoke(lambda: self._publication.outcome(key, order, evidence)),
             deadline_ns=deadline_ns,
         )
         result = await self._jobs.collect(deadline_ns=deadline_ns)

@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
 from trader.execution.engine import AdmittedEntry, EntryAdmission
-from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
+from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.engine import RiskEngine
 from trader.risk.memory_store import CashBudgetRejected, InvalidCommit
 from trader.risk.prepared import EntryCommitted, PreparedEntry
@@ -30,9 +30,6 @@ if TYPE_CHECKING:
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.risk_verdict import ApprovedOrderIntent
 
-_ORIGINAL_PREPARE = RiskEngine.prepare_entry
-_ORIGINAL_COMMIT = NativeEntryPublication.commit
-
 
 class _NativeStartupFence:
     """Same real RuntimeInputs owner, with no readiness value or grant operation."""
@@ -49,7 +46,6 @@ class _NativeStartupFence:
         ):
             raise InvalidCommit("ENTRY_STARTUP_NATIVE_OWNER_REQUIRED")
         self._admission, self._owner = admission, owner
-        self._require = owner.require_entry
         self._risk, self._financial = owner.risk, owner.financial
         self._store, self._clock = owner.store, owner.store.clock
         self._bundle, self._source, self._hub = owner.bundle, owner.source, owner.hub
@@ -60,8 +56,6 @@ class _NativeStartupFence:
             raise TypeError("ACTUAL_ENTRY_INTENT_REQUIRED")
         if intent.action not in NEW_TRADE_ACTIONS:
             return
-        from trader.sys.service.runtime_inputs import RuntimeInputs  # noqa: PLC0415 -- Original same native producer method, not a supplied callback.
-
         owner = self._owner
         if (
             owner.store is not self._store
@@ -77,11 +71,11 @@ class _NativeStartupFence:
             or self._admission._store is not self._store
             or self._admission._engine is not self._risk
             or self._admission._repository is not self._financial.repository
-            or not native_method_matches(self._require, owner, RuntimeInputs.require_entry)
-            or not native_method_matches(owner.require_entry, owner, RuntimeInputs.require_entry)
         ):
             raise InvalidCommit("ENTRY_STARTUP_NATIVE_OWNER_CHANGED")
-        self._require(intent)  # Refusal only; original Risk and native commit still decide.
+        self._owner.require_entry(
+            intent
+        )  # Refusal only; original Risk and native commit still decide.
 
 
 class NativeAdmittedEntry(AdmittedEntry):
@@ -123,7 +117,7 @@ class NativeAdmittedEntry(AdmittedEntry):
         if self._attempted:
             raise InvalidCommit("ENTRY_ADMISSION_ALREADY_ATTEMPTED")
         self._attempted = True  # An exception is not permission to repeat an unknown commit.
-        result = self._owner._commit(self._prepared, record, order)
+        result = self._owner._publication.commit(self._prepared, record, order)
         if isinstance(result, EntryCommitted):
             return None
         reason = result.reason if isinstance(result, CashBudgetRejected) else None
@@ -154,10 +148,8 @@ class NativeEntryAdmission(EntryAdmission):
             publication._writer,
             store.clock,
         )
-        self._prepare, self._commit = engine.prepare_entry, publication.commit
         self._closed = False
         self._entry_fence: _NativeStartupFence | None = None
-        self._owned_entry_fence: _NativeStartupFence | None = None
         self._check()
 
     def bind_startup(self, owner: RuntimeInputs) -> None:
@@ -166,7 +158,7 @@ class NativeEntryAdmission(EntryAdmission):
         if self._entry_fence is not None:
             raise InvalidCommit("ENTRY_STARTUP_FENCE_ALREADY_BOUND")
         fence = _NativeStartupFence(self, owner)
-        self._entry_fence = self._owned_entry_fence = fence
+        self._entry_fence = fence
 
     @property
     def entry_fence(self) -> EntryRefusalFence:
@@ -182,7 +174,6 @@ class NativeEntryAdmission(EntryAdmission):
     def _check(self) -> None:
         if (
             self._closed
-            or self._entry_fence is not self._owned_entry_fence
             or self._store._closed
             or type(self._repository) is not DurableRiskRepository
             or type(self._writer) is not WriterThread
@@ -196,8 +187,6 @@ class NativeEntryAdmission(EntryAdmission):
             or self._publication._writer is not self._writer
             or self._publication._intents.owner is not self._writer
             or self._repository._store._writer is not self._writer
-            or not native_method_matches(self._prepare, self._engine, _ORIGINAL_PREPARE)
-            or not native_method_matches(self._commit, self._publication, _ORIGINAL_COMMIT)
         ):
             raise InvalidCommit("ENTRY_ADMISSION_CLOSED_OR_OWNER_CHANGED")
 
@@ -205,7 +194,7 @@ class NativeEntryAdmission(EntryAdmission):
     async def admit(self, intent: TradeIntent) -> AsyncIterator[NativeAdmittedEntry]:
         self._check()
         self._check_startup(intent)
-        async with self._prepare(intent) as prepared:
+        async with self._engine.prepare_entry(intent) as prepared:
             admitted = NativeAdmittedEntry(self, prepared)
             try:
                 if admitted.approval is None:

@@ -21,6 +21,7 @@ from tests.unit.service.test_native_paper_financial_source import actual_core
 from tests.unit.service.test_native_paper_fresh_bootstrap import _note_original_funding_pair_failure
 from tests.unit.service.test_native_paper_initial_state import observe_original_setup_failure
 from tests.unit.service.test_native_paper_order_records import _declared_quote_statistics_peer
+from trader.risk import engine as risk_engine_module
 from trader.risk.inputs import CollectorUnavailable
 from trader.risk.native_paper import NativeMarketQuotes
 from trader.store.repos.paper import PaperRepository
@@ -41,6 +42,7 @@ if TYPE_CHECKING:
     from types import CodeType
 
     from trader.config.settings import Settings
+    from trader.risk.engine import PreviewPacket
     from trader.store import runtime as store_runtime
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
@@ -507,5 +509,49 @@ def test_real_service_close_drains_pending_collection(
             assert issued_pending == {}
             assert service._runtime is None
             assert service._closed
+
+    run_async(scenario())
+
+
+def test_native_engine_collection_keeps_scope_registration_and_financial_join(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            collection: asyncio.Task[PreviewPacket] | None = None
+            try:
+                with (
+                    _collection_and_drain_entered() as (entered, _draining),
+                    _count_original_reads(
+                        (paper_inputs.NativePaperInputs.collect.__code__,)
+                    ) as reads,
+                ):
+                    async with _held_actual_paper_writer(runtime):
+                        collection = asyncio.create_task(
+                            risk_engine_module._collect_preview_packet(
+                                preview.risk, _closing_intent(), snapshot.stamp, None
+                            )
+                        )
+                        await _wait_subject_event(entered, collection)
+                        assert tuple(preview._pending.values()) == (collection,)
+                        assert not collection.done()
+                    packet = await collection
+                assert reads == [
+                    paper_inputs.NativePaperInputs.collect.__code__,
+                    paper_inputs._RefreshingCollector._capture_native_paper.__code__,
+                ]
+                assert packet.inputs.native_paper is not None
+                assert packet.inputs.native_paper.risk_revision == snapshot.stamp.revision
+                assert packet.inputs.native_paper.risk_audit_head == snapshot.stamp.audit_head
+                assert preview._pending == {}
+                assert preview.risk._source is preview
+            finally:
+                if collection is not None:
+                    await asyncio.gather(collection, return_exceptions=True)
 
     run_async(scenario())

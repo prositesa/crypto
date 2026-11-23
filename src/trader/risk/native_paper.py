@@ -4332,7 +4332,7 @@ def _journal_receipt_originals() -> None:
 @dataclass(frozen=True, slots=True)
 class _NativePaperJournalIssuer:
     actor: type[object]
-    operations: tuple[tuple[str, FunctionType, None, None], ...]
+    operations: dict[str, FunctionType]
 
     def check(self) -> None:
         """Compatibility shim for the actor's former origin validation."""
@@ -4379,7 +4379,7 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
     _SYSTEM_ACTOR_OPERATIONS.update(operations)
     return _NativePaperJournalIssuer(
         module.NativePaperOrderRecords,
-        tuple((name, operation, None, None) for name, operation in operations.items()),
+        operations,
     )
 
 

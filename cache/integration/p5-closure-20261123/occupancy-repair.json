@@ -1,0 +1,17 @@
+{
+  "head": "4917122ece37323b7660b73b653b514afdfb45c6",
+  "before": "e8f8e69115a87c9df741c44863c6604c32bcd746",
+  "full_static_before": "GREEN, Mypy352 files; fence0/shim0; REAL1",
+  "diagnostic": "DIAG-P5-OUTCOME-e8f8-B",
+  "diagnostic_grade": "DIAGNOSTIC_NOT_QUALIFYING",
+  "result": {
+    "passed": 1,
+    "failed": 1
+  },
+  "passed_node": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "failure": "RISK.POSITION_CONFLICT: no-order SYSTEM leverage counted as occupied",
+  "repair": "Skip only SETTING_MARGIN/SETTING_LEVERAGE at occupancy consumers, retain all other dispatches",
+  "original_logs": "run-logs/p5-closure-20261123/DIAG-P5-OUTCOME-e8f8-B.zip",
+  "after_runtime": "UNRUN",
+  "full_acceptance": "OPEN"
+}

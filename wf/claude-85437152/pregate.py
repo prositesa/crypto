@@ -277,6 +277,32 @@ def main():
             raise RuntimeError("self-oracle helper identity changed during pre-gate")
 
 
+def runtime_storage_field_findings(read):
+    """Static producer/consumer compatibility, never a runtime authenticity check."""
+    producer = "src/trader/sys/service/paper_runtime.py"
+    tree = ast.parse(read(producer))
+    runtime = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "NativePaperRuntime")
+    declared = {node.attr for node in ast.walk(runtime)
+                if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store)
+                and isinstance(node.value, ast.Name) and node.value.id == "self"}
+    findings = []
+    for name in ("src/trader/risk/paper_prepared.py", "src/trader/risk/native_paper.py",
+                 "src/trader/sys/service/paper_financial_source.py"):
+        for node in ast.walk(ast.parse(read(name))):
+            key = None
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "get" and isinstance(node.func.value, ast.Name)
+                    and node.func.value.id == "storage" and node.args):
+                key = node.args[0]
+            elif (isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name)
+                    and node.value.id == "storage"):
+                key = node.slice
+            if (isinstance(key, ast.Constant) and isinstance(key.value, str)
+                    and key.value.startswith("_") and key.value not in declared):
+                findings.append(f"runtime field contract: {name}:{node.lineno} reads {key.value}, which NativePaperRuntime never declares")
+    return findings
+
+
 def _main_with_oracle(oracle_guard):
     if len(sys.argv) > 1 and sys.argv[1] == "--check-controls":  # lesson 81 on untracked producers/controls
         bad = []
@@ -323,6 +349,11 @@ def _main_with_oracle(oracle_guard):
                 return text(candidate)
         return None
 
+    # META: removed Runtime fields caused repeated real bootstrap/admission failures.
+    runtime_contract_paths = {"src/trader/sys/service/paper_runtime.py", "src/trader/risk/paper_prepared.py",
+                              "src/trader/risk/native_paper.py", "src/trader/sys/service/paper_financial_source.py"}
+    if runtime_contract_paths.intersection(changed):
+        failures.extend(runtime_storage_field_findings(text))
     # 2/3 ruff + mypy on changed .py
     if py and "--affected-only" not in sys.argv:
         for args in (["check", "--no-cache"], ["format", "--check", "--no-cache"]):
@@ -341,6 +372,13 @@ def _main_with_oracle(oracle_guard):
             else:
                 try:
                     r = subprocess.run([str(VENV / "python.exe"), "-m", "mypy", "--strict", "--show-traceback", "--cache-dir", str(fresh), *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
+                    reports = Path("C:/Users/NSDAA/CRYPTO/.cache/integration/pregate-reports")
+                    reports.mkdir(parents=True, exist_ok=True)
+                    report = Path(tempfile.mkdtemp(prefix="mypy-" + git(wt, "rev-parse", "--short=10", "HEAD").strip() + "-", dir=reports))
+                    (report / "stdout.txt").write_text(r.stdout, encoding="utf-8")
+                    (report / "stderr.txt").write_text(r.stderr, encoding="utf-8")
+                    (report / "source.json").write_text(json.dumps({"head": git(wt, "rev-parse", "HEAD").strip(), "base": base, "merge_base": merge_base, "files": py, "exit": r.returncode, "grade": "STATIC_MYPY_REPORT"}, indent=2), encoding="utf-8")
+                    print("MYPY-COMPLETE-REPORT " + str(report))
                     if r.returncode != 0:
                         failures.append("mypy --strict:\n  " + "\n  ".join((r.stdout + r.stderr).strip().splitlines()[-30:]))
                 finally:

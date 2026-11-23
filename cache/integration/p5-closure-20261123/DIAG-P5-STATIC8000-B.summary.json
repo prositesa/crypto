@@ -1,0 +1,113 @@
+{
+ "label": "DIAG-P5-STATIC8000-B",
+ "head": "8000a31510abe99a1f159f04a61ad1466d077c69",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+  "failed: tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database"
+ ],
+ "started_utc": "2026-11-23T21:48:13.252104+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 362152,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.9,
+   "tail": "{\"files\": 2654, \"directories\": 205, \"skipped\": 0}",
+   "files": 2654,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 122.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+      "kind": "failed",
+      "fingerprint": "33fc1de11bd9d9f5a6b6c475c914e1a3eb905fd7eaf224f143645fc094308388",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   trader.risk.memory_store.InvalidCommit: native PAPER original machine state required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+      "kind": "failed",
+      "fingerprint": "33fc1de11bd9d9f5a6b6c475c914e1a3eb905fd7eaf224f143645fc094308388",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   trader.risk.memory_store.InvalidCommit: native PAPER original machine state required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+      "kind": "failed",
+      "fingerprint": "33fc1de11bd9d9f5a6b6c475c914e1a3eb905fd7eaf224f143645fc094308388",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   trader.risk.memory_store.InvalidCommit: native PAPER original machine state required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+      "kind": "failed",
+      "fingerprint": "33fc1de11bd9d9f5a6b6c475c914e1a3eb905fd7eaf224f143645fc094308388",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   trader.risk.memory_store.InvalidCommit: native PAPER original machine state required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+      "kind": "failed",
+      "fingerprint": "33fc1de11bd9d9f5a6b6c475c914e1a3eb905fd7eaf224f143645fc094308388",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   trader.risk.memory_store.InvalidCommit: native PAPER original machine state required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+      "kind": "failed",
+      "fingerprint": "33fc1de11bd9d9f5a6b6c475c914e1a3eb905fd7eaf224f143645fc094308388",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   trader.risk.memory_store.InvalidCommit: native PAPER original machine state required"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+      "kind": "failed",
+      "fingerprint": "039fe2b6b2669aba4729c2206de21a8df7347550daa974caa025ddf1cc18e8d1",
+      "lines": [
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_QUOTE_SOURCE_OPERATION_REQUIRED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

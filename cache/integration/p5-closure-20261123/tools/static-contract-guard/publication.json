@@ -1,0 +1,18 @@
+{
+  "before_sha256": "6fa3806f657fbfd86b94917b256dfcfef9c259311012dbb4e2723bb6eccc7c64",
+  "after_sha256": "9109a1cbe471a3da69a2c637888e4ac1c0270afb9792c3265e616862a631ca85",
+  "actual_regression_source": "03d14d05bbacde6fa95c385f6bc6e861da051add",
+  "regression_findings": [
+    "runtime field contract: src/trader/risk/paper_prepared.py:295 reads _values, which NativePaperRuntime never declares",
+    "runtime field contract: src/trader/risk/paper_prepared.py:296 reads _versions, which NativePaperRuntime never declares",
+    "runtime field contract: src/trader/risk/paper_prepared.py:327 reads _values, which NativePaperRuntime never declares",
+    "runtime field contract: src/trader/risk/paper_prepared.py:327 reads _versions, which NativePaperRuntime never declares"
+  ],
+  "current_source": "78f4fc9e00381f5ecec01527bf9a7147a5e8f87b",
+  "current_findings": [],
+  "disabled_guard_mutant_flips_real_regression": true,
+  "scope_checks_unchanged": true,
+  "existing_oracle_and_fence_pins_unchanged": true,
+  "complete_mypy_output_preserved": true,
+  "product_imports_or_runtime_executed": false
+}

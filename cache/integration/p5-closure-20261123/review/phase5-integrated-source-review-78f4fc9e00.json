@@ -1,0 +1,69 @@
+{
+  "format": "crypto.independent-source-review.v1",
+  "reviewer": "Codex /root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "reviewed_base": "03d14d05bbacde6fa95c385f6bc6e861da051add",
+  "reviewed_head": "78f4fc9e00381f5ecec01527bf9a7147a5e8f87b",
+  "carried_integrated_review": "phase5-integrated-source-review-03d14d05bb.json",
+  "branch": "claude/p5-path-merge",
+  "status": "OPEN_FINDING_SOURCE_REVIEW_ONLY",
+  "open_findings": 1,
+  "scope": {
+    "delta": "All 38 changed src paths in 03d14d05bb..78f4fc9e00, carrying the previous 6c..03d integrated review forward.",
+    "emphasis": [
+      "Explicit NativeFinancialStore/NativeOutcomeStore/NativeOrderOutcomeStore/NativeReconOutcomeStore source and Writer factories and current callers",
+      "SYSTEM actor/runtime bridge and actual nine-field live Future/pool/thread/Writer capture",
+      "Ordinary runtime snapshots and preservation of consumed fields and current resource checks",
+      "Source configuration generation deadline and retained physical retirement",
+      "Removal of unused Source/producer completion metadata and cross-module consumers",
+      "Store JSON/SQL refusal paths, checkpoint/protection/effect/consumption transaction and historical replay",
+      "One-use Task handoff and actual position/projection consumption",
+      "Domain envelope and segment forwarders without cancelled self-tamper metadata"
+    ],
+    "real_controls_preserved_by_inspection": [
+      "Durable publication factory callers explicitly pass their actual source and Writer; resource/Clock checks and verified publishing callbacks remain.",
+      "SYSTEM and STATE consumption retain active Future.running/done, actual job/pools, executor thread membership and physical thread id checks.",
+      "Runtime snapshot includes every currently consumed key; old dictionary-instance identity is removed while actual job and Store checks remain.",
+      "Source check_generation receives operation.deadline_ns; recovery joins runtime._begin_retirement and physical reap before Writer barrier/resource release.",
+      "Removed first _publish_native_primary_query definition was shadowed; the later live handler has no delta.",
+      "Store protection delta retains atomic checkpoint/effect/delivery append and historical replay, adding explicit parse/absence refusals.",
+      "Position/projection DATA consumption becomes explicit consumed state while same pass/read/Task/owner/result joins remain."
+    ],
+    "policy_applied": "SIMPLIFY-ALL-PHASES-BASELINE-20261124; no own-code/DATA authentication, Code/globals/closure, donor or census fence restoration requested."
+  },
+  "findings": [
+    {
+      "id": "P5-IR-02",
+      "priority": "P1",
+      "title": "Migrate live context-reader consumers before deleting its forwarding alias",
+      "producer_file": "src/trader/admin/ctl/market_source.py",
+      "producer_line": 2062,
+      "consumer_locations": [
+        {
+          "file": "src/trader/sys/service/paper_financial_source.py",
+          "line": 34
+        },
+        {
+          "file": "src/trader/sys/service/paper_contract_prices.py",
+          "line": 12
+        },
+        {
+          "file": "src/trader/sys/service/paper_inputs.py",
+          "line": 106
+        }
+      ],
+      "defect": "The delta deletes _CONTRACT_SOURCE_CONTEXT while two live modules still import that name and a third calls market_source._CONTRACT_SOURCE_CONTEXT.",
+      "scenario": "Importing the native PAPER financial Source or contract-price module fails with ImportError before bootstrap; the preview input context call would also raise AttributeError if reached.",
+      "recommendation": "Migrate all three consumers to the ordinary _contract_source_context function or the existing native context interface; preserve the actual Source/Hub owner checks. No removed authenticity metadata is needed.",
+      "evidence": "Source delta and exhaustive src references for the deleted identifier, without product imports or runtime tests.",
+      "disposition": "OPEN; sent to Root for source repair."
+    }
+  ],
+  "limits": [
+    "Read-only source review. No product imports, tests, Docker, router, sync, source/docs or git mutations performed.",
+    "Only review artifacts are written under the delegated review directory.",
+    "Root coherent pre-gate/diagnostic remains separate; authors' intermediate RED ABI/type results are not represented as GREEN.",
+    "No phase-exit, authoritative gate, merge, release or deployment acceptance implied.",
+    "Closure requires delta review of the exact consumer-repair head."
+  ]
+}

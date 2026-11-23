@@ -1644,7 +1644,6 @@ def _make_retained_paper_risk_copier() -> Callable[[PaperRiskSelection], PaperRi
     storage, book, text, native_tuple = _storage, _book, _text, _tuple
     copy_controls, copy_origin = copy_paper_risk_controls, copy_paper_risk_key_origin
     selection_kind, keys, cast_native = PaperRiskSelection, PAPER_RISK_KEYS, cast
-    selection_init = PaperRiskSelection.__dict__["__init__"]
     limit_kind, method_kind = RiskLimitSet, RiskMethod
 
     def copy_retained(original: PaperRiskSelection) -> PaperRiskSelection:
@@ -1653,8 +1652,6 @@ def _make_retained_paper_risk_copier() -> Callable[[PaperRiskSelection], PaperRi
         Only the actual owner may rely on this precondition. No current model
         factory, registry, source or validator is read; public copies validate.
         """
-        if selection_kind.__dict__.get("__init__") is not selection_init:
-            raise TypeError("retained risk DTO constructor changed")
         raw = storage(original, selection_kind)
         selected_book = book(raw["book"])
         if text(raw["source_kind"]) != "PAPER_CONFIGURED_MODEL":

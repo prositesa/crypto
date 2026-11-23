@@ -1,0 +1,136 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q --capture=tee-sys tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]
+DIAG_SETTING_MARKET_CUT {'symbol': 'BTCUSDT', 'cut_mono_ns': 940415730802, 'live_mono_ns': 940427837433, 'mark_received_ns': 939423082933, 'top_received_ns': 940399030839, 'contract_received_ns': 940259685726, 'max_age_ns': 4000000000}
+DIAG_SETTING_MARKET_GATE {'symbol': 'BTCUSDT', 'state': 'FRESH', 'status': 'PASS', 'provisional': False, 'excluded': False, 'gate_open': True, 'book_judged': True, 'as_of_mono_ns': 939467188915, 'reasons': (), 'inputs': (('CONNECTION', 'FRESH', ()), ('MARK', 'FRESH', ()), ('BOOK_TOP', 'FRESH', ()), ('PRICE', 'FRESH', ()), ('BOOK', 'FRESH', ()), ('CANDLES', 'FRESH', ()))}
+DIAG_SETTING_SYSTEM_REPORT {'operation': 'LEVERAGE', 'system_status': 'RECORDED', 'risk_code': None, 'native_code': None, 'outcome': 'ACCEPTED'}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none] _
+tests/unit/service/test_native_paper_system_journal.py:1552: in commit_setting
+    _actual_setting_chain(active, initial_inputs) as actual,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_system_journal.py:525: in _actual_setting_chain
+    async with actor_cases._controlled_manual_chain(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_order_records.py:2717: in _controlled_manual_chain
+    admission.close()
+src/trader/sys/service/paper_entry.py:207: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:237: in _owner
+    runtime, metadata, _storage, _clock, _wait, _pins, _publisher, _config = _runtime_capture(
+src/trader/risk/paper_prepared.py:1828: in _runtime_capture
+    runtime_metadata.started(runtime)
+src/trader/sys/service/paper_runtime.py:548: in require_started_repository
+    self.require_current_metadata()
+src/trader/sys/service/paper_runtime.py:511: in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_system_journal.py:1597: in test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
+    saved, financial, root, machine, physical = asyncio.run(commit_setting())
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:1551: in commit_setting
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_initial_state.py:593: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+tests/unit/service/test_native_paper_order_records.py:2704: in _controlled_manual_chain
+    yield _ControlledManualChain(
+tests/unit/service/test_native_paper_system_journal.py:559: in _actual_setting_chain
+    yield _ActualSettingChain(original, records, engine, coordinator)
+tests/unit/service/test_native_paper_system_journal.py:1570: in commit_setting
+    result = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_settings.py:303: in prepare
+    await records.record_setting_outcome(proof)
+src/trader/sys/service/paper_order_records.py:410: in record_setting_outcome
+    await owner.repository.commit_system_async(capture)
+src/trader/risk/native_paper.py:4870: in commit_system_async
+    result = await publisher._publish(work)  # noqa: SLF001 -- Original retained publication worker and physical reaper.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:983: in _publish
+    result = await self._observe(
+src/trader/sys/service/paper_runtime.py:880: in _observe
+    raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+    ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:984: in <lambda>
+    lambda: backend.publish(work),
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:2728: in publish
+    result = self._publish(work)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3072: in _publish_native_decision
+    result = _PAPER_SYSTEM_PUBLISH(self, work)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3039: in _publish_native_system
+    result = owner.call(contextualize(publish))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:5058: in run
+    return runner(context, publish, writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2948: in publish
+    checkpoint = native_paper_machine_snapshot_type()(
+<string>:8: in __init__
+    ???
+src/trader/risk/native_paper.py:1096: in __post_init__
+    raise InvalidCommit("native PAPER original machine state required")
+E   trader.risk.memory_store.InvalidCommit: native PAPER original machine state required
+----------------------------- Captured stdout call -----------------------------
+DIAG_SETTING_MARKET_CUT {'symbol': 'BTCUSDT', 'cut_mono_ns': 940415730802, 'live_mono_ns': 940427837433, 'mark_received_ns': 939423082933, 'top_received_ns': 940399030839, 'contract_received_ns': 940259685726, 'max_age_ns': 4000000000}
+DIAG_SETTING_MARKET_GATE {'symbol': 'BTCUSDT', 'state': 'FRESH', 'status': 'PASS', 'provisional': False, 'excluded': False, 'gate_open': True, 'book_judged': True, 'as_of_mono_ns': 939467188915, 'reasons': (), 'inputs': (('CONNECTION', 'FRESH', ()), ('MARK', 'FRESH', ()), ('BOOK_TOP', 'FRESH', ()), ('PRICE', 'FRESH', ()), ('BOOK', 'FRESH', ()), ('CANDLES', 'FRESH', ()))}
+DIAG_SETTING_SYSTEM_REPORT {'operation': 'LEVERAGE', 'system_status': 'RECORDED', 'risk_code': None, 'native_code': None, 'outcome': 'ACCEPTED'}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]
+1 failed in 19.58s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-23T19:00:51.291996+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 323228, "steps": {"snapshot": {"exit": 0, "seconds": 104.7, "tail": "{\"files\": 2632, \"directories\": 203, \"skipped\": 0}", "files": 2632, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]", "kind": "failed", "fingerprint": "33fc1de11bd9d9f5a6b6c475c914e1a3eb905fd7eaf224f143645fc094308388", "lines": ["E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED", "E   trader.risk.memory_store.InvalidCommit: native PAPER original machine state required"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]
+RED DIAG-P5-READCLOCK-20261123-B: pytest-B: 3 finding(s)

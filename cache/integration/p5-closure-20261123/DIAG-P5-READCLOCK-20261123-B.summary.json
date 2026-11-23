@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P5-READCLOCK-20261123-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]"
+ ],
+ "started_utc": "2026-11-23T19:00:51.291996+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 323228,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 104.7,
+   "tail": "{\"files\": 2632, \"directories\": 203, \"skipped\": 0}",
+   "files": 2632,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+      "kind": "failed",
+      "fingerprint": "33fc1de11bd9d9f5a6b6c475c914e1a3eb905fd7eaf224f143645fc094308388",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   trader.risk.memory_store.InvalidCommit: native PAPER original machine state required"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

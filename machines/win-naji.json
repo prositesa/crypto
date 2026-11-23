@@ -131,7 +131,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "e45a71190c876383795bdb6c57a1c9099be7f73d",
+ "commit": "962236229ca93fb482078f6a150727e1be8ea3e3",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -140,7 +140,7 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "3509 files",
+  "detail": "47 files",
   "reachable": true
  },
  "skipped": [
@@ -59955,6 +59955,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 35080,
+   "path": "cache/integration/p5-closure-20261123/main-merge/tests/unit/service/test_app.py.main",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 57907,
+   "path": "cache/integration/p5-closure-20261123/main-merge/tests/unit/service/test_app.py.ours",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 2850,
    "path": "cache/integration/pr213-20261123/NATIVE-PR213-CURRENT-20261123-B.summary.json",
    "reason": "possible secret (secret assignment)"
@@ -61357,6 +61367,16 @@
   {
    "bytes": 3774,
    "path": "cache/integration/run-logs/p5-closure-20261123/DIAG-P5-FUNDINGPAIR-20261123-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3553,
+   "path": "cache/integration/run-logs/p5-closure-20261123/DIAG-P5-LIVESETTING-20261123-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4678,
+   "path": "cache/integration/run-logs/p5-closure-20261123/DIAG-P5-READCLOCK-20261123-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -224331,7 +224351,10 @@
   }
  ],
  "wip_refs": [
+  "sync-wip/win-naji/claude/p5-path-merge",
+  "sync-wip/win-naji/codex/p5-waveb-core-20261123",
   "sync-wip/win-naji/codex/p5-waveb-inputs-20261123",
+  "sync-wip/win-naji/codex/p5-waveb-store-20261123",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
   "sync-wip/win-naji/p07r6a-src",
   "sync-wip/win-naji/p5-stdlib3148-typing-input-b2"
@@ -224339,39 +224362,39 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "e45a71190c876383795bdb6c57a1c9099be7f73d",
+   "commit": "962236229ca93fb482078f6a150727e1be8ea3e3",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
-   "dirty": false,
+   "commit": "a351fc12cd3c92b33740dad152f555754753a0da",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
   {
    "branch": "codex/p5-diag-setting-age-20261123",
-   "commit": "6d7b0ead4f68b28fd111aa1b4b037610218a78de",
+   "commit": "6e99d5569be74fd41c9999b710759dbe169cfe44",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-diag-setting-age"
   },
   {
-   "branch": "",
-   "commit": "6d7b0ead4f68b28fd111aa1b4b037610218a78de",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-diag-setting-frozen-6d7b0ead"
-  },
-  {
    "branch": "codex/p5-waveb-core-20261123",
-   "commit": "c4f83c7a5adfa671351d35ab622e39b2248740e2",
-   "dirty": false,
+   "commit": "75ebd77f1ba1ee4ce23bbd6d29043c08b4e2f241",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\core"
   },
   {
    "branch": "codex/p5-waveb-inputs-20261123",
-   "commit": "2262260e514f40cf71ce47c1ee22afd313636b39",
+   "commit": "08135eba8edfb5e588c1879af9bdffa1cbb9cf4b",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\inputs"
+  },
+  {
+   "branch": "codex/p5-waveb-store-20261123",
+   "commit": "c4f83c7a5adfa671351d35ab622e39b2248740e2",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\store"
   },
   {
    "branch": "",

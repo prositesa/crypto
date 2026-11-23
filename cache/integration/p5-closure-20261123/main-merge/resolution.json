@@ -1,0 +1,38 @@
+{
+  "utc": "2026-11-23T19:06:30.091568+00:00",
+  "ours": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+  "main": "7d66b946447d2c1872f46ae6541434616a37678c",
+  "paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-5/report.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md",
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+  ],
+  "duplicate_identical_tests_removed": [
+    "test_brain_component_lifetime_failure_isolated_from_actual_l8_ports",
+    "test_brain_factory_snapshot_uses_registered_caps_and_explicit_models",
+    "test_brain_factory_refuses_missing_native_group_without_journal_creation",
+    "test_fake_runtime_exchange_time_is_explicitly_unavailable"
+  ],
+  "qualification": "UNRUN",
+  "source_originals": "per-path .ours/.main files",
+  "resolutions": "current canonical AGENTS/HANDOFF; union decisions and full main ledger prefix+missing carrier paragraphs; source changes per resolve_main_merge.py; main native proc census + P5 UTF8 Uid parsing; actual merged pins; retained both snapshot/target controls"
+}

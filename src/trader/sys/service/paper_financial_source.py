@@ -27,7 +27,6 @@ from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.settings import PaperSettings
 from trader.adapters.paper.state import PaperOperationClock
 from trader.adapters.paper.venue import (
-    _NATIVE_FLAT_VENUE_DECLARATION,
     PaperVenue,
 )
 from trader.adapters.paper.wire import HashFaultSource, PaperWire
@@ -64,7 +63,6 @@ from trader.risk.memory_store import (
     bound_decision_context,
 )
 from trader.risk.native_paper import (
-    _NATIVE_PAPER_JOURNAL_ORIGINALS,
     _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
     NativePaperPrimaryQueryPreQueueDeadlineError,
     _require_native_paper_system_execution,
@@ -139,12 +137,13 @@ from trader_domain.paper_financial import (
 )
 from trader_domain.paper_native_flat import NativeFlatCapital, NativeFlatInstrumentGenesis
 from trader_domain.paper_ports import (
-    _NATIVE_PAPER_STATE_CODECS,
     PaperContractPrint,
     PaperDelivery,
     PaperIntentContext,
     PaperSaved,
+    PaperState,
     PaperTransition,
+    encode_state,
     encode_transition,
 )
 from trader_domain.risk_book import RiskScope, _down
@@ -170,7 +169,7 @@ from trader_domain.risk_state import (
     StateTransition,
     transition_records,
 )
-from trader_domain.user_events import AccountEvent, OrderEvent, UserEvent
+from trader_domain.user_events import AccountEvent, AlgoEvent, OrderEvent, UserEvent
 from trader_domain.venue_models import (
     AlgoRequest,
     CancelRequest,
@@ -208,6 +207,7 @@ if TYPE_CHECKING:
     from trader.store.writer_thread import WriterThread
     from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage
     from trader.sys.service.paper_plans import _Owners
+    from trader.sys.service.paper_protection import NativePaperProtection
     from trader.sys.service.paper_protection_source import _ProtectionPlanOwners, _ProtectionStage
     from trader.sys.service.retained_job import RetainedJob
     from trader_domain.market_models import HubQuoteStatistics24hRead
@@ -296,7 +296,6 @@ class _RuntimeBinding:
     task: weakref.ReferenceType[asyncio.Task[object]] | None = None
     cut: NativePaperFundingCut | None = None
     venues: list[PaperVenue] = field(default_factory=list)
-    venue_inputs: dict[int, tuple[object, ...]] = field(default_factory=dict)
     admitted: dict[int, tuple[PaperVenue, PaperTransition, NativePaperFundingCut]] = field(
         default_factory=dict
     )
@@ -353,8 +352,6 @@ class _PrimaryReadLoan:
     repository: weakref.ReferenceType[NativePaperRiskRepository]
     paper: weakref.ReferenceType[PaperRepository]
     venue: PaperVenue
-    declaration: object
-    venue_inputs: tuple[object, ...]
     method: Literal["order_by_client_id"]
     instrument: InstrumentKey
     client_id: str
@@ -623,6 +620,7 @@ class _EconomicPhase:
 class _PrimaryProgress:
     window: object | None = None
     pending: _PrimaryReception | None = None
+    delivery: _ProtectionDelivery | None = None
     publication_id: str | None = None
     last_saved_sequence: int = 0
     last_ordinal: int = -1
@@ -637,7 +635,7 @@ class _PrimaryProgress:
 
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
 class _PrimaryCompletion:
-    operation: _EconomicOperation
+    operation: _EconomicOperation | _MarketOperation
     physical: _NativeEconomicCommit
     saved: PaperSaved
     iterator: object
@@ -653,6 +651,14 @@ class _PrimaryReception:
     ordinal: int
     event: UserEvent
     evidence_json: bytes
+
+
+@dataclass(slots=True, eq=False)
+class _ProtectionDelivery:
+    reception: _PrimaryReception
+    deadline_ns: int
+    borrower: asyncio.Task[object] | None = None
+    active: bool = True
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
@@ -1165,9 +1171,7 @@ class NativePaperFinancialSource:
             _NATIVE_PAPER_JOURNAL_ISSUER,
         )
 
-        methods = {
-            name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ISSUER.operations
-        }
+        methods = _NATIVE_PAPER_JOURNAL_ISSUER.operations
         records = economic.records
         owner = methods["_cleanup_owned"](records)
         if owner.state.engine is None or owner.state.engine() is None:
@@ -1401,8 +1405,6 @@ class NativePaperFinancialSource:
             weakref.ref(life.repository),
             weakref.ref(life.paper),
             venue,
-            _NATIVE_FLAT_VENUE_DECLARATION,
-            binding.venue_inputs[id(venue)],
             "order_by_client_id",
             record.instrument,
             record.client_id,
@@ -1495,9 +1497,8 @@ class NativePaperFinancialSource:
         )
         key.capture = members
         key.state = "WRITING"
-        originals = {name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS}
         key.query_attempted = True
-        await originals["commit_primary_query_async"](life.repository, key)
+        await life.repository.commit_primary_query_async(key)
         self._primary_key_current(key, caller=True, allow_expired=True)
         key.state = "VERIFIED"
         readback = PaperRepository._native_primary_query_readback
@@ -1563,8 +1564,7 @@ class NativePaperFinancialSource:
                 outcome.error = self._primary_publication_failure(key, failure, reaped=True)
             await key.resources.aclose()
             key.resources_closed = True
-            originals = {name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS}
-            originals["release_primary_query_disposition"](life.repository, key)
+            life.repository.release_primary_query_disposition(key)
             key.capture = None
             key.boot_witness = None
         except BaseException as failure:  # noqa: BLE001 -- Retain original physical failure through owned barrier and retirement.
@@ -1618,24 +1618,16 @@ class NativePaperFinancialSource:
     def _primary_original_prequeue(
         self, failure: NativePaperPrimaryQueryPreQueueDeadlineError
     ) -> bool:
-        originals = {name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS}
-        trace = failure.__traceback__
-        if trace is None:
-            return False
-        while trace.tb_next is not None:
-            trace = trace.tb_next
         return (
             type(failure) is NativePaperPrimaryQueryPreQueueDeadlineError
             and str(failure) == "PAPER_PRIMARY_QUERY_HORIZON_EXPIRED_BEFORE_QUEUE"
-            and trace.tb_frame.f_code is originals["commit_primary_query_async"].__code__
         )
 
     def _primary_publication_failure(
         self, key: _PrimaryKey, failure: BaseException, *, reaped: bool
     ) -> NativePaperPrimaryPublicationError:
-        originals = {name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS}
-        observed: PaperPrimaryQueryDisposition | None = originals["primary_query_disposition"](
-            key.lifecycle.repository, key
+        observed: PaperPrimaryQueryDisposition | None = (
+            key.lifecycle.repository.primary_query_disposition(key)
         )
         markers = () if observed is None else observed.markers
         kind = _primary_query_failure_kind(markers, reaped=reaped)
@@ -2108,7 +2100,7 @@ class NativePaperFinancialSource:
         than this clock and no newer price is paired with an older cut (lesson 35).
         """
         operation = _market_task_operation(self, venue)
-        if operation is None:
+        if operation is None or operation.phase.reaped:
             return None
         _market_current(self, operation)
         clock = operation.phase.clock
@@ -2410,6 +2402,13 @@ class NativePaperFinancialSource:
             pending.binding.issued[id(operation)] = operation, ()
             _market_current(self, operation)
             outcome.value = await operation.binding.venue.refresh()
+            await paper.owner.run(lambda writer: _economic_barrier(paper, writer))
+            operation.phase.reaped = True
+            if not operation.phase.installed:
+                raise NativePaperFinancialUnavailableError("PAPER_MARKET_FULL_INSTALL_DEBT")
+            await resources.aclose()
+            operation.phase.resources = None
+            await self._complete_primary_observed(operation, outcome.value)
         except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt) as error:  # noqa: BLE001 -- Retain original outcome through actual physical cleanup.
             outcome.error = error
         finally:
@@ -2448,6 +2447,7 @@ class NativePaperFinancialSource:
         if operation is not None:
             if task is not None:
                 pending.binding.operations.pop(task, None)
+            self._retire_primary_completion(operation)
             pending.binding.issued.pop(id(operation), None)
         if task is not None:
             pending.binding.market_pending.pop(task, None)
@@ -3056,14 +3056,19 @@ class NativePaperFinancialSource:
             if not transferred:
                 await resources.aclose()
 
-    def _primary_completion(self, operation: _EconomicOperation) -> _PrimaryCompletion:
+    def _primary_completion(
+        self, operation: _EconomicOperation | _MarketOperation
+    ) -> _PrimaryCompletion:
         """Issue only after original FULL/install/barrier, never from a result DTO."""
         origin = _CHECK_SOURCE(self, allow_closed=True)
         paper = _paper(origin.bound[0])
-        actual = _economic_issued(self, paper, operation)
+        actual = self._delivery_operation(paper, operation)
         physical = actual.phase.physical
         if (
-            actual.setting is not None
+            (
+                isinstance(actual, _EconomicOperation)
+                and (actual.setting is not None or actual.protection is not None)
+            )
             or actual.phase.task is not asyncio.current_task()
             or not actual.phase.reaped
             or not actual.phase.installed
@@ -3081,8 +3086,11 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_RUNTIME_RETIRED")
         # A finite bookkeeping observation, never a new/renewed send window.
         runtime.require_current_metadata()
-        deadline = origin.clock.monotonic_ns() + min(
-            origin.read_wait_ns, runtime._report_wait * NS_PER_MS
+        deadline = (
+            actual.deadline_ns
+            if isinstance(actual, _MarketOperation)
+            else origin.clock.monotonic_ns()
+            + min(origin.read_wait_ns, runtime._report_wait * NS_PER_MS)
         )
         progress = _PrimaryProgress()
         completed = _PrimaryCompletion(
@@ -3102,21 +3110,107 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_COMPLETION_CHANGED")
         origin = _CHECK_SOURCE(self, allow_closed=True)
         paper = _paper(origin.bound[0])
-        _economic_issued(self, paper, value.operation)
+        self._delivery_operation(paper, value.operation)
         if value.saved is not value.physical.full.saved:
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_COMPLETION_SAVED_CHANGED")
         return value
 
+    def _delivery_operation(
+        self, paper: PaperRepository, operation: object
+    ) -> _EconomicOperation | _MarketOperation:
+        if isinstance(operation, _MarketOperation):
+            return _market_issued(self, paper, operation)
+        return _economic_issued(self, paper, operation)
+
+    def bind_protection_delivery(self, captured: object, borrower: asyncio.Task[object]) -> None:
+        if not isinstance(captured, _ProtectionDelivery):
+            raise NativePaperFinancialUnavailableError("PAPER_PROTECTION_DELIVERY_REQUIRED")
+        received = self._check_primary_reception(captured.reception)
+        if (
+            received.completion.progress.delivery is not captured
+            or asyncio.current_task() is not received.completion.operation.phase.task
+            or captured.borrower is not None
+            or not captured.active
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_PROTECTION_SINGLE_BORROWER_REQUIRED")
+        captured.borrower = borrower
+
+    def protection_delivery_lent(self, captured: object) -> bool:
+        if not isinstance(captured, _ProtectionDelivery):
+            return False
+        completed = captured.reception.completion
+        task = completed.operation.phase.task
+        return (
+            captured.active
+            and completed.progress.delivery is captured
+            and completed.progress.pending is captured.reception
+            and captured.borrower is not None
+            and not captured.borrower.done()
+            and task is not None
+            and not task.done()
+        )
+
+    def check_protection_delivery(
+        self, captured: object, writer: WriterConnection
+    ) -> ProtectionCheckpointDeliveryData:
+        from trader.store.repos.paper_protection import ProtectionCheckpointDeliveryData  # noqa: PLC0415 -- Store DATA completes before delivery.
+
+        self.require_protection_delivery_current(captured)
+        captured = cast("_ProtectionDelivery", captured)
+        received = self._check_primary_reception(captured.reception)
+        completed = received.completion
+        operation = completed.operation
+        origin = _CHECK_SOURCE(self)
+        paper = _paper(origin.bound[0])
+        self.check_primary_delivery(paper, operation.binding.venue, operation, writer)
+        if (
+            operation.phase.revoked
+            or origin.clock.monotonic_ns() >= captured.deadline_ns
+            or not isinstance(received.event, (OrderEvent, AlgoEvent))
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_PROTECTION_DELIVERY_HORIZON_OR_OWNER_CHANGED"
+            )
+        return ProtectionCheckpointDeliveryData(
+            captured,
+            operation.binding.venue.scope,
+            received.saved,
+            received.ordinal,
+            received.evidence_json,
+            captured.deadline_ns,
+        )
+
+    def require_protection_delivery_current(self, captured: object) -> None:
+        if not isinstance(captured, _ProtectionDelivery) or not self.protection_delivery_lent(
+            captured
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_PROTECTION_LENT_DELIVERY_REQUIRED")
+        self._check_primary_reception(captured.reception)
+        self._delivery_permission(captured.reception.completion)
+
+    def _delivery_permission(self, completed: _PrimaryCompletion) -> None:
+        operation = completed.operation
+        if (
+            operation.phase.revoked
+            or operation.caller.done()
+            or operation.caller.cancelling()
+            or _CHECK_SOURCE(self).clock.monotonic_ns() >= completed.deadline_ns
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_DELIVERY_REVOKED_OR_EXPIRED")
+
     def primary_delivery_owner(
         self, paper: PaperRepository, venue: object, *, caller: bool
-    ) -> tuple[_EconomicOperation, object]:
+    ) -> tuple[_EconomicOperation | _MarketOperation, object]:
         origin = _CHECK_SOURCE(self, allow_closed=True)
         if len(origin.bound) != 1 or _paper(origin.bound[0]) is not paper:
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ACTUAL_STORE_REQUIRED")
         economic = origin.bound[0].economic
         task = asyncio.current_task() if caller else None
         actual = None if economic is None or task is None else economic.operations.get(task)
-        if type(actual) is not _EconomicOperation or actual.binding.venue is not venue:
+        if (
+            not isinstance(actual, (_EconomicOperation, _MarketOperation))
+            or actual.binding.venue is not venue
+        ):
             raise NativePaperFinancialUnavailableError(
                 "PAPER_PRIMARY_RETAINED_DELIVERY_TASK_REQUIRED"
             )
@@ -3131,7 +3225,7 @@ class NativePaperFinancialSource:
         operation: object,
         writer: WriterConnection,
     ) -> None:
-        actual = _economic_issued(self, paper, operation)
+        actual = self._delivery_operation(paper, operation)
         completed = self._check_primary_completion(actual.phase.primary)
         if (
             actual.binding.venue is not venue
@@ -3441,12 +3535,83 @@ class NativePaperFinancialSource:
                     "PAPER_PRIMARY_ORIGINAL_CAPTURE_DATA_CHANGED"
                 )
 
+    async def _observe_reception(
+        self, completed: _PrimaryCompletion, received: _PrimaryReception
+    ) -> None:
+        event = received.event
+        repository = completed.operation.binding.owners.repository
+        primary = type(event) is OrderEvent and any(
+            record.client_id == event.client_id
+            and record.instrument == event.key
+            and record.scope == event.stamp.scope
+            and record.key.purpose is DispatchPurpose.PRIMARY
+            for _key, body in repository.machine_snapshot().dispatches
+            for record in (DispatchRecord.from_body(loads_strict(body.encode("ascii"))),)
+        )
+        if primary and isinstance(event, OrderEvent):
+            applied = await repository.commit_primary_observed_async(received)
+            _CHECK_SOURCE(self, allow_closed=True)
+            machine = repository.machine_snapshot()
+            completed.progress.publication_id = machine.publication_id
+            completed.progress.order_steps += 1
+            if (
+                applied
+                and event.execution_type == "TRADE"
+                and event.trade_id is not None
+                and event.trade_id not in completed.progress.fill_ids
+            ):
+                completed.progress.fill_ids.add(event.trade_id)
+                runtime = _CHECK_SOURCE(self).bound[0].runtime()
+                if runtime is None:
+                    raise NativePaperFinancialUnavailableError("PAPER_PROTECTION_RUNTIME_RETIRED")
+                await runtime.require_native_protection().protect_primary(
+                    machine.publication_id,
+                    received.ordinal,
+                    deadline_ns=completed.deadline_ns,
+                )
+        elif isinstance(event, (OrderEvent, AlgoEvent)):
+            runtime = _CHECK_SOURCE(self).bound[0].runtime()
+            if runtime is None:
+                raise NativePaperFinancialUnavailableError("PAPER_PROTECTION_RUNTIME_RETIRED")
+            delivery = _ProtectionDelivery(received, completed.deadline_ns)
+            completed.progress.delivery = delivery
+            failure: BaseException | None = None
+            try:
+                await runtime.require_native_protection().receive_market(delivery)
+            except BaseException as error:
+                failure = error
+                raise
+            finally:
+                await self._return_delivery_loan(completed, delivery, failure)
+        elif type(event) is not AccountEvent:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_PRIMARY_UNACCOUNTED_EVENT_RETAINS_CURSOR"
+            )
+
+    async def _return_delivery_loan(
+        self,
+        completed: _PrimaryCompletion,
+        delivery: _ProtectionDelivery,
+        failure: BaseException | None,
+    ) -> None:
+        paper = _paper(_CHECK_SOURCE(self, allow_closed=True).bound[0])
+        try:
+            await paper.owner.run(lambda writer: _economic_barrier(paper, writer))
+        except BaseException as cleanup:
+            completed.operation.binding.failures.append(cleanup)
+            if failure is None:
+                raise
+        else:
+            delivery.active = False
+            completed.progress.delivery = None
+
     async def _complete_primary_observed(
-        self, operation: _EconomicOperation, actual_result: object | None
+        self, operation: _EconomicOperation | _MarketOperation, actual_result: object | None
     ) -> None:
         completed = self._primary_completion(operation)
         iterator = cast("Any", completed.iterator)
         repository = operation.binding.owners.repository
+        failure: BaseException | None = None
         try:
             async for event in iterator:
                 _CHECK_SOURCE(self, allow_closed=True)
@@ -3455,21 +3620,8 @@ class NativePaperFinancialSource:
                     raise NativePaperFinancialUnavailableError(
                         "PAPER_PRIMARY_ORIGINAL_YIELD_REQUIRED"
                     )
-                if type(event) is OrderEvent:
-                    originals = {
-                        name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS
-                    }
-                    await originals["commit_primary_observed_async"](repository, received)
-                    _CHECK_SOURCE(self, allow_closed=True)
-                    machine = repository.machine_snapshot()
-                    completed.progress.publication_id = machine.publication_id
-                    completed.progress.order_steps += 1
-                    if event.execution_type == "TRADE" and event.trade_id is not None:
-                        completed.progress.fill_ids.add(event.trade_id)
-                elif type(event) is not AccountEvent:
-                    raise NativePaperFinancialUnavailableError(
-                        "PAPER_PRIMARY_UNACCOUNTED_EVENT_RETAINS_CURSOR"
-                    )
+                await self._observe_reception(completed, received)
+                self._delivery_permission(completed)
                 # AccountEvent has already been matched to its actual generated
                 # batch/received body; original _sync verified its financial FULL.
                 completed.progress.event_hashes.add(
@@ -3478,9 +3630,8 @@ class NativePaperFinancialSource:
                 completed.progress.last_ordinal = received.ordinal
                 completed.progress.pending = None
             if (
-                completed.progress.order_steps == 0
-                or completed.progress.last_saved_sequence < completed.saved.sequence
-            ):
+                isinstance(operation, _EconomicOperation) and completed.progress.order_steps == 0
+            ) or completed.progress.last_saved_sequence < completed.saved.sequence:
                 raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_MISSING_OBSERVATION_DEBT")
             completed.progress.finished = True
             machine = repository.machine_snapshot()
@@ -3492,8 +3643,16 @@ class NativePaperFinancialSource:
                     )
                 proof = _PrimaryObservedOutcome(raw.encode("ascii"), machine, actual_result)
                 operation.binding.primary_outcomes[key] = proof
+        except BaseException as error:
+            failure = error
+            raise
         finally:
-            await iterator.aclose()
+            try:
+                await iterator.aclose()
+            except BaseException as cleanup:
+                operation.binding.failures.append(cleanup)
+                if failure is None:
+                    raise
 
     async def primary_effect_debts(
         self, actor: object, *, deadline_ns: int
@@ -3566,7 +3725,7 @@ class NativePaperFinancialSource:
         state = TypeAdapter(OrderRecord).validate_json(order, strict=True).state
         return None if state in {OrderState.CREATED, OrderState.SENT, OrderState.UNKNOWN} else state
 
-    def _retire_primary_completion(self, operation: _EconomicOperation) -> None:
+    def _retire_primary_completion(self, operation: _EconomicOperation | _MarketOperation) -> None:
         _CHECK_SOURCE(self, allow_closed=True)
         completed = operation.phase.primary
         if completed is None:
@@ -3622,6 +3781,9 @@ class NativePaperFinancialSource:
                     and operation.protection is None
                     and operation.phase.physical is not None
                 ):
+                    if operation.phase.resources is not None:
+                        await operation.phase.resources.aclose()
+                        operation.phase.resources = None
                     await self._complete_primary_observed(operation, outcome.value)
                 if (
                     PaperRepository.economic_full_pending(paper, operation)
@@ -3639,7 +3801,6 @@ class NativePaperFinancialSource:
                 if operation.protection is None:
                     self._retire_primary_completion(operation)
                 operation.binding.issued.pop(id(operation), None)
-                _ECONOMIC_ORIGINS.pop(operation, None)  # SHIM-UNTIL-S10
             except (
                 Exception,  # noqa: BLE001 -- Actual cleanup failure remains retained debt, never success.
                 asyncio.CancelledError,
@@ -4009,16 +4170,6 @@ class NativePaperFinancialSource:
                 venue = await paper.owner.run(construct)
                 _task(self)
                 binding.venues.append(venue)
-                binding.venue_inputs[id(venue)] = (
-                    venue.settings,
-                    venue.market,
-                    venue.wire,
-                    venue.store,
-                    venue.intents,
-                    venue.waiter,
-                    venue.financial_store,
-                    venue._lock,
-                )
                 binding.cut = cut
                 async with venue._lock:
                     await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
@@ -4096,8 +4247,6 @@ class NativePaperFinancialSource:
         for venue, saved in zip(venues, history.latest, strict=True):
             _initial_local_state(venue, saved)
         binding.venues.extend(venues)
-        for venue in venues:
-            binding.venue_inputs[id(venue)] = _initial_venue_inputs(venue)[:8]
         binding.restored_history = history
         binding.restored_cut = cut
 
@@ -5451,8 +5600,12 @@ class NativePaperFinancialSource:
         origin = _CHECK_SOURCE(self, allow_closed=True)
         if len(origin.bound) != 1:
             return
-        await _protection_operation("quiesce")(self)
         binding = origin.bound[0]
+        runtime = binding.runtime()
+        if runtime is not None and runtime._protection is not None:
+            await cast("NativePaperProtection", runtime._protection).close()
+        else:
+            await _protection_operation("quiesce")(self)
         await NativePaperFinancialSource._quiesce_primary_stage(self, binding)
         operating_tasks = tuple(binding.operating_pending)
         if operating_tasks:
@@ -5589,17 +5742,16 @@ def _initial_venue_inputs(venue: PaperVenue) -> tuple[object, ...]:
 def _initial_local_state(venue: PaperVenue, saved: PaperSaved | None) -> None:
     """Compare the venue's installed RAM state with the saved disk row."""
     local_saved, local_state = venue._saved, venue._state
-    kind, encoder, _decoder, _declaration_rows = _NATIVE_PAPER_STATE_CODECS
     if (
         saved is None
         or local_saved is None
         or local_state is None
         or type(saved) is not PaperSaved
         or type(local_saved) is not PaperSaved
-        or type(local_state) is not kind
+        or type(local_state) is not PaperState
         or local_saved != saved
         or local_state.scope != venue.scope
-        or encoder[0](local_state) != encoder[0](saved.transition.state)
+        or encode_state(local_state) != encode_state(saved.transition.state)
     ):
         raise NativePaperFinancialUnavailableError(
             "PAPER_INITIAL_STATE_LOCAL_RECONCILIATION_CHANGED"
@@ -5874,10 +6026,7 @@ def _economic_actor(
         _NATIVE_PAPER_JOURNAL_ISSUER,
     )
 
-    operations = {
-        name: operation
-        for name, operation, _code, _globals in _NATIVE_PAPER_JOURNAL_ISSUER.operations
-    }
+    operations = _NATIVE_PAPER_JOURNAL_ISSUER.operations
     actor = binding.records
     owner = operations["_retiring_owned" if worker else "_owned"](actor)
     engine = operations["_engine"](actor, owner)
@@ -5978,15 +6127,6 @@ def _financial_root_changed(repository: NativePaperRiskRepository, before: objec
     return current.head != previous.head or any(
         getattr(current, name) is not getattr(previous, name) for name in _FINANCIAL_ROOT_PARTS
     )
-
-
-# SHIM-UNTIL-S10: paper_protection_source still writes a witness here for every
-# protection operation; nothing reads it. Weak keys plus the pop in
-# _run_economic's cleanup (after the physical barrier) keep it from retaining a
-# retired operation and its Writer/Store graph.
-_ECONOMIC_ORIGINS: weakref.WeakKeyDictionary[object, tuple[object, ...]] = (
-    weakref.WeakKeyDictionary()
-)
 
 
 @overload

@@ -66,7 +66,12 @@ from trader_domain.paper_config import (
     native_paper_configuration_bytes,
     native_paper_configuration_from_bytes,
 )
-from trader_domain.paper_financial import PaperFinancialCut, PaperFinancialPolicy, encode_financial
+from trader_domain.paper_financial import (
+    PaperFinancialCut,
+    PaperFinancialPolicy,
+    decode_financial,
+    encode_financial,
+)
 from trader_domain.paper_ports import PaperDelivery, PaperSaved, encode_transition
 from trader_domain.risk_evaluate import (
     check_setting_change,
@@ -1693,6 +1698,40 @@ def _primary_effect_discharge_v2(
     raise refused()
 
 
+@dataclass(frozen=True, slots=True)
+class ProtectionEffectProof:
+    """Durable checkpoint DATA; the Store rechecks closure before supplying it."""
+
+    checkpoint: OutboxEvent
+    saved_event_id: str
+    rule: str
+
+
+def _protection_discharge(
+    proof: object, debt: OutboxEvent, origin: dict[str, Any]
+) -> dict[str, object]:
+    if not isinstance(proof, ProtectionEffectProof):
+        raise PaperPrimaryEffectRefusedError(
+            "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE", debt.event_id, 0, EffectKind.PROTECT_FILL
+        )
+    row = proof.checkpoint
+    if (
+        row.kind != "PAPER_PROTECTION_CHECKPOINT_V1"
+        or row.sequence <= debt.sequence
+        or row.audit_sequence <= debt.audit_sequence
+        or row.payload.get("primary_publication_id") != debt.event_id
+        or row.payload.get("event_ordinal") != origin["event_ordinal"]
+        or proof.rule not in {"PROTECTION_CHECKPOINT_VERIFIED", "PROTECTION_CHECKPOINT_FLAT"}
+        or _DIGEST_TEXT.fullmatch(proof.saved_event_id) is None
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_CAUSAL_COORDINATES_CHANGED")
+    return {
+        "rule": proof.rule,
+        "checkpoint_event_id": row.event_id,
+        "saved_event_id": proof.saved_event_id,
+    }
+
+
 def derive_primary_effect_completion_v2(
     event_id: str,
     audit_sequence: int,
@@ -1709,7 +1748,6 @@ def derive_primary_effect_completion_v2(
     original same-FULL checkpoint checker and publisher exist. ``protection`` is
     reserved DATA: no boolean, token, callback or foreign getter is consumed here.
     """
-    del protection  # Reserved DATA is never a checkpoint verdict or a callback.
     publication = _completion_v2_publication(debt)
     if (
         type(value) is not PaperRiskEvent
@@ -1748,15 +1786,9 @@ def derive_primary_effect_completion_v2(
             raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_V2_QUERY_CHRONOLOGY_CHANGED")
     effects = pending.effects
     rows = [
-        _primary_effect_discharge_v2(
-            event_id,
-            value,
-            origin,
-            index,
-            effect,
-            debt,
-            checked,
-        )
+        _protection_discharge(protection, debt, origin)
+        if effect.kind is EffectKind.PROTECT_FILL
+        else _primary_effect_discharge_v2(event_id, value, origin, index, effect, debt, checked)
         for index, effect in enumerate(effects)
     ]
     key = pending.dispatch_key
@@ -1852,6 +1884,7 @@ def _check_primary_effect_completion_version(
     *,
     queries: tuple[VerifiedPrimaryQuery, ...],
     head_sequence: int,
+    protection: object = None,
 ) -> _PrimaryEffectCompletionValue:
     if type(row) is not OutboxEvent:
         raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
@@ -1866,7 +1899,7 @@ def _check_primary_effect_completion_version(
             anchor,
             payload,
             queries=queries,
-            protection=None,
+            protection=protection,
             head_sequence=head_sequence,
         )
     raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_KIND_CHANGED")
@@ -1904,6 +1937,9 @@ class PaperRiskRepository:
         self._consuming_event: OutboxEvent | None = None
         self._query_full: tuple[WriterConnection, _PrimaryQueryFullData] | None = None
         self._verified_queries: dict[str, VerifiedPrimaryQuery] = {}
+        self._protection_completion: (
+            Callable[[WriterConnection, OutboxEvent, OutboxEvent], object] | None
+        ) = None
         self.context = self._context = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
 
     def _home(self, writer: WriterConnection) -> None:
@@ -2211,6 +2247,9 @@ class PaperRiskRepository:
             AuditLog(writer, self.owner.clock).payload(actual.audit_sequence),
             queries=queries,
             head_sequence=head.sequence,
+            protection=None
+            if self._protection_completion is None
+            else self._protection_completion(writer, actual, origin),
         )
         prior = self._effect_index.get(publication_id)
         if prior is None or prior[0] != origin.sequence or prior[1] != expected:
@@ -2580,17 +2619,19 @@ class PaperRiskRepository:
         self.check_primary_core_projection(writer, observed_saved)
         parent_event = self._event(writer, origin["economic_publication_id"])
         parent = PaperRiskEvent.from_bytes(canonical_bytes(parent_event.payload))
-        economic = self._economic(writer, parent, cut)
+        original_financial = self._event(writer, parent.economic_event_id)
+        original_cut = decode_financial(original_financial.payload["cut_json"].encode("ascii"))
+        economic = self._economic(writer, parent, original_cut)
         if (
             parent.operation != "ECONOMIC"
-            or economic_saved.transition.operation != "SUBMIT_ORDER"
+            or original_cut.policy_sha256 != cut.policy_sha256
+            or economic_saved.transition.operation not in {"SUBMIT_ORDER", "MARKET"}
             or economic_saved.transition.scope != observed_saved.transition.scope
             or origin["economic_event_id"] != economic.event_id
             or origin["economic_audit_sequence"] != economic.audit_sequence
-            or origin["economic_cut_sha256"] != value.economic_cut_sha256
-            or parent.economic_cut_sha256 != value.economic_cut_sha256
+            or origin["economic_cut_sha256"] != parent.economic_cut_sha256
             or sha256(encode_transition(economic_saved.transition)).hexdigest()
-            != cut.transition_sha256
+            != original_cut.transition_sha256
             or origin["transition_event_id"] != observed_saved.event_id
             or origin["transition_audit_sequence"] != observed_saved.audit_sequence
             or origin["saved_sequence"] != observed_saved.sequence
@@ -2631,18 +2672,24 @@ class PaperRiskRepository:
         origin: dict[str, Any],
         observed_saved: PaperSaved,
     ) -> None:
+        record = DispatchRecord.from_body(loads_strict(origin["dispatch_json"].encode("ascii")))
         deliveries = observed_saved.transition.events
         ordinal = origin["event_ordinal"]
         delivery = deliveries[ordinal]
         previous_id = origin["previous_observation_id"]
         if previous_id is None and any(
-            type(item.event) is not AccountEvent for item in deliveries[:ordinal]
+            type(item.event) is not AccountEvent
+            and not self._system_delivery_consumed(writer, observed_saved, index)
+            for index, item in enumerate(deliveries[:ordinal])
         ):
             raise AuditIntegrityError("PAPER_PRIMARY_UNACCOUNTED_INITIAL_EVENT_SKIPPED")
         duplicate = False
         visited: set[str] = set()
         expected_parent = value.parent_publication_id
         while previous_id is not None:
+            expected_parent = self._protection_prefix_parent(
+                writer, expected_parent, previous_id, visited, record
+            )
             if previous_id != expected_parent or previous_id in visited:
                 raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
             visited.add(previous_id)
@@ -2663,15 +2710,70 @@ class PaperRiskRepository:
                 )
                 if expected_parent == value.parent_publication_id and any(
                     type(item.event) is not AccountEvent
-                    for item in deliveries[prior_ordinal + 1 : ordinal]
+                    and not self._system_delivery_consumed(writer, observed_saved, index)
+                    for index, item in enumerate(
+                        deliveries[prior_ordinal + 1 : ordinal], start=prior_ordinal + 1
+                    )
                 ):
                     raise AuditIntegrityError("PAPER_PRIMARY_UNACCOUNTED_EVENT_SKIPPED")
             expected_parent = prior.parent_publication_id
             previous_id = prior_origin["previous_observation_id"]
+        expected_parent = self._protection_prefix_parent(
+            writer, expected_parent, origin["economic_publication_id"], visited, record
+        )
         if expected_parent != origin["economic_publication_id"]:
             raise AuditIntegrityError("PAPER_PRIMARY_ORIGINAL_ECONOMIC_ANCESTRY_REQUIRED")
         if (origin["disposition"] == "DUPLICATE") != duplicate:
             raise AuditIntegrityError("PAPER_PRIMARY_DUPLICATE_DISPOSITION_CHANGED")
+
+    def _protection_prefix_parent(
+        self,
+        writer: WriterConnection,
+        expected_parent: str | None,
+        previous_id: str,
+        visited: set[str],
+        record: DispatchRecord,
+    ) -> str:
+        from trader_domain.paper_protection import protection_journal_data  # noqa: PLC0415 -- Protection DATA codec completes before replay.
+
+        economic: set[str] = set()
+        while expected_parent != previous_id:
+            if expected_parent is None or expected_parent in visited:
+                raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
+            intervening = self._event(writer, expected_parent)
+            item = PaperRiskEvent.from_bytes(canonical_bytes(intervening.payload))
+            if expected_parent in economic and item.operation == "ECONOMIC":
+                economic.remove(expected_parent)
+            else:
+                if item.plan_origin_json is None:
+                    raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
+                data = protection_journal_data(item.plan_origin_json)
+                if data.record.scope != record.scope:
+                    raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
+                if data.outcome_json is not None:
+                    outcome = loads_strict(data.outcome_json.encode("ascii"))
+                    economic.add(outcome["publication_id"])
+            visited.add(expected_parent)
+            expected_parent = item.parent_publication_id
+        if economic:
+            raise AuditIntegrityError("PAPER_PRIMARY_PROTECTION_ECONOMIC_PREFIX_CHANGED")
+        return expected_parent
+
+    def _system_delivery_consumed(
+        self, writer: WriterConnection, saved: PaperSaved, ordinal: int
+    ) -> bool:
+        limit = (
+            self._effect_index_after + 1
+            if self._consuming_sequence is None
+            else self._consuming_sequence
+        )
+        rows = writer.query(
+            "SELECT seq FROM event_outbox WHERE kind=? AND seq<? AND "
+            "json_extract(payload_json,'$.transition_event_id')=? AND "
+            "json_extract(payload_json,'$.event_ordinal')=?",
+            ("PAPER_PROTECTION_DELIVERY_V1", limit, saved.event_id, ordinal),
+        )
+        return len(rows) == 1
 
     def preview_machine(self, value: PaperRiskEvent) -> _PaperMachineState:
         """Original pre-FULL replay calculation; DATA, never a commit witness."""
@@ -2930,6 +3032,20 @@ class PaperRiskRepository:
             return "trader.native-paper-primary-query.v1"
         return "trader.native-paper-primary-observed.v1"
 
+    def primary_effect_pending(
+        self, writer: WriterConnection, current: PaperRiskPublication, publication_id: str
+    ) -> tuple[PaperPrimaryEffectDebt, ...]:
+        """Use this Writer job's verified prefix for one exact debt, without a history scan."""
+        self._home(writer)
+        self.check_complete(writer)
+        if current is not self._publication or self._effect_index_state not in {
+            "COMPLETE",
+            "REPLAYING",
+        }:
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        entry = self._effect_index.get(publication_id)
+        return () if entry is None or entry[2] is not None else (entry[1],)
+
     def primary_effects_pending(  # noqa: C901, PLR0912 -- Keep original complete verification and its five bounded loops in the same reader.
         self, writer: WriterConnection, current: PaperRiskPublication
     ) -> tuple[PaperPrimaryEffectDebt, ...]:
@@ -3063,6 +3179,9 @@ class PaperRiskRepository:
                 audit.payload(actual.audit_sequence),
                 queries=queries,
                 head_sequence=head.sequence,
+                protection=None
+                if self._protection_completion is None
+                else self._protection_completion(writer, actual, debt),
             )
             if value.publication_id in completed:
                 raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED")

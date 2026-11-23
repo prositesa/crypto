@@ -556,6 +556,9 @@ class _NativeFlatSource(Protocol):
         self, captured: object, writer: WriterConnection
     ) -> ProtectionCheckpointDeliveryData | None: ...
     def protection_delivery_lent(self, captured: object) -> bool: ...
+    def check_protection_delivery(
+        self, captured: object, writer: WriterConnection
+    ) -> ProtectionCheckpointDeliveryData: ...
 
 
 @dataclass(slots=True)
@@ -2017,12 +2020,10 @@ class PaperRepository:
         self._verify_native_owner()
         _check_native_paper_journal(work._capture.journal, caller=False)
         owner, financial, clock = self.owner, self.financial, self.owner.clock
-        source_owner, source_methods = _native_economic_source_for(self)
+        source_owner, _source_methods = _native_economic_source_for(self)
         if source_owner is None:
             raise RepositoryError("PAPER_PRIMARY_ACTUAL_ACCOUNT_SOURCE_REQUIRED")
-        observed_saved = source_methods["primary_observation_saved"](
-            source_owner, captured.reception
-        )
+        observed_saved = source_owner.primary_observation_saved(captured.reception)
 
         def publish(writer: WriterConnection) -> PaperObservedCalculation:
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
@@ -2075,7 +2076,7 @@ class PaperRepository:
                     writer,
                     value,
                     cut,
-                    economic_saved=self._financial_saved,
+                    economic_saved=self._primary_economic_saved(writer, value.plan_origin_json),
                     observed_saved=observed_saved,
                 )
                 machine_after = journal.preview_machine(value)
@@ -2726,11 +2727,17 @@ class PaperRepository:
             if self._risk is not None or self.owner.clock is not repository.owner.clock:
                 raise RepositoryError("PAPER_NATIVE_RISK_JOURNAL_ALREADY_BOUND")
             self._risk = repository
+            repository._protection_completion = self._check_protection_completion
             # The next original sync replays the complete actual audit/outbox.
             # No previously ignored combined event can become a trusted prefix.
             self._trust = None
 
         self.owner.call(bind)
+
+    def _check_protection_completion(
+        self, writer: WriterConnection, row: OutboxEvent, debt: OutboxEvent
+    ) -> object:
+        return paper_protection.completion_proof(self, writer, row, debt)
 
     def risk_publication(self) -> PaperRiskPublication | None:
         """Verified journal coordinates/graph DATA, never an installed Risk owner."""
@@ -2839,6 +2846,42 @@ class PaperRepository:
             self._sync(writer, self._financial_scopes)
             return paper_protection.latest_checkpoint(self, writer, origin)
 
+    def _read_native_protection_delivery(
+        self, writer: WriterConnection, captured: object
+    ) -> object:
+        source = paper_protection._checkpoint_source(self)
+        data = source.check_protection_delivery(captured, writer)
+        if not isinstance(data, paper_protection.ProtectionCheckpointDeliveryData):
+            raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_DATA_REQUIRED")
+        with writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)):
+            self._sync(writer, self._financial_scopes)
+            if source.check_protection_delivery(captured, writer) != data:
+                raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_CHANGED")
+            return paper_protection.capture_delivery_protection_origin(self, writer, data), data
+
+    def _read_native_protection_delivery_receipt(
+        self, writer: WriterConnection, captured: object
+    ) -> str | None:
+        source = paper_protection._checkpoint_source(self)
+        data = source.check_protection_delivery(captured, writer)
+        with writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)):
+            self._sync(writer, self._financial_scopes)
+            if source.check_protection_delivery(captured, writer) != data:
+                raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_CHANGED")
+            rows = writer.query(
+                "SELECT event_id FROM event_outbox WHERE kind=? AND "
+                "json_extract(payload_json,'$.transition_event_id')=? AND "
+                "json_extract(payload_json,'$.event_ordinal')=?",
+                (
+                    paper_protection.PROTECTION_CONSUMPTION_KIND,
+                    data.saved.event_id,
+                    data.event_ordinal,
+                ),
+            )
+            if len(rows) > 1:
+                raise AuditIntegrityError("PAPER_PROTECTION_DUPLICATE_DELIVERY_CONSUMPTION")
+            return None if not rows else cast("str", rows[0][0])
+
     def _publish_native_protection_checkpoint(
         self, writer: WriterConnection, captured: object
     ) -> str:
@@ -2899,7 +2942,9 @@ class PaperRepository:
                                 event,
                                 self._financial_cut,
                                 self._risk_publication,
-                                economic_saved=self._financial_saved,
+                                economic_saved=self._primary_economic_saved(
+                                    writer, event.payload.get("plan_origin_json")
+                                ),
                                 observed_saved=self._primary_observed_saved(writer, event.payload),
                                 query_served=self._primary_query_saved(writer, event.payload),
                             )
@@ -2914,6 +2959,8 @@ class PaperRepository:
                             # The event scope re-verifies this actual row before its index update.
                         elif event.kind == "PAPER_PROTECTION_CHECKPOINT_V1":
                             paper_protection.consume_checkpoint(self, writer, event)
+                        elif event.kind == paper_protection.PROTECTION_CONSUMPTION_KIND:
+                            paper_protection.consume_delivery(self, writer, event)
                         elif event.kind == PAPER_CONFIGURATION_EVENT_KIND:
                             self._configuration_event(writer, event)
                         self._after = event.sequence
@@ -2958,6 +3005,28 @@ class PaperRepository:
             raise AuditIntegrityError("PAPER_PRIMARY_QUERY_CURRENT_SAVED_REQUIRED")
         writer.check_read_budget()
         return saved
+
+    def _primary_economic_saved(self, writer: WriterConnection, text: object) -> PaperSaved | None:
+        if not isinstance(text, str):
+            return self._financial_saved
+        origin = loads_strict(text.encode("ascii"))
+        if (
+            not isinstance(origin, dict)
+            or origin.get("format") != "trader.native-paper-primary-observed.v1"
+        ):
+            return self._financial_saved
+        parent = self._risk._event(writer, origin["economic_publication_id"])
+        value = PaperRiskEvent.from_bytes(canonical_bytes(parent.payload))
+        financial = self._risk._event(writer, value.economic_event_id)
+        matches = tuple(
+            self._saved_at(writer, chain, index)
+            for chain in self._chains.values()
+            for index, revision in enumerate(chain.revisions)
+            if revision.audit_sequence == financial.payload["transition_audit_sequence"]
+        )
+        if len(matches) != 1:
+            raise AuditIntegrityError("PAPER_PRIMARY_ORIGINAL_ECONOMIC_SAVED_REQUIRED")
+        return matches[0]
 
     def _primary_observed_saved(
         self, writer: WriterConnection, payload: Mapping[str, JsonValue]

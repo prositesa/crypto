@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-diag-setting-frozen-af8f9acc",
+ "label": "DIAG-P5-SETTING-20261123-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-SETTING-20261123-B",
+  "--",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]"
+ ],
+ "before": {
+  "utc": "2026-11-23T18:30:26Z",
+  "head": "af8f9acc16fc9018030bf411f1a42e2a0d50740a",
+  "tree": "84acdb53c83bfc6a5a408de156cb0fd0cb6d9506",
+  "status_porcelain": [],
+  "tracked_files": 2631,
+  "tracked_index_sha256": "6981f5c99982ab24af44c0c546cd051aad6e7a12de82ef6ca646b7afd11bb0a3"
+ },
+ "after": {
+  "utc": "2026-11-23T18:32:30Z",
+  "head": "af8f9acc16fc9018030bf411f1a42e2a0d50740a",
+  "tree": "84acdb53c83bfc6a5a408de156cb0fd0cb6d9506",
+  "status_porcelain": [],
+  "tracked_files": 2631,
+  "tracked_index_sha256": "6981f5c99982ab24af44c0c546cd051aad6e7a12de82ef6ca646b7afd11bb0a3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+  "RED DIAG-P5-SETTING-20261123-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

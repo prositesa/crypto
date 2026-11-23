@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_47989846-87e-2/_wf/fz-c5aa1b78",
+ "label": "DIAG-HYGNEW-c5aa1b78-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-HYGNEW-c5aa1b78-B",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job"
+ ],
+ "before": {
+  "utc": "2026-11-23T00:17:20Z",
+  "head": "c5aa1b78bf54c30590d2f0572c93dbbaa64db750",
+  "tree": "e2b0763a3b031a2dbcbc29fc81538a20e22f6f10",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "d618951993641ff4fbdd20aeb4d6a323f75d9f4f8543fd7d9bef6aa258e9d4d5"
+ },
+ "after": {
+  "utc": "2026-11-23T00:18:59Z",
+  "head": "c5aa1b78bf54c30590d2f0572c93dbbaa64db750",
+  "tree": "e2b0763a3b031a2dbcbc29fc81538a20e22f6f10",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "d618951993641ff4fbdd20aeb4d6a323f75d9f4f8543fd7d9bef6aa258e9d4d5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HYGNEW-c5aa1b78-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

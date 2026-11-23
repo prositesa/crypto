@@ -103,7 +103,7 @@ class NativePaperInputState:
 
 
 def _context(parts: NativePaperInputParts) -> _ContractSourceContext:
-    context = market_source._CONTRACT_SOURCE_CONTEXT(parts.market)  # noqa: SLF001 -- Native source read protocol.
+    context = market_source._contract_source_context(parts.market)  # noqa: SLF001 -- Native source read protocol.
     if context is None:
         raise CollectorUnavailable("PAPER_INPUTS_SAME_NATIVE_GRAPH_REQUIRED")
     return context

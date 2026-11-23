@@ -31,7 +31,7 @@ from trader.adapters.paper.venue import (
 )
 from trader.adapters.paper.wire import HashFaultSource, PaperWire
 from trader.admin.ctl.market_real_wiring import AsyncioWaiter
-from trader.admin.ctl.market_source import _CONTRACT_SOURCE_CONTEXT, BinanceMarketSource
+from trader.admin.ctl.market_source import BinanceMarketSource, _contract_source_context
 from trader.admin.ctl.virtual_account import _BUILD_GUARD_PROFILE_NATIVE
 from trader.config.keys import (
     DATA_MAX_AGE_MARK_MS,
@@ -1076,7 +1076,7 @@ class NativePaperFinancialSource:
         # The actual current market Source is owned by this repository's real
         # controller. It may follow the earlier bootstrap Source in the same
         # lawful lifecycle; its context names that current owner.
-        native = _CONTRACT_SOURCE_CONTEXT(actual_source)
+        native = _contract_source_context(actual_source)
         if (
             native is None
             or native.repository_owner is not repository
@@ -6674,7 +6674,7 @@ _NATIVE_QUOTE_ACTUAL = _native_quote_actual_adapter(
         _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_native_quote_consumer_operation"
     ),
     native_quote_owner.NativeMarketQuotes,
-    cast("FunctionType", _CONTRACT_SOURCE_CONTEXT),
+    cast("FunctionType", _contract_source_context),
 )
 _NATIVE_QUOTE_REFRESH = _native_quote_refresh_adapter(_NATIVE_QUOTE_ACTUAL)
 _NATIVE_QUOTE_QUOTE = _native_quote_quote_adapter(

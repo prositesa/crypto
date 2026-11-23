@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
-from trader.admin.ctl.market_source import _CONTRACT_SOURCE_CONTEXT, BinanceMarketSource
+from trader.admin.ctl.market_source import BinanceMarketSource, _contract_source_context
 from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
 from trader.risk.market_source import _market_blocked
 from trader_domain.candles import Timeframe
@@ -38,7 +38,7 @@ class _Origin:
 
 
 def _context(source: BinanceMarketSource) -> _ContractSourceContext:
-    context = _CONTRACT_SOURCE_CONTEXT(source)
+    context = _contract_source_context(source)
     if context is None:
         raise PaperContractPriceUnavailableError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
     return context

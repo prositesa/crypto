@@ -1084,7 +1084,10 @@ class NativePaperMachineSnapshot:
                 or canonical_bytes(record.body()).decode("ascii") != raw
             ):
                 raise InvalidCommit("native PAPER original machine dispatch required")
-            if states[key] not in {"CREATED", "SENT", "NOT_SENT"}:
+            if states[key] not in {"CREATED", "SENT", "NOT_SENT", "OUTCOME"} or (
+                states[key] == "OUTCOME"
+                and (key.purpose is DispatchPurpose.PRIMARY or key in orders)
+            ):
                 raise InvalidCommit("native PAPER original machine state required")
             if key.purpose is DispatchPurpose.PRIMARY and key not in orders:
                 raise InvalidCommit("native PAPER PRIMARY order inventory missing")
@@ -4432,19 +4435,21 @@ def _observed_source(repository: NativePaperRiskRepository) -> tuple[object, dic
     return source, operations
 
 
+class _NativeQuoteConsumerSource(Protocol):
+    def require_native_quote_consumer(
+        self, repository: NativePaperRiskRepository, owner: object, name: str
+    ) -> FunctionType: ...
+
+
 def _native_quote_consumer_operation(
     repository: NativeRiskRepository, owner: object, name: str
 ) -> FunctionType:
     if type(repository) is not NativePaperRiskRepository:
         raise InvalidCommit("PAPER_QUOTE_REPOSITORY_REQUIRED")
-    source, methods = _observed_source(repository)
-    selected = methods.get("require_native_quote_consumer")
-    if type(selected) is not FunctionType:
-        raise InvalidCommit("PAPER_QUOTE_SOURCE_OPERATION_REQUIRED")
-    operation = selected(source, repository, owner, name)
-    if type(operation) is not FunctionType:
-        raise InvalidCommit("PAPER_QUOTE_CALLBACK_REQUIRED")
-    return operation
+    source, _methods = _observed_source(repository)
+    return cast("_NativeQuoteConsumerSource", source).require_native_quote_consumer(
+        repository, owner, name
+    )
 
 
 def _native_quote_segment_guard() -> Callable[[ContractVenue], ContractVenue]:

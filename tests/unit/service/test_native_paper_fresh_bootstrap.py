@@ -273,7 +273,7 @@ def _note_original_bootstrap_leaves(  # noqa: PLR0915 -- Fixed nine-code aggrega
     codes = {name: cast("FunctionType", fn).__code__ for name, fn in functions.items()}
     labels = {code: name for name, code in codes.items()}
     bootstrap = NativePaperFinancialSource.bootstrap.__code__
-    capture = cast("FunctionType", dict(owned_funding._OWNER_METHODS)["capture"]).__code__
+    capture = dict(owned_funding._OWNER_METHODS)["capture"].__code__
     watched = (*labels, bootstrap, capture)
     assert len(set(watched)) == 11
     monitor = sys.monitoring

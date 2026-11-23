@@ -242,9 +242,9 @@ class NativeMarketPlans(PlanInputs):
         self._planned: WeakKeyDictionary[  # fence-guard: REAL one-use TX1 Task handoff
             asyncio.Task[object], _NativePlanned
         ] = WeakKeyDictionary()
-        self._origins: WeakKeyDictionary[asyncio.Task[object], _NativeDispatchOrigin] = (
-            WeakKeyDictionary()
-        )
+        self._origins: WeakKeyDictionary[  # fence-guard: REAL consume each Task TX1 origin once
+            asyncio.Task[object], _NativeDispatchOrigin
+        ] = WeakKeyDictionary()
 
     def _held_result(self, approved: ApprovedOrderIntent) -> IntakeResult | None:
         record = self._intake._records.get(approved.intent_id)

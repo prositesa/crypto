@@ -2234,3 +2234,7 @@ User 2026-11-23, asked who does simplification wave B (Claude at 98% of its 99% 
 ## CLAUDE-LIMIT-100-20261123
 
 User 2026-11-23: «شيل الحد حدك ١٠٠٪». Supersedes CLAUDE-AT-99-TO-CODEX-20261123 for this week: Claude works until its weekly all-models window is used up (100%), committing and recording every finished piece continuously so nothing is lost when it ends. Phase 5 stays with Codex (P5-FULL-CLOSURE-SOLE-CODEX-20261123, WAVE-B-AND-START-MARGIN-TO-CODEX-20261123); Claude takes only work the user names that does not overlap it (first: router cleanup under CLEAN-AFTER-EVERY-RUN).
+
+## ROOT-IN-TEST-CONTAINERS-20261123
+
+User 2026-11-23, about four root-owned leftovers in trader-test: «الغي القاعده وتاكد ان مامنهم فايده اول شي». The rule 'never run anything by hand as root' in the throwaway test containers (trader-test, trader-test2, trader-test3) is cancelled; root by hand is allowed there (for example cleanup). Before deleting anything, the assistant first proves it is useless (not referenced in HANDOFF, its archives, receipts or .cache; not a mount or root-dir of an existing RouterOS container). trader-vps keeps refusing root and stays untouched.

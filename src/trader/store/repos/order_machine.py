@@ -791,14 +791,12 @@ class OrderMachineRepository:
     ) -> _Primary:
         if self._primary is not None or type(prepared) is not PreparedEntry:
             raise OrderMachineError("ORDER_MACHINE_NATIVE_PREPARATION_REQUIRED")
-        from trader.risk.durable_repository import DurableRiskRepository, native_method_matches  # noqa: PLC0415 -- Original native receiver, never a supplied clock accessor.
+        from trader.risk.durable_repository import DurableRiskRepository  # noqa: PLC0415 -- Original native receiver, never a supplied clock accessor.
         from trader.store.repos.risk_publication import RiskPublicationRepository  # noqa: PLC0415 -- Validate the actual fixed native source.
 
         repository = prepared._repository
         prepared._check(repository)
-        if type(repository) is not DurableRiskRepository or not native_method_matches(
-            repository.clock_source, repository, DurableRiskRepository.clock_source
-        ):
+        if type(repository) is not DurableRiskRepository:
             raise OrderMachineError("ORDER_MACHINE_ORIGINAL_CLOCK_SOURCE_REQUIRED")
         controller = repository.clock_source()
         if type(controller) is not OwnedClockController or controller._repository is not repository:
@@ -1379,7 +1377,7 @@ class OrderMachineRepository:
     def claim_pending(
         self, writer: WriterConnection, journal: DbJournal, record: DispatchRecord
     ) -> bool:
-        from trader.risk.durable_repository import native_method_matches  # noqa: PLC0415
+
         from trader.store.journal_db import DbJournal  # noqa: PLC0415 -- This fixed operation owns the native transition.
 
         self._writer(writer)
@@ -1390,9 +1388,6 @@ class OrderMachineRepository:
             or journal.clock is not self.clock
             or journal._machine_owner() is not self
             or self._claiming is not None
-            or not native_method_matches(
-                journal.mark_sent_pending, journal, DbJournal.mark_sent_pending
-            )
         ):
             raise OrderMachineError("ORDER_MACHINE_ORIGINAL_TX2_REQUIRED")
         row, _baseline, current = self._stored(writer, record.key)

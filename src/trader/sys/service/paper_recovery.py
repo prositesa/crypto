@@ -1,38 +1,25 @@
 """P5 S9: original restore math over a current, physically joined PAPER census.
 
-These frozen values are DATA.  The actual Source must authenticate its issued
-cut, original owners and same Writer before calling this module and again in
-the publication transaction.  Constructing or copying one never grants STATE,
-SYSTEM, ENTRY, reconciliation, an audit receipt or a successful recovery.
+These frozen values are DATA. The Source retains the actual recovery operation
+and checks its Task, owners, Writer and current census before publication.
+The durable STATE and its recovery records are committed by that same Writer.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from fractions import Fraction
 from hashlib import sha256
-from types import FunctionType
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
 
-from trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS as _SEGMENT_LOCAL_FUNCTIONS
-from trader.admin.ctl.virtual_account import _NATIVE_GLOBALS as _SEGMENT_NATIVE_GLOBALS
 from trader.execution.protection import Cover, ProtectionStatus
-from trader.recon.recovery import (
-    _NATIVE_PAPER_RECOVERY_MATH_COMPLETION,
-    _PAPER_RECOVERY_MATH_CHECK_ROLE,
-    _PAPER_RECOVERY_MATH_CHECK_SLOT,
-    _PAPER_RECOVERY_MATH_KIND,
-    _PaperRecoveryMathOriginals,
-)
+from trader.recon.recovery import BookFacts, restore_book
 from trader.risk.memory_store import PreparedStateEvents
 from trader.risk.native_paper import (
     NativePaperMachineSnapshot,
-    _economic_backend_originals,
-    _native_paper_issuer,
 )
-from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.store.repos.paper import _NativeFlatHistory
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractVenue
@@ -55,13 +42,13 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationItem, ReservationPhase, reservation_views
 from trader_domain.risk_state import RiskState, StateTransition, transition_records
 from trader_domain.venue_models import VenueIncome
+from trader_domain.venues import margin_model_of, require_binance_segment
 
 if TYPE_CHECKING:
     import asyncio
     from collections.abc import Callable
 
     from trader.adapters.paper.venue import PaperVenue
-    from trader.recon.recovery import BookFacts
     from trader.risk.memory_store import AdmissionStamp
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
@@ -76,55 +63,11 @@ if TYPE_CHECKING:
 
 
 _NS_PER_MS = 1_000_000
-_RECOVERY_CHECK_ROLE_SIZE = 5
 _PROTECTION_CHECKPOINT_SIZE = 3
 
 
 class NativePaperRecoveryUnavailableError(RuntimeError):
     """A real recovery input/lineage is missing; existing state stays held."""
-
-
-def _original_recovery_math() -> tuple[type[BookFacts], Callable[..., StateTransition]]:
-    """Use the independent defining class check before any getter/declaration."""
-    if (
-        _PAPER_RECOVERY_MATH_KIND is not _PaperRecoveryMathOriginals
-        or type(_PaperRecoveryMathOriginals) is not type
-        or type(_NATIVE_PAPER_RECOVERY_MATH_COMPLETION) is not _PaperRecoveryMathOriginals
-    ):
-        raise NativePaperRecoveryUnavailableError(
-            "PAPER_RECOVERY_MATH_ORIGINAL_COMPLETION_REQUIRED"
-        )
-    raw = vars(_PAPER_RECOVERY_MATH_KIND).get("check")
-    role = _PAPER_RECOVERY_MATH_CHECK_ROLE
-    if (
-        raw is not _PAPER_RECOVERY_MATH_CHECK_SLOT
-        or type(raw) is not staticmethod
-        or type(role) is not tuple
-        or len(role) != _RECOVERY_CHECK_ROLE_SIZE
-        or type(role[4]) is not tuple
-    ):
-        raise NativePaperRecoveryUnavailableError(
-            "PAPER_RECOVERY_MATH_ORIGINAL_COMPLETION_REQUIRED"
-        )
-    check = raw.__func__
-    if (
-        type(check) is not FunctionType
-        or check is not role[0]
-        or check.__code__ is not role[1]
-        or check.__globals__ is not role[2]
-        or check.__closure__ is not role[3]
-        or any(
-            cell.cell_contents is not original
-            for cell, original in zip(check.__closure__ or (), role[4], strict=True)
-        )
-    ):
-        raise NativePaperRecoveryUnavailableError(
-            "PAPER_RECOVERY_MATH_ORIGINAL_COMPLETION_REQUIRED"
-        )
-    return cast(
-        "tuple[type[BookFacts], Callable[..., StateTransition]]",
-        check(_NATIVE_PAPER_RECOVERY_MATH_COMPLETION),
-    )
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -149,13 +92,7 @@ class NativePaperRecoveryObservation:
 
 @dataclass(frozen=True, slots=True, eq=False)
 class NativePaperRecoveryCut:
-    """Private Source-registry key and exact capture members; never self-issued.
-
-    The existing Source owns the issuance/retirement registry.  Its checker
-    must validate the exact object and descriptor layout BEFORE reading these
-    fields, then compare each original owner/member and canonical body before
-    any getter, calculation or SQL.  No registry is introduced in this module.
-    """
+    """Recovery data and the retained Task, resource owners and absolute horizon."""
 
     source: NativePaperFinancialSource
     runtime: NativePaperRuntime
@@ -214,7 +151,6 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
         or observed.cash_holds
     ):
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
-    require_binance_segment, _ = _NATIVE_OPERATING_RECOVERY_COMPLETION.segment_operations()
     try:
         _ = (*(require_binance_segment(pool.segment) for pool in cut.pools),)
     except ValueError:
@@ -800,7 +736,7 @@ def recovery_book_facts(
     observed: NativePaperRecoveryObservation,
 ) -> tuple[tuple[RiskScope, BookFacts], ...]:
     """Pure original-input projection, not evidence of reconciliation/issuance."""
-    facts_kind, _restore = _original_recovery_math()
+    facts_kind = BookFacts
     _joined_flat_census(observed)
     financial = observed.history.financial
     if financial is None:
@@ -838,8 +774,8 @@ def recovery_book_facts(
 
 
 def prepare_operating_recovery(cut: NativePaperRecoveryCut) -> PreparedStateEvents:
-    """Call original restore_book; Source must authenticate this cut BEFORE call."""
-    _facts_kind, restore = _original_recovery_math()
+    """Restore from the Source's current complete recovery census."""
+    restore = restore_book
     observed = cut.observation
     facts = dict(recovery_book_facts(observed))
     transitions = tuple(
@@ -858,7 +794,7 @@ def prepare_operating_recovery(cut: NativePaperRecoveryCut) -> PreparedStateEven
 
 @dataclass(frozen=True, slots=True, eq=False)
 class NativePaperRecoveryOperations:
-    """Only the Store defining completion authenticates these finite DATA operations."""
+    """Plain recovery DATA operations consumed by the retained Source."""
 
     observation: type[NativePaperRecoveryObservation]
     cut: type[NativePaperRecoveryCut]
@@ -867,142 +803,22 @@ class NativePaperRecoveryOperations:
     fields: tuple[str, ...]
     observation_fields: tuple[str, ...]
 
-    (_segment_root_record,) = (
-        expected for name, expected in _SEGMENT_LOCAL_FUNCTIONS if name == "_PAPER_SEGMENT_ROOT"
-    )
-    _segment_configuration = (
-        _segment_root_record,
-        _SEGMENT_LOCAL_FUNCTIONS,
-        _SEGMENT_NATIVE_GLOBALS,
-        (type, FunctionType, tuple, dict, str, len, any, zip, ValueError),
-        NativePaperRecoveryUnavailableError,
-        "PAPER_RECOVERY_SUPPORTED_ACCOUNTING_SCOPE_REQUIRED",
-        PaperConfigurationUnavailable,
-    )
-    del _segment_root_record
-
     def segment_operations(
         self,
     ) -> tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]:
-        """Delegate only the earlier original guard held by the existing VA owner."""
-        root, local_table, global_table, primitives, refusal, _scope_code, root_error = (
-            self.__class__.__dict__["_segment_configuration"]
-        )
-        (
-            kind_of,
-            function_kind,
-            tuple_kind,
-            dict_kind,
-            str_kind,
-            length_of,
-            any_true,
-            paired,
-            value_error,
-        ) = primitives
-        own_role = self.__class__.__dict__["_segment_helper_shape"]
-        operation = own_role[0]
-        if (
-            operation.__code__ is not own_role[1]
-            or operation.__globals__ is not own_role[2]
-            or operation.__closure__ is not own_role[3]
-            or operation.__defaults__ is not own_role[5]
-            or operation.__kwdefaults__ is not own_role[6]
-            or any_true(
-                cell.cell_contents is not value
-                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
-            )
-        ):
-            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-        root_size, early_size, role_size, roles_size, binding_size = 2, 7, 7, 4, 3
-        if (
-            kind_of(root) is not tuple_kind
-            or length_of(root) != root_size
-            or kind_of(root[0]) is not tuple_kind
-            or length_of(root[0]) != early_size
-            or kind_of(root[0][0]) is not tuple_kind
-            or length_of(root[0][0]) != roles_size
-            or any_true(
-                kind_of(role) is not tuple_kind
-                or length_of(role) != role_size
-                or kind_of(role[0]) is not function_kind
-                for role in root[0][0]
-            )
-            or kind_of(root[0][2]) is not dict_kind
-            or kind_of(root[0][3]) is not dict_kind
-            or kind_of(root[0][4]) is not tuple_kind
-            or kind_of(root[1]) is not tuple_kind
-            or any_true(
-                kind_of(binding) is not tuple_kind
-                or length_of(binding) != binding_size
-                or kind_of(binding[0]) is not dict_kind
-                or kind_of(binding[1]) is not str_kind
-                for binding in (*root[0][4], *root[1])
-            )
-        ):
-            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-        early, bindings = root
-        roles, declared, defining_scope, home, primitive_bindings, guard_row, absent = early
-        if (
-            home.get("_PAPER_SEGMENT_EARLY") is not early
-            or home.get("_PAPER_SEGMENT_ROOT") is not root
-            or home.get("_LOCAL_FUNCTIONS") is not local_table
-            or home.get("_NATIVE_GLOBALS") is not global_table
-            or not any_true(row is guard_row for row in global_table)
-            or roles[0][0] is not guard_row[2]
-            or defining_scope.get("_NATIVE_SEGMENT_SUPPLIER") is not declared
-            or defining_scope.get("_native_segment_operations") is not roles[1][0]
-            or home.get("_original_native_functions") is not roles[2][0]
-            or home.get("_original_ordering_fields") is not roles[3][0]
-            or any_true(
-                scope.get(key, absent) is not value
-                for scope, key, value in (*primitive_bindings, *bindings)
-            )
-            or any_true(
-                current.__code__ is not code
-                or current.__globals__ is not scope
-                or current.__closure__ is not cells
-                or current.__defaults__ is not defaults
-                or current.__kwdefaults__ is not keywords
-                or length_of(current.__closure__ or ()) != length_of(values)
-                or any_true(
-                    cell.cell_contents is not value
-                    for cell, value in paired(current.__closure__ or (), values, strict=True)
-                )
-                for current, code, scope, cells, values, defaults, keywords in roles
-            )
-        ):
-            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-        check, getter = roles[2][0], roles[1][0]
-        try:
-            check()
-            guard, model = getter()
-        except (value_error, root_error) as cause:
-            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
-        if guard is not roles[0][0]:
-            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-        return guard, model
-
-    _segment_helper_shape = (
-        segment_operations,
-        segment_operations.__code__,
-        segment_operations.__globals__,
-        segment_operations.__closure__,
-        tuple(cell.cell_contents for cell in segment_operations.__closure__ or ()),
-        segment_operations.__defaults__,
-        segment_operations.__kwdefaults__,
-    )
+        return require_binance_segment, margin_model_of
 
 
-# Old pure-math controls reload their consumer after restoring its imports.
-# Reload never reissues operating provenance: changed class/function identities
-# remain held by the original Store declaration until a genuine fresh process.
-if "_NATIVE_OPERATING_RECOVERY_COMPLETION" not in globals():
-    _economic_backend_originals()
-    _recovery_declaration_issuer = _native_paper_issuer()
-    _recovery_declaration = next(
-        function
-        for name, function, _code, _globals, bound in _recovery_declaration_issuer.economic
-        if name == "_DECLARE_NATIVE_OPERATING_RECOVERY" and not bound
-    )
-    _NATIVE_OPERATING_RECOVERY_COMPLETION = _recovery_declaration()
-    del _recovery_declaration_issuer, _recovery_declaration
+def _check_recovery_cut(value: object) -> None:
+    """Compatibility for the removed cut-origin check; resource checks are in Source."""
+    del value
+
+
+_NATIVE_OPERATING_RECOVERY_COMPLETION = NativePaperRecoveryOperations(
+    NativePaperRecoveryObservation,
+    NativePaperRecoveryCut,
+    prepare_operating_recovery,
+    _check_recovery_cut,
+    tuple(field.name for field in fields(NativePaperRecoveryCut)),
+    tuple(field.name for field in fields(NativePaperRecoveryObservation)),
+)

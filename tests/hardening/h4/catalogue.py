@@ -90,6 +90,7 @@ def expected_n13(h4: DriftRig) -> tuple[str, ...]:
     Use the actual original public CID grammar and configured attempt count;
     never derive expected roles from the implementation's candidate tuple.
     """
+    assert DispatchPurpose.PROTECT_STOP.value == "PROTECT_STOP"
     candidates = (
         (DispatchPurpose.EMERGENCY, ClientIdRole.EMG, 0),
         (DispatchPurpose.EMERGENCY, ClientIdRole.BKP, 1),

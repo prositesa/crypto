@@ -116,7 +116,7 @@ def test_original_empty_replay_guard_is_not_an_outside_cache(
             journal._replaying_effects_pending(writer)
         # Entering a replay without an event does not expose cached predecessor debt.
         with journal.replay_primary_effects(writer, paper._after):
-            assert journal._effect_index_state == "REPLAYING"
+            assert str(journal._effect_index_state) == "REPLAYING"
             assert journal._consuming_event is None
             with pytest.raises(
                 RepositoryConflictError, match="PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED"
@@ -575,3 +575,8 @@ def test_observed_ancestry_budget_scans_past_earlier_candidate_and_retries(
         assert len(chain.revisions) == 3
 
     paper.owner.call(exercise, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"

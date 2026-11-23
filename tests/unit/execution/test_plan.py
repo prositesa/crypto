@@ -749,3 +749,13 @@ def test_old_serialized_facts_keep_missing_status_unavailable() -> None:
     )
     missing = replace(restored, liquidation_price=None)
     assert plan.plan_dispatch(native, make_spec(), missing) == plan.Refusal(RiskCode.CALC_FAILURE)
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    riskcode_calc_failure: str = RiskCode.CALC_FAILURE
+    assert riskcode_calc_failure == "RISK.CALC_FAILURE"
+    assert LiquidationStatus.CALC_FAILURE.value == "CALC_FAILURE"
+    assert LiquidationStatus.IMMEDIATE.value == "IMMEDIATE"
+    assert LiquidationStatus.NONE.value == "NONE"
+    assert LiquidationStatus.PRICE.value == "PRICE"

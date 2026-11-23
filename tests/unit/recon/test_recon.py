@@ -1130,3 +1130,9 @@ def test_position_receipt_owner_is_retired_when_projection_raises() -> None:
     assert rig.recon._position_receipt_read is None
     assert rig.recon._pass_task is None
     assert rig.recon.entry_code() is RiskCode.RECONCILIATION_PENDING
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    riskcode_reconciliation_pending: str = RiskCode.RECONCILIATION_PENDING
+    assert riskcode_reconciliation_pending == "NTC.RECONCILIATION_PENDING"

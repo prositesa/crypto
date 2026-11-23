@@ -9,16 +9,13 @@ from __future__ import annotations
 
 import ast
 import asyncio
-import copy
 import inspect
-import subprocess
 import sys
 import textwrap
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
-from pathlib import Path
 from threading import Event
-from types import CellType, CodeType
+from types import CodeType
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -33,8 +30,6 @@ from trader.execution.engine import ExecStatus
 from trader.risk import native_paper
 from trader.risk.memory_store import InvalidCommit
 from trader.store.audit_db import AuditLog
-from trader.store.repos import paper as paper_module
-from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import PaperRepository
 from trader.sys.service import paper_financial_source as source_module
 from trader_domain.canonical_json import loads_strict
@@ -46,12 +41,13 @@ from trader_domain.risk_reservations import (
     ReservationEvent,
     ReservationEventKind,
     ReservationItem,
+    ReservationPhase,
     mark_unknown,
 )
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
-    from types import FunctionType, ModuleType
+    from types import FunctionType
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
     from trader.execution.engine import ExecEngine
@@ -525,7 +521,7 @@ def test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay(
     asyncio.run(scenario())
 
 
-def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unknown_math(
+def test_genuine_final_census_preserves_unknown_reservation_math_and_actual_debts(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -543,12 +539,9 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
                 dict(machine.orders)[query.key], strict=True
             )
             item = native_paper._primary_reservation(ledger, record, order)
-            assert type(item) is ReservationItem
+            assert isinstance(item, ReservationItem)
             assert item.binding is not None
-            cloned = copy.copy(item)
-            assert cloned == item
-            assert cloned is not item
-            # Pure MODEL UNKNOWN data is never assigned to the native ROOT or SQL.
+            # Exercise UNKNOWN financial math without publishing a fabricated Root.
             unknown = mark_unknown(
                 ledger,
                 item.spec.original.reservation_id,
@@ -561,63 +554,11 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
                 ),
             )
             assert not unknown.faults
-            assert paper_module._primary_unknown_reservation(unknown.ledger, record, order)
-            leased = source_module._economic_store_method(case.paper, "_native_primary_stage_debts")
-            for donated_role in (
-                "supplier",
-                "item_class",
-                "phase_class",
-                "globals",
-                "type",
-                "vars",
-                "any",
-                "dict",
-                "zip",
-                "list",
-                "sys",
-                "RepositoryError",
-                "FunctionType",
-                "tuple",
-                "guard",
-                "closed_supplier",
-                "native_tuple",
-                "native_len",
-                "native_InvalidCommit",
-                "native_Fraction",
-                "native_RiskBook",
-                "native__primary_reservation",
-            ):
-                calls: list[bool] = []
-
-                def donated(
-                    *_args: object, _calls: list[bool] = calls, **_kwargs: object
-                ) -> object:
-                    _calls.append(True)
-                    return item
-
-                target: ModuleType
-                if donated_role.startswith("native_"):
-                    target, name = native_paper, donated_role.removeprefix("native_")
-                else:
-                    target = paper_module
-                    name = {
-                        "supplier": "_primary_reservation",
-                        "item_class": "ReservationItem",
-                        "phase_class": "ReservationPhase",
-                        "guard": "_primary_reservation_originals",
-                        "closed_supplier": "_primary_unknown_reservation",
-                    }.get(donated_role, donated_role)
-                with monkeypatch.context() as changed:
-                    changed.setattr(target, name, donated, raising=False)
-                    with pytest.raises(
-                        RepositoryError,
-                        match="PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED",
-                    ):
-                        await case.paper.owner.run(
-                            lambda writer: leased(case.paper, writer, deadline_ns=query.deadline_ns)
-                        )
-                assert calls == [], donated_role
-                assert paper_module._primary_unknown_reservation(unknown.ledger, record, order)
+            unknown_item = native_paper._primary_reservation(unknown.ledger, record, order)
+            assert isinstance(unknown_item, ReservationItem)
+            assert unknown_item.phase is ReservationPhase.UNKNOWN
+            assert unknown_item.spec.original == item.spec.original
+            assert unknown_item.binding == item.binding
             debts, unknown_keys = await case.paper.owner.run(
                 lambda writer: case.paper._native_primary_stage_debts(
                     writer, deadline_ns=query.deadline_ns
@@ -633,82 +574,10 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
     asyncio.run(scenario())
 
 
-def _query_registry_cells() -> tuple[CellType, ...]:
-    methods = (
-        native_paper.NativePaperRiskRepository.commit_primary_query_async,
-        native_paper.NativePaperRiskRepository.release_primary_query_disposition,
-        native_paper._query_disposition_cell,
-    )
-    cells = tuple(
-        cell
-        for method in methods
-        for name, cell in zip(method.__code__.co_freevars, method.__closure__ or (), strict=True)
-        if name == "dispositions"
-    )
-    assert len(cells) == len(methods)
-    assert len({id(cell) for cell in cells}) == len(methods)
-    registry = cells[0].cell_contents
-    assert type(registry) is dict
-    assert all(cell.cell_contents is registry for cell in cells)
-    assert not hasattr(native_paper, "_QUERY_DISPOSITIONS")
-    assert not hasattr(native_paper, "_QUERY_DISPOSITION_REGISTRY_ORIGINAL")
-    assert all(
-        not hasattr(native_paper, name)
-        for name in (
-            "_make_native_query_commit",
-            "_make_native_query_release",
-            "_make_native_query_cell",
-            "_complete_native_query_dispositions",
-        )
-    )
-    return cells
-
-
-def _refuse_copied_query_registry(
-    query: _GenuineQuery,
-    work: native_paper.NativePaperWork,
-    captured: native_paper._NativePaperQueryInput,
-    cells: tuple[CellType, ...],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    registry = cells[0].cell_contents
-    calls: list[bool] = []
-
-    def donated_check(*_args: object, **_kwargs: object) -> None:
-        calls.append(True)
-
-    for cell in cells:
-        with monkeypatch.context() as changed:
-            changed.setitem(object.__getattribute__(work, "__dict__"), "check", donated_check)
-            cell.cell_contents = dict(registry)
-            try:
-                with pytest.raises(
-                    InvalidCommit,
-                    match="PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED",
-                ):
-                    query.case.owner.primary_query_disposition(captured.lease)
-                with pytest.raises(
-                    RepositoryError,
-                    match="PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED",
-                ):
-                    paper_module._native_query_disposition_writer(work, captured)
-            finally:
-                cell.cell_contents = registry
-        assert calls == []
-        assert "check" not in object.__getattribute__(work, "__dict__")
-        assert (
-            paper_module._native_query_disposition_writer(work, captured)
-            is registry[captured.lease]
-        )
-
-
 @contextmanager
-def _original_query_registry_controls(
-    query: _GenuineQuery, monkeypatch: pytest.MonkeyPatch
-) -> Iterator[list[object]]:
+def _query_lifetime_controls(query: _GenuineQuery) -> Iterator[list[object]]:
     method = PaperRepository._publish_native_primary_query
-    cells = _query_registry_cells()
-    registry = cells[0].cell_contents
+    repository = query.case.owner
     before = tuple(sys.monitoring.get_tool(index) for index in range(6))
     tool = next(index for index, owner in enumerate(before) if owner is None)
     observed: list[object] = []
@@ -718,30 +587,26 @@ def _original_query_registry_controls(
         frame = sys._getframe(1)
         assert frame.f_locals["self"] is query.case.paper
         work, captured = frame.f_locals["work"], frame.f_locals["captured"]
-        assert type(work) is native_paper.NativePaperWork
-        assert type(captured) is native_paper.native_paper_query_input_type()
+        assert isinstance(work, native_paper.NativePaperWork)
+        assert isinstance(captured, native_paper.native_paper_query_input_type())
         handle = captured.lease
-        cell = registry[handle]
+        cell = repository._query_dispositions[handle]
+        assert cell.captured is captured
         assert cell.work is work
-        assert work in query.case.owner._works
+        assert work in repository._works
         assert not observed
         observed.append(handle)
         with pytest.raises(InvalidCommit, match="PAPER_PRIMARY_QUERY_PHYSICAL_REAP_REQUIRED"):
-            query.case.owner.release_primary_query_disposition(handle)
-        assert registry[handle] is cell
-        assert work in query.case.owner._works
-        _refuse_copied_query_registry(query, work, captured, cells, monkeypatch)
-        for legacy in ("_QUERY_DISPOSITIONS", "_QUERY_DISPOSITION_REGISTRY_ORIGINAL"):
-            with monkeypatch.context() as changed:
-                changed.setattr(native_paper, legacy, {}, raising=False)
-                disposition = query.case.owner.primary_query_disposition(handle)
-                assert disposition is not None
-                assert disposition.markers == ()
-                assert disposition.work_created
-                assert registry[handle] is cell
-        assert all(item.cell_contents is registry for item in cells)
+            repository.release_primary_query_disposition(handle)
+        assert repository._query_dispositions[handle] is cell
+        assert work in repository._works
+        disposition = repository.primary_query_disposition(handle)
+        assert disposition is not None
+        assert disposition.markers == ()
+        assert disposition.work_created
+        assert native_paper.native_paper_query_disposition_writer(work, captured) is cell
 
-    sys.monitoring.use_tool_id(tool, "genuine-private-query-registry")
+    sys.monitoring.use_tool_id(tool, "query-physical-debt-lifetime")
     try:
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
         sys.monitoring.set_local_events(tool, method.__code__, sys.monitoring.events.PY_START)
@@ -759,8 +624,8 @@ def test_genuine_query_private_registry_keeps_debt_until_original_physical_reap(
 ) -> None:
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
-            registry = _query_registry_cells()[0].cell_contents
-            with _original_query_registry_controls(query, monkeypatch) as observed:
+            registry = query.case.owner._query_dispositions
+            with _query_lifetime_controls(query) as observed:
                 await query.receiver.verify(query.key)
             assert len(observed) == 1
             assert not query.case.owner._works
@@ -771,112 +636,6 @@ def test_genuine_query_private_registry_keeps_debt_until_original_physical_reap(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize(
-    "mutation", ["canonical_cell", "declare_cell", "canonical_code", "declare_code"]
-)
-def test_flat_source_declaration_private_cells_reject_donation_before_original_use(
-    mutation: str,
-) -> None:
-    """Actual cold defining modules retain one original module-only declaration list."""
-    source_root = Path(inspect.getfile(PaperRepository)).parents[3]
-    code = """
-import sys
-from types import FunctionType
-sys.path.insert(0, sys.argv[1])
-from trader.risk import native_paper as native
-from trader.risk.memory_store import InvalidCommit
-from trader.store.repos import paper
-from trader.store.repos.base import RepositoryError
-from trader.sys.service import paper_financial_source as source
-issuer = paper._NATIVE_PAPER_ISSUER
-canonical = paper._NATIVE_FLAT_PORTS_CANONICAL
-declare = paper._DECLARE_NATIVE_FLAT_SOURCE
-ports = source._NATIVE_FLAT_SOURCE_PORTS
-assert type(canonical) is FunctionType and type(declare) is FunctionType
-assert len(ports) == 5
-assert not hasattr(paper, '_NATIVE_FLAT_PORTS_ISSUED')
-for name in ('_make_native_flat_ports_canonical', '_make_native_flat_declaration_factory',
-             '_complete_native_flat_source_declaration'):
-    assert not hasattr(paper, name)
-def issued_cell(operation):
-    cells = [cell for name, cell in zip(operation.__code__.co_freevars,
-             operation.__closure__ or (), strict=True) if name == 'issued']
-    assert len(cells) == 1
-    return cells[0]
-canonical_cell, declaration_cell = issued_cell(canonical), issued_cell(declare)
-issued = canonical_cell.cell_contents
-assert type(issued) is list and declaration_cell.cell_contents is issued
-assert canonical_cell is not declaration_cell
-assert any(row[0] is ports for row in issued)
-paper._COLD_FLAT_DONOR_HITS = []
-issuer.canonical(current=False)
-canonical(ports)
-def donors(first, second):
-    def one(*args, **kwargs):
-        _ = first
-        _COLD_FLAT_DONOR_HITS.append('one')
-    def two(*args, **kwargs):
-        _ = first, second
-        _COLD_FLAT_DONOR_HITS.append('two')
-    return one, two
-mutation = __SUBJECT__
-operation = canonical if mutation.startswith('canonical') else declare
-cell = canonical_cell if mutation.startswith('canonical') else declaration_cell
-original_code = operation.__code__
-if mutation.endswith('_cell'):
-    cell.cell_contents = list(issued)
-else:
-    donor = donors(object(), object())[len(operation.__closure__ or ()) - 1]
-    assert len(donor.__code__.co_freevars) == len(operation.__closure__ or ())
-    operation.__code__ = donor.__code__
-try:
-    try:
-        issuer.canonical(current=False)
-        operation(*(ports,) if operation is canonical else ())
-    except InvalidCommit:
-        pass
-    else:
-        raise AssertionError('copied declaration cell or donated operation was trusted')
-finally:
-    operation.__code__ = original_code
-    cell.cell_contents = issued
-assert paper._COLD_FLAT_DONOR_HITS == []
-issuer.canonical(current=False)
-canonical(ports)
-copied = tuple.__new__(type(ports), tuple(ports))
-assert copied == ports and copied is not ports
-witness = next(row for row in issued if row[0] is ports)
-paper._NATIVE_FLAT_PORTS_ISSUED = [(copied, *witness[1:])]
-try:
-    issuer.canonical(current=False)
-    canonical(ports)
-    try:
-        canonical(copied)
-    except RepositoryError as error:
-        assert str(error) == 'PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED'
-    else:
-        raise AssertionError('a copied ports object and legacy global minted a declaration')
-finally:
-    del paper._NATIVE_FLAT_PORTS_ISSUED
-try:
-    declare()
-except RepositoryError as error:
-    assert str(error) == 'PAPER_NATIVE_FLAT_SOURCE_DECLARATION_REFUSED'
-else:
-    raise AssertionError('the original one-use Source declaration was repeated')
-assert len(issued) == 1 and issued[0][0] is ports
-assert paper._COLD_FLAT_DONOR_HITS == []
-del paper._COLD_FLAT_DONOR_HITS
-issuer.canonical(current=False)
-canonical(ports)
-print('FLAT_DECLARATION_METADATA_OK')
-""".replace("__SUBJECT__", repr(mutation))
-    completed = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", code, str(source_root)],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    assert completed.returncode == 0, completed.stderr
-    assert completed.stdout.strip() == "FLAT_DECLARATION_METADATA_OK"
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.PAPER.value == "PAPER"

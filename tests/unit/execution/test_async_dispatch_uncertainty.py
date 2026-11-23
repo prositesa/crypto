@@ -179,3 +179,9 @@ def test_missing_optional_uncertainty_keeps_actual_async_claim_legacy_handoff(
                 await asyncio.gather(task, return_exceptions=True)
 
         asyncio.run(scenario())
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    riskcode_clock_skew: str = RiskCode.CLOCK_SKEW
+    assert riskcode_clock_skew == "NTC.CLOCK_SKEW"

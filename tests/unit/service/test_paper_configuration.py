@@ -393,3 +393,8 @@ def test_native_risk_input_codec_refuses_untagged_or_foreign_leaf_values(kind: s
     values[origin.key] = 0 if kind == "decimal" else "NOT_AN_ORIGINAL_ENUM"
     with pytest.raises((ValueError, TypeError, ValidationError)):
         native_paper_configuration_from_bytes(canonical_bytes(record))
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.PAPER.value == "PAPER"

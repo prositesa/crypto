@@ -859,3 +859,8 @@ async def _observe_again_as_production(
     assert type(reads) is actor_cases._NativeHubReads
     await actor_cases._refresh_actual_manual_depth(reads, original.intent.instrument_key)
     await _observe_original_first_flat_market(actual, deadline_ns)
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.PAPER.value == "PAPER"

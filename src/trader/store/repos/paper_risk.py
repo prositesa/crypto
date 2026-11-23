@@ -471,8 +471,9 @@ def _native_setting_outcome(
 
 
 def _native_setting_h5(inputs: RiskInputs, limits: RiskLimitSet, request: SettingRequest) -> None:
-    if check_setting_change(
-        inputs, limits, key=request.key, leverage=request.leverage, margin_type=MarginType.ISOLATED
+    leverage = request.leverage
+    if leverage is None or check_setting_change(
+        inputs, limits, key=request.key, leverage=leverage, margin_type=MarginType.ISOLATED
     ):
         raise ValueError("PAPER_NATIVE_SETTING_ORIGINAL_H5_REFUSED")
 
@@ -2620,7 +2621,10 @@ class PaperRiskRepository:
         parent_event = self._event(writer, origin["economic_publication_id"])
         parent = PaperRiskEvent.from_bytes(canonical_bytes(parent_event.payload))
         original_financial = self._event(writer, parent.economic_event_id)
-        original_cut = decode_financial(original_financial.payload["cut_json"].encode("ascii"))
+        cut_json = original_financial.payload.get("cut_json")
+        if type(cut_json) is not str:
+            raise AuditIntegrityError("PAPER_PRIMARY_ORIGINAL_ECONOMIC_CUT_REQUIRED")
+        original_cut = decode_financial(cut_json.encode("ascii"))
         economic = self._economic(writer, parent, original_cut)
         if (
             parent.operation != "ECONOMIC"
@@ -2752,6 +2756,11 @@ class PaperRiskRepository:
                     raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
                 if data.outcome_json is not None:
                     outcome = loads_strict(data.outcome_json.encode("ascii"))
+                    if (
+                        not isinstance(outcome, dict)
+                        or type(outcome.get("publication_id")) is not str
+                    ):
+                        raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
                     economic.add(outcome["publication_id"])
             visited.add(expected_parent)
             expected_parent = item.parent_publication_id
@@ -3307,11 +3316,7 @@ class PaperRiskRepository:
         try:
             self._home(writer)
             with writer.read_budget(read_check):
-                if (
-                    data is None
-                    or data.current is not self._publication
-                    or not writer.transaction_active
-                ):
+                if data.current is not self._publication or not writer.transaction_active:
                     raise RepositoryConflictError("PAPER_PRIMARY_QUERY_ORIGINAL_FULL_REQUIRED")
                 query, key = data.query, data.query.dispatch_key
                 pending = self.primary_effects_pending(writer, data.current)

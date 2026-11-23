@@ -364,7 +364,7 @@ def test_projection_actual_owner_graph_rejects_equal_profile_replacement_and_uno
                         reader,
                         VenueResult(ClassifiedOutcome(OutcomeClass.ACCEPTED, "public:data"), ()),
                     )
-                assert not projection._issued
+                assert not projection._native_attempts
                 opener._source = replacement
                 with pytest.raises(RuntimeInputsUnavailableError, match="READ_OWNER_CHANGED"):
                     projection._check_reader(reader)
@@ -407,7 +407,7 @@ def test_native_projection_bridge_refuses_unbound_pass_and_foreign_result(tmp_pa
                 with pytest.raises(RuntimeInputsUnavailableError, match="ATTEMPT_REFUSED"):
                     projection.prepare_native(recon_data.read(), object())  # type: ignore[arg-type]
                 assert projection.retained_facts(recon_data.read(), object()) is None
-                assert not projection._native_results
+                assert projection.facts(recon_data.read()) is None
                 assert not projection._native_attempts
                 projection.close()
                 assert projection.retained_facts(recon_data.read(), object()) is None

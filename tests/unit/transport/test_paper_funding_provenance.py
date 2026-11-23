@@ -24,14 +24,12 @@ if TYPE_CHECKING:
 
     import pytest
 
-    from trader.adapters.base.transport.protocol import HttpTransport
-
 
 _STATE = defining._original_paper_funding_transport_state
 
 
 @asynccontextmanager
-async def _owner() -> AsyncIterator[tuple[HttpTransport, SystemClock]]:
+async def _owner() -> AsyncIterator[tuple[defining.Httpx2Transport, SystemClock]]:
     clock = SystemClock()
     owner = create_transport(
         TransportKind.HTTPX2,
@@ -42,6 +40,7 @@ async def _owner() -> AsyncIterator[tuple[HttpTransport, SystemClock]]:
         ),
         clock,
     )
+    assert isinstance(owner, defining.Httpx2Transport)
     try:
         yield owner, clock
     finally:

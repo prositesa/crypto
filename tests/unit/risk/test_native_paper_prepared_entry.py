@@ -296,3 +296,8 @@ def test_paper_preparation_cancel_retires_the_lease_and_preserves_the_exception(
             assert repository._capture_root() is before
 
     asyncio.run(scenario())
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert RiskBook.PAPER.value == "PAPER"

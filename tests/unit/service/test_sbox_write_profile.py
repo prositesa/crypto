@@ -203,7 +203,7 @@ def test_cancelled_write_metadata_observer_reuses_original_worker_retirement(
 
 
 @pytest.mark.parametrize("changed", ["settings", "clock", "expired"])
-def test_owner_change_or_expiry_during_native_observation_is_not_donated(
+def test_owner_change_or_expiry_during_native_observation_closes_profile(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str
 ) -> None:
     settings, clock = configured(tmp_path), ManualClock(0)

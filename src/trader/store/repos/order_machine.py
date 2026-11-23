@@ -253,8 +253,8 @@ def _retire_machine(owner: WriterThread, machine: OrderMachineRepository) -> Non
 
 
 _HASH_LENGTH = hashlib.sha256().digest_size * 2
-_ORIGINAL_TX1_REVISION = 1
-_FIRST_CLOSE_REVISION = _ORIGINAL_TX1_REVISION + 1
+_INITIAL_TX1_REVISION = 1
+_FIRST_CLOSE_REVISION = _INITIAL_TX1_REVISION + 1
 _GATE_ENTRY_FIELDS = 5
 _BOUND_COUNT = 3
 _ORDER = TypeAdapter(OrderRecord)
@@ -948,8 +948,8 @@ class OrderMachineRepository:
         record = DispatchRecord.from_body(loads_strict(row.record_json.encode("ascii")))
         expected = DbJournal(self.owner, timeout_ms=self._timeout_ms)._row(record)
         if record.key != key or any(
-            getattr(row, name) != value
-            for name, value in vars(expected).items()
+            getattr(row, name) != getattr(expected, name)
+            for name in DispatchRow.model_fields
             if name not in _MUTABLE_DISPATCH
         ):
             raise OrderMachineError("ORDER_MACHINE_DISPATCH_CHANGED")

@@ -342,3 +342,8 @@ def test_default_start_observers_share_first_deadline_without_renewal(tmp_path: 
                     assert owner.workers_retired
 
     run_async(scenario())
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert WriteOperation.LEVERAGE.value == "LEVERAGE"

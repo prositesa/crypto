@@ -2875,6 +2875,7 @@ class PaperRepository:
                 self._sync(writer, self._financial_scopes)
             _diag_t.append(("pre_sync", _diag_time.perf_counter()))
             before = self._fingerprint(writer)
+            trusted = self._trust
             journal, current, cut = self._risk, self._risk_publication, self._financial_cut
             if journal is None or current is None or cut is None:
                 raise RepositoryError("PAPER_SYSTEM_CURRENT_PUBLICATION_REQUIRED")
@@ -2973,6 +2974,7 @@ class PaperRepository:
             _diag_t.append(("full_tx", _diag_time.perf_counter()))
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
+            still_trusted = self._trust is trusted
             self._trust = None
             try:
                 issuer = work._capture.backend._issuer  # noqa: SLF001 -- Actual completed work/backend, never a current observation grant.
@@ -2982,6 +2984,23 @@ class PaperRepository:
                         break
                 else:
                     raise RepositoryError("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve the actual post-FULL refusal through committed accounting.
+                # INCREMENTAL-AFTER-OWN-FULL-20261122 for SYSTEM (measured DIAG-SYSPUB-cf49d1d2-B:
+                # pre-sync 11-15 ms, machine/source 39-51 ms, prepare 58-70 ms, FULL 220-649 ms,
+                # then this post-commit sync and source 5283-6002 ms of a 5642-6730 ms job, the
+                # SYSTEM publish timeouts): as the JOURNAL and native work publishes do, only this
+                # original Writer's confirmed FULL append extends the verified prefix (the trust
+                # captured after the pre-sync still installed, same Writer, pre-FULL fingerprint,
+                # data_version unchanged); the sync then verifies every new row once. Anything
+                # else still replays the whole history.
+                after = self._fingerprint(writer)
+                if (
+                    still_trusted
+                    and trusted is not None
+                    and trusted.writer() is writer
+                    and trusted.fingerprint == before
+                    and after[1] == before[1]
+                ):
+                    self._trust = _Trust(weakref.ref(writer), after)
                 if _protection_store_operation("system_origin_is_protection")(captured.origin_json):
                     with writer.read_budget(
                         _protection_store_operation("read_check")(

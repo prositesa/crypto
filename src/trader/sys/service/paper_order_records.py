@@ -954,7 +954,7 @@ def _system_capture_financially_current(captured: _NativePaperSystemInput) -> bo
     pointer replaced (financial content, lease, machine snapshot and ~1.1 s of deadline all
     unchanged): a volatile publication had replaced the pointer. A risk FULL builds new financial
     content and still refuses; the machine snapshot, lease and deadline are checked separately."""
-    return same_financial_root(captured.repository._capture_root(), captured.root)
+    return captured.repository._capture_root() is captured.root  # MUTANT: pointer identity
 
 
 def _journal_capture_current(captured: _NativePaperJournalInput, *, caller: bool) -> None:

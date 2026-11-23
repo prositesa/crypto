@@ -1,0 +1,58 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/cline-pg-2734a353",
+ "label": "DIAG-FUNDFIX-2734a353-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-FUNDFIX-2734a353-B",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "tests/unit/service/test_native_paper_primary_observed.py",
+  "tests/unit/service/test_native_paper_system_journal.py",
+  "tests/unit/service/test_paper_runtime.py",
+  "tests/unit/service/test_native_paper_query_lifecycle.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_protection.py",
+  "tests/unit/service/test_native_paper_economic_currentness.py",
+  "tests/unit/service/test_native_paper_receiver_reads.py",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+  "tests/unit/store/test_paper_primary_effect_index.py"
+ ],
+ "before": {
+  "utc": "2026-11-23T10:48:32Z",
+  "head": "2734a3539ba12cd75d2f46d5680f74773d3fa6c2",
+  "tree": "f145cc9267e9ebe084ec6eebd575f823bd25ec0b",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "7c6dd028cea51e92cdfab7c0088872e848b5f85da3fe616de1ab84be6e5ccab9"
+ },
+ "after": {
+  "utc": "2026-11-23T11:11:21Z",
+  "head": "2734a3539ba12cd75d2f46d5680f74773d3fa6c2",
+  "tree": "f145cc9267e9ebe084ec6eebd575f823bd25ec0b",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "7c6dd028cea51e92cdfab7c0088872e848b5f85da3fe616de1ab84be6e5ccab9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan",
+  "  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_economic_cleanup_retires_the_protection_witness_after_the_barrier",
+  "  - failed: tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[worker]",
+  "  - failed: tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[operation]",
+  "  - failed: tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_is_never_judged_by_the_primary_dispatch_restriction",
+  "  - failed: tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+  "  - failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+  "RED DIAG-FUNDFIX-2734a353-B: pytest-B: 52 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

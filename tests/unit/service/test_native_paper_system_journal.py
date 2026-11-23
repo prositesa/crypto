@@ -1553,18 +1553,24 @@ def test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
-            intake = await original.intake.evaluate(
-                original.intent,
-                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
-            )
-            assert intake.answer is not None
-            assert intake.answer.approval is not None
-            intake.answer.approval.verify()
-            deadline = (
-                active.case.paper.owner.clock.monotonic_ns()
-                + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
-            )
-            result = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            # The production exchange remains live during collection and the setting write.
+            await actor_cases._resume_declared_peer(original)
+            try:
+                intake = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert intake.answer is not None
+                assert intake.answer.approval is not None
+                intake.answer.approval.verify()
+                deadline = (
+                    active.case.paper.owner.clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                )
+                result = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            finally:
+                active.case.peer_quiet[0] = True
+                active.case.peer_emitting[0] = False
             assert result.verdict is SettingsVerdict.READY
             assert result.leverage is not None
             key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)

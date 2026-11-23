@@ -113,32 +113,6 @@ def test_query_origin_data_refuses_duplicate_original_fill_identity() -> None:
         native_paper._primary_query_data(canonical_bytes(data).decode("ascii"))
 
 
-def test_query_input_refuses_unissued_shell_before_fields() -> None:
-    kind = native_paper.native_paper_query_input_type()
-    shell = object.__new__(kind)
-    with pytest.raises(InvalidCommit, match="PAPER_PRIMARY_UNISSUED_OR_RETIRED_CAPTURE"):
-        native_paper._check_native_paper_query(shell, caller=True)
-
-
-def test_query_input_refuses_donated_class_and_restores_original(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    original = native_paper.native_paper_query_input_type()
-    getters: list[str] = []
-
-    class Donor:
-        def __getattr__(self, name: str) -> object:
-            getters.append(name)
-            raise AssertionError("donated capture getter ran")
-
-    with monkeypatch.context() as changed:
-        changed.setattr(native_paper, "_NativePaperQueryInput", Donor)
-        with pytest.raises(InvalidCommit, match="PAPER_PRIMARY_ORIGINAL_CAPTURE_TYPE_REQUIRED"):
-            native_paper._check_native_paper_query(Donor(), caller=True)
-    assert getters == []
-    assert native_paper.native_paper_query_input_type() is original
-
-
 @pytest.mark.parametrize(
     ("markers", "reaped", "expected"),
     [

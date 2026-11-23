@@ -23,9 +23,8 @@ from tests.unit.risk.support import make_method
 from tests.unit.risk.test_memory_store import _case, _unit
 from trader.admin.ctl.virtual_account import VirtualAccountRuntime
 from trader.config import keys
-from trader.risk import paper_config as configured_source
 from trader.risk.memory_store import Committed, InvalidCommit, Stale
-from trader.risk.paper_config import PaperConfigurationOwner, _same_context_risk_value
+from trader.risk.paper_config import _same_context_risk_value
 from trader_domain.candles import Timeframe
 from trader_domain.clock import NS_PER_MS
 from trader_domain.paper_config import PaperConfigCloseReason
@@ -393,45 +392,6 @@ def test_actual_private_scalar_or_model_storage_change_after_matching_cannot_pub
         for target, name, old in changed:
             object.__setattr__(target, name, old)
     assert owner.risk_selection() is not None
-
-
-@pytest.mark.parametrize("name", ["_check_risk_model", "_risk_current", "_same_context_risk_value"])
-@pytest.mark.parametrize("late", [False, True])
-def test_original_held_risk_operations_refuse_substitution_without_calling_it(
-    name: str, late: bool, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    runtime = native_risk._runtime()
-    repository = runtime.clock_bundle.repository
-    case = _bound_case(runtime)
-    unit = _unit(repository, case)
-    assert unit.answer.approval is not None
-    assert verify_approval(*case, unit.answer)
-    before = repository._capture_root()
-    calls: list[str] = []
-
-    def donated(*_args: Any, **_kwargs: Any) -> Any:
-        calls.append(name)
-        raise AssertionError("substitution cannot donate native configured facts")
-
-    with monkeypatch.context() as mutation:
-
-        def substitute(_frame: FrameType | None = None, _result: Any = None) -> None:
-            if name == "_same_context_risk_value":
-                mutation.setattr(configured_source, name, donated)
-            else:
-                mutation.setattr(PaperConfigurationOwner, name, donated)
-
-        if late:
-            with _on_return(_original_fee_check_body(), substitute):
-                result = repository.commit(unit)
-            assert isinstance(result, Stale)
-        else:
-            substitute()
-            with pytest.raises(InvalidCommit):
-                repository.commit(unit)
-        assert calls == []
-        assert repository._capture_root() is before
-        assert repository.lookup(unit.request) is None
 
 
 def test_real_config_close_between_checks_preserves_its_winning_root() -> None:

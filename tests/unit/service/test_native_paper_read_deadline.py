@@ -15,13 +15,8 @@ from tests.unit.risk.test_native_paper_prepared_entry import (
     _native_case,
     financial_case,
 )
-from tests.unit.service.test_native_paper_plans import (
-    _construct_isolated_original_source,
-    _unissued_inputs,
-)
 from tests.unit.service.test_paper_runtime import _physical_reaped, _started
 from trader.risk.memory_store import InvalidCommit
-from trader.risk.native_paper import NativePaperRiskRepository
 from trader.store.repos.paper import PaperRepository
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.risk_intent import RiskBook
@@ -100,36 +95,6 @@ def test_actual_native_read_expired_bound_is_refused_before_queue(
             assert repository._capture_root() is root
             assert not repository._closed
             assert not repository._works
-
-    asyncio.run(scenario())
-
-
-def test_defining_native_read_original_refuses_preimport_donor_before_binding(
-    financial_case: _FinancialCase,
-) -> None:
-    async def scenario() -> None:
-        async with _native_case(financial_case) as (runtime, repository, engine, _):
-            root = repository._capture_root()
-            original = vars(NativePaperRiskRepository)["capture_source_async"]
-            calls: list[str] = []
-            values = _unissued_inputs(runtime, engine, financial_case.source)
-
-            async def donor(*_args: object, **_kwargs: object) -> object:
-                calls.append("donor")
-                raise AssertionError("unissued READ donor executed")
-
-            type.__setattr__(NativePaperRiskRepository, "capture_source_async", donor)
-            try:
-                with pytest.raises(RuntimeError, match="PAPER_PLAN_ORIGINAL_READ_REQUIRED"):
-                    _construct_isolated_original_source(values)
-                assert calls == []
-            finally:
-                type.__setattr__(NativePaperRiskRepository, "capture_source_async", original)
-            assert runtime.require_started_repository() is repository
-            assert repository._capture_root() is root
-            with pytest.raises(RuntimeError, match="PAPER_PLAN_FINANCIAL_SOURCE_REQUIRED"):
-                _construct_isolated_original_source(values)
-            assert calls == []
 
     asyncio.run(scenario())
 

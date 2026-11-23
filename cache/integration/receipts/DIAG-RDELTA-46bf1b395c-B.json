@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/cline-par-46bf1b395c",
+ "label": "DIAG-RDELTA-46bf1b395c-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-RDELTA-46bf1b395c-B",
+  "--",
+  "tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history",
+  "tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side"
+ ],
+ "before": {
+  "utc": "2026-11-23T12:43:56Z",
+  "head": "46bf1b395cec687bdd907cc9aa00dab90e2cbbae",
+  "tree": "cc9c66549ad6335f58cfaf675f6ad9865737c93d",
+  "status_porcelain": [],
+  "tracked_files": 2624,
+  "tracked_index_sha256": "62bc143b0e213377aafab229342e7a031317d29d073031af898b1a5e12f9461c"
+ },
+ "after": {
+  "utc": "2026-11-23T12:46:07Z",
+  "head": "46bf1b395cec687bdd907cc9aa00dab90e2cbbae",
+  "tree": "cc9c66549ad6335f58cfaf675f6ad9865737c93d",
+  "status_porcelain": [],
+  "tracked_files": 2624,
+  "tracked_index_sha256": "62bc143b0e213377aafab229342e7a031317d29d073031af898b1a5e12f9461c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history",
+  "  - failed: tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side",
+  "RED DIAG-RDELTA-46bf1b395c-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

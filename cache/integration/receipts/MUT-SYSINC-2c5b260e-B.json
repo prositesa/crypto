@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/cline-mt-2c5b260e",
+ "label": "MUT-SYSINC-2c5b260e-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "MUT-SYSINC-2c5b260e-B",
+  "--",
+  "tests/unit/store/test_system_incremental_after_own_full.py",
+  "tests/unit/store/test_journal_incremental_after_own_full.py"
+ ],
+ "before": {
+  "utc": "2026-11-23T12:56:38Z",
+  "head": "2c5b260eaf2ddfbef13c25e24037bfe3c2ba1966",
+  "tree": "e2ec7bc9eaee4cebb5267c4f427a343bb3caa7ab",
+  "status_porcelain": [],
+  "tracked_files": 2631,
+  "tracked_index_sha256": "329ffa7b9719f89d71c1c1aaec480930a93c1dd1453e0e2f50b6f5fbc3eae23c"
+ },
+ "after": {
+  "utc": "2026-11-23T12:57:58Z",
+  "head": "2c5b260eaf2ddfbef13c25e24037bfe3c2ba1966",
+  "tree": "e2ec7bc9eaee4cebb5267c4f427a343bb3caa7ab",
+  "status_porcelain": [],
+  "tracked_files": 2631,
+  "tracked_index_sha256": "329ffa7b9719f89d71c1c1aaec480930a93c1dd1453e0e2f50b6f5fbc3eae23c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/store/test_system_incremental_after_own_full.py::test_the_system_publish_extends_its_verified_prefix_only_after_its_own_full",
+  "  - failed: tests/unit/store/test_system_incremental_after_own_full.py::test_the_extension_follows_the_full_and_precedes_the_post_commit_sync",
+  "RED MUT-SYSINC-2c5b260e-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

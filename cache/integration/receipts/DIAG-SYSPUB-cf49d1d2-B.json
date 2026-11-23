@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/cline-dg-cf49d1d2",
+ "label": "DIAG-SYSPUB-cf49d1d2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-SYSPUB-cf49d1d2-B",
+  "--",
+  "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt"
+ ],
+ "before": {
+  "utc": "2026-11-23T12:51:00Z",
+  "head": "cf49d1d2e9721fffa1f68b9dd3c63ef60013318f",
+  "tree": "5360c90971f64bb8c21b4631b21c74b22bfe3015",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "085e4692698e169d0b4a632bd62ffcad7c1697a6d6d3044ff9732204efffa6b1"
+ },
+ "after": {
+  "utc": "2026-11-23T12:53:42Z",
+  "head": "cf49d1d2e9721fffa1f68b9dd3c63ef60013318f",
+  "tree": "5360c90971f64bb8c21b4631b21c74b22bfe3015",
+  "status_porcelain": [],
+  "tracked_files": 2630,
+  "tracked_index_sha256": "085e4692698e169d0b4a632bd62ffcad7c1697a6d6d3044ff9732204efffa6b1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[worker]",
+  "  - failed: tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[operation]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+  "RED DIAG-SYSPUB-cf49d1d2-B: pytest-B: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

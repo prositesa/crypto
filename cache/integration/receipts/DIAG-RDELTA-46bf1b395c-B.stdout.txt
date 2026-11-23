@@ -1,0 +1,95 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_decision_work_and_row_bytes_do_not_grow_with_the_history _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_decision_work_and_row_byt0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b05157fd810>
+
+    def test_decision_work_and_row_bytes_do_not_grow_with_the_history(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Every decision leaves one more retained H1 tombstone (its approval is revoked)."""
+        with handoff_rig(tmp_path) as current:
+            profiles: list[tuple[bool, dict[str, int], int, int]] = []
+            debts: list[tuple[int, int]] = []
+            with _counting(monkeypatch) as (counts, hashed, debt):
+                for number in range(HISTORY):
+                    published = len(_rows(current))
+                    payloads = len(_ledger_payloads(current))
+                    counts.clear()
+                    hashed.clear()
+                    debt.clear()
+                    answer = asyncio.run(current.engine.evaluate(_intent(current, number)))
+                    work = dict(counts)
+                    rows = _rows(current)[published:]
+                    assert len(rows) == 1  # one decision, one bounded row
+                    profiles.append((answer.approval is not None, work, sum(hashed), len(rows[0][1])))
+                    debts.append((debt["_validate_item"], sum(_ledger_payloads(current)[payloads:])))
+                    _release(current, answer)
+            # Nothing on the decision path re-encodes, re-decodes or re-validates the whole graph.
+            for _, work, _, _ in profiles:
+                assert work.get("decode_state", 0) == 0
+                assert work.get("_encode", 0) == 0
+                assert work.get("encode_root", 0) == 0
+                assert work["_checked_receipt"] == work["_receipt_anchor"] == 2  # owner + Store, once
+>               assert work["prepare_step"] == 2  # owner + Store, once each
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               assert 1 == 2
+
+tests/unit/execution/test_risk_delta.py:208: AssertionError
+----------------------------- Captured stderr call -----------------------------
+DIAGT settle_start 9808724
+DIAGT commit_returned 9809786
+DIAGT settle_start 9809999
+DIAGT commit_returned 9810877
+DIAGT settle_start 9811081
+DIAGT commit_returned 9812003
+DIAGT settle_start 9812199
+DIAGT commit_returned 9813078
+DIAGT settle_start 9813237
+DIAGT commit_returned 9814120
+DIAGT settle_start 9814304
+DIAGT commit_returned 9815139
+_____________ test_tx1_dispatch_step_is_checked_once_on_each_side ______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_tx1_dispatch_step_is_chec0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b05157fe3f0>
+
+    def test_tx1_dispatch_step_is_checked_once_on_each_side(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Owner: decision + dispatch steps; Store: the decision step and the dispatch step, each
+        checked exactly once (the TX1 checkpoint reuses the check ``_entry_final`` made)."""
+        with handoff_rig(tmp_path, requested_leverage=1) as current:
+            entry = publication(current)
+            with _counting(monkeypatch) as (counts, _, _):
+    
+                async def commit() -> tuple[EntryCommitted, dict[str, int]]:
+                    async with current.engine.prepare_entry(current.world.intents[0]) as prepared:
+                        record = dispatch_data(prepared)
+                        counts.clear()
+                        result = entry.commit(prepared, record)
+                        work = dict(counts)
+                        assert isinstance(result, EntryCommitted)
+                        return result, work
+    
+                result, work = asyncio.run(commit())
+            assert result.dispatch is not None
+>           assert work["prepare_step"] == 4
+E           assert 2 == 4
+
+tests/unit/execution/test_risk_delta.py:347: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history
+FAILED tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side
+2 failed in 13.28s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-23T12:44:03.027561+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 157868, "steps": {"snapshot": {"exit": 0, "seconds": 106.3, "tail": "{\"files\": 2625, \"directories\": 203, \"skipped\": 0}", "files": 2625, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history", "kind": "failed", "fingerprint": "96ae4d66791b2348d51cf6fe9f32b7116a049b92108809e1b344a7f78bb81af3", "lines": ["E               assert 1 == 2"]}, {"id": "tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side", "kind": "failed", "fingerprint": "c59743ee539fc6c4b20d3ac450d15367c693c01b92c6249f93260a63757c1b32", "lines": ["E           assert 2 == 4"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history
+  - failed: tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side
+RED DIAG-RDELTA-46bf1b395c-B: pytest-B: 4 finding(s)

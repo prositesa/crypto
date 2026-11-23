@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/cline-base-4b5cf921",
+ "label": "DIAG-BASE4-4b5cf921-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-BASE4-4b5cf921-B",
+  "--",
+  "tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history",
+  "tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_startup_selector_read_runs_in_one_replay_job",
+  "tests/unit/service/test_production_execution_inputs.py::test_service_pending_observation_retains_same_startup_on_cancel_until_release"
+ ],
+ "before": {
+  "utc": "2026-11-23T12:33:40Z",
+  "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+  "tree": "5228c556086b9a1f7aa10b528cb23f19aafc9b9e",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a64211d34c062dc74b9c6d32bf2040724a0ba79e7beb20764611a92a9945c3f7"
+ },
+ "after": {
+  "utc": "2026-11-23T12:36:09Z",
+  "head": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+  "tree": "5228c556086b9a1f7aa10b528cb23f19aafc9b9e",
+  "status_porcelain": [],
+  "tracked_files": 2629,
+  "tracked_index_sha256": "a64211d34c062dc74b9c6d32bf2040724a0ba79e7beb20764611a92a9945c3f7"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history",
+  "  - failed: tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side",
+  "  - failed: tests/unit/service/test_production_execution_inputs.py::test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+  "RED DIAG-BASE4-4b5cf921-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

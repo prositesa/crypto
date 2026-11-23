@@ -10,6 +10,7 @@ backward UTC step must not make an intact journal unreadable.
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, cast
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
 _FORMAT, _ZERO = "control-notes.v1", "0" * 64
 _MAX_PAYLOAD_BYTES = 4096
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}")
+_DIGEST = re.compile(r"[0-9a-f]{64}")
 _HEAD_KEYS = frozenset({"format", "seq", "head", "end", "device", "inode", "capacity", "pending"})
 _ROW_KEYS = frozenset({"seq", "previous", "action", "payload", "actor", "hash"})
 _ACTIONS = frozenset(
@@ -86,6 +88,52 @@ def _stored(data: bytes) -> dict[str, object]:
     return cast("dict[str, object]", value)
 
 
+def _stored_note(
+    line: bytes, row: dict[str, object], index: int, previous: str
+) -> dict[str, object]:
+    """One stored row's link, hash and closed-note checks; its payload when all hold.
+
+    ``_stored`` proved ``line == canonical_bytes(row) + b"\n"``. Once the scalar fields are
+    the closed forms checked here (an action of the closed set, a token actor, a lower-case hex
+    digest, the expected previous digest and an exact int seq), that sorted-key text is exactly
+    ``lead + hash member + payload member + tail``, so the canonical hash body and the canonical
+    payload are slices of those verified bytes instead of two more serialisations (TRAIN7C:
+    three per row were most of the in-deadline decode on the router).
+    """
+    action, actor, digest, payload = row["action"], row["actor"], row["hash"], row["payload"]
+    seq = row["seq"]
+    if (
+        type(seq) is not int
+        or seq != index
+        or row["previous"] != previous
+        or type(action) is not str
+        or action not in _ACTIONS
+        or type(actor) is not str
+        or _TOKEN.fullmatch(actor) is None
+        or type(digest) is not str
+        or _DIGEST.fullmatch(digest) is None
+        or type(payload) is not dict
+    ):
+        raise SinkFailureError("CONTROL_FALLBACK_CHAIN")
+    lead = b'{"action":"%s","actor":"%s",' % (action.encode("ascii"), actor.encode("ascii"))
+    opening = lead + b'"hash":"%s","payload":' % digest.encode("ascii")
+    tail = b',"previous":"%s","seq":%d}' % (previous.encode("ascii"), seq)
+    end = len(line) - len(tail) - 1
+    if not (end > len(opening) and line.startswith(opening) and line[end:] == tail + b"\n"):
+        raise SinkFailureError("CONTROL_FALLBACK_CHAIN")
+    raw = line[len(opening) : end]
+    at = payload.get("at_utc_ns")
+    if (
+        hashlib.sha256(lead + b'"payload":' + raw + tail).hexdigest() != digest
+        or len(raw) > _MAX_PAYLOAD_BYTES
+        or b'"live_authorized"' in raw
+        or type(at) is not int
+        or at < 0
+    ):
+        raise SinkFailureError("CONTROL_FALLBACK_CHAIN")
+    return cast("dict[str, object]", payload)
+
+
 def decode(
     raw: bytes,
     data: bytes,
@@ -108,7 +156,8 @@ def decode(
     ):
         raise SinkFailureError("CONTROL_FALLBACK_CHAIN")
     end = cast("int", head["end"])
-    if not 0 <= end <= len(data) == capacity or any(data[end:]):
+    # Count every padding byte in C without allocating a Python-iterated tail.
+    if not 0 <= end <= len(data) == capacity or data.count(0, end) != len(data) - end:
         raise SinkFailureError("CONTROL_FALLBACK_CHAIN")
     rows: list[ControlRow] = []
     previous = _ZERO
@@ -116,17 +165,8 @@ def decode(
         row = _stored(line)
         if set(row) != _ROW_KEYS:
             raise SinkFailureError("CONTROL_FALLBACK_CHAIN")
-        body = {key: value for key, value in row.items() if key != "hash"}
-        if (
-            type(row["seq"]) is not int
-            or row["seq"] != index
-            or row["previous"] != previous
-            or canonical_sha256(body) != row["hash"]
-            or _closed_note(row["action"], row["payload"], row["actor"]) is None
-        ):
-            raise SinkFailureError("CONTROL_FALLBACK_CHAIN")
-        rows.append((cast("str", row["action"]), cast("dict[str, object]", row["payload"])))
-        previous = row["hash"]
+        rows.append((cast("str", row["action"]), _stored_note(line, row, index, previous)))
+        previous = cast("str", row["hash"])
     if (
         head["seq"] != len(rows)
         or head["head"] != previous

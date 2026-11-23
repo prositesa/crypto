@@ -18,10 +18,12 @@ from typing import cast
 import pytest
 from scripts.linux_uid_peer_fixture import FILESYSTEM_ROOT, start_sender
 
-from trader_safebox import sbx
+from trader_safebox import bootstrap, sbx
 from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.gate.server import Listener, Protected, ProtectError, ServerError
 from trader_safebox.vault.clock import SystemClock
+from trader_safebox.vault.import_legacy import ImportOwner
+from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
 
 CHILD = """
 import sys
@@ -635,3 +637,35 @@ def test_bootstrap_entry_always_uses_unrestored_path_even_when_private_files_exi
     assert sbx.bootstrap_maintenance() == 78
     assert observed == [layout]
     assert census(tmp_path) == before
+
+
+@pytest.mark.parametrize("failure", ["maintenance", "owner-close"])
+def test_retained_import_intake_wipes_both_masters_on_owned_failure(
+    monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    """Key lifetime DATA only; native process guard is deliberately not approval."""
+    current, following = VaultKey(b"Q" * 32), VaultKey(b"R" * 32)
+    intake = KeyIntake(current, following, ())
+    observed: list[ImportOwner] = []
+    monkeypatch.setattr(bootstrap, "_native_process", lambda: None)
+    monkeypatch.setattr(bootstrap, "read_key_intake", lambda _fd: intake)
+    monkeypatch.setattr(sys, "argv", ["bootstrap.py"])
+
+    def fail_maintenance(*, import_owner: ImportOwner) -> int:
+        assert type(import_owner) is ImportOwner
+        observed.append(import_owner)
+        assert not current.is_wiped
+        assert not following.is_wiped
+        raise RuntimeError("public import lifetime DATA failure")
+
+    def fail_close(_owner: ImportOwner) -> None:
+        raise RuntimeError("public import lifetime DATA failure")
+
+    monkeypatch.setattr(sbx, "bootstrap_maintenance", fail_maintenance)
+    if failure == "owner-close":
+        monkeypatch.setattr(ImportOwner, "close", fail_close)
+    with pytest.raises(RuntimeError, match=r"^public import lifetime DATA failure$"):
+        bootstrap.main()
+    assert len(observed) == 1
+    assert current.is_wiped
+    assert following.is_wiped

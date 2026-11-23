@@ -26,21 +26,17 @@ from trader.execution.settings_writes import SettingsVerdict
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.store import core_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
-from trader.sys.service import paper_financial_source, paper_service
+from trader.sys.service import paper_financial_source
 from trader.sys.service.execution_bootstrap import (
     ProductionExecutionBootstrap,
-    _paper_service_operations,
 )
 from trader.sys.service.paper_service import NativePaperService
-from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, SystemClock
-from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
 from trader_domain.risk_state import StateStatus
 from trader_domain.venue_write_binding import WriteOperation
-from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -313,107 +309,6 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
                             assert preview.risk is same_preview.risk
                             assert owner.inputs is None
                 await _restart_same_files(initial, monkeypatch, before_close, machine)
-
-    run_async(scenario())
-
-
-def test_original_child_selector_refuses_foreign_slot_without_adopting_it(tmp_path: Path) -> None:
-    async def scenario() -> None:
-        with loopback_rig() as rig, peer.LoopbackStreams():
-            assert isinstance(rig.clock, SystemClock)
-            peer.serve_rest(rig)
-            async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
-                settings,
-                store,
-                _core,
-            ):
-                owner = ProductionExecutionBootstrap(settings, store)
-                selector = owner.paper_service_selector()
-                assert selector(owner) is None
-                async with actual_unstarted_public_source(rig.clock) as source:
-                    operations = _paper_service_operations()
-                    parts = operations.construct_parts(
-                        settings=source._bundle._settings,
-                        transport=source._bundle._transport,
-                        clock=rig.clock,
-                        budgets=source._bundle._budgets,
-                    )
-                    actual = operations.construct_child(
-                        owner,
-                        settings,
-                        store,
-                        public_source=source,
-                        public_parts=parts,
-                        wiring=owner._public,
-                        keys=(InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),),
-                    )
-                    owner._paper_service = actual
-                    foreign = NativePaperService(
-                        settings,
-                        store,
-                        public_source=source,
-                        public_parts=parts,
-                        wiring=owner._public,
-                        keys=(InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),),
-                    )
-                    try:
-                        # Coherent former mirror/list/role nominees cannot replace issuedchild.
-                        owner._paper_service = foreign
-                        owner._paper_ready_runtime = foreign.runtime
-                        vars(owner)["_paper_select"] = lambda: foreign
-                        vars(owner)["_paper_child_roles"] = ()
-                        assert selector(owner) is actual
-                        with pytest.raises(
-                            RuntimeInputsUnavailableError, match="PAPER_ORIGINAL_CHILD_CHANGED"
-                        ):
-                            owner.paper_service_for_admin()
-                    finally:
-                        owner._paper_service = actual
-                        owner._paper_ready_runtime = None
-                        vars(owner).pop("_paper_select", None)
-                        vars(owner).pop("_paper_child_roles", None)
-                        await foreign.close()
-                        await owner.reap()
-                    assert selector(owner) is actual
-
-    run_async(scenario())
-
-
-@pytest.mark.parametrize("damage", ["selector-alias", "selector-code"])
-def test_original_birth_selector_refuses_mutable_callback_before_delegate(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
-) -> None:
-    async def scenario() -> None:
-        with loopback_rig() as rig:
-            assert isinstance(rig.clock, SystemClock)
-            async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
-                settings,
-                store,
-                _core,
-            ):
-                owner = ProductionExecutionBootstrap(settings, store)
-                selector = owner.paper_service_selector()
-                assert selector(owner) is None
-                calls: list[bool] = []
-                try:
-                    with monkeypatch.context() as mutation:
-                        if damage == "selector-alias":
-
-                            def donor(_parent: object) -> None:
-                                calls.append(True)
-
-                            mutation.setattr(paper_service, "_service_child", donor)
-                        else:
-                            changed = selector.__code__.replace(co_name="donated_selector")
-                            mutation.setattr(selector, "__code__", changed)
-                        with pytest.raises(
-                            ValueError, match="PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED"
-                        ):
-                            owner.paper_service_for_admin()
-                        assert calls == []
-                    assert selector(owner) is None
-                finally:
-                    await owner.reap()
 
     run_async(scenario())
 

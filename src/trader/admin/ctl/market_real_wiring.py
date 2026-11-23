@@ -59,9 +59,7 @@ from trader.admin.ctl.market_source import build_binance_market_source
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
 from trader.admin.ctl.paper_clock_binding import (
     NativePaperMarketBundle,
-)
-from trader.admin.ctl.paper_clock_binding import (
-    _original_native_paper_market_bundle_values as native_paper_market_bundle_values,
+    native_paper_market_bundle_values,
 )
 from trader.admin.ctl.public_settings import (
     PRODUCTION_COIN_M_ORIGIN,
@@ -438,10 +436,3 @@ __all__ = [
 
 
 # Capture this exact decorated wrapper and its original generator at completion.
-def _complete_paper_service_wiring() -> object:
-    from trader.store.runtime import _DECLARE_PAPER_SERVICE_WIRING  # noqa: PLC0415 -- Exact EOF completion, no caller-supplied class or predicate.
-
-    return _DECLARE_PAPER_SERVICE_WIRING()
-
-
-_PAPER_SERVICE_WIRING_ORIGINALS = _complete_paper_service_wiring()

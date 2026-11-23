@@ -843,6 +843,42 @@ def test_mass_local_deletion_is_refused_until_allowed(world: World) -> None:
     assert "cache/keep.txt" in world.state_files()
 
 
+def test_the_mass_deletion_guard_pins_its_threshold() -> None:
+    assert MAX_LOCAL_DELETIONS == 100
+
+
+def test_an_extracted_archive_copy_and_pytest_temp_trees_are_not_mirrored(world: World) -> None:
+    laptop, _ = _synced_pair(world, {"keep.txt": "k\n"})
+    laptop.write(".cache/arch/run/manifest.json", "{}\n")
+    laptop.write(".cache/arch/run/source.zip", b"PK\x05\x06" + bytes(18))
+    laptop.write(".cache/arch/run/source/a.txt", "a\n")
+    laptop.write(".cache/arch/plain/source/b.txt", "b\n")
+    laptop.write(".cache/arch/pt-tmp/t/c.txt", "c\n")
+    text = laptop.sync()
+    state = world.state_files()
+    assert "cache/arch/run/manifest.json" in state
+    assert "cache/arch/run/source/a.txt" not in state
+    assert "cache/arch/plain/source/b.txt" in state
+    assert "cache/arch/pt-tmp/t/c.txt" not in state
+    assert "extracted archive copy" in text
+
+
+def test_retire_propagates_only_the_named_mass_deletion(world: World) -> None:
+    named = {f"many/{number}/source/{number}.txt": f"{number}\n" for number in range(101)}
+    other = {f"other/{number}.txt": f"{number}\n" for number in range(101)}
+    laptop, _ = _synced_pair(world, {**named, **other, "keep.txt": "k\n"})
+    shutil.rmtree(laptop.cache("many"))
+    shutil.rmtree(laptop.cache("other"))
+    text = laptop.sync("--retire", "cache/many/*/source/*")
+    state = world.state_files()
+    assert "retired 101 local deletions named by --retire" in text
+    assert "refused 101 local deletions" in text
+    assert "cache/many/0/source/0.txt" not in state
+    assert "cache/many/100/source/100.txt" not in state
+    assert "cache/other/0.txt" in state
+    assert "cache/keep.txt" in state
+
+
 def test_concurrent_pushes_are_retried_and_merge_both(world: World) -> None:
     laptop, cloud = _synced_pair(world, {"shared.txt": "0\n"})
     laptop.write(".cache/from-laptop.txt", "L\n")

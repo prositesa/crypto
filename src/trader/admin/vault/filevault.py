@@ -1620,7 +1620,128 @@ def _perform_reinitialization(ctx: _OwnerContext) -> None:
     ctx.result.backup = _link_current_backup(ctx, 1)
 
 
+def _source_image(ctx: _OwnerContext, fd: int, *, single: bool) -> bytes:
+    """Copy one private native primary; borrowed metadata is never import authority."""
+    before = os.fstat(fd)
+    if (
+        not _file_ok(before, ctx.config.uid)
+        or not 0 < before.st_size <= MAX_FILE_BYTES
+        or (single and before.st_nlink != 1)
+        or _snapshot(before)
+        != _snapshot(os.stat("vault.tv1", dir_fd=ctx.parent, follow_symlinks=False))
+    ):
+        raise _OwnerRefusalError("PERMISSIONS")
+    chunks: list[bytes] = []
+    offset = 0
+    while offset < before.st_size:
+        chunk = os.pread(fd, before.st_size - offset, offset)
+        if not chunk:
+            raise _OwnerRefusalError("STORAGE")
+        chunks.append(chunk)
+        offset += len(chunk)
+    if _snapshot(before) != _snapshot(os.fstat(fd)) or _snapshot(before) != _snapshot(
+        os.stat("vault.tv1", dir_fd=ctx.parent, follow_symlinks=False)
+    ):
+        raise _OwnerRefusalError("CORRUPT")
+    return b"".join(chunks)
+
+
+def _check_source_records(ctx: _OwnerContext, data: bytes) -> _Opened:
+    reason, opened = _authenticate(data, _key_candidates(ctx.config.keys), ctx.config.namespace)
+    if opened is None:
+        raise _OwnerRefusalError(_intake_reason(ctx.config.keys) if reason == "MISSING" else reason)
+    for record in opened[1].entries:
+        value = open_entry_record(opened[2], ctx.config.namespace, record)
+        try:
+            pass  # ALL authentication, with no plaintext staging or returned value.
+        finally:
+            value.wipe()
+    return opened
+
+
+def _detach_source_at(parent: int, old: int, data: bytes, token: str, uid: int) -> _ReplaceOutcome:
+    """Private same-image publication: no previous/backup/format mutation.
+
+    Only the locked owner above supplies native identity and authenticated bytes.
+    A returned fsync is not a physical-power durability guarantee. Uncertain
+    creation/replacement/cleanup never permits rollback, sweeping or retry.
+    """
+    attempt = _WriteAttempt()
+    unwinding = False
+    try:
+        try:
+            if not _write_shape(parent, old, data, token, uid) or not _write_preflight(
+                parent, old, uid
+            ):
+                attempt.reason = "PERMISSIONS"
+            else:
+                name = f".vault.tv1.{token}.tmp"
+                fd = _create_write_tmp(parent, name, uid, attempt)
+                if fd is not None and _write_all(fd, data):
+                    _w_fsync(fd)
+                    _close_write_tmp(fd, attempt)
+                    if (
+                        not _write_named_file(parent, name, attempt.names[name], uid)
+                        or _w_stat(name, dir_fd=parent, follow_symlinks=False).st_nlink != 1
+                        or not _write_preflight(parent, old, uid)
+                    ):
+                        attempt.reason = "PERMISSIONS"
+                    else:
+                        attempt.primary = "ATTEMPTED_UNKNOWN"
+                        _w_replace(name, "vault.tv1", src_dir_fd=parent, dst_dir_fd=parent)
+                        attempt.primary = "REPLACE_RETURNED"
+                        _w_fsync(parent)
+                        attempt.barrier = "PRIMARY_FSYNC_RETURNED"
+                        attempt.reason = "OK"
+        except OSError as error:
+            attempt.reason = _write_os_reason(error)
+        except Exception:  # noqa: BLE001 -- Closed native facts, never bytes/error text.
+            attempt.reason = "STORAGE"
+    except BaseException:
+        unwinding = True
+        raise
+    finally:
+        _cleanup_write_at(parent, attempt, unwinding=unwinding)
+        del parent, old, data, token, uid
+    return _ReplaceOutcome(
+        attempt.primary,
+        attempt.previous,
+        attempt.barrier,
+        attempt.cleanup_failed,
+        attempt.reason,
+        attempt.possible_orphan,
+    )
+
+
+def _prepare_sbox_source(ctx: _OwnerContext) -> None:
+    opened = _load_owner_current(ctx, "prepare-sbox-source")
+    if opened is None or ctx.old is None:
+        raise _OwnerRefusalError("UNAVAILABLE")
+    data = _source_image(ctx, ctx.old, single=False)
+    checked = _check_source_records(ctx, data)
+    ctx.result.generation = checked[0].generation
+    if os.fstat(ctx.old).st_nlink == 1:
+        ctx.result.reason = "OK"
+        return
+    outcome = _detach_source_at(ctx.parent, ctx.old, data, _checked_token(), ctx.config.uid)
+    _apply_outcome(ctx.result, outcome)
+    if ctx.result.reason != "OK":
+        return
+    current, descriptor = _read_named(ctx, ctx.parent, "vault.tv1")
+    observed = _source_image(ctx, descriptor, single=True)
+    verified = _check_source_records(ctx, observed)
+    if (
+        observed != data
+        or current[0].generation != checked[0].generation
+        or verified[0].generation != checked[0].generation
+    ):
+        raise _OwnerRefusalError("CORRUPT")
+
+
 def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
+    if operation.kind == "prepare-sbox-source":
+        _prepare_sbox_source(ctx)
+        return
     if operation.kind == "reinitialize":
         _perform_reinitialization(ctx)
         return
@@ -1958,6 +2079,18 @@ class FileVault:
         if result.backup is None:
             raise VaultStorageError
         return result.backup
+
+    def prepare_sbox_source(self) -> CommitReceipt:
+        """Detach only the private primary hardlink using unchanged ciphertext.
+
+        Root owns actual quiescence and the durable migration hold. This result
+        is local DATA, never future shared-source custody, initialization or
+        signing authority. Any subsequent ordinary write may hardlink it again.
+        """
+        result = _run_owner(self._config, _Operation("prepare-sbox-source"))
+        del self
+        result = _finish_owner(result)
+        return CommitReceipt(result.generation, result.changed)
 
     def restore(self, source: BackupSelector) -> CommitReceipt:
         if type(source) is not BackupSelector:

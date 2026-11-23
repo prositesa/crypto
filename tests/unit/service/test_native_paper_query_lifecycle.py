@@ -633,52 +633,6 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
     asyncio.run(scenario())
 
 
-def test_query_cold_import_preserves_original_runtime_metadata_and_rejects_boot_role_donation() -> (
-    None
-):
-    """A fresh Linux process exercises defining EOFs, no Runtime is fabricated."""
-    source_root = Path(inspect.getfile(PaperRepository)).parents[3]
-    code = """
-import sys
-sys.path.insert(0, sys.argv[1])
-from trader.risk import native_paper as native
-from trader.risk.memory_store import InvalidCommit
-from trader.sys.service import paper_runtime as runtime
-from trader.sys.service.paper_primary_effects import NativePaperPrimaryReceiver
-from trader.sys.service import paper_financial_source as source
-metadata = runtime._NATIVE_PAPER_PREPARATION_METADATA
-metadata.check()
-assert NativePaperPrimaryReceiver is source.NativePaperPrimaryReceiver
-assert metadata.query_boot is runtime._NATIVE_QUERY_BOOT_ROLES
-assert metadata.system_worker is not None
-assert native._operating_runtime_operations()[0] is type(metadata)
-getter = runtime._REQUIRE_NATIVE_QUERY_BOOT
-defaults = getter.__defaults__
-getter.__defaults__ = (object(),)
-try:
-    try:
-        metadata.check()
-    except InvalidCommit:
-        pass
-    else:
-        raise AssertionError('copied/donated boot role defaults were trusted')
-finally:
-    getter.__defaults__ = defaults
-metadata.check()
-assert native._operating_runtime_operations()[0] is type(metadata)
-print('COLD_QUERY_METADATA_OK')
-"""
-    completed = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", code, str(source_root)],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    assert completed.returncode == 0, completed.stderr
-    assert completed.stdout.strip() == "COLD_QUERY_METADATA_OK"
-
-
 def _query_registry_cells() -> tuple[CellType, ...]:
     methods = (
         native_paper.NativePaperRiskRepository.commit_primary_query_async,

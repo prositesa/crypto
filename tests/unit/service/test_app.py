@@ -568,6 +568,87 @@ def test_heartbeat_directory_permission_change_refuses_before_replacing_record(
     assert (tmp_path / "core.alive").read_bytes() == original
 
 
+@pytest.mark.parametrize("failure", [None, "factory", "start"])
+def test_brain_component_lifetime_failure_isolated_from_actual_l8_ports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str | None
+) -> None:
+    settings = settings_at(tmp_path)
+    events: list[str] = []
+    ports = make_ports(events)
+    stop = asyncio.Event()
+    snapshots: list[CoreHealth] = []
+    original = app.Heartbeat.write
+
+    class Component:
+        async def start(self) -> None:
+            events.append("brain.start")
+            if failure == "start":
+                raise RuntimeError("foreign-private-detail")
+
+        async def close(self) -> None:
+            events.append("brain.close")
+
+    expected_settings = settings
+
+    def factory(settings: Settings, clock: Clock, log: brain.BrainLog) -> Component:
+        assert settings is expected_settings
+        assert clock is ports.clock
+        assert log is ports.log
+        events.append("brain.factory")
+        if failure == "factory":
+            raise RuntimeError("foreign-private-detail")
+        return Component()
+
+    def write(beat: app.Heartbeat, health: CoreHealth) -> None:
+        original(beat, health)
+        snapshots.append(health)
+        stop.set()
+
+    output = io.StringIO()
+    selected = replace(ports, brain_factory=factory, log=app.JsonLog(output))
+    ports = selected
+    monkeypatch.setattr(app.Heartbeat, "write", write)
+    assert asyncio.run(app.run_service(settings, selected, stop=stop)) == 0
+    assert snapshots[0].preflight_state == "UNVERIFIED"
+    assert snapshots[0].vault_state == "KEY_MISSING"
+    assert "foreign-private-detail" not in output.getvalue()
+    assert events.index("socket.start") < events.index("brain.factory")
+    if failure != "factory":
+        assert events.index("brain.close") < events.index("socket.close")
+    if failure is not None:
+        assert '"state":"REFUSED"' in output.getvalue()
+
+
+def test_brain_factory_snapshot_uses_registered_caps_and_explicit_models() -> None:
+
+    policy, models = brain.snapshot(build_settings(valid_bootstrap(), ()))
+    assert not policy.enabled
+    assert models == {}
+    assert policy.budget(ProviderId.AGY_CLI).max_calls_week == 1050
+    assert policy.budget(ProviderId.GROK_CLI).max_calls_week == 300
+    assert policy.budget(ProviderId.OLLAMA).max_calls_week is None
+
+
+def test_brain_factory_refuses_missing_native_group_without_journal_creation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+
+    monkeypatch.setattr(os, "geteuid", lambda: 1001)
+
+    def missing(_name: str) -> object:
+        raise KeyError("brainrun")
+
+    monkeypatch.setattr(grp, "getgrnam", missing)
+    with pytest.raises(RuntimeError, match="NATIVE_BRAINRUN_GROUP_REQUIRED"):
+        brain._native_group()
+
+
+@pytest.mark.parametrize("method", ["estimate", "corrected_utc_ns", "signing_timestamp_ms"])
+def test_fake_runtime_exchange_time_is_explicitly_unavailable(method: str) -> None:
+    with pytest.raises(ClockOffsetUnavailableError):
+        getattr(UnavailableExchangeTime(), method)()
+
+
 def test_cancelled_resource_close_retains_actual_store_until_native_callback_and_reap(
     tmp_path: Path,
 ) -> None:
@@ -1004,87 +1085,6 @@ def test_actual_service_factory_binds_native_primary_data_before_exposure_and_re
     # Actual App/API wiring is exercised, but the registry/rates/profile/live
     # admission deliberately remain missing and never become default-ready.
     assert not engines[0]._submitted
-
-
-@pytest.mark.parametrize("failure", [None, "factory", "start"])
-def test_brain_component_lifetime_failure_isolated_from_actual_l8_ports(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str | None
-) -> None:
-    settings = settings_at(tmp_path)
-    events: list[str] = []
-    ports = make_ports(events)
-    stop = asyncio.Event()
-    snapshots: list[CoreHealth] = []
-    original = app.Heartbeat.write
-
-    class Component:
-        async def start(self) -> None:
-            events.append("brain.start")
-            if failure == "start":
-                raise RuntimeError("foreign-private-detail")
-
-        async def close(self) -> None:
-            events.append("brain.close")
-
-    expected_settings = settings
-
-    def factory(settings: Settings, clock: Clock, log: brain.BrainLog) -> Component:
-        assert settings is expected_settings
-        assert clock is ports.clock
-        assert log is ports.log
-        events.append("brain.factory")
-        if failure == "factory":
-            raise RuntimeError("foreign-private-detail")
-        return Component()
-
-    def write(beat: app.Heartbeat, health: CoreHealth) -> None:
-        original(beat, health)
-        snapshots.append(health)
-        stop.set()
-
-    output = io.StringIO()
-    selected = replace(ports, brain_factory=factory, log=app.JsonLog(output))
-    ports = selected
-    monkeypatch.setattr(app.Heartbeat, "write", write)
-    assert asyncio.run(app.run_service(settings, selected, stop=stop)) == 0
-    assert snapshots[0].preflight_state == "UNVERIFIED"
-    assert snapshots[0].vault_state == "KEY_MISSING"
-    assert "foreign-private-detail" not in output.getvalue()
-    assert events.index("socket.start") < events.index("brain.factory")
-    if failure != "factory":
-        assert events.index("brain.close") < events.index("socket.close")
-    if failure is not None:
-        assert '"state":"REFUSED"' in output.getvalue()
-
-
-def test_brain_factory_snapshot_uses_registered_caps_and_explicit_models() -> None:
-
-    policy, models = brain.snapshot(build_settings(valid_bootstrap(), ()))
-    assert not policy.enabled
-    assert models == {}
-    assert policy.budget(ProviderId.AGY_CLI).max_calls_week == 1050
-    assert policy.budget(ProviderId.GROK_CLI).max_calls_week == 300
-    assert policy.budget(ProviderId.OLLAMA).max_calls_week is None
-
-
-def test_brain_factory_refuses_missing_native_group_without_journal_creation(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-
-    monkeypatch.setattr(os, "geteuid", lambda: 1001)
-
-    def missing(_name: str) -> object:
-        raise KeyError("brainrun")
-
-    monkeypatch.setattr(grp, "getgrnam", missing)
-    with pytest.raises(RuntimeError, match="NATIVE_BRAINRUN_GROUP_REQUIRED"):
-        brain._native_group()
-
-
-@pytest.mark.parametrize("method", ["estimate", "corrected_utc_ns", "signing_timestamp_ms"])
-def test_fake_runtime_exchange_time_is_explicitly_unavailable(method: str) -> None:
-    with pytest.raises(ClockOffsetUnavailableError):
-        getattr(UnavailableExchangeTime(), method)()
 
 
 @pytest.mark.skipif(os.name != "posix", reason="native Linux UID broker required")

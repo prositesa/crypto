@@ -101,7 +101,11 @@ def test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_s
         api.handle(1002, LiveStatusRequest(v=1, request_id="data", verb="live.status"))
     )
     assert isinstance(reply, ReadReply)
-    assert dict(reply.rows[0]) == {"live_authorized": False, "stop_live": False, "emergency": False}
+    assert dict(reply.rows[0]) == {
+        "live_authorized": False,
+        "stop_live_this_process": False,
+        "emergency_this_process": False,
+    }
     ej = owner.emergency
 
     async def case() -> None:

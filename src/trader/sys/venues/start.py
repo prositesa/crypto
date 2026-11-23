@@ -35,6 +35,16 @@ other venue (line 1642):
   scopes not yet RESTORED, never one that is (a restore commits a transition over the live
   RiskState).
 
+A registry is started only once it is FINALIZED (``VenueRegistry.finalize``; one built from
+bundles is FINALIZED at construction) and not closed. A venue FAILED at finalize (Root/UID
+2026-11-07 09:24: its genuine lanes or Guard could not be built) has no lane: before S0 it gets
+one UNKNOWN record (``FINALIZE:<fault>``, plus ``:UNSEEDED=<books>`` for its declared books that
+have no reconciled account) and HALTED for each of its declared books, it is never read,
+protected or cancelled here (no protective actor exists for it in this process: its resting
+exchange-side protection stays as placed), its account port keeps serving the seed of each seeded
+book in full (MV-0; an unseeded book answers None, so its exposure is not counted: the reason
+says so), and every other venue runs its own lane exactly as before.
+
 Nothing here sets live authority (``live_venues`` only says which venues a durable
 LiveAuthorization may resume on, judged once when ``run`` ends: a venue that clears UNKNOWN later
 is never added, so its LIVE resume is the service's and the VenueSupervisor's (MV22) to judge);
@@ -66,7 +76,13 @@ from trader.recon.recovery import (
     StartStep,
 )
 from trader.recon.repairs import RepairExecutor, RepairOutcome, working_entries
-from trader.sys.venues.registry import LaneRead, StartLane, VenueBundle, VenueRegistry
+from trader.sys.venues.registry import (
+    LaneRead,
+    RegistryPhase,
+    StartLane,
+    VenueBundle,
+    VenueRegistry,
+)
 from trader_domain.clock import Clock
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
@@ -194,6 +210,12 @@ class VenueStart:
     def __init__(self, registry: VenueRegistry, ports: VenueStartPorts) -> None:
         if type(registry) is not VenueRegistry or type(ports) is not VenueStartPorts:
             raise ValueError("VENUE_START_REFUSED")
+        # Lanes and Guard exist only once the registry is FINALIZED (a staged registry has none),
+        # and a closed registry's venue I/O is gone.
+        if registry.phase is not RegistryPhase.FINALIZED:
+            raise ValueError("VENUE_START_REGISTRY_NOT_FINALIZED")
+        if registry.closed:
+            raise ValueError("VENUE_START_REGISTRY_CLOSED")
         # P5 7.6 S9: a durable book stays UNRESTORED until its restore ran, so a durable lane
         # without its venue restore, or a durable book without its aggregate restore, is a
         # wiring fault refused here (it would otherwise never be restored).
@@ -240,6 +262,22 @@ class VenueStart:
         self.report.reasons.append(f"{venue.value}:UNKNOWN:{reason}")
         self._record(venue, StartMark.UNKNOWN, reason)
 
+    def _record_failures(self) -> None:
+        """Before S0: each venue FAILED at finalize (``VenueBuildState.FAILED``), in ``VenueId``
+        order, is UNKNOWN with reason ``FINALIZE:<fault>`` (``:UNSEEDED=<books>`` added when a
+        declared book has no reconciled account: its exposure is not counted) and HALTED for each
+        declared book (no reconciliation and no protective actor exists for it in this
+        process)."""
+        finalization = self._registry.finalization
+        if finalization is None:  # VenueStart takes a FINALIZED registry only
+            return
+        for venue, failure in finalization.failed.items():
+            unseeded = ",".join(book.value for book in failure.unseeded)
+            reason = f"FINALIZE:{failure.fault.value}"
+            self._mark_unknown(venue, f"{reason}:UNSEEDED={unseeded}" if unseeded else reason)
+            for book in self._registry.books(venue):
+                self.report.states[(book, venue)] = StartState.HALTED
+
     # --- the run -----------------------------------------------------------------------------
 
     async def _bounded[T](self, step: StartStep, venue: VenueId, work: Awaitable[T]) -> T | None:
@@ -259,6 +297,7 @@ class VenueStart:
             raise RuntimeError("VENUE_START_RUNS_ONCE")
         self._ran = True
         report, registry = self.report, self._registry
+        self._record_failures()
         keyless_only = await self._global_steps()
         if keyless_only is None:
             return report
@@ -302,6 +341,8 @@ class VenueStart:
             report.reasons.append(f"S0:{gate.value}")
             return None
         keyless_only = box.state is not SafeBoxState.READY
+        for venue in registry.venues:  # a venue FAILED at finalize has no lane: an empty row
+            self._active[venue] = ()
         for bundle in bundles:
             self._active[bundle.venue] = tuple(
                 (book, bundle.lanes[book])

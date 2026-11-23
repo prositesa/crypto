@@ -107,7 +107,7 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "supervisor_image.py",
         "wrappers.sh",
         "health.sh",
-        "bootstrap.toml",
+        "bootstrap.example.toml",
         "brain_spawn_helper.py",
         "brain_root_policy.py",
         "brain_account_homes.py",
@@ -119,14 +119,20 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "safe-box-wheels/",
         "safe-box-wheels/*.whl",
         "safe-box-wheels/safebox.lock",
+        "core-builder-subsets.json",
+        "sbox-bootstrap/",
+        "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
+        "sbox-bootstrap/source.json",
     }
+    assert "sbox-bootstrap/*" in ignore
     wheel_copies = [
         shlex.split(line)
         for line in docker.splitlines()
         if line.startswith("COPY ") and "safe-box-wheels/" in line
     ]
     assert wheel_copies == [
-        ["COPY", "--chmod=0444", "safe-box-wheels/*.whl", "/opt/wheels/safebox/"]
+        ["COPY", "--chmod=0444", "safe-box-wheels/*.whl", "/opt/wheels/safebox/"],
+        ["COPY", "--chmod=0444", "safe-box-wheels/safebox.lock", "/opt/wheels/safebox.lock"],
     ]
     assert (
         hashlib.sha256((DEPLOY / "profile.sh").read_bytes()).hexdigest()
@@ -207,11 +213,22 @@ def test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean(
     expected: bytes | None,
 ) -> None:
     entry = source("entrypoint.sh")
-    top = entry[: entry.index("# trader-vps entrypoint")]
+    # Synthetic fd3 transport DATA does not initialize a native role or IMAGE.
+    key_copy = (
+        "\nunset _trader_current _trader_next\n"
+        "_trader_current=${TRADER_VAULT_KEY-}\n"
+        "_trader_next=${TRADER_VAULT_KEY_NEXT-}\n"
+        "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
+    )
+    assert entry.count(key_copy) == 1
+    start = entry.index(key_copy)
+    top = entry[start : start + len(key_copy)]
     begin = entry.index("for key_slot in current next; do")
     sanitize = entry[begin : entry.index("unset candidate", begin) + len("unset candidate")]
-    first = entry.index("current=${_trader_current}\n")
-    payload = entry[first : entry.index("VAULT_PAYLOAD\n", first) + len("VAULT_PAYLOAD\n")]
+    payload_boundary = "\ncurrent=${_trader_current}\nnext=${_trader_next}\nVAULT_PAYLOAD\n"
+    assert entry.count(payload_boundary) == 1
+    first = entry.index(payload_boundary) + 1
+    payload = entry[first : first + len(payload_boundary) - 1]
     program = """
 import hashlib, json, os, stat
 data = bytearray()

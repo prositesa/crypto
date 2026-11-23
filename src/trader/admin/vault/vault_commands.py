@@ -119,6 +119,12 @@ def _rotate(context: CommandContext, arguments: Sequence[str]) -> int:
 
 
 def _backup(context: CommandContext, arguments: Sequence[str]) -> int:
+    if tuple(arguments) == ("--prepare-sbox-import",):
+        prepared = _open_vault(context).prepare_sbox_source()
+        context.out.line(
+            f"vault source prepared: generation {prepared.generation}; changed={prepared.committed}"
+        )
+        return EXIT_OK
     if not arguments:
         result = _open_vault(context).backup()
     elif len(arguments) == _EXPORT_WORDS and arguments[0] == "--export":
@@ -177,7 +183,13 @@ def vault_commands() -> tuple[Command, ...]:
         Command("vault", "status", "", "report the actual closed vault state", _status),
         Command("vault", "check", "", "authenticate every entry without showing values", _check),
         Command("vault", "rotate", "", "rotate to the delivered next key", _rotate),
-        Command("vault", "backup", "[--export DIRECTORY]", "copy encrypted vault data", _backup),
+        Command(
+            "vault",
+            "backup",
+            "[--export DIRECTORY|--prepare-sbox-import]",
+            "copy encrypted vault data; explicit private SI9 source preparation",
+            _backup,
+        ),
         Command(
             "vault",
             "restore",

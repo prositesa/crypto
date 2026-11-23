@@ -22,6 +22,7 @@ import socket
 import stat
 import struct
 import sys
+from contextlib import ExitStack, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -1476,3 +1477,738 @@ if __name__ == "__main__":
         json.dumps({"status": "ROOT_MAINTENANCE_FS_ONLY_PASS", "ssh_or_release_accepted": False})
         + "\n"
     )
+
+
+# Real local socket/FD and proc witnesses below run as ordinary Linux UID1000.
+# They do not establish Root0, uid1001 preparation or a deployed private mount.
+def test_source_transport_refuses_and_closes_received_rights(tmp_path: Path) -> None:
+    path = tmp_path / "public-data"
+    path.write_bytes(b"public fixture only")
+    descriptor = os.open(path, os.O_RDONLY)
+    before = {entry.name for entry in Path("/proc/self/fd").iterdir()}
+    try:
+        sender, receiver = socket.socketpair()
+        with sender, receiver:
+            sender.sendmsg(
+                [b'{"verb":"sbox-source-status"}\n'],
+                [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", descriptor))],
+            )
+            during = {entry.name for entry in Path("/proc/self/fd").iterdir()}
+            with pytest.raises(sup.SupervisorError, match="ancillary"):
+                sup._source_control_piece(receiver)
+            assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == during
+        assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == before
+    finally:
+        os.close(descriptor)
+
+
+def test_source_transport_preserves_closed_plain_frame() -> None:
+    frame = b'{"verb":"sbox-source-status"}\n'
+    sender, receiver = socket.socketpair()
+    with sender, receiver:
+        sender.sendall(frame)
+        assert sup._source_control_piece(receiver) == frame
+
+
+def test_source_root_peer_rejects_actual_ordinary_native_uid() -> None:
+    assert os.getuid() == os.geteuid() == 1000
+    sender, receiver = socket.socketpair()
+    with sender, receiver:
+        with pytest.raises(sup.SupervisorError, match="Root"):
+            sup._source_root_peer(receiver)
+        sender.sendall(b"ordinary peer remains data")
+        assert receiver.recv(64) == b"ordinary peer remains data"
+
+
+def test_source_process_reads_actual_self_birth_and_uid_without_foreign_ns_link() -> None:
+    view = sup._ProcCensus()
+    try:
+        birth, identities = sup._source_process(view, os.getpid())
+        assert birth[3] > 0
+        assert identities == (os.getuid(), os.geteuid(), os.geteuid(), os.geteuid())
+        assert birth == sup._source_process(view, os.getpid())[0]
+    finally:
+        view.close()
+
+
+def _root_source_borrower_native_case(directory: Path) -> None:  # noqa: PLR0915 -- One closed native Root lifecycle witness.
+    """Root-only manual driver seam. No keys, real CLI, import or topology approval.
+
+    The driver must provide an isolated /data mount and an empty fixed source category.
+    This uses actual peer credentials and pidfds, never substituted UID/birth observers.
+    """
+    from deploy.router import supervisor_image as image  # noqa: PLC0415 -- Root-only fixed producer.
+
+    assert os.getresuid() == (0, 0, 0)
+    directory.mkdir(mode=0o700)
+    control = sup.SafeDirectory(directory, 0)
+    source = image._source_directory(cast("image.Kernel", sup))
+    keys = sup.KeyPayload(bytearray(PAYLOAD))
+    owner = None
+    child = None
+    connection = None
+    endpoint = directory / "borrow.sock"
+    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        assert source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400) is None
+        owner = sup.Supervisor.for_maintenance(
+            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/")),
+            clock=sup.NativeClock(),
+            keys=keys,
+            run=control,
+            logs=sup.LogSink.for_unpersisted_output(control, keys, io.StringIO()),
+        )
+        left, right = socket.socketpair()
+        with left, right:
+            missing = owner._source_request(right, "sbox-source-status", 0)
+        assert missing == {
+            "format": "trader.vps.sbox-source.v1",
+            "operation_id": None,
+            "stage": "UNKNOWN_HELD",
+            "generation": None,
+            "accepted": False,
+        }
+        owner.bind_sbox_source(source, None)
+        listener.bind(str(endpoint))
+        listener.listen(1)
+        listener.settimeout(3)
+        child = os.fork()
+        if child == 0:
+            try:
+                listener.close()
+                client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                client.connect(str(endpoint))
+                client.sendall(b"native Root lifecycle only")
+                assert client.recv(1) == b"R"
+                client.close()
+            except (OSError, AssertionError):
+                os._exit(79)
+            os._exit(0)
+        connection, _ = listener.accept()
+        connection.settimeout(3)
+        assert connection.recv(64) == b"native Root lifecycle only"
+        reply = owner._source_request(connection, "core-key-borrow", 0)
+        assert reply == {
+            "format": "trader.vps.sbox-source.v1",
+            "operation_id": None,
+            "stage": "UNARMED",
+            "generation": None,
+            "accepted": True,
+        }
+        migration = owner._source_migration
+        assert migration is not None
+        assert set(migration.borrowers) == {child}
+        with pytest.raises(sup.SupervisorError, match="physical cleanup unconfirmed"):
+            migration.close()
+        assert set(migration.borrowers) == {child}
+        # No selected Core preparation means no latch, key pipe or child launch.
+        refused = owner._source_request(connection, "sbox-source-prepare", 0)
+        assert refused["accepted"] is False
+        assert source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400) is None
+        connection.sendall(b"R")
+        waited, status = os.waitpid(child, 0)
+        assert waited == child
+        assert status == 0
+        child = None
+        migration.retire_borrowers()
+        assert migration.borrowers == {}
+        migration.close()
+        assert migration.can_close()
+        # A durable old intent is a restart hold, not permission to run preparation again.
+        source.write(
+            "intent.json", b'{"operation_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}', mode=0o400
+        )
+        restored = sup._SourceMigration(owner, source, None)
+        assert restored.status(accepted=True)["stage"] == "UNKNOWN_HELD"
+        assert restored.latched
+        assert restored.begin(0) is True
+        assert restored.run is None
+        assert restored.groups == {}
+        restored.close()
+    finally:
+        if connection is not None:
+            connection.close()
+        listener.close()
+        if child is not None and child > 0:
+            with suppress(ProcessLookupError):
+                os.kill(child, signal.SIGKILL)
+            os.waitpid(child, 0)
+        if owner is not None:
+            owner.close()
+        keys.close()
+        source.close()
+        control.close()
+
+
+def _root_source_unknown_work_native_case(directory: Path) -> None:  # noqa: PLR0915 -- One actual native unknown-work/no-adoption witness.
+    """Root-only isolated driver. Real uid1001 work is refused, never adopted/killed.
+
+    The selected release is public fixture DATA, not an installed-release approval.
+    No preparation child, CLI, vault access or key transport may be reached here.
+    """
+    from deploy.router import supervisor_image as image  # noqa: PLC0415 -- Fixed Root producer.
+
+    assert os.getresuid() == (0, 0, 0)
+    assert os.getppid() > 0  # Supplemental Root helper, never PID1 acceptance.
+    assert sup.image_role_identity(os.getpid())[3] == os.getppid()
+    directory.mkdir(mode=0o700)
+    handles = []
+    keys = sup.KeyPayload(bytearray(PAYLOAD))
+    owner = None
+    child = None
+    reader, writer = os.pipe()
+    try:
+        for name, uid in (("run", 0), ("logs", 0), ("state", 1001), ("heartbeat", 1001)):
+            path = directory / name
+            path.mkdir(mode=0o700)
+            os.chown(path, uid, uid)
+            handles.append(sup.SafeDirectory(path, uid))
+        run, logs, state, heartbeat = handles
+        source = image._source_directory(cast("image.Kernel", sup))
+        handles.append(source)
+        assert source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400) is None
+        core = sup.core_service(directory, directory / "bootstrap.toml", (1004,))
+        owner = sup.Supervisor(
+            (sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/")), core),
+            clock=sup.NativeClock(),
+            keys=keys,
+            run=run,
+            logs=sup.LogSink(logs, keys, io.StringIO()),
+            state=state,
+            heartbeat=heartbeat,
+            build_utc_ns=0,
+            watchdog_poll_s=2,
+        )
+        preparation = image.wrapper_command(
+            cast("image.Kernel", sup),
+            "vault",
+            directory,
+            ("vault", "backup", "--prepare-sbox-import"),
+        )
+        owner.bind_sbox_source(source, preparation)
+        migration = owner._source_migration
+        assert migration is not None
+        child = os.fork()
+        if child == 0:
+            try:
+                os.close(reader)
+                os.setgroups([])
+                os.setresgid(1001, 1001, 1001)
+                os.setresuid(1001, 1001, 1001)
+                os.write(writer, b"Q")
+                os.close(writer)
+                signal.pause()
+            except OSError:
+                os._exit(79)
+            os._exit(0)
+        os.close(writer)
+        writer = -1
+        assert os.read(reader, 1) == b"Q"
+        assert migration.begin(sup.NativeClock.mono_ns())
+        intent = source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400)
+        assert intent is not None
+        migration.tick()
+        assert migration.stage == "UNKNOWN_HELD"
+        assert migration.latched
+        assert migration.run is None
+        assert migration.groups == {}
+        assert os.waitpid(child, os.WNOHANG) == (0, 0)
+        assert child not in migration.borrowers
+        assert source.read("started.json", sup.CONTROL_LIMIT, mode=0o400) is None
+        assert source.read("quiesced.json", sup.CONTROL_LIMIT, mode=0o400) is None
+        assert source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400) == intent
+        with pytest.raises(sup.SupervisorError, match="holds product"):
+            owner._source_start_allowed(owner.services["core"])
+        owner._source_start_allowed(owner.services["sshd"])
+        with pytest.raises(sup.SupervisorError, match="restart"):
+            owner.request_restart("core", sup.NativeClock.mono_ns())
+        # A fresh real Root peer cannot borrow after the durable latch.
+        sender, receiver = socket.socketpair()
+        with sender, receiver:
+            before = {entry.name for entry in Path("/proc/self/fd").iterdir()}
+            refused_borrow = owner._source_request(
+                receiver, "core-key-borrow", sup.NativeClock.mono_ns()
+            )
+            assert refused_borrow == migration.status(accepted=False)
+            assert refused_borrow["stage"] == "UNKNOWN_HELD"
+            assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == before
+        assert source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400) == intent
+    finally:
+        if reader >= 0:
+            os.close(reader)
+        if writer >= 0:
+            os.close(writer)
+        if child is not None and child > 0:
+            with suppress(ProcessLookupError):
+                os.kill(child, signal.SIGKILL)
+            os.waitpid(child, 0)
+        if owner is not None:
+            owner.close()
+        keys.close()
+        for handle in reversed(handles):
+            handle.close()
+
+
+def test_source_unknown_retires_owned_native_group_data_but_does_not_assert_reaped(
+    tmp_path: Path,
+) -> None:
+    """Actual ordinary process cleanup only; the state shell is DATA, not Root admission."""
+    group = sup._HelperGroup()
+    run = sup._SourceRun(group)
+    child = None
+    reaped = False
+    try:
+        child = sup._fork_exec(
+            (sys.executable, "-I", "-c", "import os,signal;os.write(1,b'LIVE');signal.pause()"),
+            tmp_path,
+            {"PATH": "/usr/bin:/bin"},
+            None,
+            helper_group=group,
+        )
+        run.child = child
+        assert select.select([child.log_fd], [], [], 3)[0] == [child.log_fd]
+        assert os.read(child.log_fd, 4) == b"LIVE"
+        group.bind()
+        assert group.pidfd is not None
+        assert not sup._source_pidfd_terminal(group.pidfd)
+        # No native constructor is bypassed to obtain permission. This shell exercises
+        # only retirement of the already genuinely owned group created just above.
+        state_data = object.__new__(sup._SourceMigration)
+        state_data.run = run
+        state_data.operation = None
+        state_data.admitted = False
+        state_data.unknown()
+        assert state_data.latched
+        assert state_data.stage == "UNKNOWN_HELD"
+        assert run.closed is False
+        assert run.status is None
+        assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
+        assert group.observe_terminal()
+        waited, status = os.waitpid(child.pid, 0)
+        group.consumed(child.pid)
+        reaped = True
+        assert waited == child.pid
+        assert os.WIFSIGNALED(status)
+        assert os.WTERMSIG(status) == signal.SIGKILL
+        # Physical cleanup is independent evidence; unknown() never fabricated it.
+        assert run.closed is False
+        assert run.status is None
+    finally:
+        if child is not None:
+            if not reaped:
+                group.kill()
+                assert group.pidfd is not None
+                assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
+                assert group.observe_terminal()
+                os.waitpid(child.pid, 0)
+                group.consumed(child.pid)
+            os.close(child.log_fd)
+        group.close()
+
+
+def _root_source_complete_native_case(directory: Path) -> None:  # noqa: PLR0912, PLR0915 -- One whole actual Root/uid1001 retirement and native CLI transaction.
+    """Isolated Root driver only; public fixture, not installed-image/deployment proof.
+
+    Root creates a fresh public encrypted fixture and then assigns that fixture to
+    uid1001. That setup is DATA, not preparation of a user's private Core source.
+    The target uses actual Supervisor-owned processes, native identities, FD3 and CLI.
+    """
+    from deploy.router import supervisor_image as image  # noqa: PLC0415 -- Fixed Root consumer.
+
+    from trader.admin.vault.fileformat import FileKeys, derive  # noqa: PLC0415 -- Public fixture setup only.
+    from trader.admin.vault.filevault import FileVault  # noqa: PLC0415 -- Public fixture setup only.
+    from trader.admin.vault.secret import Secret  # noqa: PLC0415 -- Synthetic record, never a credential.
+    from trader.admin.vault.vault import DEFAULT_NAMESPACE  # noqa: PLC0415 -- Exact existing format.
+    from trader.admin.vault.vaultkey import VaultKey  # noqa: PLC0415 -- Public synthetic token checksum.
+    from trader_domain.clock import SystemClock  # noqa: PLC0415 -- Real fixture crypto owner Clock.
+
+    assert os.getresuid() == (0, 0, 0)
+    assert os.getppid() > 0  # Supplemental Root helper, never PID1 acceptance.
+    assert sup.image_role_identity(os.getpid())[3] == os.getppid()
+    sup.harden_root()
+    vault_path = Path("/data/vault")
+    assert not vault_path.exists()  # Never inspect, adopt or overwrite an existing vault.
+    vault_path.mkdir(mode=0o700)
+    key = VaultKey(b"Q" * 32)
+    try:
+        payload = ("current=" + key.render_text() + "\nnext=\n").encode("ascii")
+        file_keys = FileKeys(derive(key), None, ())
+    finally:
+        key.wipe()
+    fixture = FileVault.create(
+        str(vault_path), file_keys, expected_uid=0, namespace=DEFAULT_NAMESPACE, clock=SystemClock()
+    )
+    with Secret(b"PUBLIC-ROOT-TRANSITION-FIXTURE") as value:
+        fixture.store("public_probe", value)
+    generation = fixture.generation()
+    before = (vault_path / "vault.tv1").read_bytes()
+    assert (vault_path / "vault.tv1").stat().st_nlink > 1
+    history = {
+        entry.relative_to(vault_path).as_posix(): (entry.stat().st_ino, entry.read_bytes())
+        for entry in vault_path.rglob("*")
+        if entry.is_file()
+        and entry.relative_to(vault_path).as_posix() not in {"vault.tv1", "vault.lock"}
+    }
+    # Eligible public-fixture ownership only. No production file or private source is touched.
+    for entry in vault_path.rglob("*"):
+        os.chown(entry, 1001, 1001, follow_symlinks=False)
+    os.chown(vault_path, 1001, 1001)
+    del fixture, file_keys
+    assert not directory.exists()
+    for parent in directory.parents:
+        info = parent.stat()
+        assert info.st_uid == 0
+        assert not info.st_mode & 0o022
+        assert info.st_mode & 0o001  # Driver must provide a traversable public-fixture ancestry.
+    directory.mkdir(mode=0o755)
+    directory.chmod(0o755)  # Only this newly created public DATA leaf, never an ancestor.
+    handles = []
+    keys = sup.KeyPayload(bytearray(payload))
+    owner = None
+    try:
+        for name, uid in (("run", 0), ("logs", 0), ("state", 1001), ("heartbeat", 1001)):
+            path = directory / name
+            path.mkdir(mode=0o700)
+            os.chown(path, uid, uid)
+            handles.append(sup.SafeDirectory(path, uid))
+        run, logs, state, heartbeat = handles
+        source = image._source_directory(cast("image.Kernel", sup))
+        handles.append(source)
+        assert source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400) is None
+        program = (
+            "import os,signal;"
+            "from trader.admin.vault.process_guard import guard_process;guard_process();"
+            "p=os.fork();"
+            "os.write(1,b'OWNED_READY\\n');"
+            "signal.pause()"
+        )
+        core = sup.ServiceSpec("core", (sys.executable, "-I", "-c", program), directory, (1004,))
+        portal = sup.ServiceSpec(
+            "portal",
+            (
+                sys.executable,
+                "-I",
+                "-c",
+                "import os,signal;os.write(1,b'PORTAL_READY');signal.pause()",
+            ),
+            directory,
+        )
+        owner = sup.Supervisor(
+            (sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/")), core, portal),
+            clock=sup.NativeClock(),
+            keys=keys,
+            run=run,
+            logs=sup.LogSink(logs, keys, io.StringIO()),
+            state=state,
+            heartbeat=heartbeat,
+            build_utc_ns=0,
+            watchdog_poll_s=2,
+        )
+        preparation = sup.ServiceSpec(
+            "core",
+            (
+                sys.executable,
+                "-I",
+                "-m",
+                "trader.admin.vault",
+                "--vault-key-fd",
+                "3",
+                "vault",
+                "backup",
+                "--prepare-sbox-import",
+            ),
+            directory,
+            (1004,),
+        )
+        owner.bind_sbox_source(source, preparation)
+        for name in ("core", "portal"):
+            row = owner.services[name]
+            owner.start(row, owner.clock.mono_ns())
+            assert row.child is not None
+            assert select.select([row.child.log_fd], [], [], 3)[0] == [row.child.log_fd]
+            assert os.read(row.child.log_fd, sup.READ_BYTES)
+        original_pids: set[int] = set()
+        for name in ("core", "portal"):
+            child = owner.services[name].child
+            assert child is not None
+            original_pids.add(child.pid)
+        assert len(original_pids) == 2
+        migration = owner._source_migration
+        assert migration is not None
+        left, right = socket.socketpair()
+        with left, right:
+            reply = owner._source_request(right, "sbox-source-prepare", owner.clock.mono_ns())
+        assert reply["accepted"] is True
+        intent = source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400)
+        assert intent is not None
+        assert source.read("started.json", sup.CONTROL_LIMIT, mode=0o400) is None
+        deadline = owner.clock.mono_ns() + sup.APPLICATION_GRACE * NS
+        while migration.stage not in {"PREPARED", "UNKNOWN_HELD"}:
+            now = owner.clock.mono_ns()
+            assert now < deadline
+            owner._reap(now)
+            migration.drain()
+            migration.tick()
+            select.select([], [], [], 0.01)
+        assert migration.stage == "PREPARED"
+        assert migration.generation == generation
+        assert migration.groups == {}
+        assert migration.borrowers == {}
+        assert migration.run is not None
+        assert migration.run.status == 0
+        assert migration.run.closed
+        assert migration.run.eof
+        assert migration.run.child is not None
+        assert migration.run.child.log_fd == -1
+        assert not migration.group_cleanup_unconfirmed
+        assert not migration.borrower_cleanup_unconfirmed
+        assert all(owner.services[name].child is None for name in ("core", "portal"))
+        for pid in original_pids:
+            with pytest.raises(ChildProcessError):
+                os.waitpid(pid, os.WNOHANG)
+        assert sup._source_core_census() == set()
+        assert (vault_path / "vault.tv1").read_bytes() == before
+        assert (vault_path / "vault.tv1").stat().st_nlink == 1
+        assert {
+            entry.relative_to(vault_path).as_posix(): (entry.stat().st_ino, entry.read_bytes())
+            for entry in vault_path.rglob("*")
+            if entry.is_file()
+            and entry.relative_to(vault_path).as_posix() not in {"vault.tv1", "vault.lock"}
+        } == history
+        assert source.read("prepared.json", sup.CONTROL_LIMIT, mode=0o400) is not None
+        pid = migration.run.child.pid
+        operation = migration.operation
+        assert migration.begin(owner.clock.mono_ns())
+        assert migration.run.child.pid == pid
+        assert migration.operation == operation
+        assert source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400) == intent
+        migration.close()
+    finally:
+        try:
+            if owner is not None:
+                try:
+                    owner._abort()
+                finally:
+                    owner.close()
+        finally:
+            keys.close()
+            for handle in reversed(handles):
+                handle.close()
+
+
+@pytest.mark.parametrize("role", ["core", "preparation"])
+def test_source_consumed_close_failure_preserves_reap_truth_and_runtime_callback_data(  # noqa: PLR0915 -- Whole native process/FD-fault retirement oracle.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    role: str,
+) -> None:
+    """Actual owned process/FD fault. DATA state is not native Root admission."""
+    group = sup._HelperGroup()
+    child = None
+    reaped = False
+    retained_fd = None
+    original_close = os.close
+    try:
+        child = sup._fork_exec(
+            (sys.executable, "-I", "-c", "pass"),
+            tmp_path,
+            {"PATH": "/usr/bin:/bin"},
+            None,
+            helper_group=group,
+        )
+        assert group.pidfd is not None
+        assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
+        assert group.observe_terminal()
+        group.capture()
+        assert group.members == {}
+        waited, status = os.waitpid(child.pid, 0)
+        reaped = True
+        assert waited == child.pid
+        assert status == 0
+        retained_fd = group.pidfd
+        assert retained_fd is not None
+        state_data = object.__new__(sup._SourceMigration)
+        state_data.groups = {role: group}
+        state_data.run = sup._SourceRun(group, child) if role == "preparation" else None
+        state_data.operation = None
+        state_data.admitted = False
+        state_data.group_cleanup_unconfirmed = False
+        attempts: list[int] = []
+
+        def fail_owned_close(descriptor: int) -> None:
+            if descriptor == retained_fd:
+                attempts.append(descriptor)
+                raise OSError(errno.EIO, "synthetic owned close failure")
+            original_close(descriptor)
+
+        with monkeypatch.context() as fault:
+            fault.setattr(os, "close", fail_owned_close)
+            assert state_data.consumed(child.pid, status) is (role == "preparation")
+            assert state_data.consumed(child.pid, status) is False
+        assert attempts == [retained_fd]
+        assert state_data.stage == "UNKNOWN_HELD"
+        assert state_data.group_cleanup_unconfirmed
+        assert state_data.groups == {}
+        assert group.pid is None
+        assert vars(group)["pidfd"] is None
+        if role == "preparation":
+            assert state_data.run is not None
+            assert state_data.run.status == status
+            assert state_data.run.closed is False
+        # The deliberately failed close left this exact descriptor open. Only
+        # test cleanup retires it; production kept uncertainty and never retried it.
+        os.fstat(retained_fd)
+    finally:
+        if retained_fd is not None:
+            original_close(retained_fd)
+        if child is not None:
+            if not reaped:
+                group.kill()
+                os.waitpid(child.pid, 0)
+            original_close(child.log_fd)
+        if group.pidfd is not None:
+            group.close()
+
+
+def _observed_runtime_authority_data(row: sup.Runtime) -> tuple[sup.Child | None, int | None]:
+    """Read current fields after a real callback; no static-narrowing assumption."""
+    return row.child, row.kill_at
+
+
+@pytest.mark.parametrize("fault", ["drain", "log-close"])
+def test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick(  # noqa: C901, PLR0915 -- Whole actual waitpid/FD-fault/next-tick schedule.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fault: str,
+) -> None:
+    """Real ordinary process and FD fault; DATA owner is not Root/uid1001 admission."""
+    group = sup._HelperGroup()
+    child = None
+    reaped = False
+    attempts: list[int] = []
+    original_read, original_close = os.read, os.close
+    with ExitStack() as resources:
+        handles = []
+        for name in ("run", "logs", "state", "heartbeat"):
+            path = tmp_path / name
+            path.mkdir(mode=0o700)
+            handle = sup.SafeDirectory(path, os.geteuid())
+            resources.callback(handle.close)
+            handles.append(handle)
+        run, logs, state, heartbeat = handles
+        keys = sup.KeyPayload(bytearray(PAYLOAD))
+        resources.callback(keys.close)
+        sink = sup.LogSink(logs, keys, io.StringIO())
+        resources.callback(sink.close)
+        owner = sup.Supervisor(
+            (
+                sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), tmp_path),
+                sup.core_service(tmp_path, tmp_path / "bootstrap.toml", (1004,)),
+            ),
+            clock=sup.NativeClock(),
+            keys=keys,
+            run=run,
+            logs=sink,
+            state=state,
+            heartbeat=heartbeat,
+            build_utc_ns=0,
+            watchdog_poll_s=2,
+        )
+        resources.callback(owner.selector.close)
+        source_data = object.__new__(sup._SourceMigration)
+        source_data.owner = owner
+        source_data.directory = run
+        source_data.preparation = None
+        source_data.groups = {"core": group}
+        source_data.borrowers = {}
+        source_data.run = None
+        source_data.operation = None
+        source_data.generation = None
+        source_data.stage = "QUIESCING"
+        source_data.latched = True
+        source_data.admitted = False
+        source_data.borrower_cleanup_unconfirmed = False
+        source_data.group_cleanup_unconfirmed = False
+        owner._source_migration = source_data
+        row = owner.services["core"]
+        try:
+            child = sup._fork_exec(
+                (sys.executable, "-I", "-c", "print('PUBLIC_CHILD')"),
+                tmp_path,
+                {"PATH": "/usr/bin:/bin"},
+                None,
+                helper_group=group,
+                track_pidfd=True,
+            )
+            row.child = child
+            row.kill_at = owner.clock.mono_ns()
+            owner.selector.register(child.log_fd, selectors.EVENT_READ, row)
+            assert group.pidfd is not None
+            assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
+            old_pid, log_fd = child.pid, child.log_fd
+            witness_fd = os.dup(group.pidfd)
+            resources.callback(original_close, witness_fd)
+
+            def fail_read(descriptor: int, count: int) -> bytes:
+                if descriptor == log_fd and fault == "drain":
+                    raise OSError(errno.EIO, "synthetic retired log read")
+                return original_read(descriptor, count)
+
+            def fail_close(descriptor: int) -> None:
+                if descriptor == log_fd and fault == "log-close":
+                    attempts.append(descriptor)
+                    raise OSError(errno.EIO, "synthetic retired log close")
+                original_close(descriptor)
+
+            with monkeypatch.context() as failure:
+                failure.setattr(os, "read", fail_read)
+                failure.setattr(os, "close", fail_close)
+                source_data.reap(owner.clock.mono_ns())
+            with pytest.raises(ChildProcessError):
+                os.waitid(os.P_PIDFD, witness_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            reaped = True
+            active, kill_at = _observed_runtime_authority_data(row)
+            assert active is None  # First old-source failure: actual stale numeric authority.
+            assert kill_at is None
+            assert row.cleanup_unconfirmed
+            assert row.retiring_io is not None
+            assert not hasattr(row.retiring_io, "pid")
+            assert row.retiring_io.log_fd == -1
+            assert row.retiring_io.ready_fd is None
+            assert row.retiring_io.pid_fd is None
+            assert source_data.stage == "UNKNOWN_HELD"
+            assert source_data.group_cleanup_unconfirmed
+            assert source_data.groups == {}
+            signals: list[int] = []
+            # Ordinary DATA has no Root launch authority. Defer only unrelated
+            # SSH startup; keep the real next-tick kill-authority branch active.
+            owner.services["sshd"].retry_at = owner.clock.mono_ns() + sup.APPLICATION_GRACE * sup.NS
+            with monkeypatch.context() as observation:
+                observation.setattr(sup, "_signal_group", lambda pid, _signal: signals.append(pid))
+                owner.tick()
+            assert old_pid not in signals
+            assert _observed_runtime_authority_data(row)[0] is None
+            with pytest.raises(sup.SupervisorError, match="cleanup unconfirmed"):
+                owner.close()
+            if fault == "log-close":
+                assert attempts == [log_fd]
+                os.fstat(log_fd)  # The injected failure deliberately never called native close.
+            else:
+                assert attempts == []
+        finally:
+            if child is not None and not reaped:
+                group.kill()
+                assert group.pidfd is not None
+                assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
+                assert group.observe_terminal()
+                os.waitpid(child.pid, 0)
+                group.consumed(child.pid)
+            closed_fault_fd = attempts[0] if attempts else None
+            if closed_fault_fd is not None:
+                original_close(closed_fault_fd)  # Known unclosed injected FD; test cleanup only.
+            if child is not None:
+                for descriptor in (child.log_fd, child.ready_fd, child.pid_fd):
+                    if descriptor is not None and descriptor >= 0 and descriptor != closed_fault_fd:
+                        original_close(descriptor)
+            if group.pidfd is not None:
+                group.close()

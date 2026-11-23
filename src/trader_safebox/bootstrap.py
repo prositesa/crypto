@@ -14,6 +14,8 @@ from contextlib import suppress
 from pathlib import Path
 
 from trader_safebox import sbx
+from trader_safebox.vault.clock import SystemClock
+from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.vaultkey import read_key_intake
 
 _UID = 1010
@@ -57,6 +59,7 @@ def _native_process() -> None:
 
 def main() -> int:
     intake = None
+    owner = None
     owned_fd = True
     try:
         if len(sys.argv) != 1:
@@ -65,17 +68,22 @@ def main() -> int:
         owned_fd = False  # The existing parser owns/closes this exact descriptor on every path.
         intake = read_key_intake(_FD)
         # Missing/malformed keys never authorize normal mode or private state creation.
-        return sbx.bootstrap_maintenance()
+        owner = ImportOwner(intake, SystemClock())
+        return sbx.bootstrap_maintenance(import_owner=owner)
     except (OSError, ValueError):
         return 78
     finally:
-        if intake is not None:
-            for key in (intake.current, intake.next):
-                if key is not None:
-                    key.wipe()
-        if owned_fd:
-            with suppress(OSError):
-                os.close(_FD)
+        try:
+            if owner is not None:
+                owner.close()
+        finally:
+            if intake is not None:
+                for key in (intake.current, intake.next):
+                    if key is not None:
+                        key.wipe()
+            if owned_fd:
+                with suppress(OSError):
+                    os.close(_FD)
 
 
 if __name__ == "__main__":

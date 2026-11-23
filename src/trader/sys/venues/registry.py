@@ -39,15 +39,35 @@ Locks are per (venue_id, symbol) and the book lock stays per BOOK (``VenueLocks`
 
 Nothing here sends, signs, reads a host clock or builds an adapter: the service supplies every
 port in a ``VenueSpec`` and composes the registry at boot (E17).
+
+Two ways to build ONE registry (the same ``VenueRegistry`` type either way):
+
+* ``build_registry`` (every existing caller): per venue its parts, then its lanes and Guard from
+  the service's factories, then the registry; any factory or bundle failure raises globally.
+* Staged (E17, Root/UID 2026-11-07): the genuine Guard and lanes need the Engine, and the Engine
+  needs ``RuntimeInputs`` whose ``VenueSources.account`` is exactly ``account_port(venue)``.
+  ``stage_registry`` makes every connected venue's parts, seeded ``RetainedAccountReader``,
+  ``VenueAccountPort`` and the ``RegistryAccounts`` once (phase STAGED: no lane, no Guard, no
+  bundle); the service builds its Engine over those ports, then calls ``finalize`` ONCE with one
+  finisher per venue, which receives the registry's own ``VenueParts`` and returns the genuine
+  lanes and Guard it built. Finalize never re-creates a part, reader or port. A venue whose
+  finisher is missing, raises or returns something refused stays connected with its parts, seed
+  and port and is UNKNOWN for the process lifetime (``VenueBuildState.FAILED``, Root's condition
+  of 2026-11-07 09:24): its port serves the seed of each SEEDED book in full (MV-0), it never
+  gets a dummy, a placeholder or another venue's lanes, and every other venue keeps its own
+  start. A declared book of a FAILED venue with no seed has no reconciled account in this
+  process: its port answers None (as for any UNKNOWN venue without a seed), and finalize records
+  it in ``VenueFailure.unseeded`` (the start reports it) so that the consumer can gate on it.
 """
 
 import asyncio
 from collections import deque
 from collections.abc import Callable, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from enum import StrEnum
 from types import MappingProxyType
-from typing import Final, Protocol, runtime_checkable
+from typing import Final, Protocol, Self, runtime_checkable
 
 from trader.execution.rate import RateGovernor, VenueRatePolicy
 from trader.recon.account import DEFAULT_MAX_AGE_MS, ReconAccountReader
@@ -539,11 +559,145 @@ _PER_VENUE_PARTS: Final = ("governor", "clock", "accounts", "breaker", "io", "gu
 """The parts of a ``VenueBundle`` that no two venues may share."""
 
 
+# --- the staged construction (E17: the Engine exists between stage and finalize) ---------------
+
+
+class RegistryPhase(StrEnum):
+    """Where one registry stands: ``stage_registry`` makes it STAGED, ``finalize`` passes it
+    through FINALIZING to FINALIZED once; ``VenueRegistry(bundles, locks=...)`` (and so
+    ``build_registry``) is FINALIZED at construction."""
+
+    STAGED = "STAGED"
+    """Parts, readers and ports made; no lane, no Guard; bundles refused."""
+    FINALIZING = "FINALIZING"
+    """Inside ``finalize``; bundles still refused; a second ``finalize`` refused."""
+    FINALIZED = "FINALIZED"
+
+
+class VenueBuildState(StrEnum):
+    """One connected venue's construction: STAGED until the registry is FINALIZED, then READY
+    (its genuine ``VenueBundle`` is installed) or FAILED (no genuine lanes or Guard: UNKNOWN for
+    the process lifetime, its seed counted in full; nothing ever moves it to READY)."""
+
+    STAGED = "STAGED"
+    READY = "READY"
+    FAILED = "FAILED"
+
+
+class FinalizeFault(StrEnum):
+    """Why one venue is FAILED after ``finalize`` (recorded, never raised)."""
+
+    NO_FINISHER = "NO_FINISHER"
+    """No finisher was given for this staged venue."""
+    FINISH_RAISED = "FINISH_RAISED"
+    """The finisher raised an ``Exception``."""
+    FINISH_REFUSED = "FINISH_REFUSED"
+    """It returned something that is not exactly a ``VenueFinished``."""
+    LANES_REFUSED = "LANES_REFUSED"
+    """Lanes not a mapping, empty, a key not a ``RiskBook``, a lane not a ``StartLane``, a lane
+    whose book is not its key or whose venue is not this venue (another venue's plans)."""
+    BOOKS_CHANGED = "BOOKS_CHANGED"
+    """The lanes' books are not exactly the books declared at stage."""
+    GUARD_REFUSED = "GUARD_REFUSED"
+    """The guard is not a ``GuardJobs`` (None, a placeholder of no shape)."""
+    SHARED_PART = "SHARED_PART"
+    """One object (a guard or a lane, either role) was returned for two venues: every venue that
+    would be READY holding it fails."""
+    BUNDLE_REFUSED = "BUNDLE_REFUSED"
+    """Any other refusal of the bundle (unreachable by design: kept so that no refusal is ever
+    mapped to READY)."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class VenueStageSpec:
+    """One CONNECTED venue before its lanes and Guard exist: a ``VenueSpec`` without the lane
+    and Guard factories, plus the books the venue holds (``books``: nonempty; its lanes must
+    cover exactly these; E17 passes ``AccountSeedStore.books``). ``seed`` and ``persist`` are
+    ``AccountSeedStore.load`` and ``AccountSeedStore.persist`` as for ``VenueSpec``."""
+
+    venue: VenueId
+    books: frozenset[RiskBook]
+    rate_policy: VenueRatePolicy
+    budget_factory: WeightBudgetFactory
+    time_source: AsyncTimeSource
+    stream: VenueStream
+    clock_alarm_ms: int | None = None
+    trip_count: int = UNKNOWN_TRIP_COUNT
+    trip_window_s: int = UNKNOWN_TRIP_WINDOW_S
+    seed: Mapping[RiskBook, AccountState] = field(default_factory=dict)
+    persist: Callable[[RiskBook, AccountState], None] | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class VenueFinished:
+    """What one venue's finisher built from the registry's own ``VenueParts``: its genuine
+    lanes (one per declared book) and Guard jobs. A plain carrier: ``finalize`` validates it, so
+    a bad value is that venue's FAILED state, never a raise."""
+
+    lanes: Mapping[RiskBook, StartLane]
+    guard: GuardJobs
+
+
+type VenueFinisher = Callable[[VenueParts], VenueFinished]
+"""One venue's finisher: called once by ``finalize`` with ``registry.parts(venue)``."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class VenueFailure:
+    """One FAILED venue of a finalize. ``error`` is the refusal code, or for FINISH_RAISED the
+    exception's type name only (never its message). ``returned`` is the ``VenueFinished`` the
+    finisher returned and the registry refused, kept for its owner to dispose of (never started,
+    never in a bundle); None when no ``VenueFinished`` was returned. No guard and no lane of a
+    READY venue is ever in a ``returned`` the registry could read (``FinalizeFault.SHARED_PART``);
+    ``lanes`` that is not a readable mapping is never opened, so its contents are unchecked.
+
+    ``unseeded``: the venue's declared books (``RiskBook`` order) with NO reconciled account at
+    the commit. A FAILED venue is never reconciled in this process, so its port answers None for
+    them for the process lifetime and their exposure is not counted anywhere (MV-0 holds for the
+    seeded books only); the start reports them (``FINALIZE:<fault>:UNSEEDED=<books>``)."""
+
+    venue: VenueId
+    fault: FinalizeFault
+    error: str
+    returned: VenueFinished | None
+    unseeded: tuple[RiskBook, ...] = ()
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RegistryFinalization:
+    """The one finalize of a registry: ``ready`` and ``failed`` (both in ``VenueId`` order)
+    partition its connected venues exactly."""
+
+    ready: tuple[VenueId, ...]
+    failed: Mapping[VenueId, VenueFailure]
+
+
+_BUNDLE_FAULTS: Final[Mapping[str, FinalizeFault]] = MappingProxyType(
+    {
+        "VENUE_BUNDLE_REFUSED": FinalizeFault.GUARD_REFUSED,
+        "VENUE_BUNDLE_LANE_REFUSED": FinalizeFault.LANES_REFUSED,
+        "VENUE_BUNDLE_GOVERNOR_SHARED": FinalizeFault.BUNDLE_REFUSED,
+    }
+)
+"""A ``VenueBundle`` refusal inside ``finalize``: every other part is the registry's own and the
+stream was checked at stage, so VENUE_BUNDLE_REFUSED can only be the guard."""
+
+
 class VenueRegistry:
     """Every CONNECTED venue's bundle (MV21), in ``VenueId`` order: the one place engines get
     their per-venue ports from. ``mark_unknown`` and ``clear_unknown`` hold the verdict that a
     venue's reads are failing (the start sequence's; later the VenueSupervisor's, MV22): the
-    venue's account port then serves its last reconciled account (MV-0)."""
+    venue's account port then serves its last reconciled account (MV-0).
+
+    ``VenueRegistry(bundles, locks=...)`` is FINALIZED at construction, every venue READY.
+    ``stage_registry`` makes a STAGED one that ``finalize`` completes once (module docstring).
+    The parts, readers, account ports and ``accounts`` of a registry are made once, in
+    ``_open``, and are the same objects in every phase."""
+
+    _bundles: dict[VenueId, VenueBundle]
+    _failed: dict[VenueId, VenueFailure]
+    _finalization: RegistryFinalization | None
+    _phase: RegistryPhase
 
     def __init__(self, bundles: tuple[VenueBundle, ...], *, locks: VenueLocks) -> None:
         if (
@@ -561,22 +715,75 @@ class VenueRegistry:
         for part in _PER_VENUE_PARTS:
             if len({id(getattr(bundle, part)) for bundle in bundles}) != len(bundles):
                 raise ValueError("VENUE_REGISTRY_SHARED_PART")
+        self._open(
+            parts={
+                bundle.venue: VenueParts(
+                    venue=bundle.venue,
+                    governor=bundle.governor,
+                    clock=bundle.clock,
+                    accounts=bundle.accounts,
+                    breaker=bundle.breaker,
+                    io=bundle.io,
+                    locks=locks,
+                )
+                for bundle in bundles
+            },
+            books={bundle.venue: frozenset(bundle.lanes) for bundle in bundles},
+            streams={bundle.venue: bundle.stream for bundle in bundles},
+            locks=locks,
+        )
+        given = {bundle.venue: bundle for bundle in bundles}
+        self._bundles = {venue: given[venue] for venue in self._parts}
+        self._finalization = RegistryFinalization(
+            ready=tuple(self._bundles), failed=MappingProxyType({})
+        )
+        self._phase = RegistryPhase.FINALIZED
+
+    def _open(
+        self,
+        *,
+        parts: Mapping[VenueId, VenueParts],
+        books: Mapping[VenueId, frozenset[RiskBook]],
+        streams: Mapping[VenueId, VenueStream],
+        locks: VenueLocks,
+    ) -> None:
+        """The one place a registry's parts, account ports and ``accounts`` are made (STAGED:
+        no bundle yet). Nothing assigns them again."""
         order = tuple(VenueId)
-        self._bundles = {
-            bundle.venue: bundle
-            for bundle in sorted(bundles, key=lambda item: order.index(item.venue))
-        }
+        self._parts = {venue: parts[venue] for venue in order if venue in parts}
+        self._books = {venue: books[venue] for venue in self._parts}
+        self._streams = {venue: streams[venue] for venue in self._parts}
         self._locks = locks
         self._unknown: set[VenueId] = set()
         self._ports = {
-            venue: VenueAccountPort(bundle.accounts, self.is_unknown)
-            for venue, bundle in self._bundles.items()
+            venue: VenueAccountPort(made.accounts, self.is_unknown)
+            for venue, made in self._parts.items()
         }
         self._accounts = RegistryAccounts(self._ports)
+        self._bundles = {}
+        self._failed = {}
+        self._finalization = None
+        self._phase = RegistryPhase.STAGED
+        self._closed = False
+
+    @classmethod
+    def _staged(
+        cls,
+        *,
+        parts: Mapping[VenueId, VenueParts],
+        books: Mapping[VenueId, frozenset[RiskBook]],
+        streams: Mapping[VenueId, VenueStream],
+        locks: VenueLocks,
+    ) -> Self:
+        """The STAGED registry of ``stage_registry`` (this module's own constructor)."""
+        registry = cls.__new__(cls)
+        cls._open(registry, parts=parts, books=books, streams=streams, locks=locks)
+        return registry
 
     @property
     def venues(self) -> tuple[VenueId, ...]:
-        return tuple(self._bundles)
+        """Every connected venue (STAGED, READY or FAILED), in ``VenueId`` order."""
+        return tuple(self._parts)
 
     @property
     def locks(self) -> VenueLocks:
@@ -590,17 +797,61 @@ class VenueRegistry:
     def unknown(self) -> frozenset[VenueId]:
         return frozenset(self._unknown)
 
+    @property
+    def phase(self) -> RegistryPhase:
+        return self._phase
+
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
+    @property
+    def finalization(self) -> RegistryFinalization | None:
+        """The one finalize's outcome; None until FINALIZED."""
+        return self._finalization
+
+    def _require_finalized(self) -> None:
+        if self._phase is not RegistryPhase.FINALIZED:
+            raise RuntimeError("VENUE_REGISTRY_NOT_FINALIZED")
+
+    def _connected(self, venue: VenueId) -> None:
+        if venue not in self._parts:
+            raise ValueError("VENUE_NOT_CONNECTED")
+
     def bundles(self) -> tuple[VenueBundle, ...]:
+        """The READY venues' bundles (lanes and Guard exist only once FINALIZED)."""
+        self._require_finalized()
         return tuple(self._bundles.values())
 
     def is_connected(self, venue: VenueId) -> bool:
-        return venue in self._bundles
+        return venue in self._parts
 
     def bundle(self, venue: VenueId) -> VenueBundle:
+        self._require_finalized()
         found = self._bundles.get(venue)
         if found is None:
-            raise ValueError("VENUE_NOT_CONNECTED")
+            raise ValueError(
+                "VENUE_BUNDLE_FAILED" if venue in self._failed else "VENUE_NOT_CONNECTED"
+            )
         return found
+
+    def parts(self, venue: VenueId) -> VenueParts:
+        """The venue's ``VenueParts``: the object its finisher receives, in every phase."""
+        self._connected(venue)
+        return self._parts[venue]
+
+    def books(self, venue: VenueId) -> tuple[RiskBook, ...]:
+        """The venue's books in ``RiskBook`` order: declared at stage (``bundle.books`` of a
+        registry built from bundles)."""
+        self._connected(venue)
+        declared = self._books[venue]
+        return tuple(book for book in RiskBook if book in declared)
+
+    def build_state(self, venue: VenueId) -> VenueBuildState:
+        self._connected(venue)
+        if self._phase is not RegistryPhase.FINALIZED:
+            return VenueBuildState.STAGED
+        return VenueBuildState.FAILED if venue in self._failed else VenueBuildState.READY
 
     def account_port(self, venue: VenueId) -> VenueAccountPort:
         port = self._ports.get(venue)
@@ -609,11 +860,14 @@ class VenueRegistry:
         return port
 
     def mark_unknown(self, venue: VenueId) -> None:
-        self.bundle(venue)
+        self._connected(venue)
         self._unknown.add(venue)
 
     def clear_unknown(self, venue: VenueId) -> None:
-        self.bundle(venue)
+        """A FAILED venue stays UNKNOWN for the process lifetime (it has no reconciliation)."""
+        self._connected(venue)
+        if venue in self._failed:
+            raise RuntimeError("VENUE_REGISTRY_VENUE_FAILED")
         self._unknown.discard(venue)
 
     def is_unknown(self, venue: VenueId) -> bool:
@@ -622,15 +876,215 @@ class VenueRegistry:
     def wall_step(self) -> None:
         """K3: a wall-clock step invalidates every venue's samples (each starts a new round).
         The service hands this to ``BootClockGate(on_step=...)``."""
-        for bundle in self._bundles.values():
-            bundle.clock.wall_step()
+        for made in self._parts.values():
+            made.clock.wall_step()
 
     def close(self) -> None:
-        for bundle in self._bundles.values():
-            bundle.io.close()
+        """Every connected venue's ``VenueIo`` (FAILED and STAGED ones included); idempotent."""
+        self._closed = True
+        for made in self._parts.values():
+            made.io.close()
+
+    # --- the one-time finalize ---------------------------------------------------------------
+
+    def finalize(self, finishers: Mapping[VenueId, VenueFinisher]) -> RegistryFinalization:
+        """Install every staged venue's genuine lanes and Guard, ONCE.
+
+        Refused, before any finisher runs and with nothing changed: a closed registry, a second
+        finalize (or any registry built from bundles), a reentry, ``finishers`` that is not a
+        mapping of ``VenueId`` to callables, or a finisher of a venue this registry did not
+        stage. The phase is FINALIZING before the caller's ``finishers`` is first read (reading
+        a mapping runs its code), so a finalize from inside that read is a reentry too; a read
+        or check of ``finishers`` that is refused or raises restores STAGED. Otherwise each
+        venue's finisher is called once, in ``VenueId`` order, with ``self.parts(venue)``; a
+        venue whose finisher is missing, raises an ``Exception`` or returns a value refused is
+        FAILED (``VenueFailure``) and joins ``unknown`` at the commit; every other venue is
+        READY. Nothing but the phase is observable before the commit. A ``BaseException`` that
+        is not an ``Exception`` from a finisher propagates and leaves the registry FINALIZING
+        for good (closable, never startable); the results of the finishers called before it are
+        not reachable through the registry (their owner holds what its finishers built), so
+        such an interrupt at boot ends the process."""
+        if self._closed:
+            raise RuntimeError("VENUE_REGISTRY_CLOSED")
+        if self._phase is RegistryPhase.FINALIZED:
+            raise RuntimeError("VENUE_REGISTRY_ALREADY_FINALIZED")
+        if self._phase is RegistryPhase.FINALIZING:
+            raise RuntimeError("VENUE_REGISTRY_FINALIZING")
+        self._phase = RegistryPhase.FINALIZING  # before any caller code runs (reentry refused)
+        try:
+            chosen = self._chosen(finishers)
+        except BaseException:
+            self._phase = RegistryPhase.STAGED  # refused before any finisher ran: unchanged
+            raise
+        finished: dict[VenueId, VenueFinished] = {}
+        held: dict[VenueId, tuple[object, ...]] = {}
+        bundles: dict[VenueId, VenueBundle] = {}
+        failed: dict[VenueId, VenueFailure] = {}
+        for venue in self._parts:
+            result = self._finish(venue, chosen.get(venue))
+            if isinstance(result, VenueFailure):
+                failed[venue] = result
+                continue
+            finished[venue] = result
+            lanes = self._read_lanes(result)
+            held[venue] = (result.guard, *(lanes or {}).values())
+            outcome = self._bundle_of(venue, result, lanes)
+            if isinstance(outcome, VenueFailure):
+                failed[venue] = outcome
+            else:
+                bundles[venue] = outcome
+        self._refuse_shared_parts(held, finished, bundles, failed)
+        failed = {
+            venue: replace(failed[venue], unseeded=self._unseeded(venue))
+            for venue in self._parts
+            if venue in failed
+        }
+        done = RegistryFinalization(
+            ready=tuple(venue for venue in self._parts if venue in bundles),
+            failed=MappingProxyType(failed),
+        )
+        self._bundles = {venue: bundles[venue] for venue in done.ready}
+        self._failed = failed
+        self._unknown.update(failed)
+        self._finalization = done
+        self._phase = RegistryPhase.FINALIZED
+        return done
+
+    def _chosen(self, finishers: object) -> dict[VenueId, VenueFinisher]:
+        """The caller's finishers copied once (caller code: read while FINALIZING) and checked:
+        a mapping of exactly ``VenueId`` to callables, each venue one this registry staged."""
+        chosen = dict(finishers) if isinstance(finishers, Mapping) else None
+        if chosen is None or any(
+            type(venue) is not VenueId or not callable(job) for venue, job in chosen.items()
+        ):
+            raise ValueError("VENUE_FINALIZE_REFUSED")
+        if any(venue not in self._parts for venue in chosen):
+            raise ValueError("VENUE_FINALIZE_VENUE_NOT_STAGED")
+        return chosen
+
+    def _unseeded(self, venue: VenueId) -> tuple[RiskBook, ...]:
+        """The venue's declared books without a reconciled account (its port answers None)."""
+        reader = self._parts[venue].accounts
+        declared = self._books[venue]
+        return tuple(
+            book for book in RiskBook if book in declared and reader.last_reconciled(book) is None
+        )
+
+    def _finish(
+        self, venue: VenueId, finisher: VenueFinisher | None
+    ) -> VenueFinished | VenueFailure:
+        """One venue's finisher, called once with this registry's own parts of that venue."""
+        if finisher is None:
+            return VenueFailure(
+                venue=venue,
+                fault=FinalizeFault.NO_FINISHER,
+                error="VENUE_FINALIZE_NO_FINISHER",
+                returned=None,
+            )
+        try:
+            result: object = finisher(self._parts[venue])
+        except Exception as error:  # noqa: BLE001 - one venue's finisher fault is its FAILED state only
+            return VenueFailure(
+                venue=venue,
+                fault=FinalizeFault.FINISH_RAISED,
+                error=type(error).__name__,
+                returned=None,
+            )
+        if type(result) is not VenueFinished:
+            return VenueFailure(
+                venue=venue,
+                fault=FinalizeFault.FINISH_REFUSED,
+                error="VENUE_FINALIZE_FINISH_REFUSED",
+                returned=None,
+            )
+        return result
+
+    @staticmethod
+    def _read_lanes(result: VenueFinished) -> dict[RiskBook, StartLane] | None:
+        """The finisher's lanes read ONCE into a plain dict; None when they are not a mapping or
+        its read raised (``lanes`` is then never opened again)."""
+        lanes: object = result.lanes
+        try:
+            return dict(lanes) if isinstance(lanes, Mapping) else None
+        except Exception:  # noqa: BLE001 - a mapping that cannot be read is this venue's refusal
+            return None
+
+    def _bundle_of(
+        self, venue: VenueId, result: VenueFinished, rows: dict[RiskBook, StartLane] | None
+    ) -> VenueBundle | VenueFailure:
+        """The genuine bundle of one venue from what its finisher returned (``rows``: its lanes
+        as read once), judged by the one ``VenueBundle`` validator; the registry never builds,
+        wraps or substitutes a lane or a Guard."""
+        if rows is None:
+            return VenueFailure(
+                venue=venue,
+                fault=FinalizeFault.LANES_REFUSED,
+                error="VENUE_FINALIZE_LANES_REFUSED",
+                returned=result,
+            )
+        made = self._parts[venue]
+        try:
+            bundle = VenueBundle(
+                venue=venue,
+                governor=made.governor,
+                clock=made.clock,
+                accounts=made.accounts,
+                breaker=made.breaker,
+                io=made.io,
+                lanes=MappingProxyType(rows),
+                guard=result.guard,
+                stream=self._streams[venue],
+            )
+        except Exception as error:  # noqa: BLE001 - the bundle's refusal is this venue's FAILED state
+            code = str(error) if type(error) is ValueError else ""
+            fault = _BUNDLE_FAULTS.get(code)
+            return VenueFailure(
+                venue=venue,
+                fault=FinalizeFault.BUNDLE_REFUSED if fault is None else fault,
+                error=type(error).__name__ if fault is None else code,
+                returned=result,
+            )
+        if frozenset(rows) != self._books[venue]:
+            return VenueFailure(
+                venue=venue,
+                fault=FinalizeFault.BOOKS_CHANGED,
+                error="VENUE_FINALIZE_BOOKS_CHANGED",
+                returned=result,
+            )
+        return bundle
+
+    @staticmethod
+    def _refuse_shared_parts(
+        held: Mapping[VenueId, tuple[object, ...]],
+        finished: Mapping[VenueId, VenueFinished],
+        bundles: dict[VenueId, VenueBundle],
+        failed: dict[VenueId, VenueFailure],
+    ) -> None:
+        """One object returned for two venues, READY or not (``held``: each returned guard and
+        every lane of a readable lanes mapping, either role): every venue that would be READY
+        holding it fails SHARED_PART (a Guard and a lane are one venue's alone, as
+        ``_PER_VENUE_PARTS``), so disposing a refused ``returned`` never disposes a READY
+        venue's Guard or lane. A FAILED venue keeps its first fault."""
+        holders: dict[int, set[VenueId]] = {}
+        for venue, objects in held.items():
+            for item in objects:
+                holders.setdefault(id(item), set()).add(venue)
+        for venues in holders.values():
+            if len(venues) == 1:
+                continue
+            for venue in venues:
+                if bundles.pop(venue, None) is not None:
+                    failed[venue] = VenueFailure(
+                        venue=venue,
+                        fault=FinalizeFault.SHARED_PART,
+                        error="VENUE_REGISTRY_SHARED_PART",
+                        returned=finished[venue],
+                    )
 
 
-def _governors(specs: tuple[VenueSpec, ...], clock: Clock) -> dict[VenueId, RateGovernor]:
+def _governors(
+    specs: tuple[VenueSpec, ...] | tuple[VenueStageSpec, ...], clock: Clock
+) -> dict[VenueId, RateGovernor]:
     """One RateGovernor per venue, bound to that venue ALONE (4.1 "one rate-pool family"; P5
     AMENDMENT 4 E11). Mutation M21-2 shares one across venues."""
     return {
@@ -639,13 +1093,99 @@ def _governors(specs: tuple[VenueSpec, ...], clock: Clock) -> dict[VenueId, Rate
     }
 
 
-def _clock_policy(spec: VenueSpec) -> ClockOffsetPolicy:
+def _clock_policy(spec: VenueSpec | VenueStageSpec) -> ClockOffsetPolicy:
     alarm = (
         DEFAULT_CLOCK_ALARM_MS[spec.venue] if spec.clock_alarm_ms is None else spec.clock_alarm_ms
     )
     if type(alarm) is not int or alarm <= 0:
         raise ValueError("VENUE_CLOCK_ALARM_REFUSED")
     return ClockOffsetPolicy(offset_alarm_ms=alarm)
+
+
+def _make_parts(
+    spec: VenueSpec | VenueStageSpec,
+    *,
+    governor: RateGovernor,
+    clock: Clock,
+    account_max_age_ms: int,
+    locks: VenueLocks,
+) -> VenueParts:
+    """One venue's parts, made once (both builders call this at the same position)."""
+    return VenueParts(
+        venue=spec.venue,
+        governor=governor,
+        clock=VenueClockGate(
+            venue=spec.venue, clock=clock, source=spec.time_source, policy=_clock_policy(spec)
+        ),
+        accounts=RetainedAccountReader(
+            venue=spec.venue,
+            clock=clock,
+            max_age_ms=account_max_age_ms,
+            seed=spec.seed,
+            persist=spec.persist,
+        ),
+        breaker=VenueBreaker(
+            venue=spec.venue,
+            clock=clock,
+            trip_count=spec.trip_count,
+            window_s=spec.trip_window_s,
+        ),
+        io=VenueIo(spec.venue),
+        locks=locks,
+    )
+
+
+def stage_registry(
+    specs: Iterable[VenueStageSpec],
+    *,
+    clock: Clock,
+    account_max_age_ms: int = DEFAULT_MAX_AGE_MS,
+) -> VenueRegistry:
+    """The STAGED registry of the connected venues (module docstring): every venue's parts,
+    seeded ``RetainedAccountReader``, ``VenueAccountPort`` and the ``RegistryAccounts`` made
+    once; no lane, no Guard. Every refusal is global (no registry exists, nothing to close: a
+    ``VenueIo`` starts no thread until used); a corrupt seed is one of them, as in
+    ``build_registry`` (exposure that cannot be counted correctly fails the start closed)."""
+    given = tuple(specs)
+    if not given or any(type(spec) is not VenueStageSpec for spec in given):
+        raise ValueError("VENUE_REGISTRY_SPECS_REFUSED")
+    if any(type(spec.venue) is not VenueId for spec in given) or len(
+        {spec.venue for spec in given}
+    ) != len(given):
+        raise ValueError("VENUE_REGISTRY_DUPLICATE_VENUE")
+    for spec in given:
+        books: object = spec.books
+        if (
+            type(books) is not frozenset
+            or not books
+            or any(type(book) is not RiskBook for book in books)
+        ):
+            raise ValueError("VENUE_STAGE_BOOKS_REFUSED")
+        if any(book not in spec.books for book in spec.seed):
+            raise ValueError("VENUE_STAGE_SEED_BOOK_REFUSED")
+    streams: tuple[object, ...] = tuple(spec.stream for spec in given)
+    if not all(isinstance(stream, VenueStream) for stream in streams):
+        raise ValueError("VENUE_STAGE_STREAM_REFUSED")
+    if len({id(stream) for stream in streams}) != len(streams):
+        raise ValueError("VENUE_REGISTRY_SHARED_PART")
+    governors = _governors(given, clock)
+    locks = VenueLocks()
+    parts = {
+        spec.venue: _make_parts(
+            spec,
+            governor=governors[spec.venue],
+            clock=clock,
+            account_max_age_ms=account_max_age_ms,
+            locks=locks,
+        )
+        for spec in given
+    }
+    return VenueRegistry._staged(  # noqa: SLF001 - this module's own STAGED constructor
+        parts=parts,
+        books={spec.venue: spec.books for spec in given},
+        streams={spec.venue: spec.stream for spec in given},
+        locks=locks,
+    )
 
 
 def build_registry(
@@ -666,26 +1206,11 @@ def build_registry(
     locks = VenueLocks()
     bundles: list[VenueBundle] = []
     for spec in given:
-        parts = VenueParts(
-            venue=spec.venue,
+        parts = _make_parts(
+            spec,
             governor=governors[spec.venue],
-            clock=VenueClockGate(
-                venue=spec.venue, clock=clock, source=spec.time_source, policy=_clock_policy(spec)
-            ),
-            accounts=RetainedAccountReader(
-                venue=spec.venue,
-                clock=clock,
-                max_age_ms=account_max_age_ms,
-                seed=spec.seed,
-                persist=spec.persist,
-            ),
-            breaker=VenueBreaker(
-                venue=spec.venue,
-                clock=clock,
-                trip_count=spec.trip_count,
-                window_s=spec.trip_window_s,
-            ),
-            io=VenueIo(spec.venue),
+            clock=clock,
+            account_max_age_ms=account_max_age_ms,
             locks=locks,
         )
         bundles.append(
@@ -711,20 +1236,29 @@ __all__ = (
     "OKX_CLOCK_ALARM_MS",
     "UNKNOWN_TRIP_COUNT",
     "UNKNOWN_TRIP_WINDOW_S",
+    "FinalizeFault",
     "GuardJobs",
     "LaneRead",
     "RegistryAccounts",
+    "RegistryFinalization",
+    "RegistryPhase",
     "RetainedAccountReader",
     "StartLane",
     "VenueAccountPort",
     "VenueBreaker",
+    "VenueBuildState",
     "VenueBundle",
     "VenueClockGate",
+    "VenueFailure",
+    "VenueFinished",
+    "VenueFinisher",
     "VenueIo",
     "VenueLocks",
     "VenueParts",
     "VenueRegistry",
     "VenueSpec",
+    "VenueStageSpec",
     "VenueStream",
     "build_registry",
+    "stage_registry",
 )

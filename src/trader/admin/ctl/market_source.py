@@ -2062,15 +2062,6 @@ def _contract_source_context(source: BinanceMarketSource) -> _ContractSourceCont
     )
 
 
-_CONTRACT_SOURCE_CONTEXT = _contract_source_context
-# SHIM-UNTIL-S17: sys/service/paper_inputs.py (S13) unpacks (function, Code, globals).
-_CONTRACT_SOURCE_CONTEXT_ROLE = (
-    _CONTRACT_SOURCE_CONTEXT,
-    _CONTRACT_SOURCE_CONTEXT.__code__,
-    _CONTRACT_SOURCE_CONTEXT.__globals__,
-)
-
-
 def _contract_price_update(
     source: BinanceMarketSource, invocation: _ProducerInvocation
 ) -> tuple[_MarketUpdate, ...]:

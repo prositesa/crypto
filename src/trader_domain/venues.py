@@ -413,21 +413,9 @@ VENUE_DESCRIPTORS: Final[Mapping[VenueId, VenueDescriptor]] = MappingProxyType(
 """The descriptor of each venue (a total table, in ``VenueId`` order)."""
 
 
-# SHIM-UNTIL-S17: consumers in other slices still unpack this getter and its seven-field row. The
-# real guard and margin model are the two public functions it returns, unchanged.
+# Plain compatibility getter for the public guard and margin model.
 def _native_segment_operations() -> tuple[
     Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]
 ]:
     """The public Binance guard and margin model, for consumers not yet migrated."""
     return require_binance_segment, margin_model_of
-
-
-_NATIVE_SEGMENT_SUPPLIER: Final = (  # SHIM-UNTIL-S17
-    _native_segment_operations,
-    _native_segment_operations.__code__,
-    _native_segment_operations.__globals__,
-    _native_segment_operations.__closure__,
-    (),
-    _native_segment_operations.__defaults__,
-    _native_segment_operations.__kwdefaults__,
-)

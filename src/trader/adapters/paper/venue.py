@@ -122,7 +122,7 @@ class _NativeGenesisSource(Protocol):
 
 def _economic_access(store: object) -> tuple[object | None, dict[str, FunctionType]]:
     access = _NATIVE_PAPER_ECONOMIC_ACCESS[0]
-    return cast("tuple[object | None, dict[str, FunctionType]]", access(store))
+    return access(store)
 
 
 @asynccontextmanager

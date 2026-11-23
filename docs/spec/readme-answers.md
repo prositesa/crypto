@@ -2282,3 +2282,7 @@ User 2026-11-24, after Claude measured the Binance USD-M aggTrades archives (all
 ## AGGTRADES-LIVE-STREAM-20261124
 
 User 2026-11-24: «اي اكتبعا له انه يسجل البث الحي». Besides the full aggTrades history of the top 50 symbols, the recorder on trader-vps subscribes to Binance's live aggTrade WebSocket stream for those same 50 symbols and records every trade as it happens, 24/7; the daily archive file then verifies the recorded day and fills any gap. Covered by AUTOSTART and MONITOR-ALERT-EARLY; files kept compressed.
+
+## CODEX-ORDER-DATA-THEN-P5-20261124
+
+User 2026-11-24 («اي»), on Claude's proposed order so the data side work does not distract from Phase 5: (1) first the quick, time-sensitive pieces: Bybit/OKX long/short + taker ratios (history shrinks daily), the live aggTrade stream of the top-50 symbols, and AUTOSTART on trader-vps; (2) then back fully to Phase 5 closure; (3) the long history downloads (aggTrades top 50, Deribit DVOL, venues) run by themselves in the background, heavy parts at night. Native Phase 5 measurements account for the router load.

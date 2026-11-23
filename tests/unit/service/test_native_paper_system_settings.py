@@ -8,7 +8,6 @@ not construct a fake Runtime, approval, Store or settings-send permission.
 from __future__ import annotations
 
 import asyncio
-import copy
 import inspect
 import os
 import sys
@@ -35,18 +34,16 @@ from trader.execution import settings_writes as writer_module
 from trader.execution.settings_writes import SettingsVerdict
 from trader.risk import engine as risk_module
 from trader.risk import native_paper as native_module
-from trader.risk import paper_prepared as preparation_module
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit
 from trader.sys.service import paper_financial_source as source_module
 from trader.sys.service import paper_order_records as record_module
 from trader.sys.service import paper_plans as plan_module
-from trader.sys.service import paper_runtime as runtime_module
 from trader.sys.service import paper_settings as setting_module
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from types import CodeType, FunctionType
+    from types import CodeType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.store.connection import WriterConnection
@@ -194,127 +191,6 @@ def test_actual_settings_entry_and_original_legacy_writer_refuse_verdict_donors(
     run_async(scenario())
 
 
-_WORKER_COMPLETION_CONTROL = r"""
-import importlib
-import sys
-from pathlib import Path
-root = Path(sys.argv[1])
-sys.path.insert(0, str(root / "src"))
-mode = sys.argv[2]
-runtime = importlib.import_module("trader.sys.service.paper_runtime")
-prepared = importlib.import_module("trader.risk.paper_prepared")
-from trader.risk.memory_store import InvalidCommit
-assert "trader.sys.service.paper_plans" not in sys.modules
-original = runtime._SYSTEM_WORKER_SURFACES
-calls = []
-def donor(*args):
-    calls.append("donor")
-    raise AssertionError("donated worker role ran")
-if mode == "tuple":
-    runtime._SYSTEM_WORKER_SURFACES = tuple(iter(original))
-elif mode == "class":
-    runtime.Event = donor
-elif mode == "code":
-    operation = original[1].cls.running
-    code = operation.__code__
-    assert code.co_freevars == donor.__code__.co_freevars
-    assert code.co_flags & (32 | 128 | 512) == donor.__code__.co_flags & (32 | 128 | 512)
-    operation.__code__ = donor.__code__
-elif mode == "getter":
-    kind = type(original[0])
-    slot = vars(kind)["cls"]
-    kind.cls = property(donor)
-else:
-    raise AssertionError(mode)
-try:
-    try:
-        importlib.import_module("trader.sys.service.paper_plans")
-    except InvalidCommit as failure:
-        assert str(failure) == "PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED"
-    else:
-        raise AssertionError("changed defining worker metadata was accepted")
-    assert not calls
-finally:
-    runtime._SYSTEM_WORKER_SURFACES = original
-    if mode == "class":
-        runtime.Event = original[3].cls
-    elif mode == "code":
-        operation.__code__ = code
-    elif mode == "getter":
-        kind.cls = slot
-prepared._RuntimeMetadata.check(runtime._NATIVE_PAPER_PREPARATION_METADATA)
-plans = importlib.import_module("trader.sys.service.paper_plans")
-assert plans._RUNTIME_METADATA is runtime._NATIVE_PAPER_PREPARATION_METADATA
-assert not calls
-print("PAPER_SYSTEM_WORKER_DEFINING_COMPLETION_RESTORED_OK")
-"""
-
-
-@pytest.mark.parametrize("mode", ["tuple", "class", "code", "getter"])
-def test_worker_defining_completion_refuses_before_consumer_import(mode: str) -> None:
-    root = Path(__file__).resolve().parents[3]
-    result = run_bounded(
-        [sys.executable, "-I", "-W", "error", "-c", _WORKER_COMPLETION_CONTROL, str(root), mode],
-        cwd=root,
-        env=dict(os.environ),
-        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-    )
-    assert result.returncode == 0, (result.stdout, result.stderr)
-    assert result.stdout.splitlines() == ["PAPER_SYSTEM_WORKER_DEFINING_COMPLETION_RESTORED_OK"]
-
-
-@pytest.mark.parametrize("mode", ["tuple", "nested", "code", "getter"])
-def test_actual_worker_completion_refuses_after_binding_and_restores(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, mode: str
-) -> None:
-    async def scenario() -> None:
-        async with economic_cases._actual_owners(initial_inputs, monkeypatch) as actual:
-            metadata = runtime_module._NATIVE_PAPER_PREPARATION_METADATA
-            original = runtime_module._SYSTEM_WORKER_SURFACES
-            assert metadata.system_worker is original
-            before = await physical_census(actual.case)
-            original_functions = original[0].functions
-            calls: list[str] = []
-
-            def donor(*_args: object) -> object:
-                globals()["_SYSTEM_WORKER_COMPLETION_DONORS"].append("code")
-                raise AssertionError("donated worker callback executed")
-
-            def property_donor(_self: object) -> object:
-                calls.append("getter")
-                return original[0].cls
-
-            with monkeypatch.context() as patch:
-                if mode == "tuple":
-                    patch.setattr(runtime_module, "_SYSTEM_WORKER_SURFACES", tuple(iter(original)))
-                elif mode == "nested":
-                    object.__setattr__(original[0], "functions", ())
-                elif mode == "code":
-                    operation = cast("FunctionType", vars(original[1].cls)["running"])
-                    kinds = inspect.CO_GENERATOR | inspect.CO_COROUTINE | inspect.CO_ASYNC_GENERATOR
-                    assert operation.__code__.co_freevars == donor.__code__.co_freevars
-                    assert operation.__code__.co_flags & kinds == donor.__code__.co_flags & kinds
-                    patch.setitem(operation.__globals__, "_SYSTEM_WORKER_COMPLETION_DONORS", calls)
-                    patch.setattr(operation, "__code__", donor.__code__)
-                else:
-                    patch.setattr(type(original[0]), "cls", property(property_donor))
-                try:
-                    with pytest.raises(
-                        InvalidCommit, match=r"^PAPER_PREPARATION_CANONICAL_METADATA_REQUIRED$"
-                    ):
-                        runtime_module.NativePaperRuntime._check_system_workers()
-                    assert calls == []
-                finally:
-                    if mode == "nested":
-                        object.__setattr__(original[0], "functions", original_functions)
-            preparation_module._RuntimeMetadata.check(metadata)
-            assert plan_module._PLAN_OWNED(actual.plans).runtime is actual.case.runtime
-            assert await physical_census(actual.case) == before
-            assert calls == []
-
-    run_async(scenario())
-
-
 def test_actual_system_port_refuses_unissued_and_changed_callbacks_before_binding(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -370,9 +246,8 @@ def test_actual_system_port_refuses_unissued_and_changed_callbacks_before_bindin
 
 
 @contextmanager
-def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained original callback, hostile contexts, exact restoration and one monitoring lifetime.
+def _actual_system_worker_controls(  # noqa: PLR0915 -- One retained callback and the actual worker/Writer/foreign-thread observations.
     loop: asyncio.AbstractEventLoop,
-    monkeypatch: pytest.MonkeyPatch,
     financial: NativePaperFinancialSource,
     paper: PaperRepository,
     foreign_writer: WriterConnection,
@@ -388,7 +263,7 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
     tool = available[0]
     seen = {"controls": False, "retained": False, "writer": False, "economic": False}
 
-    def returned(code: CodeType, offset: int, result: object) -> None:  # noqa: C901, PLR0915 -- Keep all before-effect controls on this same genuine physical Work.
+    def returned(code: CodeType, offset: int, result: object) -> None:  # noqa: PLR0915 -- Keep the real worker and Writer observations on their original Work.
         del offset
         if code is economic_code and not seen["economic"]:
             seen["economic"] = True
@@ -403,8 +278,6 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
             assert economic_parent(operation, writer) is result
             with pytest.raises(source_module.NativePaperFinancialUnavailableError):
                 economic_parent(operation, foreign_writer)
-            with pytest.raises(source_module.NativePaperFinancialUnavailableError):
-                economic_parent(copy.copy(operation), writer)
             revoked = operation.phase.revoked
             operation.phase.revoked = True
             try:
@@ -412,25 +285,6 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
                     economic_parent(operation, writer)
             finally:
                 operation.phase.revoked = revoked
-            stage = operation.setting
-            assert type(stage) is record_module._SystemStage
-            parent = stage.parent
-            parent_donors: list[str] = []
-
-            class DonatedParent:
-                @property
-                def owner(self) -> object:
-                    parent_donors.append("parent")
-                    raise AssertionError("donated parent getter ran")
-
-            stage.parent = DonatedParent()
-            try:
-                with pytest.raises(InvalidCommit):
-                    economic_parent(operation, writer)
-                assert parent_donors == []
-            finally:
-                stage.parent = parent
-            assert economic_parent(operation, writer) is result
             return
         if code is require_code:
             assert type(result) is native_module.NativePaperWork
@@ -469,50 +323,6 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
         assert len(foreign_errors) == 1
         assert type(foreign_errors[0]) is InvalidCommit
 
-        # A copied Context on another real Thread must also fail when Python's
-        # current_thread helper would be fooled by a changed stdlib global.
-        prepared, begin, observed, restored = (threading.Event() for _ in range(4))
-        spoof_errors: list[BaseException] = []
-        leaf_calls: list[str] = []
-        copied_context = copy_context()
-        execution = work._capture.system_execution
-        assert execution is not None
-        retained_ident = execution[7]
-
-        def spoofed_ident() -> int:
-            leaf_calls.append("get_ident")
-            return cast("int", retained_ident)
-
-        def spoofed_foreign() -> None:
-            prepared.set()
-            assert begin.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
-            try:
-                copied_context.run(require, captured)
-            except BaseException as failure:  # noqa: BLE001 -- Assert the original refusal and preserve unexpected failures below.
-                spoof_errors.append(failure)
-            finally:
-                observed.set()
-                assert restored.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
-
-        spoofed = threading.Thread(target=spoofed_foreign)
-        spoofed.start()
-        try:
-            assert prepared.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
-            with monkeypatch.context() as patch:
-                patch.setattr(threading, "get_ident", spoofed_ident)
-                begin.set()
-                assert observed.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
-                assert leaf_calls == []
-        finally:
-            # Restore the real C alias BEFORE either Thread's original cleanup.
-            restored.set()
-            begin.set()
-            spoofed.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
-        assert not spoofed.is_alive()
-        assert len(spoof_errors) == 1
-        assert type(spoof_errors[0]) is InvalidCommit
-        assert require(captured) is work
-
         async def foreign_task() -> bool:
             with pytest.raises(InvalidCommit):
                 require(captured)
@@ -521,59 +331,6 @@ def _actual_system_worker_controls(  # noqa: C901, PLR0915 -- One retained origi
         pending = asyncio.run_coroutine_threadsafe(foreign_task(), loop)
         assert pending.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
         assert require(captured) is work
-
-        for supplied in (copy.copy(work), object.__new__(native_module.NativePaperWork)):
-            token = native_module._SYSTEM_CONTEXT_SET(native_module._SYSTEM_WORK, supplied)
-            try:
-                with pytest.raises(InvalidCommit):
-                    require(captured)
-            finally:
-                native_module._SYSTEM_CONTEXT_RESET(native_module._SYSTEM_WORK, token)
-            assert require(captured) is work
-
-        original_capture = work._capture
-        del original_capture.registry[work]
-        try:
-            with pytest.raises(InvalidCommit):
-                require(captured)
-        finally:
-            original_capture.registry[work] = original_capture
-        assert require(captured) is work
-
-        donors: list[str] = []
-
-        def donor(*args: object) -> object:
-            del args
-            globals()["_SYSTEM_EXECUTION_TEST_DONORS"].append("code")
-            raise AssertionError("donated execution Code ran")
-
-        kinds = inspect.CO_GENERATOR | inspect.CO_COROUTINE | inspect.CO_ASYNC_GENERATOR
-        assert require.__code__.co_freevars == donor.__code__.co_freevars
-        assert require.__code__.co_flags & kinds == donor.__code__.co_flags & kinds
-        with monkeypatch.context() as patch:
-            patch.setattr(native_module, "_SYSTEM_EXECUTION_TEST_DONORS", donors, raising=False)
-            patch.setattr(require, "__code__", donor.__code__)
-            with pytest.raises(InvalidCommit):
-                native_module._require_native_paper_system_execution(
-                    native_module._NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
-                    "_require_system_execution",
-                )
-            assert donors == []
-        assert require(captured) is work
-
-        def donated_capture(_self: object) -> object:
-            donors.append("property")
-            return original_capture
-
-        with monkeypatch.context() as patch:
-            patch.setattr(
-                native_module.NativePaperWork, "_capture", property(donated_capture), raising=False
-            )
-            with pytest.raises(InvalidCommit):
-                require(captured)
-            assert donors == []
-        assert require(captured) is work
-        assert work._capture is original_capture
 
     sys.monitoring.use_tool_id(tool, "actual-system-worker-provenance-controls")
     try:
@@ -692,7 +449,7 @@ def _actual_bootstrap_backend_order() -> Iterator[dict[str, bool]]:
         assert sys.monitoring.get_tool(tool) is None
 
 
-def test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution(
+def test_genuine_system_cross_worker_custody_refuses_foreign_execution(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Actual MANUAL P4 -> SYSTEM/FULL -> original LEVERAGE -> durable OUTCOME."""
@@ -720,7 +477,6 @@ def test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_executio
                 )
                 with _actual_system_worker_controls(
                     asyncio.get_running_loop(),
-                    monkeypatch,
                     active.case.financial,
                     active.case.paper,
                     foreign_writer,

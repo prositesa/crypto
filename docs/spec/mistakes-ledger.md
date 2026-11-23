@@ -1437,3 +1437,7 @@ The permanent fix captures SYSTEM funding/operation time after the awaited opera
 ### S08 consumer integration (Root,2026-11-23)
 
 The canceled SELF_TAMPER machinery has producer and consumer halves. Source slice c4f83c7a5adfa671351d35ab622e39b2248740e2 is brought into the current-main P5 carrier with the consumer change in the same integration commit. A plain callable table may bridge real dispatch until all callers move, but its old Code/globals/issued witness columns must never remain as an authentication requirement. Retired donor-only tests do not retire deadlines, actual Task/lock/resource ownership, external DATA validation, durable FULL/recovery or risk invariants. Static preparation is recorded separately from still-pending coherent Linux qualification.
+
+### S13-S14 consumer integration (Root,2026-11-23)
+
+The canceled SELF_TAMPER machinery has producer and consumer halves. Source slice a5a58a151283907539fc234f162e39ded5954857 is brought into the current-main P5 carrier with the consumer change in the same integration commit. A plain callable table may bridge real dispatch until all callers move, but its old Code/globals/issued witness columns must never remain as an authentication requirement. Retired donor-only tests do not retire deadlines, actual Task/lock/resource ownership, external DATA validation, durable FULL/recovery or risk invariants. Static preparation is recorded separately from still-pending coherent Linux qualification.

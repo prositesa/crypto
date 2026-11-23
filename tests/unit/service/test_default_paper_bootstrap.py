@@ -41,14 +41,13 @@ from trader.adapters.base.transport import (
     create_transport,
 )
 from trader.adapters.base.transport.httpx2_transport import _original_paper_funding_transport_state
-from trader.admin.ctl.clock_service import BinanceClockBundle
+from trader.admin.ctl.clock_service import BinanceClockBundle, BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import AsyncioWaiter, BinanceMarketWiring
 from trader.marketdata.session import MarketHub
 from trader.sys.service import execution_bootstrap as bootstrap_module
 from trader.sys.service.execution_bootstrap import (
     ProductionExecutionBootstrap,
     _paper_keys,
-    _paper_service_operations,
 )
 from trader.sys.service.paper_service import NativePaperService
 from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
@@ -103,8 +102,7 @@ def _retain_actual_unstarted_graph(
     bundle, hub = source._bundle, source._hub
     assert type(bundle) is BinanceClockBundle
     assert type(hub) is MarketHub
-    operations = _paper_service_operations()
-    parts = operations.construct_parts(
+    parts = BinanceNativeClockParts(
         settings=bundle._settings,
         transport=bundle._transport,
         clock=owner._clock,
@@ -547,210 +545,6 @@ def test_actual_default_runtime_reaches_one_original_paper_constructor_without_l
             assert core_census(writer) == before
 
 
-_COLD_CONSUMER = r"""
-import asyncio
-import inspect
-from pathlib import Path
-import sys
-sys.path[:0] = [sys.argv[1],str(Path(sys.argv[1])/'src')]
-from tests.support.native_paper_cold import (
-    actual_core,actual_unstarted_public_source)
-from trader.sys.service import paper_service
-from trader.admin.ctl import paper_clock_binding
-from trader.marketdata.session import MarketHub
-from trader.sys.service.paper_service import NativePaperService
-from trader_domain.clock import SystemClock
-from trader_domain.contract_family import ContractVenue
-
-assert 'trader.sys.service.execution_bootstrap' not in sys.modules
-called=[]
-damage=sys.argv[3]
-clock=SystemClock()
-
-def donor(*args,**kwargs):
-    _UID_DONOR.append(True)
-    raise AssertionError('donated consumer callback executed')
-
-async def async_donor(*args,**kwargs):
-    _UID_DONOR.append(True)
-    raise AssertionError('donated async consumer callback executed')
-
-with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
-    async def scenario():
-        async with actual_unstarted_public_source(clock) as source:
-            hub=source._hub
-            assert type(hub) is MarketHub
-            kind=paper_service.NativePaperService
-            code_case=damage.endswith('_code')
-            if damage=='ctor_code':
-                owner,name=kind,'__init__'
-            elif damage=='start_code':
-                owner,name=kind,'start'
-            elif damage=='close_code':
-                owner,name=kind,'close'
-            elif damage in ('runtime_getter','clock_getter','market_getter'):
-                owner=kind
-                name={'runtime_getter':'runtime','clock_getter':'clock_bundle','market_getter':'market_runtime'}[damage]
-            elif damage=='bridge_alias':
-                owner,name=paper_clock_binding,'_require_paper_service_completion'
-            else:
-                owner,name=paper_service,'_require_native_paper_service'
-            original=vars(owner)[name]
-            if code_case:
-                target=original
-                assert target.__closure__ is None
-                before=target.__code__
-                target.__globals__['_UID_DONOR']=called
-                replacement=async_donor if inspect.iscoroutinefunction(target) else donor
-                target.__code__=replacement.__code__
-            else:
-                donor.__globals__['_UID_DONOR']=called
-                setattr(owner,name,property(donor) if damage.endswith('_getter') else donor)
-            consumer=None
-            actual=None
-            try:
-                try:
-                    import trader.sys.service.execution_bootstrap as consumer
-                    actual=consumer.ProductionExecutionBootstrap(settings,store)
-                    consumer._paper_service_operations().hub_reads(hub)
-                except (ValueError,RuntimeError):
-                    pass
-                else:
-                    raise AssertionError('changed defining consumer was adopted')
-                assert called==[]
-                assert vars(store)['_paper'] is None
-            finally:
-                if code_case:
-                    target.__code__=before
-                    del target.__globals__['_UID_DONOR']
-                else:
-                    setattr(owner,name,original)
-                    del donor.__globals__['_UID_DONOR']
-                if actual is not None:
-                    await actual.reap()
-            assert consumer is not None
-            healthy=consumer.ProductionExecutionBootstrap(settings,store)
-            try:
-                reads=consumer._paper_service_operations().hub_reads(hub)
-                assert reads.tracker is hub._tracker
-                assert reads.listing(hub,ContractVenue.USD_M) is None
-                assert healthy._paper_service is None
-                assert healthy.inputs is None
-                assert called==[]
-            finally:
-                await healthy.reap()
-    asyncio.run(scenario())
-"""
-
-
-@pytest.mark.parametrize(
-    "damage",
-    [
-        "ctor_code",
-        "start_code",
-        "close_code",
-        "runtime_getter",
-        "clock_getter",
-        "market_getter",
-        "bridge_alias",
-        "require_alias",
-    ],
-)
-def test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores(
-    tmp_path: Path,
-    damage: str,
-) -> None:
-    result = run_bounded(
-        [
-            sys.executable,
-            "-I",
-            "-X",
-            "utf8",
-            "-W",
-            "error",
-            "-c",
-            _COLD_CONSUMER,
-            str(PROJECT_ROOT),
-            str(tmp_path / "child"),
-            damage,
-        ],
-        cwd=PROJECT_ROOT,
-        env=dict(os.environ),
-        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-    )
-    assert result.returncode == 0, (result.stdout, result.stderr)
-
-
-_MODULE_CONSUMER = r"""
-import asyncio
-from pathlib import Path
-import sys
-from types import ModuleType
-sys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]
-from tests.support.native_paper_cold import actual_core
-from trader.sys.service import paper_service
-from trader.admin.ctl import paper_clock_binding
-from trader.store import runtime
-from trader_domain.clock import SystemClock
-assert 'trader.sys.service.execution_bootstrap' not in sys.modules
-called=[]
-class Donated(ModuleType):
-    @property
-    def _PAPER_SERVICE_BRIDGE_ORIGINALS(self):
-        called.append(True)
-        raise AssertionError('module descriptor executed')
-    @property
-    def _PaperServiceProviderDeclaration(self):
-        called.append(True)
-        raise AssertionError('module descriptor executed')
-offered=paper_clock_binding if sys.argv[3]=='binding' else runtime
-clock=SystemClock()
-with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
-    offered.__class__=Donated
-    try:
-        from trader.sys.service import execution_bootstrap as consumer
-        try:
-            consumer.ProductionExecutionBootstrap(settings,store)
-        except consumer.RuntimeInputsUnavailableError as failure:
-            assert str(failure)=='PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED'
-        else:
-            raise AssertionError('foreign module class was consumed')
-        assert called==[]
-        assert vars(store)['_paper'] is None
-    finally:
-        offered.__class__=ModuleType
-    healthy=consumer.ProductionExecutionBootstrap(settings,store)
-    asyncio.run(healthy.reap())
-    assert healthy.workers_retired and healthy.disposal_ready
-    assert called==[]
-"""
-
-
-@pytest.mark.parametrize("module_name", ["binding", "store"])
-def test_actual_consumer_module_type_is_checked_before_descriptor_and_restores(
-    tmp_path: Path, module_name: str
-) -> None:
-    result = run_bounded(
-        [
-            sys.executable,
-            "-I",
-            "-X",
-            "utf8",
-            "-W",
-            "error",
-            "-c",
-            _MODULE_CONSUMER,
-            str(PROJECT_ROOT),
-            str(tmp_path / "module"),
-            module_name,
-        ],
-        cwd=PROJECT_ROOT,
-        env=dict(os.environ),
-        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-    )
-    assert result.returncode == 0, (result.stdout, result.stderr)
-
-
 _COLD_HUB_READS = r"""
 import asyncio
 from pathlib import Path
@@ -759,7 +553,8 @@ sys.path[:0]=[sys.argv[1],str(Path(sys.argv[1])/'src')]
 from tests.unit.service.test_native_paper_financial_source import (
     actual_core,actual_unstarted_public_source)
 from trader.sys.service.execution_bootstrap import (
-    ProductionExecutionBootstrap,_paper_service_operations)
+    ProductionExecutionBootstrap)
+from trader.marketdata.session import _require_native_paper_hub_reads
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue
 clock=SystemClock()
@@ -769,7 +564,7 @@ with actual_core(Path(sys.argv[2]),clock) as (settings,store,writer):
             actual=ProductionExecutionBootstrap(settings,store)
             try:
                 hub=source._hub
-                reads=_paper_service_operations().hub_reads(hub)
+                reads=_require_native_paper_hub_reads(hub)
                 assert reads.tracker is hub._tracker and reads.clock is clock
                 assert reads.listing(hub,ContractVenue.USD_M) is None
                 assert actual.inputs is None and actual._paper_service is None

@@ -12,16 +12,12 @@ the global malformed-response fact come from the one injected AI-health producer
 future write nor changes the original financial/entry checks.
 """
 
-from types import MemberDescriptorType
-
 from trader.marketdata.session import MarketHub
 from trader.risk.durable_repository import DurableRiskRepository, NativeFinancialStore
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import NativeRiskRepository
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import (
-    _NATIVE_OPERATING_STORE_HEALTH,
-    _NATIVE_OPERATING_STORE_HEALTH_DEFINITION,
     ExecutionStoreRuntime,
     NativeStoreHealth,
 )
@@ -56,38 +52,17 @@ class NativeOperatingReader:
         if store is not None:
             if type(store) is not ExecutionStoreRuntime:
                 raise TypeError("the bootstrap's actual native Store is required")
-            original, code, globals_ = _NATIVE_OPERATING_STORE_HEALTH_DEFINITION
-            if (
-                _NATIVE_OPERATING_STORE_HEALTH is not original
-                or original.__code__ is not code
-                or original.__globals__ is not globals_
-            ):
-                raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
-            snapshot = _NATIVE_OPERATING_STORE_HEALTH(store)
+            snapshot = store.health_snapshot()
             if snapshot is None or snapshot[0] is not clock:
                 raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
             self._store_core = snapshot[1]
-            binding, binding_code, binding_globals = _NATIVE_OPERATING_STORE_BINDING_DEFINITION
-            if (
-                _NATIVE_OPERATING_STORE_BINDING is not binding
-                or binding.__code__ is not binding_code
-                or binding.__globals__ is not binding_globals
-            ):
-                raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
-            if _NATIVE_OPERATING_STORE_BINDING(self) is None:
+            if self._store_health() is None:
                 raise ValueError("NATIVE_OPERATING_STORE_OWNER_CHANGED")
 
-    def _store_health(self) -> NativeStoreHealth | None:  # noqa: PLR0911 -- All retained original owner/Code refusals precede value production.
+    def _store_health(self) -> NativeStoreHealth | None:
         if self._store is None:
             return None
-        original, code, globals_ = _NATIVE_OPERATING_STORE_HEALTH_DEFINITION
-        if (
-            _NATIVE_OPERATING_STORE_HEALTH is not original
-            or original.__code__ is not code
-            or original.__globals__ is not globals_
-        ):
-            return None
-        snapshot = _NATIVE_OPERATING_STORE_HEALTH(self._store)
+        snapshot = self._store.health_snapshot()
         repository = self.repository
         if (
             snapshot is None
@@ -96,42 +71,21 @@ class NativeOperatingReader:
             or type(repository) is not DurableRiskRepository
         ):
             return None
-        native = object.__getattribute__(repository, "__dict__").get("_store")
+        native = repository._store  # noqa: SLF001 -- Join the actual durable Writer.
         if type(native) is not NativeFinancialStore:
             return None
-        # This original frozen dataclass has slots, not an instance dict. An
-        # original CPython member descriptor must belong to this exact class
-        # and field before it is bound; a donated property is never invoked.
-        slots = type.__getattribute__(NativeFinancialStore, "__dict__")
-        writer_slot, source_slot = slots.get("_writer"), slots.get("_source")
+        source = native._source  # noqa: SLF001 -- Same publication owner as the Writer.
         if (
-            type(writer_slot) is not MemberDescriptorType
-            or writer_slot.__objclass__ is not NativeFinancialStore
-            or writer_slot.__name__ != "_writer"
-            or type(source_slot) is not MemberDescriptorType
-            or source_slot.__objclass__ is not NativeFinancialStore
-            or source_slot.__name__ != "_source"
-        ):
-            return None
-        source = source_slot.__get__(native, NativeFinancialStore)
-        if (
-            writer_slot.__get__(native, NativeFinancialStore) is not snapshot[1]
+            native._writer is not snapshot[1]  # noqa: SLF001
             or type(source) is not RiskPublicationRepository
-            or object.__getattribute__(source, "__dict__").get("owner") is not snapshot[1]
+            or source.owner is not snapshot[1]
         ):
             return None
         return snapshot
 
     def operating(self) -> OperatingFacts | None:
         """Known native Store outcomes and the AI-health producer's facts, else unknown."""
-        original, code, globals_ = _NATIVE_OPERATING_STORE_BINDING_DEFINITION
-        if (
-            _NATIVE_OPERATING_STORE_BINDING is not original
-            or original.__code__ is not code
-            or original.__globals__ is not globals_
-        ):
-            return None
-        snapshot = _NATIVE_OPERATING_STORE_BINDING(self)
+        snapshot = self._store_health()
         if snapshot is None:
             return None
         now = self._owned.now_utc_ns()
@@ -169,7 +123,7 @@ class NativeOperatingReader:
         return GlobalQuality.of(verdict, as_of_utc_ns=now - age)
 
 
-# Defining-module metadata only; these references confer no health or admission.
+# SHIM-UNTIL-S17: runtime_inputs (S14) still imports these declaration shapes.
 _NATIVE_OPERATING_CLASS = NativeOperatingReader
 _NATIVE_OPERATING_LAYOUT = tuple(
     (base, tuple(vars(base).items())) for base in NativeOperatingReader.__mro__
@@ -184,8 +138,3 @@ _NATIVE_OPERATING_METHODS = tuple(
     )
 )
 _NATIVE_OPERATING_STORE_BINDING = NativeOperatingReader._store_health  # noqa: SLF001
-_NATIVE_OPERATING_STORE_BINDING_DEFINITION = (
-    _NATIVE_OPERATING_STORE_BINDING,
-    _NATIVE_OPERATING_STORE_BINDING.__code__,
-    _NATIVE_OPERATING_STORE_BINDING.__globals__,
-)

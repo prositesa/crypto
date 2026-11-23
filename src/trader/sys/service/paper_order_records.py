@@ -947,6 +947,16 @@ def _journal_capture_financially_current(captured: _NativePaperJournalInput) -> 
     )
 
 
+def _system_capture_financially_current(captured: _NativePaperSystemInput) -> bool:
+    """CONTENT-NOT-POINTER-ON-ORDER-PATH-20261122 at the SYSTEM capture: the current Root still
+    carries the captured Root's financial content. Measured (DIAG-CAPCUR3-56dad994-B): the TX2
+    SYSTEM check on the Writer refused PAPER_SYSTEM_CURRENT_CAPTURE_CHANGED with only the Root
+    pointer replaced (financial content, lease, machine snapshot and ~1.1 s of deadline all
+    unchanged): a volatile publication had replaced the pointer. A risk FULL builds new financial
+    content and still refuses; the machine snapshot, lease and deadline are checked separately."""
+    return same_financial_root(captured.repository._capture_root(), captured.root)
+
+
 def _journal_capture_current(captured: _NativePaperJournalInput, *, caller: bool) -> None:
     kind = native_paper_journal_input_type()
     if type(captured) is not kind:
@@ -1419,7 +1429,7 @@ def _system_capture_current(  # noqa: C901 -- Separate issued recovery and send 
         )
         if (
             owner.state.tasks.get(task) is not captured.lease
-            or captured.repository._capture_root() is not captured.root
+            or not _system_capture_financially_current(captured)
             or _snapshot(actor) is not captured.machine
             or owner.clock.monotonic_ns() >= captured.deadline_ns
         ):

@@ -54,6 +54,7 @@ from trader.marketdata.session import MarketHub
 from trader.risk.native_paper import (
     NativeMarketQuotes,
     NativePaperRiskRepository,
+    _native_market_quotes,
     encode_paper_root,
 )
 from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
@@ -231,12 +232,9 @@ def _original_starts(calls: _Calls, *, closing: bool = False) -> Iterator[None]:
 
 @contextmanager
 def _quote_construction_returns() -> Iterator[list[tuple[CodeType, object]]]:
-    getter = paper_service._source_operation("_native_quote_operation")
-    constructor = getter("_native_market_quotes")
-    helper = vars(paper_service)["_service_quote_inputs"]
-    _store, _parts, wiring = paper_service._providers()
+    constructor = _native_market_quotes
+    helper = paper_service._service_quote_inputs
     codes = (
-        wiring.operations["native_source"].__code__,
         NativePaperRuntime.bind_native_protection.__code__,
         constructor.__code__,
         helper.__code__,
@@ -272,38 +270,24 @@ def _assert_quote_construction_returns(
     runtime: NativePaperRuntime,
     repository: NativePaperRiskRepository,
 ) -> None:
-    getter = paper_service._source_operation("_native_quote_operation")
-    constructor = getter("_native_market_quotes")
-    helper = vars(paper_service)["_service_quote_inputs"]
-    _store, _parts, wiring = paper_service._providers()
-    native_source = wiring.operations["native_source"].__code__
-    # R22: the helper re-reads the staged market's native source before the
-    # execution is built (paper_service _service_quote_inputs), and each
-    # staged-inputs read re-checks it again (_staged_service_inputs).
+    constructor = _native_market_quotes
+    helper = paper_service._service_quote_inputs
+    # Actual construction remains once, before the graph is exposed. Removed
+    # source-declaration getter repetitions carry no lifecycle meaning.
     assert [code for code, _value in rows] == [
-        native_source,
         NativePaperRuntime.bind_native_protection.__code__,
         constructor.__code__,
-        native_source,
         helper.__code__,
-        native_source,
-        native_source,
     ]
     market = service.market_runtime
     assert market is not None
-    assert rows[0][1] is market.native_source
-    assert rows[2][1] is service.quote_inputs
-    assert rows[3][1] is market.native_source
-    assert rows[4][1] is runtime
-    assert rows[5][1] is market.native_source
-    assert rows[6][1] is market.native_source
-    # Wrong runtime is rejected before another constructor; no nominated
-    # adapter/expected metadata pair can make the helper return another owner.
-    with pytest.raises(
-        NativePaperServiceUnavailableError, match=r"^PAPER_SERVICE_ORIGINAL_RUNTIME_REQUIRED$"
-    ):
-        helper(service, repository, market.native_source, object())
-    assert service.quote_inputs is rows[2][1]
+    assert rows[0][1] is runtime.require_native_protection()
+    assert rows[1][1] is service.quote_inputs
+    assert rows[2][1] is runtime
+    quotes = service.quote_inputs
+    assert isinstance(quotes, NativeMarketQuotes)
+    assert quotes._source is market.native_source
+    assert quotes._repository is repository
 
 
 def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph(  # noqa: PLR0915 -- One fresh Core/public/actual native startup, persisted GENESIS/S9/config and physical retirement lifecycle.

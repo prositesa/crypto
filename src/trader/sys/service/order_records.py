@@ -12,7 +12,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from threading import get_ident
-from typing import TYPE_CHECKING, Final, cast
+from typing import TYPE_CHECKING, cast
 
 from trader.adapters.base.gate_face import GateFaceCore, NativeGateData
 from trader.adapters.base.sbox_client import SignedVenueClient
@@ -22,7 +22,6 @@ from trader.adapters.okx.trade_face import OkxTradeFace
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import AdmittedEntry, ExecEngine
-from trader.risk.durable_repository import native_method_matches
 from trader.store.repos.order_machine import OrderMachineRepository, _retire_machine
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
@@ -39,24 +38,6 @@ if TYPE_CHECKING:
     from trader.sys.service.oms_runtime import AsyncOmsRuntime, OmsRuntime
     from trader_domain.risk_codes import RiskCode
     from trader_domain.venue_ports import VenueWrites
-
-_FACE_METHODS: Final = (
-    (BybitTradeFace, BybitTradeFace.submit_order),
-    (OkxTradeFace, OkxTradeFace.submit_order),
-    (BinanceTradeFace, BinanceTradeFace.submit_order),
-)
-_CORE_RUN: Final = GateFaceCore.run
-_CORE_PREPARE: Final = GateFaceCore._prepare
-_CORE_WRITE: Final = GateFaceCore._write_gate
-_BINANCE_RUN: Final = BinanceTradeFace._run
-_BINANCE_PREPARE: Final = BinanceTradeFace._prepare
-_BINANCE_WRITE: Final = BinanceTradeFace._write_gate
-_READ_RUN: Final = RetainedJob._run
-_READ_START: Final = RetainedJob.start
-_CONTEXT_METHODS: Final = tuple(
-    (name, getattr(StoreDispatchContexts, name))
-    for name in ("context", "_reading", "_bound", "_journaled")
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,20 +139,8 @@ class NativeOrderRecords:
         face = self._face if actor is None else actor.face
         contexts = self._contexts if actor is None else actor.contexts
         data = self._data if actor is None else actor.data
-        methods = tuple(method for cls, method in _FACE_METHODS if type(writes) is cls)
-        if len(methods) != 1 or not native_method_matches(writes.submit_order, writes, methods[0]):
-            raise ValueError("ORDER_RECORDS_ORIGINAL_FACE_REQUIRED")
         if isinstance(writes, BybitTradeFace | OkxTradeFace) and writes._core is not face:
             raise ValueError("ORDER_RECORDS_NATIVE_FACE_CHANGED")
-        originals = (
-            ((_CORE_RUN, "run"), (_CORE_PREPARE, "_prepare"), (_CORE_WRITE, "_write_gate"))
-            if type(face) is GateFaceCore
-            else (
-                (_BINANCE_RUN, "_run"),
-                (_BINANCE_PREPARE, "_prepare"),
-                (_BINANCE_WRITE, "_write_gate"),
-            )
-        )
         if (
             face._clock is not self._clock
             or face._contexts is not contexts
@@ -180,7 +149,6 @@ class NativeOrderRecords:
             or contexts._boot_id != self._kernel_boot
             or contexts._timeout_ms != self._store.journal_timeout_ms
             or face._native_data is not data
-            or face._original_data is not data
             or data._face is not face
             or data._gate is not face._gate
             or data._signed_slot is not self._machine._gate_slot
@@ -188,12 +156,6 @@ class NativeOrderRecords:
         ):
             raise ValueError("ORDER_RECORDS_NATIVE_FACE_CHANGED")
         data._check()
-        for name, original in _CONTEXT_METHODS:
-            if not native_method_matches(getattr(contexts, name), contexts, original):
-                raise ValueError("ORDER_RECORDS_ORIGINAL_CONTEXT_REQUIRED")
-        for original, name in originals:
-            if not native_method_matches(getattr(face, name), face, original):
-                raise ValueError("ORDER_RECORDS_ORIGINAL_FACE_REQUIRED")
 
     def _check(self) -> None:
         self._check_face()
@@ -492,12 +454,6 @@ class NativeOrderRecords:
         if type(plans) is not NativeMarketPlans:
             # Original memory/simulation compositions carry no native plan claim.
             return admitted.commit_order(record, seed)
-        for operation, original in (
-            (plans.retain_dispatch, NativeMarketPlans.retain_dispatch),
-            (plans.take_dispatch_origin, NativeMarketPlans.take_dispatch_origin),
-        ):
-            if not native_method_matches(operation, plans, original):
-                raise ValueError("ORDER_RECORDS_ORIGINAL_PLAN_PRODUCER_REQUIRED")
         approval = admitted.approval
         if approval is None:
             raise ValueError("ORDER_RECORDS_PLAN_APPROVAL_REQUIRED")
@@ -542,8 +498,6 @@ class NativeOrderRecords:
             or call.key != key
             or call.thread_id != get_ident()
             or get_ident() == runtime._loop_thread
-            or not native_method_matches(job._run, job, _READ_RUN)
-            or not native_method_matches(job.start, job, _READ_START)
         ):
             raise ValueError("ORDER_RECORDS_ACTUAL_A_WORKER_REQUIRED")
 

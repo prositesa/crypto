@@ -9,11 +9,11 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Pin actual native owners; no caller-created replacement receipts.
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Context, Decimal, localcontext
 from types import MappingProxyType
 from typing import TYPE_CHECKING
-from weakref import WeakKeyDictionary, WeakSet
+from weakref import WeakKeyDictionary
 
 from pydantic import TypeAdapter
 
@@ -189,11 +189,6 @@ def _origin_json[T](model: type[T], value: T) -> str:
     ).decode("ascii")
 
 
-_INTAKE_LATEST = IntentIntake.latest
-_RISK_EVALUATE = RiskEngine.evaluate
-_RISK_RECHECK = RiskEngine.recheck
-
-
 class NativeMarketPlans(PlanInputs):
     """Fresh immutable hub observations plus original native listings and Guard caps.
 
@@ -244,21 +239,14 @@ class NativeMarketPlans(PlanInputs):
         # Only the actual callback Task can hand its own result to the native
         # TX1 consumer. Weak keys discard abandoned DATA with the caller; these
         # records own no writer job, key, descriptor or physical cleanup debt.
-        self._planned: WeakKeyDictionary[asyncio.Task[object], _NativePlanned] = WeakKeyDictionary()
+        self._planned: WeakKeyDictionary[  # fence-guard: REAL one-use TX1 Task handoff
+            asyncio.Task[object], _NativePlanned
+        ] = WeakKeyDictionary()
         self._origins: WeakKeyDictionary[asyncio.Task[object], _NativeDispatchOrigin] = (
             WeakKeyDictionary()
         )
 
     def _held_result(self, approved: ApprovedOrderIntent) -> IntakeResult | None:
-        if (
-            self._intake._risk_gate is not self._risk
-            or self._risk._repository is not self._bundle.repository
-            or self._risk._source is not self._risk_source
-            or getattr(self._risk.evaluate, "__func__", None) is not _RISK_EVALUATE
-            or getattr(self._risk.recheck, "__func__", None) is not _RISK_RECHECK
-            or getattr(self._intake.latest, "__func__", None) is not _INTAKE_LATEST
-        ):
-            return None
         record = self._intake._records.get(approved.intent_id)
         if record is None or record.result is None:
             return None
@@ -486,20 +474,17 @@ class NativeMarketPlans(PlanInputs):
         return origin.payload
 
 
-_POSITION_FACTS = BinanceReconReads.position_facts
-_RECON_POSITION_RECEIPTS = Recon.position_receipts
-
-
-@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+@dataclass(slots=True, eq=False)
 class _NativePositionFacts:
     owner: NativeBinanceProjection
     task: asyncio.Task[object]
     reader: BinanceReconReads
     result: VenueResult[tuple[VenuePosition, ...]]
     positions: tuple[Position, ...]
+    consumed: bool = field(default=False, init=False)
 
 
-@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+@dataclass(slots=True, eq=False)
 class _NativeProjectionResult:
     owner: NativeBinanceProjection
     read: ReadSet
@@ -510,6 +495,7 @@ class _NativeProjectionResult:
     clock: Clock
     facts: AccountProjectionFacts
     positions: tuple[VenuePosition, ...]
+    consumed: bool = field(default=False, init=False)
 
 
 class NativeBinanceProjection:
@@ -545,11 +531,9 @@ class NativeBinanceProjection:
         self._reads = MappingProxyType(dict(reads))
         self._recon: Recon | None = None
         self._closed = False
-        self._issued: WeakSet[_NativePositionFacts] = WeakSet()
         self._native_attempts: WeakKeyDictionary[asyncio.Task[object], ReadSet] = (
             WeakKeyDictionary()
         )
-        self._native_results: WeakSet[_NativeProjectionResult] = WeakSet()
         self._last_mono = -1
         self._graphs: dict[
             ContractVenue, tuple[SboxGateReader, NativeReadOpener, NativeImageChannelProfile]
@@ -593,7 +577,6 @@ class NativeBinanceProjection:
             or gate._opener._source._clock is not self._clock
             or gate._opener._source.closed_now()
             or gate._opener._closed
-            or getattr(reader.position_facts, "__func__", None) is not _POSITION_FACTS
         ):
             raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_READ_OWNER_CHANGED")
 
@@ -611,7 +594,6 @@ class NativeBinanceProjection:
             or recon._local._financial is not self._financial
             or set(recon._reads) != set(self._reads)
             or any(recon._reads[key] is not value for key, value in self._reads.items())
-            or getattr(recon.position_receipts, "__func__", None) is not _RECON_POSITION_RECEIPTS
         ):
             raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_RECON_OWNER_REQUIRED")
         self._recon = recon
@@ -642,9 +624,7 @@ class NativeBinanceProjection:
         self._last_mono = after
         if parsed is None:
             return None
-        receipt = _NativePositionFacts(self, task, reader, result, parsed)
-        self._issued.add(receipt)
-        return receipt
+        return _NativePositionFacts(self, task, reader, result, parsed)
 
     def facts(  # noqa: PLR0911 -- Keep native receipt/data refusals explicit.
         self, read: ReadSet
@@ -680,14 +660,14 @@ class NativeBinanceProjection:
                 _, result, receipt = owned[0]
                 if (
                     type(receipt) is not _NativePositionFacts
-                    or receipt not in self._issued
+                    or receipt.consumed
                     or receipt.owner is not self
                     or receipt.task is not task
                     or receipt.reader is not reader
                     or receipt.result is not result
                 ):
                     return None
-                self._issued.discard(receipt)
+                receipt.consumed = True
                 packet = read.segment(reader.scope)
                 if packet is None or packet.positions is None or packet.balances is None:
                     return None
@@ -760,7 +740,7 @@ class NativeBinanceProjection:
                 else:
                     joined = row
                 rows.append(joined)
-        result = _NativeProjectionResult(
+        return _NativeProjectionResult(
             self,
             read,
             task,
@@ -771,15 +751,13 @@ class NativeBinanceProjection:
             facts,
             tuple(rows),
         )
-        self._native_results.add(result)
-        return result
 
     def retained_facts(self, read: ReadSet, opaque: object) -> AccountProjectionFacts | None:
         """Consume the same successful native result on its original pass task."""
         recon, task = self._recon, asyncio.current_task()
         if (
             type(opaque) is not _NativeProjectionResult
-            or opaque not in self._native_results
+            or opaque.consumed
             or opaque.owner is not self
             or opaque.read is not read
             or opaque.task is not task
@@ -796,7 +774,7 @@ class NativeBinanceProjection:
             or not recon.position_receipts(read)
         ):
             return None
-        self._native_results.discard(opaque)
+        opaque.consumed = True
         current = self._clock.monotonic_ns()
         if current < self._last_mono or current < read.observed_mono_ns:
             return None
@@ -809,8 +787,6 @@ class NativeBinanceProjection:
         # Only supplemental DATA is retired here. Native Recon/Store worker
         # quiescence remains the original owners' physical responsibility.
         self._closed = True
-        self._issued.clear()
-        self._native_results.clear()
         self._native_attempts.clear()
 
 

@@ -26,7 +26,7 @@ from trader.execution.engine import ExecEngine
 from trader.execution.protection import Cover, ProtectionDesk, TradeBinding, system_envelope
 from trader.recon.recon import Recon, ReconKeys
 from trader.recon.repairs import RepairExecutor
-from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
+from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import EvaluationRequest, RecheckRequest
 from trader.risk.virtual_account import _owned_reading
@@ -96,53 +96,6 @@ if TYPE_CHECKING:
     from trader.risk.memory_store import DecisionReceipt
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.venue_ports import VenueReads
-
-
-_NATIVE_RECON_STORE_OPERATIONS = (
-    NativeReconRepository._check,
-    NativeReconRepository.inventory,
-    NativeReconRepository._inventory_owned,
-    NativeReconRepository._inventory_pending,
-    NativeReconRepository._local_census_owned,
-    NativeReconRepository.checkpoint,
-    NativeReconRepository._checkpoint_owned,
-    NativeReconRepository._checkpoint_pending,
-    NativeReconRepository._checkpoint_read_pending,
-    NativeReconRepository._fills_pending,
-    NativeReconRepository._fill_observation_owned,
-    NativeReconRepository._associate_trade_owned,
-    NativeReconRepository._protection_checkpoint_owned,
-    NativeReconRepository._protection_adjustment_owned,
-    NativeReconRepository.protection_snapshots,
-    NativeReconRepository._protection_snapshots_owned,
-    NativeReconRepository._protection_transition_history_owned,
-    NativeReconRepository._protection_snapshots_pending,
-)
-_OWNERSHIP_SNAPSHOT = IntentRepository.ownership_snapshot
-_NATIVE_WRITER_CALL = WriterThread.call
-
-
-_NATIVE_RECON_READ_METHODS = (
-    "positions",
-    "working_orders",
-    "working_algos",
-    "order_by_client_id",
-    "order_by_id",
-    "algo_by_client_id",
-    "orders_since",
-    "algos_since",
-    "fills_since",
-    "liquidations_since",
-    "income_window",
-    "balances",
-    "symbol_config",
-    "account_config",
-    "position_mode",
-    "asset_mode",
-    "trading_status",
-    "brackets",
-    "commission",
-)
 
 
 class NativeReconHeldError(ValueError):
@@ -283,7 +236,6 @@ class NativeLocalStateSource:
         if (
             type(self._writer) is not WriterThread
             or self._writer.closed
-            or not native_method_matches(self._writer.call, self._writer, _NATIVE_WRITER_CALL)
             or type(native) is not NativeReconRepository
             or native._owner is not self._writer
             or native._clock is not self._clock
@@ -295,14 +247,8 @@ class NativeLocalStateSource:
             or type(native._intents.journal) is not DbJournal
             or native._intents.journal.owner is not self._writer
             or native._intents.journal.timeout_ms != self._budget
-            or not native_method_matches(
-                native._intents.ownership_snapshot, native._intents, _OWNERSHIP_SNAPSHOT
-            )
         ):
             raise NativeReconHeldError("RECON_NATIVE_REPOSITORY_OWNER_CHANGED")
-        for original in _NATIVE_RECON_STORE_OPERATIONS:
-            if not native_method_matches(getattr(native, original.__name__), native, original):
-                raise NativeReconHeldError("RECON_NATIVE_REPOSITORY_OPERATION_CHANGED")
 
     def _check(self) -> None:
         self._check_desks()
@@ -314,9 +260,6 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_PROTECTION_CHECKPOINT_UNCONFIRMED")
         if (
             self._store.clock is not self._clock
-            or not native_method_matches(
-                self.capture_fills, self, NativeLocalStateSource.capture_fills
-            )
             or self._writer.clock is not self._clock
             or self._store._core is not self._writer
             or type(self._store.journal_timeout_ms) is not int
@@ -339,24 +282,15 @@ class NativeLocalStateSource:
         jobs = self._jobs
         if jobs is not self._owned_jobs:
             raise NativeReconHeldError("RECON_NATIVE_JOB_OWNER_CHANGED")
-        if jobs is not None:
-            if (
-                type(jobs) is not RetainedJob
-                or jobs._clock is not self._clock
-                or type(jobs._wait_ms) is not int
-                or jobs._wait_ms != self._report_wait_ms
-                or type(jobs._pool) is not ThreadPoolExecutor
-                or jobs._pool is not self._job_pool
-            ):
-                raise NativeReconHeldError("RECON_NATIVE_JOB_BINDING_CHANGED")
-            for operation, original in (
-                (jobs.start, RetainedJob.start),
-                (jobs.collect, RetainedJob.collect),
-                (jobs._run, RetainedJob._run),
-                (jobs.reap, RetainedJob.reap),
-            ):
-                if not native_method_matches(operation, jobs, original):
-                    raise NativeReconHeldError("RECON_NATIVE_JOB_OPERATION_CHANGED")
+        if jobs is not None and (
+            type(jobs) is not RetainedJob
+            or jobs._clock is not self._clock
+            or type(jobs._wait_ms) is not int
+            or jobs._wait_ms != self._report_wait_ms
+            or type(jobs._pool) is not ThreadPoolExecutor
+            or jobs._pool is not self._job_pool
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_JOB_BINDING_CHANGED")
 
     def bind_recon(
         self, recon: Recon, account: RetainedAccountReader, *, settings: Settings
@@ -414,20 +348,6 @@ class NativeLocalStateSource:
             or len(recon._reads) != len(self._read_graph)
         ):
             raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_BINDING_CHANGED")
-        for operation, owner, original in (
-            (recon._run, recon, Recon._run),
-            (recon._run_pass, recon, Recon._run_pass),
-            (recon.position_receipts, recon, Recon.position_receipts),
-            (recon.fill_receipts, recon, Recon.fill_receipts),
-            (recon._capture_fill_receipt, recon, Recon._capture_fill_receipt),
-            (recon._capture_position_receipt, recon, Recon._capture_position_receipt),
-            (recon._judge, recon, Recon._judge),
-            (recon._segment, recon, Recon._segment),
-            (account.update, account, RetainedAccountReader.update),
-            (account.account, account, RetainedAccountReader.account),
-        ):
-            if not native_method_matches(operation, owner, original):
-                raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_OPERATION_CHANGED")
 
         repairs = recon._repairs
         if repairs is not None:
@@ -460,19 +380,6 @@ class NativeLocalStateSource:
                 or profile._closed
             ):
                 raise NativeReconHeldError("RECON_NATIVE_READ_GRAPH_CHANGED")
-            for name in _NATIVE_RECON_READ_METHODS:
-                if not native_method_matches(
-                    getattr(reader, name), reader, getattr(BinanceReconReads, name)
-                ):
-                    raise NativeReconHeldError("RECON_NATIVE_READ_OPERATION_CHANGED")
-            for operation, owner, original in (
-                (reader._get, reader, BinanceReconReads._get),
-                (gate.read, gate, SboxGateReader.read),
-                (opener.open, opener, NativeReadOpener.open),
-                (profile.channel_profile, profile, NativeImageChannelProfile.channel_profile),
-            ):
-                if not native_method_matches(operation, owner, original):
-                    raise NativeReconHeldError("RECON_NATIVE_READ_OPERATION_CHANGED")
 
     def bind_desk(self, desk: ProtectionDesk, *, execution: AsyncOmsRuntime) -> None:
         """Capture each real scoped desk privately, before this venue source starts."""
@@ -538,16 +445,6 @@ class NativeLocalStateSource:
             or (bound and desk._checkpoint_owner is not self)
         ):
             raise NativeReconHeldError("RECON_NATIVE_SCOPED_DESK_CHANGED")
-        for operation, owner, original in (
-            (desk.protect, desk, ProtectionDesk.protect),
-            (desk._checkpoint, desk, ProtectionDesk._checkpoint),
-            (desk.move_stop, desk, ProtectionDesk.move_stop),
-            (desk._move_stop, desk, ProtectionDesk._move_stop),
-            (desk._checkpoint_adjustment, desk, ProtectionDesk._checkpoint_adjustment),
-            (engine.submit_system, engine, ExecEngine.submit_system),
-        ):
-            if not native_method_matches(operation, owner, original):
-                raise NativeReconHeldError("RECON_NATIVE_DESK_OPERATION_CHANGED")
 
     async def start(self, settings: Settings) -> None:
         """Own one finite-observer native worker on the actual service loop."""
@@ -804,12 +701,6 @@ class NativeLocalStateSource:
         approval = evidence.protection_approval
         if approval is None:
             return None
-        if not native_method_matches(
-            self._repository.protection_receipt,
-            self._repository,
-            DurableRiskRepository.protection_receipt,
-        ):
-            raise NativeReconHeldError("RECON_ADJUSTMENT_RECEIPT_OPERATION_CHANGED")
         receipt = self._repository.protection_receipt(approval)
         if receipt is None or receipt.context is None:
             raise NativeReconHeldError("RECON_ADJUSTMENT_ORIGINAL_DECISION_REQUIRED")

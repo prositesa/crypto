@@ -121,20 +121,3 @@ class NativeOperatingReader:
         if age < 0 or age > now:
             return None
         return GlobalQuality.of(verdict, as_of_utc_ns=now - age)
-
-
-# SHIM-UNTIL-S17: runtime_inputs (S14) still imports these declaration shapes.
-_NATIVE_OPERATING_CLASS = NativeOperatingReader
-_NATIVE_OPERATING_LAYOUT = tuple(
-    (base, tuple(vars(base).items())) for base in NativeOperatingReader.__mro__
-)
-_NATIVE_OPERATING_METHODS = tuple(
-    (name, method, method.__code__, method.__globals__)
-    for name, method in (
-        ("__init__", NativeOperatingReader.__init__),
-        ("operating", NativeOperatingReader.operating),
-        ("global_quality", NativeOperatingReader.global_quality),
-        ("_store_health", NativeOperatingReader._store_health),  # noqa: SLF001 -- Defining-module original only.
-    )
-)
-_NATIVE_OPERATING_STORE_BINDING = NativeOperatingReader._store_health  # noqa: SLF001

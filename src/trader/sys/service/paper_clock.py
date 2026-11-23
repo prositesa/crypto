@@ -21,7 +21,7 @@ from trader.admin.ctl.clock_service import (
     _BinanceClockService,
     _OwnedExchangeTime,
 )
-from trader.admin.ctl.paper_clock_binding import _DECLARE_NATIVE_PAPER_CLOCK
+from trader.admin.ctl.paper_clock_binding import register_native_paper_clock
 from trader.marketdata.restmeter import MeteredRest
 from trader_domain.clock import NS_PER_MS, ClockOffsetUnavailableError
 from trader_domain.market_quality import RestRttWindow
@@ -491,30 +491,8 @@ def native_paper_market_owned_reader(value: NativePaperClockBundle) -> _OwnedExc
     return value._reader._original
 
 
-# SHIM-UNTIL-S14: admin/ctl/paper_clock_binding reads these names (_FUNCTION_NAMES,
-# _GLOBAL_NAMES) and paper_service reads _CLOCK_STORAGE; they carry no checks.
-def _require_original_clock_class() -> None:
-    return None
-
-
-_CONSTRUCTED: tuple[()] = ()
-_ISSUED: tuple[()] = ()
-_CLOCK_NAMESPACES: tuple[()] = ()
-_CLOCK_STORAGE = vars(NativePaperClockBundle)["__dict__"]
-_CLOCK_METADATA = NativePaperClockBundle.require_current_metadata
-_CLOCK_ORIGIN_FIELDS: tuple[()] = ()
-_CLOCK_STORAGE_FIELDS: frozenset[str] = frozenset()
-_CLOSED_ISSUANCE = object()
-
-
-# One completed defining-module declaration; never a type/callback registration.
-_NATIVE_PAPER_CLOCK_PORTS = _DECLARE_NATIVE_PAPER_CLOCK()
-
-
-def _complete_paper_service_clock() -> object:
-    from trader.admin.ctl.paper_clock_binding import _DECLARE_PAPER_SERVICE_CLOCK  # noqa: PLC0415 -- Exact defining completion after original clock bodies/ports.
-
-    return _DECLARE_PAPER_SERVICE_CLOCK()
-
-
-_PAPER_SERVICE_CLOCK_ORIGINALS = _complete_paper_service_clock()
+register_native_paper_clock(
+    NativePaperClockBundle,
+    native_paper_market_bundle_values,
+    native_paper_market_owned_reader,
+)

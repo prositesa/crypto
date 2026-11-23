@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q --capture=tee-sys tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]
+DIAG_SETTING_DISPATCH_EXCEPTION {'chain': 0, 'type': 'PaperFundingUnavailableError', 'message': 'PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE', 'frames': (('/work/src/trader/execution/dispatch.py', 327, 'dispatch'), ('/work/src/trader/execution/dispatch.py', 249, '_write'), ('/work/src/trader/adapters/paper/venue.py', 1269, 'set_leverage'), ('/work/src/trader/sys/service/paper_financial_source.py', 3000, 'submit_setting'), ('/work/src/trader/sys/service/paper_funding.py', 354, 'refresh'), ('/work/src/trader/sys/service/paper_funding.py', 231, '_forecast'))}
+DIAG_SETTING_SYSTEM_REPORT {'operation': 'LEVERAGE', 'system_status': 'RECORDED', 'risk_code': None, 'native_code': None, 'outcome': 'INDETERMINATE'}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none] _
+tests/unit/service/test_native_paper_system_journal.py:1591: in test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
+    saved, financial, root, machine, physical = asyncio.run(commit_setting())
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:1568: in commit_setting
+    assert result.verdict is SettingsVerdict.READY
+E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>
+E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict
+E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY
+----------------------------- Captured stdout call -----------------------------
+DIAG_SETTING_DISPATCH_EXCEPTION {'chain': 0, 'type': 'PaperFundingUnavailableError', 'message': 'PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE', 'frames': (('/work/src/trader/execution/dispatch.py', 327, 'dispatch'), ('/work/src/trader/execution/dispatch.py', 249, '_write'), ('/work/src/trader/adapters/paper/venue.py', 1269, 'set_leverage'), ('/work/src/trader/sys/service/paper_financial_source.py', 3000, 'submit_setting'), ('/work/src/trader/sys/service/paper_funding.py', 354, 'refresh'), ('/work/src/trader/sys/service/paper_funding.py', 231, '_forecast'))}
+DIAG_SETTING_SYSTEM_REPORT {'operation': 'LEVERAGE', 'system_status': 'RECORDED', 'risk_code': None, 'native_code': None, 'outcome': 'INDETERMINATE'}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]
+1 failed in 16.80s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-23T18:38:39.994345+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 268592, "steps": {"snapshot": {"exit": 0, "seconds": 75.5, "tail": "{\"files\": 2632, \"directories\": 203, \"skipped\": 0}", "files": 2632, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 19.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]", "kind": "failed", "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1", "lines": ["E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>", "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict", "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]
+RED DIAG-P5-SETTING-EXC-20261123-B: pytest-B: 3 finding(s)

@@ -1,0 +1,24 @@
+{
+  "retired": [
+    {
+      "path": "tests\\unit\\service\\test_native_paper_order_records.py",
+      "name": "test_unissued_actor_refuses_before_donated_record_access",
+      "sha256": "8d74e228188ed51c9de8fa402dc5ec75e0863e1a0fcf17c523401e884221d89f",
+      "reason": "unissued/counterfeit in-process admission or actor, cancelled by SIMPLIFY"
+    },
+    {
+      "path": "tests\\unit\\service\\test_native_paper_order_records.py",
+      "name": "test_actual_runtime_cannot_substitute_an_unissued_admission",
+      "sha256": "c90f7f8ed6f74ac53d20a83156f5a741b86eafaa78cfe7e1ebaeaecc0c9aa939",
+      "reason": "unissued/counterfeit in-process admission or actor, cancelled by SIMPLIFY"
+    },
+    {
+      "path": "tests\\unit\\service\\test_native_paper_market_refresh.py",
+      "name": "copied MarketOperation and pending subcases in actual FULL cancellation test",
+      "sha256": "2cc9b081a38cbb14b13ebf430067e95b4d3615fca23fd93a1ce59a0dfd47a501",
+      "reason": "copied in-process operation authenticity cancelled; actual Task/FULL/lock proof remains"
+    }
+  ],
+  "runtime": "UNRUN-PENDING-LINUX",
+  "real_controls": "fixed original horizon, actual FULL, Task cancellation, durable cursor, fills, commissions and debt retained"
+}

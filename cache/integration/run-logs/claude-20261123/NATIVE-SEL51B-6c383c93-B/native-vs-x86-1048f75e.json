@@ -1,0 +1,38 @@
+{
+ "native_failed": 112,
+ "x86_failed_PRE_PATH_1048f75e": 102,
+ "native_only": [
+  "tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection",
+  "tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+  "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_retains_actual_pending_work",
+  "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys",
+  "tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held",
+  "tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+  "tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release",
+  "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_retired_market_operation_is_no_longer_issued",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_startup_selector_read_runs_in_one_replay_job",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+  "tests/unit/service/test_native_paper_read_data.py::test_actual_committed_read_keeps_data_but_never_rebases_configuration[stable]",
+  "tests/unit/service/test_native_paper_system_journal.py::test_store_replay_requires_defining_completion_before_first_import_donor",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled",
+  "tests/unit/service/test_runtime_inputs.py::test_native_quote_guard_refuses_coherent_late_domain_pair_before_getter_and_restores"
+ ],
+ "x86_only": [
+  "asyncio:base_events.py:1891 RuntimeError exception in shielded future",
+  "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "tests/unit/service/test_native_paper_protection.py::test_actual_protection_access_refuses_joint_accessor_tuple_and_callee_donation[records]",
+  "tests/unit/service/test_native_paper_protection.py::test_actual_protection_access_refuses_joint_accessor_tuple_and_callee_donation[runtime]",
+  "tests/unit/service/test_native_paper_protection.py::test_actual_protection_access_refuses_joint_accessor_tuple_and_callee_donation[store]",
+  "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect",
+  "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias]",
+  "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code]",
+  "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property]"
+ ]
+}

@@ -1,0 +1,221 @@
+{
+  "tests/unit/binance_market/test_coin_m_funding_history.py": [
+    {
+      "name": "test_native_subclasses_are_refused_before_their_protocols",
+      "decorators": []
+    }
+  ],
+  "tests/unit/ctl/test_clock_service.py": [
+    {
+      "name": "test_no_external_owner_history_or_meter_can_be_donated",
+      "decorators": [
+        "pytest.mark.parametrize('donation', ['repository', 'controller', 'estimator', 'metered_rest', 'source'])"
+      ]
+    }
+  ],
+  "tests/unit/ctl/test_native_guard_policy_binding.py": [
+    {
+      "name": "test_another_genuine_ended_guard_is_not_this_owner_original_source",
+      "decorators": [
+        "pytest.mark.parametrize('late', [False, True])"
+      ]
+    },
+    {
+      "name": "test_original_container_row_and_value_custody_survives_shared_mutation",
+      "decorators": [
+        "pytest.mark.parametrize('late', [False, True])",
+        "pytest.mark.parametrize('field', ['values', 'links', 'storages', 'private-facts', 'origin', 'backing-both', 'association-tuple'])"
+      ]
+    },
+    {
+      "name": "test_donated_operations_and_cells_are_never_called",
+      "decorators": [
+        "pytest.mark.parametrize('late', [False, True])",
+        "pytest.mark.parametrize('name', ['_check_guard_model', '_guard_current', '_GUARD_COMMIT_SOURCE_CURRENT', '_GUARD_COMMIT_READ_CELL', '_READ_GUARD_COMMIT_OPERATIONS', 'owner-cell'])"
+      ]
+    },
+    {
+      "name": "test_donated_derivation_is_never_called_by_commit_or_current_reads",
+      "decorators": [
+        "pytest.mark.parametrize('late', [False, True])",
+        "pytest.mark.parametrize('name', ['_derive_facts', '_copied_canary', '_declared_canary', '_PAPER_ACCOUNT_OF', '_PAPER_GUARD_SNAPSHOT', '_guard_now', '_corrected_point', '_READ_BRACKET'])"
+      ]
+    },
+    {
+      "name": "test_guard_current_descriptor_donation_is_rejected_before_get",
+      "decorators": [
+        "pytest.mark.parametrize('late', [False, True])"
+      ]
+    },
+    {
+      "name": "test_current_binding_link_proxy_donation_is_rejected_before_traversal",
+      "decorators": [
+        "pytest.mark.parametrize('late', [False, True])"
+      ]
+    },
+    {
+      "name": "test_late_changed_native_links_refuse_before_donor_attributes",
+      "decorators": [
+        "pytest.mark.parametrize('field', ['association-both', 'activation', 'owner-shells'])"
+      ]
+    },
+    {
+      "name": "test_original_owner_cell_cannot_be_bound_twice",
+      "decorators": []
+    },
+    {
+      "name": "test_original_metadata_binder_cannot_be_bound_twice",
+      "decorators": []
+    },
+    {
+      "name": "test_early_metadata_preseed_stops_real_owner_before_donor_call",
+      "decorators": []
+    },
+    {
+      "name": "test_importing_guard_does_not_install_operation_metadata",
+      "decorators": []
+    },
+    {
+      "name": "test_repeated_actual_owner_construction_keeps_same_metadata",
+      "decorators": [
+        "pytest.mark.parametrize('book', [RiskBook.PAPER, RiskBook.SIMULATION])"
+      ]
+    },
+    {
+      "name": "test_first_concurrent_paper_and_simulation_owners_share_original_metadata",
+      "decorators": []
+    }
+  ],
+  "tests/unit/ctl/test_paper_guard_wiring.py": [
+    {
+      "name": "test_real_loader_return_cannot_donate_guard_implementation_before_callbacks",
+      "decorators": [
+        "pytest.mark.parametrize('attack', ['rule_binding', 'rule_postinit', 'ceiling_enum_value', 'profile_builder', 'gr1_builder', 'canary_enum_value', 'clock_read'])"
+      ]
+    },
+    {
+      "name": "test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call",
+      "decorators": [
+        "pytest.mark.parametrize('attack', ['load_profile', 'load_cutset', 'profile_event', 'profile_map', 'owner_dispatch', 'owner_field'])"
+      ]
+    },
+    {
+      "name": "test_real_loader_return_rejects_inherited_guard_initializer_shadow_before_use",
+      "decorators": [
+        "pytest.mark.parametrize('target', ['origin', 'base'])"
+      ]
+    }
+  ],
+  "tests/unit/ctl/test_stage_a_wiring.py": [
+    {
+      "name": "test_native_stage_a_cannot_accept_equally_changed_original_and_active_methods",
+      "decorators": [
+        "pytest.mark.parametrize('attack', ['integer', 'decimal-representation'])"
+      ]
+    },
+    {
+      "name": "test_native_stage_a_final_method_comparison_keeps_decimal_representation",
+      "decorators": []
+    }
+  ],
+  "tests/unit/domain/test_funding_history.py": [
+    {
+      "name": "test_native_subclasses_are_refused_without_calling_their_protocols",
+      "decorators": []
+    }
+  ],
+  "tests/unit/marketdata/test_owned_source_values.py": [
+    {
+      "name": "test_native_candle_binding_requires_exact_original_source_and_retained_handler",
+      "decorators": []
+    }
+  ],
+  "tests/unit/service/test_native_recon_adoption.py": [
+    {
+      "name": "test_native_read_binding_refuses_replaced_positions_operation_before_any_read",
+      "decorators": []
+    },
+    {
+      "name": "test_native_local_source_refuses_replaced_store_data_callback_before_invocation",
+      "decorators": [
+        "pytest.mark.parametrize('operation_name', ['inventory', '_local_census_owned'])"
+      ]
+    },
+    {
+      "name": "test_native_local_source_refuses_donated_native_writer_callback_before_invocation",
+      "decorators": []
+    }
+  ],
+  "tests/unit/service/test_native_stage_a_account.py": [
+    {
+      "name": "test_native_account_observation_refuses_copied_source_at_actual_read_return",
+      "decorators": []
+    },
+    {
+      "name": "test_actual_native_account_reader_refuses_replaced_operations_before_binding",
+      "decorators": []
+    }
+  ],
+  "tests/unit/transport/test_paper_funding_provenance.py": [
+    {
+      "name": "test_foreign_and_subclass_owners_refuse_before_any_donated_getter",
+      "decorators": [
+        "pytest.mark.parametrize('damage', ['foreign', 'subclass'])"
+      ]
+    },
+    {
+      "name": "test_changed_class_surface_refuses_before_the_hostile_getter_and_restores",
+      "decorators": [
+        "pytest.mark.parametrize('slot', ['_clock', '_closed', 'send', '__getattribute__'])"
+      ]
+    },
+    {
+      "name": "test_instance_method_shadow_is_refused_without_invoking_it",
+      "decorators": [
+        "pytest.mark.parametrize('method', ['send', '_new_client'])"
+      ]
+    },
+    {
+      "name": "test_same_original_method_object_with_changed_code_refuses_without_execution",
+      "decorators": []
+    },
+    {
+      "name": "test_changed_original_method_defaults_are_not_adopted",
+      "decorators": [
+        "pytest.mark.parametrize('attribute', ['__defaults__', '__kwdefaults__'])"
+      ]
+    },
+    {
+      "name": "test_a_nonboolean_closed_flag_refuses_without_coercing_its_truth",
+      "decorators": []
+    }
+  ],
+  "tests/unit/transport/test_stream_policy.py": [
+    {
+      "name": "test_a_route_forged_into_a_string_is_refused_whatever_it_says",
+      "decorators": [
+        "pytest.mark.parametrize('path', ['/private/ws', '/ws', '/stream', '/public/stream', 'PUBLIC'])"
+      ]
+    },
+    {
+      "name": "test_an_origin_forged_around_the_constructor_is_refused",
+      "decorators": [
+        "pytest.mark.parametrize('origin', ['WSS://FSTREAM.BINANCE.COM', 'wss://fstream.binance.com:443', ''])"
+      ]
+    },
+    {
+      "name": "test_plaintext_is_refused_when_the_settings_were_forged_around_their_validators",
+      "decorators": []
+    },
+    {
+      "name": "test_a_kraken_control_forged_around_its_constructor_is_refused",
+      "decorators": []
+    },
+    {
+      "name": "test_a_control_forged_around_its_constructor_is_refused_with_the_value_rule",
+      "decorators": [
+        "pytest.mark.parametrize(('field', 'value'), [('params', ('btcusdt@bookTicker',) * 51), ('params', ()), ('params', ('bad\"name',)), ('params', ('two words',)), ('params', ['btcusdt@bookTicker']), ('request_id', 0), ('request_id', True), ('method', 'SUBSCRIBE'), ('dialect', 'OKX'), ('dialect', ControlDialect.OKX)], ids=['51 names', 'no names', 'quote', 'space', 'list', 'id 0', 'id bool', 'method text', 'dialect text', 'binance name as okx'])"
+      ]
+    }
+  ]
+}

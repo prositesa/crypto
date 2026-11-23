@@ -1,0 +1,20 @@
+[
+  {
+    "path": "src/trader/risk/memory_store.py",
+    "exit": 0,
+    "issues": [],
+    "initial_stderr": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "exit": 0,
+    "issues": [],
+    "initial_stderr": "line-too-long: Line too long (9234 > 100)\n   --> src\\trader\\admin\\ctl\\virtual_account.py:820:101\n    |\n818 | \u2026\n819 | \u2026\n820 | \u2026D_GUARD_COMMIT_OPERATIONS\", \"_READ_GUARD_COMMIT_O\u2026membership\", \"ClockMismatch\", \"NS_PER_MS\")))\n    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\u2026^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n821 | \u2026\n822 | \u2026\n    |\n\nFound 450 errors (449 fixed, 1 remaining).\n"
+  },
+  {
+    "path": "tests/unit/ctl/test_paper_fee_wiring.py",
+    "exit": 0,
+    "issues": [],
+    "initial_stderr": "All checks passed!\n"
+  }
+]

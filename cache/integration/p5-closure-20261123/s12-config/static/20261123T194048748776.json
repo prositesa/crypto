@@ -1,0 +1,20 @@
+[
+  {
+    "path": "src/trader/risk/memory_store.py",
+    "exit": 0,
+    "issues": [],
+    "initial_stderr": "Found 3 errors (3 fixed, 0 remaining).\n"
+  },
+  {
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "exit": 0,
+    "issues": [],
+    "initial_stderr": "line-too-long: Line too long (3423 > 100)\n   --> src\\trader\\admin\\ctl\\virtual_account.py:565:101\n    |\n563 | \u2026\n564 | \u2026\n565 | \u2026 \"smaller\", \"larger\")), (ContractFamily, (\"is_kno\u2026_ns\", \"host_utc_ns\", \"monotonic_after_ns\")))\n    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\u2026^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n566 | \u2026\n567 | \u2026\n    |\n\nline-too-long: Line too long (9104 > 100)\n   --> src\\trader\\admin\\ctl\\virtual_account.py:622:101\n    |\n620 | \u2026\n621 | \u2026\n622 | \u2026lib.__dict__, (\"sha256\",)), (_paper_guard_module.\u2026membership\", \"ClockMismatch\", \"NS_PER_MS\")))\n    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\u2026^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n623 | \u2026\n624 | \u2026\n    |\n\nFound 616 errors (614 fixed, 2 remaining).\n"
+  },
+  {
+    "path": "tests/unit/ctl/test_paper_fee_wiring.py",
+    "exit": 0,
+    "issues": [],
+    "initial_stderr": "All checks passed!\n"
+  }
+]

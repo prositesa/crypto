@@ -1315,6 +1315,61 @@ def _setting_parent_metadata(
         or owner.risk._repository is not owner.repository
         or owner.risk._source is not owner.risk_source
     ):
+        _diag_checks = (
+            ("inputs_type", lambda: type(inputs) is not NativePaperSettingInputs),
+            ("answer_none", lambda: held.answer is None),
+            ("approval_none", lambda: held.answer.approval is None),
+            ("held_changed", lambda: _held(owner, held.answer.approval) is not held),
+            (
+                "repo_config",
+                lambda: _REPOSITORY_CONFIG(owner.repository, RiskBook.PAPER) is not configuration,
+            ),
+            ("activation", lambda: actual_record.activation is not inputs.configuration.activation),
+            (
+                "publication",
+                lambda: actual_record.publication_id != inputs.configuration.publication_id,
+            ),
+            ("epoch", lambda: owner.repository._configuration is not epoch),
+            ("source", lambda: source is not owner.source),
+            ("source_closed", lambda: source.closed[0]),
+            ("bound_len", lambda: len(source.bound) != 1),
+            ("bound0", lambda: source.bound[0] is not owner.binding),
+            ("binding_runtime", lambda: owner.binding.runtime() is not owner.runtime),
+            ("runtime_paper_none", lambda: owner.runtime._paper is None),
+            (
+                "binding_financial",
+                lambda: owner.binding.financial is not owner.runtime._paper.financial,
+            ),
+            (
+                "binding_config",
+                lambda: owner.binding.configuration is not owner.runtime._configuration_load,
+            ),
+            ("open_source", lambda: owner.runtime._open_source is not owner.financial),
+            ("open_policy", lambda: owner.runtime._open_policy is not source.policy),
+            ("runtime_settings", lambda: owner.runtime._settings is not owner.settings),
+            ("source_settings", lambda: owner.settings is not source.settings),
+            ("values", lambda: owner.settings.values is not owner.values),
+            ("versions", lambda: owner.settings.versions is not owner.versions),
+            ("runtime_repo", lambda: _RUNTIME_REPOSITORY(owner.runtime) is not owner.repository),
+            ("runtime_store", lambda: _RUNTIME_STORE(owner.runtime) is not source.store),
+            ("clock", lambda: owner.runtime._clock is not source.clock),
+            ("store", lambda: owner.runtime._store is not source.store),
+            ("venue_store", lambda: owner.venue.store is not owner.runtime._paper),
+            ("venue_financial", lambda: owner.venue.financial_store is not owner.runtime._paper),
+            ("risk_gate", lambda: owner.intake._risk_gate is not owner.risk),
+            ("risk_repo", lambda: owner.risk._repository is not owner.repository),
+            ("risk_source", lambda: owner.risk._source is not owner.risk_source),
+        )
+        _diag_failed = []
+        for _diag_name, _diag_check in _diag_checks:
+            try:
+                if _diag_check():
+                    _diag_failed.append(_diag_name)
+            except Exception as _diag_exc:  # noqa: BLE001 -- DIAG
+                _diag_failed.append(f"{_diag_name}:raised {type(_diag_exc).__name__}")
+        print(  # noqa: T201 -- DIAG (temporary, to be reverted)
+            "DIAG_PARENT_METADATA_REFUSED", {"failed": _diag_failed}, flush=True
+        )
         raise NativePaperPlanUnavailableError("PAPER_SETTINGS_CAPTURED_PARENT_METADATA_CHANGED")
     return owner
 

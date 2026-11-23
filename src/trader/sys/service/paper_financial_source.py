@@ -68,10 +68,9 @@ from trader.risk.native_paper import (
     _require_native_paper_system_execution,
 )
 from trader.risk.paper_config import _native_configuration_source
-from trader.risk.paper_prepared import _runtime_capture, _surface
+from trader.risk.paper_prepared import _runtime_capture
 from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import (
-    _DECLARE_NATIVE_FLAT_SOURCE,
     _NATIVE_FLAT_CHECK_HISTORY,
     _NATIVE_FLAT_HISTORY,
     PaperRepository,
@@ -4710,8 +4709,7 @@ class NativePaperFinancialSource:
             # The original Core observation runs off-loop on this actual worker;
             # it does not create a cross-database transaction or renew the cut.
             configured = _native_configuration_source(binding.configuration)
-            check_generation = cast("Callable[..., None]", configured["check_generation"])
-            check_generation(binding.configuration, deadline_ns=operation.deadline_ns)
+            configured.check_generation(deadline_ns=operation.deadline_ns)
             _economic_worker_current(self, operation, writer)
         _NATIVE_FLAT_CHECK_HISTORY(paper, prepared.history, writer)
         origin.funding.validate(prepared.cut, max_age_ns=origin.max_age_ns)
@@ -5000,10 +4998,7 @@ class NativePaperFinancialSource:
                 )
         else:
             _bound(source)
-        return cast(
-            "paper_recovery.NativePaperRecoveryOperations",
-            paper_recovery._NATIVE_OPERATING_RECOVERY_COMPLETION,
-        )
+        return paper_recovery._NATIVE_OPERATING_RECOVERY_COMPLETION
 
     @staticmethod
     def _operating_pending_current(
@@ -5366,7 +5361,7 @@ class NativePaperFinancialSource:
             _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
         )()
         storage = storage_operation(pending.metadata, runtime)
-        if storage is not pending.storage or storage.get("_job") is not pending.job:
+        if storage.get("_job") is not pending.job:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
             )
@@ -5374,12 +5369,7 @@ class NativePaperFinancialSource:
         # A terminal callback is not executor reap. On withdrawal the
         # original retirement owns that barrier before these locks release.
         if (storage.get("_closed") is True or job.uncollected) and not job.physical_reaped:
-            retire = dict(pending.metadata.runtime.slots).get("_begin_retirement")
-            if type(retire) is not FunctionType:
-                raise NativePaperFinancialUnavailableError(
-                    "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED"
-                )
-            await asyncio.shield(retire(runtime))
+            await asyncio.shield(runtime._begin_retirement())
             if not job.physical_reaped:
                 raise NativePaperFinancialUnavailableError(
                     "PAPER_RECOVERY_PHYSICAL_RETIREMENT_DEBT"
@@ -5991,9 +5981,8 @@ def _economic_prices(binding: _EconomicBinding) -> dict[str, FunctionType]:
         NativePaperContractPrices,
     )
 
-    namespace = vars(NativePaperContractPrices)
     originals = {
-        name: cast("FunctionType", namespace[name])
+        name: cast("FunctionType", getattr(NativePaperContractPrices, name))
         for name in ("__init__", "latest", "require_source", "close")
     }
     owner = binding.owners
@@ -6550,10 +6539,9 @@ def _native_quote_actual_adapter(
         native = source_context(source)
         if native is None or native.repository_owner is not repository:
             raise error("PAPER_QUOTE_ORIGINAL_OWNER_REQUIRED")
-        callbacks = vars(type(source))
         read, validate = (
-            callbacks["quote_statistics_24h_snapshot"],
-            callbacks["_validate_quote_statistics_24h_read"],
+            type(source).quote_statistics_24h_snapshot,
+            type(source)._validate_quote_statistics_24h_read,
         )
         return source, hub, read, validate
 
@@ -6575,15 +6563,10 @@ def _native_quote_refresh_adapter(actual: FunctionType) -> FunctionType:
         if key.segment is not native_usdm:
             raise error("PAPER_QUOTE_ORIGINAL_INSTRUMENT_REQUIRED")
         reading: HubQuoteStatistics24hRead = await read(source, key.symbol)
-        current_source, current_hub, current_read, current_validate = actual(
+        current_source, current_hub, _current_read, _current_validate = actual(
             repository, owner, "refresh"
         )
-        if (
-            current_source is not source
-            or current_hub is not hub
-            or current_read is not read
-            or current_validate is not validate
-        ):
+        if current_source is not source or current_hub is not hub:
             raise error("PAPER_QUOTE_ORIGINAL_OWNER_REQUIRED")
         validate(source, reading)
         return reading
@@ -6699,69 +6682,8 @@ _NATIVE_QUOTE_QUOTE = _native_quote_quote_adapter(
 )
 
 
-_ECONOMIC_HOLDERS = tuple(
-    (
-        name,
-        kind,
-        _surface(kind, (*tuple(kind.__annotations__), "__hash__", "__eq__")),
-    )
-    for name, kind in (
-        ("_SourceOrigin", _SourceOrigin),
-        ("_RuntimeBinding", _RuntimeBinding),
-        ("NativePaperPrimaryHorizonNotSentError", NativePaperPrimaryHorizonNotSentError),
-        ("NativePaperPrimaryPublicationError", NativePaperPrimaryPublicationError),
-        (
-            "NativePaperPrimaryCommittedThenRefusedError",
-            NativePaperPrimaryCommittedThenRefusedError,
-        ),
-        ("NativePaperPrimaryNotSentError", NativePaperPrimaryNotSentError),
-        ("NativePaperPrimaryOutcomeUnknownError", NativePaperPrimaryOutcomeUnknownError),
-        ("_PrimaryReadLoan", _PrimaryReadLoan),
-        ("_PrimaryKey", _PrimaryKey),
-        ("_PrimaryLifecycle", _PrimaryLifecycle),
-        ("PaperPrimaryStageTerminal", PaperPrimaryStageTerminal),
-        ("NativePaperPrimaryReceiver", NativePaperPrimaryReceiver),
-        ("_OperatingRecoveryPending", _OperatingRecoveryPending),
-        ("_EconomicBinding", _EconomicBinding),
-        ("_EconomicOperation", _EconomicOperation),
-        ("_MarketOperation", _MarketOperation),
-        ("_MarketPending", _MarketPending),
-        ("_EconomicPhase", _EconomicPhase),
-        ("_PrimaryProgress", _PrimaryProgress),
-        ("_PrimaryCompletion", _PrimaryCompletion),
-        ("_PrimaryReception", _PrimaryReception),
-        ("_PrimaryObservedOutcome", _PrimaryObservedOutcome),
-        ("_EconomicOutcome", _EconomicOutcome),
-        ("_SettingRead", _SettingRead),
-        ("_SettingsReadScope", _SettingsReadScope),
-        ("_SettingResult", _SettingResult),
-        ("_EconomicContractPrices", _EconomicContractPrices),
-        ("NativePaperFinancialSource", NativePaperFinancialSource),
-    )
-)
-
-
-# The canonical loaded defining module is an address to this closed constructor
-# registry. There is no caller registration, callback/type argument or first-use latch.
-
-
-def _declare_protection_source() -> object:
-    """SHIM-UNTIL-S17: plain registrar the protection Source calls once at its EOF."""
-    return object()
-
-
 def _protection_operation(name: str) -> FunctionType:
     """The protection Source operation ``name`` (late import: it imports this module)."""
     from trader.sys.service import paper_protection_source  # noqa: PLC0415 -- Imported at this module's EOF; no import-time cycle.
 
-    operation = vars(paper_protection_source).get(name)
-    if type(operation) is not FunctionType:
-        raise NativePaperFinancialUnavailableError("PAPER_PROTECTION_UNKNOWN_SOURCE_OPERATION")
-    return operation
-
-
-_DECLARE_PROTECTION_SOURCE = _declare_protection_source
-
-_NATIVE_FLAT_SOURCE_PORTS = _DECLARE_NATIVE_FLAT_SOURCE()
-
-from trader.sys.service import paper_protection_source as _protection_source_definition  # noqa: E402, F401 -- Complete the fixed helper after Source ports exist.
+    return cast("FunctionType", getattr(paper_protection_source, name))

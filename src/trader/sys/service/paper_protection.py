@@ -20,7 +20,6 @@ from trader.execution.guard import Guard, GuardJob, GuardJobKind
 from trader.execution.intake import IntentIntake
 from trader.execution.protection import ProtectionDesk, ProtectionKeys, ProtectionStatus
 from trader.risk.memory_store import InvalidCommit
-from trader.risk.paper_protection import complete_protection_producer
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_financial_source
 from trader.sys.service import paper_protection_records as records_module
@@ -410,6 +409,3 @@ def _owner(producer: NativePaperProtection) -> _Owner:
     owner = producer._owner
     records_module._cleanup_owned(owner.records)
     return owner
-
-
-_PROTECTION_PRODUCER_DECLARATION = complete_protection_producer()

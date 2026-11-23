@@ -17,6 +17,7 @@ from trader_domain.exec_machine import EffectKind, OrderState
 if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from tests.unit.service.test_native_paper_system_journal import _ActualSettingChain
+    from trader.store.connection import Row
 
 initial_inputs = market_cases.initial_inputs
 __all__ = ["initial_inputs"]
@@ -34,7 +35,7 @@ async def _cursor(actual: _ActualSettingChain) -> tuple[int, int] | None:
     return await case.paper.owner.run(lambda writer: _native_event_cursor_pending(writer, scope))
 
 
-async def _received_rows(actual: _ActualSettingChain) -> list[tuple[object, ...]]:
+async def _received_rows(actual: _ActualSettingChain) -> list[Row]:
     case = actual.original.active.case
     return await case.paper.owner.run(
         lambda writer: writer.query(

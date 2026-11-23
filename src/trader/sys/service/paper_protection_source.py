@@ -51,6 +51,7 @@ if TYPE_CHECKING:
     from trader.execution.engine import ExecEngine
     from trader.execution.protection import Cover, ProtectionDesk
     from trader.marketdata.session import MarketHub
+    from trader.risk.memory_store import _Root
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
     from trader.sys.service.paper_clock import NativePaperClockBundle
@@ -126,7 +127,7 @@ class _Checkpoint:
     image: bytes
     payload: dict[str, Any]
     payload_bytes: bytes
-    root: object
+    root: _Root
     machine: object
     delivery: ProtectionCheckpointDeliveryData | None = None
     active: list[bool] = field(default_factory=lambda: [True])

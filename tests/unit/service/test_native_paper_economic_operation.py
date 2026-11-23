@@ -237,7 +237,7 @@ def test_actual_admission_owner_check_runs_on_original_writer_without_loop(
     async def scenario() -> None:
         async with _actual_owners(initial_inputs, monkeypatch) as actual:
             expected = entry_module._owner(actual.admission)
-            original = entry_module._PAPER_VENUE_HANDOFF_ORIGINAL[0]
+            original = entry_module._venue_handoff_owner
 
             def observe(writer: WriterConnection) -> object:
                 assert not writer.transaction_active
@@ -260,7 +260,7 @@ def test_actual_queued_writer_observes_admission_close_before_owner_return(
         async with _actual_owners(initial_inputs, monkeypatch) as actual:
             entered, release = asyncio.Event(), threading.Event()
             loop = asyncio.get_running_loop()
-            original = entry_module._PAPER_VENUE_HANDOFF_ORIGINAL[0]
+            original = entry_module._venue_handoff_owner
             before = await physical_census(actual.case)
 
             def hold(writer: WriterConnection) -> None:

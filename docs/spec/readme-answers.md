@@ -2302,3 +2302,25 @@ Approved scope: the standalone public recorder/history workers may read raw host
 ## 2026-11-24 — Phase6 assigned to Codex through full closure
 
 P6-FULL-CLOSURE-01a20b61-20261124: user «اكمل المرحلة السادسه حتى الاغلاق الكامل عندك مساحة نكفي بالراوتر والجهاز للفحوصات». Continue the existing Phase6 source and saved evidence through actual complete closure, using available laptop/router test capacity under the existing official Linux/native runners, maximum two native jobs, phase dependencies, shared simplification baseline and user-only account/RouterOS/LIVE boundaries. No acceptance or waived gate is implied by capacity. Existing Phase5/data owners are preserved.
+
+
+## PHASE-DEDICATED-NATIVE-TARGETS-20261124
+
+User 2026-11-24: «في ٣ حاويات اختبار بالراوتر انت خصص وحده لمرحله ٥ ووحده لمرحله.٦ ووحده لمرحله ٧». Dedicate one existing closed router test target to each phase. The initial P7 mapping was prepared concurrently with Root's allocation and is superseded by ROUTER-PHASE-DEDICATED-TARGETS-20261124 below. The single current mapping is Phase5 -> test3 / trader-test3; Phase6 -> test / trader-test; Phase7 -> test2 / trader-test2. Each new official qualify.py/native invocation specifies its assigned --target explicitly. This allocates the existing test containers; it does not rename/reconfigure RouterOS or move/kill an active frozen run. Historical evidence keeps its actual target (including earlier P7 test2 receipts). Existing global maximum two concurrent native jobs, genuine per-target locks, measured router load, x86-first qualification, P5 first-ready real PAPER priority, production exclusion and user-only boundaries remain; three simultaneous jobs were not requested or inferred.
+
+
+## ROUTER-PHASE-DEDICATED-TARGETS-20261124 — حاوية اختبار مستقلة لكل مرحلة (2026-11-24)
+
+قرار المستخدم: «في ٣ حاويات اختبار بالراوتر انت خصص وحده لمرحله ٥ ووحده لمرحله.٦ ووحده لمرحله ٧». التخصيص: المرحلة٥ trader-test3/172.31.0.5 (--target test3)، المرحلة٦ trader-test/172.31.0.3 (--target test)، المرحلة٧ trader-test2/172.31.0.4 (--target test2). كل مالك يلتزم بحاويته ولا يستعير حاوية مرحلة أخرى. هذا تخصيص للفحوصات عبر المشغّل الرسمي؛ لا يتطلب تغيير RouterOS أو نقل بيانات.
+
+The assignment supersedes older target reservations/borrowing, not source ownership or phase dependencies. Keep native runner locks, clean frozen receipts, real deadlines and production isolation. Existing maximum two simultaneous native jobs remains until the previously required measured three-container parallel capacity probe records actual router load/memory and each owned runner result; do not infer capacity from allocation alone. Phase owners coordinate that probe through HANDOFF and use their own source/target. No completed acceptance check is replayed without changed input or a concrete unresolved concern.
+
+
+## ROUTER-THREE-CONTAINER-CAPACITY-20261124 (2026-11-24)
+
+المستخدم: «قيسهم عشان في ٣ مهام شغاله ٥ ٦ ٧ وابي تعجلون كلكم يعني ماتنتظرون بعض عالراوتر لازم تعجلون». Root executes a bounded joint native capacity probe concurrently on the three already dedicated targets: Phase5 test3/.5, Phase6 test/.3, Phase7 test2/.4. This explicitly permits three simultaneous probe jobs. Measure actual overlap, load, memory, test outcome and runner cleanup; if supported, record three concurrent normal jobs, one per phase, without waiting for another phase's container. A probe is not phase acceptance and never changes real deadlines, guards, RouterOS or production. Ordinary jobs stay at two pending the actual measured result.
+
+
+### ROUTER-THREE-CONTAINER-CAPACITY-20261124 — measured outcome
+
+Root ran the same current-main aef8ed1219 native diagnostic concurrently on test3/test/test2. Each passed96, total288, no skipped/deselected/failed cases; all native run directories and owned frozen trees removed after byte-verified archives. Native intervals prove at least 17.830 seconds of simultaneous job activity. Per-job maxRSS287460/285732/287300KiB; near-completion load2.98 on16cores and MemAvailable15224976kB were observed, not claimed peak statistics. The previously required parallel probe is fulfilled for this bounded representative workload. Normal capacity is now THREE simultaneous native jobs, exactly one each: Phase5=test3, Phase6=test, Phase7=test2. The phases do not wait for another phase's container. Each owner retains official runner locks, real deadlines and current load observations. This is resource capacity evidence, not phase acceptance. Evidence: .cache/integration/router-three-container-20261124/capacity-result.json.

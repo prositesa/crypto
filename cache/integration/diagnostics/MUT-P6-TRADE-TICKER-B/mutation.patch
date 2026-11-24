@@ -1,0 +1,12 @@
+diff --git a/src/trader/marketdata/ingest.py b/src/trader/marketdata/ingest.py
+index b82a0bfa4f..77887fadd2 100644
+--- a/src/trader/marketdata/ingest.py
++++ b/src/trader/marketdata/ingest.py
+@@ -270,6 +270,7 @@ class FrameIngest:
+                 FrameKind.CONTROL,
+                 FrameKind.UNKNOWN,
+                 FrameKind.MALFORMED,
++                FrameKind.TICKER24H,
+             }
+         ):
+             receipt = Receipt.from_frame(frame)

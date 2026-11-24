@@ -1,0 +1,110 @@
+{
+  "status": "IMMUTABLE_CACHE_ONLY_PROPOSAL_RUNTIME_UNRUN_NO_TRACKED_WRITES",
+  "owner": "/root/p6_trade_server_controls/portal_theme_cache; session01a20b61 win-naji",
+  "base": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+  "decision": "PORTAL-DESIGN-CONTINUITY-20261108",
+  "decision_excerpt_sha256": "3e06619d710c8b6d52e54546e1dacca3bd54e2a370f32dcf1dbbc4fa5f2f4e28",
+  "files": [
+    {
+      "path": "src/trader_dash/static/app.css",
+      "before_sha256": "b7885fc2d831f1b9bd67822b9e3c6b57f26ba59424461d62cb96ed765d162d86",
+      "after_sha256": "82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7",
+      "before_bytes": 16727,
+      "after_bytes": 16771
+    },
+    {
+      "path": "src/trader_dash/static/index.html",
+      "before_sha256": "4e1faa185a916083f73c0c19166e6bb31c866d1fd9f7141ac77a5afde4e3a564",
+      "after_sha256": "8c5dd32f5222a2d611b7e035a2531c3d33c1a11322cf10a8f35a120ab61db714",
+      "before_bytes": 18272,
+      "after_bytes": 18272
+    },
+    {
+      "path": "src/trader_dash/static/PROVENANCE.json",
+      "before_sha256": "0e6261b0489e0f00bb72b3db23dfcd1bd10ba0393c99ffd5399e8d107e2019c3",
+      "after_sha256": "98a4578e42b467d7f039a15f116705a14dd350d23bdb918e9b70c659f4eb7df2",
+      "before_bytes": 7910,
+      "after_bytes": 7910
+    },
+    {
+      "path": "src/trader_dash/assets.py",
+      "before_sha256": "c35fbebe0f6efc47be8434c0c363867e8fbd24f58d273878dbb68c3437604931",
+      "after_sha256": "7d1d8333a12bdb1f2c445e208d5a4e711ff02fe468bca0bb6fbbb9535c59af9d",
+      "before_bytes": 11434,
+      "after_bytes": 11434
+    },
+    {
+      "path": "src/trader_dash/app.py",
+      "before_sha256": "de073407d832770d42e8b721e0a846e8e0eba661f12aa5bb9cf6c08b74c079a4",
+      "after_sha256": "da58a74c567c21c281b04bf04beeb61f4791e936454f9a72fe35dd45ecf2e0a4",
+      "before_bytes": 46580,
+      "after_bytes": 46580
+    },
+    {
+      "path": "tests/unit/dash/test_http_static.py",
+      "before_sha256": "0c169bac0169c06eaa1ddeb57d015c6984e3e12052cedf91e03e809238ee5a26",
+      "after_sha256": "7cb1d26d04893c0b2fa980b55a0d85e9535c4aff4d4628dafac91cb81096b977",
+      "before_bytes": 25047,
+      "after_bytes": 25047
+    }
+  ],
+  "planned_additional_lease_paths": [
+    "src/trader_dash/static/app.css",
+    "src/trader_dash/static/index.html",
+    "src/trader_dash/static/PROVENANCE.json",
+    "src/trader_dash/assets.py",
+    "src/trader_dash/app.py",
+    "tests/unit/dash/test_http_static.py"
+  ],
+  "held_inputs": {
+    "src/trader_dash/static/app.js": "d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065",
+    "tests/architecture/test_tripwires.py": "adb2dbeaa843bf4e8c6e7ce78a696c7f116a18ee4d30d3c100bca6645ee3f547",
+    "tests/architecture/rules/scope_portal.py": "415a6806171582cdbacc8424472128ed146f34d0b3bcee918b315d2056d14616"
+  },
+  "preimage_css_sha256": "b7885fc2d831f1b9bd67822b9e3c6b57f26ba59424461d62cb96ed765d162d86",
+  "new_css_sha256": "82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7",
+  "new_shell_sha256": "8c5dd32f5222a2d611b7e035a2531c3d33c1a11322cf10a8f35a120ab61db714",
+  "new_provenance_sha256": "98a4578e42b467d7f039a15f116705a14dd350d23bdb918e9b70c659f4eb7df2",
+  "patch_sha256": "60f93ccda653a7553762f593717296bc84ab7d7be175eb372f4c208852571bb0",
+  "archive_sha256": "5f308536687fd11613106ecedb87aeff55c0e0a1f25288ef6dfe2e85779445c5",
+  "archive_readback_crc_verified": true,
+  "color_comparison_sha256": "b69f5090821818418942d077a62481c0a28cba9b1562b0343b23aca8d5aedc2d",
+  "source_static": "Python consumers parsed only; no product imports/tests/render. Parent should run actual changed-file Ruff/mypy and official affected scope after adoption.",
+  "hash_consumers": {
+    "CSS": [
+      "installed shell href",
+      "assets.py catalog route/hash/size",
+      "app.py exact static route",
+      "test_http_static.py expected exact routes",
+      "PROVENANCE.json CSS row"
+    ],
+    "SHELL": [
+      "assets.py catalog hash/size",
+      "PROVENANCE.json index row"
+    ],
+    "PROVENANCE": [
+      "assets.py catalog route/hash/size",
+      "app.py exact route",
+      "test_http_static.py expected route"
+    ]
+  },
+  "untouched": [
+    "all original CSS before Trade section including both theme roots",
+    "all original layout selectors/properties and responsive rules; one additional palette-only dark semantic-variable override",
+    "JS/API/DOM semantics/disabled order and LIVE controls",
+    "font bytes/metadata",
+    "P5 and Portal architecture guards",
+    "source working tree"
+  ],
+  "remaining": [
+    "Parent finishes current B/A boundary before source adoption",
+    "Additional path claim/commit/normal sync",
+    "Fresh source pin and hash-consumer verification at adoption",
+    "Official static/affected Linux checks for changed inputs",
+    "Unified actual Core/Hub/Portal browser/role acceptance"
+  ],
+  "linux_jobs": 0,
+  "native_jobs": 0,
+  "windows_product_tests": false,
+  "browser_render": false
+}

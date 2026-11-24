@@ -1,0 +1,11 @@
+Measured b915 atime repair, CACHE ONLY, source owner P6.
+
+First failure was glue preflight before output/freeze/SSH/native. Retained observation shows all5 expected hashes match and only st_atime_ns moved during self-read; nine stable custody fields were held. first-cause-proof.json consumes only that recorded observation and rereads no wheel.
+
+Source package is native55-atime-b915.full-index.patch plus candidate/ for two exact repository paths. Source replaces fullstat comparison with nine stable fields: dev,ino,mode,nlink,uid,gid,size,mtime_ns,ctime_ns. Only access time is excluded. Source/wheel validators and11source/5wheel/55control constants remain held. Direct tests prepare one real valid synthetic wheel under declared expected DATA, then real Linux atime-read acceptance and actual inode/mode/content-change refusals; all5 cases remain UNRUN. Fixture mode0644 guarantees mode0600 mutation changes it regardless umask.
+
+All4 final static Ruff logical-path check/format results are GREEN; AST parse and exact inverse are recorded. Initial lint/textstdin-format issues remain transparently documented, not labeled product runtime failures or original-byte receipts. No imports/producttests/native jobs/source edits/commits.
+
+Versioned b915-v2 glue removes duplicate actual wheel reads/hashes entirely and records only prepared expected pins+placement receipt metadata, with no live validation claim. It delegates actual validation once to the unchanged official courier path. SOURCE_REPAIR_HEAD is unbound, blocking known-bad b915 retry before any freeze/SSH/native; bind actual adopted reviewed/qualified repair source later. Original b915/9ada glue, plans and refusal logs remain unchanged.
+
+P6 adopts source and extends its same integrated review; Root runs official Linux checks. Existing b915 SOURCE_CLOSED_0 covers unchanged scope only. No new review round or native/phase acceptance claim.

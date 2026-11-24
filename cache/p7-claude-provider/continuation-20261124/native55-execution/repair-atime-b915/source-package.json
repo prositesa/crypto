@@ -1,0 +1,73 @@
+{
+  "format": "p7.native55-atime-repair-package.v1",
+  "status": "CACHE_CANDIDATE_READY_NOT_APPLIED_OR_TESTED",
+  "source": "b915742b55ee520225fac79697bbd39e7bc05317",
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\native55-atime-b915.full-index.patch",
+  "patch_sha256": "a5dd99fe048f99914f66d2689d0c43a2a6618f47f39f315846bdbbc36478b090",
+  "files": [
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "base_blob": "7dd3907ea25edcf076935d7f3ed2e25b5a890ff0",
+      "candidate_blob": "31539a01c1157e7a5bccf72a80afffb107039a7f",
+      "base_sha256": "a17c81f916fdd8abb17bfa461083243aa17b4005e83936e91295cd0884f63d44",
+      "candidate_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\candidate\\scripts\\linux_cli_install_control.py",
+      "ast_parse": "PASS_STATIC_ONLY"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "base_blob": "cdd760c37c74cf1fe96e0badf6e412b1cd6769b3",
+      "candidate_blob": "38290caa580e77069cad19f84811cc88a2a507b3",
+      "base_sha256": "371fd1622f3de9ad3079abbe0cebdf9723540c3732d6834ddbc21c4b20fba0c1",
+      "candidate_sha256": "c8954c0e4e122165de128e2c0742696c7e74b47195d248ebee2896ca08131236",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\candidate\\tests\\unit\\scaffold\\test_linux_cli_install_control.py",
+      "ast_parse": "PASS_STATIC_ONLY"
+    }
+  ],
+  "first_cause_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\first-cause-proof.json",
+  "first_cause_proof_sha256": "339c863bccc8a7d0bb835456c7d6fcb331b6524aac0a45d1127c5c9c8f2fe3bf",
+  "scope": "Only nine-field stable custody identity replaces full-stat equality; actual source/wheel validators and existing protection remain. Direct Linux physical-file controls added, not run here.",
+  "stable_fields": [
+    "st_dev",
+    "st_ino",
+    "st_mode",
+    "st_nlink",
+    "st_uid",
+    "st_gid",
+    "st_size",
+    "st_mtime_ns",
+    "st_ctime_ns"
+  ],
+  "excluded_only": "access time",
+  "direct_linux_controls_prepared": [
+    "actual read atime-only movement accepted",
+    "actual same-byte inode replacement refused",
+    "actual mode0644to0600 change refused",
+    "actual content mutation during read refused",
+    "actual pre-read changed content still rejected by real wheel hash validator"
+  ],
+  "glue_successor": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\b915-v2\\command-plan.json",
+  "glue_delta": "Remove duplicate actual wheel reads/hashes; expected source pins+placement receipt metadata only; official courier validates actual wheel input once. Source repair exacthead intentionally unbound so no retry known-bad source.",
+  "acceptance": "No runtimeGREEN/native/phase result; P6 owns source adoption and same integrated review extension; Root executes official Linux validation on actual adopted source.",
+  "operations": {
+    "actual_source_edits": false,
+    "commits": 0,
+    "product_imports": 0,
+    "product_tests": 0,
+    "native_jobs": 0,
+    "wheel_live_reads_by_assembly": 0
+  },
+  "original_b915_and_9ada_driver_plan_logs": "PRESERVED_UNCHANGED",
+  "implementation_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\helper\\proof.json",
+    "sha256": "50e759860f421a82103bdf3f54b9849a24600c709e01e6b759308ebe749b4c12"
+  },
+  "static_ruff_final": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\helper\\static-ruff-final.json",
+    "sha256": "1c8a2be4ed5584935cd8140cf9794d0e2cb6532e50b44fac1a520d25c1b14584",
+    "checks": 4,
+    "green": 4,
+    "runtime_tests": 0
+  },
+  "static_attempt_history": "Initial Ruff os.replace finding and text-stdin CRLF format artifact are recorded as a transparently reconstructed report in helper/static-ruff-initial-text-stdin.json, marked not original-byte receipt. Final report uses exact LF bytes and all4 logical checks pass; product runtime remains UNRUN."
+}

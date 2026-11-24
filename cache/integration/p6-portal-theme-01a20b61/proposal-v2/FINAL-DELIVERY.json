@@ -1,0 +1,31 @@
+{
+  "status": "CACHE_PROPOSAL_DELIVERED_RUFF_GREEN_MYPY_INHERITED_RED1_RUNTIME_UNRUN",
+  "base": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+  "references_sha256": {
+    "MANIFEST.json": "024feef06b8577c11d9615593d40e8ae21feb24108cee03c96f668ab09d5494b",
+    "theme-continuity.patch": "60f93ccda653a7553762f593717296bc84ab7d7be175eb372f4c208852571bb0",
+    "theme-continuity.zip": "5f308536687fd11613106ecedb87aeff55c0e0a1f25288ef6dfe2e85779445c5",
+    "color-comparison.json": "b69f5090821818418942d077a62481c0a28cba9b1562b0343b23aca8d5aedc2d",
+    "shade-derivation.json": "952a1749da83faf60f3064d86381b6808f3f9e785a7dd0213f98f1c84c26d7b0",
+    "STATIC.json": "1d4afbadfac212eb9679c38d98f06bd8998ba253c86c6fd6fcc2ef296602743b",
+    "BASELINE-STATIC.json": "d09250765404b7d6a08381660ccc25525007d2d80e9bda73ac1c8329984417a7",
+    "decision.txt": "3e06619d710c8b6d52e54546e1dacca3bd54e2a370f32dcf1dbbc4fa5f2f4e28"
+  },
+  "source_paths_for_later_claim": [
+    "src/trader_dash/static/app.css",
+    "src/trader_dash/static/index.html",
+    "src/trader_dash/static/PROVENANCE.json",
+    "src/trader_dash/assets.py",
+    "src/trader_dash/app.py",
+    "tests/unit/dash/test_http_static.py"
+  ],
+  "source_working_tree_written": false,
+  "actual_patch_check_exit": 0,
+  "archive_crc_readback_verified": true,
+  "same_exact_mypy_dependency_before_after": true,
+  "mypy_graph_accepted": false,
+  "static_claim": "Ruff/format3 GREEN; strict Mypy baseline and variant both RED1 on the same unjoined Core public2 annotation. No lax mode or suppression.",
+  "runtime_or_browser_accepted": false,
+  "parent_adoption_condition": "Finish current B/A boundary; claim/commit/normal sync additional source paths; recheck fresh before pins; adopt exact minimal patch; retain public2 dependency and whole UI/role acceptance obligations.",
+  "sync": "Start normal attempt terminal LOCK_HELD, finish normal attempt37951 ongoing when this immutable delivery was sealed; final result recorded in a separate SYNC.json after terminal."
+}

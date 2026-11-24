@@ -1,0 +1,102 @@
+{
+  "format": "p7.native55-atime-repair.v1",
+  "source": "b915742b55ee520225fac79697bbd39e7bc05317",
+  "status": "CACHE_CANDIDATE_NOT_APPLIED_OR_RUNTIME_TESTED",
+  "actual_cause": "Both original glue and official fresh_artifacts compared entire os.stat_result before/after read; real read changed atime only while hash and all9custody/write-change fields held.",
+  "minimal_repair": "Replace fullstat equality only at fresh_artifacts postread with exact9-field custody identity, excluding access time. Existing source validation, actual regular/nlink/size gate and original wheel hash/ZIP validator remain byte-held.",
+  "retained_identity_fields": [
+    "st_dev",
+    "st_ino",
+    "st_mode",
+    "st_nlink",
+    "st_uid",
+    "st_gid",
+    "st_size",
+    "st_mtime_ns",
+    "st_ctime_ns"
+  ],
+  "nanosecond_mtime_ctime_retained": true,
+  "inverse_remove_helper_and_restore_one_comparison_reproduces_source_bytes": true,
+  "unchanged_source_validators": [
+    "validate_source",
+    "validate_wheel"
+  ],
+  "constants_and_native_control_cohort": "SOURCE_PINS11, WHEELS5, CONTROLS55 and existing closed native fixture remain unchanged. Dynamic original courier source hashes bind new helper bytes. No canceled donor/self-code origin fence added.",
+  "direct_linux_controls": [
+    {
+      "test": "test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read",
+      "method": "One valid synthetic pure-Python wheel with declared expected WHEELS DATA hash, actual original source validation and wheel hash/ZIP parser. Set old atime before baseline then original read must advance onlyatime while all9stable fields equal; boundary accepts."
+    },
+    {
+      "test": "test_fresh_artifacts_refuses_actual_file_change_during_read[inode/mode/content]",
+      "method": "After actual filesystem read, samebyte allocated replacement inode / guaranteed0644\u21920600mode / changed contents. Original validator sees valid original held readbytes; postread identity must refuse actual mutation."
+    },
+    {
+      "test": "test_fresh_artifacts_keeps_actual_wheel_content_hash_validation",
+      "method": "Changed file contents before boundary, original expected hash unchanged; real validate_wheel rejects."
+    }
+  ],
+  "new_runtime_test_cases": 5,
+  "new_runtime_test_cases_executed": 0,
+  "validation": "AST parse plus Ruff check/format on logical repository filenames using exact LF bytes; no product import/test/native or SSH on Windows. All Linux runtime verification belongs to Root/P6 after source adoption.",
+  "files": [
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "before_sha256": "a17c81f916fdd8abb17bfa461083243aa17b4005e83936e91295cd0884f63d44",
+      "candidate_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\helper\\candidate\\scripts\\linux_cli_install_control.py",
+      "ast_parse_only": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "before_sha256": "371fd1622f3de9ad3079abbe0cebdf9723540c3732d6834ddbc21c4b20fba0c1",
+      "candidate_sha256": "c8954c0e4e122165de128e2c0742696c7e74b47195d248ebee2896ca08131236",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\helper\\candidate\\tests\\unit\\scaffold\\test_linux_cli_install_control.py",
+      "ast_parse_only": true
+    }
+  ],
+  "static_checks": [
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "tool": "check",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "tool": "format",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tool": "check",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tool": "format",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "product_imports": 0,
+  "product_tests": 0,
+  "native_jobs": 0,
+  "actual_source_edits": false,
+  "final_static_report": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\helper\\static-ruff-final.json",
+    "sha256": "1c8a2be4ed5584935cd8140cf9794d0e2cb6532e50b44fac1a520d25c1b14584",
+    "all_four_exit_zero": true
+  },
+  "initial_static_record": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-atime-b915\\helper\\static-ruff-initial-text-stdin.json",
+    "sha256": "33a56894fda0a737a261a1b5461ce571700d7ac5e90114e92a8d11f4ad1ccd48",
+    "provenance": "Transparent reconstruction from first recorded tool output, since generic static-ruff.json had been overwritten; no original-byte claim."
+  }
+}

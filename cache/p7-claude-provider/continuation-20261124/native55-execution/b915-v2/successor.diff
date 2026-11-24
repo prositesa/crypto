@@ -1,0 +1,87 @@
+--- b915/run_native55.py
++++ b915-v2/run_native55.py
+@@ -11,7 +11,6 @@
+ import hashlib
+ import importlib.util
+ import json
+-import stat
+ import sys
+ import traceback
+ import zipfile
+@@ -20,7 +19,7 @@
+ from types import ModuleType
+ 
+ CANON = Path("C:/Users/NSDAA/CRYPTO")
+-AREA = CANON / ".cache/p7-claude-provider/continuation-20261124/native55-execution/b915"
++AREA = CANON / ".cache/p7-claude-provider/continuation-20261124/native55-execution/b915-v2"
+ HEAD = "b915742b55ee520225fac79697bbd39e7bc05317"
+ BASE = "9ada5008ac5024f96bc3654c92333e44ee00a881"
+ X86_B_LABEL = "P7-NATIVE55-B915-B-20261124"
+@@ -29,6 +28,8 @@
+ QUALIFY = CANON / "_wf/claude-85437152/qualify.py"
+ REVIEW = CANON / ".cache/integration/p6-version-simplify-01a20b61/native55-four-repair-20261124/p7-adoption/independent-review.json"
+ WHEELS = CANON / ".cache/p7-claude-provider/continuation-20261117/native-control/wheels"
++PLACEMENT_RECEIPT = CANON / ".cache/p7-claude-provider/continuation-20261124/native55-fixed-wheel-placement.json"
++SOURCE_REPAIR_HEAD: str | None = None  # Bind the adopted P6 repair before any launch.
+ REASON = "Actual aarch64 Root UID, native installer physical ownership/cancellation and protected courier; component diagnostic only."
+ 
+ 
+@@ -83,19 +84,23 @@
+     return result
+ 
+ 
+-def payload_ready(q: ModuleType) -> list[dict]:
++def prepared_payload_inputs(q: ModuleType) -> dict:
++    """Preparation records only; actual wheel reads belong to the official courier."""
+     raw = q.receipt.git(CANON, "show", HEAD + ":scripts/linux_cli_install_control.py").stdout
+     tree = ast.parse(raw)
+     pins = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "WHEELS" for t in n.targets))
+-    rows = []
+-    for name, pin in pins.items():
+-        path = WHEELS / name
+-        info = path.lstat()
+-        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and not path.is_symlink() and not path.is_junction(), "fixed wheel is not a regular single-link file")
+-        data = path.read_bytes()
+-        require(path.lstat() == info and hashlib.sha256(data).hexdigest() == pin, "fixed wheel bytes differ")
+-        rows.append({"path": str(path), "sha256": pin, "size": len(data)})
+-    return rows
++    placement = read_json(PLACEMENT_RECEIPT)
++    return {
++        "status": "PREPARED_INPUTS_NOT_LIVE_VALIDATED",
++        "wheel_directory": str(WHEELS),
++        "expected_pins": [{"name": name, "sha256": pin} for name, pin in pins.items()],
++        "placement_receipt": str(PLACEMENT_RECEIPT),
++        "placement_receipt_sha256": hashlib.sha256(PLACEMENT_RECEIPT.read_bytes()).hexdigest(),
++        "placement_status": placement.get("status"),
++        "actual_wheel_files_read": 0,
++        "live_wheel_validation_claimed": False,
++        "actual_validation_owner": "official linux_gate courier -> linux_cli_install_control.fresh_artifacts",
++    }
+ 
+ 
+ def load_observation(gate: ModuleType, output: Path, phase: str) -> dict:
+@@ -140,6 +145,7 @@
+     if not args.execute:
+         print(json.dumps({"status": "PLAN_ONLY_NO_JOB", "head": HEAD, "source": str(SOURCE), "command": ["C:/Python314/python.exe", "-I", "scripts/linux_gate.py", *command], "receipt_mode": "DIAGNOSTIC_NOT_QUALIFYING", "router_reason": REASON, "needs": "GREEN exact-head selected B and required file-I/O A; --execute is explicit launch", "target_mapping": {"P5": "test3", "P6": "test", "P7": "test2"}}, indent=2))
+         return 0
++    require(SOURCE_REPAIR_HEAD is not None and HEAD == SOURCE_REPAIR_HEAD, "SOURCE_FIX_BINDING_PENDING: adopt the official atime repair and bind its exact reviewed head first")
+     require(args.x86_b_result is not None, "x86 GREEN result required before native preparation")
+     pre = x86_evidence(q, args.x86_b_result, args.x86_a_result)
+     review = read_json(REVIEW)
+@@ -148,14 +154,14 @@
+     source_id = r.ident(source)
+     require(source_id["head"] == HEAD and source_id["detached"] and not source_id["status_porcelain"], "source is not exact clean detachedb915")
+     require(q.common_dir(source) == q.common_dir(CANON), "source is not canonical repository")
+-    wheels = payload_ready(q)
++    payload_inputs = prepared_payload_inputs(q)
+     output = AREA / args.label
+     output.mkdir(exist_ok=False)
+     parent = (CANON / ".cache/integration/frozen").resolve()
+     frozen = parent / args.label
+     require(not r.present(frozen), "frozen label already exists; preserve it")
+     require(not r.present(CANON / ".cache/linux-gate" / args.label), "official router log label already exists; preserve it")
+-    record = {"format": "p7.native55-component-orchestration.v1", "head": HEAD, "source": str(source), "frozen": str(frozen), "label": args.label, "target": "test2", "scope": "DIAGNOSTIC_NOT_QUALIFYING", "router_reason": REASON, "pytest_leg_accepted": False, "phase_accepted": False, "x86_prerequisites": pre, "wheels": wheels, "status": "PREPARING", "leg_launched": False, "worktree_removed": False}
++    record = {"format": "p7.native55-component-orchestration.v1", "head": HEAD, "source": str(source), "frozen": str(frozen), "label": args.label, "target": "test2", "scope": "DIAGNOSTIC_NOT_QUALIFYING", "router_reason": REASON, "pytest_leg_accepted": False, "phase_accepted": False, "x86_prerequisites": pre, "payload_inputs": payload_inputs, "status": "PREPARING", "leg_launched": False, "worktree_removed": False}
+     r.write_json(output / "source.json", record)
+     created = terminal = False
+     before = None

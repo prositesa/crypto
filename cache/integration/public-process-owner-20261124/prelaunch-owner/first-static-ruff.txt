@@ -1,0 +1,523 @@
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\support\owned_subprocess.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | import contextlib
+12 | | import array
+13 | | import ctypes
+14 | | import json
+15 | | import math
+16 | | import os
+17 | | import select
+18 | | import signal
+19 | | import socket
+20 | | import subprocess
+21 | | import sys
+22 | | import tempfile
+23 | | import time
+24 | | from pathlib import Path
+25 | | from threading import Condition, Lock
+26 | | from typing import TYPE_CHECKING
+27 | |
+28 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+   | |_________________________________________________________________^
+29 |
+30 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+10 |
+11 + import array
+12 | import contextlib
+   - import array
+13 | import ctypes
+   |
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+   --> tests\support\owned_subprocess.py:171:5
+    |
+171 | def run_owned(
+    |     ^^^^^^^^^
+172 |     command: Sequence[str],
+173 |     *,
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\support\owned_subprocess.py:286:13
+    |
+284 |                 fds.extend(received)
+285 |         if flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC):
+286 |             raise ValueError("private owner control or native descriptors were truncated")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+287 |         row = None if not data else json.loads(data)
+288 |         if row is not None and not isinstance(row, dict):
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\support\owned_subprocess.py:289:13
+    |
+287 |         row = None if not data else json.loads(data)
+288 |         if row is not None and not isinstance(row, dict):
+289 |             raise ValueError("private owner control requires an object")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+290 |         return row, fds
+291 |     except BaseException:
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> tests\support\owned_subprocess.py:290:9
+    |
+288 |         if row is not None and not isinstance(row, dict):
+289 |             raise ValueError("private owner control requires an object")
+290 |         return row, fds
+    |         ^^^^^^^^^^^^^^^
+291 |     except BaseException:
+292 |         for fd in fds:
+    |
+
+unused-method-argument: Unused method argument: `timeout`
+   --> tests\support\owned_subprocess.py:303:20
+    |
+301 |         self.returncode: int | None = None
+302 |
+303 |     def wait(self, timeout: float | None = None) -> int:
+    |                    ^^^^^^^
+304 |         if self.returncode is None:
+305 |             try:
+    |
+
+open-file-with-context-handler: Use a context manager for opening files
+   --> tests\support\owned_subprocess.py:330:23
+    |
+328 |         self.lock = Lock()
+329 |         self.closed = False
+330 |         self.output = tempfile.TemporaryFile(mode="w+b")
+    |                       ^^^^^^^^^^^^^^^^^^^^^^
+331 |         self.errors = tempfile.TemporaryFile(mode="w+b")
+332 |         self.channel, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+    |
+
+open-file-with-context-handler: Use a context manager for opening files
+   --> tests\support\owned_subprocess.py:331:23
+    |
+329 |         self.closed = False
+330 |         self.output = tempfile.TemporaryFile(mode="w+b")
+331 |         self.errors = tempfile.TemporaryFile(mode="w+b")
+    |                       ^^^^^^^^^^^^^^^^^^^^^^
+332 |         self.channel, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+333 |         self.channel.settimeout(WAIT_S)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\support\owned_subprocess.py:369:13
+    |
+367 |         try:
+368 |             row, fds = _receive(self.channel)
+369 |             assert row == {"ready": True} and not fds
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+370 |         except BaseException as original:
+371 |             try:
+    |
+help: Break down assertion into multiple parts
+    |
+368 |             row, fds = _receive(self.channel)
+    -             assert row == {"ready": True} and not fds
+369 +             assert row == {"ready": True}
+370 +             assert not fds
+371 |         except BaseException as original:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\support\owned_subprocess.py:373:20
+    |
+371 |             try:
+372 |                 self.abort()
+373 |             except BaseException as cleanup:
+    |                    ^^^^^^^^^^^^^
+374 |                 raise BaseExceptionGroup("owner setup and cleanup failed", [original, cleanup])
+375 |             raise
+    |
+
+raise-without-from-inside-except: Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+   --> tests\support\owned_subprocess.py:374:17
+    |
+372 |                 self.abort()
+373 |             except BaseException as cleanup:
+374 |                 raise BaseExceptionGroup("owner setup and cleanup failed", [original, cleanup])
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+375 |             raise
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\support\owned_subprocess.py:389:21
+    |
+387 |                     raise RuntimeError("private descendant owner closed before its result")
+388 |                 if "phase" in row:
+389 |                     assert not received and row["phase"] in {"TERM", "KILL"}
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+390 |                     continue  # Each actual cleanup phase has one FUNCTIONAL wait.
+391 |                 if "error" in row:
+    |
+help: Break down assertion into multiple parts
+    |
+388 |                 if "phase" in row:
+    -                     assert not received and row["phase"] in {"TERM", "KILL"}
+389 +                     assert not received
+390 +                     assert row["phase"] in {"TERM", "KILL"}
+391 |                     continue  # Each actual cleanup phase has one FUNCTIONAL wait.
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\support\owned_subprocess.py:408:9
+    |
+406 |         start_new_session: bool,
+407 |     ) -> _RemoteProcess:
+408 |         assert stdin == subprocess.DEVNULL and start_new_session
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+409 |         try:
+410 |             row, fds = self._request(
+    |
+help: Break down assertion into multiple parts
+    |
+407 |     ) -> _RemoteProcess:
+    -         assert stdin == subprocess.DEVNULL and start_new_session
+408 +         assert stdin == subprocess.DEVNULL
+409 +         assert start_new_session
+410 |         try:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\support\owned_subprocess.py:431:20
+    |
+429 |             try:
+430 |                 self.abort()
+431 |             except BaseException as cleanup:
+    |                    ^^^^^^^^^^^^^
+432 |                 raise BaseExceptionGroup("spawn and owner cleanup failed", [original, cleanup])
+433 |             raise
+    |
+
+raise-without-from-inside-except: Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+   --> tests\support\owned_subprocess.py:432:17
+    |
+430 |                 self.abort()
+431 |             except BaseException as cleanup:
+432 |                 raise BaseExceptionGroup("spawn and owner cleanup failed", [original, cleanup])
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+433 |             raise
+434 |         assert not fds
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\support\owned_subprocess.py:487:21
+    |
+485 |             with self.condition:
+486 |                 if not self.condition.wait_for(lambda: not self.active, WAIT_S):
+487 |                     raise RuntimeError("active request did not release its retained session root")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+488 |             _row, fds = self._request({"op": "close"})
+489 |             assert not fds
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\support\owned_subprocess.py:493:20
+    |
+491 |             try:
+492 |                 self.abort()
+493 |             except BaseException as cleanup:
+    |                    ^^^^^^^^^^^^^
+494 |                 raise BaseExceptionGroup("owner close and cleanup failed", [original, cleanup])
+495 |             raise
+    |
+
+raise-without-from-inside-except: Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+   --> tests\support\owned_subprocess.py:494:17
+    |
+492 |                 self.abort()
+493 |             except BaseException as cleanup:
+494 |                 raise BaseExceptionGroup("owner close and cleanup failed", [original, cleanup])
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+495 |             raise
+496 |         else:
+    |
+
+complex-structure: `_owner_main` is too complex (15 > 12)
+   --> tests\support\owned_subprocess.py:554:5
+    |
+554 | def _owner_main(descriptor: int) -> None:
+    |     ^^^^^^^^^^^
+555 |     library = ctypes.CDLL(None, use_errno=True)
+556 |     if library.prctl(_PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) != 0:
+    |
+
+too-many-branches: Too many branches (16 > 12)
+   --> tests\support\owned_subprocess.py:554:5
+    |
+554 | def _owner_main(descriptor: int) -> None:
+    |     ^^^^^^^^^^^
+555 |     library = ctypes.CDLL(None, use_errno=True)
+556 |     if library.prctl(_PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) != 0:
+    |
+
+too-many-statements: Too many statements (56 > 50)
+   --> tests\support\owned_subprocess.py:554:5
+    |
+554 | def _owner_main(descriptor: int) -> None:
+    |     ^^^^^^^^^^^
+555 |     library = ctypes.CDLL(None, use_errno=True)
+556 |     if library.prctl(_PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) != 0:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\support\owned_subprocess.py:574:25
+    |
+572 |                         argv = row["argv"]
+573 |                         env = row["env"]
+574 |                         assert isinstance(argv, list) and (env is None or isinstance(env, dict))
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+575 |                         process = subprocess.Popen(
+576 |                             [str(arg).encode("utf-8") for arg in argv],
+    |
+help: Break down assertion into multiple parts
+    |
+573 |                         env = row["env"]
+    -                         assert isinstance(argv, list) and (env is None or isinstance(env, dict))
+574 +                         assert isinstance(argv, list)
+575 +                         assert (env is None or isinstance(env, dict))
+576 |                         process = subprocess.Popen(
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\support\owned_subprocess.py:621:20
+    |
+619 |             try:
+620 |                 _drain_children(roots, abandon=True)
+621 |             except BaseException as cleanup:
+    |                    ^^^^^^^^^^^^^
+622 |                 raise BaseExceptionGroup("owner operation and cleanup failed", [original, cleanup])
+623 |             raise
+    |
+
+raise-without-from-inside-except: Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+   --> tests\support\owned_subprocess.py:622:17
+    |
+620 |                 _drain_children(roots, abandon=True)
+621 |             except BaseException as cleanup:
+622 |                 raise BaseExceptionGroup("owner operation and cleanup failed", [original, cleanup])
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+623 |             raise
+624 |         else:
+    |
+
+Found 24 errors.
+[*] 5 fixable with the `--fix` option.
+
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_owned_subprocess.py:134:9
+    |
+132 |     with contextlib.closing(owned.DescendantOwner()) as owner:
+133 |         result = owned.run_owned(command, owner=owner, cwd=tmp_path)
+134 |         assert result.args == command and result.returncode == 7 and result.stdout == "قيمة\n"
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+135 |         assert not owner.handles()
+136 |         with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+    |
+help: Break down assertion into multiple parts
+    |
+133 |         result = owned.run_owned(command, owner=owner, cwd=tmp_path)
+    -         assert result.args == command and result.returncode == 7 and result.stdout == "قيمة\n"
+134 +         assert result.args == command and result.returncode == 7
+135 +         assert result.stdout == "قيمة\n"
+136 |         assert not owner.handles()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_owned_subprocess.py:151:21
+    |
+149 |                 retained = owner.handles()
+150 |                 try:
+151 |                     assert len(retained) == 1 and select.select(retained, [], [], 0)[0] == retained
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+152 |                     assert "State:\tZ" in Path(f"/proc/{process.pid}/status").read_text(
+153 |                         encoding="ascii"
+    |
+help: Break down assertion into multiple parts
+    |
+150 |                 try:
+    -                     assert len(retained) == 1 and select.select(retained, [], [], 0)[0] == retained
+151 +                     assert len(retained) == 1
+152 +                     assert select.select(retained, [], [], 0)[0] == retained
+153 |                     assert "State:\tZ" in Path(f"/proc/{process.pid}/status").read_text(
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_owned_subprocess.py:199:13
+    |
+197 |                     assert future.result(timeout=WAIT_S).returncode == 0
+198 |             retained = owner.handles()
+199 |             assert len(retained) == 2 and not select.select(retained, [], [], 0)[0]
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+200 |             if terminal == "close":
+201 |                 owner.close()
+    |
+help: Break down assertion into multiple parts
+    |
+198 |             retained = owner.handles()
+    -             assert len(retained) == 2 and not select.select(retained, [], [], 0)[0]
+199 +             assert len(retained) == 2
+200 +             assert not select.select(retained, [], [], 0)[0]
+201 |             if terminal == "close":
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_owned_subprocess.py:206:13
+    |
+204 |             assert all(select.select([fd], [], [], 0)[0] for fd in retained)
+205 |             assert owner.process.returncode == 0
+206 |             assert foreign.poll() is None and not select.select([foreign_fd], [], [], 0)[0]
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+207 |     finally:
+208 |         owner.close()
+    |
+help: Break down assertion into multiple parts
+    |
+205 |             assert owner.process.returncode == 0
+    -             assert foreign.poll() is None and not select.select([foreign_fd], [], [], 0)[0]
+206 +             assert foreign.poll() is None
+207 +             assert not select.select([foreign_fd], [], [], 0)[0]
+208 |     finally:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_owned_subprocess.py:238:9
+    |
+236 |                 [sys.executable, "-I", "-c", "import signal;signal.pause()"], owner=owner
+237 |             )
+238 |         assert owner.closed and owner.process.returncode == 0
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+239 |         assert len(retained) == 1 and select.select(retained, [], [], 0)[0] == retained
+240 |     finally:
+    |
+help: Break down assertion into multiple parts
+    |
+237 |             )
+    -         assert owner.closed and owner.process.returncode == 0
+238 +         assert owner.closed
+239 +         assert owner.process.returncode == 0
+240 |         assert len(retained) == 1 and select.select(retained, [], [], 0)[0] == retained
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_owned_subprocess.py:239:9
+    |
+237 |             )
+238 |         assert owner.closed and owner.process.returncode == 0
+239 |         assert len(retained) == 1 and select.select(retained, [], [], 0)[0] == retained
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+240 |     finally:
+241 |         owner.close()
+    |
+help: Break down assertion into multiple parts
+    |
+238 |         assert owner.closed and owner.process.returncode == 0
+    -         assert len(retained) == 1 and select.select(retained, [], [], 0)[0] == retained
+239 +         assert len(retained) == 1
+240 +         assert select.select(retained, [], [], 0)[0] == retained
+241 |     finally:
+    |
+
+Found 6 errors.
+[*] 6 fixable with the `--fix` option.
+
+
+too-many-statements: Too many statements (71 > 50)
+   --> tests\unit\scaffold\test_public_market_startup.py:566:5
+    |
+565 | @pytest.mark.parametrize("interruption", ["refusal", "cancel", "early-cancel"])
+566 | def test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+567 |     workers: Workers,
+568 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_startup.py:636:17
+    |
+634 |                     lambda rows: any(row["event"] == "before-admission" for row in rows)
+635 |                 )
+636 |                 assert not workers.handles and not workers.delegates
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+637 |                 retained = workers.owner.handles()
+638 |                 assert retained and not all(select.select([fd], [], [], 0)[0] for fd in retained)
+    |
+help: Break down assertion into multiple parts
+    |
+635 |                 )
+    -                 assert not workers.handles and not workers.delegates
+636 +                 assert not workers.handles
+637 +                 assert not workers.delegates
+638 |                 retained = workers.owner.handles()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_startup.py:638:17
+    |
+636 |                 assert not workers.handles and not workers.delegates
+637 |                 retained = workers.owner.handles()
+638 |                 assert retained and not all(select.select([fd], [], [], 0)[0] for fd in retained)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+639 |             else:
+640 |                 ready = workers.ready(frozenset({"live"}))
+    |
+help: Break down assertion into multiple parts
+    |
+637 |                 retained = workers.owner.handles()
+    -                 assert retained and not all(select.select([fd], [], [], 0)[0] for fd in retained)
+638 +                 assert retained
+639 +                 assert not all(select.select([fd], [], [], 0)[0] for fd in retained)
+640 |             else:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\scaffold\test_public_market_startup.py:666:101
+    |
+664 |             assert not select.select([foreign_fd], [], [], 0)[0]
+665 |             if early:
+666 |                 workers.close()  # Reader and owner close while first worker admission is still held.
+    |                                                                                                     ^
+667 |                 assert workers.owner.process.returncode == 0
+668 |                 assert all(select.select([fd], [], [], 0)[0] for fd in retained)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\scaffold\test_public_market_startup.py:671:17
+    |
+669 |                 fcntl.flock(gate, fcntl.LOCK_UN)  # Release only after terminal fixture cleanup.
+670 |                 assert not any(row["event"] == "ready" for row in workers.events)
+671 |                 assert foreign.poll() is None and not select.select([foreign_fd], [], [], 0)[0]
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+672 |     finally:
+673 |         gate.close()
+    |
+help: Break down assertion into multiple parts
+    |
+670 |                 assert not any(row["event"] == "ready" for row in workers.events)
+    -                 assert foreign.poll() is None and not select.select([foreign_fd], [], [], 0)[0]
+671 +                 assert foreign.poll() is None
+672 +                 assert not select.select([foreign_fd], [], [], 0)[0]
+673 |     finally:
+    |
+
+Found 5 errors.
+[*] 3 fixable with the `--fix` option.
+
+
+All checks passed!
+
+
+All checks passed!

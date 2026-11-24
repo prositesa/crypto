@@ -1,0 +1,34 @@
+{
+  "status": "INITIAL_STATIC_RED_SUPERSEDED",
+  "provenance": "Retained from the recorded first tool-call output; original generic static-ruff.json was overwritten during finalization. This is a transparent reconstruction of outcomes, not an original-byte receipt.",
+  "input_mode": "subprocess text=True on Windows, newline translated to CRLF; format comparison used textstdin rather than exact LF bytes",
+  "results": [
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "tool": "check",
+      "exit": 0,
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "tool": "format",
+      "exit": 1,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tool": "check",
+      "exit": 1,
+      "finding": "os-replace: os.replace() should be replaced by Path.replace() at changed-read replacement effect"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tool": "format",
+      "exit": 1,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "resolution": "Use Path.replace for the same real filesystem replacement; fixture chmod0644 remains explicit. Final four checks use exact LF binary stdin. Final source/test AST and source inverse proof retained."
+}

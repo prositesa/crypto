@@ -1,0 +1,108 @@
+--- a/tests/unit/scaffold/test_linux_cli_install_control.py
++++ b/tests/unit/scaffold/test_linux_cli_install_control.py
+@@ -2,6 +2,9 @@
+ 
+ import ast
+ import hashlib
++import io
++import os
++import zipfile
+ from copy import deepcopy
+ from pathlib import Path
+ 
+@@ -149,6 +152,95 @@
+         control.validate_wheel("pytest-user.whl", b"changed")
+ 
+ 
++def _wheel_cache(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> tuple[Path, dict[str, bytes], bytes]:
++    """Declared wheel DATA; source pins and the real ZIP/hash validator still run."""
++    name = "pytest-9.1.1-py3-none-any.whl"
++    buffer = io.BytesIO()
++    with zipfile.ZipFile(buffer, "w") as wheel:
++        wheel.writestr(
++            "pytest-9.1.1.dist-info/WHEEL",
++            b"Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
++        )
++    data = buffer.getvalue()
++    monkeypatch.setattr(control, "WHEELS", {name: hashlib.sha256(data).hexdigest()})
++    directory = tmp_path / "p7-claude-provider/continuation-20261117/native-control/wheels"
++    directory.mkdir(parents=True)
++    path = directory / name
++    path.write_bytes(data)
++    path.chmod(0o644)
++    return path, _source(), data
++
++
++def test_fresh_artifacts_accepts_only_access_time_movement_from_actual_read(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    path, source, data = _wheel_cache(tmp_path, monkeypatch)
++    info = path.lstat()
++    os.utime(path, ns=(1, info.st_mtime_ns))  # Force a real Linux relatime update on the read.
++    before = path.lstat()
++    assert control.fresh_artifacts(source, tmp_path) == {path.name: data}
++    after = path.lstat()
++    assert after.st_atime_ns != before.st_atime_ns
++    assert (
++        after.st_dev,
++        after.st_ino,
++        after.st_mode,
++        after.st_nlink,
++        after.st_uid,
++        after.st_gid,
++        after.st_size,
++        after.st_mtime_ns,
++        after.st_ctime_ns,
++    ) == (
++        before.st_dev,
++        before.st_ino,
++        before.st_mode,
++        before.st_nlink,
++        before.st_uid,
++        before.st_gid,
++        before.st_size,
++        before.st_mtime_ns,
++        before.st_ctime_ns,
++    )
++
++
++@pytest.mark.parametrize("change", ["inode", "mode", "content"])
++def test_fresh_artifacts_refuses_actual_file_change_during_read(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
++) -> None:
++    path, source, _data = _wheel_cache(tmp_path, monkeypatch)
++    read_bytes = Path.read_bytes
++
++    def changed_read(current: Path) -> bytes:
++        data = read_bytes(current)
++        if current == path:
++            if change == "inode":
++                replacement = path.with_suffix(".replacement")
++                replacement.write_bytes(data)
++                replacement.chmod(path.lstat().st_mode & 0o777)
++                replacement.replace(path)
++            elif change == "mode":
++                path.chmod(0o600)
++            else:
++                path.write_bytes(data + b"changed")
++        return data
++
++    monkeypatch.setattr(Path, "read_bytes", changed_read)
++    with pytest.raises(RuntimeError, match="CLI_NATIVE_CONTROL_REFUSED"):
++        control.fresh_artifacts(source, tmp_path)
++
++
++def test_fresh_artifacts_keeps_actual_wheel_content_hash_validation(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    path, source, data = _wheel_cache(tmp_path, monkeypatch)
++    path.write_bytes(data + b"changed")
++    with pytest.raises(RuntimeError, match="CLI_NATIVE_CONTROL_REFUSED"):
++        control.fresh_artifacts(source, tmp_path)
++
++
+ def test_strict_result_accepts_exact_native_component_data_only() -> None:
+     result, inputs, pins = _result()
+     assert control.findings(result, inputs, pins) == []

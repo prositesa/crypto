@@ -1,0 +1,44 @@
+{
+  "status": "STATIC_SHADOW_ONLY_RUNTIME_UNRUN",
+  "base": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+  "manifest_sha256": "024feef06b8577c11d9615593d40e8ae21feb24108cee03c96f668ab09d5494b",
+  "reports": [
+    {
+      "path": "src/trader_dash/assets.py",
+      "tool": "ruff-check",
+      "exit": 0
+    },
+    {
+      "path": "src/trader_dash/assets.py",
+      "tool": "ruff-format",
+      "exit": 0
+    },
+    {
+      "path": "src/trader_dash/app.py",
+      "tool": "ruff-check",
+      "exit": 0
+    },
+    {
+      "path": "src/trader_dash/app.py",
+      "tool": "ruff-format",
+      "exit": 0
+    },
+    {
+      "path": "tests/unit/dash/test_http_static.py",
+      "tool": "ruff-check",
+      "exit": 0
+    },
+    {
+      "path": "tests/unit/dash/test_http_static.py",
+      "tool": "ruff-format",
+      "exit": 0
+    },
+    {
+      "tool": "strict-mypy-shadow3",
+      "exit": 1
+    }
+  ],
+  "windows_product_tests": false,
+  "linux_jobs": 0,
+  "browser_render": false
+}

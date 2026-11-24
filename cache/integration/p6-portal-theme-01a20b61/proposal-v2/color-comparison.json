@@ -1,0 +1,108 @@
+{
+  "kind": "STATIC_SRGB_MATH_ONLY_NOT_BROWSER_OR_ACCESSIBILITY_ACCEPTANCE",
+  "before_for_both_themes": {
+    "panel_surface": "#101815",
+    "box_surface": "#18221d",
+    "main_text": "#e5eee7",
+    "up": "#a2d4ad",
+    "down": "#efa49a",
+    "local_forced_palette": true
+  },
+  "after": {
+    "light_default": {
+      "tokens": {
+        "--page": "#f7f6f2",
+        "--surface": "#ffffff",
+        "--ink": "#282c29",
+        "--muted": "#656b66",
+        "--line": "#e2e5de",
+        "--soft": "#f0f2ed",
+        "--accent": "#272e28",
+        "--danger": "#a43c34",
+        "--danger-soft": "#fff2f0",
+        "--focus": "#297d71"
+      },
+      "trade_values_after": {
+        "panel_surface": "#ffffff",
+        "main_text": "#282c29",
+        "secondary_text": "#656b66",
+        "selected_and_notice_surface": "#f0f2ed",
+        "border_and_grid": "#e2e5de",
+        "up_text": "#287a6f",
+        "chart_line": "#297d71",
+        "down": "#a43c34"
+      },
+      "text_contrast_ratios": {
+        "main_text_on_panel_surface": 14.165,
+        "main_text_on_selected_and_notice_surface": 12.566,
+        "secondary_text_on_panel_surface": 5.457,
+        "secondary_text_on_selected_and_notice_surface": 4.841,
+        "up_text_on_panel_surface": 5.117,
+        "up_text_on_selected_and_notice_surface": 4.54,
+        "down_on_panel_surface": 6.413,
+        "down_on_selected_and_notice_surface": 5.689
+      }
+    },
+    "dark_optional": {
+      "tokens": {
+        "--page": "#1d211f",
+        "--surface": "#252b27",
+        "--ink": "#eef0eb",
+        "--muted": "#b7c0b7",
+        "--line": "#424a43",
+        "--soft": "#303830",
+        "--accent": "#e4e9df",
+        "--danger": "#ffb0a7",
+        "--danger-soft": "#4b2c29",
+        "--focus": "#8de0c9"
+      },
+      "trade_values_after": {
+        "panel_surface": "#252b27",
+        "main_text": "#eef0eb",
+        "secondary_text": "#b7c0b7",
+        "selected_and_notice_surface": "#303830",
+        "border_and_grid": "#424a43",
+        "up_text": "#8de0c9",
+        "chart_line": "#8de0c9",
+        "down": "#ffb0a7"
+      },
+      "text_contrast_ratios": {
+        "main_text_on_panel_surface": 12.59,
+        "main_text_on_selected_and_notice_surface": 10.553,
+        "secondary_text_on_panel_surface": 7.731,
+        "secondary_text_on_selected_and_notice_surface": 6.48,
+        "up_text_on_panel_surface": 9.383,
+        "up_text_on_selected_and_notice_surface": 7.865,
+        "down_on_panel_surface": 8.27,
+        "down_on_selected_and_notice_surface": 6.932
+      }
+    }
+  },
+  "new_palette_colors": [
+    "#287a6f"
+  ],
+  "semantic_shade_derivation": {
+    "method": "First passing uniform RGB darkening sampled at0.0001 from unchanged existing light --focus; rounded to8bit channels",
+    "focus_before": "#297d71",
+    "positive_light": "#287a6f",
+    "factor": 0.98,
+    "sample_step": 200,
+    "rgb_delta": [
+      -1,
+      -3,
+      -2
+    ],
+    "contrast_on_soft_unrounded": 4.539647773004406,
+    "contrast_on_surface_unrounded": 5.117487616276183,
+    "dark_positive": "var(--focus)",
+    "negative_both": "var(--danger)",
+    "root_tokens_changed": false
+  },
+  "additional_palette_only_selector": ":root[data-theme=\"dark\"] .trade-panel",
+  "original_layout_and_selector_projection_unchanged": true,
+  "css_prefix_before_trade_byte_held": true,
+  "dom_except_required_css_hash_href_byte_held": true,
+  "javascript_api_disabled_controls_held": true,
+  "contrast_formula": "sRGB channel linearization, luminance0.2126R+0.7152G+0.0722B, (Lhigh+0.05)/(Llow+0.05)",
+  "limitation": "Only declared theme token pairs are evaluated; browser computed styles, rendering, keyboard/mobile and unified actual Core/Hub/Portal acceptance remain unrun."
+}

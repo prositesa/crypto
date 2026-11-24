@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\native55-execution\b915\run_native55.py", line 229, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\native55-execution\b915\run_native55.py", line 151, in main
+    wheels = payload_ready(q)
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\native55-execution\b915\run_native55.py", line 96, in payload_ready
+    require(path.lstat() == info and hashlib.sha256(data).hexdigest() == pin, "fixed wheel bytes differ")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\native55-execution\b915\run_native55.py", line 37, in require
+    raise RuntimeError(message)
+RuntimeError: fixed wheel bytes differ

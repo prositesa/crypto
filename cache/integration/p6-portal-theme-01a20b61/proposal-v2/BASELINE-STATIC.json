@@ -1,0 +1,32 @@
+{
+  "status": "STRICT_MYPY_RED1_IDENTICAL_IN_BASELINE_AND_CACHE_VARIANT",
+  "base": "5284c8f038ff469b2bb88ed15a385cbc4ca0495d",
+  "baseline_exit": 1,
+  "variant_exit": 1,
+  "same_targets": [
+    "src/trader_dash/assets.py",
+    "src/trader_dash/app.py",
+    "tests/unit/dash/test_http_static.py"
+  ],
+  "same_strict_configuration_and_environment": true,
+  "intentional_differences": [
+    "variant uses three exact prepared shadow files",
+    "each run uses its own fresh empty metadata cache"
+  ],
+  "baseline_errors": [
+    "src\\trader\\sys\\service\\server.py:484: error: Argument 3 to \"_public_request\" of \"CoreServer\" has incompatible type \"HealthRequest | SnapshotRequest | SubscribeRequest | TradeUniverseRequest | TradeDetailRequest\"; expected \"HealthRequest | SnapshotRequest | SubscribeRequest\"  [arg-type]"
+  ],
+  "variant_errors": [
+    "src\\trader\\sys\\service\\server.py:484: error: Argument 3 to \"_public_request\" of \"CoreServer\" has incompatible type \"HealthRequest | SnapshotRequest | SubscribeRequest | TradeUniverseRequest | TradeDetailRequest\"; expected \"HealthRequest | SnapshotRequest | SubscribeRequest\"  [arg-type]"
+  ],
+  "same_exact_error": true,
+  "source_before": {
+    "src/trader_dash/assets.py": "c35fbebe0f6efc47be8434c0c363867e8fbd24f58d273878dbb68c3437604931",
+    "src/trader_dash/app.py": "de073407d832770d42e8b721e0a846e8e0eba661f12aa5bb9cf6c08b74c079a4",
+    "tests/unit/dash/test_http_static.py": "0c169bac0169c06eaa1ddeb57d015c6984e3e12052cedf91e03e809238ee5a26"
+  },
+  "interpretation": "Unjoined Core public dispatcher still accepts only three request families in its annotation, while the current shared wire includes five. Source public2 adoption is pending; no CSS/type regression or accepted full static graph is inferred.",
+  "runtime_runs": 0,
+  "windows_product_tests": false,
+  "no_source_or_gate_waiver": true
+}

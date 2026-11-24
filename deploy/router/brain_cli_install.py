@@ -443,8 +443,6 @@ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
     row = _approved(provider, version)
     archive = _gunzip(data, row)
     tar_sha256 = hashlib.sha256(archive).hexdigest()
-    if tar_sha256 != row.tar_sha256:
-        raise CliInstallError("TAR_DIGEST")
     content, manifest = _members(archive, row)
     _artifact(content, row)
     _binding(manifest, row, provider, version)

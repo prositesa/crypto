@@ -1,0 +1,508 @@
+diff --git a/scripts/linux_cli_incident_retire.py b/scripts/linux_cli_incident_retire.py
+index 29ff5c1688a3d0a30a12b387e8a6402ac77e5c34..28a617d311c46588bf4538f1e7217f61b9eba97d 100644
+--- a/scripts/linux_cli_incident_retire.py
++++ b/scripts/linux_cli_incident_retire.py
+@@ -10,15 +10,14 @@ import re
+ import shlex
+ import stat
+ import zlib
+-from typing import TYPE_CHECKING, Any
++from datetime import UTC, datetime
++from typing import TYPE_CHECKING, Any, cast
+ 
+ if TYPE_CHECKING:
+     from pathlib import Path
+     from types import ModuleType
+     from typing import NoReturn
+ 
+-    from trader_domain.clock import Clock
+-
+ RUN = "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4"
+ TARGET = "test2"
+ DEV = 27
+@@ -28,6 +27,12 @@ CENSUS_FORMAT = "linux-gate.cli-incident-census.v1"
+ LIMIT = 16 * 1024 * 1024
+ ENTRY_LIMIT = 20000
+ TRANSPORT_LIMIT = 32000
++READ_CLOCK_FORMAT = "linux-gate.cli-incident-native-read-clock.v1"
++READ_CLOCK_PREFIX = "CLI-INCIDENT-READ-CLOCK "
++READ_CLOCK_SCOPE = "NATIVE_OS_FACT_READ_METADATA_ONLY_NO_AUTHORITY_OR_HORIZON"
++READ_CLOCK_LIMIT = 4096
++_NS_PER_SECOND = 1_000_000_000
++_NS_PER_MICROSECOND = 1000
+ _STATE = frozenset(
+     {
+         "credentials",
+@@ -214,6 +219,66 @@ def parse_census(raw: bytes, *, program_sha256: str, source_head: str) -> dict[s
+     return body
+ 
+ 
++def _render_utc_ns(value: int) -> str | None:
++    """Format supplied metadata only; unsupported calendar ranges never reject a clock."""
++    seconds, nanoseconds = divmod(value, _NS_PER_SECOND)
++    try:
++        return (
++            datetime.fromtimestamp(seconds, UTC)
++            .replace(microsecond=nanoseconds // _NS_PER_MICROSECOND)
++            .isoformat()
++        )
++    except (OverflowError, OSError, ValueError):
++        return None
++
++
++def parse_read_clock(output: str, phase: str, *, complete: bool = True) -> dict[str, object]:
++    """Closed external wire metadata; no age, ordering, freshness or permission decision."""
++    if phase not in {"census", "retire"}:
++        raise ValueError("READ_CLOCK")
++    lines = [
++        line.removeprefix(READ_CLOCK_PREFIX)
++        for line in output.splitlines()
++        if line.startswith(READ_CLOCK_PREFIX)
++    ]
++    if len(lines) != 1:
++        raise ValueError("READ_CLOCK")
++    body = _object(lines[0].encode("ascii"), "READ_CLOCK", READ_CLOCK_LIMIT)
++    reads = body.get("reads")
++    maximum = 1 if phase == "census" else 2
++    if (
++        set(body) != {"format", "run", "target", "phase", "clock_domain", "reads"}
++        or body["format"] != READ_CLOCK_FORMAT
++        or body["run"] != RUN
++        or body["target"] != TARGET
++        or body["phase"] != phase
++        or body["clock_domain"] != "NATIVE_OS_CLOCK_REALTIME_NS"
++        or type(reads) is not list
++        or len(reads) > maximum
++        or (complete and len(reads) != maximum)
++    ):
++        raise ValueError("READ_CLOCK")
++    rendered = []
++    for row in reads:
++        if (
++            type(row) is not dict
++            or set(row) != {"read_started_utc_ns", "read_ended_utc_ns"}
++            or type(row["read_started_utc_ns"]) is not int
++            or type(row["read_ended_utc_ns"]) is not int
++        ):
++            raise ValueError("READ_CLOCK")
++        # Raw signed integers are preserved, including wall-clock movement and
++        # dates outside this host's formatting range. None is formatting-only.
++        rendered.append(
++            {
++                **row,
++                "read_started_utc": _render_utc_ns(row["read_started_utc_ns"]),
++                "read_ended_utc": _render_utc_ns(row["read_ended_utc_ns"]),
++            }
++        )
++    return {**body, "reads": rendered, "clock_scope": READ_CLOCK_SCOPE}
++
++
+ _NATIVE = r"""import fcntl, hashlib, json, os, re, select, stat, subprocess, sys, time, types
+ 
+ RUN = "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4"
+@@ -229,6 +294,7 @@ phase, acked, program_sha, head = sys.argv[1:]
+ owned = []
+ scope = None
+ changed = False
++read_clock = []
+ progress = {"marker": "PRESENT", "namespace_census": "ABSENT", "namespace_removed": False}
+ flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+ 
+@@ -388,6 +454,23 @@ def lock_custody():
+ 
+ 
+ def capture():
++    started = time.time_ns()
++    primary = None
++    try:
++        return capture_facts()
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        try:
++            read_clock.append({"read_started_utc_ns": started, "read_ended_utc_ns": time.time_ns()})
++        except BaseException:
++            if primary is None:
++                raise
++            primary.add_note("CLI_INCIDENT_READ_CLOCK_CAPTURE_UNCONFIRMED")
++
++
++def capture_facts():
+     lock_custody()
+     active()
+     scope.verify()
+@@ -820,6 +903,7 @@ try:
+             flush=True,
+         )
+ finally:
++    subject_error = sys.exception()
+     if changed:
+         print("CLI-INCIDENT-PROGRESS " + canonical(progress).decode("ascii"), flush=True)
+     failures = []
+@@ -833,6 +917,21 @@ finally:
+             os.close(fd)
+         except OSError as error:
+             failures.append(error)
++    # A separate metadata record follows every actual scope/FD retirement
++    # attempt. It never enters the canonical census, state or Root ACK digest.
++    try:
++        print("CLI-INCIDENT-READ-CLOCK " + canonical({
++            "format": "linux-gate.cli-incident-native-read-clock.v1",
++            "run": RUN, "target": "test2", "phase": phase,
++            "clock_domain": "NATIVE_OS_CLOCK_REALTIME_NS", "reads": read_clock,
++        }).decode("ascii"), flush=True)
++    except BaseException:
++        if subject_error is None and not failures:
++            raise
++        if subject_error is not None:
++            subject_error.add_note("CLI_INCIDENT_READ_CLOCK_OUTPUT_UNCONFIRMED")
++        else:
++            failures[0].add_note("CLI_INCIDENT_READ_CLOCK_OUTPUT_UNCONFIRMED")
+     if failures:
+         raise RuntimeError("CLI_INCIDENT_FD_RETIREMENT_UNCONFIRMED") from failures[0]
+ """
+@@ -881,8 +980,12 @@ def main(phase: str, evidence: Path, ack_path: Path | None, gate: ModuleType) ->
+         or (phase == "retire" and ack_path is None)
+     ):
+         return int(gate.EXIT_INFRA)
++    read_clock_metadata: dict[str, object] | None = None
++    read_clock_error: str | None = None
+     started_utc: str | None = None
+     ended_utc: str | None = None
++    started_utc_ns: int | None = None
++    ended_utc_ns: int | None = None
+     try:
+         if evidence.is_symlink() or evidence.is_junction():
+             _refuse("EVIDENCE")
+@@ -927,14 +1030,24 @@ def main(phase: str, evidence: Path, ack_path: Path | None, gate: ModuleType) ->
+             >= TRANSPORT_LIMIT
+         ):
+             _refuse("TRANSPORT_SIZE")
+-        clock: Clock = gate.source_clock(gate.ROOT)
+-        started_utc = clock.now_utc().isoformat()
++        code, output = link.remote(
++            remote, cwd=evidence, timeout_s=20, log=evidence / (phase + ".log")
++        )
+         try:
+-            code, output = link.remote(
+-                remote, cwd=evidence, timeout_s=20, log=evidence / (phase + ".log")
+-            )
+-        finally:
+-            ended_utc = clock.now_utc().isoformat()
++            read_clock_metadata = parse_read_clock(output, phase, complete=code == 0)
++        except ValueError:
++            if code == 0:
++                raise
++            # Preserve the actual remote refusal; unavailable/malformed metadata
++            # is recorded separately and never replaces that primary result.
++            read_clock_error = "READ_CLOCK_UNAVAILABLE_OR_INVALID"
++        if read_clock_metadata is not None:
++            reads = cast("list[dict[str, object]]", read_clock_metadata["reads"])
++            if reads:
++                started_utc = cast("str | None", reads[0]["read_started_utc"])
++                ended_utc = cast("str | None", reads[-1]["read_ended_utc"])
++                started_utc_ns = cast("int", reads[0]["read_started_utc_ns"])
++                ended_utc_ns = cast("int", reads[-1]["read_ended_utc_ns"])
+         if code != 0:
+             _refuse("REMOTE_REFUSED")
+         result: dict[str, object]
+@@ -983,7 +1096,11 @@ def main(phase: str, evidence: Path, ack_path: Path | None, gate: ModuleType) ->
+                 "phase_accepted": False,
+                 "read_started_utc": started_utc,
+                 "read_ended_utc": ended_utc,
+-                "clock_scope": "OUTSIDE_PRODUCT_HORIZON_REMOTE_READ_METADATA",
++                "read_started_utc_ns": started_utc_ns,
++                "read_ended_utc_ns": ended_utc_ns,
++                "native_read_clock": read_clock_metadata,
++                "native_read_clock_error": read_clock_error,
++                "clock_scope": READ_CLOCK_SCOPE,
+             },
+         )
+         return int(gate.EXIT_GREEN)
+@@ -999,7 +1116,11 @@ def main(phase: str, evidence: Path, ack_path: Path | None, gate: ModuleType) ->
+                 "error": str(error),
+                 "read_started_utc": started_utc,
+                 "read_ended_utc": ended_utc,
+-                "clock_scope": "OUTSIDE_PRODUCT_HORIZON_REMOTE_READ_METADATA",
++                "read_started_utc_ns": started_utc_ns,
++                "read_ended_utc_ns": ended_utc_ns,
++                "native_read_clock": read_clock_metadata,
++                "native_read_clock_error": read_clock_error,
++                "clock_scope": READ_CLOCK_SCOPE,
+                 "native_case_accepted": False,
+                 "phase_accepted": False,
+             }
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 88e195e2a0c11b9337cc2470f468da80b4f11ce2..1c0a5178d941630e56e9f3b3eef68c18297cca95 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -130,9 +130,9 @@ Every gate run writes ``observed-results.json`` (actual failure, mypy and skip o
+ ``summary.json`` under ``.cache/linux-gate/<label>/run-NNNN/``. No clock is read here (the clock
+ rule, GLOSSARY 0.5): the run directory is numbered, and the durations and the start time come
+ from ``trader_domain.clock`` inside the container. The closed CLI incident
+-census/retire command separately uses the same central Clock for before/finally-after
+-remote-read development metadata; invoke that one qualified command with the existing
+-repository .venv interpreter. It never runs the trading product or tests on Windows.
++probe records its own native fact-read UTC metadata, separately from canonical
++census/ACK state. The ordinary host transport stays stdlib-only and formats only
++the supplied timestamps; it needs no host product import or workspace interpreter.
+ 
+ Exit codes: 0 GREEN, 1 RED, 2 usage error, 3 infrastructure (Docker, image, timeout, no result).
+ 
+@@ -1392,10 +1392,8 @@ def pytest_sessionfinish(session: object, exitstatus: int) -> None:
+ def source_clock(source: Path) -> "Clock":
+     """Compose the original central Clock from the selected source, only when needed.
+ 
+-    Container statistics retain their original dependency. The closed CLI incident
+-    command also uses this Clock solely for development-tool read metadata; on the
+-    laptop that one command requires the existing repository .venv interpreter
+-    (including Pydantic), not the plain stdlib interpreter. It is not product runtime.
++    Container statistics retain their original dependency. Native CLI incident
++    metadata is read by that probe on the router and needs no host Clock import.
+     """
+     sys.path.insert(0, str(source / "src"))
+     from trader_domain.clock import SystemClock  # noqa: PLC0415 - lazy central clock composition
+diff --git a/tests/unit/scaffold/test_linux_cli_incident_read_clock.py b/tests/unit/scaffold/test_linux_cli_incident_read_clock.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f31f09ee42032371d4b49f5502f8aa9d984a819
+--- /dev/null
++++ b/tests/unit/scaffold/test_linux_cli_incident_read_clock.py
+@@ -0,0 +1,237 @@
++"""External clock wire and real FD/error mechanics, never native Root acceptance.
++
++The small extracted native functions run only against declared DATA and owned
++Linux descriptors. They never enter the real namespace/census/cleanup controller.
++"""
++
++from __future__ import annotations
++
++import ast
++import errno
++import io
++import os
++import sys
++from contextlib import redirect_stdout
++from copy import deepcopy
++from typing import TYPE_CHECKING, cast
++
++import pytest
++from scripts import linux_cli_incident_retire as incident
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++
++def wire(
++    *,
++    phase: str = "census",
++    started: int = 1_700_000_000_123_456_789,
++    ended: int = 1_700_000_000_987_654_321,
++    count: int = 1,
++) -> dict[str, object]:
++    return {
++        "format": incident.READ_CLOCK_FORMAT,
++        "run": incident.RUN,
++        "target": incident.TARGET,
++        "phase": phase,
++        "clock_domain": "NATIVE_OS_CLOCK_REALTIME_NS",
++        "reads": [
++            {"read_started_utc_ns": started, "read_ended_utc_ns": ended} for _ in range(count)
++        ],
++    }
++
++
++def line(body: object) -> str:
++    return incident.READ_CLOCK_PREFIX + incident.canonical(body).decode("ascii")
++
++
++def test_actual_integer_metadata_is_preserved_and_formatted_only_from_supplied_values() -> None:
++    body = wire()
++    result = incident.parse_read_clock("unrelated public progress\n" + line(body), "census")
++    reads = cast("list[dict[str, object]]", result["reads"])
++    assert reads[0] == {
++        "read_started_utc_ns": 1_700_000_000_123_456_789,
++        "read_ended_utc_ns": 1_700_000_000_987_654_321,
++        "read_started_utc": "2023-11-14T22:13:20.123456+00:00",
++        "read_ended_utc": "2023-11-14T22:13:20.987654+00:00",
++    }
++    assert result["clock_scope"] == incident.READ_CLOCK_SCOPE
++
++
++@pytest.mark.parametrize(("started", "ended"), [(100, -100), (-1, -2), (10**100, -(10**100))])
++def test_wall_clock_movement_and_unformattable_dates_never_become_authority(
++    started: int, ended: int
++) -> None:
++    result = incident.parse_read_clock(line(wire(started=started, ended=ended)), "census")
++    row = cast("list[dict[str, object]]", result["reads"])[0]
++    assert (row["read_started_utc_ns"], row["read_ended_utc_ns"]) == (started, ended)
++    if abs(started) == 10**100:
++        assert row["read_started_utc"] is row["read_ended_utc"] is None
++
++
++@pytest.mark.parametrize(
++    "change",
++    [
++        "missing",
++        "duplicate_marker",
++        "duplicate_key",
++        "pretty",
++        "unknown",
++        "bool",
++        "float",
++        "string",
++        "too_many",
++        "wrong_phase",
++        "oversize",
++    ],
++)
++def test_malformed_or_ambiguous_external_wire_is_refused(change: str) -> None:
++    body = wire()
++    output = line(body)
++    if change == "missing":
++        output = "unrelated output"
++    elif change == "duplicate_marker":
++        output += "\n" + output
++    elif change == "duplicate_key":
++        output = output[:-1] + ',"phase":"census"}'
++    elif change == "pretty":
++        output = incident.READ_CLOCK_PREFIX + " " + incident.canonical(body).decode()
++    elif change == "unknown":
++        output = line({**body, "approved": True})
++    elif change in {"bool", "float", "string"}:
++        value: object = {"bool": True, "float": 1.0, "string": "1"}[change]
++        body["reads"] = [{"read_started_utc_ns": value, "read_ended_utc_ns": 2}]
++        output = line(body)
++    elif change == "too_many":
++        output = line(wire(count=2))
++    elif change == "wrong_phase":
++        output = line(wire(phase="retire"))
++    else:
++        output = incident.READ_CLOCK_PREFIX + "0" * (incident.READ_CLOCK_LIMIT + 1)
++    with pytest.raises(ValueError, match="READ_CLOCK"):
++        incident.parse_read_clock(output, "census")
++
++
++def test_failed_native_read_can_report_no_or_partial_intervals_without_replacing_refusal() -> None:
++    assert incident.parse_read_clock(line(wire(count=0)), "census", complete=False)["reads"] == []
++    assert (
++        len(
++            cast(
++                "list[object]",
++                incident.parse_read_clock(
++                    line(wire(phase="retire", count=1)), "retire", complete=False
++                )["reads"],
++            )
++        )
++        == 1
++    )
++    with pytest.raises(ValueError, match="READ_CLOCK"):
++        incident.parse_read_clock(line(wire(count=0)), "census")
++
++
++def compile_native_mechanics(name: str, namespace: dict[str, object]) -> Callable[[], object]:
++    tree = ast.parse(incident._NATIVE)
++    if name == "capture":
++        node = next(
++            node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == name
++        )
++    else:
++        original = next(node for node in tree.body if isinstance(node, ast.Try))
++        node = cast("ast.FunctionDef", ast.parse("def finish():\n    pass\n").body[0])
++        node.body = deepcopy(original.finalbody)
++    module = ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[]))
++    exec(compile(module, "<declared-native-error-mechanics>", "exec"), namespace)  # noqa: S102 -- Only the two reviewed function bodies; DATA/owned FDs, no native root facts or authority.
++    return cast("Callable[[], object]", namespace[node.name])
++
++
++class EndClockFailure:
++    def __init__(self) -> None:
++        self.calls = 0
++
++    def time_ns(self) -> int:
++        self.calls += 1
++        if self.calls > 1:
++            raise OSError("declared metadata clock failure")
++        return 1
++
++
++def test_end_clock_failure_preserves_the_actual_fact_exception() -> None:
++    primary = RuntimeError("declared fact failure")
++
++    def failed_facts() -> object:
++        raise primary
++
++    capture = compile_native_mechanics(
++        "capture", {"time": EndClockFailure(), "capture_facts": failed_facts, "read_clock": []}
++    )
++    with pytest.raises(RuntimeError, match="declared fact failure") as caught:
++        capture()
++    assert caught.value is primary
++    assert "CLI_INCIDENT_READ_CLOCK_CAPTURE_UNCONFIRMED" in primary.__notes__
++
++
++def finish_with(descriptor: int) -> Callable[[], object]:
++    return compile_native_mechanics(
++        "finish",
++        {
++            "sys": sys,
++            "os": os,
++            "changed": False,
++            "scope": None,
++            "owned": [descriptor],
++            "read_clock": [],
++            "RUN": incident.RUN,
++            "phase": "census",
++            "canonical": incident.canonical,
++        },
++    )
++
++
++def test_clock_output_failure_cannot_skip_a_real_descriptor_retirement() -> None:
++    descriptor = os.memfd_create("owned-clock-control", os.MFD_CLOEXEC)
++    finish = finish_with(descriptor)
++    stream = io.StringIO()
++    stream.close()
++    with redirect_stdout(stream), pytest.raises(ValueError, match="closed file"):
++        finish()
++    with pytest.raises(OSError, match=r"\[Errno 9\]") as caught:
++        os.fstat(descriptor)
++    assert caught.value.errno == errno.EBADF
++
++
++def test_clock_output_failure_cannot_mask_a_real_cleanup_error() -> None:
++    descriptor = os.memfd_create("retired-clock-control", os.MFD_CLOEXEC)
++    os.close(descriptor)
++    finish = finish_with(descriptor)
++    stream = io.StringIO()
++    stream.close()
++    with (
++        redirect_stdout(stream),
++        pytest.raises(RuntimeError, match="CLI_INCIDENT_FD_RETIREMENT_UNCONFIRMED") as caught,
++    ):
++        finish()
++    assert isinstance(caught.value.__cause__, OSError)
++    assert caught.value.__cause__.errno == errno.EBADF
++
++
++def test_clock_output_failure_preserves_a_pending_native_exception_after_real_cleanup() -> None:
++    descriptor = os.memfd_create("pending-native-control", os.MFD_CLOEXEC)
++    finish = finish_with(descriptor)
++    stream = io.StringIO()
++    stream.close()
++    primary = RuntimeError("declared native failure")
++
++    def pending() -> None:
++        try:
++            raise primary
++        except RuntimeError:
++            with redirect_stdout(stream):
++                finish()
++            raise
++
++    with pytest.raises(RuntimeError, match="declared native failure") as caught:
++        pending()
++    assert caught.value is primary
++    assert "CLI_INCIDENT_READ_CLOCK_OUTPUT_UNCONFIRMED" in primary.__notes__
++    with pytest.raises(OSError, match=r"\[Errno 9\]"):
++        os.fstat(descriptor)

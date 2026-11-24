@@ -1,0 +1,130 @@
+{
+  "format": "phase6.integrated-independent-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T14:11:16.371376+00:00",
+  "continuation": "Same integrated Phase6 review; actual first Source16 eight-path slice only; no new reviewer or repeated unchanged Source43 review.",
+  "status": "SOURCE_SLICE_CLOSED0",
+  "open_findings": [],
+  "base": "a4ab09c10644d54434e234ac699ab24e96ff8d07",
+  "head": "4f0a2ad67845c909e186c7b7465f6aa985272a13",
+  "source_guard_sha256": "a496b9a9ac8954b9da58b536447bf6209b450d69fadb495c6cb0cd96f465e0af",
+  "paths": {
+    "src/trader_safebox/gate/portal.py": {
+      "sha256": "563fba29232bfbfd7a3a88f4869d1f494c5d4326f4850d9df2261c8d19d5ddf0",
+      "git_blob": "7804d233d2635df23a6471a3b007782bb1f4a811",
+      "base_sha256": "a16112056f6442991b7bf683a74411e3b74d62bd6f1ed224c0e52d432a051edf"
+    },
+    "src/trader_safebox/vault/tls_ca.py": {
+      "sha256": "751bb4818b554964a0f019abde7193bfb34336be86f437ee14c6e003b2d77e47",
+      "git_blob": "f332abbee5ac69f429233f049ddbd1c637f9e767",
+      "base_sha256": "db308a544ccf408bd29329c8e5c914f48761d9cd6ece33b3a13ef430852be0dd"
+    },
+    "src/trader_safebox/sbx.py": {
+      "sha256": "85992a0d779551641110763ce6424e5deac5dce70238348a52bc21ac15390686",
+      "git_blob": "ae2c016e642ad12878ac6b0f2385fdb733067840",
+      "base_sha256": "f9880791b04a221b21c9036bcff263febc5772f9996b85663a7d5b9be6eb1b93"
+    },
+    "src/trader_dash/server.py": {
+      "sha256": "de5b7237aa46909de4dd02c85a6afa40b44f342a9f1b6e025f9bbed83d76f950",
+      "git_blob": "538701f1870767b7243bb6f067e8c50a18929fa3",
+      "base_sha256": "6ad31fcbc12e730f9cc1359df636e5afa8502080e868d7e4f5d0d8f6bf4c6cfb"
+    },
+    "tests/unit/safebox/test_default_portal_ca.py": {
+      "sha256": "734e9b577b778700cd085474e4bac07c7f948024ae6265e6a7ff25b15ca5c901",
+      "git_blob": "dc7f60798efbb806939be36a8343d6ccdaf45260",
+      "base_sha256": null
+    },
+    "tests/unit/dash/test_server_inherited_tls.py": {
+      "sha256": "1e54ddb778e06aec105f45142588a3379393d0cf82b0fb8e08829c4b5b5f8beb",
+      "git_blob": "8261b095f72d1dfb9a0be27c4aea0681b4916fa4",
+      "base_sha256": null
+    },
+    "src/trader_safebox/mail/data/templates.toml": {
+      "sha256": "018dbeaa7f036d89fed455f5c55a4b96e4231cc02a718a1ee88fc00888b9b50b",
+      "git_blob": "2a88d2886528a2f5827c09d41843e3f3b92e285d",
+      "base_sha256": "74476baa0797da59d6526cb2e36397345bf419722f246f15730497693c55799b"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "sha256": "feec74bf8ecde43186b0e1a28fc7da2b07bd2bbce245d925c6c16ccebca1ba3e",
+      "git_blob": "fd0b0d5caf3f6ee7ed5cfc38b2c12f500b73b519",
+      "base_sha256": "16065f20a7c76fac991c6e34b89b19c3ef26bb7b362f551bda135522aaba5ca4"
+    }
+  },
+  "reviewed_locations": {
+    "src/trader_safebox/gate/portal.py": {
+      "PortalLeaf": 137,
+      "__call__": 170,
+      "_issue_once": 184,
+      "_recover": 227,
+      "due": 243
+    },
+    "src/trader_safebox/vault/tls_ca.py": {
+      "validate_public_ca": 526,
+      "issue_portal_leaf": 629,
+      "public_certificate": 700
+    },
+    "src/trader_safebox/sbx.py": {
+      "_run": 778,
+      "bootstrap_bound": 1021,
+      "main": 1045
+    },
+    "src/trader_dash/server.py": {
+      "_inherited_tls_context": 233,
+      "main": 347
+    }
+  },
+  "mechanical_evidence": {
+    "eight_git_blobs_match_guard": true,
+    "safebox_manifest_rows": 342,
+    "every_manifest_row_matches_actual_git_blob": true,
+    "method": "stdlib-only AST/Git/SHA256/TOML/ZIP data reads; no product imports or tests"
+  },
+  "source_conclusions": [
+    "The default bound safe-box composes the original PortalLeaf handler with opaque TlsCa methods; native PA1/image-pinned channel and existing SO_PEERCRED/UID1010 transport remain authority. Public CA policy/self-signature checks do not grant trust.",
+    "Issuer uses the already complete authenticated bound vault generation, original fixed CA/key/sbweb profile and generation rechecks; missing/partial/expired CA refuses without initialize/write/private export. Expired original sbweb leaf does not recreate the CA.",
+    "One issuance lock serializes original 24h rate, same-CSR durable public recovery and due event. Issuance ledger row and receipt Outbox row share the actual Ledger.atomic transaction; due uses the original loop and one atomic urgent event/outbox pair.",
+    "Actual UID/GID1002 validates Root-owned0400 sealed read-only regular anonymous FD7, copies the leaf/cert bundle into a private sealed anonymous1002 descriptor, loads SSL and closes staging+7 with primary/first-cleanup preservation. Default main has no persistent private-key path fallback.",
+    "New native controls exercise real UID1002, Root-only persistent path denial, actual SSL handshake and refusal cleanup; helper is explicitly native-only and has no ordinary pytest native credit."
+  ],
+  "retained_tests_read": [
+    "real FileVault/profile/no-write and missing/partial CA refusals",
+    "real Ledger reopen same-CSR recovery/different-CSR rate",
+    "two-thread issuance/rate and due once",
+    "actual atomic receipt/due Outbox rollback and absent mail identity",
+    "public-CA exact operation schema and expiry",
+    "run_native_fd7_controls fixed four real native cases"
+  ],
+  "runtime_evidence": {
+    "reviewer_executed_runtime": false,
+    "after": {
+      "label": "DIAG-P6-DEFAULT-ISSUER-4F0-B",
+      "head": "4f0a2ad67845c909e186c7b7465f6aa985272a13",
+      "archive_sha256": "68ee40857170f39155ce487fcd60b4d5d10628a280735a7e79f10d9ad6610617",
+      "archive_crc_all_six_verified": true,
+      "raw_summary_read": true,
+      "passed": 97,
+      "failed": 0,
+      "deselected": 0,
+      "skips": 0,
+      "kind": "owner x86 DIAG, non-qualifying"
+    },
+    "baseline": {
+      "label": "DIAG-P6-DEFAULT-TLS-B9B-B",
+      "owner_report": "2FAIL/1PASS",
+      "archive_sha256": "8e22d47655ee4fcc31ff5de99f2d448a2e9b45f6b7d61fd897904f2ef6469a2b"
+    },
+    "fd_baseline": {
+      "label": "DIAG-P6-DEFAULT-FD-682-B",
+      "owner_report": "4FAIL/1PASS; harness UID1000 instead of Root0, not native/product cause",
+      "archive_sha256": "63d9d9a9f38f2f406a812ce6be822999900d6f51bfa8e8b699d1dac7c9405e17"
+    },
+    "native_four": "UNRUN_OPEN"
+  },
+  "acceptance_limits": [
+    "This is source review of the actual first eight paths, not complete Source16/default acceptance.",
+    "Root client/watch/build/renew tail, actual authenticated native transport integration, persistent key publication and inherited-FD composition remain separate OPEN source/integration work.",
+    "Production timing budgets remain unmeasured; required whole qualifying B/A, native FD7, Root roles, default startup/restart/renewal, SF1, phase/release/deploy remain OPEN.",
+    "No Windows product tests, Docker/native/router/SSH/key access/ACK/retire were performed by reviewer."
+  ],
+  "sync_start": "LOCK_HELD preserved; session88391 exit1."
+}

@@ -1,0 +1,87 @@
+{
+  "format": "phase6.integrated-independent-cache-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T14:14:56.076414+00:00",
+  "status": "CACHE_PROPOSAL_OPEN_P2_NOT_ADOPTED_NOT_SOURCE_CLOSED",
+  "continuation": "Same privileged integrated Phase6 review; only changed native-read-clock proposal over reviewed b9; unchanged b9 source review reused.",
+  "base": "b9f4383aabb7d1e8dd11b2e149edb893a3632bf4",
+  "manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-native-read-clock-b9\\MANIFEST.json",
+  "manifest_sha256": "cb7e4331977b39a3a4311066fd3b536daf4cf3e9105f34eb0c1e76d3a9efb5a9",
+  "patch_sha256": "94bd79aeabbad1d9eb3a5fe9071adaed4c72ebf65f3e3ad7f562c0aacbd7ee8c",
+  "proposed_paths": [
+    {
+      "path": "scripts/linux_cli_incident_retire.py",
+      "new_sha256": "0d1dfa943d916ec53e1af1b1f1f0506c3f06aed42ba9b912d54b46d2eea598ea",
+      "target_blob": "28a617d311c46588bf4538f1e7217f61b9eba97d"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "new_sha256": "67847f4c53f90fc74075033e282c4f385da1f42b18e383ec36a7bda1923fa864",
+      "target_blob": "1c0a5178d941630e56e9f3b3eef68c18297cca95"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_incident_read_clock.py",
+      "new_sha256": "6e3ef6a7d85d38e108b417e4979c4f2a35aea19cae98462cb4dca73774cd1377",
+      "target_blob": "3f31f09ee42032371d4b49f5502f8aa9d984a819"
+    }
+  ],
+  "new_native_program_sha256": "1ac195e34f6513e9804e2f7b99fe76308dc9ec84bfdf235811839a0e53480590",
+  "old_native_program_sha256": "5053bb040b0557e1dd5036fa86471a6a1b1f3ef6938c069f9a3be2fb1164150d",
+  "findings": [
+    {
+      "id": "P6-INCIDENT-NATIVE-CLOCK-BOUNDARY",
+      "priority": "P2",
+      "status": "OPEN",
+      "path": "scripts/linux_cli_incident_retire.py",
+      "lines": [
+        457,
+        466
+      ],
+      "function": "_NATIVE.capture",
+      "cause": "The actual proposal removes the injected original central Clock and directly reads time.time_ns() twice inside the embedded native string. Neither an accepted Clock provider nor the existing standalone IMAGE NativeClock is loaded/composed. Gate changes are documentation only. The native timerfd time domain is a monotonic deadline and does not authorize this additional wall-clock read.",
+      "contract_evidence": [
+        "pyproject.toml:187-198 clock rule: trader_domain.clock owns host-clock reads, SafeBox owns its separate native clock seam; other modules take a Clock.",
+        "docs/spec/RULES-PRECEDENCE.md:120 and PUBLIC-RECORDER-RAW-CLOCK-20261124 grant a narrowly named two-recorder exception, not this incident controller.",
+        "deploy/router/supervisor.py NativeClock is an explicit standalone IMAGE clock boundary; this proposal does not call it."
+      ],
+      "effect": "Informational/native UTC is separated correctly from canonical state and ACK, but the required central/declared Clock contract is still violated. Embedding the raw call in a string avoids the ordinary outer AST rule rather than satisfying it; this is not a runtime failure claim.",
+      "small_repair": "Compose an actual existing accepted Clock boundary and inject its UTC read into capture. If the existing IMAGE NativeClock.wall_ns can be reused through its actual native owner/source/lifetime, use that object; otherwise retain the original central Clock while solving host transport composition. Merely renaming a fresh raw time_ns wrapper or changing documentation is insufficient. No new raw-clock exception or Clock-guard waiver is inferred.",
+      "causal_proof_required": [
+        "Static inspection must show the real accepted provider composed at the actual capture boundary, including embedded executable AST.",
+        "Ordinary Linux controls must exercise the actual injected provider before/finally-after successful and failed reads; preserve the original fact exception when the end observation fails.",
+        "Keep wall-clock movement informational: canonical census/state/ACK and original monotonic timer/20s remote/5s CLEAN deadlines remain unchanged.",
+        "Retain wire rejection and real-FD/error-primary controls already supplied; official affected B/required A and actual finite consumer policy/tool controls remain required before any SSH."
+      ]
+    }
+  ],
+  "reviewed_non_findings": [
+    "Closed bounded canonical external marker parser checks one marker, exact phase/domain/identity keys, integer-not-bool timestamps and census1/retire2 interval cardinality; failure may report partial/zero intervals. Unsupported calendar rendering is null while signed raw integers remain informational.",
+    "Metadata is emitted after existing scope/FD retirement attempts; new print failure preserves a pending native or cleanup primary. No new freshness/age/ordering or permission decision is made from wall time.",
+    "No extra head/source/self-echo/DATA-counterfeit marker fields are required: existing program/source/census/Root ACK binding remains authoritative.",
+    "Native capture_facts is exactly the original capture body; all other native functions are byte-held. Removing only the clock wrapper/list/final-marker additions and renaming capture_facts back reconstructs the complete original native control AST. Gate executable AST is held after documentation removal."
+  ],
+  "independent_mechanical_evidence": {
+    "manifest_patch_and_three_git_target_blobs_sha256_match": true,
+    "complete_native_real_control_AST_reconstructed_exactly": true,
+    "capture_body_AST_exact": true,
+    "all_other_native_functions_raw_exact": true,
+    "Gate_executable_AST_exact": true,
+    "method": "stdlib-only AST/literal/Git/hash reads, no product/controller execution"
+  },
+  "new_tests_read": [
+    "integer-preserving UTC formatting",
+    "backward/unformattable wall time remains informational",
+    "malformed/duplicate/oversized/type-invalid/wrong-phase wire",
+    "failed read zero/partial interval handling",
+    "actual extracted capture end-clock primary preservation",
+    "actual Linux FD retirement despite marker output failure",
+    "cleanup and pending-native error-primary preservation"
+  ],
+  "host_constraint_status": "Parent/P7 measured Medium C314 SSH-agent success versus Low venv agent-pipe error5 and refused C314 dependency installation; reviewer did not repeat network/install, read keys or alter integrity/ACLs.",
+  "acceptance_limits": [
+    "CACHE proposal only; no tracked adoption/source0.",
+    "Static author Ruff/Mypy reports do not prove central Clock compliance or product/native success.",
+    "All new runtime tests, original census, Root ACK, retirement/cleanup, default/native/phase/release acceptance remain UNRUN/OPEN here.",
+    "Reviewer performed no Windows product tests, product imports, Docker/native/router/SSH, key access, ACK, cleanup or tracked source/tool edits."
+  ]
+}

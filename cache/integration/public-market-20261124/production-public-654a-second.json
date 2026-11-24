@@ -1,0 +1,1346 @@
+{
+  "utc": "2026-11-24T14:03:33.874357+00:00",
+  "uid": 1000,
+  "installed": {
+    "market-symbols.json": {
+      "size": 2666,
+      "mtime_ns": 1795527525621395493,
+      "mode": "0o644",
+      "uid": 1000,
+      "device": 66304,
+      "inode": 46401667,
+      "sha256": "2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120"
+    },
+    "public_market_recorder.py": {
+      "size": 39549,
+      "mtime_ns": 1795527526831385811,
+      "mode": "0o644",
+      "uid": 1000,
+      "device": 66304,
+      "inode": 46401782,
+      "sha256": "bea22ca037cbc1d718bfb80507e4b8f8497bc9f6f8f0c056eb7483d3183397ba"
+    },
+    "public_market_history.py": {
+      "size": 65854,
+      "mtime_ns": 1795527529901361247,
+      "mode": "0o644",
+      "uid": 1000,
+      "device": 66304,
+      "inode": 46401783,
+      "sha256": "a2da2bc6504b5a84eefcd49d88e2b00d445aeff06b437269d65cbe2900c327a7"
+    },
+    "public_market_reconcile.py": {
+      "size": 59392,
+      "mtime_ns": 1795527532341341723,
+      "mode": "0o644",
+      "uid": 1000,
+      "device": 66304,
+      "inode": 46401784,
+      "sha256": "b2eaacfd6747257c1c9a9d33990d17f355d657cbe43011ba1f510270a0cd6f1d"
+    },
+    "public_deribit_recorder.py": {
+      "size": 27046,
+      "mtime_ns": 1795527534731322599,
+      "mode": "0o644",
+      "uid": 1000,
+      "device": 66304,
+      "inode": 46401785,
+      "sha256": "349ca73426d3959dadbb1308943a66d7c8a6db2ddd4a1b2f9a5c22d3353193ca"
+    },
+    "aggTrades-seed-plan.json": {
+      "size": 632517,
+      "mtime_ns": 1795527536801306036,
+      "mode": "0o644",
+      "uid": 1000,
+      "device": 66304,
+      "inode": 46401786,
+      "sha256": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5"
+    },
+    "start-public-market.sh": {
+      "size": 5565,
+      "mtime_ns": 1795527539051288033,
+      "mode": "0o755",
+      "uid": 1000,
+      "device": 66304,
+      "inode": 46401787,
+      "sha256": "ae3f43afd85bced4ab1173f3d7da1a508909914aaff652e3c53a69db0aa46841"
+    },
+    "start-recorder.sh": {
+      "size": 3077,
+      "mtime_ns": 1795527540191278911,
+      "mode": "0o755",
+      "uid": 1000,
+      "device": 66304,
+      "inode": 46401788,
+      "sha256": "41ab3f4830d4d18474cab45cdb9cc169c998ead2c15d3f02bee3f3817d64950b"
+    }
+  },
+  "global_proc_lock_rows": 16,
+  "modes": {
+    "live": {
+      "ownership": {
+        "file": {
+          "size": 0,
+          "mtime_ns": 1795527541721266669,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401791
+        },
+        "holders": []
+      },
+      "direct_fd_owners": [
+        {
+          "pid": 4710,
+          "process": {
+            "pid": 4710,
+            "name": "sh",
+            "state": "S",
+            "ppid": 1,
+            "group": 4710,
+            "session": 4710
+          },
+          "children": [
+            {
+              "pid": 4774,
+              "name": "python",
+              "state": "S",
+              "ppid": 4710,
+              "group": 4710,
+              "session": 4710
+            }
+          ],
+          "stdout_matches_mode_log": true,
+          "fd9_matches_mode_lock": true,
+          "kernel_lock_lines": [
+            "lock:\t1: FLOCK  ADVISORY  WRITE 0 103:00:46401791 0 EOF"
+          ]
+        }
+      ],
+      "visibility_refusals": [],
+      "log": {
+        "size": 36,
+        "mtime_ns": 1795527541731266589,
+        "mode": "0o600",
+        "uid": 1000,
+        "device": 66304,
+        "inode": 46401799
+      },
+      "log_tail": "public-market worker starting: live\n"
+    },
+    "ratios": {
+      "ownership": {
+        "file": {
+          "size": 0,
+          "mtime_ns": 1795527541721266669,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401796
+        },
+        "holders": []
+      },
+      "direct_fd_owners": [
+        {
+          "pid": 4711,
+          "process": {
+            "pid": 4711,
+            "name": "sh",
+            "state": "S",
+            "ppid": 1,
+            "group": 4711,
+            "session": 4711
+          },
+          "children": [
+            {
+              "pid": 4775,
+              "name": "python",
+              "state": "S",
+              "ppid": 4711,
+              "group": 4711,
+              "session": 4711
+            }
+          ],
+          "stdout_matches_mode_log": true,
+          "fd9_matches_mode_lock": true,
+          "kernel_lock_lines": [
+            "lock:\t1: FLOCK  ADVISORY  WRITE 0 103:00:46401796 0 EOF"
+          ]
+        }
+      ],
+      "visibility_refusals": [],
+      "log": {
+        "size": 38,
+        "mtime_ns": 1795527541731266589,
+        "mode": "0o600",
+        "uid": 1000,
+        "device": 66304,
+        "inode": 46401801
+      },
+      "log_tail": "public-market worker starting: ratios\n"
+    },
+    "history": {
+      "ownership": {
+        "file": {
+          "size": 0,
+          "mtime_ns": 1795527541721266669,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401792
+        },
+        "holders": []
+      },
+      "direct_fd_owners": [
+        {
+          "pid": 4712,
+          "process": {
+            "pid": 4712,
+            "name": "sh",
+            "state": "S",
+            "ppid": 1,
+            "group": 4712,
+            "session": 4712
+          },
+          "children": [
+            {
+              "pid": 4771,
+              "name": "python",
+              "state": "S",
+              "ppid": 4712,
+              "group": 4712,
+              "session": 4712
+            }
+          ],
+          "stdout_matches_mode_log": true,
+          "fd9_matches_mode_lock": true,
+          "kernel_lock_lines": [
+            "lock:\t1: FLOCK  ADVISORY  WRITE 0 103:00:46401792 0 EOF"
+          ]
+        }
+      ],
+      "visibility_refusals": [],
+      "log": {
+        "size": 39,
+        "mtime_ns": 1795527541731266589,
+        "mode": "0o600",
+        "uid": 1000,
+        "device": 66304,
+        "inode": 46401798
+      },
+      "log_tail": "public-market worker starting: history\n"
+    },
+    "archive": {
+      "ownership": {
+        "file": {
+          "size": 0,
+          "mtime_ns": 1795527541721266669,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401793
+        },
+        "holders": []
+      },
+      "direct_fd_owners": [
+        {
+          "pid": 4713,
+          "process": {
+            "pid": 4713,
+            "name": "sh",
+            "state": "S",
+            "ppid": 1,
+            "group": 4713,
+            "session": 4713
+          },
+          "children": [
+            {
+              "pid": 4769,
+              "name": "python",
+              "state": "S",
+              "ppid": 4713,
+              "group": 4713,
+              "session": 4713
+            }
+          ],
+          "stdout_matches_mode_log": true,
+          "fd9_matches_mode_lock": true,
+          "kernel_lock_lines": [
+            "lock:\t1: FLOCK  ADVISORY  WRITE 0 103:00:46401793 0 EOF"
+          ]
+        }
+      ],
+      "visibility_refusals": [],
+      "log": {
+        "size": 39,
+        "mtime_ns": 1795527541731266589,
+        "mode": "0o600",
+        "uid": 1000,
+        "device": 66304,
+        "inode": 46401797
+      },
+      "log_tail": "public-market worker starting: archive\n"
+    },
+    "reconcile": {
+      "ownership": {
+        "file": {
+          "size": 0,
+          "mtime_ns": 1795527541721266669,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401795
+        },
+        "holders": []
+      },
+      "direct_fd_owners": [
+        {
+          "pid": 4714,
+          "process": {
+            "pid": 4714,
+            "name": "sh",
+            "state": "S",
+            "ppid": 1,
+            "group": 4714,
+            "session": 4714
+          },
+          "children": [
+            {
+              "pid": 4772,
+              "name": "python",
+              "state": "S",
+              "ppid": 4714,
+              "group": 4714,
+              "session": 4714
+            }
+          ],
+          "stdout_matches_mode_log": true,
+          "fd9_matches_mode_lock": true,
+          "kernel_lock_lines": [
+            "lock:\t1: FLOCK  ADVISORY  WRITE 0 103:00:46401795 0 EOF"
+          ]
+        }
+      ],
+      "visibility_refusals": [],
+      "log": {
+        "size": 7241,
+        "mtime_ns": 1795528983249740201,
+        "mode": "0o600",
+        "uid": 1000,
+        "device": 66304,
+        "inode": 46401800
+      },
+      "log_tail": "iles\":0,\"job_counts\":{},\"owner\":\"public-market-reconcile-v1\",\"processed\":[],\"scope\":\"observed_live_business_days\",\"status\":\"PAUSED\",\"unpartitioned_archives\":0}\n{\"at_ms\":1795528743247,\"attention\":[],\"changed_files\":0,\"error\":\"heavy reconciliation paused outside 21:00-03:00 UTC\",\"indexed_files\":0,\"job_counts\":{},\"owner\":\"public-market-reconcile-v1\",\"processed\":[],\"scope\":\"observed_live_business_days\",\"status\":\"PAUSED\",\"unpartitioned_archives\":0}\n{\"at_ms\":1795528803250,\"attention\":[],\"changed_files\":0,\"error\":\"heavy reconciliation paused outside 21:00-03:00 UTC\",\"indexed_files\":0,\"job_counts\":{},\"owner\":\"public-market-reconcile-v1\",\"processed\":[],\"scope\":\"observed_live_business_days\",\"status\":\"PAUSED\",\"unpartitioned_archives\":0}\n{\"at_ms\":1795528863252,\"attention\":[],\"changed_files\":0,\"error\":\"heavy reconciliation paused outside 21:00-03:00 UTC\",\"indexed_files\":0,\"job_counts\":{},\"owner\":\"public-market-reconcile-v1\",\"processed\":[],\"scope\":\"observed_live_business_days\",\"status\":\"PAUSED\",\"unpartitioned_archives\":0}\n{\"at_ms\":1795528923255,\"attention\":[],\"changed_files\":0,\"error\":\"heavy reconciliation paused outside 21:00-03:00 UTC\",\"indexed_files\":0,\"job_counts\":{},\"owner\":\"public-market-reconcile-v1\",\"processed\":[],\"scope\":\"observed_live_business_days\",\"status\":\"PAUSED\",\"unpartitioned_archives\":0}\n{\"at_ms\":1795528983258,\"attention\":[],\"changed_files\":0,\"error\":\"heavy reconciliation paused outside 21:00-03:00 UTC\",\"indexed_files\":0,\"job_counts\":{},\"owner\":\"public-market-reconcile-v1\",\"processed\":[],\"scope\":\"observed_live_business_days\",\"status\":\"PAUSED\",\"unpartitioned_archives\":0}\n"
+    },
+    "deribit": {
+      "ownership": {
+        "file": {
+          "size": 0,
+          "mtime_ns": 1795527541721266669,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401790
+        },
+        "holders": []
+      },
+      "direct_fd_owners": [
+        {
+          "pid": 4715,
+          "process": {
+            "pid": 4715,
+            "name": "sh",
+            "state": "S",
+            "ppid": 1,
+            "group": 4715,
+            "session": 4715
+          },
+          "children": [
+            {
+              "pid": 4766,
+              "name": "python",
+              "state": "S",
+              "ppid": 4715,
+              "group": 4715,
+              "session": 4715
+            }
+          ],
+          "stdout_matches_mode_log": true,
+          "fd9_matches_mode_lock": true,
+          "kernel_lock_lines": [
+            "lock:\t1: FLOCK  ADVISORY  WRITE 0 103:00:46401790 0 EOF"
+          ]
+        }
+      ],
+      "visibility_refusals": [],
+      "log": {
+        "size": 39,
+        "mtime_ns": 1795527541721266669,
+        "mode": "0o600",
+        "uid": 1000,
+        "device": 66304,
+        "inode": 46401794
+      },
+      "log_tail": "public-market worker starting: deribit\n"
+    }
+  },
+  "existing_tape_lock": {
+    "file": {
+      "size": 3,
+      "mtime_ns": 1795486649749464712,
+      "mode": "0o644",
+      "uid": 1000,
+      "device": 66304,
+      "inode": 46401242
+    },
+    "holders": [
+      {
+        "kind": "FLOCK",
+        "pid": 84,
+        "process": {
+          "pid": 84,
+          "name": "python",
+          "state": "S",
+          "ppid": 1,
+          "group": 84,
+          "session": 84
+        },
+        "children": []
+      }
+    ]
+  },
+  "existing_archive_loop_lock": {
+    "file": {
+      "size": 0,
+      "mtime_ns": 1795486661859367814,
+      "mode": "0o644",
+      "uid": 1000,
+      "device": 66304,
+      "inode": 46661637
+    },
+    "holders": [
+      {
+        "kind": "FLOCK",
+        "pid": 149,
+        "process": {
+          "pid": 149,
+          "name": "python",
+          "state": "S",
+          "ppid": 1,
+          "group": 149,
+          "session": 149
+        },
+        "children": []
+      }
+    ]
+  },
+  "data": {
+    "/data/tape/public-market": {
+      "files_sample": [
+        {
+          "path": "/data/tape/public-market/.deribit-options.lock",
+          "size": 0,
+          "mtime_ns": 1795527543361253546,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401808
+        },
+        {
+          "path": "/data/tape/public-market/.history.lock",
+          "size": 0,
+          "mtime_ns": 1795527543451252826,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401810
+        },
+        {
+          "path": "/data/tape/public-market/.live.lock",
+          "size": 0,
+          "mtime_ns": 1795527543641251306,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401811
+        },
+        {
+          "path": "/data/tape/public-market/.ratios.lock",
+          "size": 0,
+          "mtime_ns": 1795527543451252826,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401809
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/00299079c7c448fa46f598ff487cddb5073d3df68510f10d96cce3b2b452be5b.jsonl.gz",
+          "size": 15653,
+          "mtime_ns": 1795528546363235972,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403114
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/003eeed02518bc6eb209271da6ae58b3e02c8a5c8ef8e46108903245888c5122.jsonl.gz",
+          "size": 18226,
+          "mtime_ns": 1795528802471186710,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403411
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0047316faa9f58d7485fd00060c46cfd60d1f313a02af2439133463b7416fc66.jsonl.gz",
+          "size": 18603,
+          "mtime_ns": 1795528805691160945,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403415
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/00799b940798527fa4d28062aa4bfdef8ce58ff6416e65aa8f5548416423a548.jsonl.gz",
+          "size": 10698,
+          "mtime_ns": 1795528023217413951,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402444
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/008d989617dc6ddf7e562286ec72d9f9131ac601d819565f583bb860128d5eb0.jsonl.gz",
+          "size": 14042,
+          "mtime_ns": 1795528357994743213,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402893
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/00c1a21c454ac4db80306246d3efcb065f4b0a37419474c989f39c0ef7c1b3fb.jsonl.gz",
+          "size": 6310,
+          "mtime_ns": 1795528753431579103,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403355
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/00c28c52c3e87ce61d967721b5278bca34a997bc1604075e47c5f38c02891acd.jsonl.gz",
+          "size": 16587,
+          "mtime_ns": 1795528471303836564,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403021
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/00e2dfb8702517ec0ef163a70918a7d3fbd57ba9ad8b85209804e58dd60c0983.jsonl.gz",
+          "size": 13126,
+          "mtime_ns": 1795528069767049482,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402560
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/00f8b3268b23140eab978d30836aa707a37abf6f6f9c314818a915e795b1f3ac.jsonl.gz",
+          "size": 9973,
+          "mtime_ns": 1795528013057495247,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402498
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/010e34461cb6b9bfea26a64e4192ef918a1acca12b59866de78be2df8f3a205e.jsonl.gz",
+          "size": 17568,
+          "mtime_ns": 1795528502513586837,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403054
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/015f499aac6f522fb104d7e778ce59e00993fe828ffa950c1f1b59d4f7f86ed1.jsonl.gz",
+          "size": 12768,
+          "mtime_ns": 1795528870300643969,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403504
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/017a6bc70a0a20b2d19f596947c6e4c7683fcd75158bdbed323eb30f88ae3e66.jsonl.gz",
+          "size": 16463,
+          "mtime_ns": 1795528475393803838,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403025
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/01ebebd6e0d3b3f40f92cfde0a83bfd601edb938cf06f5aeedb83172906bf170.jsonl.gz",
+          "size": 8678,
+          "mtime_ns": 1795528695682041189,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403292
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/02268e094c1c38c6b826bc0616a6da1cf2b7d6e5dfd8119605e755d10f7c5e6d.jsonl.gz",
+          "size": 11963,
+          "mtime_ns": 1795528404554370663,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402947
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/026625c7f9b15edb4ff0723cedf2f9b584d44bcc27b12fd4d92ad4c37cd4764b.jsonl.gz",
+          "size": 10455,
+          "mtime_ns": 1795527709289925859,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402163
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/027daeb2ef6e077f20d4748d7688b3a04c5da22f677cbb241e9ba9db98943a96.jsonl.gz",
+          "size": 17510,
+          "mtime_ns": 1795528518973455133,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403084
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/02bef93069b0702bc84be31290b1769f1ce03729f718981ec5d288c048ea187f.jsonl.gz",
+          "size": 19579,
+          "mtime_ns": 1795528951299995848,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403667
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0312060e5cf65850943b657bc784c5bbbe1dd7bf580fbe1e2cf27c7e4dad821e.jsonl.gz",
+          "size": 12301,
+          "mtime_ns": 1795527556951144806,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401999
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/033e0429757029414caddaab488516cb151c12e4fd3d01113d5b12a91deb7d7b.jsonl.gz",
+          "size": 11879,
+          "mtime_ns": 1795528875470602601,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403512
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/03a8ee04ba24d4de867422a6eb68b5582738c3b180213d769da11b65dd166897.jsonl.gz",
+          "size": 9850,
+          "mtime_ns": 1795528243615658423,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402767
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/03ad40ae337e22cc9a5a68efd9d51edcd90a42eae47031baf82f7fb54f6f70d8.jsonl.gz",
+          "size": 12003,
+          "mtime_ns": 1795528296915231944,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402828
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/03b0d2506e8b82f408c87ebb591dff47e5aadd9170c8c60dec8a575461d41c93.jsonl.gz",
+          "size": 10974,
+          "mtime_ns": 1795528151176398081,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402647
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/03b4e84a5a582a246733b4f407e619cff78c1e6e4454c27ac0e8480b99c53cdb.jsonl.gz",
+          "size": 15500,
+          "mtime_ns": 1795527729829761509,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402186
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/03d55457fa559fcb616929fac3d90f8fcde294bf48a302d9c6bea038ad3f8d1f.jsonl.gz",
+          "size": 11964,
+          "mtime_ns": 1795528067667066285,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402558
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/03eea62a78929ac6477b837266933cbd9332647be9ae35b7a4f325499a8e94da.jsonl.gz",
+          "size": 16917,
+          "mtime_ns": 1795528223375820373,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402746
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/042eb299054c70ff7e7269ab720bff2f417d2c8adc916b12e064aebb7e3d5b7d.jsonl.gz",
+          "size": 9236,
+          "mtime_ns": 1795527595650835149,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402038
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/044aed84f985e113484a8222058c8f4fe3ca8d4dc04858c80d646a9b6e98e856.jsonl.gz",
+          "size": 14555,
+          "mtime_ns": 1795528181786153155,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402680
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/044ddf7cbc93d2635dbb84d91032813300e78b157600b1e4f4e3294fbd72d711.jsonl.gz",
+          "size": 10485,
+          "mtime_ns": 1795527696040031879,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402150
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/046f668e07b5b1505d1f3673ba5d7c6874816a5ee595ab54234329462b813a02.jsonl.gz",
+          "size": 16501,
+          "mtime_ns": 1795528966849871425,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403690
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/04832f7d87cddb7ff24e4fec0a5bc1bcc16faa9f440157be651923dc5162a1d6.jsonl.gz",
+          "size": 14915,
+          "mtime_ns": 1795528286885312199,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402818
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/04b67690140e1270880dbb5d4ce791ac0f8fb2730130913a48e06e16f3128232.jsonl.gz",
+          "size": 16698,
+          "mtime_ns": 1795528028397372504,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402514
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/056c0b577ebfeaa371a9e863642b9925b6153ac3ac002a306b4f1ad122f3d94f.jsonl.gz",
+          "size": 13228,
+          "mtime_ns": 1795528269215453585,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402795
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0589ef8e44caa86eda42f0a13293ebcf7f2fbb96a9ee966292dea59409aa8469.jsonl.gz",
+          "size": 11686,
+          "mtime_ns": 1795528092336868888,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402587
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/05c47b4898514072fa333cb084602ce04caa9b5dc88b7b753f5fdc3a7fa1120b.jsonl.gz",
+          "size": 19492,
+          "mtime_ns": 1795528923970214529,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403494
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/06136119fd8218d664cfad1fc8ab0c229f57bc64624e26b5def9aa1d978b10f9.jsonl.gz",
+          "size": 10694,
+          "mtime_ns": 1795528449664009716,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402995
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/06228e90b637bc1d93de3826c573e99dbdfbddcc93a61cfd298c1848a37ea596.jsonl.gz",
+          "size": 17770,
+          "mtime_ns": 1795528918510258217,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401969
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/062d9ec0dd9d910712dacace54c13d0a547085ce266ec8504d4b02e236b3f1fb.jsonl.gz",
+          "size": 9193,
+          "mtime_ns": 1795528019117446758,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402504
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/066451d9abc8ee792da9aae78d13bcdafd79283255092496e7ca4d491488831d.jsonl.gz",
+          "size": 10063,
+          "mtime_ns": 1795527924648202658,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402402
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0675647bd002d627ecaf8dd557ea6d8a938bd88fe97278964ff43d0800120ba3.jsonl.gz",
+          "size": 10704,
+          "mtime_ns": 1795527668320253680,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402121
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/06786ae018d89df7acf2fa39a044d3c5635a9da0294ae039c6b84a80d040f140.jsonl.gz",
+          "size": 12319,
+          "mtime_ns": 1795527824219006248,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402287
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/06d449ed7266f68c445f15087b02145ed7d1c804ad468f1c57c903ed1f2cc4f5.jsonl.gz",
+          "size": 11872,
+          "mtime_ns": 1795528161736313585,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402660
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/06f3431f16e4d5758ec4085b1056b471a3b54dbbe4849bb2a5dc0d64cce5298b.jsonl.gz",
+          "size": 11420,
+          "mtime_ns": 1795528196036039134,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402694
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/070e5f831811271b830b90429d6e9ddca113cdbfa90a1c9f20b37b5a50a3b792.jsonl.gz",
+          "size": 10548,
+          "mtime_ns": 1795528468203861368,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403018
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/07196051717f4aa144d8055d48bf16a706e3fddb1ce9b2f04fc4c78692da0ffe.jsonl.gz",
+          "size": 13575,
+          "mtime_ns": 1795527609320725768,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402056
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/076f9d26aecb251695325682a520b54a0578368e2177a225ebb8d61d6289370b.jsonl.gz",
+          "size": 17708,
+          "mtime_ns": 1795528090516883451,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402581
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/078b147d78597acb5a41e83107b3c962eabe5e77cc516f14b853303321737160.jsonl.gz",
+          "size": 13133,
+          "mtime_ns": 1795528612722704993,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403186
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0797d792c08397463bf0d727057317c42ae12303f466852c4b15f95aaa3c8c9e.jsonl.gz",
+          "size": 8624,
+          "mtime_ns": 1795528337394908043,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402870
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/07a10f9f12861828be0e5dcf57cfe9d09d66c8e5c28a92fec1c41d3c3c9d50af.jsonl.gz",
+          "size": 7815,
+          "mtime_ns": 1795528303815176733,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402835
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/07aaf0f66f23430a2b423bfe1c54a599f82ee88d7d8d3cb8e45ba5eb7d768822.jsonl.gz",
+          "size": 11046,
+          "mtime_ns": 1795528487743705019,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403038
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/07b216139db5b399abb7c4942d8fd01fd6ab5297ae4bf5ef03335212c40339e9.jsonl.gz",
+          "size": 17739,
+          "mtime_ns": 1795527846438828455,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402312
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0802d32cd7eb8b89f91b7c32963df91de5bc3149e1d4e05c3cd81d5ad80768f4.jsonl.gz",
+          "size": 14645,
+          "mtime_ns": 1795527700020000033,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402154
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0836ac612c51f2bb7f667bd0662b35543217ca39c1faa6e8e945f066f32e9d29.jsonl.gz",
+          "size": 12551,
+          "mtime_ns": 1795527802609179160,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402266
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0841ba9119dfba75e1dd910d4202f2dfc641f85a981a6a7475529ee7289e6ce8.jsonl.gz",
+          "size": 13139,
+          "mtime_ns": 1795528455833960347,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403005
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/08c38852ec4aa3edbb85c092631e89c817210a7bff0aab6cf586094e53ca20de.jsonl.gz",
+          "size": 18502,
+          "mtime_ns": 1795527583360933487,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402026
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/08d7540be007ac63f7872ced05a328f5413f785ad5198cb49407bfde6d6c296a.jsonl.gz",
+          "size": 11406,
+          "mtime_ns": 1795528362774704965,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402900
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0915423177ce02d1301a8a6eb51aa16f5ed9639511b35bf0f3bde879ed9b4147.jsonl.gz",
+          "size": 6983,
+          "mtime_ns": 1795528482573746387,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403033
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/09360e7f3a5bfa7208a98e43316b3f6e2f9e419d6cc9700f81699f9c76e2d8a2.jsonl.gz",
+          "size": 18475,
+          "mtime_ns": 1795528021137430595,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402506
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/096f2b16548015a0a997a8672bce3eb219390138def21182acc5aa6950fd9180.jsonl.gz",
+          "size": 11012,
+          "mtime_ns": 1795527714449884571,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402168
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/09839b33f62ce38b26760071ab692be7523f539b668ac12e2a481871f1e3aeaa.jsonl.gz",
+          "size": 10028,
+          "mtime_ns": 1795527613430692882,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402062
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/099b9c398e4efa4fab7c95fbd37c5e1bf9cbd126085a31d1554197cb87bd453e.jsonl.gz",
+          "size": 16533,
+          "mtime_ns": 1795528505463563233,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403058
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/09cc8d27f87a333e07475fbbde23ff7eceebe95b8ed9d750c5ba3b8622ecd095.jsonl.gz",
+          "size": 14006,
+          "mtime_ns": 1795528374014615029,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402912
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0a2a070bbf77269f1fe46c89cf753c1b9ced764f63b7743002ac97abedba3ca2.jsonl.gz",
+          "size": 11232,
+          "mtime_ns": 1795528107836744865,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402603
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0a2a70d2e4789eda61c04bb4a9f869e57033e6f3f513101e3a3ea013ef0f9187.jsonl.gz",
+          "size": 10848,
+          "mtime_ns": 1795528571593034094,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403142
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0a721dfc9df3b3cf4085867a870e7a4b698cfec90f719807f2b91d08b0545566.jsonl.gz",
+          "size": 18793,
+          "mtime_ns": 1795528682612145769,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401900
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0ae6af53bf37607c8fe0642eb6d930d546fd4bc01bc336bf0a38232a153097bc.jsonl.gz",
+          "size": 14101,
+          "mtime_ns": 1795527695010040121,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402149
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0af4d1df8f04befc7a3365988e0a76435291e37d4d179f88c7005a69fedf4bf9.jsonl.gz",
+          "size": 11309,
+          "mtime_ns": 1795527697070023637,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402151
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0b0afc0e6d0e62a340ca99fea164e078b95dd68560bd6b00c87c957fd8bf29ed.jsonl.gz",
+          "size": 11113,
+          "mtime_ns": 1795528462033910737,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403011
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0b56717999a244bdef5a0e91d06c6ad387f491fee880f1082ae53bc61821ad43.jsonl.gz",
+          "size": 14884,
+          "mtime_ns": 1795527562131103358,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402005
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0b64f193047afd2b0cad98d33402239b675907885f104b1a2b102d361ef9509c.jsonl.gz",
+          "size": 10916,
+          "mtime_ns": 1795528251875592331,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402778
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0bb13a0abf51258145d613992d77f666d855d285deec1cad1a399644091be699.jsonl.gz",
+          "size": 9928,
+          "mtime_ns": 1795528234405732117,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402758
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0bc2d528544fc712864b3ae56af31738505f02dfa327fd76cda91e98bbcd5bf9.jsonl.gz",
+          "size": 11770,
+          "mtime_ns": 1795528341524874997,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402877
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0c20b09453cf193afc792f1855856fce82f56a4a7e143db254d2eb01bee4d253.jsonl.gz",
+          "size": 11630,
+          "mtime_ns": 1795527703109975308,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402157
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0c9baf3994342e3507ce59527dae02ad73a672b4406e4bf47bce0a88bba1e059.jsonl.gz",
+          "size": 8895,
+          "mtime_ns": 1795528589852887987,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403164
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0cb5185dd33a56edde8601c3364ef5646baa676c4b5aa1334ba0a364606f47c2.jsonl.gz",
+          "size": 8457,
+          "mtime_ns": 1795528912650305106,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46401836
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0cb5a31a00ed600236bbdc8d82b253df754b63e44edb12d8383d0ee204447b94.jsonl.gz",
+          "size": 7397,
+          "mtime_ns": 1795528419854248240,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402962
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0ccef304cf4f46ab74120d705d26b4badd70dd8cca292fdc45cfd5f1a2866ce7.jsonl.gz",
+          "size": 12377,
+          "mtime_ns": 1795528098546819199,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402593
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0cd6219398b13ad655c41e84ff4410a679cc99b0927ad697ecfd656e0fc16532.jsonl.gz",
+          "size": 7073,
+          "mtime_ns": 1795528494963647248,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403046
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0cf1910e65ea7aba9b83dc72b318c1c1838eb65c72dbced58d623e9facec85cb.jsonl.gz",
+          "size": 18506,
+          "mtime_ns": 1795528241545674986,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402765
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0cf6ede3cca80276c769a6b5d2e97f4acaddb263f8e74c60ac44f41467a42c94.jsonl.gz",
+          "size": 11297,
+          "mtime_ns": 1795527719639843044,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402173
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0d5b5f12367fbfa512218d70e3fcc68e86d3984231e8938367c1d0620f2cf432.jsonl.gz",
+          "size": 15643,
+          "mtime_ns": 1795527956767945650,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402437
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0db6a4baec25e4f1f18bd7713ad583fad3e6ac213f1f7f33eba859211a526d0a.jsonl.gz",
+          "size": 7447,
+          "mtime_ns": 1795527880538555604,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402350
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0db74f13dccff97524873a841d736b1ae44af7858a5fc61a68a55793985c2050.jsonl.gz",
+          "size": 14045,
+          "mtime_ns": 1795528793231260644,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403400
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0de670021019dde800c619c3da2e00475a86638232e670fef7f64f9243926d9e.jsonl.gz",
+          "size": 7840,
+          "mtime_ns": 1795528166886272377,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402665
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0deed15f30cbac3d86c0012fb0bc37e68ba9658f651458fa36598b0233a56ead.jsonl.gz",
+          "size": 11846,
+          "mtime_ns": 1795528794261252402,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403401
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0e09041b1bc9e6ddd08b2e84f4182b3c0b0b961f41d73fbe58773360115baff9.jsonl.gz",
+          "size": 10358,
+          "mtime_ns": 1795528077006991551,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402567
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0e2e951f534f4b5a66eb6a93b7bdbc29de701d455ed6f0a0fc9d0fd55afb4bb7.jsonl.gz",
+          "size": 8321,
+          "mtime_ns": 1795528399314412591,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402941
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0e6f051c8a7993c437d492392801f14bc407f3e5d6220af5837d942e6b51d373.jsonl.gz",
+          "size": 18778,
+          "mtime_ns": 1795528325185005741,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402857
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0e7b094791533d7720f185f5c4ea91dc930fec940c675e7b54d67a011b61bde4.jsonl.gz",
+          "size": 10921,
+          "mtime_ns": 1795527921558227383,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402399
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0efc309a542f4328afdcd0b62b454900b6870c48dd4cfde5e213ebd608e3df13.jsonl.gz",
+          "size": 9869,
+          "mtime_ns": 1795528080096966827,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402570
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0f053757db7d8c6c6ffaa741fac21ee8c15da153ddbb26497b279a26c2ed6999.jsonl.gz",
+          "size": 7679,
+          "mtime_ns": 1795528613742696831,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403187
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0f60b202aec1dfb731039fc19885148d875811c06604fc89f49a5ace807d6977.jsonl.gz",
+          "size": 14069,
+          "mtime_ns": 1795528521053438490,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403085
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0f7645a68b0991977ce4464e9b4738edc6d4920159c3d1c6bc32f518e2a355b8.jsonl.gz",
+          "size": 11231,
+          "mtime_ns": 1795528342554866756,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402876
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0fb37772e2320b5710dd68be3670720537a999a2a844e31e633fc10de2920962.jsonl.gz",
+          "size": 17359,
+          "mtime_ns": 1795528518003462894,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403082
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0fbeff4e3ab35a574f26e370bbeff46f0a63dd42af18de91abd76fff8265aea6.jsonl.gz",
+          "size": 8891,
+          "mtime_ns": 1795528297945223702,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46402829
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0fc3c9b2b273fba3886129a89993d9d45b9349f7e146cbb724f3e5a746438cce.jsonl.gz",
+          "size": 12659,
+          "mtime_ns": 1795528781901351301,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403388
+        },
+        {
+          "path": "/data/tape/public-market/trades/binance/2026-11-24/0ffa06cacfe18790b963bc1fc7ce794e9fe4cf3e8989b282e3db377690a6ab12.jsonl.gz",
+          "size": 13312,
+          "mtime_ns": 1795528842500866411,
+          "mode": "0o600",
+          "uid": 1000,
+          "device": 66304,
+          "inode": 46403469
+        }
+      ],
+      "sample_limit": 100,
+      "depth_limit": 3
+    }
+  },
+  "exact_payload_verified": true
+}

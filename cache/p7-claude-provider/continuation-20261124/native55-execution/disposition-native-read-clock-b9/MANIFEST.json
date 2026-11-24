@@ -1,0 +1,31 @@
+{
+  "format": "p7.native-fact-read-clock-proposal.v1",
+  "status": "CACHE_STATIC_FROZEN_RUNTIME_UNRUN",
+  "base": "b9f4383aabb7d1e8dd11b2e149edb893a3632bf4",
+  "paths": [
+    {
+      "path": "scripts/linux_cli_incident_retire.py",
+      "new_sha256": "0d1dfa943d916ec53e1af1b1f1f0506c3f06aed42ba9b912d54b46d2eea598ea",
+      "target_blob": "28a617d311c46588bf4538f1e7217f61b9eba97d"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "new_sha256": "67847f4c53f90fc74075033e282c4f385da1f42b18e383ec36a7bda1923fa864",
+      "target_blob": "1c0a5178d941630e56e9f3b3eef68c18297cca95"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_incident_read_clock.py",
+      "new_sha256": "6e3ef6a7d85d38e108b417e4979c4f2a35aea19cae98462cb4dca73774cd1377",
+      "target_blob": "3f31f09ee42032371d4b49f5502f8aa9d984a819"
+    }
+  ],
+  "patch_sha256": "94bd79aeabbad1d9eb3a5fe9071adaed4c72ebf65f3e3ad7f562c0aacbd7ee8c",
+  "inverse_sha256": "8a1805bd31eab0f28f6ae1e96c13201d06479975bee390389bb6cd01fba488f4",
+  "new_helper_consumer_sha256": "0d1dfa943d916ec53e1af1b1f1f0506c3f06aed42ba9b912d54b46d2eea598ea",
+  "new_gate_sha256": "67847f4c53f90fc74075033e282c4f385da1f42b18e383ec36a7bda1923fa864",
+  "new_native_program_sha256": "1ac195e34f6513e9804e2f7b99fe76308dc9ec84bfdf235811839a0e53480590",
+  "old_native_program_sha256": "5053bb040b0557e1dd5036fa86471a6a1b1f3ef6938c069f9a3be2fb1164150d",
+  "proof_sha256": "cf5051c1896a691c1c39c7463b852573c3edfdf9b4ca51ca56c8003e11851039",
+  "actual_qualification_required": "P6 scope/contextual adoption + same privileged review + exact finite consumer policy/tool review/controls + official affected B/requiredA before SSH",
+  "phase_or_native_acceptance": false
+}

@@ -1,0 +1,48 @@
+{
+  "source": "c5af7803c78a91efa9394eff0403ddf86ecbc60b",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "case": "test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-CROSS-c5af-B.zip",
+  "archive_sha256": "03de6fc59cc72c2ba56596e4467db20bbb574b336b94fb23f93809eb9080ee58",
+  "peer_observations": [
+    {
+      "ask": "82759.90",
+      "bid": "82759.80",
+      "current_update_id": 11781065283116,
+      "first_depth": {
+        "E": 1795529299736,
+        "T": 1795529299736,
+        "U": 11781065283115,
+        "pu": 11781065283114,
+        "u": 11781065283116
+      },
+      "limit": "82760",
+      "previous_update_id": 11781065283114
+    }
+  ],
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+        "kind": "failed",
+        "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+        "lines": [
+          "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "first_error": "PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED",
+  "existing_owner": "p5_waveb_core",
+  "protection_fingerprint_same_as_6346": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+  "remaining_fill_protection_assertions": "UNREACHED after original refresh raises; do not claim phase acceptance",
+  "source_unchanged": true,
+  "frozen_removed": true
+}

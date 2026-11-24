@@ -1,0 +1,110 @@
+{
+  "grade": "EXACT_E45_SIMPLIFICATION_CALLER_FIXTURE_QUALIFIED_NOT_NEW14_OR_PHASE",
+  "source_head": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+  "base": "66cef3d7895ae3a0d60f7d72852cf025e08e763e",
+  "qualifying": {
+    "B": {
+      "passed": 9821,
+      "paths": [
+        "tests/architecture",
+        "tests/integration/brain/test_core_runner_loopback.py",
+        "tests/unit/brain",
+        "tests/unit/deploy/test_account_operation_policy_projection.py",
+        "tests/unit/deploy/test_adv12_keyowner.py",
+        "tests/unit/deploy/test_adv12_pins.py",
+        "tests/unit/deploy/test_brain_child_census.py",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "tests/unit/deploy/test_brain_clock_observer.py",
+        "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+        "tests/unit/deploy/test_brain_helper_barrier.py",
+        "tests/unit/deploy/test_brain_image.py",
+        "tests/unit/deploy/test_brain_installation_owner.py",
+        "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+        "tests/unit/deploy/test_brain_runner_release_access.py",
+        "tests/unit/deploy/test_brain_runtime_policy.py",
+        "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py",
+        "tests/unit/deploy/test_brain_version_startup.py",
+        "tests/unit/deploy/test_image_channel_profile.py",
+        "tests/unit/deploy/test_image_registry_metadata.py",
+        "tests/unit/deploy/test_image_release_coupling.py",
+        "tests/unit/deploy/test_image_role_kernel_view.py",
+        "tests/unit/deploy/test_image_supervisor.py",
+        "tests/unit/deploy/test_release_schema_observation.py",
+        "tests/unit/deploy/test_release_tool.py",
+        "tests/unit/deploy/test_safebox_init_custody.py",
+        "tests/unit/deploy/test_safebox_init_root.py",
+        "tests/unit/deploy/test_safebox_pair_client.py",
+        "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+        "tests/unit/deploy/test_si9_route_b_controls.py",
+        "tests/unit/deploy/test_supervisor.py",
+        "tests/unit/domain/test_brain_records_installation.py",
+        "tests/unit/domain/test_brain_version_status_consumption.py",
+        "tests/unit/service"
+      ],
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PRE-P6V-E45-B.zip",
+      "archive_sha256": "b29a3d28e8ac08165da85fa9d1649f4b1b0cd840a827e313031065fac84cc7fd",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed": true
+    },
+    "A": {
+      "passed": 223,
+      "paths": [
+        "tests/unit/deploy/test_image_release_coupling.py",
+        "tests/unit/deploy/test_release_schema_observation.py",
+        "tests/unit/service/test_brain_account_production.py",
+        "tests/unit/service/test_brain_context_startup_recovery.py",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/unit/service/test_brain_current_status_version.py",
+        "tests/unit/service/test_brain_installation_factory.py",
+        "tests/unit/service/test_brain_installation_history.py",
+        "tests/unit/service/test_brain_installation_refresh.py",
+        "tests/unit/service/test_brain_status_listener.py"
+      ],
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PRE-P6V-E45-A.zip",
+      "archive_sha256": "2a7363c3c1d905f38601278084538a68c8027ebb390c6b4db2666419d643cf57",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed": true
+    }
+  },
+  "causal_fixture_before": {
+    "old66_failed": 18,
+    "first17_match_source4c2": true,
+    "masked_circular_wait": true,
+    "base_archive_sha256": "3a657a31c9109100661fccaa08978da8e4e54a0254b1856ef649c5b03c868612",
+    "source4c2_archive_sha256": "06bdf45bcccd9e4e4366dd30836f04de2bf79a815907817dc471063344fc9b75",
+    "source4c2_frozen_refusal_preserved": true
+  },
+  "intermediate_d277": {
+    "label": "DIAG-P6V-FIXD277-B",
+    "head": "d277d2b4f6c9044d7094555295749adcb9d4a23a",
+    "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+    "outcomes": {
+      "failed": 1,
+      "passed": 17
+    },
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\codex-01a20b61\\DIAG-P6V-FIXD277-B.zip",
+    "archive_sha256": "12239727fa1bc09d6d1c4a627f405b9747b9d457accea24dadef74bc64b52e76",
+    "byte_verified": true,
+    "owned_frozen_removed": true,
+    "remaining_failure": "masked stale empty-journal assertion; actual DAY_ANCHOR + ACCEPTED/RETIRED installation lineage"
+  },
+  "final_changed_node": {
+    "label": "DIAG-P6V-FACTE45-B",
+    "head": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+    "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+    "outcomes": {
+      "passed": 1
+    },
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\codex-01a20b61\\DIAG-P6V-FACTE45-B.zip",
+    "archive_sha256": "7cf151ae20de324009107c1b04c2597e3b0b71ab218be36548d84a0e77f89fec",
+    "byte_verified": true,
+    "owned_frozen_removed": true,
+    "later_qualifying_input_uses": [
+      "PRE-P6V-E45-B",
+      "PRE-P6V-E45-A"
+    ]
+  },
+  "retired_fixture_controls": [],
+  "remaining": "Current f2c P7/native adapter source, actual RootCLI/defaultportal source, sharedP5 tool adoption, native/default/E2E/finaltrain/release/phase acceptance separate"
+}

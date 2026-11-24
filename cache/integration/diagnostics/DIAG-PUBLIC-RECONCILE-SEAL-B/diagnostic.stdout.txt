@@ -1,0 +1,95 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_reconcile.py tests/unit/scaffold/test_public_market_reconcile_loop.py tests/unit/scaffold/test_public_market_history.py::test_filesystem_barrier_is_bounded_and_joins_shutdown tests/unit/scaffold/test_public_market_history.py::test_legacy_unsealed_receipt_requires_one_full_recheck
+...........F......F............................                          [100%]
+=================================== FAILURES ===================================
+_____ test_verified_unchanged_history_receipt_avoids_large_archive_rehash ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_verified_unchanged_histor0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78ca3bef9f30>
+
+    def test_verified_unchanged_history_receipt_avoids_large_archive_rehash(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        r = _request(tmp_path, monkeypatch)
+        mark = r.archive_path.with_name(r.archive_path.name + ".public-history.ok.json")
+        before = reconcile.fingerprint(r.archive_path)
+        barrier = reconcile.verification_barrier(r.archive_path, before, reconcile.continue_job)
+        mark.write_bytes(
+            reconcile.canonical(
+                {
+                    "owner": reconcile.HISTORY_OWNER,
+                    "archive": r.archive.identity(),
+                    "stat": before,
+                    "verified_after_ctime_ns": barrier,
+                    "sha256": hashlib.sha256(r.archive_path.read_bytes()).hexdigest(),
+                }
+            )
+        )
+    
+        def no_network(_row: reconcile.Archive) -> str:
+            raise AssertionError("unchanged verified archive must reuse receipt")
+    
+        original_sha = reconcile.file_sha
+    
+        def observed_sha(path: Path, check: Any = None) -> str:
+            assert path != r.archive_path
+            return original_sha(path) if check is None else original_sha(path, check)
+    
+        monkeypatch.setattr(reconcile, "official_checksum", no_network)
+        monkeypatch.setattr(reconcile, "file_sha", observed_sha)
+        result = reconcile.reconcile_day(r)
+        assert result["status"] == "MATCHED"
+        mark.unlink()
+>       assert reconcile.reconcile_day(r)["receipt"] == result["receipt"]
+E       AssertionError: assert '/scratch/basetemp/test_verified_unchanged_histor0/out/reconciliation/binance/BTCUSDT/2024-01-01/receipt-f6a3693fa14653eae3273ada885ed640ff209f30f0a7b0d68796feeb051da40d.json' == '/scratch/basetemp/test_verified_unchanged_histor0/out/reconciliation/binance/BTCUSDT/2024-01-01/receipt-77846a5c149574082a41fc4b4cf85df59da614e8fedcb4e11bb270ef11d3af08.json'
+E         
+E         - /scratch/basetemp/test_verified_unchanged_histor0/out/reconciliation/binance/BTCUSDT/2024-01-01/receipt-77846a5c149574082a41fc4b4cf85df59da614e8fedcb4e11bb270ef11d3af08.json
+E         + /scratch/basetemp/test_verified_unchanged_histor0/out/reconciliation/binance/BTCUSDT/2024-01-01/receipt-f6a3693fa14653eae3273ada885ed640ff209f30f0a7b0d68796feeb051da40d.json
+
+tests/unit/scaffold/test_public_market_reconcile.py:246: AssertionError
+_____ test_restart_after_artifact_publication_before_receipt_is_idempotent _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_restart_after_artifact_pu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78ca3ad3c3b0>
+
+    def test_restart_after_artifact_publication_before_receipt_is_idempotent(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        r = _request(tmp_path, monkeypatch, rows=[])
+        original = reconcile.publish
+    
+        def power_cut(path: Path, body: bytes, **kwargs: Any) -> None:
+            if path.name.startswith("receipt-"):
+                raise OSError("power loss before receipt")
+            original(path, body, **kwargs)
+    
+        monkeypatch.setattr(reconcile, "publish", power_cut)
+        with pytest.raises(OSError, match="power loss"):
+            reconcile.reconcile_day(r)
+        additions = list(r.output_root.rglob("missing-*.jsonl.gz"))
+        assert len(additions) == 1
+        before = additions[0].read_bytes()
+        assert not list(r.output_root.rglob("receipt-*.json"))
+        monkeypatch.setattr(reconcile, "publish", original)
+        result = reconcile.reconcile_day(r)
+        assert result["status"] == "FILLED"
+>       assert reconcile.reconcile_day(r)["receipt"] == result["receipt"]
+E       AssertionError: assert '/scratch/basetemp/test_restart_after_artifact_pu0/out/reconciliation/binance/BTCUSDT/2024-01-01/receipt-af974542961562cda49dd7b2163dbc5c2bc0b00eb424bbf1f2e5affd0251122c.json' == '/scratch/basetemp/test_restart_after_artifact_pu0/out/reconciliation/binance/BTCUSDT/2024-01-01/receipt-56e1218889a4bb818d7929c88b02defe2db31a9c6925e4436d2b836e316f8513.json'
+E         
+E         - /scratch/basetemp/test_restart_after_artifact_pu0/out/reconciliation/binance/BTCUSDT/2024-01-01/receipt-56e1218889a4bb818d7929c88b02defe2db31a9c6925e4436d2b836e316f8513.json
+E         + /scratch/basetemp/test_restart_after_artifact_pu0/out/reconciliation/binance/BTCUSDT/2024-01-01/receipt-af974542961562cda49dd7b2163dbc5c2bc0b00eb424bbf1f2e5affd0251122c.json
+
+tests/unit/scaffold/test_public_market_reconcile.py:328: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_reconcile.py::test_verified_unchanged_history_receipt_avoids_large_archive_rehash
+FAILED tests/unit/scaffold/test_public_market_reconcile.py::test_restart_after_artifact_publication_before_receipt_is_idempotent
+2 failed, 45 passed in 28.21s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T04:53:32.420007+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76536, "steps": {"snapshot": {"exit": 0, "seconds": 74.5, "tail": "{\"files\": 2514, \"directories\": 205, \"skipped\": 0}", "files": 2514, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 29.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_reconcile.py::test_verified_unchanged_history_receipt_avoids_large_archive_rehash", "kind": "failed", "fingerprint": "952610b50fae5aba65e131220ab0b1de0c1cdf1eacd78e93feb3cf12b46e2818", "lines": ["E       AssertionError: assert '<tmp>' == '<tmp>'", "E", "E         - <tmp>", "E         + <tmp>"]}, {"id": "tests/unit/scaffold/test_public_market_reconcile.py::test_restart_after_artifact_publication_before_receipt_is_idempotent", "kind": "failed", "fingerprint": "952610b50fae5aba65e131220ab0b1de0c1cdf1eacd78e93feb3cf12b46e2818", "lines": ["E       AssertionError: assert '<tmp>' == '<tmp>'", "E", "E         - <tmp>", "E         + <tmp>"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_public_market_reconcile.py::test_verified_unchanged_history_receipt_avoids_large_archive_rehash
+  - failed: tests/unit/scaffold/test_public_market_reconcile.py::test_restart_after_artifact_publication_before_receipt_is_idempotent
+RED DIAG-PUBLIC-RECONCILE-SEAL-B: pytest-B: 3 finding(s)

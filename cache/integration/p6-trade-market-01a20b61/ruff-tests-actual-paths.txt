@@ -1,0 +1,67 @@
+tests\unit\binance_market\test_parse_stream.py exit=1
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\binance_market\test_parse_stream.py:699:101
+    |
+697 |     [("unknown_agg_trade_usdm", "BTCUSDT"), ("unknown_agg_trade_coinm", "BTCUSD_PERP")],
+698 | )
+699 | def test_captured_aggregate_print_is_now_a_readonly_display_input(sample_id: str, symbol: str) -> None:
+    |                                                                                                     ^^^
+700 |     event = decode(sample_id)
+701 |     assert isinstance(event, AggregateTradeEvent)
+    |
+
+Found 2 errors (1 fixed, 1 remaining).
+
+tests\unit\binance_market\test_parse_stream_rejections.py exit=0
+All checks passed!
+
+tests\unit\binance_market\test_stream_names.py exit=0
+All checks passed!
+
+tests\unit\binance_market\test_trade_display_gap.py exit=0
+All checks passed!
+
+tests\unit\binance_market\test_trade_display_rest.py exit=1
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\binance_market\test_trade_display_rest.py:118:101
+    |
+116 |         }))
+117 |         with pytest.raises(MarketRestError) as caught:
+118 |             await market.client.fetch_trade_open_interest(venue=ContractVenue.USD_M, symbol="BTCUSDT")
+    |                                                                                                     ^^
+119 |         assert caught.value.fault is MarketRestFault.UNREADABLE
+120 |         assert market.budgets[HostKind.FUTURES].snapshot().own_in_window == 1
+    |
+
+Found 1 error.
+
+tests\unit\domain\test_market_ports.py exit=0
+All checks passed!
+
+tests\unit\marketdata\test_trade_display.py exit=0
+Found 1 error (1 fixed, 0 remaining).
+
+tests\unit\marketdata\test_trade_display_owner.py exit=1
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\marketdata\test_trade_display_owner.py:68:101
+   |
+66 |             self.interest_failed.set()
+67 |             raise MarketRestError(
+68 |                 MarketRestFault.UNREACHABLE, "synthetic peer unavailable", retry_after_ns=60 * NS_PER_S
+   |                                                                                                     ^^^
+69 |             )
+70 |         self.interest_done.set()
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\marketdata\test_trade_display_owner.py:120:101
+    |
+118 |             assert observed.received_mono_ns == 200
+119 |             assert rest.seed_calls == 2
+120 |             assert all(change.ticker24h.generation == 2 for change, _at in changes if change.ticker24h)
+    |                                                                                                     ^^^
+121 |             owner.lost("fstream/market", 1, clock.monotonic_ns())
+122 |             assert store.ticker("BTCUSDT") == observed
+    |
+
+Found 2 errors.

@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_verified_journal_read_cost.py
+P6-VERIFIED-JOURNAL-READ-OBSERVATION {"clock": "perf_counter_ns; ManualClock only creates deterministic input", "codec_calls": {"line": 388, "read_entry": 194, "verify_chain": 1}, "elapsed_ns": 85985882, "financial_effects": false, "machine": "x86_64", "python": "3.14.8", "qualifying": false, "records": 97, "rows": 32}
+.                                                                        [100%]
+1 passed in 1.61s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T04:46:06.055171+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 88644, "steps": {"snapshot": {"exit": 0, "seconds": 73.8, "tail": "{\"files\": 2556, \"directories\": 207, \"skipped\": 0}", "files": 2556, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 3.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-JOURNAL-PRINT-B: pytest-B

@@ -1,0 +1,54 @@
+{
+  "status": "AUTHORIZED_CURRENT_SOURCE_ADOPTED_TESTS_PENDING",
+  "base": "e4dcbbc55ccca5492dbab003b018528f2411fc81",
+  "causal_before": "DIAG-P6V-ROOTBASE-B RED2 exactpending+missingportal; archive7007c2b4",
+  "source_rows": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "before_sha256": "aa3d586eac495b022cbd9c6bf0aaf033229d4ae40629045e315c3280feebf812",
+      "after_sha256": "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b"
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "before_sha256": "3373b7e3cc7d59476bc68f61365e64482db4285d463aa7a9260601979403ff9c",
+      "after_sha256": "7ee6591f1e6ef545e7e776472d3a48c539bdec3ef92e672abb86e85c2d35cc8f"
+    },
+    {
+      "path": "deploy/router/trader_release.py",
+      "before_sha256": "3312a8206d41d69b159658b18c8e0e89fca0c43d89378ac02fc70ef3eb2487f1",
+      "after_sha256": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678"
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "pin_before": "aa3d586eac495b022cbd9c6bf0aaf033229d4ae40629045e315c3280feebf812",
+      "pin_after": "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b",
+      "only_literal_replacement": true,
+      "after_sha256": "f87af5a61b432f7c9a454d398d4cf073dbef54aa4722802330553f712c289729"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "pin_before": "aa3d586eac495b022cbd9c6bf0aaf033229d4ae40629045e315c3280feebf812",
+      "pin_after": "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b",
+      "only_literal_replacement": true,
+      "after_sha256": "186bcc082d0a5cd58ab6038271218ea01ede8b3654eb1aa75747dccd21c7e89c"
+    },
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "pin_before": "3312a8206d41d69b159658b18c8e0e89fca0c43d89378ac02fc70ef3eb2487f1",
+      "pin_after": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+      "only_literal_replacement": true,
+      "after_sha256": "a17c81f916fdd8abb17bfa461083243aa17b4005e83936e91295cd0884f63d44"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "pin_before": "3312a8206d41d69b159658b18c8e0e89fca0c43d89378ac02fc70ef3eb2487f1",
+      "pin_after": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+      "only_literal_replacement": true,
+      "after_sha256": "371fd1622f3de9ad3079abbe0cebdf9723540c3732d6834ddbc21c4b20fba0c1"
+    }
+  ],
+  "native55_all11_actual_source_pins_match": true,
+  "portal_module_contract_source": "6874e653fe",
+  "sharedP5scripts_edited": false,
+  "native_or_windows_product_execution": false
+}

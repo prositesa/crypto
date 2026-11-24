@@ -16,6 +16,7 @@ from trader_domain.market_ports import (
     DepthEvent,
     KlineEvent,
     MarketRestError,
+    MarketRestFault,
     MarkPriceEvents,
     SessionEvent,
     Waiter,
@@ -103,6 +104,10 @@ class TradeDisplayOwner:
         generation = self._live.get(ALL_TICKER_CONNECTION)
         if generation is not None:
             self._queue_seed(venue, generation, at_mono_ns)
+        for symbol in self._parts.selections.selected:
+            record = self._parts.record(symbol)
+            if record is not None and record.venue is venue:
+                self._oi_due[symbol] = at_mono_ns
         self._wake.set()
 
     def selection_changed(self) -> None:
@@ -217,17 +222,17 @@ class TradeDisplayOwner:
         return next(
             (
                 symbol
-                for symbol in self._parts.selections.selected
-                if self._oi_due.get(symbol, now) <= now
+                for symbol, due in self._oi_due.items()
+                if symbol in self._parts.selections.selected and due <= now
             ),
             None,
         )
 
     def _sync_selected(self, now: int) -> None:
         selected = self._parts.selections.selected
-        for symbol in tuple(self._oi_due):
+        for symbol in tuple(self._oi_tokens):
             if symbol not in selected:
-                del self._oi_due[symbol]
+                self._oi_due.pop(symbol, None)
                 self._oi_tokens.pop(symbol, None)
         for symbol in selected:
             token = self._epoch, self._parts.selections.epoch(symbol)
@@ -255,6 +260,9 @@ class TradeDisplayOwner:
             now = self._parts.clock.monotonic_ns()
             if self._seeds.get(seed.venue) == seed:
                 self._parts.store.seed_failed(seed.venue, seed.connection, seed.generation, now)
+                if error.fault is MarketRestFault.REJECTED:
+                    del self._seeds[seed.venue]
+                    return
                 self._blocked_until = now + max(DISPLAY_RETRY_NS, error.retry_after_ns or 0)
                 self._queue_seed(seed.venue, seed.generation, self._blocked_until)
             return
@@ -276,6 +284,9 @@ class TradeDisplayOwner:
             now = self._parts.clock.monotonic_ns()
             if token == (self._epoch, self._parts.selections.epoch(symbol)):
                 self._parts.store.open_interest_failed(symbol, now)
+                if error.fault is MarketRestFault.REJECTED:
+                    self._oi_due.pop(symbol, None)
+                    return
                 self._blocked_until = now + max(DISPLAY_RETRY_NS, error.retry_after_ns or 0)
                 self._oi_due[symbol] = self._blocked_until
             return

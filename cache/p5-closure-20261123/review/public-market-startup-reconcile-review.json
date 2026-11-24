@@ -1,0 +1,111 @@
+{
+  "reviewer": "/root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "review_kind": "independent substantial startup/reconciler source review with bounded history-cache patch assessment",
+  "status": "OPEN2_SOURCE_REVIEW_PLUS_CACHE_CONSUMER_INTEGRATION",
+  "pinned_sources": {
+    "startup": "602f68584b4ad4d364be09d50025f3ff8dbba7ec",
+    "reconciler": "2cf925fc04d7134ab56aeed5ca6cf917a8e1f988",
+    "coherent_DATA_base": "ab5042ac19d2e53b336744809b7b58dd52f66e65",
+    "mutable_history_patch_sha256_at_read": "2652ba2220b9e673357b7baa0b3d03470c11c06ccaca676c9da9625bd502899a"
+  },
+  "worktrees": {
+    "startup": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/public-market-startup-20261124",
+    "reconciler": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/public-market-reconcile-20261124",
+    "DATA": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/market-data-recorder-20261124"
+  },
+  "scope": [
+    "Entire start-public-market.sh and actual Linux session/lock/worker tests",
+    "Entire public_market_reconcile.py: schemas, official/live join, immutable artifact/receipt transaction, SQLite indexing/scheduling and CLI bridge",
+    "Relevant reconciler direct/loop controls for replay, late input, source changes, ownership, night/capacity and cancellation",
+    "Integration contracts with existing recorder compaction and history receipts/plans",
+    "Root's uncommitted same-filesystem ctime barrier/history verification delta, provisionally identified by exact source bytes"
+  ],
+  "open_new_findings": 2,
+  "findings": [
+    {
+      "id": "PM-REC-01",
+      "priority": "P2",
+      "title": "Transient day ownership refusal is memoized forever for unchanged inputs",
+      "file": "scripts/public_market_reconcile.py",
+      "line": 1091,
+      "related_lines": [618,619,620,1125,1126,1136,1147],
+      "scenario": "An independent once reconciliation owns the actual symbol/day flock when the scheduler first admits that day. reconcile_day raises RefusedError for the held lock. _run_jobs stores status REFUSED with the input signature and commits it. After the legitimate owner releases the flock, every later poll sees the same live/archive signature and skips the job at1091-1092, so the day never retries. The same broad classification can permanently memoize a temporary capacity refusal from PackedRows.append/publish after the earlier cheap floor check passed.",
+      "requested_change": "Classify exact transient ownership and free-floor/publication resource pauses as retryable, or refrain from terminally memoizing that error class. Keep unchanged metadata-only reuse and memoized terminal official SHA/CRC/schema/business refusals. Add real flock-held -> poll -> release -> unchanged-input next-poll recovery, and a late-stage capacity pause/recovery control.",
+      "evidence": "Source control-flow finding; reviewer executed no scenario. Existing tests cover direct held day lock and early scheduler capacity pause, but not durable job refusal followed by release/recovery."
+    },
+    {
+      "id": "PM-REC-02",
+      "priority": "P2",
+      "title": "Final artifact digest and collision-reuse hashes bypass job cancellation checkpoints",
+      "file": "scripts/public_market_reconcile.py",
+      "line": 404,
+      "related_lines": [222,225,226,263,387,395,400],
+      "scenario": "PackedRows.finish correctly invokes self.check during gzip read-back, then hashes the entire published compressed artifact with file_sha(path) using the default no-op callback. On restart after artifact publication, link also hashes both existing/temporary potentially large artifacts without the job callback. If shutdown is signaled or the night window/capacity admission closes during those passes, the actual worker continues those full-file reads until completion. These are ordinary artifact completion/restart paths, not own-code replacement subjects.",
+      "requested_change": "Propagate the existing actual check callback through PackedRows final SHA and its link/collision-verification reads so each BLOCK still observes stop/night/floor admission. Preserve immutable collision validation and restart byte equality. Do not add a second timer/deadline.",
+      "evidence": "file_sha supports the required callback already; these call sites omit it. Existing cancellation control interrupts earlier join work and does not cover the final/collision SHA passes. No reviewer runtime executed."
+    }
+  ],
+  "known_blockers": [
+    {
+      "id": "KNOWN-NATIVE-ARCHIVE-COARSE-CTIME",
+      "status": "HISTORY_FIX_NATIVE78_REPORTED_GREEN; RECEIPT_CONSUMER_INTEGRATION_OPEN",
+      "file": "scripts/public_market_history.py",
+      "line_at_DATA_base": 571,
+      "related_reconciler_lines": [287,301,303,308,621,624,688,1017,1032,1091],
+      "fact": "Root measured same-size ZIP overwrite with restored mtime retaining identical dev/ino/size/mtime/ctime on the actual router; 25 false hits among32 byte-write measurements and approximately10ms ctime ticks were reported. Subsequent Root update reports exact5ec214674b50119b2e8a817236e7571ffc94b0d6 passed all78 history controls on actualtest3, including32 physical rewrites/legacy receipts/bounded STOP, archived DIAG-DATA-ARCHIVE-BARRIER-NATIVE-B.zip. That evidence is separate from this reviewer source inspection; receipt consumer integration below remains open.",
+      "consumer_requirement": "Reconciler source_sha currently accepts legacy history/reconciler marks without sealed-barrier proof. The _source/job-signature reuse path must also trigger the once-only upgrade, rather than skipping an unchanged legacy successful job. Its immutable source_mark key currently contains only identity+stat, so v2 mark bodies need a versioned key/namespace or a separate preserved receipt path; adding fields at the old immutable path would collide with old bytes. Preserve old evidence."
+    }
+  ],
+  "startup_review": {
+    "disposition": "NO_ADDITIONAL_SOURCE_FINDING_AT_602f",
+    "checks": [
+      "Requires actual trader uid1000; closed-set modes and concrete installed CLI paths; no root log opening or credential/order authority introduced.",
+      "Each setsid supervisor proves its own process-group/session before group signaling and holds one kernel launcher flock; concurrent candidates exit on actual lock contention.",
+      "Worker/backoff children close the launcher FD; supervisor retains it until direct child reap. TERM/INT set stopping, signal only its owned group, wait the current child and avoid a new worker after stop.",
+      "Four workers start independently and use actual recorder/history application locks. Failed/missing worker retry does not stop siblings; logs/run directory are private.",
+      "Tests inspect real uid/session/group, physical flocks, process descriptors, worker exit/retry and term cleanup. Coordinator-reported11-pass DIAG is separate evidence."
+    ]
+  },
+  "reconciler_review": {
+    "other_conclusions": [
+      "Seven futures business fields are validated and compared by aggregate ID without decimal-context rounding; source CSV wire values are retained for additive missing records with archive provenance and no invented live receive/event metadata.",
+      "Requested closed business day is distinct from receive partition. Explicit snapshot receipts qualify only named files; late arbitrary receive-day arrivals and compaction replacement requeue actual groups.",
+      "Monthly sources are filtered by business day, while unpartitioned Spark/unsorted artifacts provide no dated coverage. Only observed live symbol/day groups are scheduled.",
+      "Inputs/CRC are replayed into disposable bounded-cache SQLite, outputs are byte-stable immutable gzip artifacts linked before receipts; cursor/job state follows durable result. Pauses unwind owned scratch resources and preserve originals.",
+      "Scheduler retains only summaries/jobs persistently. Changed live files decode once per poll and feed all affected symbol/day projections; unchanged polls normally inspect metadata only."
+    ],
+    "unmeasured_cost": "When several days use one monthly ZIP, each admitted day still replays that entire month into a fresh join DB. This is source-visible repeated work, but no timing finding or speculative optimization is asserted; measure actual selected monthly files/router load before changing it."
+  },
+  "provisional_barrier_patch_assessment": {
+    "disposition": "MEASURED_CASE_CAUSAL_PATH_LOOKS_COHERENT; NOT_FINAL_SOURCE_OR_NATIVE_CLOSURE",
+    "observations": [
+      "Same-filesystem exclusive temporary inode is updated until actual ctime exceeds the archive's pre-read ctime, under a one-second monotonic bound, STOP wait and existing heavy-work admission.",
+      "Existing final verification performs SHA/CRC after the observed barrier and rejects changed archive stat before caching. Legacy marks without verified_after_ctime_ns proof fail unchanged reuse.",
+      "New download checks accumulated transfer/resume SHA and CRC before linking; final full SHA follows all own link/unlink metadata changes and uses zip_verified=True to avoid another CRC pass. This retains the normal pre-publication bad-stream SHA/CRC refusal and one final SHA plus one CRC I/O path.",
+      "Rare crash-owned partial hardlink cleanup establishes a new barrier/full verification after unlink rather than merely re-marking the changed ctime.",
+      "A probe alone is not a universal inode mutation counter: Linux documents ctime as realtime-derived and timestamp ordering can fail across backwards realtime jumps. The measured local-filesystem tick guarantee should be stated with that limitation, not upgraded to a general filesystem/version promise."
+    ],
+    "primary_source": "https://www.kernel.org/doc/html/v7.0/filesystems/multigrain-ts.html",
+    "required_followup": "Root reports native78 GREEN for exact5ec history repair; final exact-source delta review and all receipt consumer integration remain Root-owned. No duplicate native run or repeated full306GB hash is requested for already sealed unchanged archives."
+  },
+  "integration_debt": [
+    "Parent startup hook is not integrated; standalone supervisor receipt is not production AUTOSTART acceptance.",
+    "Reconciliation loop/new modes are not included in the current four-mode startup script; exact carrier import/CLI/manifest/native startup integration needs its requested final delta review.",
+    "Scheduler scope is observed_live_business_days. A whole symbol/day with no retained live row is not queued from gap intervals; do not claim complete outage-day gap repair or all historical reconciliation from this delivery.",
+    "Known archive receipt bug, new findings, actual router cost, qualification/deployment and early monitor/alert obligations retain their open status."
+  ],
+  "subsequent_coordinator_update": {
+    "history_repair": "5ec214674b50119b2e8a817236e7571ffc94b0d6",
+    "reported_runtime": "Actual native test3 all78 history controls passed; not independently executed by reviewer",
+    "new_merged_carrier": "e00120a7ae3fb4a8f98147c5d08769da9b055df4",
+    "disposition": "Startup/reconciler now normally merged by Root after this pinned review. Final carrier/repair delta review remains pending; this artifact does not claim those later bytes were reviewed."
+  },
+  "limits": [
+    "SOURCE REVIEW ONLY. No product imports, tests, gates, direct provider requests, Docker/router or deployment by reviewer; no extra agents used.",
+    "Startup/reconciler heads were read clean and pinned. Root's ongoing history patch is provisional and separately hashed, not falsely assigned to DATAab5042 or final acceptance.",
+    "No source/docs/git mutations; only this delegated review JSON was written. Parent owns canonical artifact preservation and fixes.",
+    "No cancelled own-code/DATA defining-origin/donor/census authentication requested. Real external bytes, durable results, actual file/process locks and callback admission are the reviewed protections.",
+    "Coordinator runtime counts remain separate reported evidence, not rerun or promoted by this review."
+  ]
+}

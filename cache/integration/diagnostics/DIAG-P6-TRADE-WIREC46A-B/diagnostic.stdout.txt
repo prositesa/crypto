@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_health_wire.py tests/unit/service/test_trade_wire.py tests/unit/dash/test_core_market.py tests/unit/dash/test_http_market_stream.py
+........................................................................ [ 75%]
+........................                                                 [100%]
+96 passed in 69.42s (0:01:09)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T04:53:04.473323+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 198820, "steps": {"snapshot": {"exit": 0, "seconds": 57.0, "tail": "{\"files\": 2578, \"directories\": 208, \"skipped\": 0}", "files": 2578, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 71.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 96}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-TRADE-WIREC46A-B: pytest-B

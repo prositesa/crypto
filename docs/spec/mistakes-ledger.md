@@ -497,3 +497,8 @@ Official pre-gate preparation also exposed a host-tool environment fault: Ruff a
 ### Historical coordination repeatedly consumed current reading scope (Root,2026-11-23)
 
 SPEEDUP13 explicitly authorizes a12-rule core and current short HANDOFF, with area lessons on demand. AGENTS was45284 bytes and the current board retained historical stopped-owner claims beside newer ownership, including a completed native run still labelled active. The original rules are now byte-identical in docs/spec/agent-working-rules.md, and the complete former HANDOFF is appended verbatim to the existing history archive with its source commit. Current state names only actual open work and evidence; no user decision, real guard, phase exit or external-component obligation is removed. Byte equality, archive suffix equality and recorded SHA256/size proof prevent silent loss during the move.
+
+
+### AUTOSTART production configuration observation (Root,2026-11-24)
+
+A broad RouterOS container detail request also emitted env-current; existing lesson432 already forbids that observation shape. The production kit now uses only named getters, no-detail state census and explicit user-observed S transitions, with no unsupported status getter. User-only env/mount lists are copied by reference without printing values. Actual independent mountinfo and named executable hashes proved the six CLIs remain on the shared home and required system executables match the image. Preserve old root/layers rather than claiming a complete writable-root equality from that bounded measurement. No credentials are read or stored in evidence.

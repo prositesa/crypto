@@ -1,0 +1,28 @@
+{
+  "format": "p7.static-cleanup-refusal.v1",
+  "action": "Remove-Item -LiteralPath of three verified owned static cache directories, recursive",
+  "tool_error": "Rejected: blocked by policy",
+  "execution_occurred": false,
+  "bypass_attempted": false,
+  "requested_permission": false,
+  "read_only_size_observations": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\apply-check-owned-objects",
+      "exists": true,
+      "files": 0,
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\mypy-cache",
+      "exists": true,
+      "files": 19,
+      "bytes": 21123332
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-role-native-control\\mypy-gate-cache",
+      "exists": true,
+      "files": 19,
+      "bytes": 21152004
+    }
+  ]
+}

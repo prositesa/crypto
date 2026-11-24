@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-CLI-IMAGE-MODES-BASELINE-B-20261124",
+ "label": "DIAG-P7-CLI-IMAGE-MODES-BASELINE-B-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-CLI-IMAGE-MODES-BASELINE-B-20261124",
+  "--",
+  "tests/unit/deploy/test_cli_image_file_modes.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T10:20:38Z",
+  "head": "807cc90d73cf9f841a021ae7ff36c1f5258f0059",
+  "tree": "09f24bd056291670c1ac5d4a596ed4a813e00ee7",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "37138edc383d5923559df4368192130fa6184df2a33b6df16704a5d1e42dd048"
+ },
+ "after": {
+  "utc": "2026-11-24T10:22:16Z",
+  "head": "807cc90d73cf9f841a021ae7ff36c1f5258f0059",
+  "tree": "09f24bd056291670c1ac5d4a596ed4a813e00ee7",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "37138edc383d5923559df4368192130fa6184df2a33b6df16704a5d1e42dd048"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P7-CLI-IMAGE-MODES-BASELINE-B-20261124: pytest-B: 4 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 135388
+}

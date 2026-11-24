@@ -1,0 +1,14 @@
+[
+  {
+    "action": "check",
+    "exit": 1,
+    "stdout": "typing-only-standard-library-import: Move standard library import `types.ModuleType` into a type-checking block\n  --> scripts\\linux_cli_incident_retire.py:11:19\n   |\n 9 | import shlex\n10 | import zlib\n11 | from types import ModuleType\n   |                   ^^^^^^^^^^\n12 | from typing import TYPE_CHECKING, Any\n   |\nhelp: Move into type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "action": "format",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

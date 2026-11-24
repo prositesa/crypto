@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Root ACK for the one retained81dd CLI incident",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "run",
+    "target",
+    "dev",
+    "ino",
+    "census_sha256",
+    "program_sha256",
+    "source_head"
+  ],
+  "properties": {
+    "format": {
+      "const": "linux-gate.cli-incident-retire-ack.v1"
+    },
+    "run": {
+      "const": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4"
+    },
+    "target": {
+      "const": "test2"
+    },
+    "dev": {
+      "type": "integer",
+      "const": 27
+    },
+    "ino": {
+      "type": "integer",
+      "const": 36966953
+    },
+    "census_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "program_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_head": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    }
+  },
+  "$comment": "PROPOSED schema only. No ACK is authored by this task. Native parser must additionally reject bool-as-int, duplicate keys, noncanonical bytes and any mismatch to current verified fresh census and recovery source. SHA binds the complete actual native identities; historical creation metadata is not a fresh census."
+}

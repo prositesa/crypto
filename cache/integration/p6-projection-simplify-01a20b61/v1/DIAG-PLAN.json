@@ -1,0 +1,31 @@
+{
+  "status": "PREPARED_NOT_DISPATCHED_AWAIT_PRODUCER_TERMINAL",
+  "source": "d75efe27ad80daf5cbb5be29b03bbc182fb9eba3",
+  "label": "DIAG-P6-PROJECTION-D75-B",
+  "argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-projection-simplify-01a20b61",
+    "DIAG-P6-PROJECTION-D75-B",
+    "--leg",
+    "B",
+    "--target",
+    "x86",
+    "--base",
+    "8a9fbaa6362605822bbd039cea93d5e175074291",
+    "--diagnostic",
+    "--",
+    "tests/unit/service/test_brain_portal_view.py",
+    "tests/unit/domain/test_market_quality.py",
+    "tests/unit/domain/test_contract_family.py",
+    "tests/unit/exchange_core/test_models.py",
+    "tests/unit/brain/test_ids.py"
+  ],
+  "diagnostic": true,
+  "qualifying": false,
+  "native_jobs": 0,
+  "docker_budget": 1,
+  "scope": "all existing projection positives/real-resource failures+2 actual Admin controls; actual quality/codec/contract/exchange validators",
+  "mutation_next": "After GREEN control only: isolated _PortalBinding.of actual-owner-check omission mutant; new genuine foreign-runtime/settings bind test must fail."
+}

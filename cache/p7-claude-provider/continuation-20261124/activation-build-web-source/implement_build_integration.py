@@ -1,0 +1,20 @@
+from pathlib import Path
+p=Path('C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/activation-build-web-source/candidate')
+def edit(name, before, after, count=1):
+    file=p/name
+    data=file.read_text(encoding='utf-8')
+    assert data.count(before)==count,(name,before,data.count(before),count)
+    file.write_text(data.replace(before,after),encoding='utf-8',newline='\n')
+edit('scripts/deploy/build_image_context.py','from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, distribution','from scripts.deploy.build_sbox_bootstrap import (\n    WHEEL_NAME,\n    BootstrapBuildError,\n    distribution,\n    release_distribution,\n)')
+edit('scripts/deploy/build_image_context.py','    "safebox_state.py",','    "safebox_state.py",\n    "safebox_web.py",')
+edit('scripts/deploy/build_image_context.py','    bootstrap, census = distribution(held_source)','    try:\n        bootstrap, census = distribution(held_source)\n        archive, manifest, identity = release_distribution(held_source, source_head)\n    except BootstrapBuildError:\n        raise ContextError("SafeBox bootstrap release refused") from None')
+edit('scripts/deploy/build_image_context.py','    output["sbox-bootstrap/source.json"] = census','    output["sbox-bootstrap/source.json"] = census\n    output["sbox-bootstrap/release.tar"] = archive\n    output["sbox-bootstrap/MANIFEST.toml"] = manifest\n    output["sbox-bootstrap/release.json"] = identity')
+edit('deploy/router/Dockerfile','COPY --chmod=0644 safebox_state.py /usr/local/lib/trader-vps/','COPY --chmod=0644 safebox_state.py safebox_web.py /usr/local/lib/trader-vps/')
+edit('deploy/router/Dockerfile','COPY --chmod=0444 sbox-bootstrap/source.json /opt/sbox-bootstrap/source.json','COPY --chmod=0444 sbox-bootstrap/source.json /opt/sbox-bootstrap/source.json\n# Original frozen archive/manifest retained before installation; never rebuilt from a venv.\nCOPY --chown=0:0 --chmod=0444 sbox-bootstrap/release.tar sbox-bootstrap/MANIFEST.toml sbox-bootstrap/release.json /opt/sbox-bootstrap/')
+edit('deploy/router/Dockerfile',"    usermod --password '*' sbgk; \\\n", "    usermod --password '*' sbgk; \\\n    groupadd --gid 1012 sbweb; \\\n    useradd --uid 1012 --gid 1012 --home-dir / --no-create-home --shell /usr/sbin/nologin sbweb; \\\n    usermod --password '*' sbweb; \\\n")
+edit('deploy/router/.dockerignore','!safebox_state.py','!safebox_state.py\n!safebox_web.py')
+edit('deploy/router/.dockerignore','# Re-exclude children after admitting traversal, then allow only the two fixed leaves.','# Re-exclude children after admitting traversal, then allow only fixed bootstrap leaves.')
+edit('deploy/router/.dockerignore','!sbox-bootstrap/source.json','!sbox-bootstrap/source.json\n!sbox-bootstrap/release.tar\n!sbox-bootstrap/MANIFEST.toml\n!sbox-bootstrap/release.json')
+edit('tests/unit/deploy/test_entrypoint_static.py','        "safebox_state.py",','        "safebox_state.py",\n        "safebox_web.py",')
+edit('tests/unit/deploy/test_entrypoint_static.py','        "sbox-bootstrap/source.json",','        "sbox-bootstrap/source.json",\n        "sbox-bootstrap/release.tar",\n        "sbox-bootstrap/MANIFEST.toml",\n        "sbox-bootstrap/release.json",')
+print('Updated producer integration, Dockerfile and allowlist consumers')

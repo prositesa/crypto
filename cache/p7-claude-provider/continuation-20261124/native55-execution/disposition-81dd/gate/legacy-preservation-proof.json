@@ -1,0 +1,37 @@
+{
+  "source": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "changes": "One additive fixed incident hosthandler, newclosedCLIparser and additive hostregistryentry. ROUTER_SIDE unchanged; legacyd856 guards/functions unchanged.",
+  "existing_functions_changed": [
+    "_parser"
+  ],
+  "existing_legacy_functions_held": [
+    "_RootRoleScope",
+    "_RootRoleFence",
+    "root_role_clean_command",
+    "_retire_pairs",
+    "_retire_json",
+    "_retire_expected_custody",
+    "_retire_custody",
+    "_retire_bind_evidence",
+    "_retire_check_census",
+    "_retire_check_layout",
+    "_retire_git",
+    "_retire_source_identity",
+    "_retire_router_word",
+    "_retire_report",
+    "_retire_write",
+    "_retire_finish",
+    "_retire_census_phase",
+    "_retire_acked_census",
+    "_retire_root_ack",
+    "_retire_progress",
+    "_retire_retained",
+    "_retire_retire_phase",
+    "_retire_prior",
+    "_retire_link",
+    "router_role_retire_main"
+  ],
+  "other_existing_function_count_held": 294,
+  "gate_sha256": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c",
+  "legacy_registry_test": "Only expected additivehostregistryset extended; allretirepinrows untouched."
+}

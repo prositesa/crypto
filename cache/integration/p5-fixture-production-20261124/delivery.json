@@ -1,0 +1,155 @@
+{
+  "delivery_head": "a51a44b99e5859160a6cef1272fcd07147926d6b",
+  "source_head": "27a41cea1fa91314a98a928108f682c9971aabc0",
+  "base": "adddf797be1b2bf61068be92aa4ebbc73fc69c63",
+  "branch": "codex/p5-fixture-production-20261124",
+  "clean_and_pushed": true,
+  "source_proof": [
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "075c2ec8220a9b5be8716b62cb40d9d1be8108a94470ec76c485535adec32926",
+      "tested_delivery_worktree_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "2e063cb0f0207ab40ca4846c797f3815d57db81d03b88240453bfde6807e5406",
+      "tested_delivery_worktree_bytes_equal": true
+    }
+  ],
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/service/test_native_paper_order_records.py"
+  ],
+  "untouched_negative_and_core_files": [
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "2e063cb0f0207ab40ca4846c797f3815d57db81d03b88240453bfde6807e5406",
+      "baseline_unchanged": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_delivery.py",
+      "sha256": "bc66e8414af699da8ce9f0fa63bea83643ab1001d6385681a447dc1f76f728e3",
+      "baseline_unchanged": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "sha256": "9677ac68885390f7fed4267182fc5934350cffcdb117889664840d366197c039",
+      "baseline_unchanged": true
+    }
+  ],
+  "scope": "FOCUSED_DIAGNOSTIC_NOT_QUALIFYING",
+  "runtime": {
+    "source": "27a41cea1fa91314a98a928108f682c9971aabc0",
+    "label": "DIAG-P5-FIXTURE-27a4-B",
+    "receipt": {
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-fixture-production-20261124\\frozen\\DIAG-P5-FIXTURE-27a4-B",
+      "label": "DIAG-P5-FIXTURE-27a4-B",
+      "command": [
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "DIAG-P5-FIXTURE-27a4-B",
+        "--",
+        "tests/unit/service/test_native_paper_order_records.py::test_positive_collector_refreshes_each_real_collect_without_financial_publication"
+      ],
+      "before": {
+        "utc": "2026-11-24T10:01:18Z",
+        "head": "27a41cea1fa91314a98a928108f682c9971aabc0",
+        "tree": "9e6aa01927173d80957b1d34221f8b1bd20c30ec",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2661,
+        "tracked_index_sha256": "e0b234e2395ac21374754b7f473c6caa4606cb519201b62bfe2a74c97588dd4e"
+      },
+      "after": {
+        "utc": "2026-11-24T10:02:57Z",
+        "head": "27a41cea1fa91314a98a928108f682c9971aabc0",
+        "tree": "9e6aa01927173d80957b1d34221f8b1bd20c30ec",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2661,
+        "tracked_index_sha256": "e0b234e2395ac21374754b7f473c6caa4606cb519201b62bfe2a74c97588dd4e"
+      },
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "result_lines": [
+        "GREEN DIAG-P5-FIXTURE-27a4-B: pytest-B"
+      ],
+      "worktree_lock": "locked",
+      "child_pid": 631576
+    },
+    "terminal_proven": true,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-FIXTURE-27a4-B.zip",
+    "archive_sha256": "d00c431ee87dfca387e11517332035b1cd37e75730b82c1dbb8f4b8ffb39ca6e",
+    "frozen_removed": true
+  },
+  "actual_control": {
+    "passed": 1,
+    "skipped": 0,
+    "seconds": 15.91,
+    "facts": [
+      "two real collector.collect calls cause two recorded public GETs without API keys",
+      "producer reception timestamps increase; quote volume as-of equals original response close_ms",
+      "direct quote getter causes no extra HTTP",
+      "real HTTP503 propagates and old cached reading is not returned as successful collect",
+      "financial coordinate, PAPER book snapshot and risk events unchanged across collect/refusal"
+    ]
+  },
+  "contracts": [
+    "_PositiveNativeCollector is constructed only by shared positive _controlled_manual_chain; every actual PAPER _read refreshes requested real quote/funding/depth ports then delegates original RiskCollector._read.",
+    "Fresh per-read owned clock + FUNCTIONAL_JOURNAL_WAIT_MS; actual timestamps and funding_max_age_ns retained, no report/read production deadline borrowed.",
+    "Financial _observe_market_as_production and reuse helper stay explicit action/retry publishers; their redundant projection refresh is removed, currentness predicate unchanged.",
+    "Compatibility _refresh_reads_as_production(chain,deadline) remains for Core wrapper; shared lower helper accepts actual keys.",
+    "Unknown recovery remains base RiskCollector(venues={}, _UnknownOperating); full system_journal bytes unchanged, no global collector patch, scripted false operating facts unchanged."
+  ],
+  "static": {
+    "commands_hashes": "final-static.json",
+    "raw_ruff": "final-ruff.txt",
+    "raw_strict_mypy2_fresh_cache": "final-mypy.txt",
+    "shared_actual_pg": "cheap-pg.json",
+    "raw_pg": "cheap-pg-stdout.txt",
+    "negative_byteproof": "negative-recovery-byteproof.json"
+  },
+  "full_tool_scope_pending_root": {
+    "B": [
+      "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "tests/unit/service/test_default_paper_execution.py",
+      "tests/unit/service/test_default_paper_full_path.py",
+      "tests/unit/service/test_native_paper_economic_currentness.py",
+      "tests/unit/service/test_native_paper_economic_operation.py",
+      "tests/unit/service/test_native_paper_inputs.py",
+      "tests/unit/service/test_native_paper_market_delivery.py",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "tests/unit/service/test_native_paper_operating_recovery.py",
+      "tests/unit/service/test_native_paper_order_records.py",
+      "tests/unit/service/test_native_paper_peer_cadence.py",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "tests/unit/service/test_native_paper_primary_observed.py",
+      "tests/unit/service/test_native_paper_service.py",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_system_settings.py",
+      "tests/unit/service/test_runtime_inputs.py"
+    ],
+    "A": []
+  },
+  "remaining_root_integration": [
+    "After Core releases market_delivery, remove only its redundant explicit _refresh_reads_as_production from the local per-read diagnostic wrapper; retain desired diagnostic reporting.",
+    "Ordinary merge released helper/Core work, coherent independent review and full tool-selected B17 qualification; no native slot claimed by helper."
+  ],
+  "release": "All helper source leases released; clean worktree retained only for Root ordinary integration/verified cleanup; frozen diagnostic removed.",
+  "unrun": "Full affected B17, coherent integrated review/phase exit/native acceptance remain Root; UNKNOWN recovery has byteproof only, not a new runtime-pass claim.",
+  "unchanged_public": "No public6d2c branch/source/frozen tree, product/clock/TTL/financial getter publication or Core-owned file edited.",
+  "sync_start_and_claim": "Both terminal LOCK_HELD refusals preserved, no bypass/deletion override.",
+  "end_sync": {
+    "exit": 1,
+    "action": "normal end sync; no lock/deletion override",
+    "stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,41 @@
+from pathlib import Path
+import ast, difflib, hashlib, json, os, subprocess
+packet=Path('C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/activation-build-web-source')
+repo=Path('C:/Users/NSDAA/CRYPTO');base='4177daafeb8bc5ec4c1b5c1b890641a857508b29'
+paths=('scripts/deploy/build_sbox_bootstrap.py','scripts/deploy/build_image_context.py','deploy/router/Dockerfile','deploy/router/.dockerignore','tests/unit/deploy/test_safebox_bootstrap_context.py','tests/unit/deploy/test_image_context.py','tests/unit/deploy/test_entrypoint_static.py','scripts/container_checks.py','tests/unit/deploy/test_container_checks.py','tests/unit/deploy/test_image_registry_metadata.py','scripts/deploy/build_si9b_no_healthcheck.py','tests/unit/deploy/test_si9b_no_healthcheck.py')
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def oid(raw):return hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw,usedforsecurity=False).hexdigest()
+files=[];patch=[]
+for name in paths:
+    before=(packet/'before'/name).read_bytes();candidate=(packet/'candidate'/name).read_bytes()
+    expected=subprocess.run(['git','show',base+':'+name],cwd=repo,capture_output=True,check=True).stdout
+    assert before==expected,name
+    assert before!=candidate,name
+    files.append({'path':name,'before_sha256':sha(before),'candidate_sha256':sha(candidate),'before_git_blob':oid(before),'candidate_git_blob':oid(candidate),'before_bytes':len(before),'candidate_bytes':len(candidate)})
+    patch.extend((f'diff --git a/{name} b/{name}\n',f'index {oid(before)}..{oid(candidate)} 100644\n'))
+    patch.extend(difflib.unified_diff(before.decode().splitlines(keepends=True),candidate.decode().splitlines(keepends=True),fromfile='a/'+name,tofile='b/'+name,n=3))
+patch_raw=''.join(patch).encode('utf-8');(packet/'SOURCE.patch').write_bytes(patch_raw)
+protected={}
+allowed={'scripts/deploy/build_sbox_bootstrap.py':set(),'scripts/deploy/build_image_context.py':{'context_files'},'scripts/container_checks.py':{'_context_baked','_report_context'},'scripts/deploy/build_si9b_no_healthcheck.py':set()}
+for name,changed in allowed.items():
+    texts=[(packet/k/name).read_text(encoding='utf-8') for k in ('before','candidate')]
+    maps=[{n.name:ast.get_source_segment(s,n) for n in ast.parse(s).body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef))} for s in texts]
+    common=maps[0].keys() & maps[1].keys();actual={n for n in common if maps[0][n]!=maps[1][n]}
+    assert actual==changed,(name,actual,changed)
+    protected[name]={'common_definitions':len(common),'changed_definitions':sorted(actual),'added_definitions':sorted(maps[1].keys()-maps[0].keys()),'removed_definitions':sorted(maps[0].keys()-maps[1].keys()),'byte_identical_common_definitions':sorted(common-actual)}
+static=json.loads((packet/'build-static-first.json').read_text());mypy=json.loads((packet/'build-mypy.json').read_text())
+assert len(static)==10 and all(row['ast']=='PASS' and row['ruff_exit']==0 for row in static.values())
+assert mypy['exit_code']==0 and '10 source files' in mypy['stdout']
+for change in json.loads((packet/'BUILD_READER_HASH_CONSUMER_DELTA.json').read_text()):
+    assert change['new_sha256']==sha((packet/'candidate'/change['source']).read_bytes())
+    assert (packet/'candidate'/change['consumer']).read_text().count(change['new_sha256'])==1
+(packet/'build-static-final.json').write_text(json.dumps({'base_head':base,'static_workdir':'C:/Users/NSDAA/CRYPTO/.cache/integration/p7-brain-cli-source-4177-20261124','files':static,'mypy':mypy},indent=2)+'\n',encoding='utf-8')
+env=os.environ.copy();env['GIT_INDEX_FILE']=str(packet/'source-apply-check.index')
+subprocess.run(['git','read-tree',base],cwd=repo,env=env,check=True,capture_output=True)
+check=subprocess.run(['git','apply','--cached','--check','--whitespace=error',str(packet/'SOURCE.patch')],cwd=repo,env=env,capture_output=True,text=True,encoding='utf-8')
+assert check.returncode==0,(check.stdout,check.stderr)
+record={'format':'p7.activation-build-web-source.proposal.v1','authority':'Final twelve-path CACHE proposal; supersedes earlier seven-path draft within this packet only.','base_head':base,'status':'CACHE_SOURCE_ONLY_STATIC_GREEN_RUNTIME_UNRUN','source_patch':'SOURCE.patch','source_patch_sha256':sha(patch_raw),'files':files,'producer_api':'release_distribution(source: Mapping[str, bytes], source_head: str) -> tuple[bytes, bytes, bytes]','producer_tuple':['original_uncompressed_deterministic_ustar','original_embedded_MANIFEST_bytes','canonical_ASCII_LF_release_identity_JSON'],'retained_paths':{'/opt/sbox-bootstrap/release.tar':'0444 root:root','/opt/sbox-bootstrap/MANIFEST.toml':'0444 root:root','/opt/sbox-bootstrap/release.json':'0444 root:root'},'identity_exact_fields':['format','sv','source_head','source_sha256','archive_sha256','manifest_sha256'],'identity_format':'trader.sbox-bootstrap-release.v1','identity_source_head':'Final supplied frozen build head; not the proposal base literal. sv equals that exact forty-hex head.','identity_source_sha256':'SHA256 of canonical sorted compact ASCII+LF mapping of EVERY supplied frozen source path to SHA256(original bytes), identical to context-manifest.source.inventory_sha256.','archive_contract':'Every original manifest file row plus byte-identical original MANIFEST, including deps/locks/safebox.lock and original deciders table. FILE/INVARIANT/PIN and bound paths/lock rows checked without editing manifest. No installed mutable tree read.','web_contract':'safebox_web.py required in original frozen context, copied0644 into existing root library; uid/gid1012 sbweb nologin no-home locked account; no cert/key input invented.','static':{'AST':'PASS10','Ruff':'PASS10 logical exact4177 paths','strict_Mypy':'PASS10 logical exact4177 paths','patch_apply_check':'PASS isolated index; no worktree mutation'},'native_or_product_imports_tests_jobs':'UNRUN; no product imports, pytest, SSH, jobs or image builds on Windows.','runtime_or_qualification_claim':False,'unchanged_definitions':protected,'linux_gate_adaptation':'LINUX_GATE_CONSUMER_DELTA.json, unapplied because P6 owns additive gate integration; original native packet unchanged.','reader_hash_consumers':'BUILD_READER_HASH_CONSUMER_DELTA.json, three actual byte hashes and exact existing direct consumer updated.','external_integration_inputs':['Parent-owned new deploy/router/safebox_web.py','Sibling-owned activation helper and SafeBox source/MANIFEST amendments adopted together','P6-owned additive linux_gate captured-helper import adapter edits from recorded delta'],'tests_authored':['original deterministic USTAR accepted by actual export.validate_archive with exact lock/manifest','missing/changed original source refused without manifest regeneration','missing TABLE/lock/lock-row, duplicate/escape/extra-field/PIN-bound errors refused','unlisted frozen source changes identity but not approved archive closure','source head and per-file limit refusal','context exact retained tuple/source identity and pre-publication refusal','web helper required and root IMAGE read-only retained leaves','COPY census/report rejects absent retained release/MANIFEST/identity and omitted baked proof'],'cleanup':'No cleanup performed; current auto-cleanup refusal, shared caches and old native packet preserved.'}
+(packet/'RECORD.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
+(packet/'PATCH_APPLY_CHECK.json').write_text(json.dumps({'base_head':base,'isolated_index':str(packet/'source-apply-check.index'),'command':['git','apply','--cached','--check','--whitespace=error','SOURCE.patch'],'exit_code':check.returncode,'stdout':check.stdout,'stderr':check.stderr},indent=2)+'\n',encoding='utf-8')
+(packet/'STATIC_ATTEMPT_NOTES.json').write_text(json.dumps({'initial_five_file_static':'AST/Ruff/strictMypy5 passed on canonical main config.','first_ten_file_mypy':'Canonical main workdir lacked build_si9b_no_healthcheck.py; tooling reported cannot read logical file, not a product failure.','final':'Reran all ten logical AST/Ruff/strictMypy files against immutable exact4177 worktree, all passed.','runtime':'UNRUN throughout.'},indent=2)+'\n',encoding='utf-8')
+print('Frozen12 files; SOURCE.patch SHA256 '+sha(patch_raw));print('Isolated-index apply check PASS');print('RECORD.json SHA256 '+sha((packet/'RECORD.json').read_bytes()))

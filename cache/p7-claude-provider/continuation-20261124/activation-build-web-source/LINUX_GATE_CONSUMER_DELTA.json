@@ -1,0 +1,69 @@
+{
+  "format": "p7.activation-build.linux-gate-consumer-delta.v1",
+  "base_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "path": "scripts/linux_gate.py",
+  "applied": false,
+  "fixed_sha_literal_row": null,
+  "note": "The gate binds captured public source bytes; these are exact import-adapter edits, not an existing fixed-SHA row. P6 owns gate adoption and must reconcile its other additive registration changes.",
+  "before_source_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+  "proposed_only_source_sha256": "0d1b39cb0c721424a67bf2313e95e974c5c50c5594b952945d5b46b551e22df5",
+  "edits": [
+    {
+      "match_count": 1,
+      "line_before": 3929,
+      "before": "    \"scripts/deploy/build_sbox_bootstrap.py\": (\n        \"_role_pure_builder\",\n        frozenset(\n            {\n                \"__future__\",\n                \"base64\",\n                \"collections.abc\",\n                \"csv\",\n                \"hashlib\",\n                \"io\",\n                \"json\",\n                \"typing\",\n                \"zipfile\",\n            }\n        ),\n    ),\n",
+      "after": "    \"scripts/deploy/build_sbox_bootstrap.py\": (\n        \"_role_pure_builder\",\n        frozenset(\n            {\n                \"__future__\",\n                \"base64\",\n                \"collections.abc\",\n                \"csv\",\n                \"hashlib\",\n                \"io\",\n                \"json\",\n                \"re\",\n                \"tarfile\",\n                \"tomllib\",\n                \"typing\",\n                \"zipfile\",\n            }\n        ),\n    ),\n"
+    },
+    {
+      "match_count": 1,
+      "line_before": 4019,
+      "before": "            if imported == \"scripts.deploy.build_sbox_bootstrap\" and tuple(fromlist) == (\n                \"WHEEL_NAME\",\n                \"distribution\",\n            ):",
+      "after": "            if imported == \"scripts.deploy.build_sbox_bootstrap\" and tuple(fromlist) == (\n                \"WHEEL_NAME\",\n                \"BootstrapBuildError\",\n                \"distribution\",\n                \"release_distribution\",\n            ):"
+    }
+  ],
+  "unchanged_old_packet": "brain-role-native-control remains immutable",
+  "changed_reader_sha_rows": [
+    {
+      "source": "scripts/container_checks.py",
+      "consumer": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "line_before": 53,
+      "old_sha256": "3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0",
+      "new_sha256": "a9272d67227b8ab91fa20a17f143fedbf4c24e12bc47fc0ce464bf26e67279dc"
+    },
+    {
+      "source": "scripts/container_checks.py",
+      "consumer": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "line_before": 731,
+      "old_sha256": "3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0",
+      "new_sha256": "a9272d67227b8ab91fa20a17f143fedbf4c24e12bc47fc0ce464bf26e67279dc"
+    },
+    {
+      "source": "scripts/deploy/build_image_context.py",
+      "consumer": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "line_before": 59,
+      "old_sha256": "23f77ab6026b1a63f31762d63d04b73b1e5d89e4c991396ee6628a0b0e4275d5",
+      "new_sha256": "2bb46b1ad375704bdab84f8cebbd402ebee2d53dee8afbd694e915fde937850f"
+    },
+    {
+      "source": "scripts/deploy/build_image_context.py",
+      "consumer": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "line_before": 737,
+      "old_sha256": "23f77ab6026b1a63f31762d63d04b73b1e5d89e4c991396ee6628a0b0e4275d5",
+      "new_sha256": "2bb46b1ad375704bdab84f8cebbd402ebee2d53dee8afbd694e915fde937850f"
+    },
+    {
+      "source": "scripts/deploy/build_sbox_bootstrap.py",
+      "consumer": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "line_before": 62,
+      "old_sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+      "new_sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+    },
+    {
+      "source": "scripts/deploy/build_sbox_bootstrap.py",
+      "consumer": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "line_before": 740,
+      "old_sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+      "new_sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+    }
+  ]
+}

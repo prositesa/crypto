@@ -1,0 +1,11 @@
+{
+  "status": "CACHE_ONLY_UNAPPLIED_UNRUN_REAL_OWNER_BIND_MUTANT",
+  "source": "d75efe27ad80daf5cbb5be29b03bbc182fb9eba3",
+  "path": "src/trader/sys/service/brain_admin.py",
+  "before_sha256": "66e202a19828a568dae19550b0bd48e7afd87997320b0726db24deac20d1f400",
+  "mutant_sha256": "4ac875de8cc0132b5a930f3db6cb93b06e0ba4aa2524389aa360e608545ab28a",
+  "change": "omit only actual resource validation before first Portal bind",
+  "kill_node": "tests/unit/service/test_brain_portal_view.py::test_actual_admin_refuses_binding_another_runtime_and_settings_owner",
+  "expected": "pytest DID NOT RAISE PrivateProjectionRefusedError at actual foreign-resource bind",
+  "no_runtime_Code_or_donor_replacement": true
+}

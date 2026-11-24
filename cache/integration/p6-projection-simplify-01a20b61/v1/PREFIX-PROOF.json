@@ -1,0 +1,36 @@
+{
+  "status": "COMPLETE_REAL_PREFIX_CONSTANTS_VALIDATORS_ALGORITHMS_AST_HELD",
+  "files": [
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "every_real_nonimport_prefix_node_AST_held": 156,
+      "removed_only_after_this_auth_function": "market_market_quality_check",
+      "type_only_auth_import_and_empty_guard_retirement": false,
+      "source_sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "every_real_nonimport_prefix_node_AST_held": 30,
+      "removed_only_after_this_auth_function": "health_canonical_check",
+      "type_only_auth_import_and_empty_guard_retirement": false,
+      "source_sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "every_real_nonimport_prefix_node_AST_held": 40,
+      "removed_only_after_this_auth_function": "market_contract_family_check",
+      "type_only_auth_import_and_empty_guard_retirement": false,
+      "source_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "every_real_nonimport_prefix_node_AST_held": 76,
+      "removed_only_after_this_auth_function": "market_exchange_models_check",
+      "type_only_auth_import_and_empty_guard_retirement": true,
+      "source_sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a"
+    }
+  ],
+  "ignored_nodes": "Only imports/type-checking-only import blocks; all executable constants, classes, validators, functions and actual body/docstrings held.",
+  "ownership_note": "No resources/cleanup in removed tails. Smaller BrainAdmin binding retains actual resource checks. No source outside six+one direct test.",
+  "product_tests": 0
+}

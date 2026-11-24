@@ -1,0 +1,811 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24T10:09:46Z",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0_SCOPED_DELTA_WITH_INHERITED_STATIC_BLOCKERS",
+  "findings": [],
+  "scope": {
+    "head": "6d869b2c874ebd57a7b82a99771d0123403f3068",
+    "public_adoption_base": "8a9fbaa6362605822bbd039cea93d5e175074291",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-phase-join-01a20b61",
+    "branch": "codex/p6-phase-join-01a20b61",
+    "merge_heads": {
+      "canary": "c504652c29af0958ca1552a7e4f0931a238891db",
+      "version": "d0ece57f9e2ce47a9abb0c42632dd497bba1d29c",
+      "portal": "a8d647519b5f0957adbb6cd3e6213e1fe92a01d5",
+      "page": "8a9fbaa6362605822bbd039cea93d5e175074291"
+    },
+    "kind": "Actual adoption of reviewed public R3 plus one production bootstrap display_rest argument; new current producer app primary-error merge; fresh STATUS operand/resolution and private Brain union-boundary verification.",
+    "source_pins": [
+      {
+        "path": "src/trader/sys/service/server.py",
+        "before_sha256": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+        "after_sha256": "76a44bed390b40e874f455b7d4a964a5a2ffffcaab414ead0d728c96a5152770",
+        "before_blob": "336c48fdc45a417117ebf73443ebf18271d20fb8",
+        "after_blob": "e920189d56265c2b90a529eec53f9efdbd326e46",
+        "matches_record": true
+      },
+      {
+        "path": "src/trader/sys/service/execution_bootstrap.py",
+        "before_sha256": "fab87b5ac0c2c0cec71787fe36f6c82d112102660883cce40e10f2a5c877eb9b",
+        "after_sha256": "35954dd1b837865352e339848e0a84c925d52be2b87abcc23886e185f1d19577",
+        "before_blob": "afc04b7d013dc242829c5a9e2e439b34e90883be",
+        "after_blob": "0dc8c7df5d926d0d9fb5330035d8b763f2bee6ad",
+        "matches_record": true
+      },
+      {
+        "path": "tests/unit/service/trade_core_native_controls.py",
+        "before_sha256": null,
+        "after_sha256": "366a6a4fede9f106eca45c9987640df1583134f945c1dcff91c7ce2dcdf26f05",
+        "before_blob": null,
+        "after_blob": "495a96394e447d88d07777839a9a77efa8b90078",
+        "matches_record": true
+      },
+      {
+        "path": "tests/unit/service/test_trade_core_dispatch.py",
+        "before_sha256": null,
+        "after_sha256": "0822c2aca96ca9048fa7aa6925fe91cf78ce7596f2a60c23340a87ac087eaa19",
+        "before_blob": null,
+        "after_blob": "5fec29f62f08d4f1627fc1012162ef19068a508e",
+        "matches_record": true
+      }
+    ],
+    "app_and_runtime_pins": [
+      {
+        "path": "src/trader/sys/service/app.py",
+        "sha256": "8f442b02507bb180d09e39e2c7f9d728f3b657f6c47109d9fb8f7b1b22daea1e",
+        "blob": "c92c0863c2589ce760a5937c680af67450905e48"
+      },
+      {
+        "path": "tests/unit/service/test_app.py",
+        "sha256": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b",
+        "blob": "6895e54c095eb9167460c350b9dea0d4be344efd"
+      },
+      {
+        "path": "src/trader/store/runtime.py",
+        "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+        "blob": "84690e03795bd76166d9b039e4594c4da50cb4a7"
+      }
+    ],
+    "status_pins": [
+      {
+        "path": "src/trader/sys/service/brain_current_status.py",
+        "sha256": "0b940016821d9d5d7a0c75c88f146e08393b5521b7692ef0fb03f167204d226d",
+        "blob": "a890d5b9d48b501301bd38588562ae793dc3e03c",
+        "resolution_matches_reviewed": true,
+        "current_c504_operand_matches_reviewed": true,
+        "current_81dd_operand_matches_reviewed": true
+      },
+      {
+        "path": "src/trader/sys/service/brain_status_current.py",
+        "sha256": "4ded7b0df6e3c57e1059bdb242784433df9ce15c722ee3e5c57b81da41d8cecd",
+        "blob": "a8ef89b64de0884a9bed156ff5a2212227420e09",
+        "resolution_matches_reviewed": true,
+        "current_c504_operand_matches_reviewed": true,
+        "current_81dd_operand_matches_reviewed": true
+      }
+    ],
+    "actual_clean_head_observed": true,
+    "excluded": "No second review of unchanged Source7, Source15 producer, page, Portal CSS/consumers,81dd or atime. Separately reviewed4177 brain-release binding is not merged into this coherent carrier and receives no adoption credit here."
+  },
+  "provenance": {
+    "actual_adoption_result_sha256": "3ed42a928f0418e4360d10fdeaa2aad0fb31d080c78b320f190f737d342e04c5",
+    "owner_release": "P5 main943f25611d released exactly Core public R3 plus one bootstrap display_rest keyword",
+    "r3_source_sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a",
+    "reused_r3_review": {
+      "path": "../r3/independent-review.json",
+      "sha256": "e2652be9ff6a71a59f0b0f37ed13e458ba48525a68380788ab915694b82b1058"
+    },
+    "reused_status_review": {
+      "path": "../../p6-owned-merge-01a20b61/v1/independent-review.json",
+      "sha256": "f3d34f86a01111f93f4125ca468c7e52f99cdcba487bdbcf86c53623bcd92547",
+      "meaning": "Source semantics reused only after current operands and actual resolutions match reviewed bytes. Historical native mapping/capacity fields in this older record are superseded by current user instructions."
+    },
+    "app_format_proposal_sha256": "53819bb061190a3794147bff19add12737cd01fd967a14881befff3af56bf23c",
+    "cohort_handoff_sha256": "d413d38b0e5f26bec5023d48bb0f62661879c7c16c53ed40e966719b82a488a8",
+    "source15_prior_review": {
+      "path": "../../p6-trade-market-01a20b61/independent-review-source15.json",
+      "sha256": "894455cfbfc75fefc62ccd0cd86d1a07a1aa01844f9f20bccc036be763dcd9ad"
+    },
+    "integration_context_pins": [
+      {
+        "path": "src/trader/marketdata/session.py",
+        "sha256": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303",
+        "reviewed_input_head": "f1302c750eadb61314fa07a046165ceaac1642cb",
+        "byte_identical": true
+      },
+      {
+        "path": "src/trader_domain/trade_display.py",
+        "sha256": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+        "reviewed_input_head": "f1302c750eadb61314fa07a046165ceaac1642cb",
+        "byte_identical": true
+      },
+      {
+        "path": "src/trader_domain/health_wire.py",
+        "sha256": "e1e637118a993e153da90ea40ecf55b79ee7a96c4936026cc1564f395d7d94a7",
+        "reviewed_input_head": "586da4d173371b64378187d6dc93b03acc31e96a",
+        "byte_identical": true
+      },
+      {
+        "path": "src/trader_domain/trade_page_budget.py",
+        "sha256": "aa834852e913ed3331323ba461329074aa2a405526580a07c4ac11aac9324a71",
+        "reviewed_input_head": "7199ce179dd07f99a7b2a889dd6ae715e57195c7",
+        "byte_identical": true
+      },
+      {
+        "path": "src/trader_dash/core.py",
+        "sha256": "41e2949a02b2d136f8f3642e4a9ffe925d1bad902ee32b2070a154c4d4d208f6",
+        "reviewed_input_head": "586da4d173371b64378187d6dc93b03acc31e96a",
+        "byte_identical": true
+      },
+      {
+        "path": "src/trader_dash/app.py",
+        "sha256": "da58a74c567c21c281b04bf04beeb61f4791e936454f9a72fe35dd45ecf2e0a4",
+        "reviewed_input_head": "586da4d173371b64378187d6dc93b03acc31e96a",
+        "byte_identical": true
+      }
+    ],
+    "financial_and_bootstrap_inventory": [
+      {
+        "path": "src/trader/execution/__init__.py",
+        "record_blob": "2411a6267e7dc8b949a8e31ca490603bb675db98",
+        "actual_base_blob": "2411a6267e7dc8b949a8e31ca490603bb675db98",
+        "actual_head_blob": "2411a6267e7dc8b949a8e31ca490603bb675db98",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/dispatch.py",
+        "record_blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+        "actual_base_blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+        "actual_head_blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/ejournal.py",
+        "record_blob": "7fb64946eea6b81ad56a2a2a5f84202df3e2f280",
+        "actual_base_blob": "7fb64946eea6b81ad56a2a2a5f84202df3e2f280",
+        "actual_head_blob": "7fb64946eea6b81ad56a2a2a5f84202df3e2f280",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/emergency.py",
+        "record_blob": "061ae45ab3cfef461ba727bacf83fc2d3ee673e2",
+        "actual_base_blob": "061ae45ab3cfef461ba727bacf83fc2d3ee673e2",
+        "actual_head_blob": "061ae45ab3cfef461ba727bacf83fc2d3ee673e2",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/emergency_config.py",
+        "record_blob": "4525ae82fa51b01fd2f188a6fc3f776f016f50e6",
+        "actual_base_blob": "4525ae82fa51b01fd2f188a6fc3f776f016f50e6",
+        "actual_head_blob": "4525ae82fa51b01fd2f188a6fc3f776f016f50e6",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/engine.py",
+        "record_blob": "9126dc12e3e5aa361ccb5451cda349123bbf3ed1",
+        "actual_base_blob": "9126dc12e3e5aa361ccb5451cda349123bbf3ed1",
+        "actual_head_blob": "9126dc12e3e5aa361ccb5451cda349123bbf3ed1",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/guard.py",
+        "record_blob": "b1ef6558e17c8aa5da4c51f330743489db0ebc24",
+        "actual_base_blob": "b1ef6558e17c8aa5da4c51f330743489db0ebc24",
+        "actual_head_blob": "b1ef6558e17c8aa5da4c51f330743489db0ebc24",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/intake.py",
+        "record_blob": "9651a83be07d58c1f7f331b1a78253d24a253bbb",
+        "actual_base_blob": "9651a83be07d58c1f7f331b1a78253d24a253bbb",
+        "actual_head_blob": "9651a83be07d58c1f7f331b1a78253d24a253bbb",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/oms.py",
+        "record_blob": "d5686e49f8f72542c59fde0bb2422cf75799f3ef",
+        "actual_base_blob": "d5686e49f8f72542c59fde0bb2422cf75799f3ef",
+        "actual_head_blob": "d5686e49f8f72542c59fde0bb2422cf75799f3ef",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/protection.py",
+        "record_blob": "b8f1375183d0837be4535d423c7dd2a05ee693aa",
+        "actual_base_blob": "b8f1375183d0837be4535d423c7dd2a05ee693aa",
+        "actual_head_blob": "b8f1375183d0837be4535d423c7dd2a05ee693aa",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/rate.py",
+        "record_blob": "effa8bf5722a8e15ca5aee0eec02832504944987",
+        "actual_base_blob": "effa8bf5722a8e15ca5aee0eec02832504944987",
+        "actual_head_blob": "effa8bf5722a8e15ca5aee0eec02832504944987",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/settings_writes.py",
+        "record_blob": "91f666e669e01b67fb85e12e245706dae80ab9f3",
+        "actual_base_blob": "91f666e669e01b67fb85e12e245706dae80ab9f3",
+        "actual_head_blob": "91f666e669e01b67fb85e12e245706dae80ab9f3",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/system.py",
+        "record_blob": "0b466943f6324bb9eb3490a87860ad3cca7ad417",
+        "actual_base_blob": "0b466943f6324bb9eb3490a87860ad3cca7ad417",
+        "actual_head_blob": "0b466943f6324bb9eb3490a87860ad3cca7ad417",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/tools.py",
+        "record_blob": "bea15a03b5a1f0070f984313b937964b70dcec97",
+        "actual_base_blob": "bea15a03b5a1f0070f984313b937964b70dcec97",
+        "actual_head_blob": "bea15a03b5a1f0070f984313b937964b70dcec97",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/two_leg.py",
+        "record_blob": "a6548df0c5cbcd34324481813d611c541cabb0a8",
+        "actual_base_blob": "a6548df0c5cbcd34324481813d611c541cabb0a8",
+        "actual_head_blob": "a6548df0c5cbcd34324481813d611c541cabb0a8",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/execution/volatile.py",
+        "record_blob": "a4f5a4faa4f8b15005395673bc6f3e1f5eba3f5b",
+        "actual_base_blob": "a4f5a4faa4f8b15005395673bc6f3e1f5eba3f5b",
+        "actual_head_blob": "a4f5a4faa4f8b15005395673bc6f3e1f5eba3f5b",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/__init__.py",
+        "record_blob": "25906098108b37a2dfe4d6742c8af58f03128b99",
+        "actual_base_blob": "25906098108b37a2dfe4d6742c8af58f03128b99",
+        "actual_head_blob": "25906098108b37a2dfe4d6742c8af58f03128b99",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/cash.py",
+        "record_blob": "33392001a19df6d36d624b4832837b67c80f573b",
+        "actual_base_blob": "33392001a19df6d36d624b4832837b67c80f573b",
+        "actual_head_blob": "33392001a19df6d36d624b4832837b67c80f573b",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/clock_source.py",
+        "record_blob": "9d08773c3e6befd47ba6a2d18570bad6e37d0d07",
+        "actual_base_blob": "9d08773c3e6befd47ba6a2d18570bad6e37d0d07",
+        "actual_head_blob": "9d08773c3e6befd47ba6a2d18570bad6e37d0d07",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/commit_admission.py",
+        "record_blob": "df9c0f62cbbaeb7a500835a8a0f2b5e62f39c6c4",
+        "actual_base_blob": "df9c0f62cbbaeb7a500835a8a0f2b5e62f39c6c4",
+        "actual_head_blob": "df9c0f62cbbaeb7a500835a8a0f2b5e62f39c6c4",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/durable_repository.py",
+        "record_blob": "99720c6317f936d2acf4248e446deaaedc131048",
+        "actual_base_blob": "99720c6317f936d2acf4248e446deaaedc131048",
+        "actual_head_blob": "99720c6317f936d2acf4248e446deaaedc131048",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/durable_state.py",
+        "record_blob": "e7698bac39c4e93d89be1b10f3314ba1cf950c62",
+        "actual_base_blob": "e7698bac39c4e93d89be1b10f3314ba1cf950c62",
+        "actual_head_blob": "e7698bac39c4e93d89be1b10f3314ba1cf950c62",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/engine.py",
+        "record_blob": "dea94fe12813ab751a284da3e063e58b4cd5f645",
+        "actual_base_blob": "dea94fe12813ab751a284da3e063e58b4cd5f645",
+        "actual_head_blob": "dea94fe12813ab751a284da3e063e58b4cd5f645",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/inputs.py",
+        "record_blob": "41d9883897851e434c6f08603cf391453ea42211",
+        "actual_base_blob": "41d9883897851e434c6f08603cf391453ea42211",
+        "actual_head_blob": "41d9883897851e434c6f08603cf391453ea42211",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/market_source.py",
+        "record_blob": "8dc5b7b6ef09ad03b4038884e3b75a79d8d6982a",
+        "actual_base_blob": "8dc5b7b6ef09ad03b4038884e3b75a79d8d6982a",
+        "actual_head_blob": "8dc5b7b6ef09ad03b4038884e3b75a79d8d6982a",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/memory_store.py",
+        "record_blob": "5ea4eab795d1d057fa0720f36588ad1b0ade2610",
+        "actual_base_blob": "5ea4eab795d1d057fa0720f36588ad1b0ade2610",
+        "actual_head_blob": "5ea4eab795d1d057fa0720f36588ad1b0ade2610",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/native_paper.py",
+        "record_blob": "c73030610d060f879aee0433a8b82d63f6f8730e",
+        "actual_base_blob": "c73030610d060f879aee0433a8b82d63f6f8730e",
+        "actual_head_blob": "c73030610d060f879aee0433a8b82d63f6f8730e",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/paper_config.py",
+        "record_blob": "001ade88982169b5442a8c5c2e7025e0b654e637",
+        "actual_base_blob": "001ade88982169b5442a8c5c2e7025e0b654e637",
+        "actual_head_blob": "001ade88982169b5442a8c5c2e7025e0b654e637",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/paper_financial.py",
+        "record_blob": "b6eb505fc6d18538f4652d0739a3a00b82b27d18",
+        "actual_base_blob": "b6eb505fc6d18538f4652d0739a3a00b82b27d18",
+        "actual_head_blob": "b6eb505fc6d18538f4652d0739a3a00b82b27d18",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/paper_guard.py",
+        "record_blob": "d6a74114733814744ef1138a04805ab2ab252cf4",
+        "actual_base_blob": "d6a74114733814744ef1138a04805ab2ab252cf4",
+        "actual_head_blob": "d6a74114733814744ef1138a04805ab2ab252cf4",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/paper_leverage.py",
+        "record_blob": "3e8602b1ec7c7a9f64e62eb029127cf3a0bedee0",
+        "actual_base_blob": "3e8602b1ec7c7a9f64e62eb029127cf3a0bedee0",
+        "actual_head_blob": "3e8602b1ec7c7a9f64e62eb029127cf3a0bedee0",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/paper_prepared.py",
+        "record_blob": "76d81be3f4038b459a330f0926acb715c5e76cec",
+        "actual_base_blob": "76d81be3f4038b459a330f0926acb715c5e76cec",
+        "actual_head_blob": "76d81be3f4038b459a330f0926acb715c5e76cec",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/paper_protection.py",
+        "record_blob": "9d0c69f01d513c4ffb2ccad68e18376014879df2",
+        "actual_base_blob": "9d0c69f01d513c4ffb2ccad68e18376014879df2",
+        "actual_head_blob": "9d0c69f01d513c4ffb2ccad68e18376014879df2",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/portfolio.py",
+        "record_blob": "d98fff70f03499d409bdc5c4aad66bcab10f7428",
+        "actual_base_blob": "d98fff70f03499d409bdc5c4aad66bcab10f7428",
+        "actual_head_blob": "d98fff70f03499d409bdc5c4aad66bcab10f7428",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/prepared.py",
+        "record_blob": "615eff335da49c28279f5cb83cb3d604603c0be8",
+        "actual_base_blob": "615eff335da49c28279f5cb83cb3d604603c0be8",
+        "actual_head_blob": "615eff335da49c28279f5cb83cb3d604603c0be8",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/replay_scope.py",
+        "record_blob": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+        "actual_base_blob": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+        "actual_head_blob": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/reservations.py",
+        "record_blob": "341ade87dbb1346830eef97b8fe2f8bc96228a40",
+        "actual_base_blob": "341ade87dbb1346830eef97b8fe2f8bc96228a40",
+        "actual_head_blob": "341ade87dbb1346830eef97b8fe2f8bc96228a40",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/resume.py",
+        "record_blob": "3cce5017af4f406fceb8be8f33f5440b9625fa1f",
+        "actual_base_blob": "3cce5017af4f406fceb8be8f33f5440b9625fa1f",
+        "actual_head_blob": "3cce5017af4f406fceb8be8f33f5440b9625fa1f",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/settlement.py",
+        "record_blob": "1f50b9d4d3a5ab5dfb86d2b9d954ea612c39a342",
+        "actual_base_blob": "1f50b9d4d3a5ab5dfb86d2b9d954ea612c39a342",
+        "actual_head_blob": "1f50b9d4d3a5ab5dfb86d2b9d954ea612c39a342",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/slices.py",
+        "record_blob": "44dc3377344eb9ca5637863b731d37a31cfe3d89",
+        "actual_base_blob": "44dc3377344eb9ca5637863b731d37a31cfe3d89",
+        "actual_head_blob": "44dc3377344eb9ca5637863b731d37a31cfe3d89",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/stage_a.py",
+        "record_blob": "e8b036995c243d336faea15f35b77bbd7a1690ba",
+        "actual_base_blob": "e8b036995c243d336faea15f35b77bbd7a1690ba",
+        "actual_head_blob": "e8b036995c243d336faea15f35b77bbd7a1690ba",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/risk/virtual_account.py",
+        "record_blob": "780a27cd52164c053bac480803af54bc84450380",
+        "actual_base_blob": "780a27cd52164c053bac480803af54bc84450380",
+        "actual_head_blob": "780a27cd52164c053bac480803af54bc84450380",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/execution_bootstrap.py",
+        "record_blob": "afc04b7d013dc242829c5a9e2e439b34e90883be",
+        "actual_base_blob": "afc04b7d013dc242829c5a9e2e439b34e90883be",
+        "actual_head_blob": "0dc8c7df5d926d0d9fb5330035d8b763f2bee6ad",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": false
+      },
+      {
+        "path": "src/trader/sys/service/financial_owner.py",
+        "record_blob": "6a0b04f7404351d4ed93ee142afc567e47ee4713",
+        "actual_base_blob": "6a0b04f7404351d4ed93ee142afc567e47ee4713",
+        "actual_head_blob": "6a0b04f7404351d4ed93ee142afc567e47ee4713",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/oms_publication.py",
+        "record_blob": "c3e97c318b88dde523ad187bb2a306230c868ec5",
+        "actual_base_blob": "c3e97c318b88dde523ad187bb2a306230c868ec5",
+        "actual_head_blob": "c3e97c318b88dde523ad187bb2a306230c868ec5",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/oms_runtime.py",
+        "record_blob": "c1d70e0c5b40ccac849a7c2176f6c99d202ba55e",
+        "actual_base_blob": "c1d70e0c5b40ccac849a7c2176f6c99d202ba55e",
+        "actual_head_blob": "c1d70e0c5b40ccac849a7c2176f6c99d202ba55e",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/operating_reader.py",
+        "record_blob": "c710210e2406aff1eb044138a4017e774f06fe06",
+        "actual_base_blob": "c710210e2406aff1eb044138a4017e774f06fe06",
+        "actual_head_blob": "c710210e2406aff1eb044138a4017e774f06fe06",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_clock.py",
+        "record_blob": "c1b6be40281b4a9463027f113d602ff38e4a98e5",
+        "actual_base_blob": "c1b6be40281b4a9463027f113d602ff38e4a98e5",
+        "actual_head_blob": "c1b6be40281b4a9463027f113d602ff38e4a98e5",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_configuration.py",
+        "record_blob": "6da3c3e27cf3c0f1aa768e0ff13e9f00527f8b6f",
+        "actual_base_blob": "6da3c3e27cf3c0f1aa768e0ff13e9f00527f8b6f",
+        "actual_head_blob": "6da3c3e27cf3c0f1aa768e0ff13e9f00527f8b6f",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_contract_prices.py",
+        "record_blob": "393d4775ea244eb05b64e6d2a46ccc35fd2e820f",
+        "actual_base_blob": "393d4775ea244eb05b64e6d2a46ccc35fd2e820f",
+        "actual_head_blob": "393d4775ea244eb05b64e6d2a46ccc35fd2e820f",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_entry.py",
+        "record_blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+        "actual_base_blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+        "actual_head_blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_entry_publication.py",
+        "record_blob": "6a6f91f079070680209ad010eab802efe23aa5a0",
+        "actual_base_blob": "6a6f91f079070680209ad010eab802efe23aa5a0",
+        "actual_head_blob": "6a6f91f079070680209ad010eab802efe23aa5a0",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_execution.py",
+        "record_blob": "d5df05113c236c1308728f33d6d91f2a4daa4b36",
+        "actual_base_blob": "d5df05113c236c1308728f33d6d91f2a4daa4b36",
+        "actual_head_blob": "d5df05113c236c1308728f33d6d91f2a4daa4b36",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "record_blob": "be1fc853e3e3e2c9b93e5bbde9dc21ed8b2ec851",
+        "actual_base_blob": "be1fc853e3e3e2c9b93e5bbde9dc21ed8b2ec851",
+        "actual_head_blob": "be1fc853e3e3e2c9b93e5bbde9dc21ed8b2ec851",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_funding.py",
+        "record_blob": "2d47b5b2cb3f13c626bdad496505177e0badfc17",
+        "actual_base_blob": "2d47b5b2cb3f13c626bdad496505177e0badfc17",
+        "actual_head_blob": "2d47b5b2cb3f13c626bdad496505177e0badfc17",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_inputs.py",
+        "record_blob": "adda341ec77a91e9efc25a8a25dac32bc8be58ba",
+        "actual_base_blob": "adda341ec77a91e9efc25a8a25dac32bc8be58ba",
+        "actual_head_blob": "adda341ec77a91e9efc25a8a25dac32bc8be58ba",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_order_records.py",
+        "record_blob": "5332529123b378c7238d08e494fa0eea2d1b991e",
+        "actual_base_blob": "5332529123b378c7238d08e494fa0eea2d1b991e",
+        "actual_head_blob": "5332529123b378c7238d08e494fa0eea2d1b991e",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_plans.py",
+        "record_blob": "1ac072f045d0a681b8bb5e8e1f5bdb9f12b32717",
+        "actual_base_blob": "1ac072f045d0a681b8bb5e8e1f5bdb9f12b32717",
+        "actual_head_blob": "1ac072f045d0a681b8bb5e8e1f5bdb9f12b32717",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_primary_effects.py",
+        "record_blob": "827cb7dd03e1e28ce827e1348d10fb3117fcf1d3",
+        "actual_base_blob": "827cb7dd03e1e28ce827e1348d10fb3117fcf1d3",
+        "actual_head_blob": "827cb7dd03e1e28ce827e1348d10fb3117fcf1d3",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_profiles.py",
+        "record_blob": "861a021976169a5c58ec168afc76e1d2de01133c",
+        "actual_base_blob": "861a021976169a5c58ec168afc76e1d2de01133c",
+        "actual_head_blob": "861a021976169a5c58ec168afc76e1d2de01133c",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_protection.py",
+        "record_blob": "3880744f08d0efd20db49826b4b225c65c2624fd",
+        "actual_base_blob": "3880744f08d0efd20db49826b4b225c65c2624fd",
+        "actual_head_blob": "3880744f08d0efd20db49826b4b225c65c2624fd",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_protection_records.py",
+        "record_blob": "87d3d5deb73235ea08c4220218436eefe6ed8c12",
+        "actual_base_blob": "87d3d5deb73235ea08c4220218436eefe6ed8c12",
+        "actual_head_blob": "87d3d5deb73235ea08c4220218436eefe6ed8c12",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_protection_source.py",
+        "record_blob": "3b8036479adcf3b9ec6c23de185ab35a026034f8",
+        "actual_base_blob": "3b8036479adcf3b9ec6c23de185ab35a026034f8",
+        "actual_head_blob": "3b8036479adcf3b9ec6c23de185ab35a026034f8",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_recovery.py",
+        "record_blob": "a8175bf94913b6ba13e1ce0f868eb583aaf91953",
+        "actual_base_blob": "a8175bf94913b6ba13e1ce0f868eb583aaf91953",
+        "actual_head_blob": "a8175bf94913b6ba13e1ce0f868eb583aaf91953",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_runtime.py",
+        "record_blob": "e5f82d787533f1070be8b8cce9ee7421b18aa9a4",
+        "actual_base_blob": "e5f82d787533f1070be8b8cce9ee7421b18aa9a4",
+        "actual_head_blob": "e5f82d787533f1070be8b8cce9ee7421b18aa9a4",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_service.py",
+        "record_blob": "5ea63d3df44497069ac522b65be9d2b9a2fdf648",
+        "actual_base_blob": "5ea63d3df44497069ac522b65be9d2b9a2fdf648",
+        "actual_head_blob": "5ea63d3df44497069ac522b65be9d2b9a2fdf648",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_settings.py",
+        "record_blob": "778d596daee59c81a7985bda3feb5a1cee8bd4eb",
+        "actual_base_blob": "778d596daee59c81a7985bda3feb5a1cee8bd4eb",
+        "actual_head_blob": "778d596daee59c81a7985bda3feb5a1cee8bd4eb",
+        "producer_to_cohort_byte_held": true,
+        "after_adoption_byte_held": true
+      }
+    ]
+  },
+  "review_evidence": [
+    {
+      "area": "Actual public R3 adaptation and retained external boundary",
+      "result": "CLOSED0",
+      "references": [
+        "src/trader/sys/service/server.py:84",
+        "src/trader/sys/service/server.py:156",
+        "src/trader/sys/service/server.py:480",
+        "src/trader/sys/service/server.py:520"
+      ],
+      "detail": "PublicTradeBorrow, PublicMarketHub and the entire CoreServer source bodies are byte-identical to independently reviewed R3. The existing ProviderId import is preserved context beside new imports. All top-level preexisting helpers are unchanged; peer_identity/peer_allowed/_brain_peer/_close_writer and closed native UID constants were individually compared and held. Native admission still precedes decode/public reads, admin/private peer restriction remains, and request/write/frame/deadline behavior stays with actual owners.",
+      "peer_helpers_byte_held": {
+        "peer_identity": true,
+        "peer_allowed": true,
+        "_brain_peer": true,
+        "_close_writer": true
+      },
+      "closed_UID_constants_byte_held": true
+    },
+    {
+      "area": "Actual scalar, two-feed and retirement caller composition",
+      "result": "CLOSED0 via exact caller reuse and fresh dependency verification",
+      "references": [
+        "src/trader/sys/service/server.py:559",
+        "src/trader/sys/service/server.py:681",
+        "src/trader/sys/service/server.py:718"
+      ],
+      "detail": "The real caller, not just page helper, uses the same captured Hub page and byte-budget encoder, exact page-revision error family, and existing scalar unavailable/refused behavior. The R3 correction sends global DISPLAY/UNIVERSE via the all-symbol second feed and excludes UNIVERSE from the selected first feed; selected TOP/MARK/VERDICT remain filtered, one sequence and summed counters remain. Bounded sends, disconnect/pending tasks, cancellation-shielded join, reverse borrow cleanup and primary/secondary cleanup metadata are exact reviewed source. Fresh Hub, DTO, page and Portal consumer pins show the actual union uses the reviewed compatible contracts; this is source evidence, not a live Hub/Portal witness."
+    },
+    {
+      "area": "One current bootstrap keyword with financial source preservation",
+      "result": "CLOSED0",
+      "references": [
+        "src/trader/sys/service/execution_bootstrap.py:655"
+      ],
+      "detail": "display_rest=bundle.market selects the actual existing public Binance market adapter already owned by the same shared budget/runtime bundle. Removing that one line byte-restores the complete current bootstrap. All67 protected financial/bootstrap records match f130 and their8a9 Git blobs; after public adoption66 remain byte-held and only bootstrap has that one argument. Current store/runtime, _AdminLifetime/schema composition, retained startup task, safety-before-execution and disposal behavior are retained. No private exchange credential or order/risk authority is introduced."
+    },
+    {
+      "area": "New app metadata-error merge on current retained service lifetime",
+      "result": "CLOSED0",
+      "references": [
+        "src/trader/sys/service/app.py:636",
+        "src/trader/sys/service/app.py:677",
+        "src/trader/sys/service/app.py:838"
+      ],
+      "detail": "_ServicePrimary is exact incoming CANARY. Its body context records an actual BaseException without suppressing it; the shutdown context rethrows that same primary only when an independent shutdown failure would replace it, retaining the latter as cause. With no body error, shutdown error propagates normally. Removing only the primary assignment and the two contexts restores the entire f130 run_service AST; every other current producer named node is AST-held. This proves current P5 retained startup observation, cancellation, stopping/revoke, AdminLifetime, Brain/market ownership and shutdown deadlines were not replaced with the older inline CANARY body.",
+      "run_service_inverse_AST_exact": true,
+      "primary_class_exact_CANARY": true,
+      "other_producer_top_nodes_AST_held": true,
+      "app_test_contract": "All34 existing producer test/fixture nodes and decorators are byte-held. Four exact incoming nodes are two metadata tests plus two observers/helpers; they are not four new tests. Native schema-before-listen and actual legacy-refusal identity/resource retirement are observed, including secondary close failure; financial/audit acceptance is not inferred from metadata."
+    },
+    {
+      "area": "Fresh actual STATUS merge proof",
+      "result": "CLOSED0 reused unchanged review",
+      "detail": "Both current resolution files byte-match the reviewed owned CACHE0b940016/4ded7b0d. Actual c504 and81dd file operands also byte-match the prior reviewed ours/theirs, so no unchanged semantic review is repeated. Real NativeHistory/VersionStatusSeed, session/pending/completed and physical retirement ownership are retained; canceled issued-seed/own-Code fences are not requested or restored by this review."
+    },
+    {
+      "area": "Private Brain union boundary",
+      "result": "CLOSED0",
+      "references": [
+        "src/trader/sys/service/server.py:964",
+        "src/trader/sys/service/server.py:1019",
+        "src/trader/sys/service/server.py:1195",
+        "src/trader/sys/service/brain.py:589",
+        "src/trader/sys/service/brain.py:738"
+      ],
+      "detail": "Private suffix remains byte-held across actual public adoption. bind_current_status, _application and BrainServer._serve are exact CANARY input methods; installation_retired is exact VERSION. The original factory constructs CurrentStatusOwner from the same runtime/contexts/listener/history and binds before listener start. Actual runtime/current owner starts before Brain listen; notification follows admitted and echoed HELLO, V2 application remains session/provider-bound. Shutdown closes admission before awaiting retirement. Installation history requires actual connection/peer/retirement/cleanup registries, not an emptied runtime map. Shared public changes neither weaken nor substitute these real native owners.",
+      "current_status_methods_exact_CANARY": {
+        "bind_current_status": true,
+        "_application": true,
+        "_serve": true
+      },
+      "installation_retired_exact_VERSION": true,
+      "private_suffix_byte_held": true,
+      "private_suffix_sha256_after_exact_literal_colon": "2b6bbf68adf8959e957e5334e38e0849fe37e907e93080c668004b3166ab872b",
+      "suffix_hash_scope": "SHA256(bytes.split(b'BRAIN_PARENT_MODE:',1)[1]) matches the adoption record2b6bbf68. A separate comparison beginning at the entire literal also confirms byte preservation, SHA9748b35e8438c6795c5c1cb18eab269e989448daa79e5750e4ac1da3b6d0b3e8."
+    },
+    {
+      "area": "Prepared direct controls and real peer limits",
+      "result": "Source inspected; execution UNRUN by reviewer",
+      "detail": "Delivered control files366a6a4f/0822c2ac match the actual new Git objects. The dispatcher scenarios explicitly run below peer admission and do not pretend to provide Root/allowed UID/real MarketHub authority. A separate real UID1000 listener denial requires zero public reads/interests; native=True uses the unchanged real listener only under the official allowed-UID runner. Pagination, exact revision family, legacy stream, global listing/unselected negative controls, summed loss/sequence, detail interests, partial admission, cancellation and real blocked-writer cleanup are represented. Those prepared cases do not replace actual Hub/pairedPortal/default qualification."
+    }
+  ],
+  "inherited_open_blockers": [
+    {
+      "kind": "Existing actual static failure",
+      "path": "src/trader_domain/market_quality.py",
+      "detail": "Historical import of canceled MARKET_MARKET_MODELS_ORIGINALS remains; separately claimed disjoint repair, no new semantic finding in this scoped adoption."
+    },
+    {
+      "kind": "Existing actual static failure",
+      "path": "src/trader/sys/service/brain_portal_view.py",
+      "detail": "Automatically reintroduced retired FunctionType capsule references remain; separately claimed disjoint repair. No request to restore canceled authentication."
+    }
+  ],
+  "acceptance_limits": {
+    "owner_static": "Actual Ruff/format4 reported GREEN; strict Mypy remains RED2 on the two inherited canceled-auth artifacts. No whole pre-gate GREEN or waiver is claimed.",
+    "actual_unit_and_importer_gates": "OPEN",
+    "real_allowed_UID_public_adapter_native": "OPEN",
+    "actual_Hub_and_paired_Portal_default_path": "OPEN",
+    "whole_B_and_required_file_IO_A": "OPEN",
+    "mutations_and_whole_native_E2E": "OPEN",
+    "final_train_release_deployment_and_phase": "OPEN",
+    "no_4177_cohort_adoption_credit": true,
+    "native_mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "capacity": 3,
+    "one_per_dedicated_target": true,
+    "real_deadlines_and_router_load_required": true
+  },
+  "operations": {
+    "source_edits": false,
+    "test_edits": false,
+    "product_imports_or_tests": false,
+    "Docker_or_native": false,
+    "reviewer_native_jobs": 0,
+    "writes": "This independent-review.json only; existing immutable deliveries/adoption/proposals remain untouched.",
+    "start_sync": "Exit1: shared sync lock held; preserved without bypass.",
+    "finish_sync": "To be attempted and reported separately."
+  }
+}

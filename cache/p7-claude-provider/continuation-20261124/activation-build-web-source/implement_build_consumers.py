@@ -1,0 +1,28 @@
+from pathlib import Path
+p=Path('C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/activation-build-web-source/candidate')
+def edit(name,before,after,count=1):
+    f=p/name;s=f.read_text(encoding='utf-8');assert s.count(before)==count,(name,before,s.count(before));f.write_text(s.replace(before,after),encoding='utf-8',newline='\n')
+file='scripts/container_checks.py'
+edit(file,'    "deploy/router/safebox_state.py",','    "deploy/router/safebox_state.py",\n    "deploy/router/safebox_web.py",')
+edit(file,'    "/usr/local/lib/trader-vps/safebox_state.py": "deploy/router/safebox_state.py",','    "/usr/local/lib/trader-vps/safebox_state.py": "deploy/router/safebox_state.py",\n    "/usr/local/lib/trader-vps/safebox_web.py": "deploy/router/safebox_web.py",')
+edit(file,'Closed COPY census, including every wrapper alias and all eight artifacts.','Closed COPY census, including every wrapper alias and original release artifacts.')
+edit(file,'    expected["/opt/sbox-bootstrap/source.json"] = "sbox-bootstrap/source.json"','    expected["/opt/sbox-bootstrap/source.json"] = "sbox-bootstrap/source.json"\n    for name in ("release.tar", "MANIFEST.toml", "release.json"):\n        expected["/opt/sbox-bootstrap/" + name] = "sbox-bootstrap/" + name')
+edit(file,'            "sbox-bootstrap/source.json",','            "sbox-bootstrap/source.json",\n            "sbox-bootstrap/release.tar",\n            "sbox-bootstrap/MANIFEST.toml",\n            "sbox-bootstrap/release.json",')
+edit(file,'    baked["/opt/sbox-bootstrap/source.json"] = checked["sbox-bootstrap/source.json"]','    baked["/opt/sbox-bootstrap/source.json"] = checked["sbox-bootstrap/source.json"]\n    for name in ("release.tar", "MANIFEST.toml", "release.json"):\n        baked["/opt/sbox-bootstrap/" + name] = checked["sbox-bootstrap/" + name]')
+file='tests/unit/deploy/test_container_checks.py'
+edit(file,'    # Current25 IMAGE sources plus the original Root CLI installer.\n    assert len(files) == 26','    # All reviewed IMAGE sources, including the original Root CLI installer and web child.\n    assert len(files) == 27')
+edit(file,'        "sbox-bootstrap/source.json",','        "sbox-bootstrap/source.json",\n        "sbox-bootstrap/release.tar",\n        "sbox-bootstrap/MANIFEST.toml",\n        "sbox-bootstrap/release.json",')
+edit(file,'    baked["/opt/sbox-bootstrap/source.json"] = SOURCE','    baked["/opt/sbox-bootstrap/source.json"] = SOURCE\n    for name in ("release.tar", "MANIFEST.toml", "release.json"):\n        baked["/opt/sbox-bootstrap/" + name] = SOURCE')
+edit(file,'    "mutation", ["none", "wheel_missing", "size_bool", "alias", "head_bool", "source", "extra"]','    "mutation", ["none", "wheel_missing", "release_missing", "release_unmeasured", "size_bool", "alias", "head_bool", "source", "extra"]')
+edit(file,'    elif mutation == "size_bool":','    elif mutation == "release_missing":\n        del binding["files"]["sbox-bootstrap/release.tar"]\n    elif mutation == "release_unmeasured":\n        del binding["baked"]["/opt/sbox-bootstrap/MANIFEST.toml"]\n    elif mutation == "size_bool":')
+edit(file,'["none", "missing_bootstrap", "missing_core_subsets", "missing_manifest", "unmeasured_copy"],','["none", "missing_bootstrap", "missing_release", "missing_release_manifest", "missing_release_identity", "missing_core_subsets", "missing_manifest", "unmeasured_copy"],')
+edit(file,'def test_copy_census_includes_all_seven_binary_context_inputs','def test_copy_census_includes_original_release_and_every_fixed_context_input')
+edit(file,'Actual Docker producer, all eight public artifact DATA; no wheel/build acceptance.','Actual Docker producer with original release artifact DATA; no wheel/build acceptance.')
+edit(file,'        "sbox-bootstrap/source.json": b"public census fixture",','        "sbox-bootstrap/source.json": b"public census fixture",\n        "sbox-bootstrap/release.tar": b"public original release archive fixture",\n        "sbox-bootstrap/MANIFEST.toml": b"public original manifest fixture",\n        "sbox-bootstrap/release.json": b"public frozen release identity fixture",')
+edit(file,'    elif mutation == "missing_core_subsets":','    elif mutation == "missing_release":\n        del files["sbox-bootstrap/release.tar"]\n    elif mutation == "missing_release_manifest":\n        del files["sbox-bootstrap/MANIFEST.toml"]\n    elif mutation == "missing_release_identity":\n        del files["sbox-bootstrap/release.json"]\n    elif mutation == "missing_core_subsets":')
+edit(file,'    expected.update(\n        {f"/opt/wheels/safebox/public_{i}.whl": checks.digest(bytes([i])) for i in range(4)}\n    )','    expected.update(\n        {f"/opt/wheels/safebox/public_{i}.whl": checks.digest(bytes([i])) for i in range(4)}\n    )\n    expected.update({"/opt/sbox-bootstrap/" + name: checks.digest(artifacts["sbox-bootstrap/" + name])\n                     for name in ("release.tar", "MANIFEST.toml", "release.json")})')
+file='tests/unit/deploy/test_image_registry_metadata.py'
+edit(file,'    assert patterns[-5:] == [','    assert patterns[-8:] == [')
+edit(file,'        "!sbox-bootstrap/source.json",','        "!sbox-bootstrap/source.json",\n        "!sbox-bootstrap/release.tar",\n        "!sbox-bootstrap/MANIFEST.toml",\n        "!sbox-bootstrap/release.json",')
+edit(file,'        "sbox-bootstrap/source.json",','        "sbox-bootstrap/source.json",\n        "sbox-bootstrap/release.tar",\n        "sbox-bootstrap/MANIFEST.toml",\n        "sbox-bootstrap/release.json",')
+print('Updated actual closed artifact COPY/report consumers and refusal controls')

@@ -1,0 +1,19 @@
+empty-type-checking-block: [*] Found empty type-checking block
+  --> src\trader_domain\exchange_models.py:52:5
+   |
+51 | if TYPE_CHECKING:
+52 |     pass
+   |     ^^^^
+53 |
+54 | DECIMAL_MAX_DIGITS: Final = 40
+   |
+help: Delete empty type-checking block
+   |
+50 |
+   - if TYPE_CHECKING:
+   -     pass
+51 |
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

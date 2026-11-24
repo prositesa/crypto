@@ -1,0 +1,30 @@
+{
+ "command": [
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-CLI-IMAGE-MODES-BASELINE-B-20261124",
+  "--",
+  "tests/unit/deploy/test_cli_image_file_modes.py"
+ ],
+ "source": {
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-cli-mode-causal-input-20261124",
+  "head": "807cc90d73cf9f841a021ae7ff36c1f5258f0059",
+  "base": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "branch": "codex/p7-cli-image-mode-baseline-never-merge-20261124",
+  "test_sha256": "ed480fd3e6f56b88b51589334f9a3080373b777559a20039af6b63674cb9e63e",
+  "source_edits": "new owned test only + HANDOFF; all production held",
+  "scope": "DIAGNOSTIC_EXPECTED_RED_NOT_QUALIFYING"
+ },
+ "before": {
+  "utc": "2026-11-24T10:20:37Z",
+  "head": "807cc90d73cf9f841a021ae7ff36c1f5258f0059",
+  "tree": "09f24bd056291670c1ac5d4a596ed4a813e00ee7",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2611,
+  "tracked_index_sha256": "37138edc383d5923559df4368192130fa6184df2a33b6df16704a5d1e42dd048"
+ },
+ "expected": "RED2, DATA-only producer/consumer mode mismatch, not hardware proof"
+}

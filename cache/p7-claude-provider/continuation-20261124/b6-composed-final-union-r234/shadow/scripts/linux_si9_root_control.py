@@ -2567,12 +2567,13 @@ def _release_stage_directory(parent: int, name: str) -> int:
 
 def _release_drop(purpose: str) -> None:
     """Only the two literal unprivileged roles inside this closed test purpose."""
-    require(purpose in {"build", "observe", "brain-attestd", "brain-runner"})
+    require(purpose in {"build", "observe", "brain-attestd", "brain-runner", "brain-core-cancel"})
     uid, gid = {
         "build": (1000, 1000),
         "observe": (1003, 1004),
         "brain-attestd": (1120, 1120),
         "brain-runner": (1131, 1131),
+        "brain-core-cancel": (1001, 1001),
     }[purpose]
     groups = [1110] if purpose.startswith("brain-") else []
     libc = ctypes.CDLL(None, use_errno=True)
@@ -2593,6 +2594,7 @@ def _release_native_child(pid: int, descriptor: int, purpose: str) -> dict[str, 
         "observe": (1003, 1004),
         "brain-attestd": (1120, 1120),
         "brain-runner": (1131, 1131),
+        "brain-core-cancel": (1001, 1001),
     }[purpose]
     groups = [1110] if purpose.startswith("brain-") else []
     require(not select.select([descriptor], [], [], 0)[0])
@@ -5083,7 +5085,7 @@ def run_brain_cli_approved_install() -> dict[str, Any]:
 
 
 B6_CASE = "brain-b6-composed"
-B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v2"
+B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v3"
 
 B6_SCENARIOS = (
     "S01",
@@ -5096,19 +5098,27 @@ B6_SCENARIOS = (
     "S08",
     "S09",
     "S10",
+    "S11",
     "S12",
     "S13",
     "S14",
     "S15",
+    "S16",
     "S17",
+    "S18",
+    "S19",
+    "S20",
+    "S21",
+    "S22",
     "S23",
     "S24",
+    "S25",
     "S26",
 )
 B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
-B6_UIDS = frozenset({1000, 1101, 1120, 1131})
+B6_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
 B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
-B6_FIXTURE_SHA256 = "ee4b4f992547a11e36957606633aa1301f05efba4cbc135fca985c19cdc2a7df"
+B6_FIXTURE_SHA256 = "df1d9fb56c81246ac318b98dddd387f3bc75c7d6929f429bcbcbbbe8c4a84908"
 B6_WHEELS = {
     "annotated_types-0.8.0-py3-none-any.whl": (
         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
@@ -5182,13 +5192,21 @@ def _b6_export(source: dict[str, bytes], packages: dict[str, bytes], timer: int)
         "tests/fixtures/brain/claude_cli/s08-two-results.json",
         "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
         "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
+        "tests/fixtures/brain/claude_cli/s11-signed-out-status.json",
         "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
         "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
         "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
         "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
+        "tests/fixtures/brain/claude_cli/s16-model-refused.json",
         "tests/fixtures/brain/claude_cli/s17-overloaded.json",
+        "tests/fixtures/brain/claude_cli/s18-deadline-stop.json",
+        "tests/fixtures/brain/claude_cli/s19-cancelled.json",
+        "tests/fixtures/brain/claude_cli/s20-memory-cap.json",
+        "tests/fixtures/brain/claude_cli/s21-output-cap.json",
+        "tests/fixtures/brain/claude_cli/s22-not-executable.json",
         "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
         "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
+        "tests/fixtures/brain/claude_cli/s25-auth-method-refused.json",
         "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
         "tests/support/__init__.py",
         "tests/support/journal_wait.py",
@@ -5202,6 +5220,8 @@ def _b6_export(source: dict[str, bytes], packages: dict[str, bytes], timer: int)
         "tests/unit/brain/test_wire.py",
         "tests/unit/deploy/brain_call_scenarios.py",
         "tests/unit/deploy/brain_security_controls.py",
+        "tests/unit/deploy/brain_special_process.py",
+        "tests/unit/deploy/brain_special_status.py",
     }
     require(tests <= source.keys())
     selected = {
@@ -5228,7 +5248,7 @@ def _b6_export(source: dict[str, bytes], packages: dict[str, bytes], timer: int)
 
 def _b6_worker_drop(role: str, parent: int) -> None:
     """Two fixed native identities; no generic role, argv or UID authority."""
-    require(role in {"attestd", "runner"})
+    require(role in {"attestd", "runner", "core-cancel"})
     libc = ctypes.CDLL(None, use_errno=True)
     os.setsid()
     require(libc.prctl(1, signal.SIGKILL, 0, 0, 0) == 0)
@@ -5241,7 +5261,7 @@ def _b6_worker_drop(role: str, parent: int) -> None:
 
 
 def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One finite original Root namespace/worker/cleanup lifetime.
-    """Eighteen ordinary calls with public security controls; no whole-B6 or account acceptance."""
+    """All26 fixed cells with actual per-cell security observations; no B6 or account acceptance."""
     work, base, timer = _release_entry()
     directory = payload = -1
     parents: dict[str, int] = {}
@@ -5339,7 +5359,7 @@ def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
         for scenario in B6_SCENARIOS:
             _role_active(timer)
             cases.append(module.native_composed_case(fixture, scenario))
-            _role_uid_preabsence(frozenset({1101, 1120, 1131}))
+            _role_uid_preabsence(frozenset({1001, 1101, 1120, 1131}))
         require(_role_source_census(work, document, timer) == source)
     finally:
         signals.retiring = True

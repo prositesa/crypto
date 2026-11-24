@@ -1,0 +1,207 @@
+{
+  "format": "p7.b6.account-properties.cache-packet.v1",
+  "state": "FROZEN_TERMINAL",
+  "root": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/b6-account-properties-r6",
+  "base_commit": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "exclusive_scope": [
+    "tests/unit/brain/test_account_properties.py"
+  ],
+  "source": [
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "operation": "ADD",
+      "before": null,
+      "after_sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+      "bytes": 13579
+    }
+  ],
+  "source_root": "source",
+  "patch": {
+    "path": "account-properties.patch",
+    "sha256": "af5634cf2047b1f112ffad18fc1634938e1463056fee2da00252162b17aa002c",
+    "bytes": 14234
+  },
+  "inverse_patch": {
+    "path": "account-properties.inverse.patch",
+    "sha256": "c6349f5359c0e7fdb5d178849c0c7276c08516feb5e0c87f7ea8ccf27afb8e2c",
+    "bytes": 14238
+  },
+  "archive": {
+    "path": "b6-account-properties-r6.zip",
+    "sha256": "367543243f659898f08ba9d89a7b658669e9e55c2afbec98feaa6cc6e4fa9ac1",
+    "bytes": 35583
+  },
+  "zip_proof": {
+    "path": "ZIP_PROOF.json",
+    "sha256": "4a1343815f546be0e3f4093597593bde2a3a0626beafc314fafc234433816e3e",
+    "bytes": 3859
+  },
+  "payload": [
+    {
+      "path": "ADOPTION.md",
+      "sha256": "dd8e6cb284ee56d2086ca56a375003085d197831494901123ba8b384dabb2267",
+      "bytes": 2149
+    },
+    {
+      "path": "APPLY_PROOF.json",
+      "sha256": "5ec84915bb6a1346b183864a13556f624b0e1604f72f89707049ed24ad3b6df5",
+      "bytes": 641
+    },
+    {
+      "path": "AST_CONTRACT_PROOF.json",
+      "sha256": "96501ad32c150e82f24675f4a37d8c73b800f1577ae40becbbf21cd8a9688ba3",
+      "bytes": 1418
+    },
+    {
+      "path": "BASE_CONTEXT.sha256",
+      "sha256": "a6d12a0c4bd71a03f64fbc18a398b40bf95278f472ea1cc67be3322ef2a23a38",
+      "bytes": 66
+    },
+    {
+      "path": "CONSUMER_PINS.json",
+      "sha256": "1c41d3debb9e4571da9610f085511f687fc6c2cb388fba228cfc608d4b1cdd1c",
+      "bytes": 11859
+    },
+    {
+      "path": "CONTEXT.json",
+      "sha256": "2d72ec5fa1b74d12063ed23d2d1b7cab950ca40dc5120cf267a24c18a4293152",
+      "bytes": 2823
+    },
+    {
+      "path": "MUTANTS.json",
+      "sha256": "e2c77a28da9ea13c3e220f64458cd9822f0faaa8f93c781cb622868a13acb72f",
+      "bytes": 1417
+    },
+    {
+      "path": "SCOPE_AND_LESSON.md",
+      "sha256": "4e00059de30ce884dce5596877e6459d86b4b591bd858af0c7339637673f2c28",
+      "bytes": 3691
+    },
+    {
+      "path": "STATIC.json",
+      "sha256": "edfb9b66293d2db85127890099edf78132e83cc5033661399cbc7c4e865a431f",
+      "bytes": 1617
+    },
+    {
+      "path": "SYNC_FINISH.json",
+      "sha256": "e604e15c09e98dfaa85507bf881e476f6c8fbd81a9b879f8924614ddd6a7acea",
+      "bytes": 285
+    },
+    {
+      "path": "SYNC_START.json",
+      "sha256": "bfd94f645e8bd00e0f7abe5649533deefa2a148b10c459dba70ed6229a9edda8",
+      "bytes": 279
+    },
+    {
+      "path": "account-properties.inverse.patch",
+      "sha256": "c6349f5359c0e7fdb5d178849c0c7276c08516feb5e0c87f7ea8ccf27afb8e2c",
+      "bytes": 14238
+    },
+    {
+      "path": "account-properties.patch",
+      "sha256": "af5634cf2047b1f112ffad18fc1634938e1463056fee2da00252162b17aa002c",
+      "bytes": 14234
+    },
+    {
+      "path": "format-final.json",
+      "sha256": "a848f9b0387282f2ec8055f31c7e07399cde4a5b72d9a162e623f775a0bedaac",
+      "bytes": 309
+    },
+    {
+      "path": "mutants/c13-switches-before-reset/mutant.patch",
+      "sha256": "0c1223467b070d65e9047b16f096354e64b464fad80710e9e20919cba70160cc",
+      "bytes": 693
+    },
+    {
+      "path": "mutants/c13-switches-before-reset/source/src/trader/agent/brain/accounts.py",
+      "sha256": "242877d795c8c3a5984124c605de8fa31f452de8f76261759bb6488e052f5c83",
+      "bytes": 22593
+    },
+    {
+      "path": "mutants/runner-selects-foreign-account/mutant.patch",
+      "sha256": "edb41c224ed3d94a066669831f89a01d8cf0fa0c5dbfd232950ff3998b481507",
+      "bytes": 837
+    },
+    {
+      "path": "mutants/runner-selects-foreign-account/source/src/trader_harness/supervisor/runner.py",
+      "sha256": "84b0dd3c4e8608d8a9ecc7047d07780c8ab688849c1a6831eec68a38959a1f24",
+      "bytes": 12584
+    },
+    {
+      "path": "mypy-final.json",
+      "sha256": "23188e165276d822ee31fc9180670f8a303cf155226847f883fd5f02277be3fa",
+      "bytes": 382
+    },
+    {
+      "path": "ruff-final.json",
+      "sha256": "073e6e39b3e393ec29ef5be50136ad52fecb77e6cbae2989170ee48cf14849df",
+      "bytes": 303
+    },
+    {
+      "path": "source/tests/unit/brain/test_account_properties.py",
+      "sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+      "bytes": 13579
+    }
+  ],
+  "static": {
+    "AST": "PARSED",
+    "Ruff": "GREEN",
+    "format": "GREEN",
+    "normal_strict_mypy": "GREEN",
+    "actual_dependencies": "e191 full git archive; source overlay only new test; 36 original consumer anchors",
+    "relaxations": []
+  },
+  "apply": {
+    "files": 1,
+    "byte_exact": 1,
+    "apply_check": 0,
+    "apply": 0,
+    "reverse_check": 0,
+    "inverse_check": 0,
+    "deletion_executed": false
+  },
+  "properties": {
+    "event_domain": [
+      "QUOTA",
+      "SIGN_IN_EXPIRED",
+      "ACCOUNT_BLOCKED",
+      "OK",
+      "USER_SWITCH"
+    ],
+    "real_owners": [
+      "BrainRuntime._state",
+      "BrainRuntime.set_account_state",
+      "BrainAdmin.handle",
+      "BrainJournal",
+      "AccountBook.of",
+      "BrainRunner.run"
+    ],
+    "synthetic_DATA_only": [
+      "state/result historical inputs",
+      "unit typed CallPort results"
+    ],
+    "C13_causal_authorization": true,
+    "deferred_reset_supersession_BLOCKED_examples": true,
+    "shared_hypothesis_profile": true,
+    "max_examples_or_health_overrides": false
+  },
+  "mutants": {
+    "prepared": 2,
+    "runtime": "UNRUN",
+    "kill_credit": false
+  },
+  "sync": {
+    "start": "terminal LOCK_HELD exit1",
+    "finish": "terminal LOCK_HELD exit1",
+    "lock_preserved": true,
+    "bypass_or_retry": false
+  },
+  "adoption": "Root ownership check + claim/sync of only new test on isolated current P6 branch; no product-source lease inferred",
+  "runtime": "UNRUN",
+  "timing": "UNMEASURED; development target about 3s",
+  "tests_or_product_imports_executed": false,
+  "tracked_source_edited": false,
+  "source_review_or_qualification_granted": false,
+  "full_B6_or_Phase7_acceptance": false,
+  "owned_proof_directories_retained": true
+}

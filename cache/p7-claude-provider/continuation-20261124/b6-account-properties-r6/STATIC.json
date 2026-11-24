@@ -1,0 +1,55 @@
+{
+  "format": "p7.b6.account-properties.static.v1",
+  "base_product_context": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "source_sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+  "AST": "PARSED",
+  "checks": [
+    {
+      "name": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_account_properties.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "product_imports_or_tests_executed": false
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/brain/test_account_properties.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": "",
+      "product_imports_or_tests_executed": false
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "../mypy-cache",
+        "tests/unit/brain/test_account_properties.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": "",
+      "product_imports_or_tests_executed": false
+    }
+  ],
+  "normal_strict_mypy": true,
+  "configuration_relaxations": [],
+  "tests_or_product_imports_executed": false,
+  "runtime": "UNRUN",
+  "duration_target_seconds": 3,
+  "duration_measured": false
+}

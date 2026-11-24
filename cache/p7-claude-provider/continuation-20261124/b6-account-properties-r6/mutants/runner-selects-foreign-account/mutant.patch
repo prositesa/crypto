@@ -1,0 +1,13 @@
+diff --git a/src/trader_harness/supervisor/runner.py b/src/trader_harness/supervisor/runner.py
+index 26180e8c7f4db13afea431999097eb8c7952724b..bc60641612573de15fa95b49896a93fcbd76c525 100644
+--- a/src/trader_harness/supervisor/runner.py
++++ b/src/trader_harness/supervisor/runner.py
+@@ -108,7 +108,7 @@ class BrainRunner:
+     ) -> AdmissionRefusal | None:
+         spec = self._scope.spec
+         if request.account_id != self._scope.account_id:
+-            return AdmissionRefusal(BrainReason.DISABLED, "account_scope")
++            self._scope = RunnerScope(spec, request.account_id, self._scope.account_home)
+         if spec.tree_sha256 is None or _TREE_DIGEST.fullmatch(spec.tree_sha256) is None:
+             return AdmissionRefusal(BrainReason.DISABLED, "tree_unpinned")
+         if not model_accepted(spec, request.model_id):

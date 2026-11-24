@@ -21,7 +21,11 @@ sha = hashlib.sha256(tool.read_bytes()).hexdigest()
 assert sha == '15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc'
 a.area.mkdir(parents=True, exist_ok=False)
 argv = [sys.executable, '-I', str(tool), str(a.source), '--base', a.base]
-record = {'head':a.head, 'base':a.base, 'argv':argv, 'tool_sha256':sha, 'static_only':True, 'runtime_launched':False}
+main_head = git('rev-parse', 'origin/main').decode()
+normal_base = git('merge-base', a.head, main_head).decode()
+record = {'head':a.head, 'base':a.base, 'argv':argv, 'tool_sha256':sha, 'static_only':True, 'runtime_launched':False,
+          'origin_main_at_start':main_head, 'normal_main_merge_base':normal_base,
+          'scope_kind':'NORMAL_MAIN_BASE' if a.base == normal_base else 'EXPLICIT_REPAIR_DELTA'}
 (a.area/'command.json').write_text(json.dumps(record, indent=2)+'\n',encoding='utf-8')
 with (a.area/'stdout.txt').open('xb') as out, (a.area/'stderr.txt').open('xb') as err:
     child = subprocess.Popen(argv, cwd=C, stdout=out, stderr=err)

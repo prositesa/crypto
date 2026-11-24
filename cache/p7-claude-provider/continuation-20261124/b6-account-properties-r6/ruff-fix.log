@@ -1,0 +1,32 @@
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\test_account_properties.py:106:101
+    |
+104 |         if step.reason is not SwitchReason.BLOCKED and now - self.history[-1].recorded < DAY:
+105 |             return "SWITCH_TOO_SOON"
+106 |         if self.states.get(step.target, (ProviderBookState.NEW, None))[0] is not ProviderBookState.OK:
+    |                                                                                                     ^^
+107 |             return "ACCOUNT_REFUSED"
+108 |         return None
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\brain\test_account_properties.py:278:101
+    |
+278 | @given(sequence=st.lists(st.tuples(st.sampled_from(tuple(Event)), st.booleans()), min_size=1, max_size=10))
+    |                                                                                                     ^^^^^^^
+279 | @example(sequence=[
+280 |     (Event.QUOTA, False), (Event.SIGN_IN_EXPIRED, False), (Event.ACCOUNT_BLOCKED, False),
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\brain\test_account_properties.py:301:101
+    |
+299 |             if foreign_account:
+300 |                 assert isinstance(result, AdmissionRefusal)
+301 |                 assert (result.reason, result.detail_code) == (BrainReason.DISABLED, "account_scope")
+    |                                                                                                     ^
+302 |                 assert len(port.calls) == before
+303 |             else:
+    |
+
+Found 4 errors (1 fixed, 3 remaining).

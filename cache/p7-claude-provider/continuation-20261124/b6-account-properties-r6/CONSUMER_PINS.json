@@ -1,0 +1,290 @@
+{
+  "base_commit": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "tree": "5b50bd5a0e42523b1f9c01eeffc019661fb93e3c",
+  "new_test_absent_at_base": true,
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+    "sha256": "dcfd3c038058f23f5ad687dca8c1b091573228374ee7f303dddcdbfb073a43a5",
+    "line": 935,
+    "scope": "B6 property file 4; C13 causal delayed authorization preserved by actual accounts contract"
+  },
+  "original_consumers": [
+    {
+      "path": "src/trader/agent/brain/accounts.py",
+      "name": "Activation",
+      "line": 68,
+      "end_line": 77,
+      "file_sha256": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67",
+      "AST_sha256": "5f8363a1bf9c6c3293c90637f1c0f9151ea9369cd70bb7c5ac80f8913910bcf8"
+    },
+    {
+      "path": "src/trader/agent/brain/accounts.py",
+      "name": "_Projection.activate",
+      "line": 161,
+      "end_line": 184,
+      "file_sha256": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67",
+      "AST_sha256": "98ec6c449dbfbaed5542d3556af26e31c8f83dc29de4b33dce71c6bfbfafd8eb"
+    },
+    {
+      "path": "src/trader/agent/brain/accounts.py",
+      "name": "_Projection.state",
+      "line": 127,
+      "end_line": 138,
+      "file_sha256": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67",
+      "AST_sha256": "cd041fdaf6c23acddd5b832f9cd6c2af8ea6ebd7321b963748bac57cc1fc4c4d"
+    },
+    {
+      "path": "src/trader/agent/brain/accounts.py",
+      "name": "AccountBook.of",
+      "line": 463,
+      "end_line": 476,
+      "file_sha256": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67",
+      "AST_sha256": "42f52243925f94a95a3d1e8f8b31fa4045f0888d560448276f19815cf4bce089"
+    },
+    {
+      "path": "src/trader/agent/brain/accounts.py",
+      "name": "AccountBook._at",
+      "line": 511,
+      "end_line": 534,
+      "file_sha256": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67",
+      "AST_sha256": "9b485da3945a7cfbc1577aa9ce5b523fd5200ce9e597371cb4ba3ef4a4b6be71"
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "name": "BrainRuntime.set_account_state",
+      "line": 2185,
+      "end_line": 2188,
+      "file_sha256": "d36b3b83f432443ffe1608018ae1a4d2ae961ac38c03f822700fcfa63b1df7cf",
+      "AST_sha256": "66fb2e3ef3e61e33939d9a2d2d9bcf169dd31f23cb7ef301d6acc1da52fba95d"
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "name": "BrainRuntime._state",
+      "line": 3013,
+      "end_line": 3053,
+      "file_sha256": "d36b3b83f432443ffe1608018ae1a4d2ae961ac38c03f822700fcfa63b1df7cf",
+      "AST_sha256": "08e36bc1a7ec766197e5fb7d6e092ad43dab03da6afc55351c3d2b9285120382"
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "name": "BrainRuntime._set_state",
+      "line": 2982,
+      "end_line": 3011,
+      "file_sha256": "d36b3b83f432443ffe1608018ae1a4d2ae961ac38c03f822700fcfa63b1df7cf",
+      "AST_sha256": "756317f7c932980e61eadba1cd4a2e54e0bf09e664125140c3535131358cb23e"
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "name": "BrainRuntime.receive",
+      "line": 2744,
+      "end_line": 2831,
+      "file_sha256": "d36b3b83f432443ffe1608018ae1a4d2ae961ac38c03f822700fcfa63b1df7cf",
+      "AST_sha256": "d3bb1a30c373b6938c0ea8e64256f246375b0e72e3c5b14fe67cee20646b4281"
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "name": "BrainAdmin._activate",
+      "line": 1224,
+      "end_line": 1286,
+      "file_sha256": "66e202a19828a568dae19550b0bd48e7afd87997320b0726db24deac20d1f400",
+      "AST_sha256": "473bedbf7c872e34ce1d25fd12cef87e4fc33de0fd7956b40c9bc2a2cd016dea"
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "name": "RunnerScope",
+      "line": 43,
+      "end_line": 53,
+      "file_sha256": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016",
+      "AST_sha256": "f6bd02c628016a5aaa3df4b7d0d0ad60885d5cf44fa6315d8c37738b78115fc2"
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "name": "BrainRunner._admit",
+      "line": 106,
+      "end_line": 120,
+      "file_sha256": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016",
+      "AST_sha256": "41be29fe0d4e3b6d2ff3f7248c4f09dc358f5d66f80d8fcba4311968e15d9f80"
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "name": "BrainRunner.run",
+      "line": 192,
+      "end_line": 217,
+      "file_sha256": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016",
+      "AST_sha256": "7cda5de44c9067ab8bfaa27107cb879be52578640252ff957b89bd49bdf7863e"
+    },
+    {
+      "path": "src/trader_domain/brain_adminwire.py",
+      "name": "AdminActionV2",
+      "line": 250,
+      "end_line": 272,
+      "file_sha256": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+      "AST_sha256": "275ee22345c521e66b0ee7329e9ee6e346dbbc6a18334417a0fe1df28b142293"
+    },
+    {
+      "path": "src/trader_domain/brain_adminwire.py",
+      "name": "AdminActionStateV2",
+      "line": 295,
+      "end_line": 320,
+      "file_sha256": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+      "AST_sha256": "3f6649b030377b54547131cb513a63dac4be8ce1d4063e2facd18e5ee45a2ffd"
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "name": "BrainCallRequest",
+      "line": 578,
+      "end_line": 610,
+      "file_sha256": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "AST_sha256": "ae88e8f82d5a292ffd2305983c1bbc18c4987052f702866946723f0ade4ac21e"
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "name": "BrainCallResult",
+      "line": 457,
+      "end_line": 500,
+      "file_sha256": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "AST_sha256": "299bce2fd24191790ea8bbba4cb4ed474a34870d86fd0691d8001ad958e6840b"
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "name": "ProviderStateRecord",
+      "line": 1631,
+      "end_line": 1655,
+      "file_sha256": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+      "AST_sha256": "88d347f5b6e2898ea0d36ee1887e758893c2960ac945e49ec3b642991d09da50"
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "name": "BrainAdminRecord",
+      "line": 1658,
+      "end_line": 1686,
+      "file_sha256": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+      "AST_sha256": "78dcb938539eef55d481694adad90ad2fad0e3cdf094d68c41a97a0fe6ae729f"
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "name": "SwitchReason",
+      "line": 324,
+      "end_line": 331,
+      "file_sha256": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+      "AST_sha256": "e072857e1cbaa54b87d36616c68d403d251cdb8ed786841575f1b3eb1f112b00"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "name": "ManualClock",
+      "line": 125,
+      "end_line": 163,
+      "file_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "AST_sha256": "9703c6c7a761b63ed3c9842c8d9ef2584f3974b0e86c09e104fc3b89f952c10e"
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "name": "owners",
+      "line": 74,
+      "end_line": 108,
+      "file_sha256": "646ea63b6be35a508cc90f14db7aa8a7de7f09565b43da8e6b3c70af44784d4e",
+      "AST_sha256": "9f95c8a5ec4edfb97ff8b0c1ffe4b6da0c8a461e35b8df9b0460cfecb4a60b9f"
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "name": "action",
+      "line": 290,
+      "end_line": 309,
+      "file_sha256": "646ea63b6be35a508cc90f14db7aa8a7de7f09565b43da8e6b3c70af44784d4e",
+      "AST_sha256": "5e16390e38a4f0c6ba4d709779cb8c94af8aef31371b784e327a5afb2fa9a653"
+    },
+    {
+      "path": "tests/unit/brain/test_admin_accounts.py",
+      "name": "add",
+      "line": 140,
+      "end_line": 147,
+      "file_sha256": "39bca51ddddf92ce49127973f065c80daae000cc5e8ec33640814d7e5271d542",
+      "AST_sha256": "3f45155af8a4db602efe0bd5b2854c1ce1f340f4070e94caef47722cfc6b7c38"
+    },
+    {
+      "path": "tests/unit/brain/test_admin_accounts.py",
+      "name": "activate",
+      "line": 150,
+      "end_line": 153,
+      "file_sha256": "39bca51ddddf92ce49127973f065c80daae000cc5e8ec33640814d7e5271d542",
+      "AST_sha256": "1a8c74d792496f36dd3c0dcd32b859c8d1933bbe5a2b1c7c0a517dd344d3c960"
+    },
+    {
+      "path": "tests/unit/brain/test_admin_accounts.py",
+      "name": "applied",
+      "line": 94,
+      "end_line": 96,
+      "file_sha256": "39bca51ddddf92ce49127973f065c80daae000cc5e8ec33640814d7e5271d542",
+      "AST_sha256": "36809fc30b9f293f886de756d518740431641563dbb7f3afc5d3d23c46278587"
+    },
+    {
+      "path": "tests/unit/brain/test_admin_accounts.py",
+      "name": "test_quota_and_sign_in_results_never_switch_the_active_account",
+      "line": 476,
+      "end_line": 533,
+      "file_sha256": "39bca51ddddf92ce49127973f065c80daae000cc5e8ec33640814d7e5271d542",
+      "AST_sha256": "4c9b3abffc694533f2e20a33b0c621d44f62ffe5898436cdfa9dc5e64042d332"
+    },
+    {
+      "path": "tests/unit/brain/test_admin_account_rules.py",
+      "name": "test_a_published_reset_holds_even_when_the_old_account_leaves_quota_early",
+      "line": 129,
+      "end_line": 146,
+      "file_sha256": "4e8465cdc0d61bc773f7f50b67c2143fedd917d7674ee976d551cad15c2efbf2",
+      "AST_sha256": "e070b65d8e58de15869f33c9ae7dc7b9743bb0ade2d58c06f9ee5a97373ab1a4"
+    },
+    {
+      "path": "tests/unit/brain/record_builders.py",
+      "name": "call_result",
+      "line": 99,
+      "end_line": 130,
+      "file_sha256": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+      "AST_sha256": "a4c4fd14e189c3c06407f26ed36cde9e12cdf00917c88f9fdb02686d63084997"
+    },
+    {
+      "path": "tests/unit/brain/test_wire.py",
+      "name": "call_request",
+      "line": 138,
+      "end_line": 139,
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "AST_sha256": "9c8694c736d86996dbaede0ef08265eaec896d6eab58331df4f2ae3870228bd1"
+    },
+    {
+      "path": "tests/unit/brain/test_wire.py",
+      "name": "ok_result",
+      "line": 194,
+      "end_line": 195,
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "AST_sha256": "4c94b8d105d74bf15f5ca036e75e1536ef40669b9c7ce6f6e63a20f11b31dfe4"
+    },
+    {
+      "path": "tests/unit/brain/test_wire.py",
+      "name": "abstain_result",
+      "line": 198,
+      "end_line": 209,
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "AST_sha256": "421111f2cd1a4f3e6b8d5b77d51cd2a77ee20abd4c2dec607d1200e5636edd56"
+    },
+    {
+      "path": "tests/conftest.py",
+      "file_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "whole_file": true
+    },
+    {
+      "path": "tests/unit/brain/test_budget.py",
+      "file_sha256": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+      "whole_file": true
+    },
+    {
+      "path": "tests/unit/brain/test_runner.py",
+      "file_sha256": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d",
+      "whole_file": true
+    },
+    {
+      "path": "pyproject.toml",
+      "file_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+      "whole_file": true
+    }
+  ],
+  "dependency_context": "Complete git archive of src/tests/scripts/deploy/tools/pyproject.toml at e191; only new test overlaid; normal strict Mypy follows imports; no follow-imports skip/ignore relaxation"
+}

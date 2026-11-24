@@ -1,0 +1,18 @@
+{
+  "actual_result_sha256": "0ded4dbfef3c873570033bc75e96139d017df419e11d6c37b5ba948fe5c05aec",
+  "archive_members": 6,
+  "archive_sha256": "6a37a43d291ed00c16ef7f84a6ef14f181efc98f858470bef3108151253c3bb0",
+  "fixed21_reused_archive": "a5ae227256483dae52c245a52b38da890903a9d4cbf647e17abf5565d26dad8f",
+  "old_pipe_acquisition_only_oracle_held": true,
+  "original_findings_preserved": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair"
+  ],
+  "outcomes": {
+    "failed": 1
+  },
+  "runtime_head": "eb527d60096a482acb9ea8157c6b66c28e8cbef3",
+  "status": "PARENT_VERIFIED_GENUINE_CAUSAL_KILL_NOT_QUALIFYING",
+  "whole_native_phase_release_deploy": "OPEN"
+}

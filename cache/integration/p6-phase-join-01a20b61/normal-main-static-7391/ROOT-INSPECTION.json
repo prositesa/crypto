@@ -1,0 +1,33 @@
+{
+  "archive_members": 6,
+  "archive_sha256": "96cedc92a5dc95e7e4786d7ce9f3ebaf624367ce1c4d5150428348adbdd95174",
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-current-main-01a20b61",
+    "--base",
+    "5c80b9acb91472a7a33c56f11387b0f9dcaad969"
+  ],
+  "base": "5c80b9acb91472a7a33c56f11387b0f9dcaad969",
+  "changed_files": 693,
+  "exit": 1,
+  "fence_net_new": 0,
+  "findings": [
+    "src/trader/sys/service/paper_protection_source.py:487: strict Python trader_domain.venue_models.AlgoRequest: recursive model_dump loses native dispatch_key, key",
+    "src/trader/sys/service/paper_protection_source.py:512: strict Python trader_domain.venue_models.OrderRequest: recursive model_dump loses native dispatch_key, key"
+  ],
+  "head": "7391ad9a64004bd9ccd32001914b911dc517417b",
+  "mypy": "GREEN643",
+  "python_files": 643,
+  "repair_patch_sha256": "b08bca43441562cc446220e84b34e1be293e9c315cc06506e699933199e24291",
+  "repair_proof_sha256": "09d85f60263be32e03ac904427c53eccd028b087d2fabfde0358ddbe93b22b8c",
+  "repair_proposal": "p6-protection-projection-dependency-01a20b61/v1/NATIVE_KEY_SHALLOW_PROJECTION.patch",
+  "runtime_launched": false,
+  "source_and_tool_held": true,
+  "static_only": true,
+  "status": "FULL_NORMAL_MAIN_STATIC_RED_TWO_PROTECTED_PROJECTION_FINDINGS",
+  "terminal": true,
+  "tool_sha256": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+  "whole_B_A_native_phase_release_deploy": "OPEN_NOT_RUN"
+}

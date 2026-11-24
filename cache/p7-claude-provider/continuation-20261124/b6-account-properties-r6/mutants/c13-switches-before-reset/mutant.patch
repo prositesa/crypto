@@ -1,0 +1,13 @@
+diff --git a/src/trader/agent/brain/accounts.py b/src/trader/agent/brain/accounts.py
+index d239153b95ee1020252533e26a5a334a43bf329a..4ded3b62ad013cb7bffbbeb0eab9af7a986a88d6 100644
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -173,7 +173,7 @@ class _Projection:
+         if reason is not SwitchReason.BLOCKED and old is not None:
+             parked, until = _quota(self.states.get(provider, {}), old.account_id, at)
+             if parked:
+-                effective = until
++                effective = at
+         activation = Activation(
+             provider, _account(record), reason, entry.record_hash, at, len(history) + 1, effective
+         )

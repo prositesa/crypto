@@ -1,0 +1,39 @@
+{
+  "static_only": true,
+  "source_sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+  "properties": [
+    {
+      "name": "test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+      "line": 250,
+      "explicit_examples": 4
+    },
+    {
+      "name": "test_runner_never_selects_another_account_from_results_or_requested_accounts",
+      "line": 328,
+      "explicit_examples": 1
+    }
+  ],
+  "event_domain": [
+    "QUOTA",
+    "SIGN_IN_EXPIRED",
+    "ACCOUNT_BLOCKED",
+    "OK",
+    "USER_SWITCH"
+  ],
+  "automatic_original_owner": [
+    "BrainRuntime._state(native BrainCallResult)",
+    "BrainRuntime.set_account_state"
+  ],
+  "human_original_owner": "BrainAdmin.handle(native AdminActionV2) via original activate helper",
+  "runner_original_owner": "BrainRunner.run(native BrainCallRequest) with typed result DATA port",
+  "causal_witness": "original HUMAN command journal_hash, target, reason, recorded/effective time, generation; current and pending checked after each owner action",
+  "C13_explicit_edges": [
+    "automatic-only results",
+    "unknown reset + superseded pending HUMAN command",
+    "published reset + early non-QUOTA + passage across reset",
+    "BLOCKED immediate exception"
+  ],
+  "shared_hypothesis_profile": true,
+  "settings_or_health_overrides": false,
+  "tests_or_product_imports_executed": false
+}

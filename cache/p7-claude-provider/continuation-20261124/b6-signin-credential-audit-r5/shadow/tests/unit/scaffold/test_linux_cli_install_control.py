@@ -323,7 +323,7 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
             "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
         ),
         "deploy/router/brain_spawn_helper.py": (
-            "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+            "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
         ),
         "deploy/router/trader_release.py": (
             "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678"

@@ -1,0 +1,29 @@
+{
+  "kind": "genuine behavior mutations only",
+  "runtime": "UNRUN",
+  "qualification": false,
+  "mutants": [
+    {
+      "name": "runner-selects-foreign-account",
+      "path": "src/trader_harness/supervisor/runner.py",
+      "base_sha256": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016",
+      "mutant_sha256": "84b0dd3c4e8608d8a9ecc7047d07780c8ab688849c1a6831eec68a38959a1f24",
+      "patch_sha256": "edb41c224ed3d94a066669831f89a01d8cf0fa0c5dbfd232950ff3998b481507",
+      "AST": "PARSED",
+      "cause": "Removes account_scope refusal and actively adopts the foreign request account. Runner property must refuse before port and preserve original scope.",
+      "runtime": "UNRUN",
+      "killed": null
+    },
+    {
+      "name": "c13-switches-before-reset",
+      "path": "src/trader/agent/brain/accounts.py",
+      "base_sha256": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67",
+      "mutant_sha256": "242877d795c8c3a5984124c605de8fa31f452de8f76261759bb6488e052f5c83",
+      "patch_sha256": "0c1223467b070d65e9047b16f096354e64b464fad80710e9e20919cba70160cc",
+      "AST": "PARSED",
+      "cause": "Makes a HUMAN switch immediate while the active account is in QUOTA. Explicit unknown/published-reset examples require old account and pending original command until the C13 release.",
+      "runtime": "UNRUN",
+      "killed": null
+    }
+  ]
+}

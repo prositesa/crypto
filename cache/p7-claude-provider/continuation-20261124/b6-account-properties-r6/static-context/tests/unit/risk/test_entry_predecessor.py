@@ -1,0 +1,182 @@
+"""ENTRY-PREDECESSOR-OWN-RESERVATION-20261122: the ENTRY's economic predecessor check.
+
+Measured (DIAG-PATHNEXT-d24a0861-B): between the decision and its ENTRY two market
+observations wrote newer cuts; besides valuation and time, the only amount that moved was the
+undispatched reservation margin (0 -> 82.76) because the cut caught up with the entry's own
+committed reservation; wallet, cash, margin, positions, orders, fills, income, flows and
+settlements were unchanged. The ENTRY accepts exactly that and refuses a fill, another
+reservation, a wallet change, or its own reservation no longer RESERVED.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, ClassVar, cast
+
+from tests.unit.risk.input_support import make_reservation
+from trader.risk.native_paper import (
+    _entry_engines_unchanged,
+    _entry_own_reservation,
+    _entry_pools_hold,
+)
+from trader_domain.contract_family import ContractVenue
+from trader_domain.risk_book import RiskScope
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationLedger,
+    ReservationSpec,
+    empty_ledger,
+    mark_dispatched,
+    reservation_views,
+    reserve,
+)
+from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from trader_domain.paper_financial import PaperFinancialCut
+
+_OWN = make_reservation()
+_OTHER = make_reservation(reservation_id="rsv-other")
+_SCOPE = RiskScope.of_venue(VenueId.BINANCE)
+
+
+@dataclass(frozen=True)
+class _Profile:
+    model_fields: ClassVar[dict[str, object]] = dict.fromkeys(("latency_ns", "tick_size"))
+    latency_ns: int = 10_594_019
+    tick_size: Decimal = Decimal("0.10")
+
+
+@dataclass(frozen=True)
+class _Engine:
+    model_fields: ClassVar[dict[str, object]] = dict.fromkeys(
+        ("profile", "quantity", "orders", "fills", "income", "wallet", "frame", "serial")
+    )
+    profile: _Profile = field(default_factory=_Profile)
+    quantity: Decimal = Decimal(0)
+    orders: tuple[object, ...] = ()
+    fills: tuple[object, ...] = ()
+    income: tuple[object, ...] = ()
+    wallet: Decimal = Decimal(10000)
+    frame: object = None
+    serial: int = 0
+
+
+@dataclass(frozen=True)
+class _Pool:
+    venue: VenueId = VenueId.BINANCE
+    segment: ContractVenue = ContractVenue.USD_M
+    asset: str = "USDT"
+    seed: Decimal = Decimal(10000)
+    external_flows: Decimal = Decimal(0)
+    realized_pnl: Decimal = Decimal(0)
+    commissions: Decimal = Decimal(0)
+    funding: Decimal = Decimal(0)
+    posted_margin: Decimal = Decimal(0)
+    pending_margin: Decimal = Decimal(0)
+    undispatched_reservation_margin: Decimal = Decimal(0)
+    isolated_debt: Decimal = Decimal(0)
+    available_cash: Decimal = Decimal(10000)
+    unrealized_pnl: Decimal = Decimal(0)
+    wallet: Decimal = Decimal(10000)
+    margin: Decimal = Decimal(10000)
+    extra: tuple[object, ...] = field(default=())
+
+
+def _ledger(*originals: object) -> ReservationLedger:
+    ledger = empty_ledger(RiskBook.PAPER)
+    for original in originals:
+        ledger = reserve(ledger, ReservationSpec(original, _SCOPE)).ledger  # type: ignore[arg-type]
+    return ledger
+
+
+def _cut(ledger: ReservationLedger, engine: _Engine, pool: _Pool) -> PaperFinancialCut:
+    return cast(
+        "PaperFinancialCut",
+        SimpleNamespace(
+            inputs=SimpleNamespace(flows=(), reservation_ledger=ledger),
+            settlements=(),
+            unpublished_scopes=(),
+            states=(SimpleNamespace(contexts=(), engines=(engine,)),),
+            pools=(pool,),
+        ),
+    )
+
+
+def _holds(then: PaperFinancialCut, now: PaperFinancialCut, risk: ReservationLedger) -> bool:
+    own = _entry_own_reservation(then, now, _OWN.reservation_id, risk)
+    return (
+        own is not None
+        and _entry_engines_unchanged(then, now)
+        and _entry_pools_hold(then, now, own)
+    )
+
+
+def _margin(ledger: ReservationLedger) -> Decimal:
+    (view,) = reservation_views(ledger).views
+    return view.margin
+
+
+def test_valuation_and_the_own_reservation_catching_up_still_commits() -> None:
+    reserved = _ledger(_OWN)
+    then = _cut(empty_ledger(RiskBook.PAPER), _Engine(), _Pool())
+    now = _cut(
+        reserved,
+        _Engine(frame="newer marks", serial=2),
+        _Pool(undispatched_reservation_margin=_margin(reserved)),
+    )
+    assert _holds(then, now, reserved)
+
+
+def test_a_fill_carrying_cut_refuses() -> None:
+    reserved = _ledger(_OWN)
+    then = _cut(empty_ledger(RiskBook.PAPER), _Engine(), _Pool())
+    now = _cut(
+        reserved,
+        _Engine(fills=("fill",), quantity=Decimal("0.03")),
+        _Pool(undispatched_reservation_margin=_margin(reserved)),
+    )
+    assert not _holds(then, now, reserved)
+
+
+def test_another_reservation_refuses() -> None:
+    both = _ledger(_OWN, _OTHER)
+    then = _cut(empty_ledger(RiskBook.PAPER), _Engine(), _Pool())
+    now = _cut(both, _Engine(), _Pool())
+    assert not _holds(then, now, both)
+
+
+def test_a_wallet_change_refuses() -> None:
+    reserved = _ledger(_OWN)
+    then = _cut(empty_ledger(RiskBook.PAPER), _Engine(), _Pool())
+    moved = replace(_Pool(undispatched_reservation_margin=_margin(reserved)), wallet=Decimal(9999))
+    now = _cut(reserved, _Engine(), moved)
+    assert not _holds(then, now, reserved)
+
+
+def test_the_own_reservation_already_sent_refuses() -> None:
+    reserved = _ledger(_OWN)
+    binding = OrderBinding(_OWN.book, _OWN.key, _OWN.trade_ref, "primary-0")
+    event = ReservationEvent(ReservationEventKind.DISPATCH, "dispatch", binding, None, "a" * 64)
+    sent = mark_dispatched(reserved, _OWN.reservation_id, event).ledger
+    then = _cut(empty_ledger(RiskBook.PAPER), _Engine(), _Pool())
+    now = _cut(reserved, _Engine(), _Pool(undispatched_reservation_margin=_margin(reserved)))
+    assert not _holds(then, now, sent)
+
+
+def test_an_observed_profile_latency_change_still_commits_and_a_listing_change_refuses() -> None:
+    """Measured DIAG-PATHNEXT-71e16ed2-B: the only engine profile field that moved was its
+    observed latency_ns (10594019 -> 3840471): an observation. A listing fact (tick size)
+    moving still refuses."""
+    reserved = _ledger(_OWN)
+    then = _cut(empty_ledger(RiskBook.PAPER), _Engine(), _Pool())
+    margin = _Pool(undispatched_reservation_margin=_margin(reserved))
+    faster = _cut(reserved, _Engine(profile=_Profile(latency_ns=3_840_471)), margin)
+    assert _holds(then, faster, reserved)
+    relisted = _cut(reserved, _Engine(profile=_Profile(tick_size=Decimal("0.20"))), margin)
+    assert not _holds(then, relisted, reserved)

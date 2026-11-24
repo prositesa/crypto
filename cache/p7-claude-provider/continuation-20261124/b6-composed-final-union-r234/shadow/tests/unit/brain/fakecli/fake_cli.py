@@ -66,10 +66,15 @@ BEHAVIOUR_KEYS: Final = frozenset(
         "stdout_flood_bytes",
         "read_stdin",
         "raise_signal",
+        "rss_allocate_bytes",
+        "hold_on_stdout_close",
     }
 )
 PROCESS_KINDS: Final = frozenset({"call", "watch", "status", "version"})
 _FLOOD_BYTE: Final = b"x"
+
+
+RSS_ALLOCATION_MAX_BYTES: Final = 1537 * 1024 * 1024
 
 
 class FakeConfigError(ValueError):
@@ -238,6 +243,7 @@ class _Plan:
     observe: str | None
     ready_fd: int | None
     public_canaries: dict[str, str]
+    ready_path: str | None
 
 
 def _declared_public_canaries(
@@ -269,10 +275,7 @@ def _config(argv: list[str]) -> _Plan:
     if len(argv) < 3 or argv[1] != "--config":
         raise FakeConfigError("usage: fake_cli.py --config <config.json> [arguments ...]")
     config = _json(argv[2])
-    if (
-        set(config) not in (CONFIG_KEYS, CONFIG_KEYS | {"public_canaries"})
-        or config["format"] != FORMAT
-    ):
+    if set(config) - {"public_canaries", "ready_path"} != CONFIG_KEYS or config["format"] != FORMAT:
         raise FakeConfigError("the config is not the one write_fake writes")
     behaviour, env_allow = config["behaviour"], config["env_allow"]
     observe, ready_fd = config["observe"], config["ready_fd"]
@@ -282,6 +285,11 @@ def _config(argv: list[str]) -> _Plan:
         raise FakeConfigError("env_allow must be a list of names")
     if observe is not None and not isinstance(observe, str):
         raise FakeConfigError("observe must be a path or null")
+    ready_path = config.get("ready_path")
+    if ready_path is not None and (
+        type(ready_path) is not str or not Path(ready_path).is_absolute()
+    ):
+        raise FakeConfigError("ready_path must be an absolute public test notice or null")
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd <= STDERR_FD):
         raise FakeConfigError("ready_fd must be a descriptor above the standard streams")
     raise_signal = behaviour.get("raise_signal")
@@ -293,7 +301,15 @@ def _config(argv: list[str]) -> _Plan:
         raise FakeConfigError("only call, watch, status and version fixtures are processes")
     public = _declared_public_canaries(config, fixture["provider"], behaviour)
     return _Plan(
-        fixture, given, argv[3:], behaviour, frozenset(env_allow), observe, ready_fd, public
+        fixture,
+        given,
+        argv[3:],
+        behaviour,
+        frozenset(env_allow),
+        observe,
+        ready_fd,
+        public,
+        ready_path,
     )
 
 
@@ -361,6 +377,39 @@ def _public_surface_reads(
     }
 
 
+def _stdout_flood(behaviour: dict[str, object]) -> None:
+    try:
+        _flood(1, _count(behaviour, "stdout_flood_bytes"))
+    except BrokenPipeError:
+        if not _flag(behaviour, "hold_on_stdout_close"):
+            raise
+
+
+def _publish_notice(path: str | None) -> None:
+    """Optional public PID notice only; never CLI/Core approval or inherited FD rights."""
+    if path is None:
+        return
+    target = Path(path)
+    partial = target.with_name(target.name + ".partial")
+    with partial.open("xb") as stream:
+        stream.write(str(os.getpid()).encode("ascii"))
+    partial.chmod(0o644)
+    partial.replace(target)
+
+
+def _resident_allocation(behaviour: dict[str, object]) -> bytearray | None:
+    """Only the finite RSS cell opts in; keep touched pages live through its wait."""
+    allocation = _count(behaviour, "rss_allocate_bytes")
+    if allocation > RSS_ALLOCATION_MAX_BYTES:
+        raise FakeConfigError("RSS fixture exceeds its declared allocation bound")
+    if not allocation:
+        return None
+    resident = bytearray(allocation)
+    for offset in range(0, allocation, 4096):
+        resident[offset] = 1
+    return resident
+
+
 def main(argv: list[str], *, clock: _ObservationClock | None = None) -> int:
     """Replay the fixture named by the config; see the module docstring for the order."""
     plan = _config(argv)
@@ -400,13 +449,16 @@ def main(argv: list[str], *, clock: _ObservationClock | None = None) -> int:
         _record(plan.observe, observation)
     _flood(2, _count(behaviour, "stderr_flood_bytes"))
     _write_all(1, "".join(f"{line}\n" for line in stdout_lines).encode("utf-8"))
-    _flood(1, _count(behaviour, "stdout_flood_bytes"))
+    _stdout_flood(behaviour)
     _write_all(2, "".join(f"{line}\n" for line in stderr_lines).encode("utf-8"))
     ready_fd = plan.ready_fd
     if ready_fd is not None:
         _write_all(ready_fd, READY)
         os.close(ready_fd)
+    _publish_notice(plan.ready_path)
+    resident = _resident_allocation(behaviour)
     _pause(sleep_s)
+    del resident
     if isinstance(raise_signal, int):
         _die_by(raise_signal)
     if own_signal is not None:

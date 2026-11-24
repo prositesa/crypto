@@ -414,7 +414,7 @@ class AccountStatusClient:
         if (
             type(terminal) is dict
             and terminal["reason"] == "EXITED"
-            and terminal["wait_status"] == 0
+            and os.WIFEXITED(terminal["wait_status"])
             and row["output_stop"] is None
         ):
             data = stderr if self._spec.status_parser is StatusParser.CODEX_LOGIN_STATUS else stdout
@@ -423,7 +423,13 @@ class AccountStatusClient:
             except UnicodeError:
                 pass
             else:
-                reason, signed_in, method = auth.reason, auth.signed_in, auth.auth_method
+                # The captured signed-out STATUS exits1. A clean nonzero exit
+                # may preserve a recognized denial, never a signed-in success.
+                if terminal["wait_status"] == 0 or auth.reason in (
+                    BrainReason.NOT_SIGNED_IN,
+                    BrainReason.AUTH_METHOD_REFUSED,
+                ):
+                    reason, signed_in, method = auth.reason, auth.signed_in, auth.auth_method
         return AccountStatusReportV1(
             operation_version=1,
             session_id=check.session_id,
@@ -530,7 +536,7 @@ class AccountStatusClient:
         if (
             type(terminal) is dict
             and terminal["reason"] == "EXITED"
-            and terminal["wait_status"] == 0
+            and os.WIFEXITED(terminal["wait_status"])
             and row["output_stop"] is None
         ):
             output = (
@@ -541,7 +547,13 @@ class AccountStatusClient:
             except UnicodeError:
                 pass
             else:
-                reason, signed_in, method = auth.reason, auth.signed_in, auth.auth_method
+                # The captured signed-out STATUS exits1. A clean nonzero exit
+                # may preserve a recognized denial, never a signed-in success.
+                if terminal["wait_status"] == 0 or auth.reason in (
+                    BrainReason.NOT_SIGNED_IN,
+                    BrainReason.AUTH_METHOD_REFUSED,
+                ):
+                    reason, signed_in, method = auth.reason, auth.signed_in, auth.auth_method
         return AccountStatusReportV2(
             operation_version=2,
             operation_id=check.operation_id,

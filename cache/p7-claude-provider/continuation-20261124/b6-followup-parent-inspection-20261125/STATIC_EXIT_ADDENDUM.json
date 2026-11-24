@@ -1,0 +1,23 @@
+{
+  "format": "p7.b6.parent-static-exit-addendum.v1",
+  "recorded_utc": "2026-11-24T22:13:43.439764+00:00",
+  "original_parent_inspection_sha256": "e9b36030b984bc3367e53bb14b475424775b5de26a838c03b22648ad087e8a07",
+  "results": [
+    {
+      "packet": "b6-security-calls-union-r23",
+      "static_sha256": "52f260178ed5509c14c27b32084fc0b03bbc326676a8d48c53b87a22de72e555",
+      "checks": 3,
+      "all_actual_exit_fields_zero": true,
+      "AST_only_reparse_product_tests_or_runtime": false
+    },
+    {
+      "packet": "b6-special-scenarios-r4",
+      "static_sha256": "c82fcdf1d4633f7e78a8e662879034c3d484632647629f0fe26aa0c6f74f66e4",
+      "checks": 35,
+      "all_actual_exit_fields_zero": true,
+      "AST_only_reparse_product_tests_or_runtime": false
+    }
+  ],
+  "reason": "Actual static schema names its exit field exit; this supplement records the explicit zero-exit verification without rewriting the frozen parent inspection.",
+  "runtime_or_acceptance": false
+}

@@ -1,5 +1,9 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+## 2026-11-24 - Shared library expansion must remove the caller duplicate
+
+SAME integrated review of actual094 scaffold successor found one P2 before native: adding the current IMAGE portal_tls.py row to original ROLE_LIBRARY_MODES made _role_copy_cohort its first producer, while NativeDefaultLayout.create retained a second manual O_CREAT|O_EXCL copy. The review proves the composition defect; no native FileExistsError run or phase result is claimed. Preserve094 and its OPEN finding. Root claim a52c1595 plus terminal normal sync75870 precedes actual bounded two-path adoption: remove the redundant Portal tuple only, retaining native_default_ca.py and every other production AST/guard/deadline. NEW test_default_ca_library_copy reads current copy-plan rows as DATA and exercises real ordinary own-UID directory-FD exclusive creation, with a deliberate duplicate negative; it neither imitates Root metadata nor executes constructors/installers. CACHEv1/v2 and original full4c RED90/P5455/S1/archivea7d remain immutable. Actual Ruff/check+format2/normal strictMypy2 GREEN; Linux causal/changed-subset and SAME successor review remain pending Root assignment. All real default/native/whole-phase obligations remain OPEN.
+
 Graph ownership regression evidence: exactae09 readonly constructor6 GREEN (ZIP818ecd5c) preserves all original allowed/refused paths without Root UID mocks. The never-merge helper-order semantic mutant efdc1de was killed by a real first socketpair side effect (RED1/9dae249f, ZIP2cde3599), not an import/collection/donor authenticity failure; retain the original pass-floor finding as written. All actual terminal freezes were source/lock/nested checked, byte/CRC archived and ordinarily removed. Same-review final disposition and actual joined Source16/Kernel closure/full B+A/native remain required; no count aggregation or component-to-phase promotion.
 
 

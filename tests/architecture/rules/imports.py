@@ -18,6 +18,7 @@ import ast
 import importlib.metadata
 import re
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -144,9 +145,38 @@ def is_stdlib(module: str) -> bool:
     return top_level(module) in sys.stdlib_module_names
 
 
+def _module_typing_guard_names(tree: ast.Module) -> frozenset[str]:
+    """Resolve only a single module-level typing binding, not another scope's alias."""
+    bindings: list[tuple[str, ast.stmt, bool]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            bindings.extend(
+                (alias.asname or alias.name.split(".", 1)[0], node, alias.name == "typing")
+                for alias in node.names
+            )
+        elif isinstance(node, ast.ImportFrom):
+            if any(alias.name == "*" for alias in node.names):
+                return frozenset()
+            bindings.extend(
+                (
+                    alias.asname or alias.name,
+                    node,
+                    node.level == 0 and node.module == "typing" and alias.name == "TYPE_CHECKING",
+                )
+                for alias in node.names
+            )
+    counts = Counter(name for name, _node, _canonical in bindings)
+    return frozenset(
+        name
+        for name, node, canonical in bindings
+        if canonical and node in tree.body and counts[name] == 1
+    )
+
+
 def _type_checking_stub_lines(tree: ast.Module) -> set[int]:
     """Only _typeshed imports under an unrebound typing.TYPE_CHECKING guard are static."""
     resolver = Resolver(tree)
+    module_typing = _module_typing_guard_names(tree)
     rebound = {
         node.id
         for node in ast.walk(tree)
@@ -168,7 +198,7 @@ def _type_checking_stub_lines(tree: ast.Module) -> set[int]:
         root = guard.test
         while isinstance(root, ast.Attribute):
             root = root.value
-        if not isinstance(root, ast.Name) or root.id in rebound:
+        if not isinstance(root, ast.Name) or root.id in rebound or root.id not in module_typing:
             continue
         for statement in guard.body:
             for node in ast.walk(statement):

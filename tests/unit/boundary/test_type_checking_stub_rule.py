@@ -22,6 +22,27 @@ from tests.architecture.rules.imports import scan_process_boundary
         ("if True:\n    import _typeshed\n", {"IMP-3"}),
         (
             (
+                "import foreign as t\nif t.TYPE_CHECKING:\n    import _typeshed\n"
+                "def f():\n    import typing as t\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "from foreign import TYPE_CHECKING\nif TYPE_CHECKING:\n    import _typeshed\n"
+                "def f():\n    from typing import TYPE_CHECKING\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
+                "from typing import TYPE_CHECKING\nfrom foreign import *\n"
+                "if TYPE_CHECKING:\n    import _typeshed\n"
+            ),
+            {"IMP-3"},
+        ),
+        (
+            (
                 "from typing import TYPE_CHECKING\nTYPE_CHECKING = True\n"
                 "if TYPE_CHECKING:\n    import _typeshed\n"
             ),
@@ -48,6 +69,10 @@ def test_only_real_static_typeshed_is_outside_the_runtime_lock(
     source: str, rules: set[str]
 ) -> None:
     findings = scan_process_boundary(
-        ast.parse(source), "src/trader_domain/example.py", "trader_domain", frozenset(), {}
+        ast.parse(source),
+        "src/trader_domain/example.py",
+        "trader_domain",
+        frozenset({"foreign"}),
+        {"foreign": frozenset({"foreign"})},
     )
     assert {finding.rule for finding in findings} == rules

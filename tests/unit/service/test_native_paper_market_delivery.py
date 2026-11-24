@@ -663,48 +663,65 @@ async def _received_rows(actual: _ActualSettingChain) -> list[Row]:
     )
 
 
-def _measure_protection_association(monkeypatch: pytest.MonkeyPatch) -> None:
+def _measure_protection_association(
+    monkeypatch: pytest.MonkeyPatch,
+) -> list[dict[str, object]]:
     protection_origin = protection_journal._protection_origin_at
+    calls: list[dict[str, object]] = []
 
     def observed_protection_origin(*args: Any, **kwargs: Any) -> Any:
+        paper, _writer, publication_id, ordinal, at = args
+        clock = paper.owner.clock
+        frame: FrameType | None = sys._getframe(1)
+        callers = []
+        for _ in range(4):
+            if frame is None:
+                break
+            callers.append({"name": frame.f_code.co_name, "line": frame.f_lineno})
+            frame = frame.f_back
+        row: dict[str, object] = {
+            "call": len(calls) + 1,
+            "publication_id": publication_id,
+            "event_ordinal": ordinal,
+            "current_publication_id": at.event_id,
+            "at_sequence": kwargs.get("at_sequence"),
+            "source_publication_id": kwargs.get("source_publication_id"),
+            "callers": callers,
+        }
+        calls.append(row)
+        started = clock.monotonic_ns()
+        row["start_ns"] = started
         try:
-            return protection_origin(*args, **kwargs)
-        except Exception as exc:
-            if str(exc) == "PAPER_PROTECTION_NEW_TRADE_ORIGINAL_RESERVATION_REQUIRED":
-                trace = exc.__traceback__
-                assert trace is not None
-                while trace.tb_next is not None:
-                    trace = trace.tb_next
-                local = trace.tb_frame.f_locals
-                approved, dispatch = local["approval"], local["dispatch"]
-                ledger = local["journal"]._risk_graph.ledger()
-                print(  # noqa: T201 -- Temporary actual stored reservation association operands.
-                    "PROTECTION-RESERVATION-DIAG "
-                    + json.dumps(
-                        {
-                            "approved_reservation_id": approved.reservation_id,
-                            "approved_intent_id": approved.intent_id,
-                            "dispatch_intent_id": dispatch.key.intent_id,
-                            "candidate_count": len(local["original_intents"]),
-                            "candidates": [
-                                {
-                                    "reservation_id": item.spec.original.reservation_id,
-                                    "phase": item.phase.value,
-                                    "trade_ref": item.spec.original.trade_ref,
-                                    "matches_plan": item.spec.original.reservation_id
-                                    == approved.reservation_id,
-                                }
-                                for item in ledger.items
-                                if item.spec.original.intent_id == dispatch.key.intent_id
-                            ],
-                        },
-                        default=str,
-                        sort_keys=True,
-                    )
-                )
+            result = protection_origin(*args, **kwargs)
+        except BaseException as exc:
+            row["error"] = type(exc).__name__ + ":" + str(exc)
             raise
+        else:
+            row["first_fill_mono_ns"] = result.first_fill_mono_ns
+            return result
+        finally:
+            ended = clock.monotonic_ns()
+            row.update(end_ns=ended, inclusive_ns=ended - started)
 
     monkeypatch.setattr(protection_journal, "_protection_origin_at", observed_protection_origin)
+    return calls
+
+
+@pytest.fixture
+def _origin_call_boundary_report(
+    monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> Iterator[None]:
+    calls = _measure_protection_association(monkeypatch)
+    before = _linux_load()
+    yield
+    after = _linux_load()
+    with capfd.disabled():
+        print(  # noqa: T201 -- Bounded buffered evidence only after the real horizon/cleanup.
+            "ORIGIN-CALL-DIAG "
+            + json.dumps(
+                {"calls": calls, "load_before": before, "load_after": after}, sort_keys=True
+            )
+        )
 
 
 def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -821,7 +838,6 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
                 )
             raise
 
-    _measure_protection_association(monkeypatch)
     monkeypatch.setattr(
         journal_module.PaperRiskRepository, "_check_primary_observed_economic", observed_audit
     )
@@ -991,6 +1007,7 @@ def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
     assert dispatched.phase is ReservationPhase.DISPATCHED
 
 
+@pytest.mark.usefixtures("_origin_call_boundary_report")
 def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
 ) -> None:

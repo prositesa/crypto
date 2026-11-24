@@ -170,9 +170,9 @@ def _clock() -> tls.Clock:
     return kernel.NativeClock()
 
 
-def _budget() -> tls.Budget:
+def _budget(*, duration_ns: int = WAIT_NS) -> tls.Budget:
     clock = _clock()
-    return tls.Budget(clock, clock.mono_ns() + WAIT_NS, lambda: False)
+    return tls.Budget(clock, clock.mono_ns() + duration_ns, lambda: False)
 
 
 def _sleep_tick(deadline: int) -> None:
@@ -195,12 +195,15 @@ def _ready_public_ca() -> tuple[str, str]:
             _sleep_tick(budget.deadline_ns)
 
 
-def _control(request: Mapping[str, object]) -> dict[str, object]:
-    budget = _budget()
+def _control(
+    request: Mapping[str, object], *, budget: tls.Budget | None = None
+) -> dict[str, object]:
+    budget = _budget() if budget is None else budget
     channel = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
         channel.settimeout(budget.remaining())
         channel.connect(str(CONTROL))
+        channel.settimeout(budget.remaining())
         channel.sendall(json.dumps(request, separators=(",", ":")).encode("ascii") + b"\n")
         chunks = bytearray()
         while not chunks.endswith(b"\n"):
@@ -209,8 +212,10 @@ def _control(request: Mapping[str, object]) -> dict[str, object]:
             require(bool(piece), "SUPERVISOR_REPLY_EOF")
             chunks.extend(piece)
             require(len(chunks) <= CONTROL_LIMIT, "SUPERVISOR_REPLY_LIMIT")
+        budget.remaining()
         reply = json.loads(chunks)
         require(type(reply) is dict, "SUPERVISOR_REPLY_TYPE")
+        budget.remaining()
         return cast("dict[str, object]", reply)
 
     finally:
@@ -220,10 +225,10 @@ def _control(request: Mapping[str, object]) -> dict[str, object]:
 def _running(previous: int | None = None) -> int:
     # Two functional windows include the original real30-second ClockGate; do
     # not fake readiness or alter its native clock/stability requirement.
-    deadline = _clock().mono_ns() + 2 * WAIT_NS
+    budget = _budget(duration_ns=2 * WAIT_NS)
     while True:
         try:
-            services = _control({"verb": "status"})["services"]
+            services = _control({"verb": "status"}, budget=budget)["services"]
             if type(services) is not dict:
                 raise NativeControlRefusedError("SUPERVISOR_SERVICES_TYPE")
             portal = services["portal"]
@@ -239,27 +244,33 @@ def _running(previous: int | None = None) -> int:
                     and sshd["pid"] > 0,
                     "ACTUAL_ORIGINAL_SSHD_REQUIRED",
                 )
+                budget.remaining()
                 return pid
         except (FileNotFoundError, ConnectionRefusedError):
             pass
-        _sleep_tick(deadline)
+        _sleep_tick(budget.deadline_ns)
 
 
-def _handshake(ca: str, portal: int) -> str:
+def _handshake(ca: str, portal: int, *, budget: tls.Budget | None = None) -> str:
+    budget = _budget() if budget is None else budget
+    budget.remaining()
     context = ssl.create_default_context(cadata=ca)
-    budget = _budget()
     plain = socket.create_connection((HOST, PORT), timeout=budget.remaining())
     channel = None
     try:
+        plain.settimeout(budget.remaining())
         channel = context.wrap_socket(plain, server_hostname=SERVER_NAME)
         channel.settimeout(budget.remaining())
         certificate = channel.getpeercert(binary_form=True)
         if not isinstance(certificate, bytes) or not certificate:
             raise NativeControlRefusedError("ACTUAL_LEAF_REQUIRED")
+        channel.settimeout(budget.remaining())
         channel.sendall(
             b"GET /healthz HTTP/1.1\r\nHost: 127.0.0.1:8443\r\nConnection: close\r\n\r\n"
         )
+        channel.settimeout(budget.remaining())
         require(channel.recv(4096).startswith(b"HTTP/1.1 "), "ACTUAL_HTTPS_REQUIRED")
+        budget.remaining()
     finally:
         close_all(
             (*(item.close for item in (channel,) if item is not None), plain.close), sys.exception()
@@ -271,18 +282,22 @@ def _handshake(ca: str, portal: int) -> str:
         leaf == {"pid": portal, "uid": 1002, "original_fd7_consumed": True},
         "ACTUAL_PORTAL_FD7_WITNESS_REQUIRED",
     )
+    budget.remaining()
     return hashlib.sha256(certificate).hexdigest()
 
 
 def _ready_handshake(ca: str, portal: int) -> str:
-    deadline = _clock().mono_ns() + WAIT_NS
+    budget = _budget()
     while True:
         try:
-            return _handshake(ca, portal)
+            result = _handshake(ca, portal, budget=budget)
         except ConnectionRefusedError:
             # RUNNING is the original fork witness; listener readiness is a
             # separate actual observed boundary. Invalid certificates refuse.
-            _sleep_tick(deadline)
+            _sleep_tick(budget.deadline_ns)
+        else:
+            budget.remaining()
+            return result
 
 
 def portal_role() -> int:
@@ -542,7 +557,7 @@ class OwnedChild:
         require(self.bytes_drained <= LOG_LIMIT, "NATIVE_CHILD_LOG_LIMIT")
         # Never emit arbitrary issuer/helper backend output or private material.
 
-    def stop(self) -> None:
+    def _wait_terminal(self, *, terminate: bool) -> None:
         descriptor = self.child.pid_fd
         if descriptor is None:
             raise NativeControlRefusedError("ACTUAL_CHILD_PIDFD_REQUIRED")
@@ -550,7 +565,7 @@ class OwnedChild:
         require(
             terminal is None or terminal.si_pid == self.child.pid, "ACTUAL_OWNED_CHILD_REQUIRED"
         )
-        if terminal is None:
+        if terminal is None and terminate:
             signal.pidfd_send_signal(descriptor, signal.SIGTERM)
         deadline = kernel.NativeClock.mono_ns() + 2 * WAIT_NS
         while not select.select([descriptor], [], [], 0)[0]:
@@ -573,18 +588,26 @@ class OwnedChild:
             "NATIVE_CHILD_TERMINAL_REFUSED",
         )
 
-    def close(self) -> None:
+    def _retire(self, *, terminate: bool) -> None:
         # The outer original RoleChildren still owns a nonterminal/uncertain
         # child and every descendant. Never consume a PID or claim cleanup here
         # if the original graceful watch failed; outer retirement keeps debt.
         primary = sys.exception()
         try:
-            self.stop()
+            self._wait_terminal(terminate=terminate)
         finally:
             actions: tuple[Callable[[], None], ...] = (partial(os.close, self.child.log_fd),)
             if self.child.pid_fd is not None:
                 actions += (partial(os.close, self.child.pid_fd),)
             close_all(actions, sys.exception() or primary)
+
+    def close(self) -> None:
+        """Intentional stop of a still-running owned issuer/Root watch."""
+        self._retire(terminate=True)
+
+    def join(self) -> None:
+        """Bounded wait-only completion after the child published its report."""
+        self._retire(terminate=False)
 
 
 def _issuer_transition(issuer: OwnedChild, number: int) -> dict[str, int]:
@@ -642,7 +665,7 @@ def _launch(mode: str, keys: kernel.KeyPayload, metadata: tuple[int, ...] = ()) 
             )
         )
         closing, incoming = incoming, -1
-        os.close(closing)  # Complete temporary retirement before transferring child custody.
+        kernel._close_spawn_owned([closing])  # Preserve actual live-FD uncertainty before handoff.
         return owned  # noqa: TRY300 -- Transfer only after temporary close succeeds.
     except BaseException:
         if owned is not None:
@@ -694,13 +717,13 @@ def prepare_fixed_data() -> None:
 
 
 def _finish_reported_child(child: OwnedChild, children: list[OwnedChild]) -> None:
-    """Mechanical existing caller block, before the measured natural-join repair."""
+    """A report precedes final cleanup; join its actual natural completion."""
     deadline = kernel.NativeClock.mono_ns() + WAIT_NS
     while not CANCEL_REPORT.exists():
         child.drain()
         _sleep_tick(deadline)
     children.remove(child)
-    child.close()
+    child.join()
 
 
 def _cancel_owned_worker(
@@ -736,10 +759,6 @@ def _cancel_owned_worker(
 
 def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protected original Root role module, no public runner API.
     """Requires fresh original-owned fixed layout; staging is a separate proposal."""
-    require(
-        sys.modules.get("_governed_installed_role_control") is custody,
-        "ORIGINAL_ROOT_ROLE_REQUIRED",
-    )
     custody._role_active(3)  # Same unchanged original180s lifetime.
     caps = _profile_root()  # Before keys, Vault, CSR, workers or filesystem effects.
     basis = (

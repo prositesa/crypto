@@ -896,11 +896,120 @@ def _system_cost_report(
         print("SYSTEM-BOUNDARY-DIAG " + json.dumps(report, sort_keys=True))  # noqa: T201 -- Buffered real boundaries, no SQL/profiler or changed deadlines.
 
 
+def _setting_call(
+    state: dict[str, Any],
+    rows: list[dict[str, Any]],
+    stacks: dict[int, list[dict[str, Any]]],
+    name: str,
+    original: Any,
+) -> Any:
+    def measured(*args: Any, **kwargs: Any) -> Any:
+        clock = state.get("clock")
+        if clock is None:
+            return original(*args, **kwargs)
+        job = state.get("job")
+        row: dict[str, Any] = {
+            "kind": name,
+            "start_ns": clock.monotonic_ns(),
+            "system_job": None if job is None else job["row"]["job"],
+            "phase": None if job is None else job["row"]["phase"],
+            "action": state.get("action"),
+            "caller": sys._getframe(2 if name == "event_decode" else 1).f_code.co_name,
+        }
+        if name == "origin":
+            row.update(
+                origin_phase=args[1].get("phase"),
+                parent_publication_id=args[0].parent_publication_id,
+                adapters=[],
+            )
+        elif name == "event_decode":
+            row.update(raw_sha256=sha256(args[-1]).hexdigest(), raw_bytes=len(args[-1]))
+        rows.append(row)
+        stack = stacks.setdefault(threading.get_ident(), [])
+        if name == "origin":
+            stack.append(row)
+        try:
+            return original(*args, **kwargs)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        finally:
+            row["end_ns"] = clock.monotonic_ns()
+            if name == "origin":
+                stack.pop()
+
+    return measured
+
+
+def _setting_adapter(
+    state: dict[str, Any],
+    stacks: dict[int, list[dict[str, Any]]],
+    original: Any,
+) -> Any:
+    def construct(adapter: Any, kind: Any, *args: Any, **kwargs: Any) -> None:
+        stack = stacks.get(threading.get_ident())
+        if not stack:
+            original(adapter, kind, *args, **kwargs)
+            return
+        clock = state["clock"]
+        row: dict[str, Any] = {
+            "model": getattr(kind, "__name__", None) or str(kind),
+            "start_ns": clock.monotonic_ns(),
+        }
+        stack[-1]["adapters"].append(row)
+        try:
+            original(adapter, kind, *args, **kwargs)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        finally:
+            row["end_ns"] = clock.monotonic_ns()
+
+    return construct
+
+
+@pytest.fixture
+def _setting_cost_report(
+    monkeypatch: pytest.MonkeyPatch,
+    capfd: pytest.CaptureFixture[str],
+    _system_cost_report: dict[str, Any],
+) -> Iterator[None]:
+    rows: list[dict[str, Any]] = []
+    stacks: dict[int, list[dict[str, Any]]] = {}
+    for attribute, name in (
+        ("_native_setting_origin", "origin"),
+        ("_next_machine", "next_machine"),
+    ):
+        monkeypatch.setattr(
+            journal_module,
+            attribute,
+            _setting_call(
+                _system_cost_report, rows, stacks, name, getattr(journal_module, attribute)
+            ),
+        )
+    original_decode: Any = journal_module.PaperRiskEvent.from_bytes
+    measured_decode = _setting_call(
+        _system_cost_report, rows, stacks, "event_decode", original_decode.__func__
+    )
+
+    def decode(cls: Any, raw: bytes) -> Any:
+        return measured_decode(cls, raw)
+
+    monkeypatch.setattr(journal_module.PaperRiskEvent, "from_bytes", classmethod(decode))
+    monkeypatch.setattr(
+        TypeAdapter, "__init__", _setting_adapter(_system_cost_report, stacks, TypeAdapter.__init__)
+    )
+    yield
+    with capfd.disabled():
+        print("SETTING-ORIGIN-COST-DIAG " + json.dumps(rows, sort_keys=True))  # noqa: T201 -- Buffered real calls/constructors only; strict validation and results forwarded unchanged.
+
+
 @pytest.fixture(autouse=True)
 def _current_collection_reads(
     monkeypatch: pytest.MonkeyPatch,
     _native_risk_cause_report: dict[str, list[dict[str, Any]]],
     _system_cost_report: dict[str, Any],
+    _setting_cost_report: None,
 ) -> None:
     """Use the production per-read refresh with this fixture's actual public clients."""
     create = system_cases._actual_setting_chain
@@ -920,6 +1029,7 @@ def _current_collection_reads(
             assert isinstance(collector, RiskCollector)
             read = collector._read
             clock = actual.original.active.case.paper.owner.clock
+            _system_cost_report["clock"] = clock
             settings = actual.original.active.case.runtime._settings
             _system_cost_report["settings"].append(
                 {

@@ -418,6 +418,9 @@ class _PaperReadProfile:
             incremental=local.get("incremental"),
             fingerprint=local.get("fingerprint"),
             failed=isinstance(value, BaseException),
+            error=None
+            if not isinstance(value, BaseException)
+            else type(value).__name__ + ":" + str(value),
         )
 
     def record_trusted(

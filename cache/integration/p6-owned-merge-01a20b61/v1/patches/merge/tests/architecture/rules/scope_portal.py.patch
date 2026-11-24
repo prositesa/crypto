@@ -1,0 +1,28 @@
+--- a/tests/architecture/rules/scope_portal.py
++++ b/tests/architecture/rules/scope_portal.py
+@@ -5,13 +5,9 @@
+ portal listener authenticates the actual deploy peer before request consumption.
+ L12/FN2 also pins the seven exact browser request-method DATA rows below; they
+ grant no HTTP send or private stream.
+-<<<<<<< 16732e66448214042d1fd4c8aad155b402985760
+ L12/B11 also owns the two native Core display read findings in PORTAL_CORE_GRANTS.
+ The scope scanner and every existing restricted grant remain unchanged; no general
+ network, credential, process or trading capability is added.
+-=======
+-The scope scanner and every existing restricted grant remain unchanged.
+->>>>>>> 2bef18ef11b2427c3e8e84553a976cd298f12029
+ """
+ 
+ from tests.architecture.rules.scope import Grant
+@@ -91,11 +87,7 @@
+     )
+ 
+ 
+-<<<<<<< 16732e66448214042d1fd4c8aad155b402985760
+ # L12/B11: original private read, HUMAN disable, public health and one market channel.
+-=======
+-# L12/B11: one native read of the closed private Core display family.
+->>>>>>> 2bef18ef11b2427c3e8e84553a976cd298f12029
+ # Identity/count, endpoint, peer-before-bytes, frame/EOF and cleanup guards are
+ # mandatory in test_tripwires; the socket import grants no second transport.
+ PORTAL_CORE_GRANTS: tuple[Grant, ...] = (

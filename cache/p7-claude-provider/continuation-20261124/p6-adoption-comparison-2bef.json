@@ -1,0 +1,67 @@
+{
+  "status": "STATIC_GIT_INPUT_COMPARISON_NOT_RUNTIME_QUALIFICATION",
+  "utc": "2026-11-24T06:28:43.219267+00:00",
+  "source": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+  "release_manifest_sha256": "93f0b6911d67518dace5bc7b4d304c32030c1383141fabcfb67fbbd0e8966d72",
+  "unchanged_files": 5,
+  "adapted_files": [
+    "tests/unit/deploy/test_release_tool_cli.py"
+  ],
+  "rows": [
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "released_source": "5473b3f73be0ce62546a682ea7746266244cd49c",
+      "released_sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "current_source": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+      "current_blob": "f2f6284f4e7f55e5564af5dce33ec9b2ae050eeb",
+      "current_sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "released_source": "5473b3f73be0ce62546a682ea7746266244cd49c",
+      "released_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "current_source": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+      "current_blob": "6fafbe772d7b956d3bbe748fed2d4c6fd26b7409",
+      "current_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+      "released_source": "5473b3f73be0ce62546a682ea7746266244cd49c",
+      "released_sha256": "adeaab72a381785b6681ae48f7f408225b34798e894fc87625d53df61d4111d6",
+      "current_source": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+      "current_blob": "3cd8b06731b4c66136d6ed9bdc86cf66883fedb2",
+      "current_sha256": "adeaab72a381785b6681ae48f7f408225b34798e894fc87625d53df61d4111d6",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/unit/deploy/test_release_tool_cli.py",
+      "released_source": "5473b3f73be0ce62546a682ea7746266244cd49c",
+      "released_sha256": "9f44b5fa59c4cf46d73b83214183f7a46abd42a31ff3cc596f5026faa3cb0ee1",
+      "current_source": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+      "current_blob": "22d77df37981fb1a7da52e5eaeda60b5c5cf4efc",
+      "current_sha256": "8e7838d9925a10d374258c4dd4ccf0f09a8eb706f8c6f46546e1078a87a81ff4",
+      "same_bytes": false
+    },
+    {
+      "path": "scripts/deploy/build_claude_bundle.py",
+      "released_source": "5473b3f73be0ce62546a682ea7746266244cd49c",
+      "released_sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "current_source": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+      "current_blob": "933947b3a016d2bf76cdee81adfdcd4c85dca449",
+      "current_sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "same_bytes": true
+    },
+    {
+      "path": "scripts/deploy/verify_claude_bundle.py",
+      "released_source": "5473b3f73be0ce62546a682ea7746266244cd49c",
+      "released_sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "current_source": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+      "current_blob": "c9a6d4e26a3d8bf0518ca2186ecb7d26fa1eb541",
+      "current_sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "same_bytes": true
+    }
+  ],
+  "qualification_limit": "5473 evidence retains original input scope. Adapted test_release_tool_cli.py and shared runtime consumers need actual coherent-source delta qualification. No whole-phase/native55 acceptance."
+}

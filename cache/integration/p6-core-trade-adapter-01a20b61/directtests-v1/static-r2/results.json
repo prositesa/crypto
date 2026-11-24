@@ -1,0 +1,31 @@
+{
+  "status": "STATIC_ONLY_RUNTIME_UNRUN",
+  "source_sha256": "9d4dd1f0de3eb111f8efbac5d9c49a5b466b0fe784adee5a50345ea9b8d1b01f",
+  "reports": [
+    {
+      "path": "tests/unit/service/trade_core_native_controls.py",
+      "operation": "check",
+      "exit": 1
+    },
+    {
+      "path": "tests/unit/service/trade_core_native_controls.py",
+      "operation": "format",
+      "exit": 0
+    },
+    {
+      "path": "tests/unit/service/test_trade_core_dispatch.py",
+      "operation": "check",
+      "exit": 0
+    },
+    {
+      "path": "tests/unit/service/test_trade_core_dispatch.py",
+      "operation": "format",
+      "exit": 0
+    },
+    {
+      "operation": "mypy",
+      "exit": 1
+    }
+  ],
+  "product_tests_windows": false
+}

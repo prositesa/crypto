@@ -1,0 +1,41 @@
+{
+  "grade": "ACTUAL_JOIN_STATIC_ONLY_RUNTIME_UNRUN",
+  "claim_head": "09a9429803a963fb295e61da193b30ff48e12dcb",
+  "base": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+  "migrate_before_sha256": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+  "migrate_after_sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e",
+  "inverse_exact_original": true,
+  "core0005_preserved": true,
+  "reports": [
+    {
+      "name": "check",
+      "exit": 0
+    },
+    {
+      "name": "format",
+      "exit": 0
+    },
+    {
+      "name": "mypy",
+      "exit": 0
+    }
+  ],
+  "files": {
+    "src/trader/store/market_schema.py": "ae2926b3c0f51fd844c6c6b278807eadd46ef7c3af38a38845ec73353bedcb2f",
+    "src/trader/store/migrate.py": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e",
+    "src/trader/store/runtime.py": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+    "src/trader/sys/service/admin_composition.py": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a",
+    "src/trader/sys/service/admin_reads.py": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9",
+    "src/trader/sys/service/app.py": "620ef683b3cd0e93f49339e0e11b2dd696d98924356636462b05162b93e25562",
+    "src/trader/sys/service/execution_bootstrap.py": "fab87b5ac0c2c0cec71787fe36f6c82d112102660883cce40e10f2a5c877eb9b",
+    "src/trader_domain/admin_wire.py": "b8020b4b9f1f7347025551c80e9d22483d5da74b5325fe5085942880444cf335",
+    "tests/unit/service/test_admin_composition.py": "753062fb3bdd6b9d0b0b8ee4ca29fc955764bdeb1c7997e7a60c305e7c3fa457",
+    "tests/unit/service/test_admin_reads.py": "fdd2b24b76f5a8984a337d85188933fb280e2eee6762fedae9bd56c92dbe5d5c",
+    "tests/unit/service/test_admin_wire.py": "fac1501d2e29ddfdab3ee8fd3eb0a68484b889c58803fd158fe5aaeea55b7d73",
+    "tests/unit/service/test_app.py": "42662a2f1b0f82aea317d634b023d626c44a7c14ae7d205faa5a8368bc1743da",
+    "tests/unit/service/test_production_execution_inputs.py": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858",
+    "tests/unit/service/test_server_admin.py": "715baf109ff4c25fbccd0d2439d73841eaba6232c63ed702b44b704eb979a0ce",
+    "tests/unit/store/test_market_schema.py": "e8d3ba3c72dd35df25314c1883536a7565ecfd1ad2a89ec56e63a6a3fbf70320"
+  },
+  "windows_product_tests_run": false
+}

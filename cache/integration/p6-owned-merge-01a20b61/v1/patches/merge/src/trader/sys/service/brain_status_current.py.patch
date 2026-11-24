@@ -1,0 +1,40 @@
+--- a/src/trader/sys/service/brain_status_current.py
++++ b/src/trader/sys/service/brain_status_current.py
+@@ -364,14 +364,11 @@
+     ) -> VersionStatusSeed:
+         if NativeHistory.transition(history, session.provider_id) != transition:
+             raise StatusCurrentUnavailableError
+-        seed = self._observe_version(session, history, transition)
+-        self._startup_prepared[session.provider_id] = seed
+-        return seed
++        return self._observe_version(session, history, transition)
+ 
+     def _revalidate_version_seed(self, seed: VersionStatusSeed) -> None:
+         if (
+             type(seed) is not VersionStatusSeed
+-            or self._startup_prepared.get(seed.operation.provider) is not seed
+             or self._observe_version(seed.session, seed.history, seed.transition) != seed
+         ):
+             raise StatusCurrentUnavailableError
+@@ -399,19 +396,11 @@
+         return self._observe_startup(session)
+ 
+     def revalidate_seed(self, seed: StartupStatusSeed) -> None:
+-<<<<<<< ab10e9b20e18c95ef0544f9dfc33eb60fcac7001
+-        """Require the same current session, selection and native observation."""
+-        if type(seed) is not StartupStatusSeed:
+-=======
+-        """Only this producer's exact captured object may precede publication."""
++        """Require the current native session, selection and version history."""
+         if type(seed) is VersionStatusSeed:
+             self._revalidate_version_seed(seed)
+             return
+-        if (
+-            type(seed) is not StartupStatusSeed
+-            or self._startup_prepared.get(seed.operation.provider) is not seed
+-        ):
+->>>>>>> 2bef18ef11b2427c3e8e84553a976cd298f12029
++        if type(seed) is not StartupStatusSeed:
+             raise StatusCurrentUnavailableError
+         current_status_operation_id_of(seed.operation)
+         if self._observe_startup(seed.session) != seed:

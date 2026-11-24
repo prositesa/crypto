@@ -1,0 +1,150 @@
+{
+  "format": "phase6.independent-source-review-provenance.v1",
+  "recorded_at_utc": "2026-11-24 06:32:10 UTC",
+  "status": "SOURCE_CLOSED_0",
+  "review_identity": {
+    "reviewer": "Codex",
+    "canonical_task": "/root/p6_integrated_review",
+    "same_integrated_review": true,
+    "new_reviewer": false,
+    "purpose": "Durable provenance artifact for the earlier completed integrated Source7 review, not a second review or added qualification.",
+    "original_review_utc": null,
+    "original_review_time_note": "The exact historical review timestamp was not recovered from retained context. This record uses its actual creation time and does not invent an earlier date."
+  },
+  "basis": {
+    "retained_context": "The continuing integrated review retained the earlier CLOSED0 source conclusion for verified-journal consumers, including real durable references, budgets, clock/currentness, bounded aborts and closed-owner behavior. Parent and current HANDOFF/report also record that conclusion.",
+    "present_verification": "Re-read the exact requested Git delta and the real BrainJournal replay/tip ownership boundary now, and recovered exact tree/blob/byte identities to fill the missing standalone provenance artifact. No product execution or source change.",
+    "current_document_anchors": [
+      "docs/HANDOFF.md P6-SOURCE7-FINISH-CUSTODY-20261124 and P6-JOURNAL-READ-FIRST-DELTA-20261124",
+      "docs/evidence/phase-6/report.md verified-journal section around line 68"
+    ]
+  },
+  "scope": {
+    "base_head": "a8b22822cfa3630d2125beb10d41a0a3cc366dfb",
+    "base_src_tree": "65e11a7f53cfb0a51644b435862889c993f9e096",
+    "earlier_context_base_head": "a8e93fd72414e5417c89ce2abee6f832fbe49585",
+    "earlier_context_base_src_tree": "65e11a7f53cfb0a51644b435862889c993f9e096",
+    "earlier_and_requested_base_source_identical": true,
+    "reviewed_head": "15021c0db7fd05561770e19679078a1fb6eb31d5",
+    "reviewed_src_tree": "d879ed9bb15a644f3d000ec547b7c5c566936bc6",
+    "carrier_head": "c4e88a3f0a3bd029b1b2725388613bdc55d39c7c",
+    "carrier_src_tree": "d879ed9bb15a644f3d000ec547b7c5c566936bc6",
+    "carrier_entire_src_tree_identical": true,
+    "production_paths_changed": 7,
+    "source_blobs": [
+      {
+        "path": "src/trader/agent/brain/accounts.py",
+        "base_blob": "99c207f0de314e762fc0efe0169c77356ebd6b2c",
+        "head_blob": "d239153b95ee1020252533e26a5a334a43bf329a",
+        "head_sha256": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67",
+        "carrier_blob": "d239153b95ee1020252533e26a5a334a43bf329a",
+        "carrier_byte_held": true
+      },
+      {
+        "path": "src/trader/agent/brain/budget.py",
+        "base_blob": "986f44cdcab53d4552ab03fe6a99f95f8882c4df",
+        "head_blob": "507dd297a8d4a260c68c0943c921abddce0dec1a",
+        "head_sha256": "a180a587c9ba6fa40447de879ddacaebdda432e5eddcca8f5d384591ceef0eb5",
+        "carrier_blob": "507dd297a8d4a260c68c0943c921abddce0dec1a",
+        "carrier_byte_held": true
+      },
+      {
+        "path": "src/trader/agent/brain/canary_history.py",
+        "base_blob": "f64ccdd2ed5e3b56921350e3ad5437d929faa7ed",
+        "head_blob": "dabe868c7300294c7712371ffed86991f3852429",
+        "head_sha256": "b73b057c9331d5e31a9dd5272f7ddf8fbf8d49f916430425a5f07826da213928",
+        "carrier_blob": "dabe868c7300294c7712371ffed86991f3852429",
+        "carrier_byte_held": true
+      },
+      {
+        "path": "src/trader/agent/brain/canary_schedule_history.py",
+        "base_blob": "a972776b83d0d3515c678953842e485d9007cbaf",
+        "head_blob": "ba800f1d0232feb961d7425caa9112e4242743e2",
+        "head_sha256": "827b5fa93916d7a115102530c3a9625cf25a43db5ad68101466b31fbfd2e1877",
+        "carrier_blob": "ba800f1d0232feb961d7425caa9112e4242743e2",
+        "carrier_byte_held": true
+      },
+      {
+        "path": "src/trader/agent/brain/cycle.py",
+        "base_blob": "301e71863d7f6ff4ac2b1086e4a7e5dfdef5cd58",
+        "head_blob": "c8def042912f4db05757e1dab7b994f4be35c03b",
+        "head_sha256": "b0dccd9b74c2c9cb8e877c362ad0a613758676d474d82c199a7d32c3548e6cc3",
+        "carrier_blob": "c8def042912f4db05757e1dab7b994f4be35c03b",
+        "carrier_byte_held": true
+      },
+      {
+        "path": "src/trader/agent/brain/pool.py",
+        "base_blob": "36ae47806a72e308b77c6f2676a06d17e49a9f2b",
+        "head_blob": "91917c8905d3c88bde06fb53e18b085224be081b",
+        "head_sha256": "a9a7fe919ec93231d99a78d60988c749511a3bdd30c54c41a87f8368bb03b68d",
+        "carrier_blob": "91917c8905d3c88bde06fb53e18b085224be081b",
+        "carrier_byte_held": true
+      },
+      {
+        "path": "src/trader/agent/brain/runtime.py",
+        "base_blob": "81a62cd09befa4aa27d8557fa6e0b359ac1c4b9e",
+        "head_blob": "813236ac3762e8322fa2e9076b1eb653f9cc8bea",
+        "head_sha256": "aca4f4ad0f4bd2c512759ce99a2b167b96f2587740d3cc1c2a2c06c8305a418c",
+        "carrier_blob": "813236ac3762e8322fa2e9076b1eb653f9cc8bea",
+        "carrier_byte_held": true
+      }
+    ],
+    "other_requested_delta_paths": [
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-6/report.md",
+      "docs/spec/mistakes-ledger.md"
+    ],
+    "head_to_carrier_changes": [
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "tests/unit/brain/test_admin_accounts.py"
+    ],
+    "unchanged_raw_journal": {
+      "path": "src/trader/agent/brain/journal.py",
+      "base_blob": "1d9e124fb83ebae80ef0e7b1467d49f9993f5cf5",
+      "head_blob": "1d9e124fb83ebae80ef0e7b1467d49f9993f5cf5"
+    }
+  },
+  "source_review_evidence": [
+    {
+      "area": "Verified-row boundary",
+      "result": "No finding",
+      "detail": "Actual BrainJournal.replay returns a tuple of its already verified durably recovered entries after _healthy; tip also calls the same _healthy check. Raw open/restore/append byte codecs and durable fsync acknowledgment are unchanged."
+    },
+    {
+      "area": "Account projection and abort",
+      "result": "No finding",
+      "detail": "AccountBook.of consumes the verified snapshot directly; its before/after abort calls and constructor's _checked_rows per-row scans remain. Only serialization/decode-specific work and its associated abort points disappear; genuine bounded per-row abort and semantic projection remain."
+    },
+    {
+      "area": "Budget and durable joins",
+      "result": "No finding",
+      "detail": "CallBudget._ledger still checks future UTC rows against the current sample and performs the same _debits semantic/reference joins. Cycle, pool and invocation/runtime callers change only replay-row reserialization to direct replay, leaving their subsequent money/reference/currentness/clock logic intact."
+    },
+    {
+      "area": "Canary histories",
+      "result": "No finding",
+      "detail": "Cancelled _native_line/_native_entries own-row provenance wrappers are removed. CanaryHistory._project still performs actual call/dispatch/verdict semantic joins; snapshot checks the held journal through tip. CanaryScheduleHistory projects one captured replay instead of a second history replay; scheduling/reference semantics are unchanged."
+    }
+  ],
+  "findings": [],
+  "runtime_and_acceptance_limits": {
+    "tests_run_by_this_reviewer": false,
+    "native_jobs_run_by_this_reviewer": 0,
+    "router_operations_by_this_reviewer": false,
+    "runtime_receipts_certified_by_this_artifact": false,
+    "qualification_receipts_certified_by_this_artifact": false,
+    "boundary": "This artifact establishes the existing independent source review and exact production-byte containment only. Runtime, speed profile, deadline mutant, Linux affected B/A gates, native acceptance and owned cleanup must be established by their own exact-source official receipts; source CLOSED0 does not establish any of them.",
+    "phase_acceptance": false,
+    "default_service_acceptance": false,
+    "release_or_deployment_acceptance": false,
+    "prior_baseline_gates": "Earlier baseline B13100/A3428 cannot alone qualify the changed Source7 tree.",
+    "actual_runtime_status": "Not inferred here from source review or from parent/helper progress; consult the current official evidence."
+  },
+  "operations": {
+    "source_files_edited": false,
+    "artifact_only": "This independent-review.json was newly created in the canonical cache path.",
+    "sync_start": "Required sync attempt was made; its result will be reported separately without bypassing a shared lock."
+  }
+}
+

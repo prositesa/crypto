@@ -1,0 +1,40 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/scaffold/test_public_market_startup.py",
+      "-"
+    ],
+    "exit": 0,
+    "sha256": "20e15f0eb3192082a0c7929937e7fd9333dcb4c0cf1745b88651402eeab56ae9"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/scaffold/test_public_market_startup.py",
+      "-"
+    ],
+    "exit": 0,
+    "sha256": "20e15f0eb3192082a0c7929937e7fd9333dcb4c0cf1745b88651402eeab56ae9"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/integration/pregate-cache/process-owner-late",
+      "tests/unit/scaffold/test_public_market_startup.py"
+    ],
+    "exit": 0
+  }
+]

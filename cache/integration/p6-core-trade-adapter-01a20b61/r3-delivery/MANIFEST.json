@@ -1,0 +1,78 @@
+{
+  "format": "phase6.core-public-trade-cache-delivery.v1",
+  "grade": "CACHE_ONLY_SOURCE_REVIEWED_STATIC_GREEN_RUNTIME_UNRUN_P5_LEASE_PENDING",
+  "server_base": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+  "server_sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a",
+  "server_patch_sha256": "9033bc1b69ccfc5beffec7d5df6c4ce6dee98d9bce8d75e39d00489f6f7f2194",
+  "review_sha256": "e2652be9ff6a71a59f0b0f37ed13e458ba48525a68380788ab915694b82b1058",
+  "source_findings": 0,
+  "bootstrap_base": "577eb8aadc7deaa7f4b492570dab079df9a0ac60",
+  "bootstrap_before_sha256": "fab87b5ac0c2c0cec71787fe36f6c82d112102660883cce40e10f2a5c877eb9b",
+  "bootstrap_after_sha256": "35954dd1b837865352e339848e0a84c925d52be2b87abcc23886e185f1d19577",
+  "bootstrap_scope": "ONE HubParts keyword display_rest=bundle.market adjacent to existing stats; no schema/P5 lifetime change. This new keyword is pending same integrated review at source adoption, not included in the server-only source review.",
+  "dependencies": {
+    "producer_manifest_sha256": "943ff761685c3752c7eae725c997c5e19c528095a9624d3fe20fa5232df9cabb",
+    "portal_head": "16732e66448214042d1fd4c8aad155b402985760",
+    "page_budget_head": "7199ce179dd07f99a7b2a889dd6ae715e57195c7"
+  },
+  "preservation": "Legacy details=False stream and Brain/private suffix held; selected data feed plus all-symbol DISPLAY/UNIVERSE feed, same real bounds and retirement.",
+  "required_runtime": "Actual allowed native UID Core/socket/Hub producer/Portal TLS+pairing+SSE controls, unselected listing invalidation, scalar fitting/correlation, legacy wire, loss/cancel/borrow cleanup; direct tests preparing separately. No Linux/native/default/qualification/phase credit.",
+  "files": {
+    "src/trader/sys/service/server.py": {
+      "bytes": 50771,
+      "sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a"
+    },
+    "server.patch": {
+      "bytes": 12434,
+      "sha256": "9033bc1b69ccfc5beffec7d5df6c4ce6dee98d9bce8d75e39d00489f6f7f2194"
+    },
+    "r3-inputs.json": {
+      "bytes": 1102,
+      "sha256": "03b614d9845cd02f31b11f9f51f4b92912af8cc44637c13c5eedd64a94648737"
+    },
+    "independent-review.json": {
+      "bytes": 4854,
+      "sha256": "e2652be9ff6a71a59f0b0f37ed13e458ba48525a68380788ab915694b82b1058"
+    },
+    "prior-r2-source.py": {
+      "bytes": 50717,
+      "sha256": "7462879a7f0cec060aa9bef6e6ad12b2108f16fa9bda25a9b7e12ca75bf32ba0"
+    },
+    "prior-r2-review.json": {
+      "bytes": 6122,
+      "sha256": "6524af7f73d9956453e699acb0d3a04d0ea0259232a08332062ea70db9edc348"
+    },
+    "bootstrap-display-rest.patch": {
+      "bytes": 450,
+      "sha256": "df4a1206dcd647c2d29309e0e0d52247e8f5014baed68e37a014fdfacf7f4ecb"
+    },
+    "static-first/mypy.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "static-first/mypy.stdout.txt": {
+      "bytes": 44,
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "static-first/results.json": {
+      "bytes": 510,
+      "sha256": "a0989ef45c5d93a2956d6b7c0c1017c80fb467a23f957ff2332bdc2e38551f66"
+    },
+    "static-first/ruff-check.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "static-first/ruff-check.stdout.txt": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "static-first/ruff-format.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "static-first/ruff-format.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

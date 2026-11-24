@@ -1,0 +1,21 @@
+{
+  "label": "MUT-P6-JOURNAL-DEADLINE-B",
+  "head": "25a627652eef593733e65aee5f70bfa5e4da35e6",
+  "remote_ref": "origin/codex/mut-p6-journal-abort-01a20b61-never-merge",
+  "patch_sha256": "a150d38598521d406a9f6c12ced44c3fb000402990cfbae4e3ab74bdb3f5e636",
+  "original_test_head": "c4e88a3f0a3bd029b1b2725388613bdc55d39c7c",
+  "selector": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_verified_row_frontier",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\MUT-P6-JOURNAL-DEADLINE-B",
+  "diagnostic_only": true,
+  "terminal": true,
+  "outcomes": {
+    "failed": 2
+  },
+  "first_failure": "tests/unit/brain/test_admin_accounts.py:1343 assert observed == [journal.replay()[0]]",
+  "semantic_result": "Both actual exception objects are raised and identity assertion passes; without real per-row abort calls the scan observes13 rows instead of1. Both genuine error-family cases kill the mutant at the retained deadline frontier.",
+  "raw_stdout_sha256": "cb2063409ea6799bc58d9c88143da45e77d12e98df9e4f61ba4a37ba611c94a1",
+  "failure_fingerprints": {
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_verified_row_frontier[ValueError]": "fd022a06113475153cde2947ff2e37c0373fcccced375ab682e2f02285cea5ad",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_verified_row_frontier[RuntimeRefusedError]": "fd022a06113475153cde2947ff2e37c0373fcccced375ab682e2f02285cea5ad"
+  }
+}

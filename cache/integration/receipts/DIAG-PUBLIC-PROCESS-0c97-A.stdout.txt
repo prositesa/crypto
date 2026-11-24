@@ -1,0 +1,98 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_owned_subprocess.py tests/unit/scaffold/test_public_market_startup.py tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+................Timeout (0:02:00)!
+Thread 0x000075fb06b066c0 [Thread-2 (read_] (most recent call first):
+  File "/work/tests/unit/scaffold/test_public_market_startup.py", line 200 in read_events
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000075fb0b362380 [python] (most recent call first):
+  File "/work/tests/unit/scaffold/test_public_market_startup.py", line 305 in stop
+  File "/work/tests/unit/scaffold/test_public_market_startup.py", line 317 in close
+  File "/work/tests/unit/scaffold/test_public_market_startup.py", line 342 in workers
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/fixtures.py", line 1014 in _teardown_yield_fixture
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/fixtures.py", line 1156 in finish
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 568 in teardown_exact
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 199 in pytest_runtest_teardown
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 144 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+E..............                                          [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_one_worker_failure_retries_without_stopping_other_actual_workers _
+
+tmp_path = PosixPath('/scratch/basetemp/test_one_worker_failure_retrie0')
+
+    @pytest.fixture
+    def workers(tmp_path: Path) -> Iterator[Workers]:
+        assert os.getuid() == 1000  # Official Linux gate's actual unprivileged process identity.
+        rig = Workers(tmp_path)
+        try:
+            yield rig
+        finally:
+>           rig.close()
+
+tests/unit/scaffold/test_public_market_startup.py:342: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_public_market_startup.py:317: in close
+    self.stop()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x75fb0731ee90>
+
+    def stop(self) -> None:
+        # PID descriptors bind actual processes, including detached launcher candidates.
+        # Never infer ownership from pgrep or signal a PID record after it is reused.
+        with self.condition:
+            self.stopping = True
+        for descriptor in self.descriptors():
+            with contextlib.suppress(ProcessLookupError):
+                signal.pidfd_send_signal(descriptor, signal.SIGTERM)
+        overdue = []
+        for descriptor in self.descriptors():
+            readable, _, _ = select.select([descriptor], [], [], WAIT_S)
+            if not readable:
+                with contextlib.suppress(ProcessLookupError):
+                    signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+                assert select.select([descriptor], [], [], WAIT_S)[0]
+                overdue.append(descriptor)
+        for process in self.processes:
+            process.communicate(timeout=WAIT_S)
+>       assert not overdue, f"owned startup supervisors exceeded functional stop wait: {overdue}"
+E       AssertionError: owned startup supervisors exceeded functional stop wait: [16, 18, 17, 19]
+E       assert not [16, 18, 17, 19]
+
+tests/unit/scaffold/test_public_market_startup.py:313: AssertionError
+=========================== short test summary info ============================
+ERROR tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers
+30 passed, 1 error in 145.14s (0:02:25)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T06:38:42.768342+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 92640, "steps": {"snapshot": {"exit": 0, "seconds": 84.1, "tail": "{\"files\": 2519, \"directories\": 205, \"skipped\": 0}", "files": 2519, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 146.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "passed": 30}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers", "kind": "error", "fingerprint": "ae0dfee23e31725155d17d2de0c977ca57d0d6e13989b8958ccef51970152206", "lines": ["E       AssertionError: owned startup supervisors exceeded functional stop wait: [16, 18, 17, 19]", "E       assert not [16, 18, 17, 19]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - error: tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers
+RED DIAG-PUBLIC-PROCESS-0c97-A: pytest-A: 2 finding(s)

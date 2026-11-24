@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-PUBLIC-SEED-TRANSPORT-db4",
+ "label": "DIAG-PUBLIC-SEED-TRANSPORT-db4",
+ "command": [
+  "scripts/linux_gate.py",
+  "run",
+  "--label",
+  "DIAG-PUBLIC-SEED-TRANSPORT-db4",
+  "--",
+  "python",
+  "-I",
+  "/work/scripts/public_market_history.py",
+  "check-plan",
+  "--inventory",
+  "/src/.cache/seed-transport-inputs/inventory.json",
+  "--initial-plan",
+  "/src/.cache/seed-transport-inputs/plan.json"
+ ],
+ "before": {
+  "utc": "2026-11-24T06:39:28Z",
+  "head": "db4d48172adea5fafade6759c9444dd6ffac853c",
+  "tree": "39417421862b9ed5abf4aaec7333220d42deb261",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "a2c61616ddc8e65860ae649d9403a536da774341a27900cf98b6e72ed45012c1"
+ },
+ "after": {
+  "utc": "2026-11-24T06:41:05Z",
+  "head": "db4d48172adea5fafade6759c9444dd6ffac853c",
+  "tree": "39417421862b9ed5abf4aaec7333220d42deb261",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "a2c61616ddc8e65860ae649d9403a536da774341a27900cf98b6e72ed45012c1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-PUBLIC-SEED-TRANSPORT-db4: run"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 538288
+}

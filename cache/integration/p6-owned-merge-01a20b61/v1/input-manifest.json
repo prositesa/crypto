@@ -1,0 +1,157 @@
+{
+  "status": "CACHE_ONLY_INPUT_SNAPSHOT_NO_ADOPTION_RUNTIME_OR_REVIEW",
+  "groups": {
+    "canary-version": {
+      "merge_base_commits": [
+        "d9e4644fa7f29c8724fede2acc3dec10de14e74c",
+        "b62afc03e87f007cdabf5327ecd007b970332591"
+      ],
+      "effective_base": "Actual recursive merge-tree stage1 blob per path",
+      "ours": "ab10e9b20e18c95ef0544f9dfc33eb60fcac7001",
+      "theirs": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+      "merge_tree": "126edfa3be9769670245870d5d86a6d6a80c287b",
+      "files": {
+        "src/trader/sys/service/brain_current_status.py": {
+          "base": {
+            "ref": "ACTUAL_MERGE_TREE_EFFECTIVE_STAGE1_BLOB",
+            "blob": "baa25288fa99ff55716e1b1a9f5021133f7f6d8c",
+            "bytes": 14208,
+            "sha256": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+            "snapshot": "inputs/canary-version/base/src/trader/sys/service/brain_current_status.py"
+          },
+          "ours": {
+            "ref": "ab10e9b20e18c95ef0544f9dfc33eb60fcac7001",
+            "blob": "4f2a31a9c54cdac1580a725e63e75b55f5135e57",
+            "bytes": 11316,
+            "sha256": "4bde92fe5a20c22df23a0b8eb704f593c45a869eeba20e966dbaa3e215d6c67a",
+            "snapshot": "inputs/canary-version/ours/src/trader/sys/service/brain_current_status.py"
+          },
+          "theirs": {
+            "ref": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+            "blob": "1e323851d5f38c6e4a6993e98b4353be60074695",
+            "bytes": 17813,
+            "sha256": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+            "snapshot": "inputs/canary-version/theirs/src/trader/sys/service/brain_current_status.py"
+          },
+          "merge": {
+            "ref": "126edfa3be9769670245870d5d86a6d6a80c287b",
+            "blob": "2c6de82a77c33bee091ccbfd0dc0338b30fc5324",
+            "bytes": 17779,
+            "sha256": "382ae86bb0aefd4121d638bab33d2aa35106bedfdc7a3aa2bb3a98aacc101fa5",
+            "snapshot": "inputs/canary-version/merge/src/trader/sys/service/brain_current_status.py"
+          }
+        },
+        "src/trader/sys/service/brain_status_current.py": {
+          "base": {
+            "ref": "ACTUAL_MERGE_TREE_EFFECTIVE_STAGE1_BLOB",
+            "blob": "de6f4ea18fc4dd3033026e7c6616c64e3915c7d1",
+            "bytes": 19373,
+            "sha256": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+            "snapshot": "inputs/canary-version/base/src/trader/sys/service/brain_status_current.py"
+          },
+          "ours": {
+            "ref": "ab10e9b20e18c95ef0544f9dfc33eb60fcac7001",
+            "blob": "7fb173ab303d970b657bde14a3c2a52321a4ac18",
+            "bytes": 18418,
+            "sha256": "4a9b333631312658ced8f9c853365edcfbf40e5a903ece7e79b0ae9a31fcd8d7",
+            "snapshot": "inputs/canary-version/ours/src/trader/sys/service/brain_status_current.py"
+          },
+          "theirs": {
+            "ref": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+            "blob": "ac755ae39522a3601652e628a32e1a743159f4aa",
+            "bytes": 23131,
+            "sha256": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+            "snapshot": "inputs/canary-version/theirs/src/trader/sys/service/brain_status_current.py"
+          },
+          "merge": {
+            "ref": "126edfa3be9769670245870d5d86a6d6a80c287b",
+            "blob": "303ec7930309ea4ba4e632c5b14e70d8dd6e8e30",
+            "bytes": 22515,
+            "sha256": "de1bf8587a2ce282117a91629744f625ec8a472d6eb7f4688b9a9495846fe0b8",
+            "snapshot": "inputs/canary-version/merge/src/trader/sys/service/brain_status_current.py"
+          }
+        }
+      }
+    },
+    "portal-version": {
+      "merge_base_commits": [
+        "d9e4644fa7f29c8724fede2acc3dec10de14e74c",
+        "b62afc03e87f007cdabf5327ecd007b970332591",
+        "0ab339ba4d9a53ee76cf169a3335ffa4a4b1c120"
+      ],
+      "effective_base": "Actual recursive merge-tree stage1 blob per path",
+      "ours": "16732e66448214042d1fd4c8aad155b402985760",
+      "theirs": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+      "merge_tree": "6d7f575d2c190c9d265d989a021b855ef29a1c06",
+      "files": {
+        "tests/architecture/rules/scope_portal.py": {
+          "base": {
+            "ref": "ACTUAL_MERGE_TREE_EFFECTIVE_STAGE1_BLOB",
+            "blob": "1cf7b1ed20cf08a0565943600cf49462da920234",
+            "bytes": 6298,
+            "sha256": "ec709505892d59e837a28149e8ea645e084271416d58ebf7ca3befb2f0b3287e",
+            "snapshot": "inputs/portal-version/base/tests/architecture/rules/scope_portal.py"
+          },
+          "ours": {
+            "ref": "16732e66448214042d1fd4c8aad155b402985760",
+            "blob": "ad9c23e8e59e7a40a74fbf974c89d28c3a202e15",
+            "bytes": 10204,
+            "sha256": "415a6806171582cdbacc8424472128ed146f34d0b3bcee918b315d2056d14616",
+            "snapshot": "inputs/portal-version/ours/tests/architecture/rules/scope_portal.py"
+          },
+          "theirs": {
+            "ref": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+            "blob": "dddd1d97f8df9db3afa57fab1dc67ea490ddfecb",
+            "bytes": 4595,
+            "sha256": "7952093f5fb30894d7262eae41b856b037c1388ecd9fb2166ffbc1d4ad44fb3b",
+            "snapshot": "inputs/portal-version/theirs/tests/architecture/rules/scope_portal.py"
+          },
+          "merge": {
+            "ref": "6d7f575d2c190c9d265d989a021b855ef29a1c06",
+            "blob": "b0750eacc4825ef88dbbec2853b3082fba0ab1ae",
+            "bytes": 10558,
+            "sha256": "20fdd3e4f84a80af53f7b53621b135d680696534082978ee110a63b1a551b52c",
+            "snapshot": "inputs/portal-version/merge/tests/architecture/rules/scope_portal.py"
+          }
+        },
+        "tests/unit/dash/test_core.py": {
+          "base": {
+            "ref": "ACTUAL_MERGE_TREE_EFFECTIVE_STAGE1_BLOB",
+            "blob": "e2acefa5165cff0a795d13002401f8ae510f8eb5",
+            "bytes": 26521,
+            "sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+            "snapshot": "inputs/portal-version/base/tests/unit/dash/test_core.py"
+          },
+          "ours": {
+            "ref": "16732e66448214042d1fd4c8aad155b402985760",
+            "blob": "59e361c9a62affca76905bff3780bf3618d5ad18",
+            "bytes": 16763,
+            "sha256": "f5afd7cafcbb28de4e61d79b6500c265729e9075150bde5d7e99b99cc2018c86",
+            "snapshot": "inputs/portal-version/ours/tests/unit/dash/test_core.py"
+          },
+          "theirs": {
+            "ref": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+            "blob": "d1619eefd6f43c1daa52d175b06494fb180c98c3",
+            "bytes": 26737,
+            "sha256": "2228b53edec4c5979b1a46dda8af3cbc12f7f69c7180e99dc5728c347ab99bb0",
+            "snapshot": "inputs/portal-version/theirs/tests/unit/dash/test_core.py"
+          },
+          "merge": {
+            "ref": "6d7f575d2c190c9d265d989a021b855ef29a1c06",
+            "blob": "1089b3fca6de4abd3cf9b389e008f8d51641ee53",
+            "bytes": 25742,
+            "sha256": "3a504aec2631f9110fad70a560b77fb6e1a0724169fdcd001561f63f75da7e15",
+            "snapshot": "inputs/portal-version/merge/tests/unit/dash/test_core.py"
+          }
+        }
+      }
+    }
+  },
+  "held": [
+    "tests/architecture/test_tripwires.py",
+    "all P5 owned source",
+    "tracked docs"
+  ],
+  "windows_product_tests_run": false,
+  "first_preparation_refusal": "prepare_inputs.py assumed one merge-base file; actual criss-cross first ancestor d9e4644 does not contain brain_current_status.py. No input/source writes occurred before refusal; original workflow retained. Use actual effective stage1 blobs below."
+}

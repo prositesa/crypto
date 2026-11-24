@@ -1,0 +1,14 @@
+diff --git a/src/trader/agent/brain/accounts.py b/src/trader/agent/brain/accounts.py
+index d239153b95..4b3f9a4438 100644
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -197,9 +197,7 @@ def _checked_rows[T](rows: Iterable[T], abort: Callable[[], None] | None) -> Ite
+ 
+ def _aborting_rows[T](rows: Iterable[T], abort: Callable[[], None]) -> Iterator[T]:
+     for row in rows:
+-        abort()
+         yield row
+-        abort()
+ 
+ 
+ def _retry_native_prefix(

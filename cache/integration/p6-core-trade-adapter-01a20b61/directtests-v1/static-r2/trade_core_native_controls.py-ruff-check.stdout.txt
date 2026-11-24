@@ -1,0 +1,10 @@
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\service\trade_core_native_controls.py:636:11
+    |
+636 | async def blocked_native_writer_stops_pulling_and_retires(
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+637 |     tmp_path: Path, *, native: bool = False
+638 | ) -> None:
+    |
+
+Found 1 error.

@@ -1,0 +1,26 @@
+All checks passed!
+os-mkdir: `os.mkdir()` should be replaced by `Path.mkdir()`
+  --> tests\unit\scaffold\test_owned_subprocess.py:71:5
+   |
+69 |     command = [sys.executable, "-I", "-X", "utf8", "-c", program, "وسيط"]
+70 |     directory = tmp_path / "مسار"
+71 |     os.mkdir(str(directory).encode("utf-8"))
+   |     ^^^^^^^^
+72 |     result = owned.run_owned(
+73 |         command, cwd=directory, env={**os.environ, "OWNED_SUBPROCESS_VALUE": "قيمة"}
+   |
+help: Replace with `Path(...).mkdir()`
+
+Found 1 error.
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\scaffold\test_public_market_startup.py:271:20
+    |
+269 |             try:
+270 |                 self.stop()
+271 |             except BaseException as cleanup:
+    |                    ^^^^^^^^^^^^^
+272 |                 raise BaseExceptionGroup(
+273 |                     "request and delegated cleanup failed", [original, cleanup]
+    |
+
+Found 3 errors (2 fixed, 1 remaining).

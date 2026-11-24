@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-closure-01a20b61",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P6-JOURNAL-AB10-B",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 225620,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P6-JOURNAL-AB10-B\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P6-JOURNAL-AB10-B.json",
  "before": {
   "utc": "2026-11-24T06:24:24Z",
   "head": "ab10e9b20e18c95ef0544f9dfc33eb60fcac7001",
@@ -46,5 +46,16 @@
   "tests/unit/service"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-24T06:44:37Z",
+  "head": "ab10e9b20e18c95ef0544f9dfc33eb60fcac7001",
+  "tree": "f8ac8f69167a28787401ed6b3a12e9574e4be1cf",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2554,
+  "tracked_index_sha256": "217b63647128b74419942328974f7e67d4011449387e73c86fb83cc9352e092d"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

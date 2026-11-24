@@ -1,0 +1,278 @@
+{
+  "status": "CACHE_ONLY_RESOLVED_SOURCE_STATIC_PENDING_REVIEW_AND_RUNTIME_UNRUN",
+  "input_manifest_sha256": "093a4fe317e4ae0b8a2dd569c9f510df75b649e444b1585a0fa3da1b502b615b",
+  "files": {
+    "src/trader/sys/service/brain_current_status.py": {
+      "group": "canary-version",
+      "reason": "Keep VERSION NativeHistory constructor/actual ownership, qualified transition/consume/check_operation/attempt-key behavior. Keep CANARY removal of defining-code/instance-delegate authentication; no _DEFINITIONS helpers or census. Five-owner tuple retained in actual binding and prune paths.",
+      "sha256": "0b940016821d9d5d7a0c75c88f146e08393b5521b7692ef0fb03f167204d226d",
+      "bytes": 14595,
+      "inputs": {
+        "base": {
+          "ref": "ACTUAL_MERGE_TREE_EFFECTIVE_STAGE1_BLOB",
+          "blob": "baa25288fa99ff55716e1b1a9f5021133f7f6d8c",
+          "bytes": 14208,
+          "sha256": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+          "snapshot": "inputs/canary-version/base/src/trader/sys/service/brain_current_status.py"
+        },
+        "ours": {
+          "ref": "ab10e9b20e18c95ef0544f9dfc33eb60fcac7001",
+          "blob": "4f2a31a9c54cdac1580a725e63e75b55f5135e57",
+          "bytes": 11316,
+          "sha256": "4bde92fe5a20c22df23a0b8eb704f593c45a869eeba20e966dbaa3e215d6c67a",
+          "snapshot": "inputs/canary-version/ours/src/trader/sys/service/brain_current_status.py"
+        },
+        "theirs": {
+          "ref": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+          "blob": "1e323851d5f38c6e4a6993e98b4353be60074695",
+          "bytes": 17813,
+          "sha256": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+          "snapshot": "inputs/canary-version/theirs/src/trader/sys/service/brain_current_status.py"
+        },
+        "merge": {
+          "ref": "126edfa3be9769670245870d5d86a6d6a80c287b",
+          "blob": "2c6de82a77c33bee091ccbfd0dc0338b30fc5324",
+          "bytes": 17779,
+          "sha256": "382ae86bb0aefd4121d638bab33d2aa35106bedfdc7a3aa2bb3a98aacc101fa5",
+          "snapshot": "inputs/canary-version/merge/src/trader/sys/service/brain_current_status.py"
+        }
+      },
+      "patches": {
+        "ours": {
+          "path": "patches/ours/src/trader/sys/service/brain_current_status.py.patch",
+          "sha256": "c5f24336078287405f70fbf42de6527c01250beb7d2fb689c548c8bfddd4610e",
+          "bytes": 9696
+        },
+        "theirs": {
+          "path": "patches/theirs/src/trader/sys/service/brain_current_status.py.patch",
+          "sha256": "cf07ac94a038baa3aed5d5422738329a38a816d2e32588dcdb6ac3c801269eeb",
+          "bytes": 5432
+        },
+        "merge": {
+          "path": "patches/merge/src/trader/sys/service/brain_current_status.py.patch",
+          "sha256": "7eb75fd87cb4e12bf55592dd056296333f16273bf6e9f5175ccf9d2e59e8acba",
+          "bytes": 5004
+        }
+      }
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "group": "canary-version",
+      "reason": "Keep VersionStatusSeed/history/transition and real native source-transition, stable installation, pending/consumed operation checks. Startup and VERSION seeds revalidate against current observation, not a cancelled issued-seed registry. Keep actual bound intent registry because it owns current exchange/completion lifetime.",
+      "sha256": "4ded7b0df6e3c57e1059bdb242784433df9ce15c722ee3e5c57b81da41d8cecd",
+      "bytes": 22017,
+      "inputs": {
+        "base": {
+          "ref": "ACTUAL_MERGE_TREE_EFFECTIVE_STAGE1_BLOB",
+          "blob": "de6f4ea18fc4dd3033026e7c6616c64e3915c7d1",
+          "bytes": 19373,
+          "sha256": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+          "snapshot": "inputs/canary-version/base/src/trader/sys/service/brain_status_current.py"
+        },
+        "ours": {
+          "ref": "ab10e9b20e18c95ef0544f9dfc33eb60fcac7001",
+          "blob": "7fb173ab303d970b657bde14a3c2a52321a4ac18",
+          "bytes": 18418,
+          "sha256": "4a9b333631312658ced8f9c853365edcfbf40e5a903ece7e79b0ae9a31fcd8d7",
+          "snapshot": "inputs/canary-version/ours/src/trader/sys/service/brain_status_current.py"
+        },
+        "theirs": {
+          "ref": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+          "blob": "ac755ae39522a3601652e628a32e1a743159f4aa",
+          "bytes": 23131,
+          "sha256": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+          "snapshot": "inputs/canary-version/theirs/src/trader/sys/service/brain_status_current.py"
+        },
+        "merge": {
+          "ref": "126edfa3be9769670245870d5d86a6d6a80c287b",
+          "blob": "303ec7930309ea4ba4e632c5b14e70d8dd6e8e30",
+          "bytes": 22515,
+          "sha256": "de1bf8587a2ce282117a91629744f625ec8a472d6eb7f4688b9a9495846fe0b8",
+          "snapshot": "inputs/canary-version/merge/src/trader/sys/service/brain_status_current.py"
+        }
+      },
+      "patches": {
+        "ours": {
+          "path": "patches/ours/src/trader/sys/service/brain_status_current.py.patch",
+          "sha256": "dee13652623e5ab02b01a096f631e6a849c31e29d198debc2a781c2f0ff526a7",
+          "bytes": 6625
+        },
+        "theirs": {
+          "path": "patches/theirs/src/trader/sys/service/brain_status_current.py.patch",
+          "sha256": "b65728b56f09c0fd70973a6585ccfa4cc612dc1d9d40dfa7dfbd53eda9b862b0",
+          "bytes": 9041
+        },
+        "merge": {
+          "path": "patches/merge/src/trader/sys/service/brain_status_current.py.patch",
+          "sha256": "3e76410aa93b667c7b3dff80af41d437958717cd32a20f462f76d869b6821998",
+          "bytes": 1898
+        }
+      }
+    },
+    "tests/architecture/rules/scope_portal.py": {
+      "group": "portal-version",
+      "reason": "Actual diff shows VERSION has no new grant/behavior to retain: it only removes current Portal grants and reverts prose to its older private-read-only scope. Preserve actual Portal five closed native callsites, ASGI/disable, TLS listener and paired SSE grants with their existing exact contexts; shared tripwire adoption stays separate.",
+      "sha256": "415a6806171582cdbacc8424472128ed146f34d0b3bcee918b315d2056d14616",
+      "bytes": 10204,
+      "inputs": {
+        "base": {
+          "ref": "ACTUAL_MERGE_TREE_EFFECTIVE_STAGE1_BLOB",
+          "blob": "1cf7b1ed20cf08a0565943600cf49462da920234",
+          "bytes": 6298,
+          "sha256": "ec709505892d59e837a28149e8ea645e084271416d58ebf7ca3befb2f0b3287e",
+          "snapshot": "inputs/portal-version/base/tests/architecture/rules/scope_portal.py"
+        },
+        "ours": {
+          "ref": "16732e66448214042d1fd4c8aad155b402985760",
+          "blob": "ad9c23e8e59e7a40a74fbf974c89d28c3a202e15",
+          "bytes": 10204,
+          "sha256": "415a6806171582cdbacc8424472128ed146f34d0b3bcee918b315d2056d14616",
+          "snapshot": "inputs/portal-version/ours/tests/architecture/rules/scope_portal.py"
+        },
+        "theirs": {
+          "ref": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+          "blob": "dddd1d97f8df9db3afa57fab1dc67ea490ddfecb",
+          "bytes": 4595,
+          "sha256": "7952093f5fb30894d7262eae41b856b037c1388ecd9fb2166ffbc1d4ad44fb3b",
+          "snapshot": "inputs/portal-version/theirs/tests/architecture/rules/scope_portal.py"
+        },
+        "merge": {
+          "ref": "6d7f575d2c190c9d265d989a021b855ef29a1c06",
+          "blob": "b0750eacc4825ef88dbbec2853b3082fba0ab1ae",
+          "bytes": 10558,
+          "sha256": "20fdd3e4f84a80af53f7b53621b135d680696534082978ee110a63b1a551b52c",
+          "snapshot": "inputs/portal-version/merge/tests/architecture/rules/scope_portal.py"
+        }
+      },
+      "patches": {
+        "ours": {
+          "path": "patches/ours/tests/architecture/rules/scope_portal.py.patch",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "theirs": {
+          "path": "patches/theirs/tests/architecture/rules/scope_portal.py.patch",
+          "sha256": "88fd169ba36b8e534f9543015ebc62dd1dc1de0ef7d45d2a7ff989559338bbb8",
+          "bytes": 7157
+        },
+        "merge": {
+          "path": "patches/merge/tests/architecture/rules/scope_portal.py.patch",
+          "sha256": "e64eedd545628ca664ae89b311984c3a69777dc611f4fc657cfa752a01ce2b4c",
+          "bytes": 1281
+        }
+      }
+    },
+    "tests/unit/dash/test_core.py": {
+      "group": "portal-version",
+      "reason": "Actual VERSION-only test additions exercise cancelled defining-origin/code/module/instance-shadow substitutions. Their helper functions serve only those donor tests; no genuine independent behavior is lost. Portal source already preserves actual owner-binding, native peer/path/FD, stale/cross-scope, correlation/frame, cancellation and cleanup-primary tests. Keep Portal exact bytes and its existing constant control; no donor resurrection.",
+      "sha256": "f5afd7cafcbb28de4e61d79b6500c265729e9075150bde5d7e99b99cc2018c86",
+      "bytes": 16763,
+      "inputs": {
+        "base": {
+          "ref": "ACTUAL_MERGE_TREE_EFFECTIVE_STAGE1_BLOB",
+          "blob": "e2acefa5165cff0a795d13002401f8ae510f8eb5",
+          "bytes": 26521,
+          "sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+          "snapshot": "inputs/portal-version/base/tests/unit/dash/test_core.py"
+        },
+        "ours": {
+          "ref": "16732e66448214042d1fd4c8aad155b402985760",
+          "blob": "59e361c9a62affca76905bff3780bf3618d5ad18",
+          "bytes": 16763,
+          "sha256": "f5afd7cafcbb28de4e61d79b6500c265729e9075150bde5d7e99b99cc2018c86",
+          "snapshot": "inputs/portal-version/ours/tests/unit/dash/test_core.py"
+        },
+        "theirs": {
+          "ref": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+          "blob": "d1619eefd6f43c1daa52d175b06494fb180c98c3",
+          "bytes": 26737,
+          "sha256": "2228b53edec4c5979b1a46dda8af3cbc12f7f69c7180e99dc5728c347ab99bb0",
+          "snapshot": "inputs/portal-version/theirs/tests/unit/dash/test_core.py"
+        },
+        "merge": {
+          "ref": "6d7f575d2c190c9d265d989a021b855ef29a1c06",
+          "blob": "1089b3fca6de4abd3cf9b389e008f8d51641ee53",
+          "bytes": 25742,
+          "sha256": "3a504aec2631f9110fad70a560b77fb6e1a0724169fdcd001561f63f75da7e15",
+          "snapshot": "inputs/portal-version/merge/tests/unit/dash/test_core.py"
+        }
+      },
+      "patches": {
+        "ours": {
+          "path": "patches/ours/tests/unit/dash/test_core.py.patch",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "theirs": {
+          "path": "patches/theirs/tests/unit/dash/test_core.py.patch",
+          "sha256": "924b22a003964d0137585bd8840c2e73d3a3a03f6778dd24f7ed652e64eb23be",
+          "bytes": 12293
+        },
+        "merge": {
+          "path": "patches/merge/tests/unit/dash/test_core.py.patch",
+          "sha256": "5ca3c3266ffcc0740efecae51470c1c5f287883c52512edc255102a9adfccdb8",
+          "bytes": 9378
+        }
+      }
+    }
+  },
+  "donor_retirement_inventory": [
+    {
+      "name": "test_original_projection_source_substitution_never_runs_and_restores_healthy",
+      "line": 158,
+      "class": "CANCELLED_OWN_CODE_DONOR_TEST"
+    },
+    {
+      "name": "_portal_observation",
+      "line": 462,
+      "class": "HELPER_USED_ONLY_BY_CANCELLED_DONOR_TESTS"
+    },
+    {
+      "name": "test_all_captured_instance_delegates_refuse_before_foreign_call_and_restore_native_read",
+      "line": 477,
+      "class": "CANCELLED_OWN_CODE_DONOR_TEST"
+    },
+    {
+      "name": "_changed_field",
+      "line": 512,
+      "class": "HELPER_USED_ONLY_BY_CANCELLED_DONOR_TESTS"
+    },
+    {
+      "name": "_changed_field_code",
+      "line": 517,
+      "class": "HELPER_USED_ONLY_BY_CANCELLED_DONOR_TESTS"
+    },
+    {
+      "name": "test_declared_field_code_changed_after_binding_refuses_before_call_and_restores_healthy",
+      "line": 544,
+      "class": "CANCELLED_OWN_CODE_DONOR_TEST"
+    },
+    {
+      "name": "_read_new_bound_admin",
+      "line": 568,
+      "class": "HELPER_USED_ONLY_BY_CANCELLED_DONOR_TESTS"
+    },
+    {
+      "name": "_preconstructor_field_control",
+      "line": 592,
+      "class": "HELPER_USED_ONLY_BY_CANCELLED_DONOR_TESTS"
+    },
+    {
+      "name": "test_declared_origin_rejects_code_changed_before_constructor_and_binding",
+      "line": 631,
+      "class": "CANCELLED_OWN_CODE_DONOR_TEST"
+    },
+    {
+      "name": "test_declared_field_namespace_binding_refuses_before_foreign_call_and_restores_healthy",
+      "line": 655,
+      "class": "CANCELLED_OWN_CODE_DONOR_TEST"
+    }
+  ],
+  "held_remaining": [
+    "Actual ordinary train must retain both branches' docs/history and all user answers; no docs auto-selection supplied",
+    "tests/architecture/test_tripwires.py actual shared delta/conflict remains with Root's released P5 slice; not read or modified here",
+    "P5 source/lease files unchanged",
+    "Full-source union import/static/runtime/gates/native/default integration and independent review remain required"
+  ],
+  "windows_product_tests_run": false,
+  "git_branch_or_tracked_files_changed": false
+}

@@ -1,0 +1,126 @@
+--- a/src/trader/sys/service/brain_current_status.py
++++ b/src/trader/sys/service/brain_current_status.py
+@@ -75,12 +75,7 @@
+         return self._clock
+ 
+     def check_binding(self) -> None:
+-<<<<<<< ab10e9b20e18c95ef0544f9dfc33eb60fcac7001
+-        runtime, files, contexts, producer = self._original
+-=======
+-        _definitions()
+         runtime, files, contexts, producer, history = self._original
+->>>>>>> 2bef18ef11b2427c3e8e84553a976cd298f12029
+         if (
+             type(self) is not CurrentStatusOwner
+             or (
+@@ -102,21 +97,7 @@
+             or runtime._status_contexts is not contexts  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
+         ):
+             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+-<<<<<<< ab10e9b20e18c95ef0544f9dfc33eb60fcac7001
+-=======
+-        for owner, name, source, _code in _DEFINITIONS:
+-            instance = next(
+-                (
+-                    actual
+-                    for actual in (self, runtime, files, contexts, producer, history, self._journal)
+-                    if type(actual) is owner
+-                ),
+-                None,
+-            )
+-            if instance is not None and not _method(instance, name, source):
+-                raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+         NativeHistory.check_binding(history)
+->>>>>>> 2bef18ef11b2427c3e8e84553a976cd298f12029
+         SettingsFile.check(files)
+         policy, models = SettingsFile.preview(files, files.values)
+         if runtime.settings != policy or runtime._models != models:  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
+@@ -291,14 +272,8 @@
+             raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED") from None
+ 
+     def prune_retired(self) -> None:
+-<<<<<<< ab10e9b20e18c95ef0544f9dfc33eb60fcac7001
+         """Check actual resource ownership; no settings/file/Clock IO here."""
+-        runtime, _files, contexts, producer = self._original
+-=======
+-        """Pure ownership/definition checks only; no settings/file/Clock IO here."""
+-        _definitions()
+         runtime, _files, contexts, producer, history = self._original
+->>>>>>> 2bef18ef11b2427c3e8e84553a976cd298f12029
+         if (
+             type(self) is not CurrentStatusOwner
+             or self.runtime is not runtime
+@@ -320,73 +295,3 @@
+         BrainRuntime._revoke_all_current_statuses(self.runtime)  # noqa: SLF001 -- Original collector attempts every row before raising its actual primary.
+         if self.runtime._current_status_exchanges:  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
+             raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
+-<<<<<<< ab10e9b20e18c95ef0544f9dfc33eb60fcac7001
+-=======
+-
+-
+-_DEFINITIONS = tuple(
+-    (owner, name, source, source.__code__)
+-    for owner, names in (
+-        (
+-            CurrentStatusOwner,
+-            (
+-                "__init__",
+-                "check_binding",
+-                "start",
+-                "notify_startup",
+-                "poll",
+-                "_prepare",
+-                "_consume_version",
+-                "check_intent",
+-                "retire_intent",
+-                "check_completed",
+-                "begin_close",
+-                "close",
+-                "prune_retired",
+-            ),
+-        ),
+-        (
+-            BrainRuntime,
+-            (
+-                "bind_current_status_owner",
+-                "current_status_idle",
+-                "admit_current_status",
+-                "runner_session",
+-                "_revoke_all_current_statuses",
+-                "current_status_proof_retained",
+-            ),
+-        ),
+-        (SettingsFile, ("check", "preview")),
+-        (
+-            AccountContextPublisher,
+-            ("publish_current_status", "check_current_status", "retire_current_status"),
+-        ),
+-        (
+-            CoreStatusCurrentProducer,
+-            (
+-                "prepare_startup",
+-                "revalidate_seed",
+-                "bind_startup",
+-                "check_startup_intent",
+-                "check_completed_startup",
+-                "retain_completed_startup",
+-                "current_startup",
+-                "revalidate_startup",
+-                "_owner",
+-                "_startup_selection",
+-                "_observe_startup",
+-                "prepare_version",
+-                "_observe_version",
+-                "_revalidate_version_seed",
+-                "_check_version_intent",
+-                "prune_retired",
+-            ),
+-        ),
+-        (NativeHistory, ("check_binding", "transition", "consume", "check_operation")),
+-        (BrainJournal, ("replay", "append")),
+-    )
+-    for name in names
+-    for source in (getattr_static(owner, name),)
+-    if type(source) is FunctionType
+-)
+->>>>>>> 2bef18ef11b2427c3e8e84553a976cd298f12029

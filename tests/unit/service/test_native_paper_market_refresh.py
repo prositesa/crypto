@@ -4,17 +4,19 @@ from __future__ import annotations
 
 import asyncio
 import faulthandler
-import json
 import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager, suppress
-from dataclasses import asdict
+from decimal import Decimal
+from fractions import Fraction
 from functools import partial
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.risk.input_support import make_reservation
+from tests.unit.risk.support import make_intent
 from tests.unit.service import test_native_paper_economic_currentness as currentness
 from tests.unit.service import test_native_paper_initial_state as initial_cases
 from tests.unit.service import test_native_paper_operating_recovery as recovery_cases
@@ -37,15 +39,29 @@ from trader.sys.service.paper_financial_source import (
     load_native_flat_financial_source,
 )
 from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import EffectKind, OrderState
 from trader_domain.paper_financial import encode_financial, native_paper_projection
 from trader_domain.paper_ports import encode_transition
+from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import native_paper_guard_facts
 from trader_domain.risk_intent import IntentOrigin, RiskBook
-from trader_domain.risk_reservations import reservation_views
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationSpec,
+    apply_fill,
+    empty_ledger,
+    expire,
+    mark_dispatched,
+    reserve,
+    revoke,
+)
 from trader_domain.risk_state import StateStatus
+from trader_domain.venues import VenueId, venue_of
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Iterator
@@ -56,9 +72,8 @@ if TYPE_CHECKING:
     from trader.risk.memory_store import BookSnapshot
     from trader.risk.native_paper import NativePaperMachineSnapshot
     from trader.store.repos.paper import _NativeFlatHistory
-    from trader_domain.paper_financial import PaperFinancialCut, PaperNativeProjection
+    from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
-    from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.risk_reservations import ReservationLedger
 
 initial_inputs = system_cases.initial_inputs
@@ -634,163 +649,6 @@ def test_actual_positive_rtt_market_stack_location_diagnostic(
                 sys.stdout.write(f"PAPER-STACK-UNKNOWN output_error {type(error).__name__}\n")
 
 
-type _UnexposedCutSample = tuple[
-    NativePaperSourceV2, NativePaperMachineSnapshot, PaperNativeProjection, str
-]
-
-
-@contextmanager
-def _original_unexposed_cut_arguments() -> Iterator[list[_UnexposedCutSample]]:
-    """Keep bounded immutable passed DATA; inspect it only after the real case ends."""
-    code = defining_source.NativePaperFinancialSource._check_unexposed_market_source.__code__
-    monitor = sys.monitoring
-    tool = next(i for i in range(6) if monitor.get_tool(i) is None)
-    samples: list[_UnexposedCutSample] = []
-
-    def entered(actual: CodeType, _offset: int) -> None:
-        if actual is code and len(samples) < 16:
-            values = sys._getframe(1).f_locals
-            samples.append(
-                (
-                    cast("NativePaperSourceV2", values["source"]),
-                    cast("NativePaperMachineSnapshot", values["machine"]),
-                    cast("PaperNativeProjection", values["projection"]),
-                    cast("str", values["reason"]),
-                )
-            )
-
-    monitor.use_tool_id(tool, "preprimary-original-unexposed-cut-data")
-    try:
-        monitor.register_callback(tool, monitor.events.PY_START, entered)
-        monitor.set_local_events(tool, code, monitor.events.PY_START)
-        yield samples
-    finally:
-        monitor.set_local_events(tool, code, 0)
-        monitor.register_callback(tool, monitor.events.PY_START, None)
-        monitor.free_tool_id(tool)
-
-
-def _reservation_cut_data(ledger: ReservationLedger) -> dict[str, object]:
-    views = {row.reservation_id: row for row in reservation_views(ledger).views}
-    return {
-        "revision": ledger.revision,
-        "items": [
-            {
-                "id": item.spec.original.reservation_id,
-                "intent": item.spec.original.intent_id,
-                "phase": item.phase.value,
-                "quantity": str(item.spec.original.quantity),
-                "retained_units": str(item.retained_units),
-                "original_margin": str(item.spec.original.margin),
-                "retained_margin": str(views[item.spec.original.reservation_id].margin)
-                if item.spec.original.reservation_id in views
-                else "0",
-                "valid_until_utc_ns": item.spec.original.valid_until_utc_ns,
-                "expired_at_ns": item.expired_at_ns,
-                "binding": None if item.binding is None else asdict(item.binding),
-                "events": len(item.events),
-                "conflicts": len(item.conflicts),
-            }
-            for item in ledger.items
-        ],
-    }
-
-
-def _unexposed_cut_data(sample: _UnexposedCutSample) -> dict[str, object]:
-    source, machine, projection, reason = sample
-    cut = projection.cut
-    pools = []
-    for pool in cut.pools:
-        old_margin = defining_source._reserved_margin(cut.inputs.reservation_ledger, pool)
-        current_margin = defining_source._reserved_margin(projection.reservation_ledger, pool)
-        pools.append(
-            {
-                "segment": pool.segment.value,
-                "asset": pool.asset,
-                "undispatched_margin": str(pool.undispatched_reservation_margin),
-                "old_reserved_margin": str(old_margin),
-                "current_reserved_margin": str(current_margin),
-                "segment_ok": pool.segment.value == "USD_M",
-                "asset_ok": pool.asset == "USDT",
-                "margin_matches_cut": pool.undispatched_reservation_margin == old_margin,
-                "zero_economic_margins": all(
-                    amount == 0
-                    for amount in (
-                        pool.posted_margin,
-                        pool.pending_margin,
-                        pool.isolated_debt,
-                        pool.unrealized_pnl,
-                    )
-                ),
-                "posted_margin": str(pool.posted_margin),
-                "pending_margin": str(pool.pending_margin),
-                "isolated_debt": str(pool.isolated_debt),
-                "unrealized_pnl": str(pool.unrealized_pnl),
-            }
-        )
-    return {
-        "reason": reason,
-        "utc_ns": cut.inputs.utc_ns,
-        "publication_matches": source.risk_publication_id == machine.publication_id,
-        "only_committed_not_dispatched": defining_source._only_committed_not_dispatched(
-            projection.reservation_ledger
-        ),
-        "cut_reservations_still_reserved": defining_source._cut_reservations_still_reserved(
-            cut.inputs.reservation_ledger, projection.reservation_ledger
-        ),
-        "unpublished_scopes": [str(scope) for scope in cut.unpublished_scopes],
-        "flows": len(cut.inputs.flows),
-        "settlements": len(cut.settlements),
-        "contexts": [
-            {"scope": str(state.scope), "count": len(state.contexts)} for state in cut.states
-        ],
-        "positions": sum(len(row.positions) for row in projection.accounts),
-        "working_entries": sum(len(row.working_entries) for row in projection.accounts),
-        "has_engine_exposure": any(
-            engine.quantity != 0 or engine.orders or engine.fills or engine.income
-            for state in cut.states
-            for engine in state.engines
-        ),
-        "engines": [
-            {
-                "key": str(engine.profile.key),
-                "quantity": str(engine.quantity),
-                "orders": len(engine.orders),
-                "fills": len(engine.fills),
-                "income": len(engine.income),
-            }
-            for state in cut.states
-            for engine in state.engines
-        ],
-        "pools": pools,
-        "old_ledger": _reservation_cut_data(cut.inputs.reservation_ledger),
-        "current_ledger": _reservation_cut_data(projection.reservation_ledger),
-    }
-
-
-def test_actual_preprimary_market_original_failure_cut_diagnostic(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    samples: list[_UnexposedCutSample] = []
-    try:
-        with _original_unexposed_cut_arguments() as samples:
-            test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
-                initial_inputs, monkeypatch
-            )
-    finally:
-        original = sys.exception()
-        try:
-            assert samples, "original unexposed-cut observation was not reached"
-            report = [_unexposed_cut_data(sample) for sample in samples]
-            payload = json.dumps(report, default=str)
-            assert len(payload.encode("utf-8")) <= 131_072, "original cut report exceeds bound"
-            sys.stdout.write("PREPRIMARY-CUT-DATA " + payload + "\n")
-        except Exception as error:
-            if original is None:
-                raise
-            original.add_note("PREPRIMARY-CUT-DIAGNOSTIC-FAILED:" + repr(error))
-
-
 @asynccontextmanager
 async def _actual_never_primary_flat(
     inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
@@ -1016,6 +874,94 @@ def test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispat
             )
 
     asyncio.run(scenario())
+
+
+def _pure_recheck_ledgers(case: str) -> tuple[ReservationLedger, ReservationLedger]:
+    """Original reservation math only; no Root, receipt, actor or publication substitute."""
+    original = ReservationSpec(
+        make_reservation(reservation_id="prior", valid_until_utc_ns=200),
+        RiskScope.of_venue(VenueId.BINANCE),
+    )
+    cut = reserve(empty_ledger(RiskBook.PAPER), original).ledger
+    retired = (
+        expire(cut, 200).ledger if case == "natural-expiry" else revoke(cut, "prior", 100).ledger
+    )
+    if case == "no-replacement":
+        return cut, retired
+    fields: dict[str, object] = {"reservation_id": "replacement", "valid_until_utc_ns": 400}
+    variations: dict[str, dict[str, object]] = {
+        "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+        "different-scope": {"venue": ContractVenue.BYBIT_LINEAR},
+        "different-key": {"symbol": "ETHUSDT"},
+        "different-asset": {"margin_asset": "USDC"},
+        "different-quantity": {"quantity": Decimal("0.040")},
+        "different-entry": {"entry_price": Decimal(82761)},
+        "different-stop": {"stop_price": Decimal(81500)},
+        "different-margin": {"margin": Decimal("1242.4")},
+    }
+    fields.update(variations.get(case, {}))
+    raw = make_reservation(**fields)
+    replacement = ReservationSpec(raw, RiskScope.of_venue(venue_of(raw.venue)))
+    current = reserve(retired, replacement).ledger
+    if case == "removed-original":
+        current = reserve(empty_ledger(RiskBook.PAPER), replacement).ledger
+    if case in {"bound", "consumed"}:
+        binding = OrderBinding(raw.book, raw.key, raw.trade_ref, "replacement-order")
+        sent = ReservationEvent(ReservationEventKind.DISPATCH, "send", binding, None, "a" * 64)
+        current = mark_dispatched(current, raw.reservation_id, sent).ledger
+        if case == "consumed":
+            fill = ReservationEvent(
+                ReservationEventKind.FILL, "fill", binding, Fraction(raw.quantity), "b" * 64
+            )
+            current = apply_fill(current, raw.reservation_id, fill).ledger
+    if case == "conflict":
+        fields["margin"] = Decimal("1242.4")
+        conflict = ReservationSpec(make_reservation(**fields), replacement.scope)
+        current = reserve(current, conflict).ledger
+    if case == "unrelated-change":
+        extra = ReservationSpec(make_reservation(reservation_id="extra"), original.scope)
+        current = reserve(current, extra).ledger
+    return cut, current
+
+
+def test_conserving_presend_recheck_data_needs_the_original_committed_association() -> None:
+    cut, current = _pure_recheck_ledgers("conserving")
+    before = (cut, current)
+    assert not defining_source._cut_reservations_still_reserved(cut, current)
+    pair = defining_source._conserving_recheck_items(cut, current)
+    assert pair is not None
+    assert pair[0].spec.original.reservation_id == "prior"
+    assert pair[1].expired_at_ns == 100
+    assert pair[2].spec.original.reservation_id == "replacement"
+    assert not defining_source._one_committed_presend_recheck(cut, current, {})
+    assert (cut, current) == before
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "natural-expiry",
+        "no-replacement",
+        "different-intent",
+        "different-scope",
+        "different-key",
+        "different-asset",
+        "different-quantity",
+        "different-entry",
+        "different-stop",
+        "different-margin",
+        "bound",
+        "consumed",
+        "conflict",
+        "removed-original",
+        "unrelated-change",
+    ],
+)
+def test_presend_recheck_financial_boundary_refuses_nonconserving_changes(case: str) -> None:
+    cut, current = _pure_recheck_ledgers(case)
+    before = (cut, current)
+    assert defining_source._conserving_recheck_items(cut, current) is None
+    assert (cut, current) == before
 
 
 class _FlatMarketRollbackError(Exception):

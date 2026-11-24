@@ -195,3 +195,27 @@ restart/recovery and rollback remain required. The original5/6 acceptance order,
 full phase gates, integrated final review, verified exact-head merge/release/deploy
 and user-only RouterOS/account/LIVE acts are unchanged. An unmet row stays explicit
 in HANDOFF and the phase report.
+
+## Measured continuation, 2026-11-24
+
+Fixture notes e0c1 are adopted: exact-source affected x86B1598/A133 GREEN,
+archives1c0e04a8/b8634044, review4ed8c122 bounded fixture/pin extension, clean
+owned freezes removed. Native55 itself is not accepted; original81dd uncertainty
+still holds test2. The new bf5 disposition4 review is CLOSED0, but R1 required
+A measured45PASS/2FAIL0.29s at the actual official interpreter contract. The
+one-line CACHE transport patch7b1c31e6 changes only outer python3 to original
+fixed python3.14, preserving complete native code and original80573/8bcc input
+bindings. Its source and bounded tool policy update require P6 adoption/review
+and exact official affected qualification before fresh census/Root ACK/retire.
+Original pre-gate REDc0f025fe and runtime RED77d8f516 stay retained.
+
+IMAGE mode adf1 is adopted/reviewed, causal2 GREEN and official A2 GREENa36ba165;
+affected B remains running with measured architecture failures. The cold-risk
+observer proposal58494e28 removes cancelled own-code/source-equivalence guards
+while retaining actual monitoring and every no-credential assertion; it does not
+repair the other architecture failures or touch P5 financial source. Original
+physical-channel6 plus approved-vendor6 extension9fb6dadd are source proposals,
+not physical acceptance. Actual canonical approved gzip was materialized once on
+Linux4177 (archive2a80a8ee, RESULT3d00b001), no vendor execution or installation.
+Original43-path activation/TLS packet2cf18615 is delivered to P6 for contextual
+adoption; all actual source/default/Root/SF1/TLS/acceptance obligations remain.

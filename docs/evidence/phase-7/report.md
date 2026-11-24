@@ -58,8 +58,11 @@ terminated INFRA/UNQUALIFIED at the intentional-residue error assertion1949:
 pytest also matches exception notes, so the anchored code regex fails. Actual
 source is clean/held; archivee4bf5954 binds the failure. Router cleanup returned
 ROOT_ROLE_CLEANUP_UNCONFIRMED; its namespace and freeze remain reserved for
-official fresh-census/Root-ACKed retirement. Two note-bearing fixture contexts
-and their direct hash consumers have a prepared repair; no native acceptance is claimed. The
+official fresh-census/Root-ACKed retirement. The two note-bearing fixture contexts
+and direct consumers are now adopted in exacte0c10669109c: official x86 B1598/A133
+PASS, archives1c0e04a8/b8634044, clean unchanged and owned freezes removed. The same
+integrated bounded fixture/pin review4ed8c122 is CLOSED0; actual native replay
+remains UNRUN until the held incident is retired. The
 [shared-runtime record](shared-runtime-integration.md) binds original
 refusals and exact scope. All new P7 native jobs use explicit `--target test2`.
 Current measured capacity is3 concurrent jobs, one per dedicated target; phases
@@ -75,15 +78,50 @@ Cheap causal Linux evidence now measures another real consumer mismatch before
 native dispatch: exact807cc90d73 (4177 plus one new test only) produced2 expected
 FAIL0.16s, valid IMAGE homes0555 rejected and wrong0644 admitted. The test declares
 platform/file metadata DATA and proves neither Root nor native/aarch64 execution.
-Its clean receipt/archivea2687dc2/frozen cleanup are retained. A minimal Image mode
-selector plus the frozen new test is released to P6 for adoption/review; actual
-Root/hash/path/custody checks remain. Canonical cli-image-mode-causal/mode-repair/
-source-package.json SHAae8c950e binds this pending delta. Do not knowingly rerun
-the bad mode on native after this measured cause.
+Its clean receipt/archivea2687dc2/frozen cleanup are retained. P6 adopted the minimal
+IMAGE mode selector and unchanged causal test in exactadf1d79d57c4; reviewf49a9b15
+is CLOSED0 for this single mode. The direct two-case causal Linux run is GREEN;
+official A2PASS0.17s/archivea36ba165 is GREEN. Official affected B is still running
+with measured integration architecture failures; no official B/native acceptance
+is claimed. The stale cold-risk observer has a CACHE-only simplification proposal
+58494e28 preserving actual CodeType monitoring and the full no-credentials assertion.
+The other measured architecture causes retain their original owner and evidence.
+Actual Root/hash/path/custody checks remain; do not knowingly replay the bad mode.
+
+Current incident disposition is still blocked before any SSH. Exactbf5a53f5 has
+privileged-purpose review0. The original full pre-gate refused its intentionally
+historical80573 input pin (archivec0f025fe); the reviewed bounded workflow correction
+2e593267/actual controls9 preserves original inputs and all ordinary current pins.
+R1 full pre-gates are GREEN, but required A finished45PASS/2FAIL0.29s because the
+outer command chooses python3 while the original official interpreter contract
+requires /usr/local/bin/python3.14. Archive77d8f516 is clean and its owned freeze
+removed. A one-line transport repair7b1c31e6 is released to P6; the complete native
+program, original historical bindings and all47 tests remain unchanged. R1 B is
+still running. No census, Root ACK, retirement or namespace release occurred.
+
+The real approved gzip is now materialized once through the original offline
+Linux build plus verifier on exact4177, without executing the vendor ELF. Its
+110318926 bytes/SHA256 aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568
+are published to canonical brain-approved-vendor-control/approved-payload/.
+Archive2a80a8ee and execution RESULT3d00b001 bind actual x86_64/Python3.14.8,
+source/image identity, container absence and owned source cleanup. This supplies
+input bytes only; installed_tree_measured=False. The original physical-channel
+fixture and its approved-vendor extension9fb6dadd retain actual child/channel/
+installer/restart protections and remain UNRUN. An offline candidate4e075 digest
+never grants the Root-installed SafeBox pin.
+
+The original activation/TLS source proposal is frozen as43 paths, packet2cf18615,
+with exact35+TLS4+explicit join c5a1208a. AST/Ruff/strict Mypy39 and exact index/
+MANIFEST/inverse proofs are GREEN. P6 owns contextual adoption, review, causal
+Linux/native/default acceptance and actual timing policies. This proposal keeps
+private CA inside1010 vault, server private key at Root, explicit BOUND/TLS setup
+without slot STATE, and original Root ownership through setup retirement into
+fresh normal startup. No auto key generation/approval, counterfeit slot truth,
+new Claude authority, device trust or phase acceptance follows from static proof.
 
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
-| Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The old default-only census guard is repaired/reviewed on81dd, affected x86B2658/A1205 GREEN with one existing native-only skip each. The native55 component is terminal unqualified at its error-with-notes assertion; notes3 repair is prepared and the old namespace/freeze remain held for governed retirement. Actual brain CLI-only binder4177 is now source-reviewed and officially qualified x86B3065, A not required. Physical brain-channel6 and mode2 repair are prepared; original confirmed-slot/SF1 activation remains OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |
+| Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The old default-only census guard is repaired/reviewed on81dd, affected x86B2658/A1205 GREEN with one existing native-only skip each. The native55 component is terminal unqualified at its error-with-notes assertion; notes3 repair is adopted/qualified x86B1598/A133 and the old namespace/freeze remain held for governed retirement; disposition A has a measured official-interpreter mismatch pending its one-line transport repair. Actual brain CLI-only binder4177 is now source-reviewed and officially qualified x86B3065, A not required. Physical brain-channel/approved-vendor controls remain prepared; mode2 is adopted/reviewed with official A2 GREEN and affected B still running/failed architecture observations. Original confirmed-slot/SF1/TLS source43 is delivered for contextual adoption and actual acceptance, which remains OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |
 | Actual approved CLI installation, measured installed-tree pin and activation | OPEN; an offline candidate digest or DATA intake receipt cannot supply Root-installed truth. |
 | B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
 | Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |

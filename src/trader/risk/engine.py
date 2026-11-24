@@ -50,7 +50,10 @@ from trader.risk.memory_store import (
     _model,
     bound_decision_context,
 )
-from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.native_paper import (
+    NativePaperRiskRepository,
+    _entry_economic_predecessor_holds,
+)
 from trader.risk.paper_prepared import (
     NativePaperPreparedEntry,
     _prepare_native_paper_entry,
@@ -72,7 +75,7 @@ from trader_domain.risk_evaluate import (
     evaluate,
     evaluate_minimum,
 )
-from trader_domain.risk_inputs import RiskInputs
+from trader_domain.risk_inputs import NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import (
     ENTRY_ACTIONS,
     IntentAction,
@@ -889,6 +892,36 @@ def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
     return _citations(policy).ceiling_set_sha256, steps
 
 
+def _native_entry_economics_moved(
+    original: TradeIntent,
+    prior: DecisionReceipt,
+    then: RiskInputs,
+    now: RiskInputs,
+    ledger: ReservationLedger,
+) -> bool:
+    """A native entry rechecks a real economic change before its unchanged TX1 guard.
+
+    ECONOMIC-CONFIG-RECHECK-20261124: SYSTEM settings need an existing P4, so their
+    context/selected leverage may first appear after that P4. They require a new
+    decision FULL, never reuse of the old approval. The existing predecessor reader
+    still permits valuation/time and this entry's genuine unsent reservation only.
+    """
+    if original.action not in ENTRY_ACTIONS:
+        return False
+    before, after = then.native_paper, now.native_paper
+    if not isinstance(before, NativePaperSourceV2) and not isinstance(after, NativePaperSourceV2):
+        return False
+    if not isinstance(before, NativePaperSourceV2) or not isinstance(after, NativePaperSourceV2):
+        return True
+    approval = prior.answer.approval
+    return not _entry_economic_predecessor_holds(
+        before.economic_source,
+        after.economic_source,
+        None if approval is None else approval.reservation_id,
+        ledger,
+    )
+
+
 def _moved(
     original: TradeIntent, prior: DecisionReceipt, packet: PreviewPacket, snapshot: BookSnapshot
 ) -> bool:
@@ -938,6 +971,7 @@ def _moved(
         or _position_of(original, inputs) != _position_of(original, then.inputs)
         or _guard_terms(policy) != _guard_terms(then_policy)
         or _instrument_of(original, inputs) != _instrument_of(original, then.inputs)
+        or _native_entry_economics_moved(original, prior, then.inputs, inputs, snapshot.ledger)
     )
 
 

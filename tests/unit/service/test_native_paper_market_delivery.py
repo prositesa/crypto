@@ -11,10 +11,13 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_refresh as market_cases
 from trader.risk import native_paper as native_risk
+from trader.risk.memory_store import EvaluationRequest, RecheckRequest, bound_decision_context
 from trader.store.repos.paper import _native_event_cursor_pending
 from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
 from trader.sys.service import paper_financial_source, paper_protection_source
 from trader_domain.exec_machine import EffectKind, OrderState
+from trader_domain.risk_inputs import NativePaperSourceV2
+from trader_domain.risk_reservations import ReservationPhase
 
 if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
@@ -105,6 +108,65 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(native_risk, "_entry_economic_predecessor_holds", measured)
 
 
+def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
+    """The real SYSTEM selection precedes a durable replacement approval and PRIMARY TX1."""
+    owner, intent = actual.original.active.case.owner, actual.original.intent
+    first = owner.lookup(EvaluationRequest(intent))
+    assert first is not None
+    replacement = owner.lookup(RecheckRequest(intent, first.records[-1].record_hash))
+    assert replacement is not None
+    assert replacement.after.revision > replacement.before.revision
+    old, new = first.answer.approval, replacement.answer.approval
+    assert old is not None
+    assert new is not None
+    assert old.reservation_id is not None
+    assert new.reservation_id is not None
+    assert old.reservation_id != new.reservation_id
+    assert first.context is not None
+    assert replacement.context is not None
+    before = bound_decision_context(first.context).payload.decision.inputs.native_paper
+    after = bound_decision_context(replacement.context).payload.decision.inputs.native_paper
+    assert isinstance(before, NativePaperSourceV2)
+    assert isinstance(after, NativePaperSourceV2)
+    before_cut, after_cut = (
+        before.economic_source.validated_originals()[0],
+        after.economic_source.validated_originals()[0],
+    )
+    original = next(
+        row
+        for state in before_cut.states
+        for row in state.engines
+        if row.profile.key == intent.instrument_key
+    )
+    selected = next(
+        row
+        for state in after_cut.states
+        for row in state.engines
+        if row.profile.key == intent.instrument_key
+    )
+    assert original.native_allocation is not None
+    assert original.native_allocation.selected_leverage is None
+    assert selected.native_allocation is not None
+    assert selected.native_allocation.selected_leverage == new.target_leverage
+    assert any(
+        context.origin == "SYSTEM" and context.dispatch_key.intent_id == intent.intent_id
+        for state in after_cut.states
+        for context in state.contexts
+    )
+    ledger = {item.spec.original.reservation_id: item for item in replacement.ledger_after.items}
+    assert ledger[old.reservation_id].phase is ReservationPhase.EXPIRED
+    assert ledger[old.reservation_id].retained_units == 0
+    assert ledger[new.reservation_id].phase is ReservationPhase.RESERVED
+    current = owner.read(intent.book)
+    assert current is not None
+    dispatched = next(
+        item
+        for item in current.ledger.items
+        if item.spec.original.reservation_id == new.reservation_id
+    )
+    assert dispatched.phase is ReservationPhase.DISPATCHED
+
+
 def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -114,6 +176,7 @@ def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
         async with market_cases._actual_primary(
             initial_inputs, monkeypatch, observe_cost=False
         ) as actual:
+            _assert_setting_recheck(actual)
             case = actual.original.active.case
             _mount(actual)
             saved = await case.financial.refresh_market(

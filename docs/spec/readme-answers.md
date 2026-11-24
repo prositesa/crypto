@@ -2303,3 +2303,10 @@ P6-FULL-CLOSURE-01a20b61-20261124: user «اكمل المرحلة السادسه
 ## PHASE-DEDICATED-NATIVE-TARGETS-20261124
 
 User 2026-11-24: «في ٣ حاويات اختبار بالراوتر انت خصص وحده لمرحله ٥ ووحده لمرحله.٦ ووحده لمرحله ٧». Dedicate one existing closed router test target to each phase. Operational mapping preserves current reservations: Phase5 -> test3 / trader-test3; Phase6 -> test2 / trader-test2; Phase7 -> test / trader-test. Each new official qualify.py/native invocation specifies its assigned --target explicitly. This allocates the existing test containers; it does not rename/reconfigure RouterOS or move/kill an active frozen run. Historical evidence keeps its actual target (including earlier P7 test2 receipts). Existing global maximum two concurrent native jobs, genuine per-target locks, measured router load, x86-first qualification, P5 first-ready real PAPER priority, production exclusion and user-only boundaries remain; three simultaneous jobs were not requested or inferred.
+
+
+## ROUTER-PHASE-DEDICATED-TARGETS-20261124 — حاوية اختبار مستقلة لكل مرحلة (2026-11-24)
+
+قرار المستخدم: «في ٣ حاويات اختبار بالراوتر انت خصص وحده لمرحله ٥ ووحده لمرحله.٦ ووحده لمرحله ٧». التخصيص: المرحلة٥ trader-test3/172.31.0.5 (--target test3)، المرحلة٦ trader-test/172.31.0.3 (--target test)، المرحلة٧ trader-test2/172.31.0.4 (--target test2). كل مالك يلتزم بحاويته ولا يستعير حاوية مرحلة أخرى. هذا تخصيص للفحوصات عبر المشغّل الرسمي؛ لا يتطلب تغيير RouterOS أو نقل بيانات.
+
+The assignment supersedes older target reservations/borrowing, not source ownership or phase dependencies. Keep native runner locks, clean frozen receipts, real deadlines and production isolation. Existing maximum two simultaneous native jobs remains until the previously required measured three-container parallel capacity probe records actual router load/memory and each owned runner result; do not infer capacity from allocation alone. Phase owners coordinate that probe through HANDOFF and use their own source/target. No completed acceptance check is replayed without changed input or a concrete unresolved concern.

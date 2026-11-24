@@ -1780,7 +1780,39 @@ def _private_read(
         raise SupervisorError("private read descriptor refused")
 
 
-def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox metadata slots and the private read slot are its only additions.
+_SPAWN_CLEANUP_DEBT: list[tuple[str, int]] = []
+
+
+def _spawn_secondary(primary: BaseException, failure: BaseException) -> None:
+    primary.add_note("native spawn secondary cleanup failure")
+    previous = vars(primary).get("spawn_cleanup_errors", ())
+    vars(primary)["spawn_cleanup_errors"] = (*previous, failure)
+
+
+def _close_spawn_owned(descriptors: list[int], primary: BaseException | None = None) -> None:
+    """Attempt every owned FD once; an uncertain handle is never retried by number."""
+    raise_cleanup = primary is None
+    for descriptor in descriptors:
+        try:
+            os.close(descriptor)
+        except BaseException as failure:  # noqa: BLE001 -- Independent owned FDs still retire during cancellation or I/O failure.
+            if primary is None:
+                primary = failure
+            else:
+                _spawn_secondary(primary, failure)
+            try:
+                os.fstat(descriptor)
+            except BaseException as observed:  # noqa: BLE001 -- Only an actual EBADF proves the failed close left no handle.
+                if isinstance(observed, OSError) and observed.errno == errno.EBADF:
+                    continue
+                _spawn_secondary(primary, observed)
+            _SPAWN_CLEANUP_DEBT.append(("fd", descriptor))
+            vars(primary)["spawn_cleanup_unconfirmed"] = tuple(_SPAWN_CLEANUP_DEBT)
+    if raise_cleanup and primary is not None:
+        raise primary
+
+
+def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD owner; handoff follows complete temporary cleanup.
     argv: tuple[str, ...],
     cwd: Path,
     env: Mapping[str, str],
@@ -1801,6 +1833,8 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox meta
         or len(metadata) != len(SBOX_METADATA_FDS)
     ):
         raise SupervisorError("sbox metadata descriptors refused")
+    if _SPAWN_CLEANUP_DEBT:
+        raise SupervisorError("native spawn cleanup unconfirmed")
     _private_read(private_read, incoming, ready_fd, metadata)
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
@@ -1843,18 +1877,25 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox meta
         pid_fd = None if ready_reader is None and not track_pidfd else _owned_pidfd(pid)
         if pid_fd is not None:
             opened.append(pid_fd)
-        opened.remove(reader)
-        if ready_reader is not None:
-            opened.remove(ready_reader)
-        if pid_fd is not None:
-            opened.remove(pid_fd)
-        return Child(pid, reader, ready_reader, pid_fd)
-    except BaseException:
-        _rollback_spawn(pid, helper_group)
+        child = Child(pid, reader, ready_reader, pid_fd)
+        transferred = {reader, ready_reader, pid_fd}
+        temporary = [descriptor for descriptor in opened if descriptor not in transferred]
+        for descriptor in temporary:
+            opened.remove(descriptor)
+        _close_spawn_owned(temporary)
+        opened.clear()  # No remaining fallible operation precedes caller custody.
+        return child  # noqa: TRY300 -- Keep ownership transfer inside the rollback lifetime.
+    except BaseException as primary:
+        try:
+            _rollback_spawn(pid, helper_group)
+        except BaseException as failure:  # noqa: BLE001 -- Preserve the initiator and actual unresolved child ownership.
+            if pid is not None and pid > 0:
+                _SPAWN_CLEANUP_DEBT.append(("child", pid))
+            _spawn_secondary(primary, failure)
+        _close_spawn_owned(opened, primary)
+        if _SPAWN_CLEANUP_DEBT:
+            vars(primary)["spawn_cleanup_unconfirmed"] = tuple(_SPAWN_CLEANUP_DEBT)
         raise
-    finally:
-        for descriptor in opened:
-            os.close(descriptor)
 
 
 def _signal_group(pid: int, number: int) -> None:

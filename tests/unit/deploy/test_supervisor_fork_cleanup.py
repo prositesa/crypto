@@ -5,6 +5,7 @@ from __future__ import annotations
 # ruff: noqa: INP001 -- Existing standalone deployment test namespace.
 import errno
 import fcntl
+import importlib.util
 import os
 import select
 import signal
@@ -186,3 +187,54 @@ def test_spawn_transfers_after_cleanup_or_retires_its_actual_child(  # noqa: C90
         assert not unreaped
         assert set(attempts) == set(owned)
         assert len(attempts) == len(owned)
+
+
+def test_uncertain_actual_fd_holds_further_spawn_until_owner_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Isolate a permanent real-resource debt in its own subject module lifetime."""
+    name = "test_fork_cleanup_debt_subject"
+    spec = importlib.util.spec_from_file_location(name, kernel.__file__)
+    assert spec is not None
+    assert spec.loader is not None
+    subject = importlib.util.module_from_spec(spec)
+    sys.modules[name] = subject
+    spec.loader.exec_module(subject)
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    actual_close = os.close
+    failure = OSError(errno.EIO, "declared close did not prove FD retirement")
+    child: kernel.Child | None = None
+
+    def close(fd: int) -> None:
+        if fd == writer:
+            raise failure  # Real descriptor deliberately stays open.
+        actual_close(fd)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "close", close)
+            with pytest.raises(OSError) as caught:
+                subject._close_spawn_owned([writer, reader])
+            assert caught.value is failure
+            assert opened_fds([reader, writer]) == {writer}
+            assert vars(failure)["spawn_cleanup_unconfirmed"] == (("fd", writer),)
+        with pytest.raises(subject.SupervisorError, match="native spawn cleanup unconfirmed"):
+            child = subject._fork_exec(
+                (sys.executable, "-I", "-B", "-c", "pass"),
+                tmp_path,
+                {},
+                None,
+                track_pidfd=True,
+            )
+    finally:
+        if child is not None and child.pid_fd is not None:
+            with suppress(ProcessLookupError):
+                signal.pidfd_send_signal(child.pid_fd, signal.SIGKILL)
+            with suppress(ChildProcessError):
+                os.waitid(os.P_PIDFD, child.pid_fd, os.WEXITED)
+            actual_close(child.pid_fd)
+            actual_close(child.log_fd)
+        for fd in (reader, writer):
+            with suppress(OSError):
+                actual_close(fd)
+        del sys.modules[name]

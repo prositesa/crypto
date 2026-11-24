@@ -481,3 +481,6 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
 
 
 - Native lock metadata (P7, 2026-11-24): inspect the exact failed predicate and measure directory and lockfile ownership separately. mkrun UID does not establish the later lock writer; real test2 measured parent1000:1000/0700 but lockRoot0:0/0600/nlink1. Correct only the measured parent mismatch and retain Root lock/FD/flock/namespace/dead-owner guards. New25 DATA cases cover both accepted test-owner metadata and preserved Root-file refusal boundaries; diagnostic metadata is not Census or native acceptance.
+
+
+- Windows evidence readers (P7, 2026-11-24): C3143.14.6 path stat/lstat ctime uses creation time, while FD fstat ctime uses ChangeTime. Compare common fields across APIs, but retain strict nine-field before/after checks separately within each API; Linux cross-API remains nine-field strict. Never make a valid file fit a mistaken cross-API assumption by changing its timestamps or dropping same-view mutation checks. Real-reader/FD-close and declared platform-DATA regressions guard this measured class.

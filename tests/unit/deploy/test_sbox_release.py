@@ -8,12 +8,14 @@ from __future__ import annotations
 # ruff: noqa: INP001 -- Existing standalone deployment test namespace.
 import fcntl
 import os
+import signal
 import socket
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 import pytest
 from deploy.router import sbox_release as owner
+from deploy.router import supervisor as native_supervisor
 from deploy.router.supervisor import NativeClock
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
@@ -21,6 +23,71 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+
+
+@pytest.mark.parametrize("fault", ["activation", "keys", "signals"])
+def test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_restore(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    """Declared lifecycle/UID DATA only; no child or actual Root role is created."""
+    primary = ValueError("public first activation failure")
+    restored: list[int] = []
+    retired: list[str] = []
+    keys = native_supervisor.KeyPayload(bytearray(b"public lifecycle DATA"))
+    original_close = native_supervisor.KeyPayload.close
+    monkeypatch.setattr(os, "geteuid", lambda: 0)
+
+    def close_keys(value: native_supervisor.KeyPayload) -> None:
+        original_close(value)
+        retired.append("keys")
+        if fault == "keys":
+            raise OSError("public key retirement failure")
+
+    def handlers(number: int, handler: object) -> signal.Handlers:
+        if not callable(handler):
+            restored.append(number)
+            if fault == "signals" and number == signal.SIGTERM:
+                raise OSError("public signal retirement failure")
+        return signal.SIG_DFL
+
+    class FailedActivation:
+        command: tuple[str, ...] = ()
+        fds: tuple[int, ...] = ()
+
+        def prepare(self) -> None:
+            raise primary
+
+        def request_stop(self) -> None:
+            pass
+
+        def retirement_deadline(self, now: int) -> int:
+            return now + FUNCTIONAL_JOURNAL_WAIT_MS * owner.NS
+
+        def tick(self, now: int, pid: int, start: int, pidfd: int | None) -> None:
+            del now, pid, start, pidfd
+            pytest.fail("failed preparation must never reach a child tick")
+
+        def close(self, deadline: int) -> None:
+            del deadline
+            retired.append("activation")
+            if fault == "activation":
+                raise OSError("public activation retirement failure")
+
+    monkeypatch.setattr(native_supervisor.KeyPayload, "close", close_keys)
+    monkeypatch.setattr(signal, "signal", handlers)
+    with pytest.raises(ValueError, match="public first activation failure") as caught:
+        native_supervisor.run_sbox_bootstrap(keys, activation=FailedActivation())
+    assert caught.value is primary
+    assert retired == ["activation", "keys"]
+    assert restored == [signal.SIGTERM, signal.SIGINT, signal.SIGHUP]
+    assert keys._closed
+    assert not keys._payload
+    expected_note = {
+        "activation": "SBOX_ACTIVATION_RETIREMENT_FAILED",
+        "keys": "SBOX_KEY_RETIREMENT_FAILED",
+        "signals": "SBOX_SIGNAL_RETIREMENT_FAILED",
+    }[fault]
+    assert expected_note in caught.value.__notes__
 
 
 def kernel() -> SimpleNamespace:

@@ -192,7 +192,7 @@ def _audit_grammar_data(case: dict[str, Any]) -> list[dict[str, Any]]:
         actors["root"] = (650, 0)
     operation = (
         "SIGN_IN"
-        if case["scenario"] in gate._B6_SIGNIN_SCENARIOS
+        if case["scenario"] in (*gate._B6_SIGNIN_SCENARIOS, "SIGNIN_TTL")
         else ("STATUS" if case["scenario"] in {"S11", "S25"} else "CALL")
     )
     rows = []
@@ -250,6 +250,7 @@ def _signin_grammar_data(scenario: str, index: int) -> dict[str, Any]:
         "SIGNIN_DEVICE": ("VERIFYING", None),
         "SIGNIN_PHISH": ("FAILED", "URL_HOST_REFUSED"),
         "SIGNIN_PASSWORD": ("FAILED", "PASSWORD_PROMPT_REFUSED"),
+        "SIGNIN_TTL": ("EXPIRED", "TTL"),
     }[scenario]
     parts = (b"1", b"\r", b"B6-public-code\r") if scenario == "SIGNIN_SUCCESS" else ()
     sent = b"".join(parts)
@@ -319,6 +320,43 @@ def _signin_grammar_data(scenario: str, index: int) -> dict[str, Any]:
             "actual_admission_codes": ["SLOT_BUSY"] if terminal == "VERIFYING" else [],
         },
     }
+    if scenario == "SIGNIN_TTL":
+        origin = 10_000_000_000
+        ttl_ns = 900_000_000_000
+        row["runner"]["states"] = ["STARTING", "WAITING_USER", "EXPIRED"]
+        row["runner"]["clock"] = {
+            "started_mono_ns": origin,
+            "finished_mono_ns": origin + ttl_ns + 100_000_000,
+            "before_run_utc_ns": 1_800_000_000_000_000_000,
+            "after_run_utc_ns": 1_800_000_000_000_000_000 + ttl_ns + 100_000_000,
+            "subject_wait_started_mono_ns": origin + 200_000_000,
+            "subject_wait_finished_mono_ns": origin + ttl_ns,
+        }
+        row["observation"].update(
+            ttl_child_pid=pid + 8, ttl_child_pgid=pid, ttl_child_sid=pid, heartbeat_writes=14
+        )
+        row["signin_pty"]["ttl_subject"] = {
+            "port_started_mono_ns": origin + 1_000_000,
+            "port_returned_mono_ns": origin + 100_000_000,
+            "read_windows": [
+                {
+                    "started_mono_ns": origin + 100_000_000 + index * 60_000_000_000 + 1,
+                    "finished_mono_ns": origin + 100_000_000 + index * 60_000_000_000 + 2,
+                    "bytes": 3,
+                }
+                for index in range(15)
+            ],
+            "close_started_mono_ns": origin + ttl_ns + 1_000_000,
+            "closed_mono_ns": origin + ttl_ns + 10_000_000,
+            "ttl_ms": 900000,
+            "idle_ms": 600000,
+            "clock": "REAL_MONOTONIC",
+        }
+        row["ttl_image_clock"] = {
+            "started_mono_ns": origin + 2_000_000,
+            "finished_mono_ns": origin + ttl_ns + 5_000_000,
+        }
+        row["uid_group_absent_after"] = True
     row["security"] = _security_grammar_data(row)
     row["credential_audit"] = _audit_grammar_data(row)
     row["public_code_logs"] = row["security"]["poisoned_parent"]["surface_reads"]["logs"]
@@ -646,7 +684,7 @@ def _security_grammar_data(case: dict[str, Any]) -> dict[str, Any]:
     attacker_pid = pid + 4
     unobserved = (
         ["argv", "env", "stdin", "cwd"]
-        if case["scenario"] in {"S16", "S22", *gate._B6_SIGNIN_SCENARIOS}
+        if case["scenario"] in {"S16", "S22", "SIGNIN_TTL", *gate._B6_SIGNIN_SCENARIOS}
         else []
     )
     surfaces = {
@@ -1371,3 +1409,65 @@ def test_audit_external_receipt_requires_real_negative_no_fd_or_bytes(form_index
     ]
     proof["returned_fd"] = True
     assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+def _ttl_grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
+    """External parser DATA only; never timer/kill/native evidence."""
+    result, inputs = _grammar_data()
+    report = result["root_control"]
+    report.update(
+        format="linux-gate.root-control.brain-b6-signin-ttl.v1",
+        case=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
+        scenarios=[],
+        cases=[],
+        signin_scenarios=["SIGNIN_TTL"],
+        signin_cases=[_signin_grammar_data("SIGNIN_TTL", 8)],
+        ttl_contract={
+            "ttl_ms": 900000,
+            "idle_ms": 600000,
+            "root_seconds": 1200,
+            "default_root_seconds": 180,
+            "functional_wait_ms": 30000,
+            "clock": "REAL_MONOTONIC",
+            "separate_closed_subject": True,
+        },
+    )
+    return result, inputs
+
+
+def test_separate_ttl_selector_is_only_test2_b_without_args_or_numeric_budget() -> None:
+    job = gate.RouterJob(
+        "pytest", "B", root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE, target="test2"
+    )
+    assert job.step == "root-control-brain-b6-signin-ttl"
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob(
+            "pytest", "A", root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE, target="test2"
+        )
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob("pytest", "B", root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE, target="test")
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob(
+            "pytest",
+            "B",
+            ("tests/unit",),
+            root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
+            target="test2",
+        )
+    with pytest.raises(gate.UsageError):
+        gate.root_role_start_command(RUN, "a" * 64, 1, 2, case="1200")
+
+
+def test_ttl_external_grammar_distinguishes_actual_subject_from_basic180() -> None:
+    result, inputs = _ttl_grammar_data()
+    assert gate.brain_signin_ttl_native_findings(result, inputs, RUN) == []
+    assert gate.brain_composed_native_findings(result, inputs, RUN)
+    result["root_control"]["signin_cases"][0]["signin_pty"]["ttl_subject"]["ttl_ms"] = 1000
+    assert gate.brain_signin_ttl_native_findings(result, inputs, RUN)
+
+
+def test_ttl_external_grammar_requires_subject_cleanup_clocks_not_late_read_only() -> None:
+    result, inputs = _ttl_grammar_data()
+    subject = result["root_control"]["signin_cases"][0]["signin_pty"]["ttl_subject"]
+    subject["close_started_mono_ns"] -= 400_000_000_000
+    assert gate.brain_signin_ttl_native_findings(result, inputs, RUN)

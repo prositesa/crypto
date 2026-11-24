@@ -268,6 +268,13 @@ ROLE_PRECONDITIONS = types.MappingProxyType(
             ("credentials", ("ROOT",)),
             ("prefix_parents", ("ROOT_SAFE",)),
         ),
+        "brain-b6-signin-ttl": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+        ),
         "brain-cli-approved-installed": (
             ("caps_drop", ("PRESENT",)),
             ("caps_required", ("PRESENT",)),
@@ -2285,7 +2292,7 @@ def _release_modules(gate: ModuleType, source: dict[str, bytes]) -> tuple[Module
 
 
 def _release_payload(raw: bytes, *, case: str = RELEASE_CASE) -> dict[str, Any]:
-    require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE, B6_CASE})
+    require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE, B6_CASE, B6_TTL_CASE})
     require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
     body = json.loads(raw, object_pairs_hook=_role_pairs)
     require(
@@ -2309,14 +2316,14 @@ def _release_payload(raw: bytes, *, case: str = RELEASE_CASE) -> dict[str, Any]:
     canonical = json.dumps(pins, sort_keys=True, separators=(",", ":")).encode("ascii")
     require(body["source_sha256"] == hashlib.sha256(canonical).hexdigest())
     expected = {"release-inputs.json"}
-    if case == B6_CASE:
+    if case in {B6_CASE, B6_TTL_CASE}:
         expected.update(B6_WHEELS)
     if case == BRAIN_APPROVED_CASE:
         expected.add(BRAIN_APPROVED_BUNDLE_NAME)
     require(type(body["artifacts"]) is dict and set(body["artifacts"]) == expected)
     for name, row in body["artifacts"].items():
         require(type(row) is dict and set(row) == {"sha256", "size"} and _role_hex(row["sha256"]))
-        if case == B6_CASE and name in B6_WHEELS:
+        if case in {B6_CASE, B6_TTL_CASE} and name in B6_WHEELS:
             require(row["sha256"] == B6_WHEELS[name])
             require(type(row["size"]) is int and 0 < row["size"] <= 32 * 1024 * 1024)
         elif name == BRAIN_APPROVED_BUNDLE_NAME:
@@ -2335,7 +2342,7 @@ def _release_payload(raw: bytes, *, case: str = RELEASE_CASE) -> dict[str, Any]:
 def _release_recipe(
     raw: bytes, document: dict[str, Any], gate: ModuleType, *, case: str = RELEASE_CASE
 ) -> dict[str, Any]:
-    require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE, B6_CASE})
+    require(case in {RELEASE_CASE, BRAIN_CLI_CASE, BRAIN_APPROVED_CASE, B6_CASE, B6_TTL_CASE})
     body = json.loads(raw, object_pairs_hook=_role_pairs)
     require(
         type(body) is dict
@@ -5085,6 +5092,9 @@ def run_brain_cli_approved_install() -> dict[str, Any]:
 
 
 B6_CASE = "brain-b6-composed"
+B6_TTL_CASE = "brain-b6-signin-ttl"
+B6_TTL_FORMAT = "linux-gate.root-control.brain-b6-signin-ttl.v1"
+B6_TTL_ROOT_SECONDS = 1200
 B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v4"
 
 B6_SIGNIN_SCENARIOS = ("SIGNIN_SUCCESS", "SIGNIN_DEVICE", "SIGNIN_PHISH", "SIGNIN_PASSWORD")
@@ -5119,7 +5129,7 @@ B6_SCENARIOS = (
 B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
 B6_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
 B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
-B6_FIXTURE_SHA256 = "1aa4f35fe7f11d75eef174aadf98909667f4988dd1a6f3d177a4a6d88ba91cbb"
+B6_FIXTURE_SHA256 = "e040de0253d1a10b5fd783036b4bf3794daeaab83d07896d252cf41849b19f34"
 B6_WHEELS = {
     "annotated_types-0.8.0-py3-none-any.whl": (
         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
@@ -5268,8 +5278,11 @@ def _b6_worker_drop(role: str, parent: int) -> None:
     require(os.getpid() == os.getpgrp() == os.getsid(0))
 
 
-def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One finite original Root namespace/worker/cleanup lifetime.
+def _run_brain_composed_fixture(case: str) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One finite original Root namespace/worker/cleanup lifetime.
     """All26 fixed cells with actual per-cell security observations; no B6 or account acceptance."""
+    require(case in {B6_CASE, B6_TTL_CASE})
+    scenarios = B6_SCENARIOS if case == B6_CASE else ()
+    signin_scenarios = B6_SIGNIN_SCENARIOS if case == B6_CASE else ("SIGNIN_TTL",)
     work, base, timer = _release_entry()
     directory = payload = -1
     parents: dict[str, int] = {}
@@ -5289,7 +5302,7 @@ def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
     try:
         directory = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
         document = _release_payload(
-            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT), case=B6_CASE
+            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT), case=case
         )
         source = _role_source_census(work, document, timer)
         require(hashlib.sha256(source[B6_FIXTURE]).hexdigest() == B6_FIXTURE_SHA256)
@@ -5303,7 +5316,7 @@ def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
             document["artifacts"]["release-inputs.json"]
             == {"sha256": hashlib.sha256(raw).hexdigest(), "size": len(raw)}
         )
-        _release_recipe(raw, document, gate, case=B6_CASE)
+        _release_recipe(raw, document, gate, case=case)
         require(
             hashlib.sha256(_role_source_data(base / "snapshot.tar.gz")).hexdigest()
             == document["source_archive_sha256"]
@@ -5366,14 +5379,16 @@ def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
         ]
         module = importlib.import_module("tests.unit.deploy.test_brain_spawn_helper")
         fixture = module._root_fixture(composed=True)  # noqa: SLF001 -- Reuse the original protected IMAGE fixture.
-        for scenario in B6_SCENARIOS:
+        for scenario in scenarios:
             _role_active(timer)
             cases.append(module.native_composed_case(fixture, scenario))
             _role_uid_preabsence(frozenset({1001, 1101, 1120, 1131}))
-        for scenario in B6_SIGNIN_SCENARIOS:
+        for scenario in signin_scenarios:
             _role_active(timer)
             signin_cases.append(module.native_composed_case(fixture, scenario))
             _role_uid_preabsence(frozenset({1001, 1101, 1120, 1131}))
+            if case == B6_TTL_CASE:
+                signin_cases[-1]["uid_group_absent_after"] = True
         require(_role_source_census(work, document, timer) == source)
     finally:
         signals.retiring = True
@@ -5437,9 +5452,9 @@ def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
             raise BaseExceptionGroup("B6 retirement", failures)
     _role_active(timer)
     require(not signals.interrupted and window_report is not None)
-    return {
-        "format": B6_FORMAT,
-        "case": B6_CASE,
+    report = {
+        "format": B6_FORMAT if case == B6_CASE else B6_TTL_FORMAT,
+        "case": case,
         "root_uid": list(os.getresuid()),
         "root_gid": list(os.getresgid()),
         "root_pid": os.getpid(),
@@ -5449,9 +5464,9 @@ def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
         "source_sha256": document["source_sha256"],
         "source_files": len(source),
         "source_before_after_held": True,
-        "scenarios": list(B6_SCENARIOS),
+        "scenarios": list(scenarios),
         "cases": cases,
-        "signin_scenarios": list(B6_SIGNIN_SCENARIOS),
+        "signin_scenarios": list(signin_scenarios),
         "signin_cases": signin_cases,
         "cleanup": "COMPLETE",
         "removed_prefixes": removed,
@@ -5461,3 +5476,23 @@ def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
         "attestation_submissions": 0,
         "phase_accepted": False,
     }
+
+    if case == B6_TTL_CASE:
+        report["ttl_contract"] = {
+            "ttl_ms": 900000,
+            "idle_ms": 600000,
+            "root_seconds": B6_TTL_ROOT_SECONDS,
+            "default_root_seconds": 180,
+            "functional_wait_ms": 30000,
+            "clock": "REAL_MONOTONIC",
+            "separate_closed_subject": True,
+        }
+    return report
+
+
+def run_brain_composed_fixture() -> dict[str, Any]:
+    return _run_brain_composed_fixture(B6_CASE)
+
+
+def run_brain_signin_ttl_fixture() -> dict[str, Any]:
+    return _run_brain_composed_fixture(B6_TTL_CASE)

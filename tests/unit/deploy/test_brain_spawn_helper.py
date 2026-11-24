@@ -2929,7 +2929,16 @@ async def attestd_worker(
     listener.listen(16)
     try:
         ready.set()
-        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+        completion_ms = FUNCTIONAL_JOURNAL_WAIT_MS
+        if (
+            isinstance(case, signin_controls.SignInCase)
+            and case.scenario == signin_controls.SIGNIN_TTL_SCENARIO
+        ):
+            profile = case.profiles.for_peer(1131)
+            assert profile.login is not None
+            # One subject plus four unchanged functional phases: startup/receive/close/finish.
+            completion_ms += profile.login.ttl_ms + 3 * FUNCTIONAL_JOURNAL_WAIT_MS
+        async with asyncio.timeout(completion_ms / 1000):
             await finished.wait()
             endpoint.close()
             await endpoint.wait_closed()
@@ -3592,6 +3601,7 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
         *PROCESS_SPECIAL_SCENARIOS,
         *STATUS_SCENARIOS,
         *signin_controls.SIGNIN_SCENARIOS,
+        signin_controls.SIGNIN_TTL_SCENARIO,
         "S16",
     )
     budget = S18_REQUEST_BUDGET_MS if scenario == "S18" else FUNCTIONAL_JOURNAL_WAIT_MS
@@ -3611,7 +3621,7 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
         (Path(__file__).parents[3] / "src/trader_safebox/attestd/data/deciders.toml").read_bytes()
     )
     case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase
-    if scenario in signin_controls.SIGNIN_SCENARIOS:
+    if scenario in (*signin_controls.SIGNIN_SCENARIOS, signin_controls.SIGNIN_TTL_SCENARIO):
         case = signin_controls.prepare_signin_case(
             scenario, table, home, observe, public_canaries=public_canaries
         )
@@ -3773,6 +3783,7 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
         assert helper_listener.fileno() in ready
         connection, _ = helper_listener.accept()
         image: helper.Exit | helper.SpawnFailedError
+        image_started_ns = fixture.clock.monotonic_ns()
         root_audit = credential_audit.CredentialAudit(
             "root",
             _b6_operation(case),
@@ -3787,6 +3798,7 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
                 image = _b6_status_connection(case, connection, fixture, tree, observe)
             else:
                 image = helper_connection(case, connection, fixture=fixture)
+        image_finished_ns = fixture.clock.monotonic_ns()
         core_data = None
         if core is not None:
             assert custody._wait(core[0], 3) == 0
@@ -3847,6 +3859,11 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
                 assert seen["pid"] == seen["pgid"] == seen["sid"]
                 assert seen["argv"] == ["auth", "login"]
                 assert seen["echo_after"] is False
+                if case.scenario == signin_controls.SIGNIN_TTL_SCENARIO:
+                    result["ttl_image_clock"] = {
+                        "started_mono_ns": image_started_ns,
+                        "finished_mono_ns": image_finished_ns,
+                    }
                 result["signin_pty"] = attester_data
                 result["observation"] = seen
             else:

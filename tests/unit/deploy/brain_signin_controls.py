@@ -202,6 +202,9 @@ class ObservedPty:
 
     def __init__(self, process: OwnedPty) -> None:
         self.process = process
+        self.clock = SystemClock()
+        self.read_windows: list[dict[str, int]] = []
+        self.close_started_ns = self.closed_ns = 0
         self.writes: list[dict[str, object]] = []
         self.read_bytes = self.code_hits = 0
         self.overlap = b""
@@ -209,7 +212,14 @@ class ObservedPty:
         self.closed = False
 
     async def read(self, limit: int) -> bytes:
+        started = self.clock.monotonic_ns()
         data = await self.process.read(limit)
+        finished = self.clock.monotonic_ns()
+        if data:
+            self.read_windows.append(
+                {"started_mono_ns": started, "finished_mono_ns": finished, "bytes": len(data)}
+            )
+            assert len(self.read_windows) <= 64
         self.read_bytes += len(data)
         combined = self.overlap + data
         self.code_hits += combined.count(PUBLIC_CODE.encode("ascii"))
@@ -226,7 +236,9 @@ class ObservedPty:
         return self.wait_exit
 
     async def close(self) -> None:
+        self.close_started_ns = self.clock.monotonic_ns()
         await self.process.close()
+        self.closed_ns = self.clock.monotonic_ns()
         self.overlap = b""
         self.closed = True
         assert self.process._fd == -1
@@ -242,6 +254,8 @@ class ObservedSignInPort:
         self.session: _Session | None = None
         self.process: ObservedPty | None = None
         self.slot_at_start: int | None = None
+        self.clock = SystemClock()
+        self.port_started_ns = self.port_returned_ns = 0
 
     async def start(self, profile: LaunchProfile, account_id: str) -> SignInProcess:
         assert self.relay is not None
@@ -255,7 +269,9 @@ class ObservedSignInPort:
         self.session = sessions[0]
         self.slot_at_start = self.slots.snapshot().total
         assert self.slot_at_start == 1
+        self.port_started_ns = self.clock.monotonic_ns()
         actual = await self.original.start(profile, account_id)
+        self.port_returned_ns = self.clock.monotonic_ns()
         assert isinstance(actual, OwnedPty)
         self.process = ObservedPty(actual)
         return self.process
@@ -280,7 +296,7 @@ class ObservedSignInPort:
         assert process.writes == [
             {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()} for data in expected
         ]
-        return {
+        summary: dict[str, object] = {
             "actual_pty_writes": process.writes,
             "raw_pty_bytes": process.read_bytes,
             "public_code_raw_pty_hits": process.code_hits,
@@ -291,6 +307,18 @@ class ObservedSignInPort:
             "ring_zeroed": not any(item.ring._data),
             "session_forgotten": not self.relay._sessions,
         }
+        if self.case.scenario == SIGNIN_TTL_SCENARIO:
+            summary["ttl_subject"] = {
+                "port_started_mono_ns": self.port_started_ns,
+                "port_returned_mono_ns": self.port_returned_ns,
+                "read_windows": process.read_windows,
+                "close_started_mono_ns": process.close_started_ns,
+                "closed_mono_ns": process.closed_ns,
+                "ttl_ms": profile.login.ttl_ms,
+                "idle_ms": profile.login.idle_ms,
+                "clock": "REAL_MONOTONIC",
+            }
+        return summary
 
 
 def signin_backend(
@@ -436,6 +464,19 @@ async def signin_runner(
                     "SIGNIN_DEVICE",
                 }:
                     second_refused = await _respond_to_challenge(case, client, connection, event)
+                if event.state is SignInState.WAITING_USER and case.scenario == SIGNIN_TTL_SCENARIO:
+                    assert "subject_wait_started_mono_ns" not in clock_reads
+                    clock_reads["subject_wait_started_mono_ns"] = clock.monotonic_ns()
+                    # The original relay task runs independently. It queues/sends its
+                    # terminal after real cleanup; duplicate challenge events are suppressed.
+                    # Keep the original client's frame wait30; receive again near real TTL.
+                    subject_end_ns = (
+                        clock_reads["started_mono_ns"] + profile.login.ttl_ms * 1_000_000
+                    )
+                    await asyncio.sleep(
+                        max(0, subject_end_ns - clock.monotonic_ns()) / 1_000_000_000
+                    )
+                    clock_reads["subject_wait_finished_mono_ns"] = clock.monotonic_ns()
                 if event.state in {
                     SignInState.VERIFYING,
                     SignInState.FAILED,

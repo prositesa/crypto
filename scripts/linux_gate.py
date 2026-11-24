@@ -502,9 +502,15 @@ BRAIN_CLI_NATIVE_CASE: Final = "brain-cli-installed"
 BRAIN_CLI_APPROVED_NATIVE_CASE: Final = "brain-cli-approved-installed"
 _BRAIN_CLI_NATIVE_CASES: Final = frozenset({BRAIN_CLI_NATIVE_CASE, BRAIN_CLI_APPROVED_NATIVE_CASE})
 BRAIN_COMPOSED_NATIVE_CASE: Final = "brain-b6-composed"
+BRAIN_SIGNIN_TTL_NATIVE_CASE: Final = "brain-b6-signin-ttl"
+_B6_FIXED_NATIVE_CASES: Final = frozenset(
+    {BRAIN_COMPOSED_NATIVE_CASE, BRAIN_SIGNIN_TTL_NATIVE_CASE}
+)
+_B6_SIGNIN_TTL_ROOT_SECONDS: Final = 1200
 _PUBLIC_NATIVE_CASES: Final = _BRAIN_CLI_NATIVE_CASES | {
     RELEASE_NATIVE_CASE,
     BRAIN_COMPOSED_NATIVE_CASE,
+    BRAIN_SIGNIN_TTL_NATIVE_CASE,
 }
 _BRAIN_APPROVED_LEAF: Final = "claude-cli-2.1.292-approved.tar.gz"
 _BRAIN_APPROVED_BYTES: Final = 110_318_926
@@ -1841,7 +1847,7 @@ class _InnerRun:
 
     def tools(self, names: Sequence[str]) -> None:
         """The tool steps, serialised across containers by a flock on the shared cache."""
-        import fcntl  # noqa: PLC0415 - Linux only, container only
+        import fcntl  # noqa: PLC0415 - Linux only, router only
 
         with Path(TOOLS_LOCK).open("a", encoding="utf-8") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -2565,7 +2571,7 @@ class RouterJob:
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
         if self.root_control in {"cli-installed", *_BRAIN_CLI_NATIVE_CASES} and self.leg != "B":
             raise UsageError("native installer accepts exactly one closed B-labelled job")
-        if self.root_control == BRAIN_COMPOSED_NATIVE_CASE and (
+        if self.root_control in _B6_FIXED_NATIVE_CASES and (
             self.leg != "B" or self.target != "test2"
         ):
             raise UsageError("brain B6 accepts only one closed B job on Phase7 target test2")
@@ -2594,6 +2600,7 @@ class RouterJob:
                 BRAIN_CLI_NATIVE_CASE,
                 BRAIN_CLI_APPROVED_NATIVE_CASE,
                 BRAIN_COMPOSED_NATIVE_CASE,
+                BRAIN_SIGNIN_TTL_NATIVE_CASE,
             }
             or self.mode != "pytest"
             or self.args
@@ -2614,6 +2621,7 @@ class RouterJob:
             BRAIN_CLI_NATIVE_CASE,
             BRAIN_CLI_APPROVED_NATIVE_CASE,
             BRAIN_COMPOSED_NATIVE_CASE,
+            BRAIN_SIGNIN_TTL_NATIVE_CASE,
         }:
             return "root-control-" + self.root_control
         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
@@ -4150,7 +4158,7 @@ def _release_public_pack(
         row[0] for row in sealed.public
     ):
         raise InfraError("brain CLI required public source closure unavailable")
-    if job.root_control == BRAIN_COMPOSED_NATIVE_CASE:
+    if job.root_control in _B6_FIXED_NATIVE_CASES:
         _brain_composed_source_closure({row[0] for row in sealed.public})
     source = _public_source_bytes(sealed)
     with tempfile.TemporaryDirectory(prefix="release-public-", dir=staging) as temporary:
@@ -4855,7 +4863,7 @@ def _release_prepare_courier(
         raise InfraError("native public courier case refused")
     if case in _BRAIN_CLI_NATIVE_CASES and not _BRAIN_CLI_REQUIRED_SOURCE.issubset(source):
         raise InfraError("brain CLI required public source closure unavailable")
-    if case == BRAIN_COMPOSED_NATIVE_CASE:
+    if case in _B6_FIXED_NATIVE_CASES:
         _brain_composed_source_closure(set(source))
     captured, rows = _role_pack_inputs(pack)
     if (
@@ -4877,7 +4885,7 @@ def _release_prepare_courier(
         }
     )
     artifacts = {"release-inputs.json": recipe}
-    if case == BRAIN_COMPOSED_NATIVE_CASE:
+    if case in _B6_FIXED_NATIVE_CASES:
         artifacts.update(_brain_composed_artifacts(source, _root_role_cache()))
     if case == BRAIN_CLI_APPROVED_NATIVE_CASE:
         fixed = _brain_cli_approved_path()
@@ -5243,7 +5251,7 @@ def _native_namespace_view():
 def _root_role_native_namespaces() -> dict[str, Any]:
     """One exact stdlib observer, shared with both trusted standalone couriers."""
     scope: dict[str, Any] = {}
-    exec(  # noqa: S102 - fixed stdlib observer literal, identical in trusted standalone couriers
+    exec(  # noqa: S102 - the fixed census literal, identical to the function part S2 sends
         compile(_ROOT_NATIVE_NAMESPACE_SOURCE, "<linux-gate.native-namespace-view.v1>", "exec"),
         scope,
     )
@@ -5254,7 +5262,14 @@ _ROOT_ROLE_START: Final = (
     _ROOT_NATIVE_NAMESPACE_SOURCE
     + r"""
 import hashlib, io, json, os, re, select, stat, sys, tarfile, time
-run, binding_sha, expected_dev, expected_ino = sys.argv[1:]
+arguments = sys.argv[1:]
+if len(arguments) not in (4, 5):
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+run, binding_sha, expected_dev, expected_ino = arguments[:4]
+ttl_case = len(arguments) == 5
+if ttl_case and arguments[4] != "brain-b6-signin-ttl":
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+role_seconds = 1200 if ttl_case else 180
 if not expected_dev.isdecimal() or not expected_ino.isdecimal():
     raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
 expected_identity = (int(expected_dev), int(expected_ino))
@@ -5336,8 +5351,7 @@ def path_ok(name):
             and all(part not in ("", ".", "..") for part in name.split("/"))
             and all(ord(char) >= 32 and ord(char) < 127 for char in name))
 
-def approved_payload_rows(binding, role_manifest):
-    body = json.loads(role_manifest, object_pairs_hook=pairs)
+def approved_payload_rows(binding, body):
     if type(body) is not dict or body.get("case") != "brain-cli-approved-installed":
         return False
     leaf = "claude-cli-2.1.292-approved.tar.gz"
@@ -5444,7 +5458,7 @@ try:
     owned.append(timer)
     if timer != 3:
         refuse()
-    os.timerfd_settime_ns(timer, initial=180000000000, interval=0)
+    os.timerfd_settime_ns(timer, initial=role_seconds * 1000000000, interval=0)
     parent = os.open("/", flags)
     owned.append(parent)
     for name in (None, "scratch", "linux-gate-installed-role", run):
@@ -5519,6 +5533,10 @@ try:
     role_manifest = read(parent, "role-payload.json", 2097152, immutable=True)
     if hashlib.sha256(role_manifest).hexdigest() != binding["role_manifest_sha256"]:
         refuse()
+    manifest_body = json.loads(role_manifest, object_pairs_hook=pairs)
+    if (type(manifest_body) is not dict
+            or ttl_case != (manifest_body.get("case") == "brain-b6-signin-ttl")):
+        refuse()
     source_pack = read(parent, "snapshot.tar.gz", 268435456)
     payload_pack = read(parent, "payload.tar.gz", 134217728)
     if hashlib.sha256(source_pack).hexdigest() != binding["pack_sha256"]:
@@ -5527,7 +5545,7 @@ try:
         refuse()
     unpack(parent, "source", source_pack, binding["source"], 0o644)
     unpack(parent, "payload", payload_pack, binding["payload"], 0o444,
-           approved=approved_payload_rows(binding, role_manifest))
+           approved=approved_payload_rows(binding, manifest_body))
     # The fixed invocation cannot run a caller-supplied command, module or descriptor.
     os.chdir("/scratch/linux-gate-installed-role/" + run + "/source")
     remaining = []
@@ -5812,8 +5830,12 @@ def root_role_clean_command(run: str, dev: int, ino: int, census_sha256: str) ->
     )
 
 
-def root_role_start_command(run: str, binding_sha256: str, dev: int, ino: int) -> str:
+def root_role_start_command(
+    run: str, binding_sha256: str, dev: int, ino: int, *, case: str = ""
+) -> str:
     """Only pinned courier bytes and the actual native creation identity reach Root."""
+    if case not in {"", BRAIN_SIGNIN_TTL_NATIVE_CASE}:
+        raise UsageError("only the fixed TTL case may select its distinct subject budget")
     if re.fullmatch(r"[0-9a-f]{64}", binding_sha256) is None:
         raise UsageError("invalid installed-role binding hash")
     if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
@@ -5831,6 +5853,7 @@ def root_role_start_command(run: str, binding_sha256: str, dev: int, ino: int) -
             binding_sha256,
             str(dev),
             str(ino),
+            *((BRAIN_SIGNIN_TTL_NATIVE_CASE,) if case else ()),
         )
     )
 
@@ -6220,6 +6243,8 @@ class _InstalledRoleControl(Protocol):
     def run_brain_cli_approved_install(self) -> dict[str, Any]: ...
 
     def run_brain_composed_fixture(self) -> dict[str, Any]: ...
+
+    def run_brain_signin_ttl_fixture(self) -> dict[str, Any]: ...
 
 
 def _root_role_cache() -> Path:
@@ -7554,6 +7579,7 @@ _ROOT_ROLE_CASES: Final = frozenset(
         BRAIN_CLI_NATIVE_CASE,
         BRAIN_CLI_APPROVED_NATIVE_CASE,
         BRAIN_COMPOSED_NATIVE_CASE,
+        BRAIN_SIGNIN_TTL_NATIVE_CASE,
     }
 )
 _PRECONDITION_ROLE_FIELDS: Final = frozenset(
@@ -8391,9 +8417,7 @@ def _precondition_census_program() -> tuple[
     """The fixed census literal compiled in THIS process: the exact text S2 sends (one
     program_sha256), never a file read. Returns the census, CensusExpired, CensusUnretired."""
     scope: dict[str, Any] = {}
-    exec(  # noqa: S102 - the fixed census literal, identical to the function part S2 sends
-        compile(_PRECONDITION_CENSUS_TEXT, "<linux-gate.precondition-census.v1>", "exec"), scope
-    )
+    exec(compile(_PRECONDITION_CENSUS_TEXT, "<linux-gate.precondition-census.v1>", "exec"), scope)  # noqa: S102 -- Original fixed parser/loader boundary.
     return scope["_precondition_census"], scope["CensusExpired"], scope["CensusUnretired"]
 
 
@@ -8752,10 +8776,21 @@ def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the 
         _root_role_upload(link, staging, run)
         code, _output = link.remote(
             root_role_start_command(
-                run, inputs["binding_sha256"], creation["dev"], creation["ino"]
+                run,
+                inputs["binding_sha256"],
+                creation["dev"],
+                creation["ino"],
+                case=BRAIN_SIGNIN_TTL_NATIVE_CASE
+                if job.root_control == BRAIN_SIGNIN_TTL_NATIVE_CASE
+                else "",
             ),
             cwd=staging,
-            timeout_s=180 + ROUTER_MARGIN_S,
+            timeout_s=(
+                _B6_SIGNIN_TTL_ROOT_SECONDS
+                if job.root_control == BRAIN_SIGNIN_TTL_NATIVE_CASE
+                else 180
+            )
+            + ROUTER_MARGIN_S,
             log=run_dir / "root-role.log",
         )
         if code != 0:
@@ -8994,7 +9029,10 @@ def _root_role_case(
         report = module.run_cli_install()
         fence.retire(scope, cli=True)
         return report
-    if case == BRAIN_COMPOSED_NATIVE_CASE:
+    if case == BRAIN_SIGNIN_TTL_NATIVE_CASE:
+        report = module.run_brain_signin_ttl_fixture()
+        fence.retire(scope, brain_composed=True)
+    elif case == BRAIN_COMPOSED_NATIVE_CASE:
         report = module.run_brain_composed_fixture()
         fence.retire(scope, brain_composed=True)
     elif case == BRAIN_CLI_APPROVED_NATIVE_CASE:
@@ -9040,6 +9078,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             BRAIN_CLI_NATIVE_CASE,
             BRAIN_CLI_APPROVED_NATIVE_CASE,
             BRAIN_COMPOSED_NATIVE_CASE,
+            BRAIN_SIGNIN_TTL_NATIVE_CASE,
         }
         or job.mode != "pytest"
         or job.args
@@ -10538,9 +10577,7 @@ def _brain_composed_surface_sources_refused(
     return len(reads) != 1
 
 
-def _brain_composed_poison_refused(  # noqa: PLR0911 -- Finite external search/read/aggregate relations.
-    value: object, case: Mapping[str, Any], root_pid: int
-) -> bool:
+def _brain_composed_poison_refused(value: object, case: Mapping[str, Any], root_pid: int) -> bool:  # noqa: PLR0911 -- Original fixed parser/loader boundary.
     """External scalar receipt of searches over actual fixture surfaces, never secret data."""
     if type(value) is not dict or set(value) != {
         "names",
@@ -10556,7 +10593,7 @@ def _brain_composed_poison_refused(  # noqa: PLR0911 -- Finite external search/r
         return True
     unobserved = (
         ["argv", "env", "stdin", "cwd"]
-        if case["scenario"] in {"S16", "S22", *_B6_SIGNIN_SCENARIOS}
+        if case["scenario"] in {"S16", "S22", "SIGNIN_TTL", *_B6_SIGNIN_SCENARIOS}
         else []
     )
     if value["unobserved_surfaces"] != unobserved:
@@ -10659,9 +10696,7 @@ def _brain_composed_target_checks_refused(
     )
 
 
-def _brain_composed_proc_refused(  # noqa: PLR0911 -- Each external proc/identity/denial relation fails closed.
-    value: object, case: Mapping[str, Any], root_pid: int
-) -> bool:
+def _brain_composed_proc_refused(value: object, case: Mapping[str, Any], root_pid: int) -> bool:  # noqa: PLR0911 -- Original fixed parser/loader boundary.
     """Require open-time EACCES while the original guarded same-UID runner is alive."""
     if type(value) is not dict or set(value) != {
         "attacker",
@@ -10765,7 +10800,7 @@ def _b6_credential_audit_refused(case: Mapping[str, Any], root_pid: int) -> bool
         actors["root"] = (root_pid, 0)
     operation = (
         "SIGN_IN"
-        if case["scenario"] in _B6_SIGNIN_SCENARIOS
+        if case["scenario"] in (*_B6_SIGNIN_SCENARIOS, "SIGNIN_TTL")
         else ("STATUS" if case["scenario"] in {"S11", "S25"} else "CALL")
     )
     if type(rows) is not list or len(rows) != len(actors):
@@ -10889,6 +10924,7 @@ def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:
             "signin_pty",
             "public_code_logs",
         }
+        | ({"ttl_image_clock", "uid_group_absent_after"} if scenario == "SIGNIN_TTL" else set())
         or case["scenario"] != scenario
     ):
         return True
@@ -10910,6 +10946,7 @@ def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:
         "SIGNIN_DEVICE": ("VERIFYING", None),
         "SIGNIN_PHISH": ("FAILED", "URL_HOST_REFUSED"),
         "SIGNIN_PASSWORD": ("FAILED", "PASSWORD_PROMPT_REFUSED"),
+        "SIGNIN_TTL": ("EXPIRED", "TTL"),
     }[scenario]
     if (
         type(runner) is not dict
@@ -10946,7 +10983,14 @@ def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:
     if (
         type(clock) is not dict
         or set(clock)
-        != {"started_mono_ns", "finished_mono_ns", "before_run_utc_ns", "after_run_utc_ns"}
+        != (
+            {"started_mono_ns", "finished_mono_ns", "before_run_utc_ns", "after_run_utc_ns"}
+            | (
+                {"subject_wait_started_mono_ns", "subject_wait_finished_mono_ns"}
+                if scenario == "SIGNIN_TTL"
+                else set()
+            )
+        )
         or any(type(value) is not int or value <= 0 for value in clock.values())
         or clock["finished_mono_ns"] < clock["started_mono_ns"]
         or clock["after_run_utc_ns"] < clock["before_run_utc_ns"]
@@ -10958,7 +11002,8 @@ def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:
         or set(image) != {"reason", "wait_status", "peak_rss_bytes", "cleanup", "protocol_version"}
         or image["cleanup"] != "COMPLETE"
         or image["protocol_version"] != 1
-        or image["reason"] not in {"EXITED", "CANCELLED"}
+        or image["reason"]
+        not in ({"CANCELLED", "TIMEOUT"} if scenario == "SIGNIN_TTL" else {"EXITED", "CANCELLED"})
         or type(image["wait_status"]) is not int
         or image["wait_status"] < 0
         or type(image["peak_rss_bytes"]) is not int
@@ -10987,6 +11032,8 @@ def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:
     }
     if scenario == "SIGNIN_DEVICE":
         keys |= {"device_notice_bytes", "device_notice_sha256"}
+    if scenario == "SIGNIN_TTL":
+        keys |= {"ttl_child_pid", "ttl_child_pgid", "ttl_child_sid", "heartbeat_writes"}
     if (
         type(seen) is not dict
         or set(seen) != keys
@@ -11030,7 +11077,7 @@ def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:
         "ring_zeroed",
         "session_forgotten",
         "actual_admission_codes",
-    }:
+    } | ({"ttl_subject"} if scenario == "SIGNIN_TTL" else set()):
         return True
     expected_writes = (
         [
@@ -11057,6 +11104,8 @@ def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:
         case, root_pid
     ):
         return True
+    if scenario == "SIGNIN_TTL" and _b6_ttl_subject_refused(case):
+        return True
     logs = case["public_code_logs"]
     sources = {
         root_pid,
@@ -11080,6 +11129,190 @@ def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:
         _brain_composed_surface_read_refused(row, "logs", case, root_pid) or row["hits"] != 0
         for row in logs
     )
+
+
+_B6_TTL_MS: Final = 900_000
+_B6_IDLE_MS: Final = 600_000
+_B6_FUNCTIONAL_WAIT_MS: Final = 30_000
+_B6_NS_PER_MS: Final = 1_000_000
+_B6_MAX_READ_WINDOWS: Final = 64
+_B6_HEARTBEATS: Final = 16
+_B6_SIGNALED_MASK: Final = 127
+_B6_TTL_DISTINCT_PIDS: Final = 6
+
+
+def _b6_ttl_subject_refused(case: Mapping[str, Any]) -> bool:  # noqa: PLR0911 -- Original fixed parser/loader boundary.
+    subject = case["signin_pty"].get("ttl_subject")
+    required = {
+        "port_started_mono_ns",
+        "port_returned_mono_ns",
+        "read_windows",
+        "close_started_mono_ns",
+        "closed_mono_ns",
+        "ttl_ms",
+        "idle_ms",
+        "clock",
+    }
+    if (
+        type(subject) is not dict
+        or set(subject) != required
+        or subject["ttl_ms"] != _B6_TTL_MS
+        or subject["idle_ms"] != _B6_IDLE_MS
+        or subject["clock"] != "REAL_MONOTONIC"
+        or case["uid_group_absent_after"] is not True
+    ):
+        return True
+    clocks = (
+        "port_started_mono_ns",
+        "port_returned_mono_ns",
+        "close_started_mono_ns",
+        "closed_mono_ns",
+    )
+    if any(type(subject[key]) is not int or subject[key] <= 0 for key in clocks) or [
+        subject[key] for key in clocks
+    ] != sorted(subject[key] for key in clocks):
+        return True
+    runner = case["runner"]["clock"]
+    ttl_ns = _B6_TTL_MS * _B6_NS_PER_MS
+    idle_ns = _B6_IDLE_MS * _B6_NS_PER_MS
+    functional_ns = _B6_FUNCTIONAL_WAIT_MS * _B6_NS_PER_MS
+    if (
+        not runner["started_mono_ns"]
+        <= runner["subject_wait_started_mono_ns"]
+        <= runner["subject_wait_finished_mono_ns"]
+        <= runner["finished_mono_ns"]
+        or runner["subject_wait_finished_mono_ns"] < runner["started_mono_ns"] + ttl_ns
+    ):
+        return True
+    if (
+        not runner["started_mono_ns"] + ttl_ns
+        <= subject["close_started_mono_ns"]
+        <= subject["port_started_mono_ns"] + ttl_ns + functional_ns
+        or subject["closed_mono_ns"] - subject["close_started_mono_ns"] > functional_ns
+    ):
+        return True
+    image = case["ttl_image_clock"]
+    if (
+        type(image) is not dict
+        or set(image) != {"started_mono_ns", "finished_mono_ns"}
+        or any(type(value) is not int or value <= 0 for value in image.values())
+        or not image["started_mono_ns"]
+        <= subject["port_returned_mono_ns"]
+        <= subject["close_started_mono_ns"]
+        <= image["finished_mono_ns"]
+        or image["finished_mono_ns"] - subject["close_started_mono_ns"] > functional_ns
+    ):
+        return True
+    reads = subject["read_windows"]
+    if type(reads) is not list or not 1 < len(reads) <= _B6_MAX_READ_WINDOWS:
+        return True
+    previous = subject["port_returned_mono_ns"]
+    for read in reads:
+        if (
+            type(read) is not dict
+            or set(read) != {"started_mono_ns", "finished_mono_ns", "bytes"}
+            or any(type(value) is not int or value <= 0 for value in read.values())
+            or not previous
+            <= read["started_mono_ns"]
+            <= read["finished_mono_ns"]
+            <= subject["close_started_mono_ns"]
+            or read["finished_mono_ns"] - previous >= idle_ns
+        ):
+            return True
+        previous = read["finished_mono_ns"]
+    if subject["close_started_mono_ns"] - previous >= idle_ns:
+        return True
+    seen = case["observation"]
+    if (
+        type(seen["ttl_child_pid"]) is not int
+        or seen["ttl_child_pid"] <= 0
+        or seen["ttl_child_pid"] == seen["pid"]
+        or seen["ttl_child_pgid"] != seen["pgid"]
+        or seen["ttl_child_sid"] != seen["sid"]
+        or type(seen["heartbeat_writes"]) is not int
+        or not 1 <= seen["heartbeat_writes"] < _B6_HEARTBEATS
+    ):
+        return True
+    status = case["image_exit"]["wait_status"]
+    return (status & _B6_SIGNALED_MASK) not in {9, 15} or case["signin_pty"][
+        "wait_exit"
+    ] is not None
+
+
+def brain_signin_ttl_native_findings(
+    result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
+) -> list[str]:
+    failure = ["the separate closed brain sign-in TTL subject lacks exact native evidence"]
+    report = result.get("root_control")
+    if (
+        type(report) is not dict
+        or result.get("complete") is not True
+        or _release_inputs_refused(inputs)
+        or result.get("machine") != ROUTER_MACHINE
+        or result.get("root_control_source") != inputs.get("root_control_source")
+        or type(report.get("root_pid")) is not int
+        or report["root_pid"] <= 0
+    ):
+        return failure
+    cases = report.get("signin_cases")
+    if (
+        type(cases) is not list
+        or len(cases) != 1
+        or _b6_signin_case_refused(cases[0], "SIGNIN_TTL", report["root_pid"])
+    ):
+        return failure
+    window = report.get("data_window")
+    if not _trade_portal_control_module().valid_data_window(window):
+        return failure
+    expected = {
+        "format": "linux-gate.root-control.brain-b6-signin-ttl.v1",
+        "case": BRAIN_SIGNIN_TTL_NATIVE_CASE,
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "root_pid": report["root_pid"],
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "source_head": inputs["head"],
+        "source_sha256": inputs["source_sha256"],
+        "source_files": inputs["source_files"],
+        "source_before_after_held": True,
+        "scenarios": [],
+        "cases": [],
+        "signin_scenarios": ["SIGNIN_TTL"],
+        "signin_cases": cases,
+        "data_window": window,
+        "fake_cli_only": True,
+        "vendor_executed": False,
+        "attestation_submissions": 0,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": ["/home/ai", "/data/bin", "/run/brain"],
+        "phase_accepted": False,
+        "ttl_contract": {
+            "ttl_ms": _B6_TTL_MS,
+            "idle_ms": _B6_IDLE_MS,
+            "root_seconds": _B6_SIGNIN_TTL_ROOT_SECONDS,
+            "default_root_seconds": 180,
+            "functional_wait_ms": _B6_FUNCTIONAL_WAIT_MS,
+            "clock": "REAL_MONOTONIC",
+            "separate_closed_subject": True,
+        },
+    }
+    if "resource_observations" in report:
+        expected["resource_observations"] = report["resource_observations"]
+    steps = {
+        name: {"exit": 0, **({"files": inputs["source_files"]} if name != "root-control" else {})}
+        for name in ("snapshot", "root-control", "snapshot-after")
+    }
+    validate_root_role_run(run)
+    if _role_canonical(report) != _role_canonical(expected) or result.get("steps") != steps:
+        return failure
+    identities = {child["pid"] for child in cases[0]["workers"]} | {
+        cases[0]["security"]["proc_probe"]["attacker"]["pid"],
+        cases[0]["observation"]["pid"],
+        cases[0]["observation"]["ttl_child_pid"],
+        report["root_pid"],
+    }
+    return failure if len(identities) != _B6_TTL_DISTINCT_PIDS else []
 
 
 def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- Fail closed on each finite external receipt relation.
@@ -11433,6 +11666,8 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             },
         )
         if job.root_control == "cli-installed"
+        else brain_signin_ttl_native_findings(result or {}, counts["role_inputs"], run)
+        if job.root_control == BRAIN_SIGNIN_TTL_NATIVE_CASE
         else brain_composed_native_findings(result or {}, counts["role_inputs"], run)
         if job.root_control == BRAIN_COMPOSED_NATIVE_CASE
         else brain_cli_approved_native_findings(result or {}, counts["role_inputs"], run)
@@ -11465,6 +11700,8 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                 if job.root_control == "core-trade"
                 else "NATIVE_INSTALLER_COMPONENT_ONLY"
                 if job.root_control == "cli-installed"
+                else "NATIVE_BRAIN_B6_SIGNIN_TTL_SUBJECT_ONLY"
+                if job.root_control == BRAIN_SIGNIN_TTL_NATIVE_CASE
                 else "NATIVE_BRAIN_B6_COMPOSED_REGULAR_CALLS_SECURITY_ONLY"
                 if job.root_control == BRAIN_COMPOSED_NATIVE_CASE
                 else "NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY"
@@ -11513,6 +11750,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         BRAIN_CLI_NATIVE_CASE,
         BRAIN_CLI_APPROVED_NATIVE_CASE,
         BRAIN_COMPOSED_NATIVE_CASE,
+        BRAIN_SIGNIN_TTL_NATIVE_CASE,
     }:
         return router_role_main(label, job, link)
     link = link or RouterLink.default(job.target)
@@ -11618,6 +11856,7 @@ def _parser() -> argparse.ArgumentParser:
             BRAIN_CLI_NATIVE_CASE,
             BRAIN_CLI_APPROVED_NATIVE_CASE,
             BRAIN_COMPOSED_NATIVE_CASE,
+            BRAIN_SIGNIN_TTL_NATIVE_CASE,
         ),
         default="",
     )

@@ -1,5 +1,8 @@
 # Lessons (moved verbatim from AGENTS.md on 2026-11-20)
 
+- Observe a long real subject with one finite tool case, keeping product deadlines intact (2026-11-25): the existing sign-in TTL is900s and idle600s, while the default Root case is180s. The explicitly released TTL-only case chooses fixed Root1200 from setup180 + subject900 + four original functional30 phases, with the existing host margin300 yielding1500. Keep default180, original client frame/cancel30, relaycleanup15, TERM5, clocks, controller and all FD/OS guards. Actual eight-hunk adoption is byte-exact, other23 source pins stay held, and real-path AST30/TOML/Ruff/format/normal strict Mypy30 passed. This proves source composition and static contracts; real900 expiry, independent relay timing, idle renewal and process cleanup still require the official Linux owner.
+
+
 - Match opt-in fake CLI keys to their actual validators before adoption (2026-11-25): frozen R234 caught a real source wiring defect: S21 hold_on_stdout_close was declared as a supported key but absent from the boolean group, so the integer branch rejected a valid explicit boolean. Restore only the original literal boolean/count groups; keep generic behaviours.json and all old39 driver definitions unchanged. Under explicit P6 release, apply R234 then R5 contextually and compare all29 actual receiver bytes to the released candidates; AST28/TOML/Ruff/format/normal strict Mypy28 passed on real paths. Cache or actual static GREEN does not establish same-UID proc protection, full26 runtime, sign-in acceptance or changed IMAGE-input native reuse.
 
 

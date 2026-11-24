@@ -2327,3 +2327,8 @@ Nativeca81 reached committed TRADE then expired at the first physical checkpoint
 ### 2026-11-25 — Keep observer-source proof separate from measured latency
 
 Exact observer984f/ca2aaa0e passed direct current strict static and unchanged full official frozenPG (B1/Aempty, archivee0dba240), with original callbacks/5s6s/product held; no runtime leg ran, so this is not measured prelude cost or phase acceptance. The original ca81 native deadline and x86 INFRA evidence remain. Bound observation scope to the actual resource/job; decoder grouping is after horizon and cap overflow/unknown costs stay explicit. CACHE preparation's seven Ruff findings/one wrong OrderEvent import and helper PowerShell quoting refusal were corrected before source adoption/fullPG and preserved; use an explicit helper file and AST/cwd guard instead of interpolated multiline shell code.
+
+
+### 2026-11-25 — Prove a pending-child retirement cycle before changing the join
+
+The984f x86 watchdog retained Runtime._retire→Protection.close and a pending protection child while the native publisher was absent; capped stacks alone do not prove every hidden wait. This TEST-FIRST control uses the real producer/Runtime/Writer, original error object and actual cleanup barrier: the child must receive its error after physical reap while full lifetime remains held. Old-product actual RED is still required before Runtime69eceb85. Failure cleanup must release test gates and select only children whose borrower is this exact caller; preserve unexpected siblings/debt and the original failure, never set retired flags or cancel to pass. Setup transport/gate/DB waits are explicit functional constructors, while all production limits/freshness remain unchanged.

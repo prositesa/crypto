@@ -1,0 +1,469 @@
+{
+  "created_utc": "2026-11-24T06:13:30.154839+00:00",
+  "purpose": "Read-only reconciliation of existing Phase 6 verified-journal profiling evidence; this cache record is the only file created by this helper.",
+  "verification_method": "Read ZIP raw members, verify archive SHA256 and member CRC, compare immutable git blobs/source trees; no product tests or Docker/native/provider/production calls.",
+  "repository": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-closure-01a20b61",
+  "current_head": "c4e88a3f0a3bd029b1b2725388613bdc55d39c7c",
+  "current_status_porcelain": "",
+  "source_trees": {
+    "98632d9da499b2ce39e69dac3a424396fcd31a38": "65e11a7f53cfb0a51644b435862889c993f9e096",
+    "a8b22822cfa3630d2125beb10d41a0a3cc366dfb": "65e11a7f53cfb0a51644b435862889c993f9e096",
+    "bb4adfbe7765c45dc8886e8fddde454de57471ff": "65e11a7f53cfb0a51644b435862889c993f9e096",
+    "0fcde7da53877ebf3e1c6fe6887de5bc62c896e0": "d879ed9bb15a644f3d000ec547b7c5c566936bc6",
+    "15021c0db7fd05561770e19679078a1fb6eb31d5": "d879ed9bb15a644f3d000ec547b7c5c566936bc6",
+    "c4e88a3f0a3bd029b1b2725388613bdc55d39c7c": "d879ed9bb15a644f3d000ec547b7c5c566936bc6"
+  },
+  "production_source_before": "a8b22822cfa3630d2125beb10d41a0a3cc366dfb",
+  "production_source_after": "15021c0db7fd05561770e19679078a1fb6eb31d5",
+  "production_delta_paths": [
+    "src/trader/agent/brain/accounts.py",
+    "src/trader/agent/brain/budget.py",
+    "src/trader/agent/brain/canary_history.py",
+    "src/trader/agent/brain/canary_schedule_history.py",
+    "src/trader/agent/brain/cycle.py",
+    "src/trader/agent/brain/pool.py",
+    "src/trader/agent/brain/runtime.py"
+  ],
+  "benchmark_identity": [
+    {
+      "head": "bb4adfbe7765c45dc8886e8fddde454de57471ff",
+      "path": "tests/unit/brain/test_verified_journal_read_cost.py",
+      "git_blob": "d1dda11d31990e197bd8cad17e29c0971bfc92e0",
+      "sha256": "9fd231a43fc76f1f171e4b90a9cd8753b7ba014fc82f9fd10b0cfd2cb5583771",
+      "bytes": 3394,
+      "lines": 77
+    },
+    {
+      "head": "0fcde7da53877ebf3e1c6fe6887de5bc62c896e0",
+      "path": "tests/unit/brain/test_verified_journal_read_cost.py",
+      "git_blob": "d1dda11d31990e197bd8cad17e29c0971bfc92e0",
+      "sha256": "9fd231a43fc76f1f171e4b90a9cd8753b7ba014fc82f9fd10b0cfd2cb5583771",
+      "bytes": 3394,
+      "lines": 77
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-journal-read-01a20b61\\benchmark-tests\\test_verified_journal_read_cost.py",
+      "sha256": "9fd231a43fc76f1f171e4b90a9cd8753b7ba014fc82f9fd10b0cfd2cb5583771",
+      "bytes": 3394,
+      "lines": 77
+    }
+  ],
+  "timed_profile_window": [
+    "CanaryHistory(journal)",
+    "history.snapshot()",
+    "producer._entries()"
+  ],
+  "benchmark_counting_contract": "cProfile observed callcounts only for co_filename suffix trader_domain/brain_records.py and co_name line/read_entry/verify_chain. ManualClock creates deterministic local journal input; elapsed perf_counter_ns and boundary UTC use real host clocks.",
+  "artifacts": [
+    {
+      "label": "DIAG-P6-JOURNAL-LOAD-B",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-journal-read-01a20b61\\DIAG-P6-JOURNAL-LOAD-B.zip",
+      "bytes": 3185,
+      "sha256": "385ce86c35b6bdcab5f4638aa0c14ba8f7f98f0d234152df02fc0248fe382a1a",
+      "zip_crc_bad_member": null,
+      "diagnostic_member": "diagnostic/diagnostic.json",
+      "summary_member": "linux-gate/run-0001/summary.json",
+      "pytest_log_member": "linux-gate/run-0001/pytest-B.log",
+      "head": "bb4adfbe7765c45dc8886e8fddde454de57471ff",
+      "head_after": "bb4adfbe7765c45dc8886e8fddde454de57471ff",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "target": "x86",
+      "exit": 0,
+      "status_before": [],
+      "status_after": [],
+      "verdict": "GREEN",
+      "pytest_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "observations": [
+        {
+          "member": "linux-gate/run-0001/pytest-B.log",
+          "line": 4,
+          "value": {
+            "clock": "perf_counter_ns; ManualClock only creates deterministic input",
+            "codec_calls": {
+              "line": 388,
+              "read_entry": 194,
+              "verify_chain": 1
+            },
+            "elapsed_ns": 87890153,
+            "financial_effects": false,
+            "load_after": [
+              "1.85",
+              "0.84",
+              "0.88"
+            ],
+            "load_before": [
+              "1.85",
+              "0.84",
+              "0.88"
+            ],
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "qualifying": false,
+            "records": 97,
+            "rows": 32,
+            "utc_after_ns": 1795496035522978538,
+            "utc_before_ns": 1795496035435082946
+          }
+        }
+      ]
+    },
+    {
+      "label": "DIAG-P6-JOURNAL-NATIVE0-B",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-journal-read-01a20b61\\DIAG-P6-JOURNAL-NATIVE0-B.zip",
+      "bytes": 5521,
+      "sha256": "09a5eb1a7de2bd035a2fc5e9b9f3d5da2dac5dce5a3b322a847edd41a1be3819",
+      "zip_crc_bad_member": null,
+      "diagnostic_member": "diagnostic/diagnostic.json",
+      "summary_member": "linux-gate/run-0001/summary.json",
+      "pytest_log_member": "linux-gate/run-0001/router-pytest-B.log",
+      "head": "bb4adfbe7765c45dc8886e8fddde454de57471ff",
+      "head_after": "bb4adfbe7765c45dc8886e8fddde454de57471ff",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "target": "test2",
+      "exit": 0,
+      "status_before": [],
+      "status_after": [],
+      "verdict": "GREEN",
+      "pytest_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "observations": [
+        {
+          "member": "linux-gate/run-0001/router-pytest-B.log",
+          "line": 3,
+          "value": {
+            "clock": "perf_counter_ns; ManualClock only creates deterministic input",
+            "codec_calls": {
+              "line": 388,
+              "read_entry": 194,
+              "verify_chain": 1
+            },
+            "elapsed_ns": 426161683,
+            "financial_effects": false,
+            "load_after": [
+              "0.58",
+              "0.90",
+              "0.93"
+            ],
+            "load_before": [
+              "0.55",
+              "0.90",
+              "0.93"
+            ],
+            "machine": "aarch64",
+            "python": "3.14.8",
+            "qualifying": false,
+            "records": 97,
+            "rows": 32,
+            "utc_after_ns": 1795496126022997379,
+            "utc_before_ns": 1795496125596826896
+          }
+        }
+      ],
+      "archived_router_cleanup": {
+        "run": "/data/test-runs/DIAG-P6-JOURNAL-NATIVE0-B-20261124T045509Z",
+        "stale_lock": "",
+        "swept": [],
+        "host": "root@172.31.0.4",
+        "removed": true
+      }
+    },
+    {
+      "label": "DIAG-P6-JOURNAL-NEW-B",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-journal-read-01a20b61\\DIAG-P6-JOURNAL-NEW-B.zip",
+      "bytes": 5593,
+      "sha256": "782088e51d170fa8baf956d8508fda2f79fd0b5c17ec4275ed974071d08bda0c",
+      "zip_crc_bad_member": null,
+      "diagnostic_member": "diagnostic/diagnostic.json",
+      "summary_member": "linux-gate/run-0001/summary.json",
+      "pytest_log_member": "linux-gate/run-0001/pytest-B.log",
+      "head": "0fcde7da53877ebf3e1c6fe6887de5bc62c896e0",
+      "head_after": "0fcde7da53877ebf3e1c6fe6887de5bc62c896e0",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "target": "x86",
+      "exit": 1,
+      "status_before": [],
+      "status_after": [],
+      "verdict": "RED",
+      "pytest_report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 2,
+          "passed": 151
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[ValueError]",
+            "kind": "failed",
+            "fingerprint": "fb76bf723f4cb479cc0e62f03b2c541068ff769a1e8d51f4f4ea82358e419a84",
+            "lines": [
+              "E           Failed: DID NOT RAISE ValueError"
+            ]
+          },
+          {
+            "id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[RuntimeRefusedError]",
+            "kind": "failed",
+            "fingerprint": "6bb7fb2336bc741995451399c5cd9996bcf6436dd80ef7b6ce369e1f5037879e",
+            "lines": [
+              "E           Failed: DID NOT RAISE RuntimeRefusedError"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "observations": [
+        {
+          "member": "linux-gate/run-0001/pytest-B.log",
+          "line": 4,
+          "value": {
+            "clock": "perf_counter_ns; ManualClock only creates deterministic input",
+            "codec_calls": {
+              "line": 0,
+              "read_entry": 0,
+              "verify_chain": 0
+            },
+            "elapsed_ns": 1917500,
+            "financial_effects": false,
+            "load_after": [
+              "0.99",
+              "0.76",
+              "0.78"
+            ],
+            "load_before": [
+              "0.99",
+              "0.76",
+              "0.78"
+            ],
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "qualifying": false,
+            "records": 97,
+            "rows": 32,
+            "utc_after_ns": 1795496698325574937,
+            "utc_before_ns": 1795496698323651855
+          }
+        }
+      ]
+    },
+    {
+      "label": "DIAG-P6-JOURNAL-NATIVE1-B",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-journal-read-01a20b61\\DIAG-P6-JOURNAL-NATIVE1-B.zip",
+      "bytes": 5525,
+      "sha256": "05bf28afeb23525d16a7b852f96740ebfd70fe762b0e6b13c65fc015e639c109",
+      "zip_crc_bad_member": null,
+      "diagnostic_member": "diagnostic/diagnostic.json",
+      "summary_member": "linux-gate/run-0001/summary.json",
+      "pytest_log_member": "linux-gate/run-0001/router-pytest-B.log",
+      "head": "0fcde7da53877ebf3e1c6fe6887de5bc62c896e0",
+      "head_after": "0fcde7da53877ebf3e1c6fe6887de5bc62c896e0",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "target": "test2",
+      "exit": 0,
+      "status_before": [],
+      "status_after": [],
+      "verdict": "GREEN",
+      "pytest_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "observations": [
+        {
+          "member": "linux-gate/run-0001/router-pytest-B.log",
+          "line": 3,
+          "value": {
+            "clock": "perf_counter_ns; ManualClock only creates deterministic input",
+            "codec_calls": {
+              "line": 0,
+              "read_entry": 0,
+              "verify_chain": 0
+            },
+            "elapsed_ns": 4567621,
+            "financial_effects": false,
+            "load_after": [
+              "1.18",
+              "0.84",
+              "0.81"
+            ],
+            "load_before": [
+              "1.18",
+              "0.84",
+              "0.81"
+            ],
+            "machine": "aarch64",
+            "python": "3.14.8",
+            "qualifying": false,
+            "records": 97,
+            "rows": 32,
+            "utc_after_ns": 1795497911147452587,
+            "utc_before_ns": 1795497911142878685
+          }
+        }
+      ],
+      "archived_router_cleanup": {
+        "run": "/data/test-runs/DIAG-P6-JOURNAL-NATIVE1-B-20261124T052455Z",
+        "stale_lock": "",
+        "swept": [],
+        "host": "root@172.31.0.4",
+        "removed": true
+      }
+    },
+    {
+      "label": "DIAG-P6-ABORT-C4-B",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-journal-read-01a20b61\\DIAG-P6-ABORT-C4-B.zip",
+      "bytes": 2720,
+      "sha256": "d68cb8069e2d1239a3a06c0af6367df2faf4cdba877746b4aadb0b0f83828228",
+      "zip_crc_bad_member": null,
+      "diagnostic_member": "diagnostic/diagnostic.json",
+      "summary_member": "linux-gate/run-0001/summary.json",
+      "pytest_log_member": "linux-gate/run-0001/pytest-B.log",
+      "head": "c4e88a3f0a3bd029b1b2725388613bdc55d39c7c",
+      "head_after": "c4e88a3f0a3bd029b1b2725388613bdc55d39c7c",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "target": "x86",
+      "exit": 0,
+      "status_before": [],
+      "status_after": [],
+      "verdict": "GREEN",
+      "pytest_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 2
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "observations": []
+    }
+  ],
+  "retained_prechange_qualification": [
+    {
+      "label": "PRE-P6-SIMPLIFY2-A",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PRE-P6-SIMPLIFY2-A.zip",
+      "sha256": "82790c24bd91974e43afe110cf49b8e5b6e1484a94052d725d8fd5497edd81b6",
+      "zip_crc_bad_member": null,
+      "head": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+      "verdict": "GREEN",
+      "summary_member": "linux-gate/run-0001/summary.json",
+      "receipt_member": "linux-gate/receipt.json",
+      "receipt_state": "TERMINAL",
+      "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "pytest_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 3428
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "pytest_pass_lines": [
+        {
+          "member": "linux-gate/run-0001/pytest-A.log",
+          "line": 54,
+          "text": "3428 passed in 1392.83s (0:23:12)"
+        }
+      ]
+    },
+    {
+      "label": "PRE-P6-SIMPLIFY2-B",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PRE-P6-SIMPLIFY2-B.zip",
+      "sha256": "a266ac7fa77b4018d4f1906335ff286205c593261f5e228597c7386f0dd7779b",
+      "zip_crc_bad_member": null,
+      "head": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+      "verdict": "GREEN",
+      "summary_member": "linux-gate/run-0001/summary.json",
+      "receipt_member": "linux-gate/receipt.json",
+      "receipt_state": "TERMINAL",
+      "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "pytest_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 13100
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "pytest_pass_lines": [
+        {
+          "member": "linux-gate/run-0001/pytest-B.log",
+          "line": 188,
+          "text": "13100 passed in 3445.58s (0:57:25)"
+        }
+      ]
+    }
+  ],
+  "derived_profile_ratios": [
+    {
+      "platform": "native_test2",
+      "before_ns": 426161683,
+      "after_ns": 4567621,
+      "before_ms": 426.161683,
+      "after_ms": 4.567621,
+      "before_divided_by_after": 93.30057879145402,
+      "observed_reduction_percent": 98.92819528779644,
+      "display_before_ms": 426.1617,
+      "display_after_ms": 4.5676,
+      "display_ratio": 93.3,
+      "display_reduction_percent": 98.93
+    },
+    {
+      "platform": "x86",
+      "before_ns": 87890153,
+      "after_ns": 1917500,
+      "before_ms": 87.890153,
+      "after_ms": 1.9175,
+      "before_divided_by_after": 45.83580338983051,
+      "observed_reduction_percent": 97.81829939470012,
+      "display_before_ms": 87.8902,
+      "display_after_ms": 1.9175,
+      "display_ratio": 45.84,
+      "display_reduction_percent": 97.82
+    }
+  ],
+  "review_evidence": {
+    "reported_result": "CLOSED0 for a8..15021 integrated source review",
+    "committed_claim_path": "docs/HANDOFF.md",
+    "committed_claim_line": 7,
+    "claim_commit": "c4e88a3f0a3bd029b1b2725388613bdc55d39c7c",
+    "standalone_raw_review_artifact_found": false,
+    "search_scope": "Canonical p6-* integration text/JSON/log files, journal raw ZIPs, and the two known local journal cache paths. Review claim is corroborated only by committed HANDOFF; no independent review transcript/file was located by this helper."
+  },
+  "limits": [
+    "All five journal/control runs are DIAGNOSTIC_NOT_QUALIFYING, not phase acceptance.",
+    "One observation per before/after platform; cProfile instrumentation is enabled inside the timed window, so these are profiled read-window costs, not production latency.",
+    "Native before load changes 0.55/0.90/0.93 to 0.58/0.90/0.93; native after has 1.18/0.84/0.81 at both boundaries. Native source/load observations are not a load-isolated apples-to-apples speed estimate.",
+    "x86 before load is 1.85/0.84/0.88; x86 after is 0.99/0.76/0.78.",
+    "After benchmark/native snapshot is 0fcde7, source-identical under src to production15021 and currentc4. c4 repairs the real abort observer test and docs only.",
+    "Changed-source wider run remains archived RED151PASS/2FAIL on removed read_entry observer; the exact c4 replacement observer alone is GREEN2. Affected whole qualification remains an owning-parent duty.",
+    "Archived native summaries explicitly record router.removed true. No separate frozen-worktree cleanup proof or standalone CLOSED0 review artifact was located within this helper scope."
+  ]
+}

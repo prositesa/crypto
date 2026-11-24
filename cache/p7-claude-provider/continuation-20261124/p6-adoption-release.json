@@ -1,0 +1,43 @@
+{
+  "status": "RELEASED_TO_P6_FOR_CURRENT_SHARED_RUNTIME_ADOPTION",
+  "utc": "2026-11-24T06:15:36.905996+00:00",
+  "from_owner": "Codex P7 01a20b62 / win-naji",
+  "to_owner": "Codex P6 01a20b61 / win-naji",
+  "source": "5473b3f73be0ce62546a682ea7746266244cd49c",
+  "source_branch": "origin/codex/p7-simplification-candidate-20261124",
+  "files": [
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "blob": "f2f6284f4e7f55e5564af5dce33ec9b2ae050eeb"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "blob": "6fafbe772d7b956d3bbe748fed2d4c6fd26b7409"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+      "sha256": "adeaab72a381785b6681ae48f7f408225b34798e894fc87625d53df61d4111d6",
+      "blob": "3cd8b06731b4c66136d6ed9bdc86cf66883fedb2"
+    },
+    {
+      "path": "tests/unit/deploy/test_release_tool_cli.py",
+      "sha256": "9f44b5fa59c4cf46d73b83214183f7a46abd42a31ff3cc596f5026faa3cb0ee1",
+      "blob": "bffcfe54eb520d5bbea80998cd729f7feda9db38"
+    },
+    {
+      "path": "scripts/deploy/build_claude_bundle.py",
+      "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "blob": "933947b3a016d2bf76cdee81adfdcd4c85dca449"
+    },
+    {
+      "path": "scripts/deploy/verify_claude_bundle.py",
+      "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "blob": "c9a6d4e26a3d8bf0518ca2186ecb7d26fa1eb541"
+    }
+  ],
+  "scope": "Only these six current P7 files; P7 freezes the corresponding source/hunks while P6 owns integration. Existing eight shared IMAGE/importer paths remain P6-owned; resolve the four measured overlaps preserving both current schema/physical protections and P7 intake. Refresh actual pins/manifests with source. Ordinary merge, real gates/review still required.",
+  "evidence_reuse": "Existing5473 x86/nativeB2168/A350 and review0/4mutants remain bound to their source/input scope; no acceptance upgrade to new P6 head. No obsolete UNKNOWN_HELD proposal.",
+  "full_phase": "OPEN; prior5/6 and actual Root/native55/IMAGE/activation/account/final gates/release obligations remain"
+}

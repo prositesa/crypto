@@ -1,0 +1,77 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py tests/hardening/h3/test_tripwire_mutations.py tests/unit/scaffold/test_owned_subprocess.py tests/unit/scaffold/test_public_deribit_recorder.py tests/unit/scaffold/test_public_market_history.py tests/unit/scaffold/test_public_market_reconcile.py tests/unit/scaffold/test_public_market_reconcile_loop.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py tests/unit/scaffold/test_public_market_startup.py
+...F.................................................................... [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 43%]
+..............................................F......................... [ 57%]
+........................................................................ [ 72%]
+........................................................................ [ 86%]
+..................................................................       [100%]
+=================================== FAILURES ===================================
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       assert ['tests/unit/scaffold/test_public_market_startup.py:194 [ENC-4] subprocess.Popen(text=True) without encoding', "tests/unit/scaffold/test_public_market_startup.py:305 [ENC-3] .read_text(): encoding 'ascii'"] == []
+E         
+E         Left contains 2 more items, first extra item: 'tests/unit/scaffold/test_public_market_startup.py:194 [ENC-4] subprocess.Popen(text=True) without encoding'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tests/unit/scaffold/test_public_market_startup.py:194 [ENC-4] '
+E         +     'subprocess.Popen(text=True) without encoding',
+E         +     'tests/unit/scaffold/test_public_market_startup.py:305 [ENC-3] '
+E         +     ".read_text(): encoding 'ascii'",
+E         + ]
+
+tests/architecture/test_tripwires.py:350: AssertionError
+_ test_ordinary_exit_captures_utf8_cwd_environment_private_regular_files_and_original_argv _
+
+tmp_path = PosixPath('/scratch/basetemp/test_ordinary_exit_captures_ut0')
+
+    def test_ordinary_exit_captures_utf8_cwd_environment_private_regular_files_and_original_argv(
+        tmp_path: Path,
+    ) -> None:
+        program = """import json,os,stat,sys
+    row={'pid':os.getpid(),'sid':os.getsid(0),'pgid':os.getpgid(0),'cwd':os.getcwd(),
+    'env':os.environ['OWNED_SUBPROCESS_VALUE'],
+    'modes':[stat.S_IMODE(os.fstat(fd).st_mode) for fd in (1,2)],
+    'regular':[stat.S_ISREG(os.fstat(fd).st_mode) for fd in (1,2)]}
+    print(json.dumps(row,ensure_ascii=False),flush=True)
+    print('\u062e\u0637\u0623 \u0645\u062d\u0641\u0648\u0638',file=sys.stderr,flush=True)
+    raise SystemExit(7)
+    """
+        command = [sys.executable, "-I", "-X", "utf8", "-c", program]
+>       result = owned.run_owned(
+            command, cwd=tmp_path, env={**os.environ, "OWNED_SUBPROCESS_VALUE": "\u0642\u064a\u0645\u0629"}
+        )
+
+tests/unit/scaffold/test_owned_subprocess.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/support/owned_subprocess.py:181: in run_owned
+    process = subprocess.Popen(
+/usr/local/lib/python3.14/subprocess.py:1039: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/local/lib/python3.14/subprocess.py:1907: in _execute_child
+    env_list.append(k + b'=' + os.fsencode(v))
+                               ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+filename = '\u0642\u064a\u0645\u0629'
+
+>   ???
+E   UnicodeEncodeError: 'ascii' codec can't encode characters in position 0-3: ordinal not in range(128)
+
+<frozen os>:859: UnicodeEncodeError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+FAILED tests/unit/scaffold/test_owned_subprocess.py::test_ordinary_exit_captures_utf8_cwd_environment_private_regular_files_and_original_argv
+2 failed, 496 passed in 428.71s (0:07:08)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T06:10:31.896029+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 175644, "steps": {"snapshot": {"exit": 0, "seconds": 31.1, "tail": "{\"files\": 2519, \"directories\": 205, \"skipped\": 0}", "files": 2519, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 430.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 496}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "0524e5b93ccd05010b6d9ba331085a24cc9ca958c3ba5a4179e380506348c956", "lines": ["E       assert ['tests/unit/scaffold/test_public_market_startup.py:N [ENC-4] subprocess.Popen(text=True) without encoding', \"tests/unit/scaffold/test_public_market_startup.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []", "E", "E         Left contains 2 more items, first extra item: 'tests/unit/scaffold/test_public_market_startup.py:N [ENC-4] subprocess.Popen(text=True) without encoding'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/unit/scaffold/test_public_market_startup.py:N [ENC-4] '", "E         +     'subprocess.Popen(text=True) without encoding',", "E         +     'tests/unit/scaffold/test_public_market_startup.py:N [ENC-3] '", "E         +     \".read_text(): encoding 'ascii'\",", "E         + ]"]}, {"id": "tests/unit/scaffold/test_owned_subprocess.py::test_ordinary_exit_captures_utf8_cwd_environment_private_regular_files_and_original_argv", "kind": "failed", "fingerprint": "37ef24500abfe24be09b14bf904c07fd4eb39e3193f824cf0fd40206dc5af847", "lines": ["E   UnicodeEncodeError: 'ascii' codec can't encode characters in position 0-3: ordinal not in range(128)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - failed: tests/unit/scaffold/test_owned_subprocess.py::test_ordinary_exit_captures_utf8_cwd_environment_private_regular_files_and_original_argv
+RED QUAL-PUBLIC-OWNED-X86-A: pytest-A: 3 finding(s)

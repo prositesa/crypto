@@ -59,7 +59,7 @@ start independently, with real locks/deadlines/load and acceptance unchanged.
 | B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
 | Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |
 | B12 actual role/container/read-only prediction-cycle/market-unaffected evidence, including its existing shared Gemini producer | OPEN; prior-phase/source/image/user-only dependencies remain explicit. |
-| P7 OpenMausBot allocated obligation | Useful REFERENCE_ONLY comparison/control delivered and reviewed; complete phase integration/acceptance disposition remains OPEN. No other future-phase project is silently added or dropped. |
+| P7 OpenMausBot allocated obligation | COMPLETED_REFERENCE_ONLY on exact6680: current12 source observations/11 existing controls, retained quota2PASS/killed mutant and integrated review0 reconciled. [Final disposition](openmausbot-reference.md) binds source/license/archive evidence; actual native/security/activation/account obligations remain in their own OPEN rows. |
 | Prior full Phase5/6 acceptance | OPEN; existing active owners continue their work; no prerequisite gate is waived. |
 | Whole-phase gates/final integrated source review, verified exact-head merge, official release/deploy and exit-name registration | OPEN; PR204 stays Draft. No bounded source result marks the phase accepted. |
 

@@ -66,7 +66,9 @@ tool-selected delta; an unchanged input does not receive another historical proo
    restart/recovery and real rollback through the existing release authority.
 5. Integrate the Phase6 runner/attestd/helper chain and relevant B7/B8/B9/paired early
    portal producers. Complete S01–S26, genuine security controls and mutations.
-6. Close the P7 OpenMausBot obligation below with explicit current consumed controls.
+6. DONE: P7 OpenMausBot scoped reference disposition is reconciled against exact6680;
+   current source/control/license anchors, useful quota proof and killed mutant
+   are retained. Actual runtime obligations stay in their own open rows.
 7. After the prerequisite Phase5/6 acceptance, complete required exact-source whole
    gates, native/container acceptance and the B12 rehearsal. Schedule the one official
    portal sign-in/account/canary acceptance session only when the path is ready,
@@ -93,4 +95,7 @@ are OMB-P6-01/02 (Claude quota/errors),09 (no-tools),10 (cleanup),12 (egress),13
 (tree/activation) and14 (license). The P7 owner must link a useful completed finding
 to the actual P7 consumed paths/controls and current exact source, qualify any changed
 input and record the reviewed final disposition. The P6 evidence alone does not close
-this Phase7 obligation. Status: **OPEN**, not silently omitted or declared installed.
+this Phase7 obligation. Status: **COMPLETED_REFERENCE_ONLY** on exact6680 after
+current-source reconciliation; see [final disposition](openmausbot-reference.md).
+Actual native security/installation/activation/account and whole-phase acceptance
+remain OPEN; upstream runtime/dependencies were not selected.

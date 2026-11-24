@@ -1,9 +1,10 @@
 # Phase7 OpenMausBot reference delivery
 
 Owner: Codex01a20b62 / win-naji, B5/B6/B10/B12, 2026-11-24.
-Disposition: **REFERENCE_ONLY**. No upstream runtime, dependency or implementation
-was installed/copied. The completed comparison supplies a concrete missing quota
-control; final integrated review and Phase7 runtime/release acceptance remain OPEN.
+Disposition: **COMPLETED — REFERENCE_ONLY** on exact shared source `6680ffb9fb`.
+The useful quota comparison/control and its integrated review are complete. No
+upstream runtime, dependency or implementation was installed/copied. Actual Phase7
+runtime/security/account/release acceptance remains OPEN in the phase report.
 
 Reuse frozen upstream `5e3b992220cb04b02590ab338f5ebd6e8fef81c0` and the retained
 source/license/capture qualification in
@@ -40,3 +41,24 @@ Mutant to demonstrate the new control: evaluate structured quota before the
 successful-answer branch in `classify`; the successful case must become RED while
 the failed-call control retains QUOTA_EXHAUSTED. Mutation `87b6711de60eedf4bf3bc2467d9d25ff0c263639` was killed on Linux x86B:1 failed/1 passed0.49s, `DIAG-P7-QUOTA-MUTANT-B-20261124`; the successful case caught exactly the intended precedence defect. Source identity held; the byte-verified archive SHA256 is `ebbfb27c48446e7d21ce6f4e7460e49b74aac6b3bbb6eec23a3780a8e212b535`, and the owned mutation source worktree was removed.
 The whole P7 component exit is not declared closed by this bounded x86 result.
+
+## Final current-source reconciliation
+
+The scoped P7 OpenMausBot obligation is completed as **REFERENCE_ONLY** on exact
+shared source6680ffb9fb: all12 cited source observations and11 existing scoped
+controls match their retained bytes/ASTs. The useful quota comparison delivered the
+saved explicitly SYNTHETIC paired control (2PASS, clean receipt) and its killed
+priority mutant (1 expectedFAIL/1PASS); both archives and the existing integrated
+review are retained. Exact root Apache-2.0/NOTICE/T3 MIT texts are rehashed;
+enterprise and upstream runtime/dependencies are not selected. Canonical
+`continuation-20261124/openmausbot-final-disposition/disposition-6680.json` binds the
+current Git blobs, control anchors, license and original receipts. This closes only
+the allocated reference/comparison disposition. Actual native no-tools/lifecycle/
+network/Root-installed-tree/activation/account/canary and all existing whole-phase
+gates, prior5/6, merge/release/deploy/exit obligations remain OPEN in their original
+rows; no test is rerun or new vendor capture implied.
+
+Disposition JSON SHA256: `3b4ce84784380b1921ee77d1e67295347c601a0945027eb586f16b1318806553`.
+The saved synthetic experiment is reference evidence for the unchanged consumed
+parser boundary; it is not a new required shared-runtime module. Exact current
+source/control/license anchors and original archive hashes are in that manifest.

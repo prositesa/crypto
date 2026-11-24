@@ -266,18 +266,37 @@ async def running(
 ) -> AsyncIterator[Case]:
     case = Case(tmp_path / "core.sock", inputs, native=native)
     await case.start()
+    primary: BaseException | None = None
     try:
         yield case
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        async with asyncio.timeout(_WAIT):
-            await case.close()
-        assert inputs.broker.subscriptions == 0
-        assert all(value == 0 for value in inputs.held.values())
-        assert all(item.closed for item in inputs.opened)
-        assert all(
-            isinstance(error, asyncio.CancelledError)
-            for error in case.errors[case.observed_errors :]
-        )
+        try:
+            async with asyncio.timeout(_WAIT):
+                await case.close()
+            assert inputs.broker.subscriptions == 0
+            assert all(value == 0 for value in inputs.held.values())
+            assert all(item.closed for item in inputs.opened)
+            unexpected = tuple(
+                error
+                for error in case.errors[case.observed_errors :]
+                if not isinstance(error, asyncio.CancelledError)
+            )
+            assert not unexpected, tuple((type(error).__name__, str(error)) for error in unexpected)
+        except BaseException as cleanup_error:
+            if primary is None:
+                raise
+            previous = primary.__cause__
+            primary.__cause__ = (
+                cleanup_error
+                if previous is None
+                else BaseExceptionGroup(
+                    "Trade fixture primary and retirement causes", [previous, cleanup_error]
+                )
+            )
+            primary.add_note("Trade fixture cleanup also failed: " + repr(cleanup_error))
 
 
 async def _frame(reader: asyncio.StreamReader) -> bytes:
@@ -460,7 +479,7 @@ async def legacy_stream_is_unchanged(tmp_path: Path, *, native: bool = False) ->
                 verb="market.update",
                 sequence=1,
                 kind="GLOBAL",
-                as_of_mono_ns=20,
+                as_of_mono_ns=10,
                 row=None,
                 global_verdict=inputs.global_verdict(),
                 dropped=0,
@@ -722,7 +741,7 @@ async def _await_blocked_writer(writer: asyncio.StreamWriter) -> None:
 
     def observed() -> None:
         nonlocal handle
-        if writer.transport.get_write_buffer_size() >= 8192:
+        if writer.transport.get_write_buffer_size() > writer.transport.get_write_buffer_limits()[1]:
             blocked.set()
         elif not blocked.is_set():
             handle = loop.call_later(0.01, observed)
@@ -736,14 +755,14 @@ async def _await_blocked_writer(writer: asyncio.StreamWriter) -> None:
             handle.cancel()
 
 
-async def blocked_native_writer_stops_pulling_and_retires(
+async def blocked_native_writer_stops_pulling_and_retires(  # noqa: PLR0915 -- One actual blocked-writer/queue/retirement lifetime.
     tmp_path: Path, *, native: bool = False
 ) -> None:
     """Actual OS output pressure, without replacing Core's send/drain operations."""
     inputs = DisplayInputs()
     detail = inputs.details["BTCUSDT"]
     assert detail.ticker24h is not None
-    huge = Decimal("1" * 16000)
+    huge = Decimal("1." + "1" * 39)  # Forty digits, adjusted exponent0: valid external number.
     ticker = replace(
         detail.ticker24h,
         ticker=replace(
@@ -755,6 +774,22 @@ async def blocked_native_writer_stops_pulling_and_retires(
         ),
     )
     inputs.details["BTCUSDT"] = replace(detail, ticker24h=ticker)
+    # Prove this DATA crosses the actual codec before waiting for OS pressure.
+    probe = wire.MarketUpdate(
+        v=1,
+        request_id="stream",
+        verb="market.update",
+        sequence=1,
+        kind="DISPLAY",
+        as_of_mono_ns=inputs.now,
+        row=None,
+        global_verdict=inputs.global_verdict(),
+        dropped=0,
+        conflated=0,
+        rejected=0,
+        display=_display(inputs, "BTCUSDT", td.TradeDisplayKind.TICKER24H).display,
+    )
+    assert wire.market_channel_update(wire.encode_reply(probe), "stream") == probe
     async with running(tmp_path, inputs, native=native) as actual:
         _reader, writer = await _stream(actual)
         try:
@@ -777,9 +812,36 @@ async def blocked_native_writer_stops_pulling_and_retires(
             display_feed = next(
                 item for item in inputs.opened if MarketEventKind.DISPLAY in item.kinds
             )
-            assert display_feed.counters.delivered <= 2
-            assert display_feed.pending >= 254
+            selected_feed = next(item for item in inputs.opened if item is not display_feed)
+            delivered = display_feed.counters.delivered
+            pending = display_feed.pending
+            assert 0 < delivered < 256
+            assert pending == 256 - delivered
             assert display_feed.counters.dropped == 7
+            # Real queue readiness distinguishes a pre-existing get completion from
+            # starting a new pull while the actual writer is blocked.
+            assert len(display_feed._feed._getters) == 0
+            assert len(selected_feed._feed._getters) == 1
+            assert selected_feed.pending == selected_feed.counters.delivered == 0
+            # DISPLAY is continuously backlogged: a new get would deliver immediately.
+            for _index in range(263):
+                inputs.broker.publish(_display(inputs, "BTCUSDT", td.TradeDisplayKind.TICKER24H))
+                inputs.broker.publish(
+                    MarketEvent(
+                        kind=MarketEventKind.GLOBAL,
+                        as_of_mono_ns=10,
+                        global_verdict=inputs.global_verdict(),
+                    )
+                )
+            await _await_blocked_writer(peer_writer)
+            assert display_feed.counters.delivered == delivered
+            assert display_feed.pending == 256
+            assert display_feed.counters.dropped == 7 + pending + 263 - 256
+            # Only the one get which was already waiting may complete on the other feed.
+            assert selected_feed.counters.delivered == 1
+            assert selected_feed.pending == 255
+            assert selected_feed.counters.dropped == 7
+            assert all(len(item._feed._getters) <= 1 for item in inputs.opened)
             # Disconnect/stop cancels the real blocked drain and joins all resources.
             transport.abort()
             async with asyncio.timeout(_WAIT):

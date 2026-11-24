@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
+import threading
 import traceback
-from contextlib import asynccontextmanager
-from dataclasses import dataclass, replace
+from contextlib import asynccontextmanager, contextmanager
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -26,11 +29,14 @@ from trader.risk.memory_store import (
     bound_decision_context,
 )
 from trader.risk.native_paper import _entry_economic_predecessor_holds
+from trader.store.repos import paper_financial as financial_journal
 from trader.store.repos import paper_protection as protection_journal
 from trader.store.repos import paper_risk as journal_module
-from trader.store.repos.paper import _native_event_cursor_pending
+from trader.store.repos.paper import PaperRepository, _native_event_cursor_pending
 from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
 from trader.sys.service import paper_financial_source, paper_protection_source
+from trader_domain import paper_financial as money_model
+from trader_domain import risk_replay as replay_model
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_machine import EffectKind, OrderEvidence, OrderState
 from trader_domain.risk_ceilings import PaperNativeGuardFacts
@@ -40,7 +46,8 @@ from trader_domain.risk_reservations import ReservationPhase
 from trader_domain.user_events import OrderEvent
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable, Iterator
+    from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+    from types import CodeType, FunctionType
 
     from tests.unit.binance_read.fake_exchange import Recorded, Reply
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
@@ -49,6 +56,7 @@ if TYPE_CHECKING:
     from trader.risk.inputs import _Read
     from trader.risk.memory_store import ContextBinding
     from trader.store.connection import Row
+    from trader_domain.clock import Clock
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.risk_inputs import AccountState, PaperAccountState
     from trader_domain.risk_verdict import ApprovedOrderIntent
@@ -202,8 +210,191 @@ async def _cross_for_next_market(actual: _ActualSettingChain, peer: _CrossingPee
     }
 
 
+def _linux_load() -> dict[str, str]:
+    observed: dict[str, str] = {}
+    for name in (
+        "/proc/loadavg",
+        "/sys/fs/cgroup/cpu.max",
+        "/sys/fs/cgroup/cpu.stat",
+        "/sys/fs/cgroup/memory.current",
+    ):
+        try:
+            observed[name] = Path(name).read_text(encoding="ascii").strip()
+        except OSError as exc:
+            observed[name] = type(exc).__name__ + ":" + str(exc)
+    return observed
+
+
+@dataclass(slots=True)
+class _PaperReadProfile:
+    clock: Clock
+    codes: dict[CodeType, str]
+    phase: str = "scenario"
+    active: dict[tuple[int, object, CodeType], list[tuple[int, str]]] = field(default_factory=dict)
+    totals: dict[tuple[str, str], list[int]] = field(default_factory=dict)
+    reads: list[dict[str, object]] = field(default_factory=list)
+
+    @staticmethod
+    def key(code: CodeType) -> tuple[int, object, CodeType]:
+        try:
+            task = asyncio.current_task()
+        except RuntimeError:
+            task = None
+        return threading.get_ident(), task, code
+
+    def entered(self, code: CodeType, _offset: int) -> None:
+        now = self.clock.monotonic_ns()
+        self.active.setdefault(self.key(code), []).append((now, self.phase))
+        name = self.codes[code]
+        if name in {"Store.read_origin", "Store.read_checkpoint"}:
+            local = sys._getframe(1).f_locals
+            deadline = local["deadline_ns"]
+            physical_now = local["self"].owner.clock.monotonic_ns()
+            self.reads.append(
+                {
+                    "phase": self.phase,
+                    "operation": name,
+                    "deadline_ns": deadline,
+                    "current_ns": physical_now,
+                    "remaining_ns": deadline - physical_now,
+                }
+            )
+
+    def returned(self, code: CodeType, _offset: int, _value: object) -> None:
+        stack = self.active.get(self.key(code))
+        if not stack:
+            return
+        started, phase = stack.pop()
+        elapsed = self.clock.monotonic_ns() - started
+        row = self.totals.setdefault((phase, self.codes[code]), [0, 0, 0])
+        row[0] += 1
+        row[1] += elapsed
+        row[2] = max(row[2], elapsed)
+
+    def summary(self) -> list[dict[str, object]]:
+        return [
+            {
+                "phase": phase,
+                "operation": name,
+                "calls": row[0],
+                "inclusive_ns": row[1],
+                "max_ns": row[2],
+            }
+            for (phase, name), row in sorted(self.totals.items())
+        ]
+
+
+@contextmanager
+def _paper_read_profile(
+    actual: _ActualSettingChain, patch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> Iterator[None]:
+    clock = actual.original.active.case.paper.owner.clock
+    functions = {
+        "Store.flat_history": PaperRepository.native_flat_history,
+        "Store.flat_check": PaperRepository._check_native_flat_history,
+        "Store.sync": PaperRepository._sync,
+        "Store.consume": PaperRepository._consume,
+        "Store.read_origin": PaperRepository._read_native_protection_origin,
+        "Store.read_checkpoint": PaperRepository._read_native_protection_checkpoint,
+        "Store.capture_origin": protection_journal.capture_protection_origin,
+        "Store.origin_at": protection_journal._protection_origin_at,
+        "Store.latest_checkpoint": protection_journal.latest_checkpoint,
+        "Store.verify_financial": financial_journal.PaperFinancialRepository.verify,
+        "Store.audited_records": journal_module.PaperRiskRepository._check_audited_records,
+        "Model.encode_financial": money_model._encode_financial_full,
+        "Model.derive_financial": money_model.derive_financial,
+        "Model.decode_context": replay_model._decode_replayed_context,
+    }
+    profile = _PaperReadProfile(
+        clock,
+        {cast("FunctionType", operation).__code__: name for name, operation in functions.items()},
+    )
+    tool = next(index for index in range(6) if sys.monitoring.get_tool(index) is None)
+    operations: dict[str, Callable[..., Awaitable[Any]]] = {
+        "read_origin": paper_protection_source.read_origin,
+        "begin_stage": paper_protection_source.begin_stage,
+    }
+
+    def wrapped(name: str) -> Callable[..., Any]:
+        async def operation(*args: Any, **kwargs: Any) -> Any:
+            previous, profile.phase = profile.phase, name
+            started, deadline = clock.monotonic_ns(), kwargs["deadline_ns"]
+            fields: dict[str, object] = {
+                "phase": name,
+                "start_ns": started,
+                "deadline_ns": deadline,
+                "remaining_start_ns": deadline - started,
+                "load_start": _linux_load(),
+            }
+            try:
+                result = await operations[name](*args, **kwargs)
+            except BaseException as exc:
+                fields["error"] = type(exc).__name__ + ":" + str(exc)
+                raise
+            else:
+                if name == "read_origin":
+                    fields["first_fill_mono_ns"] = result.first_fill_mono_ns
+                return result
+            finally:
+                ended = clock.monotonic_ns()
+                fields.update(
+                    elapsed_ns=ended - started,
+                    end_ns=ended,
+                    remaining_end_ns=deadline - ended,
+                    load_end=_linux_load(),
+                )
+                if "verify_deadline_ms" in kwargs:
+                    fields["verify_deadline_ms"] = kwargs["verify_deadline_ms"]
+                with capfd.disabled():
+                    print("PAPER-BUDGET-DIAG " + json.dumps(fields, sort_keys=True))  # noqa: T201 -- Temporary actual owned-clock and Linux resource measurement.
+                profile.phase = previous
+
+        return operation
+
+    sys.monitoring.use_tool_id(tool, "paper-existing-read-budget-cost")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, profile.entered)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, profile.returned)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_UNWIND, profile.returned)
+        mask = (
+            sys.monitoring.events.PY_START
+            | sys.monitoring.events.PY_RETURN
+            | sys.monitoring.events.PY_UNWIND
+        )
+        for code in profile.codes:
+            sys.monitoring.set_local_events(tool, code, mask)
+        for name in operations:
+            patch.setattr(paper_protection_source, name, wrapped(name))
+        yield
+    finally:
+        for code in profile.codes:
+            sys.monitoring.set_local_events(tool, code, 0)
+        for event in (
+            sys.monitoring.events.PY_START,
+            sys.monitoring.events.PY_RETURN,
+            sys.monitoring.events.PY_UNWIND,
+        ):
+            sys.monitoring.register_callback(tool, event, None)
+        sys.monitoring.free_tool_id(tool)
+        with capfd.disabled():
+            print(  # noqa: T201 -- Temporary exact cost/counts; no operation replacement.
+                "PAPER-READ-COST-DIAG "
+                + json.dumps(
+                    {
+                        "inclusive_costs": profile.summary(),
+                        "physical_reads": profile.reads,
+                        "open_at_cleanup": sum(len(stack) for stack in profile.active.values()),
+                        "load": _linux_load(),
+                    },
+                    sort_keys=True,
+                )
+            )
+
+
 @pytest.fixture(autouse=True)
-def _current_collection_reads(monkeypatch: pytest.MonkeyPatch) -> None:
+def _current_collection_reads(
+    monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
     """Use the production per-read refresh with this fixture's actual public clients."""
     create = system_cases._actual_setting_chain
 
@@ -239,7 +430,8 @@ def _current_collection_reads(monkeypatch: pytest.MonkeyPatch) -> None:
 
             with monkeypatch.context() as patch:
                 patch.setattr(collector, "_read", current_read)
-                yield actual
+                with _paper_read_profile(actual, patch, capfd):
+                    yield actual
 
     monkeypatch.setattr(system_cases, "_actual_setting_chain", refreshed_chain)
 

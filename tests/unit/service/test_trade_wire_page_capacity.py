@@ -217,6 +217,7 @@ def _healthy_page(profile: Literal["realistic", "bounded"]) -> td.TradeUniverseP
 @pytest.mark.parametrize("profile", ["realistic", "bounded"])
 def test_full_healthy_64_row_page_encodes_at_original_wire_cap(
     profile: Literal["realistic", "bounded"],
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     page = _healthy_page(profile)
     assert len(page.rows) == 64
@@ -230,19 +231,20 @@ def test_full_healthy_64_row_page_encodes_at_original_wire_cap(
         v=1, request_id="page-capacity-64", verb="trade.universe", page=page
     )
     body = canonical_bytes(reply.model_dump(mode="python"))
-    print(  # noqa: T201 - measured frame bytes must precede the first actual codec failure
-        json.dumps(
-            {
-                "profile": profile,
-                "rows": len(page.rows),
-                "body_bytes": len(body),
-                "cap_bytes": 262144,
-                "revision": page.revision,
-                "as_of": page.as_of_mono_ns,
-            }
-        ),
-        flush=True,
-    )
+    with capsys.disabled():
+        print(  # noqa: T201 - measured frame bytes must precede the first actual codec failure
+            json.dumps(
+                {
+                    "profile": profile,
+                    "rows": len(page.rows),
+                    "body_bytes": len(body),
+                    "cap_bytes": 262144,
+                    "revision": page.revision,
+                    "as_of": page.as_of_mono_ns,
+                }
+            ),
+            flush=True,
+        )
     frame = wire.encode_reply(reply)
     assert wire.frame_length(frame[:4]) == len(body)
     assert frame[4:] == body

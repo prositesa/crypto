@@ -9,6 +9,7 @@
 - Runtime: Root reserved one shared x86 Docker DIAG slot; no launch before clean frozen test source and dispatcher notice. No Windows product tests, native/provider/prod calls, phase/default acceptance or cap increase.
 - Coordination: initial normal sync returned `LOCK_HELD`; refusal preserved, no lock override. Existing Phase6 mandate/ownership/history remain in force below.
 - Fixture preparation: exactc46+DTOv2 verified; NEW test builds64 unique known/TRADING captured-classification UM/CM rows, full top/mark/real TradFi session/SYNCED book and six FRESH required inputs plus complete healthy global aggregate, actual ticker receipts. Realistic and maximum-bounded evidence profiles print native canonical body bytes before encode. Static Ruff/Mypy GREEN; runtime UNRUN. Postclaim normal sync also returned LOCK_HELD, preserved.
+- Diagnostic preparation: expose byte counters with pytest capture temporarily disabled for both PASS/RED profiles; no product model/frame change. Exact Linux dispatch follows clean source freeze.
 
 
 ## Now — Root Codex01a20925 / win-naji (2026-11-24)

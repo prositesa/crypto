@@ -550,8 +550,10 @@ class CataloguePeer:
                         ]
                     }
                 }
-            else:
+            elif "taker-volume" in endpoint:
                 value = {"data": [[str(STAMP), "0.51", "0.49"]]}
+            else:
+                value = {"data": [[str(STAMP), "1.25"]]}
             body = json.dumps(value).encode()
             writer.write(
                 (

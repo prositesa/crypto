@@ -307,16 +307,38 @@ class Workers:
             with contextlib.suppress(ProcessLookupError):
                 signal.pidfd_send_signal(descriptor, signal.SIGTERM)
         overdue = []
+        evidence: dict[int, dict[str, str]] = {}
         for descriptor in self.descriptors():
             readable, _, _ = select.select([descriptor], [], [], WAIT_S)
             if not readable:
+                evidence[descriptor] = self.process_evidence(descriptor)
                 with contextlib.suppress(ProcessLookupError):
                     signal.pidfd_send_signal(descriptor, signal.SIGKILL)
                 assert select.select([descriptor], [], [], WAIT_S)[0]
                 overdue.append(descriptor)
         for process in self.processes:
             process.communicate(timeout=WAIT_S)
-        assert not overdue, f"owned startup supervisors exceeded functional stop wait: {overdue}"
+        assert not overdue, {
+            "overdue": evidence,
+            "reader_error": repr(self.error),
+            "events": self.events[-20:],
+        }
+
+    def process_evidence(self, descriptor: int) -> dict[str, str]:
+        info = Path(f"/proc/self/fdinfo/{descriptor}").read_text(encoding="utf-8")
+        result = {"fdinfo": info}
+        pid = next(int(line.split()[1]) for line in info.splitlines() if line.startswith("Pid:"))
+        try:
+            result["status"] = Path(f"/proc/{pid}/status").read_text(encoding="utf-8")
+            result["cmdline"] = (
+                Path(f"/proc/{pid}/cmdline")
+                .read_bytes()
+                .replace(b"\0", b" ")
+                .decode("utf-8", errors="replace")
+            )
+        except FileNotFoundError:
+            result["after_read"] = "process exited during diagnostic read"
+        return result
 
     def close(self) -> None:
         try:

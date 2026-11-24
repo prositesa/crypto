@@ -511,6 +511,131 @@ def _dvol(rows: list[list[float | int]], cursor: int | None) -> bytes:
     return history.canonical({"jsonrpc": "2.0", "result": {"data": rows, "continuation": cursor}})
 
 
+@pytest.mark.parametrize(
+    ("currency", "resolution", "row"),
+    [
+        ("BTC", "1", [1795482259000, 51.88, 51.88, 51.88, 51.88]),
+        ("BTC", "60", [1795482240000, 51.89, 51.89, 51.88, 51.88]),
+        ("BTC", "1D", [1795478400000, 52.32, 52.34, 51.88, 51.88]),
+        ("ETH", "1", [1795482259000, 65.5, 65.5, 65.5, 65.5]),
+        ("ETH", "60", [1795482240000, 65.5, 65.5, 65.49, 65.49]),
+        ("ETH", "1D", [1795478400000, 65.74, 65.74, 65.48, 65.49]),
+    ],
+)
+def test_actual_deribit_narrow_requests_include_the_start_resolution_bucket(
+    currency: str, resolution: str, row: list[float | int]
+) -> None:
+    # Actual keyless Linux responses: DIAG-PUBLIC-DVOL-5d4e, all six narrow requests.
+    request: dict[str, Any] = {
+        "currency": currency,
+        "resolution": resolution,
+        "start_timestamp": 1795482259115,
+        "end_timestamp": 1795482272408,
+    }
+    payload = json.loads(_dvol([row], None))
+    assert history.validate_dvol(
+        payload, request["start_timestamp"], request["end_timestamp"], resolution=resolution
+    ) == ([row], None)
+    bucket_ms = 86_400_000 if resolution == "1D" else int(resolution) * 1000
+    before_bucket = (1795482259115 // bucket_ms) * bucket_ms - 1
+    with pytest.raises(history.RefusedError, match="outside requested interval"):
+        history.validate_dvol(
+            json.loads(_dvol([[before_bucket, *row[1:]]], None)),
+            1795482259115,
+            1795482272408,
+            resolution=resolution,
+        )
+
+
+@pytest.mark.parametrize(
+    ("currency", "resolution", "before", "after"),
+    [
+        (
+            "BTC",
+            "60",
+            [1795482240000, 51.89, 51.89, 51.89, 51.89],
+            [1795482240000, 51.89, 51.89, 51.88, 51.88],
+        ),
+        (
+            "ETH",
+            "60",
+            [1795482240000, 65.5, 65.5, 65.5, 65.5],
+            [1795482240000, 65.5, 65.5, 65.49, 65.49],
+        ),
+        (
+            "ETH",
+            "1D",
+            [1795478400000, 65.74, 65.74, 65.48, 65.5],
+            [1795478400000, 65.74, 65.74, 65.48, 65.49],
+        ),
+    ],
+)
+def test_actual_deribit_current_period_revisions_keep_both_asof_observations(
+    currency: str,
+    resolution: str,
+    before: list[float | int],
+    after: list[float | int],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _ready(monkeypatch)
+    state = tmp_path / "state"
+    initial = Peer(small=[_dvol([before], None)])
+    assert (
+        history.DVOL(initial, tmp_path, state, resolution=resolution).sync(currency, 1795482259114)
+        == 1
+    )
+    original = {path: path.read_bytes() for path in tmp_path.rglob("*.json.gz")}
+    revised = Peer(small=[_dvol([after], None)])
+    assert (
+        history.DVOL(revised, tmp_path, state, resolution=resolution).sync(currency, 1795482272408)
+        == 1
+    )
+    params = urllib.parse.parse_qs(urllib.parse.urlsplit(revised.urls[0]).query)
+    assert params["start_timestamp"] == [str(before[0])]
+    assert len(revised.urls) == 1
+    assert all(path.read_bytes() == body for path, body in original.items())
+    pages = [json.loads(gzip.decompress(path.read_bytes())) for path in tmp_path.rglob("*.json.gz")]
+    observations = [page["response"]["result"]["data"] for page in pages]
+    assert [before] in observations
+    assert [after] in observations
+    assert len(list(tmp_path.rglob("tail/*.json.gz"))) == 1
+
+
+def test_actual_btc_late_seconds_are_revisited_from_observed_bar_not_request_cut(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    state = tmp_path / "state"
+    before = [
+        [1795482250000, 51.89, 51.89, 51.89, 51.89],
+        [1795482251000, 51.89, 51.89, 51.89, 51.89],
+    ]
+    initial = Peer(small=[_dvol(before, None)])
+    assert history.DVOL(initial, tmp_path, state).sync("BTC", 1795482259114) == 1
+    late = [
+        [1795482251000, 51.89, 51.89, 51.89, 51.89],
+        [1795482252000, 51.89, 51.89, 51.89, 51.89],
+        [1795482253000, 51.89, 51.89, 51.89, 51.89],
+        *[
+            [stamp, 51.88, 51.88, 51.88, 51.88]
+            for stamp in range(1795482254000, 1795482270000, 1000)
+        ],
+    ]
+    revisited = Peer(small=[_dvol(late, None)])
+    assert history.DVOL(revisited, tmp_path, state).sync("BTC", 1795482272408) == 1
+    params = urllib.parse.parse_qs(urllib.parse.urlsplit(revisited.urls[0]).query)
+    assert params["start_timestamp"] == ["1795482251000"]
+    assert params["end_timestamp"] == ["1795482272408"]
+    saved = [
+        json.loads(gzip.decompress(path.read_bytes())) for path in tmp_path.rglob("tail/*.json.gz")
+    ]
+    assert saved[0]["response"]["result"]["data"] == late
+    assert {row[0] for row in late if 1795482252000 <= row[0] <= 1795482258000} == set(
+        range(1795482252000, 1795482259000, 1000)
+    )
+
+
 def test_dvol_uses_actual_backwards_end_timestamp_cursor_and_compressed_pages(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -534,7 +659,7 @@ def test_dvol_uses_actual_backwards_end_timestamp_cursor_and_compressed_pages(
     assert history.DVOL(incremental, tmp_path, state).sync("BTC", 3000) == 1
     assert urllib.parse.parse_qs(urllib.parse.urlsplit(incremental.urls[0]).query)[
         "start_timestamp"
-    ] == ["2001"]
+    ] == ["1000"]
 
 
 def test_dvol_page_publication_recovers_before_missing_cursor_commit(

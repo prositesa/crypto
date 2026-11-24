@@ -708,19 +708,30 @@ class Downloader:
             self.mark(path, row, sha)
 
 
-def validate_dvol(value: object, start: int, end: int) -> tuple[list[list[Any]], int | None]:
+def dvol_interval(resolution: str) -> int:
+    if resolution not in {"1", "60", "3600", "43200", "1D"}:
+        raise ValueError("unsupported official DVOL resolution")
+    return DAY_MS if resolution == "1D" else int(resolution) * 1000
+
+
+def validate_dvol(
+    value: object, start: int, end: int, *, resolution: str = "1"
+) -> tuple[list[list[Any]], int | None]:
     result = obj(obj(value).get("result"))
     if "continuation" not in result:
         raise RefusedError("DVOL continuation field missing")
     rows = result.get("data")
     if not isinstance(rows, list):
         raise RefusedError("DVOL candle array required")
+    interval = dvol_interval(resolution)
+    # Actual public responses round an arbitrary start down to its candle bucket.
+    lower = start // interval * interval
     stamps: set[int] = set()
     for row in rows:
         if not isinstance(row, list) or len(row) != DVOL_FIELDS:
             raise RefusedError("DVOL timestamp/OHLC five-field candle required")
         stamp = uint(row[0])
-        if not start <= stamp <= end or stamp in stamps:
+        if not lower <= stamp <= end or stamp in stamps:
             raise RefusedError("DVOL timestamp outside requested interval or duplicate")
         stamps.add(stamp)
         if any(
@@ -733,9 +744,33 @@ def validate_dvol(value: object, start: int, end: int) -> tuple[list[list[Any]],
     cursor = result.get("continuation")
     if cursor is not None:
         cursor = uint(cursor)
-        if not start <= cursor < end or not rows:
+        if not lower <= cursor < end or not rows:
             raise RefusedError("DVOL end_timestamp continuation did not move backwards")
     return rows, cursor
+
+
+def merge_coverage(ranges: list[list[int]], rows: list[list[Any]], interval: int) -> list[list[int]]:
+    """Compact actual observed buckets; never manufacture a bar for a gap."""
+    ordered = sorted([*ranges, *[[uint(row[0]) // interval * interval] * 2 for row in rows]])
+    merged: list[list[int]] = []
+    for begin, end in ordered:
+        if merged and begin <= merged[-1][1] + interval:
+            merged[-1][1] = max(end, merged[-1][1])
+        else:
+            merged.append([begin, end])
+    return merged
+
+
+def coverage_holes(ranges: list[list[int]], start: int, latest: int, interval: int) -> list[list[int]]:
+    missing: list[list[int]] = []
+    cursor = start
+    for begin, end in ranges:
+        if begin > cursor:
+            missing.append([cursor, begin - interval])
+        cursor = max(cursor, end + interval)
+    if cursor <= latest:
+        missing.append([cursor, latest])
+    return missing
 
 
 class DVOL:

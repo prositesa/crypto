@@ -1,0 +1,140 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "19865dcb0cab745557d66605db1129079c2c27fe",
+  "product_source": "b31a1f97aa7291c262ecbdee6ebd470485021ed0",
+  "source_and_tests_byte_identical": true,
+  "outcomes": {
+    "failed": 13,
+    "passed": 149
+  },
+  "pytest_seconds": 33.26,
+  "runner_seconds": 35.6,
+  "snapshot_seconds": 93.6,
+  "events": 6,
+  "overflow": 0,
+  "plan": {
+    "first_fill_ns": 147729271422,
+    "kind": "plan",
+    "liquidation_price": "None",
+    "liquidation_status": "NONE",
+    "mark_price": "82786.24",
+    "max_position_age_ns": 6000000000,
+    "now_ns": 149483282522,
+    "position_observed_ns": 149483246813,
+    "protection_deadline_ns": 152729271422,
+    "reference_price": "82786.24",
+    "refusal_code": null,
+    "result_kind": "ProtectionPlan",
+    "signed_quantity": "0.001",
+    "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"
+  },
+  "original_venue_exception": {
+    "message": "2 validation errors for AlgoRequest\nkey\n  Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type\ndispatch_key\n  Input should be an instance of DispatchKey [type=dataclass_exact_type, input_value={'intent_id': 'ti_J02WC31...attempt': 0, 'slice': 0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type",
+    "trace": [
+      {
+        "line": 989,
+        "name": "_write",
+        "path": "/work/src/trader/adapters/paper/venue.py"
+      },
+      {
+        "line": 1118,
+        "name": "<lambda>",
+        "path": "/work/src/trader/adapters/paper/venue.py"
+      },
+      {
+        "line": 2568,
+        "name": "protection_algo_data",
+        "path": "/work/src/trader/sys/service/paper_financial_source.py"
+      },
+      {
+        "line": 484,
+        "name": "protection_algo_data",
+        "path": "/work/src/trader/sys/service/paper_protection_source.py"
+      },
+      {
+        "line": 732,
+        "name": "model_validate",
+        "path": "/opt/venv/lib/python3.14/site-packages/pydantic/main.py"
+      }
+    ],
+    "type": "ValidationError"
+  },
+  "later_checkpoint_exception": {
+    "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+    "trace": [
+      {
+        "line": 859,
+        "name": "<lambda>",
+        "path": "/work/src/trader/sys/service/paper_protection_source.py"
+      },
+      {
+        "line": 2731,
+        "name": "_publish_native_protection_checkpoint",
+        "path": "/work/src/trader/store/repos/paper.py"
+      },
+      {
+        "line": 1200,
+        "name": "publish_checkpoint",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      },
+      {
+        "line": 563,
+        "name": "check_checkpoint",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      },
+      {
+        "line": 390,
+        "name": "_protection_origin_at",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      },
+      {
+        "line": 2358,
+        "name": "_event",
+        "path": "/work/src/trader/store/repos/paper_risk.py"
+      },
+      {
+        "line": 75,
+        "name": "read_events",
+        "path": "/work/src/trader/store/repos/events.py"
+      },
+      {
+        "line": 655,
+        "name": "query",
+        "path": "/work/src/trader/store/connection.py"
+      },
+      {
+        "line": 574,
+        "name": "check_read_budget",
+        "path": "/work/src/trader/store/connection.py"
+      },
+      {
+        "line": 132,
+        "name": "check",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      }
+    ],
+    "type": "RepositoryConflictError"
+  },
+  "remaining_plan_ms": 3245.9889,
+  "remaining_dispatch_enter_ms": 1384.412024,
+  "remaining_dispatch_result_ms": 244.657448,
+  "position_age_ms": 0.035709,
+  "failure_groups": {
+    "new_strict_constructor_fixtures": 11,
+    "old_clock_reason_control": 1,
+    "genuine_protection_debt": 1
+  },
+  "codec_controls": "No codec failures/skips; actual old Python/JSON literal compatibility controls ran in complete suite",
+  "durable_accepted_normal_stop_and_wrong_money_role_controls": "NOT_REACHED",
+  "emergency_acceptance": "OPEN, not exercised by this normal-stop plan",
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-LIQ-19865d-B.zip",
+    "sha256": "917ce0916a7539bbbbc24ff9bb5e87ba7260bd248a8d2b85951d018929c7c0ea"
+  },
+  "cleanup": {
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-LIQ-19865d-B",
+    "removed": true,
+    "terminal_exit": 1,
+    "owned_containers_absent": true
+  }
+}

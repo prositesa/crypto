@@ -1,0 +1,156 @@
+{
+  "format": "p7.e367-qualification-and-fresh-census-terminal.v1",
+  "recorded_at_utc": "2026-11-24T15:55:40.100682+00:00",
+  "status": "CENSUS_RECORDED_PENDING_ROOT_INSPECTION_AND_ACK",
+  "head": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+  "base": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+  "B": {
+    "label": "P7-CLI-DISPOSITION-E367-B-20261124",
+    "status": "GREEN",
+    "passes": 1525,
+    "skips": 0,
+    "pytest_seconds": 332.44,
+    "full_pregate": "GREEN",
+    "affected_paths": [
+      "tests/architecture",
+      "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py",
+      "tests/unit/scaffold/test_linux_cli_incident_retire.py"
+    ],
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-E367-B-20261124.zip",
+    "archive_sha256": "b425157b60a07506007cb29e03fa684237e25a89cd55b89f3fd8f757938bf6cc",
+    "worktree_removed": true
+  },
+  "A": {
+    "leg": "A",
+    "status": "NOT_REQUIRED_BY_FULL_OFFICIAL_PRE_GATE",
+    "required": []
+  },
+  "census": {
+    "label": "META-P7-CLI-CENSUS-E367-20261124",
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-measured-parent-execution-20261124\\CENSUS_RESULT.json",
+    "result_sha256": "bf1b5f1f50312e4aa9af2da36392d819dc1b43a4ba843b660fe1d13dd442e0e9",
+    "census": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-measured-parent-execution-20261124\\evidence\\census.json",
+    "census_sha256": "8a07d97a8169ffefd38c63629d4782bc2ec00d5831861e1e5d91b51671efa8c2",
+    "census_bytes": 415815,
+    "report": {
+      "verdict": "CENSUS_RECORDED",
+      "census_sha256": "8a07d97a8169ffefd38c63629d4782bc2ec00d5831861e1e5d91b51671efa8c2",
+      "source_head": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+      "program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+      "native_case_accepted": false,
+      "phase_accepted": false,
+      "read_started_utc": "2026-11-24T15:53:54.968274+00:00",
+      "read_ended_utc": "2026-11-24T15:53:56.360440+00:00",
+      "clock_scope": "OUTSIDE_PRODUCT_HORIZON_REMOTE_READ_METADATA"
+    },
+    "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4",
+    "target": "test2",
+    "dev": 27,
+    "ino": 36966953,
+    "native_program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+    "credentials": {
+      "gid": [
+        0,
+        0,
+        0
+      ],
+      "groups": [
+        0
+      ],
+      "uid": [
+        0,
+        0,
+        0
+      ]
+    },
+    "owner_dead": true,
+    "prefixes_absent": true,
+    "temp_absent": true,
+    "entry_count": 2837,
+    "actual_parent_metadata": [
+      66304,
+      35656865,
+      16832,
+      1000,
+      1000,
+      2,
+      4096,
+      1795510007907884276,
+      1795510007907884276
+    ],
+    "actual_Root_lock_metadata": [
+      66304,
+      35656920,
+      33152,
+      0,
+      0,
+      1,
+      139,
+      1795513007026906827,
+      1795513007026906827
+    ],
+    "receipt_state": "TERMINAL",
+    "child_exit": 0,
+    "wrapper_return": 3,
+    "driver_exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\META-P7-CLI-CENSUS-E367-20261124.zip",
+    "archive_sha256": "2240b822a774b2f4a1e4e9b5b0cb183a57bd87c67ac8963cdd8c655771348e7a",
+    "archive_CRC_and_unique3evidence_byte_equality": "PASS",
+    "archive_member_count": 21,
+    "metadata_frozen_removed": true
+  },
+  "public_load_observations": {
+    "before": {
+      "scope": "OUTSIDE_PRODUCT_HORIZON_PUBLIC_LOAD_METADATA_NOT_PEAK_OR_PERFORMANCE_ACCEPTANCE",
+      "stage": "before",
+      "target": "test2",
+      "read_started_utc": "2026-11-24T15:53:48.808091+00:00",
+      "read_ended_utc": "2026-11-24T15:53:49.200319+00:00",
+      "exit": 0,
+      "loadavg": "2.12 2.09 2.04 1/372 5823",
+      "memory": {
+        "MemTotal": "       16409944 kB",
+        "MemFree": "          172892 kB",
+        "MemAvailable": "   14743768 kB",
+        "SwapTotal": "             0 kB",
+        "SwapFree": "              0 kB"
+      }
+    },
+    "after": {
+      "scope": "OUTSIDE_PRODUCT_HORIZON_PUBLIC_LOAD_METADATA_NOT_PEAK_OR_PERFORMANCE_ACCEPTANCE",
+      "stage": "after",
+      "target": "test2",
+      "read_started_utc": "2026-11-24T15:53:58.286711+00:00",
+      "read_ended_utc": "2026-11-24T15:53:59.051307+00:00",
+      "exit": 0,
+      "loadavg": "2.02 2.07 2.03 1/378 5837",
+      "memory": {
+        "MemTotal": "       16409944 kB",
+        "MemFree": "          208432 kB",
+        "MemAvailable": "   14730744 kB",
+        "SwapTotal": "             0 kB",
+        "SwapFree": "              0 kB"
+      }
+    }
+  },
+  "load_measurement_limit": "Public read snapshots; not peak or performance acceptance",
+  "driver_sha256": "7df0196de23093f964e69cddc28eee90219240985aac19fabd8124474e270844",
+  "actual_config_sha256": "db79a5185244b7a9b750ae2d813855a6eaae7d70aa1836a7d6cd1d809e890644",
+  "Root_ACK": "UNRUN",
+  "retirement": "UNRUN",
+  "native55": "UNRUN",
+  "original81dd_namespace_and_allfailedfreezes": "RETAINED_UNTOUCHED",
+  "native_or_phase_acceptance": false,
+  "last_normal_sync": {
+    "session": 96243,
+    "exit": 0,
+    "up": 5205,
+    "down": 0,
+    "conflicts": 0,
+    "skipped": 49394,
+    "refused_local_deletions": 106272,
+    "deletions_propagated": false,
+    "complete_mirror_claim": false
+  }
+}

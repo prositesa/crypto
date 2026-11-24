@@ -1,0 +1,136 @@
+{
+  "status": "PARENT_INSPECTED_NEW_DCD_CENSUS_AWAIT_NEW_ROOT_ACK",
+  "source_head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4",
+  "target": "test2",
+  "dev": 27,
+  "ino": 36966953,
+  "census_sha256": "0db5ee5016cf8cace9cfd75f0766dfb641d9c8bbff66635187c775f4afe6cbf9",
+  "archive_sha256": "08a1110f649500df5468aa2d224fd0a05be8d692e72f997d212e8ce5efe7daac",
+  "report": {
+    "verdict": "CENSUS_RECORDED",
+    "census_sha256": "0db5ee5016cf8cace9cfd75f0766dfb641d9c8bbff66635187c775f4afe6cbf9",
+    "source_head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+    "program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+    "native_case_accepted": false,
+    "phase_accepted": false,
+    "read_started_utc": "2026-11-24T16:26:58.705106+00:00",
+    "read_ended_utc": "2026-11-24T16:27:00.544480+00:00",
+    "clock_scope": "OUTSIDE_PRODUCT_HORIZON_REMOTE_READ_METADATA"
+  },
+  "credentials": {
+    "gid": [
+      0,
+      0,
+      0
+    ],
+    "groups": [
+      0
+    ],
+    "uid": [
+      0,
+      0,
+      0
+    ]
+  },
+  "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+  "namespaces": {
+    "format": "linux-gate.native-namespace-view.v1",
+    "mandatory": {
+      "mnt": {
+        "dev": 4,
+        "ino": 4026533645
+      },
+      "pid": {
+        "dev": 4,
+        "ino": 4026533649
+      },
+      "user": {
+        "dev": 4,
+        "ino": 4026533473
+      }
+    },
+    "time_interface": {
+      "paths": [
+        "ns/time",
+        "ns/time_for_children",
+        "timens_offsets"
+      ],
+      "state": "LSTAT_ABSENT"
+    }
+  },
+  "owner": {
+    "stat": [
+      27,
+      36969868,
+      33060,
+      0,
+      0,
+      1,
+      132,
+      1795513007026906827,
+      1795513007026906827
+    ],
+    "value": {
+      "leader_start": 24700176,
+      "pgid": 5748,
+      "pid": 5748,
+      "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4"
+    }
+  },
+  "lock": {
+    "data_parent_stat": [
+      66304,
+      35656848,
+      16872,
+      1000,
+      1000,
+      4,
+      4096,
+      1795510007927884136,
+      1795510007927884136
+    ],
+    "runs_parent_stat": [
+      66304,
+      35656865,
+      16832,
+      1000,
+      1000,
+      2,
+      4096,
+      1795510007907884276,
+      1795510007907884276
+    ],
+    "sha256": "91d98dab21b1957d10bcb0e95e0bc6cbe00a67f4bd9223605031f535c87fbebe",
+    "stat": [
+      66304,
+      35656920,
+      33152,
+      0,
+      0,
+      1,
+      139,
+      1795513007026906827,
+      1795513007026906827
+    ],
+    "value": {
+      "leader_start": 24700176,
+      "pgid": 5748,
+      "pid": 5748,
+      "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4"
+    }
+  },
+  "owner_dead": true,
+  "temp_absent": true,
+  "prefixes_absent": true,
+  "entries_count": 2837,
+  "created": {
+    "dev": 27,
+    "format": "linux-gate.cli-native-created.v1",
+    "ino": 35656866,
+    "name": "brain-cli-install-fixture-ededf80f"
+  },
+  "Root_ACK_authored": false,
+  "namespace_removed": false
+}

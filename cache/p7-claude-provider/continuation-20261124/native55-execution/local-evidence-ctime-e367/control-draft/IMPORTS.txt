@@ -1,0 +1,7 @@
+import errno
+import sys
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from pathlib import Path

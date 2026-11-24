@@ -1,0 +1,59 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork tests/unit/deploy/test_portal_tls.py::test_original_native_job_group_reaps_actual_ordinary_child_with_no_root_claim
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]", "kind": "failed", "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa", "lines": ["E   Failed: DID NOT RAISE PortalTlsError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]", "kind": "failed", "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa", "lines": ["E   Failed: DID NOT RAISE PortalTlsError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[False]", "kind": "failed", "fingerprint": "e463f70f34360540f23d7836574c821886fb0034d24a77109494f3291900e690", "lines": ["E   Failed: job expired/cancelled before native producer effects"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[True]", "kind": "failed", "fingerprint": "e463f70f34360540f23d7836574c821886fb0034d24a77109494f3291900e690", "lines": ["E   Failed: job expired/cancelled before native producer effects"]}
+..                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False] _
+tests/unit/deploy/test_portal_tls.py:768: in test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth
+    with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PortalTlsError
+_ test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True] _
+tests/unit/deploy/test_portal_tls.py:768: in test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth
+    with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PortalTlsError
+_ test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[False] _
+tests/unit/deploy/test_portal_tls.py:618: in test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork
+    owner.tick(1, NOW, stopping=False)
+deploy/router/portal_tls.py:948: in tick
+    child = self.kernel._fork_exec(
+deploy/router/supervisor.py:1841: in _fork_exec
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/deploy/test_portal_tls.py:612: in unexpected_pipe
+    pytest.fail("job expired/cancelled before native producer effects")
+E   Failed: job expired/cancelled before native producer effects
+_ test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[True] _
+tests/unit/deploy/test_portal_tls.py:618: in test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork
+    owner.tick(1, NOW, stopping=False)
+deploy/router/portal_tls.py:948: in tick
+    child = self.kernel._fork_exec(
+deploy/router/supervisor.py:1841: in _fork_exec
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/deploy/test_portal_tls.py:612: in unexpected_pipe
+    pytest.fail("job expired/cancelled before native producer effects")
+E   Failed: job expired/cancelled before native producer effects
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]
+FAILED tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]
+FAILED tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[False]
+FAILED tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[True]
+4 failed, 2 passed in 0.82s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T16:32:30.124042+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 101204, "steps": {"snapshot": {"exit": 0, "seconds": 79.8, "tail": "{\"files\": 2833, \"directories\": 213, \"skipped\": 0}", "files": 2833, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]", "kind": "failed", "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa", "lines": ["E   Failed: DID NOT RAISE PortalTlsError"]}, {"id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]", "kind": "failed", "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa", "lines": ["E   Failed: DID NOT RAISE PortalTlsError"]}, {"id": "tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[False]", "kind": "failed", "fingerprint": "e463f70f34360540f23d7836574c821886fb0034d24a77109494f3291900e690", "lines": ["E   Failed: job expired/cancelled before native producer effects"]}, {"id": "tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[True]", "kind": "failed", "fingerprint": "e463f70f34360540f23d7836574c821886fb0034d24a77109494f3291900e690", "lines": ["E   Failed: job expired/cancelled before native producer effects"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]
+  - failed: tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]
+  - failed: tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[False]
+  - failed: tests/unit/deploy/test_portal_tls.py::test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork[True]
+RED DIAG-P6-PORTAL-MU-BIRTH-701-B: pytest-B: 5 finding(s)

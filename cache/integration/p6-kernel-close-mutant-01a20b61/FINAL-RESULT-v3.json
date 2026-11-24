@@ -1,0 +1,115 @@
+{
+  "mutant_head": "48fbb9ace939b38a2f61c5e65ac72e72623f15fd",
+  "never_merge_branch": "codex/mut-p6-kernel-close-5297-01a20b61-never-merge",
+  "base": "5297da69b3cd0ef480ecb0e43ff61cdb69dc1477",
+  "guard_sha256": "049eb964c53b20633ca0a10bc4b7959f54f9d03e4ed5eb5f6d5abe409db0c078",
+  "patch_sha256": "5ba4e5970f2b9b8fbd84c86c51f943441c403cd264e773d070671809216e4352",
+  "guard": {
+    "only_symbol": "_close_spawn_owned",
+    "all_other_kernel_ast_held": true,
+    "exact_inverse_source_bytes": true,
+    "test_bytes_sha256": "5a2508f37aca35fe575cfa49e092f4914e95fc9c7106b1b59ee89764a17e692c"
+  },
+  "baseline_reuse": {
+    "outcome": "original4PASS/0.14s reused; no replay",
+    "head": "5297da69b3cd0ef480ecb0e43ff61cdb69dc1477",
+    "archive_sha256": "7a6a58ef003689fd5306aea11cb1ba34cb8d65ab641add0319f81e20f5313bca"
+  },
+  "result": "KILLED / RED3 PASS1",
+  "healthy_positive": "test_spawn_transfers_after_cleanup_or_retires_its_actual_child[healthy] remains the sole passed case, other three exact nodes failed in unchanged whole4 file",
+  "pytest_summary": [
+    "3 failed, 1 passed in 0.14s"
+  ],
+  "actual_step": {
+    "exit": 1,
+    "seconds": 1.5,
+    "tail": "",
+    "report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 3,
+        "passed": 1
+      },
+      "deselected": 0,
+      "failures": [
+        {
+          "id": "tests/unit/deploy/test_supervisor_fork_cleanup.py::test_spawn_transfers_after_cleanup_or_retires_its_actual_child[cleanup]",
+          "kind": "failed",
+          "fingerprint": "24fa6659f1d9e1ee1f89a2029da0e4cb063eb0faccbd8de5e039112278bc7e8a",
+          "lines": [
+            "E   assert not {13, 14, 15}"
+          ]
+        },
+        {
+          "id": "tests/unit/deploy/test_supervisor_fork_cleanup.py::test_spawn_transfers_after_cleanup_or_retires_its_actual_child[body-and-cleanup]",
+          "kind": "failed",
+          "fingerprint": "1e4fafffe557feac587daf98e998c30035ec70f605fcea187ab3ae1a71972162",
+          "lines": [
+            "E   AssertionError: assert OSError(5, 'declared temporary close failure') is OSError(5, 'declared nonblocking I/O failure')"
+          ]
+        },
+        {
+          "id": "tests/unit/deploy/test_supervisor_fork_cleanup.py::test_uncertain_actual_fd_holds_further_spawn_until_owner_restart",
+          "kind": "failed",
+          "fingerprint": "2aefd187e20e599dff21aac7b9cfd0e233647c36ecb63bb7f9238ccc97d141d2",
+          "lines": [
+            "E   assert {11, 12} == {12}",
+            "E",
+            "E     Extra items in the left set:",
+            "E     11",
+            "E",
+            "E     Full diff:",
+            "E       {",
+            "E     +     11,",
+            "E           12,",
+            "E       }"
+          ]
+        }
+      ],
+      "skips": {},
+      "skip_ids": {}
+    }
+  },
+  "all_extra_findings": [
+    "  - step pytest-B failed with exit 1",
+    "  - failed: tests/unit/deploy/test_supervisor_fork_cleanup.py::test_spawn_transfers_after_cleanup_or_retires_its_actual_child[cleanup]",
+    "  - failed: tests/unit/deploy/test_supervisor_fork_cleanup.py::test_spawn_transfers_after_cleanup_or_retires_its_actual_child[body-and-cleanup]",
+    "  - failed: tests/unit/deploy/test_supervisor_fork_cleanup.py::test_uncertain_actual_fd_holds_further_spawn_until_owner_restart",
+    "RED MUT-P6-KERNEL-CLOSE-5297-B: pytest-B: 4 finding(s)"
+  ],
+  "archive": {
+    "label": "MUT-P6-KERNEL-CLOSE-5297-B",
+    "head": "48fbb9ace939b38a2f61c5e65ac72e72623f15fd",
+    "diagnostic_only": true,
+    "exit": 1,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\p6-kernel-close-mutant-01a20b61\\MUT-P6-KERNEL-CLOSE-5297-B.zip",
+    "archive_sha256": "41a5365540871091d56396e88320b7fdc0d85a230b1f18586b24af0bff17a923",
+    "files_byte_verified": 6,
+    "worktree_removed": true
+  },
+  "scope": "ONE original official x86 B DIAG. No Windowsproduct imports/tests, no native, no baseline replay, no candidate/Graph/Source16/original5297 branch writes, no broader review/code merge. Original actualpidfd/direct-unreaped-child tests unchanged.",
+  "claim_sync": {
+    "session": 62868,
+    "exit": 1,
+    "status": "LOCK_HELD",
+    "preserved": true
+  },
+  "final_sync": {
+    "session": 89679,
+    "exit": 1,
+    "status": "LOCK_HELD",
+    "preserved": true,
+    "override": false
+  },
+  "carrier_head": "7633a7b909414c109b90bbd40a6c377a69b921ab",
+  "cleanup": {
+    "official_owned_freeze_removed": true,
+    "named_owned_mutation_worktree_removed": true,
+    "clean_exact_remote_nested_marker_identity_checks": true,
+    "ordinary_without_force": true,
+    "branch_remote_and_archives_preserved": true,
+    "other_owners_untouched": true,
+    "docker_jobs": 0,
+    "native_jobs": 0
+  }
+}

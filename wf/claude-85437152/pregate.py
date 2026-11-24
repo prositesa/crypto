@@ -40,7 +40,7 @@ STATUS_PATHSPEC = (".", ":(exclude,glob)**/bootstrap*.toml")
 # This is a closed classification of two external-artifact inputs, never a general pin waiver.
 # Source review20675b98/actual-join25823faa verified archivee4bf5954 and these81dd Git objects.
 ARCHIVED_PIN_CONSUMER = "scripts/linux_cli_incident_retire.py"
-ARCHIVED_PIN_CONSUMER_SHA = "4d6860330ff4eb56da5117f3a04ffe1422fe1102d419ba2052478646e6f34e41"
+ARCHIVED_PIN_CONSUMER_SHA = "314032b2d0664a188e83effa53edf184a1a943ef3909fa13629b7167ad4cf157"
 ARCHIVED_PIN_HEAD = "81dd5fdb01092ad4d593bc51253680e5f6a1044a"
 ARCHIVED_ORIGINAL_PINS = {
     "scripts/linux_gate.py": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",

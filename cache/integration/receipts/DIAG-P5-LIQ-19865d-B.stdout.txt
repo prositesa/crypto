@@ -1,0 +1,338 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/execution/test_liquidation_metadata.py tests/unit/sim/test_venue_core.py tests/unit/execution/test_plan.py tests/unit/paper/test_venue.py tests/unit/service/test_native_paper_fill_protection.py
+.....................F.................................................. [ 44%]
+...........................................FFFFFFFFFF................... [ 88%]
+..............F..FFILL-PROTECTION-FIRST-CAUSE {"events": [{"actual_first_now_ns": 149467985845, "alarms": ["NTC.MISSING_PROTECTION"], "attempt": -1, "deadline_ns": 152729271422, "exception": {"message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED", "trace": [{"line": 859, "name": "<lambda>", "path": "/work/src/trader/sys/service/paper_protection_source.py"}, {"line": 2731, "name": "_publish_native_protection_checkpoint", "path": "/work/src/trader/store/repos/paper.py"}, {"line": 1200, "name": "publish_checkpoint", "path": "/work/src/trader/store/repos/paper_protection.py"}, {"line": 563, "name": "check_checkpoint", "path": "/work/src/trader/store/repos/paper_protection.py"}, {"line": 390, "name": "_protection_origin_at", "path": "/work/src/trader/store/repos/paper_protection.py"}, {"line": 2358, "name": "_event", "path": "/work/src/trader/store/repos/paper_risk.py"}, {"line": 75, "name": "read_events", "path": "/work/src/trader/store/repos/events.py"}, {"line": 655, "name": "query", "path": "/work/src/trader/store/connection.py"}, {"line": 574, "name": "check_read_budget", "path": "/work/src/trader/store/connection.py"}, {"line": 132, "name": "check", "path": "/work/src/trader/store/repos/paper_protection.py"}], "type": "RepositoryConflictError"}, "first_fill_ns": 147729271422, "incidents": [], "kind": "place", "status": "MISSING"}, {"first_fill_ns": 147729271422, "kind": "plan", "liquidation_price": "None", "liquidation_status": "NONE", "mark_price": "82786.24", "max_position_age_ns": 6000000000, "now_ns": 149483282522, "position_observed_ns": 149483246813, "protection_deadline_ns": 152729271422, "reference_price": "82786.24", "refusal_code": null, "result_kind": "ProtectionPlan", "signed_quantity": "0.001", "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"}, {"caller_matches": true, "deadline_ns": 162224556424, "durable_row_state": "SENT", "economic_failures": 0, "economic_issued": 0, "economic_operations": 0, "kind": "submit", "operating_cuts": 0, "operating_pending": 0, "purpose": "PROTECT_STOP", "request_matches": false, "returned_outcome": "REJECTED", "saved_engine_basis": {"agreement": {"entry_price": true, "family": true, "leverage": true, "mark_price": true, "quantity": true}, "basis": "MATCHED_NONFLAT_SAVED_FACTS_PENDING_CLASSIFICATION", "calibration": "UNCALIBRATED", "engines": [{"book_update_id": 11781065283117, "captured_utc_ns": 1795536802034666904, "collateral": "82.75990", "contract_event_ms": 1795536801934, "entry_price": "82759.90", "frame": {"asks": [["82759.90", "5.303"], ["82760.00", "0.002"], ["82760.10", "0.002"], ["82760.50", "0.044"], ["82760.70", "0.001"], ["82760.90", "0.002"], ["82761.00", "0.002"], ["82761.10", "0.007"], ["82761.20", "0.001"], ["82761.30", "0.003"], ["82761.50", "0.001"], ["82761.70", "0.004"], ["82761.80", "0.001"], ["82762.00", "0.005"], ["82762.10", "0.118"], ["82762.20", "0.003"], ["82762.30", "0.030"], ["82762.40", "0.002"], ["82762.50", "0.039"], ["82762.60", "0.009"], ["82762.70", "0.003"], ["82763.00", "0.001"], ["82763.10", "0.013"], ["82763.20", "0.005"], ["82763.30", "0.401"], ["82763.40", "0.067"], ["82763.50", "0.748"], ["82763.90", "0.026"], ["82764.00", "0.015"], ["82764.20", "0.018"], ["82764.30", "0.101"], ["82764.40", "0.003"], ["82764.50", "0.014"], ["82764.70", "0.001"], ["82764.80", "0.001"], ["82764.90", "0.001"], ["82765.00", "0.002"], ["82765.10", "0.036"], ["82765.20", "0.670"], ["82765.30", "0.002"], ["82765.40", "0.002"], ["82765.50", "0.118"], ["82765.60", "0.001"], ["82765.70", "0.031"], ["82765.80", "0.373"], ["82765.90", "1.788"], ["82766.00", "0.374"], ["82766.10", "0.365"], ["82766.30", "0.091"], ["82766.40", "0.041"], ["82766.50", "0.014"], ["82766.60", "0.001"], ["82766.70", "0.002"], ["82766.80", "0.004"], ["82767.00", "0.039"], ["82767.10", "0.013"], ["82767.20", "0.105"], ["82767.30", "2.156"], ["82767.40", "2.600"], ["82767.50", "2.061"], ["82767.70", "0.034"], ["82767.80", "0.002"], ["82768.00", "0.001"], ["82768.10", "0.207"], ["82768.20", "0.308"], ["82768.30", "0.004"], ["82768.40", "0.184"], ["82768.50", "0.033"], ["82768.60", "0.001"], ["82768.70", "0.002"], ["82768.80", "0.019"], ["82768.90", "0.351"], ["82769.00", "0.001"], ["82769.10", "0.006"], ["82769.20", "0.168"], ["82769.30", "0.079"], ["82769.40", "0.102"], ["82769.50", "0.073"], ["82769.60", "0.108"], ["82769.70", "0.350"], ["82769.80", "0.101"], ["82769.90", "0.100"], ["82770.00", "0.307"], ["82770.10", "3.053"], ["82770.20", "0.433"], ["82770.30", "0.070"], ["82770.40", "0.178"], ["82770.50", "0.071"], ["82770.60", "0.062"], ["82770.70", "0.124"], ["82770.80", "0.314"], ["82770.90", "0.010"], ["82771.00", "0.293"], ["82771.10", "0.001"], ["82771.20", "1.444"], ["82771.40", "0.101"], ["82771.50", "0.002"], ["82771.60", "0.004"], ["82771.70", "0.006"], ["82771.80", "0.135"]], "bids": [["82759.80", "14.439"], ["82759.70", "0.058"], ["82759.60", "0.071"], ["82759.30", "0.002"], ["82759.20", "0.083"], ["82759.10", "0.057"], ["82758.70", "0.001"], ["82758.60", "0.021"], ["82758.50", "0.005"], ["82758.40", "0.080"], ["82757.90", "0.025"], ["82757.80", "0.008"], ["82757.70", "0.004"], ["82757.20", "0.002"], ["82757.10", "0.002"], ["82756.90", "0.065"], ["82756.40", "0.002"], ["82756.30", "0.419"], ["82756.20", "0.347"], ["82756.00", "0.005"], ["82755.70", "0.015"], ["82755.50", "0.061"], ["82755.40", "0.113"], ["82755.30", "0.002"], ["82755.10", "0.066"], ["82755.00", "0.001"], ["82754.90", "0.005"], ["82754.80", "0.004"], ["82754.70", "0.025"], ["82754.60", "0.062"], ["82754.40", "0.002"], ["82754.30", "0.025"], ["82754.20", "0.003"], ["82754.10", "0.037"], ["82754.00", "0.613"], ["82753.90", "0.110"], ["82753.80", "0.025"], ["82753.70", "1.769"], ["82753.60", "2.502"], ["82753.50", "0.064"], ["82753.40", "0.002"], ["82753.30", "0.002"], ["82753.20", "0.025"], ["82752.90", "0.045"], ["82752.80", "0.003"], ["82752.70", "0.030"], ["82752.60", "0.967"], ["82752.50", "1.160"], ["82752.40", "0.002"], ["82752.30", "0.537"], ["82752.10", "0.314"], ["82752.00", "0.002"], ["82751.90", "0.098"], ["82751.80", "0.546"], ["82751.70", "2.500"], ["82751.60", "0.203"], ["82751.50", "0.522"], ["82751.40", "0.002"], ["82751.10", "0.425"], ["82751.00", "2.529"], ["82750.90", "0.458"], ["82750.80", "0.061"], ["82750.70", "0.001"], ["82750.50", "0.184"], ["82750.40", "0.030"], ["82750.30", "0.003"], ["82750.20", "0.245"], ["82750.10", "1.053"], ["82750.00", "0.787"], ["82749.80", "0.729"], ["82749.60", "0.065"], ["82749.50", "0.726"], ["82749.30", "0.363"], ["82749.20", "0.075"], ["82749.10", "0.025"], ["82749.00", "0.002"], ["82748.90", "0.001"], ["82748.80", "0.725"], ["82748.70", "0.026"], ["82748.60", "0.043"], ["82748.50", "0.002"], ["82748.40", "0.001"], ["82748.30", "0.241"], ["82748.20", "0.025"], ["82748.10", "0.002"], ["82748.00", "0.004"], ["82747.90", "0.005"], ["82747.70", "0.060"], ["82747.50", "0.086"], ["82747.30", "0.017"], ["82747.20", "0.381"], ["82747.10", "0.663"], ["82747.00", "0.708"], ["82746.90", "1.746"], ["82746.80", "0.062"], ["82746.70", "0.005"], ["82746.60", "0.052"], ["82746.50", "0.022"], ["82746.40", "0.016"], ["82746.30", "0.013"]], "contract_price": "82786", "mark_price": "82786.24", "sequence": 6, "utc_ns": 1795536802034666904}, "key": {"segment": "USD_M", "symbol": "BTCUSDT"}, "last_time_ns": 1795536802034666904, "leverage": 1, "mark_event_ms": 1795536801733, "profile": {"brackets": {"as_of_utc_ns": null, "basis": "NOTIONAL", "source": "SYNTHETIC_PAPER", "symbol": "BTCUSDT", "tiers": [{"cap": "50000", "cum": "0", "floor": "0", "maint_margin_ratio": "0.010", "max_leverage": 20}, {"cap": "250000", "cum": "500", "floor": "50000", "maint_margin_ratio": "0.020", "max_leverage": 10}, {"cap": "1000000", "cum": "8000", "floor": "250000", "maint_margin_ratio": "0.050", "max_leverage": 5}], "venue": "USD_M"}, "capabilities": {"ack_semantics": "SYNC_STATE", "algo_params_verified": true, "algo_push": true, "algo_query_by_id": true, "amend": true, "attached_stop": false, "close_position_stop": "VERIFIED", "conditional_store": "SEPARATE_ALGO", "dead_man": false, "gtd": true, "margin_mode_scope": "PER_SYMBOL", "post_only_tif": "GTX", "preplaced_stop": "UNPROVEN", "price_band": true, "qty_unit": "BASE", "scope": {"book": "PAPER", "segment": "USD_M", "venue_id": "BINANCE"}}, "commission_asset": "USDT", "contract_value": "1", "family": "CRYPTO_PERPETUAL", "fee_source": "PAPER_CONFIGURED_MODEL", "funding_source": "PHASE3_MARK_PRICE_EVENT", "key": {"segment": "USD_M", "symbol": "BTCUSDT"}, "latency_ns": 2813694, "liquidation_fee": "0.012500", "liquidation_model": "SYNTHETIC_PAPER_ISOLATED", "maker_fee": "0.0002", "margin_asset": "USDT", "market_maximum_quantity": "120", "market_minimum_quantity": "0.001", "market_quantity_step": "0.001", "market_take_bound": "0.05", "maximum_quantity": "1000", "minimum_notional": "50", "minimum_quantity": "0.001", "percent_price_down": "0.9500", "percent_price_up": "1.0500", "price_tick": "0.10", "profile_id": "NATIVE-PAPER-USD-M-V1:BTCUSDT", "qty_unit": "BASE", "quantity_step": "0.001", "taker_fee": "0.0005", "trigger_protect": "0.0500"}, "quantity": "0.001", "scope": {"book": "PAPER", "segment": "USD_M", "venue_id": "BINANCE"}, "wallet": "9999.958620050"}], "liquidation_status": "UNKNOWN", "matching_engines": 1, "operation": "MARKET", "operation_id": "MARKET:7:1795536802034666904", "position": {"entry_price": "82759.90", "family": "CRYPTO_PERPETUAL", "key": {"segment": "USD_M", "symbol": "BTCUSDT"}, "leverage": 1, "liquidation_price": null, "margin_asset": "USDT", "margin_type": "ISOLATED", "mark_price": "82786.24", "qty_unit": "BASE", "scope": {"book": "PAPER", "segment": "USD_M", "venue_id": "BINANCE"}, "signed_quantity": "0.001", "unrealized_pnl": "0.02634", "update_time_ms": 1795536802034}, "saved_audit_sequence": 44, "saved_event_id": "a2f917170014480b07d52516fd9f6e43519afbcc0e4b0fb470f66b86ff7cfae2", "saved_sequence": 32, "scope": {"book": "PAPER", "segment": "USD_M", "venue_id": "BINANCE"}, "transition_utc_ns": 1795536802034666904}, "stage_deadline_ns": 152729271422, "stage_present": true, "stage_revoked": false, "token_key_matches": true}, {"exception": {"message": "2 validation errors for AlgoRequest\nkey\n  Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type\ndispatch_key\n  Input should be an instance of DispatchKey [type=dataclass_exact_type, input_value={'intent_id': 'ti_J02WC31...attempt': 0, 'slice': 0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type", "trace": [{"line": 989, "name": "_write", "path": "/work/src/trader/adapters/paper/venue.py"}, {"line": 1118, "name": "<lambda>", "path": "/work/src/trader/adapters/paper/venue.py"}, {"line": 2568, "name": "protection_algo_data", "path": "/work/src/trader/sys/service/paper_financial_source.py"}, {"line": 484, "name": "protection_algo_data", "path": "/work/src/trader/sys/service/paper_protection_source.py"}, {"line": 732, "name": "model_validate", "path": "/opt/venv/lib/python3.14/site-packages/pydantic/main.py"}], "type": "ValidationError"}, "kind": "original_venue_refusal"}, {"exception": {"message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED", "trace": [{"line": 859, "name": "<lambda>", "path": "/work/src/trader/sys/service/paper_protection_source.py"}, {"line": 2731, "name": "_publish_native_protection_checkpoint", "path": "/work/src/trader/store/repos/paper.py"}, {"line": 1200, "name": "publish_checkpoint", "path": "/work/src/trader/store/repos/paper_protection.py"}, {"line": 563, "name": "check_checkpoint", "path": "/work/src/trader/store/repos/paper_protection.py"}, {"line": 390, "name": "_protection_origin_at", "path": "/work/src/trader/store/repos/paper_protection.py"}, {"line": 2358, "name": "_event", "path": "/work/src/trader/store/repos/paper_risk.py"}, {"line": 75, "name": "read_events", "path": "/work/src/trader/store/repos/events.py"}, {"line": 655, "name": "query", "path": "/work/src/trader/store/connection.py"}, {"line": 574, "name": "check_read_budget", "path": "/work/src/trader/store/connection.py"}, {"line": 132, "name": "check", "path": "/work/src/trader/store/repos/paper_protection.py"}], "type": "RepositoryConflictError"}, "kind": "guard_exception"}, {"kind": "guard_results", "results": [{"code": null, "error": "GUARD_JOB_FAULT:PROTECT:RepositoryConflictError", "kind": "PROTECT", "status": null}]}], "overflow": 0}
+PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283117, "first_depth": {"E": 1795536801964, "T": 1795536801964, "U": 11781065283116, "pu": 11781065283115, "u": 11781065283117}, "limit": "82760", "previous_update_id": 11781065283115}
+                                                       [100%]
+=================================== FAILURES ===================================
+___ test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none ___
+tests/unit/sim/test_venue_core.py:303: in test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none
+    p = VenueProfile.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+__ test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[BUY] __
+tests/unit/execution/test_plan.py:621: in test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds
+    context, fills, caps = _no_root_protection_context(side)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_plan.py:594: in _no_root_protection_context
+    position = VenuePosition.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+_ test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[SELL] __
+tests/unit/execution/test_plan.py:621: in test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds
+    context, fills, caps = _no_root_protection_context(side)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_plan.py:594: in _no_root_protection_context
+    position = VenuePosition.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+___ test_protection_missing_or_contradictory_liquidation_refuses[None-None] ____
+tests/unit/execution/test_plan.py:658: in test_protection_missing_or_contradictory_liquidation_refuses
+    context, fills, caps = _no_root_protection_context(Side.BUY)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_plan.py:594: in _no_root_protection_context
+    position = VenuePosition.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+__ test_protection_missing_or_contradictory_liquidation_refuses[NONE-price1] ___
+tests/unit/execution/test_plan.py:658: in test_protection_missing_or_contradictory_liquidation_refuses
+    context, fills, caps = _no_root_protection_context(Side.BUY)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_plan.py:594: in _no_root_protection_context
+    position = VenuePosition.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+___ test_protection_missing_or_contradictory_liquidation_refuses[PRICE-None] ___
+tests/unit/execution/test_plan.py:658: in test_protection_missing_or_contradictory_liquidation_refuses
+    context, fills, caps = _no_root_protection_context(Side.BUY)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_plan.py:594: in _no_root_protection_context
+    position = VenuePosition.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+__ test_protection_missing_or_contradictory_liquidation_refuses[PRICE-price3] __
+tests/unit/execution/test_plan.py:658: in test_protection_missing_or_contradictory_liquidation_refuses
+    context, fills, caps = _no_root_protection_context(Side.BUY)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_plan.py:594: in _no_root_protection_context
+    position = VenuePosition.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+_ test_protection_missing_or_contradictory_liquidation_refuses[IMMEDIATE-None] _
+tests/unit/execution/test_plan.py:658: in test_protection_missing_or_contradictory_liquidation_refuses
+    context, fills, caps = _no_root_protection_context(Side.BUY)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_plan.py:594: in _no_root_protection_context
+    position = VenuePosition.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+_ test_protection_missing_or_contradictory_liquidation_refuses[CALC_FAILURE-None] _
+tests/unit/execution/test_plan.py:658: in test_protection_missing_or_contradictory_liquidation_refuses
+    context, fills, caps = _no_root_protection_context(Side.BUY)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_plan.py:594: in _no_root_protection_context
+    position = VenuePosition.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+_____ test_protection_explicit_numeric_status_preserves_legacy_bounds[BUY] _____
+tests/unit/execution/test_plan.py:669: in test_protection_explicit_numeric_status_preserves_legacy_bounds
+    context, fills, caps = _no_root_protection_context(side)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_plan.py:594: in _no_root_protection_context
+    position = VenuePosition.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+____ test_protection_explicit_numeric_status_preserves_legacy_bounds[SELL] _____
+tests/unit/execution/test_plan.py:669: in test_protection_explicit_numeric_status_preserves_legacy_bounds
+    context, fills, caps = _no_root_protection_context(side)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_plan.py:594: in _no_root_protection_context
+    position = VenuePosition.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E   key
+E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+___ test_local_failures_before_any_commit_are_not_sent_and_keep_the_identity ___
+tests/unit/paper/test_venue.py:460: in test_local_failures_before_any_commit_are_not_sent_and_keep_the_identity
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_venue.py:441: in scenario
+    assert refused.outcome.rule == "write:local_refused:paper:exchange_time_unavailable"
+E   AssertionError: assert 'write:local_refused:paper:genesis_refused' == 'write:local_refused:paper:exchange_time_unavailable'
+E     
+E     - write:local_refused:paper:exchange_time_unavailable
+E     + write:local_refused:paper:genesis_refused
+_______________ test_delayed_fill_reaches_durable_cover_or_flat ________________
+tests/unit/service/test_native_paper_fill_protection.py:433: in test_delayed_fill_reaches_durable_cover_or_flat
+    delivery.test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
+tests/unit/service/test_native_paper_market_delivery.py:1535: in test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_delivery.py:1494: in run
+    saved = await case.financial.refresh_market(
+src/trader/sys/service/paper_financial_source.py:2133: in refresh_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2225: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2464: in _run_market
+    await self._complete_primary_observed(operation, outcome.value)
+src/trader/sys/service/paper_financial_source.py:3680: in _complete_primary_observed
+    await self._observe_reception(completed, received)
+src/trader/sys/service/paper_financial_source.py:3624: in _observe_reception
+    await runtime.require_native_protection().protect_primary(
+src/trader/sys/service/paper_protection.py:236: in protect_primary
+    await asyncio.shield(retained)
+src/trader/sys/service/paper_protection.py:282: in _run
+    raise InvalidCommit("PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED")  # noqa: TRY301 -- Preserve real retained failure until physical retirement.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED
+----------------------------- Captured stdout call -----------------------------
+HANDOFF-DIAG {"cutoff": 145658700840, "deadline": 151658700840, "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)", "latest_sign": 151658700840, "now": 140208789124, "stage": "dispatch-enter", "state": "CREATED", "uncertainty_limit": 1000000000}
+HANDOFF-DIAG {"outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)", "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'> key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') leverage=1 margin_type=<MarginType.ISOLATED: 'ISOLATED'> dual_side_position=None multi_assets_margin=None trading_status=None brackets=None maker_commission=None taker_commission=None", "stage": "write-result"}
+HANDOFF-DIAG {"dispatch_stage": "OBSERVED", "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)", "now": 141129320932, "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueConfig(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), leverage=1, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, dual_side_position=None, multi_assets_margin=None, trading_status=None, brackets=None, maker_commission=None, taker_commission=None), native_code=None, liquidation_status=None)", "stage": "dispatch-result", "state": "SENT"}
+HANDOFF-DIAG {"cutoff": 167471433967, "deadline": 173471433967, "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", "latest_sign": 173471433967, "now": 145726659970, "stage": "dispatch-enter", "state": "CREATED", "uncertainty_limit": 1000000000}
+HANDOFF-DIAG {"outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)", "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'> order_id='SIM-USD_M:BTCUSDT-1' client_id='entP00WW4A1T5X0ECJJXQY75C88623ZY' side=<Side.BUY: 'BUY'> order_type=<OrderType.LIMIT: 'LIMIT'> status=<OrderStatus.NEW: 'NEW'> quantity=Decimal('0.001') executed_quantity=Decimal('0') price=Decimal('82760') average_price=None tif=<TimeInForce.GTD: 'GTD'> good_till_date_ms=1795537699000 reduce_only=False update_time_ms=1795536800693 ownership=<Ownership.OWN: 'OWN'>", "stage": "write-result"}
+HANDOFF-DIAG {"dispatch_stage": "OBSERVED", "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", "now": 147063527915, "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueOrder(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='SIM-USD_M:BTCUSDT-1', client_id='entP00WW4A1T5X0ECJJXQY75C88623ZY', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.NEW: 'NEW'>, quantity=Decimal('0.001'), executed_quantity=Decimal('0'), price=Decimal('82760'), average_price=None, tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1795537699000, reduce_only=False, update_time_ms=1795536800693, ownership=<Ownership.OWN: 'OWN'>), native_code=None, liquidation_status=None)", "stage": "dispatch-result", "state": "SENT"}
+HANDOFF-DIAG {"cutoff": 156224556424, "deadline": 162224556424, "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)", "latest_sign": 162224556424, "now": 151344859398, "stage": "dispatch-enter", "state": "CREATED", "uncertainty_limit": 1000000000}
+HANDOFF-DIAG {"outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other:paper:invalid_request_or_market_state', http_status=400, exchange_code=-2010, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.REJECTED_OTHER: 'EXCH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)", "snapshot": null, "stage": "write-result"}
+HANDOFF-DIAG {"dispatch_stage": "OBSERVED", "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)", "now": 152484613974, "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other:paper:invalid_request_or_market_state', http_status=400, exchange_code=-2010, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.REJECTED_OTHER: 'EXCH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None, liquidation_status=None)", "stage": "dispatch-result", "state": "SENT"}
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007609bb7fe6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007609baffd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007609bbfff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007609d8dfe6c0 [store-writer_0] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 607 in dump_python
+  File "/work/src/trader_domain/paper_financial.py", line 528 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 516 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 533 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 543 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 583 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 574 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 77 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 574 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2131 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 263 in __init__
+  File "/work/src/trader/store/repos/paper_risk.py", line 3500 in capture_source
+  File "/work/src/trader/store/repos/paper.py", line 802 in read
+  File "/work/src/trader/store/repos/paper.py", line 231 in job
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007609d95ff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007609d9e006c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 1073 in write
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 969 in send_data
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 914 in send_context
+  File "/usr/local/lib/python3.14/contextlib.py", line 221 in __aexit__
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 473 in send
+  File "/work/tests/contract/stream/scripted_server.py", line 139 in send_text
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 134 in serve_peer
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007609da6016c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007609dae026c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007609db6036c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007609e5a50380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_market_delivery.py", line 1535 in test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+  File "/work/tests/unit/service/test_native_paper_fill_protection.py", line 433 in test_delayed_fill_reaches_durable_cover_or_flat
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/sim/test_venue_core.py::test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none
+FAILED tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[BUY]
+FAILED tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[SELL]
+FAILED tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[None-None]
+FAILED tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[NONE-price1]
+FAILED tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-None]
+FAILED tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-price3]
+FAILED tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[IMMEDIATE-None]
+FAILED tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[CALC_FAILURE-None]
+FAILED tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[BUY]
+FAILED tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[SELL]
+FAILED tests/unit/paper/test_venue.py::test_local_failures_before_any_commit_are_not_sent_and_keep_the_identity
+FAILED tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat
+13 failed, 149 passed in 33.26s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T16:11:17.599761+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 313596, "steps": {"snapshot": {"exit": 0, "seconds": 93.6, "tail": "{\"files\": 2684, \"directories\": 205, \"skipped\": 0}", "files": 2684, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 35.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 13, "passed": 149}, "deselected": 0, "failures": [{"id": "tests/unit/sim/test_venue_core.py::test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none", "kind": "failed", "fingerprint": "a55a449aa510a4a166f6d2cbf2a69c620ccf3b445ae752ee493a92324e07a1eb", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[BUY]", "kind": "failed", "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[SELL]", "kind": "failed", "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[None-None]", "kind": "failed", "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[NONE-price1]", "kind": "failed", "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-None]", "kind": "failed", "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-price3]", "kind": "failed", "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[IMMEDIATE-None]", "kind": "failed", "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[CALC_FAILURE-None]", "kind": "failed", "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[BUY]", "kind": "failed", "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[SELL]", "kind": "failed", "fingerprint": "f25f580ae32c3852e1824567664cb659c33dda58f637a79ef796404079a35a4c", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E   key", "E     Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_venue.py::test_local_failures_before_any_commit_are_not_sent_and_keep_the_identity", "kind": "failed", "fingerprint": "4d905228ca496765db1331f6c4f9fc70429e9439bc83e2ce30512c99da558831", "lines": ["E   AssertionError: assert 'write:local_refused:paper:genesis_refused' == 'write:local_refused:paper:exchange_time_unavailable'", "E", "E     - write:local_refused:paper:exchange_time_unavailable", "E     + write:local_refused:paper:genesis_refused"]}, {"id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat", "kind": "failed", "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727", "lines": ["E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/sim/test_venue_core.py::test_nonzero_cum_cannot_make_an_under_collateralized_position_known_none
+  - failed: tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[BUY]
+  - failed: tests/unit/execution/test_plan.py::test_protection_known_no_root_keeps_the_mark_and_declared_stop_bounds[SELL]
+  - failed: tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[None-None]
+  - failed: tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[NONE-price1]
+  - failed: tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-None]
+  - failed: tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[PRICE-price3]
+  - failed: tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[IMMEDIATE-None]
+  - failed: tests/unit/execution/test_plan.py::test_protection_missing_or_contradictory_liquidation_refuses[CALC_FAILURE-None]
+  - failed: tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[BUY]
+  - failed: tests/unit/execution/test_plan.py::test_protection_explicit_numeric_status_preserves_legacy_bounds[SELL]
+  - failed: tests/unit/paper/test_venue.py::test_local_failures_before_any_commit_are_not_sent_and_keep_the_identity
+  - failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat
+RED DIAG-P5-LIQ-19865d-B: pytest-B: 14 finding(s)

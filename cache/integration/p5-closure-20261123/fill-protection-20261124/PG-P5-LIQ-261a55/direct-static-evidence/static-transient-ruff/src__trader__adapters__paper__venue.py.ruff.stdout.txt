@@ -1,0 +1,14 @@
+typing-only-first-party-import: Move application import `trader_domain.risk_money.LiquidationStatus` into a type-checking block
+  --> src\trader\adapters\paper\venue.py:56:38
+   |
+54 | )
+55 | from trader_domain.risk_codes import RiskCode
+56 | from trader_domain.risk_money import LiquidationStatus
+   |                                      ^^^^^^^^^^^^^^^^^
+57 | from trader_domain.risk_records import canonical_json, plain_object
+58 | from trader_domain.user_events import (
+   |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,32 @@
+{
+  "status": "ACTUAL_SOURCE_STATIC_GREEN_REVIEW_REQUIRED_RUNTIME_UNRUN",
+  "base": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+  "claim_commit": "e0a8899aed",
+  "owner_handoff": "9b339b4b21ada861b3db5bbcdde47a5f7ba47203",
+  "pre_source_sync": "21458 terminalLOCK_HELD preserved",
+  "file_sha256": {
+    "scripts/linux_cli_incident_retire.py": "314032b2d0664a188e83effa53edf184a1a943ef3909fa13629b7167ad4cf157",
+    "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py": "9bf5e8f89ab0f5f217a3687e17c0cda819c8874534e4bdfe55ae1d337d457a91"
+  },
+  "actual_static": "Ruff2/format2/normalstrictMypy2 GREEN",
+  "only_changed_existing_function": "_read_record",
+  "new_function": "_record_cross_api_identity",
+  "all_other_helper_function_class_AST_held": true,
+  "record_identity9_held": true,
+  "native_raw_held_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "Gate_raw_held_sha256": "2bf9b53635dbb0963e90693bf1766290fd3c020c7fb2aef5f2da304c7c4e4b45",
+  "original47_raw_held": true,
+  "cross_API_Windows": 8,
+  "cross_API_Linux": 9,
+  "same_API_named_before_after": 9,
+  "same_API_held_before_after": 9,
+  "actual_failure_archive": "070904928c30a00287ddd70875655e10826ab2c33e2bd93c48db07e8985d67eb",
+  "measured_local_proof": "300b32dff9e937af22062420375fe780f00cbba8e7998b910269d3765cec7fb8",
+  "primary_sources": [
+    "https://github.com/python/cpython/blob/v3.14.6/Modules/posixmodule.c#L2146-L2169",
+    "https://github.com/python/cpython/blob/v3.14.6/Python/fileutils.c#L1027-L1046"
+  ],
+  "new_actual_reader_cases": 15,
+  "fresh_Census_ACK_required_for_new_source": true,
+  "runtime_native_census_ACK_retire_phase_accepted": false
+}

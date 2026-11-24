@@ -1,0 +1,58 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_portal_tls.py
+...................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_native_directory_close_preserves_the_active_observation_primary", "kind": "failed", "fingerprint": "4df6dd34cfe57803e55d11663489f5bc239590410fe4a8b94fabd9ba7cca091c", "lines": ["E   AssertionError: assert OSError(5, 'synthetic native directory close DATA') is OSError(5, 'synthetic native directory observation DATA')", "E    +  where OSError(5, 'synthetic native directory close DATA') = <ExceptionInfo OSError(5, 'synthetic native directory close DATA') tblen=4>.value"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]", "kind": "failed", "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa", "lines": ["E   Failed: DID NOT RAISE PortalTlsError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]", "kind": "failed", "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa", "lines": ["E   Failed: DID NOT RAISE PortalTlsError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_expired_retirement_keeps_the_actual_unreaped_group_without_new_cleanup_effects", "kind": "failed", "fingerprint": "feb500bd03f7b1f2d09b6e663785a36da05b9da56a8b23a0bf6b23e309b6ade9", "lines": ["E   AssertionError: assert None is _Job(group=_HelperGroup(pid=None, pidfd=None, start=57469, bound=False, terminal=True, uncertain=False, members={}), deadline_ns=604693149473, child=Child(pid=N, log_fd=-1, ready_fd=None, pid_fd=None), retirement_ns=574693151404, wait_status=0, registered=False, output=bytearray(b''), failed=True, cleanup_failed=False)", "E    +  where None = <deploy.router.portal_tls.Owner object at 0x?>.job"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent", "kind": "failed", "fingerprint": "5385dd668caf907c16fb0476910a52b70c51890baaf8cc6a024a033122dab519", "lines": ["E   deploy.router.portal_tls.PortalTlsError: PORTAL_TLS_CANDIDATE_UNCONFIRMED"]}
+.                                                [100%]
+=================================== FAILURES ===================================
+_____ test_native_directory_close_preserves_the_active_observation_primary _____
+tests/unit/deploy/test_portal_tls.py:558: in test_native_directory_close_preserves_the_active_observation_primary
+    assert caught.value is primary
+E   AssertionError: assert OSError(5, 'synthetic native directory close DATA') is OSError(5, 'synthetic native directory observation DATA')
+E    +  where OSError(5, 'synthetic native directory close DATA') = <ExceptionInfo OSError(5, 'synthetic native directory close DATA') tblen=4>.value
+_ test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False] _
+tests/unit/deploy/test_portal_tls.py:619: in test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth
+    with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PortalTlsError
+_ test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True] _
+tests/unit/deploy/test_portal_tls.py:619: in test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth
+    with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PortalTlsError
+_ test_expired_retirement_keeps_the_actual_unreaped_group_without_new_cleanup_effects _
+tests/unit/deploy/test_portal_tls.py:663: in test_expired_retirement_keeps_the_actual_unreaped_group_without_new_cleanup_effects
+    assert owner.job is operation
+E   AssertionError: assert None is _Job(group=_HelperGroup(pid=None, pidfd=None, start=57469, bound=False, terminal=True, uncertain=False, members={}), deadline_ns=604693149473, child=Child(pid=45, log_fd=-1, ready_fd=None, pid_fd=None), retirement_ns=574693151404, wait_status=0, registered=False, output=bytearray(b''), failed=True, cleanup_failed=False)
+E    +  where None = <deploy.router.portal_tls.Owner object at 0x7800361c47c0>.job
+__ test_interrupted_owned_generation_is_recovered_from_durable_pending_intent __
+tests/unit/deploy/test_portal_tls.py:705: in test_interrupted_owned_generation_is_recovered_from_durable_pending_intent
+    assert tls._pending_generation(directory, budget(clock)) == allocated[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/portal_tls.py:588: in _pending_generation
+    raise PortalTlsError("PORTAL_TLS_CANDIDATE_UNCONFIRMED")
+E   deploy.router.portal_tls.PortalTlsError: PORTAL_TLS_CANDIDATE_UNCONFIRMED
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_portal_tls.py::test_native_directory_close_preserves_the_active_observation_primary
+FAILED tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]
+FAILED tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]
+FAILED tests/unit/deploy/test_portal_tls.py::test_expired_retirement_keeps_the_actual_unreaped_group_without_new_cleanup_effects
+FAILED tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent
+5 failed, 20 passed in 1.03s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T15:54:53.912483+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87580, "steps": {"snapshot": {"exit": 0, "seconds": 88.9, "tail": "{\"files\": 2832, \"directories\": 213, \"skipped\": 0}", "files": 2832, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 20}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_portal_tls.py::test_native_directory_close_preserves_the_active_observation_primary", "kind": "failed", "fingerprint": "4df6dd34cfe57803e55d11663489f5bc239590410fe4a8b94fabd9ba7cca091c", "lines": ["E   AssertionError: assert OSError(5, 'synthetic native directory close DATA') is OSError(5, 'synthetic native directory observation DATA')", "E    +  where OSError(5, 'synthetic native directory close DATA') = <ExceptionInfo OSError(5, 'synthetic native directory close DATA') tblen=4>.value"]}, {"id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]", "kind": "failed", "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa", "lines": ["E   Failed: DID NOT RAISE PortalTlsError"]}, {"id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]", "kind": "failed", "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa", "lines": ["E   Failed: DID NOT RAISE PortalTlsError"]}, {"id": "tests/unit/deploy/test_portal_tls.py::test_expired_retirement_keeps_the_actual_unreaped_group_without_new_cleanup_effects", "kind": "failed", "fingerprint": "feb500bd03f7b1f2d09b6e663785a36da05b9da56a8b23a0bf6b23e309b6ade9", "lines": ["E   AssertionError: assert None is _Job(group=_HelperGroup(pid=None, pidfd=None, start=57469, bound=False, terminal=True, uncertain=False, members={}), deadline_ns=604693149473, child=Child(pid=N, log_fd=-1, ready_fd=None, pid_fd=None), retirement_ns=574693151404, wait_status=0, registered=False, output=bytearray(b''), failed=True, cleanup_failed=False)", "E    +  where None = <deploy.router.portal_tls.Owner object at 0x?>.job"]}, {"id": "tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent", "kind": "failed", "fingerprint": "5385dd668caf907c16fb0476910a52b70c51890baaf8cc6a024a033122dab519", "lines": ["E   deploy.router.portal_tls.PortalTlsError: PORTAL_TLS_CANDIDATE_UNCONFIRMED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_portal_tls.py::test_native_directory_close_preserves_the_active_observation_primary
+  - failed: tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]
+  - failed: tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]
+  - failed: tests/unit/deploy/test_portal_tls.py::test_expired_retirement_keeps_the_actual_unreaped_group_without_new_cleanup_effects
+  - failed: tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent
+RED DIAG-P6-PORTAL-FINAL-CBA-B: pytest-B: 6 finding(s)

@@ -1,0 +1,139 @@
+{
+  "format": "p6.p5.current-bounded-source-readiness.v2",
+  "status": "CLEAN_PUSHED_BOUNDED_METADATA_PUBLIC_INPUTS_RELEASED_NOT_FINAL_PREREQUISITE_COHORT",
+  "source_head": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "source_branch": "codex/p6-phase-join-01a20b61",
+  "previous_manifest_sha256": "c8d1d52af6467e5e37dc6c9d28a2d512e2bf45710c631dee4599b0e30ef05926",
+  "bounded_ready_source_paths": {
+    "src/trader/store/market_schema.py": {
+      "git_blob": "2df9e7fd848eb07e751b8f68175d109a3e855630",
+      "bytes": 20125,
+      "sha256": "ae2926b3c0f51fd844c6c6b278807eadd46ef7c3af38a38845ec73353bedcb2f"
+    },
+    "src/trader/store/migrate.py": {
+      "git_blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+      "bytes": 7422,
+      "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+    },
+    "src/trader/store/migrations/0005_market.sql": {
+      "git_blob": "8297d111d4c9e92166bce020ee84e5cd13fa0444",
+      "bytes": 785,
+      "sha256": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9"
+    },
+    "src/trader/store/runtime.py": {
+      "git_blob": "84690e03795bd76166d9b039e4594c4da50cb4a7",
+      "bytes": 26073,
+      "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5"
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "git_blob": "08a5a4a4ab8c6b97cbc6a50916949a26f571c5f4",
+      "bytes": 21662,
+      "sha256": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a"
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "git_blob": "87ca809df4b8c21aabf4212ac8599bfd02075f2a",
+      "bytes": 20238,
+      "sha256": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9"
+    },
+    "src/trader/sys/service/app.py": {
+      "git_blob": "c92c0863c2589ce760a5937c680af67450905e48",
+      "bytes": 39539,
+      "sha256": "8f442b02507bb180d09e39e2c7f9d728f3b657f6c47109d9fb8f7b1b22daea1e"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "git_blob": "0dc8c7df5d926d0d9fb5330035d8b763f2bee6ad",
+      "bytes": 41036,
+      "sha256": "35954dd1b837865352e339848e0a84c925d52be2b87abcc23886e185f1d19577"
+    },
+    "src/trader/sys/service/server.py": {
+      "git_blob": "e920189d56265c2b90a529eec53f9efdbd326e46",
+      "bytes": 52618,
+      "sha256": "76a44bed390b40e874f455b7d4a964a5a2ffffcaab414ead0d728c96a5152770"
+    },
+    "src/trader_domain/admin_wire.py": {
+      "git_blob": "34f1c4801281f946f84e4c9a307fb3e87b336dda",
+      "bytes": 23883,
+      "sha256": "b8020b4b9f1f7347025551c80e9d22483d5da74b5325fe5085942880444cf335"
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "git_blob": "fff277abc1a204ffe585f52a4dd103cca6f0dcdf",
+      "bytes": 46338,
+      "sha256": "753062fb3bdd6b9d0b0b8ee4ca29fc955764bdeb1c7997e7a60c305e7c3fa457"
+    },
+    "tests/unit/service/test_admin_reads.py": {
+      "git_blob": "00d36172943440f8dfb726cd69cd6d80cb1bb488",
+      "bytes": 32340,
+      "sha256": "f3cb45c6999c4543190bdf875571af7d9cd41a9a057ed813d12a5d17bbe7e42d"
+    },
+    "tests/unit/service/test_admin_wire.py": {
+      "git_blob": "2d99fb097e07aa3989e335e7afe3175102609403",
+      "bytes": 15242,
+      "sha256": "fac1501d2e29ddfdab3ee8fd3eb0a68484b889c58803fd158fe5aaeea55b7d73"
+    },
+    "tests/unit/service/test_app.py": {
+      "git_blob": "6895e54c095eb9167460c350b9dea0d4be344efd",
+      "bytes": 65055,
+      "sha256": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b"
+    },
+    "tests/unit/service/test_production_execution_inputs.py": {
+      "git_blob": "718028988597cf732d85479c4586ac5472014231",
+      "bytes": 7405,
+      "sha256": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858"
+    },
+    "tests/unit/service/test_server_admin.py": {
+      "git_blob": "3f3d816a2fe15497eab33145ca5ab0b13fdbca2d",
+      "bytes": 11702,
+      "sha256": "715baf109ff4c25fbccd0d2439d73841eaba6232c63ed702b44b704eb979a0ce"
+    },
+    "tests/unit/service/test_trade_core_dispatch.py": {
+      "git_blob": "5fec29f62f08d4f1627fc1012162ef19068a508e",
+      "bytes": 2241,
+      "sha256": "0822c2aca96ca9048fa7aa6925fe91cf78ce7596f2a60c23340a87ac087eaa19"
+    },
+    "tests/unit/service/trade_core_native_controls.py": {
+      "git_blob": "b41599e9001a1d566430852e94f0ee2a2fd492aa",
+      "bytes": 36050,
+      "sha256": "9bdd0135d628176c6373a390d9d37d8e90e2cafb59ca1acc9a6b9696fcdd1933"
+    },
+    "tests/unit/store/test_market_schema.py": {
+      "git_blob": "ee928b8c5940e717831bb67b373958d8d54fcd50",
+      "bytes": 29450,
+      "sha256": "e8d3ba3c72dd35df25314c1883536a7565ecfd1ad2a89ec56e63a6a3fbf70320"
+    }
+  },
+  "adoption": "P5 may contextually adopt these exact released metadata/public deltas now, preserving current financial/privateBrain and ONE display_rest=bundle.market. Separate market0005 registration, core0005 unchanged. No stale whole bootstrap/schema copy. Final joined source needs actual integrated review/tool-selected gates/native.",
+  "object_only_current_P5_preview": {
+    "format": "p5.p6.object-only-union-preview.v2",
+    "P5": "ee05750bfe1078b8bce462c4900438214456d9d4",
+    "P6": "59016bd750c82c31467cf7a4bf73207fda908a67",
+    "merge_base": "be353ae81f37a53063af8b1cefb7f4c658c60d03",
+    "preview_tree": "b4f9b936cabb1ace7973ca61a70169b5c06ee0b8",
+    "exit": 1,
+    "conflict_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "checkout_index_branches_unchanged": true,
+    "runtime_launched": false,
+    "candidate_or_phase_acceptance": false,
+    "limits": "Current bounded590 source only; Source16 final watch, Graph8 and e367 are separate unjoined branches. P5 five-path transient-NONE repair is still active. This does not authorize overwriting active paths or final qualification."
+  },
+  "native55_and_startup": {
+    "source8_original_closed_case_inputs": "Existing590 source8 hashes/review750b retained as inputs, not current final runtime acceptance.",
+    "current_incident_source": "e36773bbba3a79642f21e4544bee3b059f586bd0; same sourcef1/toola91 C0, full affectedB1525GREEN/A[] b425; custodyP7 until guarded actual retirement terminal. Root actualACK74009175 published; not yet retired.",
+    "current_Gate_readonly_Clock_profile": "cc65 Gate-only change source696970d8; e367 Gate2bf exact. Must contextually join with current Root Source8/Graph Gate; helper4d current finite consumer required. Old590/helper72f no longer qualifies current finite exception.",
+    "Kernel_cleanup": "5297 exact source08bdd C0/frozen4PASS archive7a6a; entireKernel custody returned Source16 author. Old590 Kernelda03 is superseded for current final acceptance; do not adopt stale Kernel over active owner.",
+    "Source16_default_TLS": "Active Source17 final watch knownOPEN3 causal batch5RED/20PASS d827; author repairing real cleanup primary, fresh deadline/stop and durable pending intent. No current final source release or native/default credit.",
+    "Graph8": "Clean35f2/sourceae09 same boundedreviewbe0 C0; focused Linux13+6+6 and semantic mutant killed. Source16 dependency and final closure/pins/default/native remain open. CustodyRoot, not yet in590."
+  },
+  "known_qualification_results": {
+    "old_static49_and_diagnostic64": "Retained unchanged source evidence under original tool; not promoted to new whole qualification.",
+    "fixture3": "Clean425/sourcef3b; full actualB467PASS/1H3nonconstructor-referenceFAIL archiveb873. All original five targets and9 controls pass.",
+    "collection4": "Actual9bd90a747b3a09745f41a62145ea55c25d9edcfa current contextual releasedP5test exact9744; official71PASS2.20s/A[] archiveeeb17ff718716e1df1a7207a3307e941a127f88c24602553511e08408234a263. Custody/delivery finishing.",
+    "remaining_H3_owner_cause": "paper_service.py lines17/95 Httpx2Transport import/type reference is not constructor; both constructor-call checks pass. P5 ownership resolution/release required; no guard change by P6.",
+    "P5_current": "ee05750 clean coherent read; financial9615/c5af/71guard/b20 retained. Five-path transient-NONE protection repair active P5-only. PublicPR215 allfourlegs/deploy0 complete. No P5 native/phase credit inferred."
+  },
+  "whole_final_review_B_A_native_PAPER_restart_phase_exits_release_deploy": "OPEN; unchanged GREEN evidence reused, changed inputs and whole final train still required",
+  "runtime_or_product_source_mutation_by_this_delivery": false
+}

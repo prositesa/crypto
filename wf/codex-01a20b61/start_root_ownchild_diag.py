@@ -13,6 +13,7 @@ HEAD = "42bf4a8c4236a6dded5782b64e77f9368805ce5c"
 LABEL = "DIAG-P6-PORTAL-OWNCHILD-42B-B"
 REF = "codex/diag-p6-portal-ownchild-42b-b-01a20b61"
 ENV = dict(os.environ, GIT_OPTIONAL_LOCKS="0")
+SELECTORS = ["tests/unit/deploy/test_portal_tls.py"]
 
 
 def git(*args):
@@ -38,12 +39,12 @@ def main():
     git("worktree", "add", "--detach", str(frozen), HEAD)
     git("worktree", "lock", "--reason", f"Codex01a20b61 owned {LABEL}; diagnostic only; archive before removal", str(frozen))
     proof = {"head": HEAD, "label": LABEL, "ref": REF, "frozen": str(frozen),
-        "selectors": ["tests/unit/deploy/test_portal_tls.py"], "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+        "selectors": SELECTORS, "grade": "DIAGNOSTIC_NOT_QUALIFYING",
         "target": "x86", "native_jobs": 0, "WIP_bytes_retained_outside_commit": guard["held_uncommitted_wip"]}
     (O / "diagnostic-preparation.json").write_text(json.dumps(proof, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(proof), flush=True)
     raise SystemExit(subprocess.run([sys.executable, "-I", str(C / "_wf/claude-85437152/qualify.py"),
-        str(frozen), LABEL, "--leg", "B", "--target", "x86", "--diagnostic", "--", "tests/unit/deploy/test_portal_tls.py"],
+        str(frozen), LABEL, "--leg", "B", "--target", "x86", "--diagnostic", "--", *SELECTORS],
         cwd=C, env=ENV).returncode)
 
 

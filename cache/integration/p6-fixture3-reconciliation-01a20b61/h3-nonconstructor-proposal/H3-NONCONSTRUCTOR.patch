@@ -1,0 +1,74 @@
+--- a/tests/hardening/h3/test_write_paths.py
++++ b/tests/hardening/h3/test_write_paths.py
+@@ -262,6 +262,36 @@
+     return False
+ 
+ 
++def _borrowed_httpx_type_reference_only(tree: ast.Module) -> bool:
++    """Admit the retained borrowed-resource type comparison, never a callable binding."""
++    references = [node for node in ast.walk(tree) if _named(node, TRANSPORT_NAMES)]
++    match references:
++        case [
++            ast.ImportFrom(
++                module="trader.adapters.base.transport.httpx2_transport",
++                level=0,
++                names=[ast.alias(name="Httpx2Transport", asname=None)],
++            ),
++            ast.Name(id="Httpx2Transport") as reference,
++        ]:
++            pass
++        case _:
++            return False
++    expected = ast.parse("type(transport) is not Httpx2Transport", mode="eval").body
++    return any(
++        isinstance(function, ast.FunctionDef)
++        and function.name == "_transport_current"
++        and any(
++            isinstance(node, ast.Compare)
++            and len(node.comparators) == 1
++            and node.comparators[0] is reference
++            and ast.dump(node) == ast.dump(expected)
++            for node in ast.walk(function)
++        )
++        for function in tree.body
++    )
++
++
+ def _references(names: frozenset[str], mutants: Mapping[str, str] | None = None) -> set[str]:
+     """Every src file that calls, loads, imports or aliases one of ``names``; ``mutants``
+     answers a file's text in memory (label -> source) for the mutation below."""
+@@ -270,6 +300,12 @@
+         label = label_of(path)
+         source = (mutants or {}).get(label)
+         tree = ast.parse(source) if source is not None else parse_source(path.read_bytes(), label)
++        if (
++            names == TRANSPORT_NAMES
++            and label == "src/trader/sys/service/paper_service.py"
++            and _borrowed_httpx_type_reference_only(tree)
++        ):
++            continue
+         if any(_named(node, names) for node in ast.walk(tree)):
+             sites.add(label)
+     return sites
+@@ -1500,3 +1536,21 @@
+     with pytest.raises(AssertionError):
+         assert (account.calls, account.listings) == ([], 0)
+     assert log.rows == []
++
++
++@pytest.mark.parametrize(
++    "rogue",
++    [
++        "Httpx2Transport()",
++        "captured = Httpx2Transport",
++        "from trader.adapters.base.transport.httpx2_transport import Httpx2Transport as borrowed",
++        "other.Httpx2Transport()",
++    ],
++    ids=("constructor", "bound-constructor", "aliased-import", "qualified-constructor"),
++)
++def test_mutation_borrowed_type_reference_never_hides_a_constructor_or_alias(rogue: str) -> None:
++    label = "src/trader/sys/service/paper_service.py"
++    source = (ROOT / label).read_text(encoding="utf-8")
++    mutant = source + f"\n\ndef _h3_rogue(other):\n    {rogue}\n"
++    with pytest.raises(AssertionError):
++        assert_factory_pinned({label: mutant})

@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-LIQ-19865d-B",
+ "label": "DIAG-P5-LIQ-19865d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-LIQ-19865d-B",
+  "--",
+  "tests/unit/execution/test_liquidation_metadata.py",
+  "tests/unit/sim/test_venue_core.py",
+  "tests/unit/execution/test_plan.py",
+  "tests/unit/paper/test_venue.py",
+  "tests/unit/service/test_native_paper_fill_protection.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T16:11:08Z",
+  "head": "19865dcb0cab745557d66605db1129079c2c27fe",
+  "tree": "e44cb047cc993141810fde37afa7144a60010ffe",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2683,
+  "tracked_index_sha256": "b57bf165e2ce4c06d296ca06a26a2a2d603498c507c91d48b04e045efa1ddecf"
+ },
+ "after": {
+  "utc": "2026-11-24T16:13:29Z",
+  "head": "19865dcb0cab745557d66605db1129079c2c27fe",
+  "tree": "e44cb047cc993141810fde37afa7144a60010ffe",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2683,
+  "tracked_index_sha256": "b57bf165e2ce4c06d296ca06a26a2a2d603498c507c91d48b04e045efa1ddecf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-LIQ-19865d-B: pytest-B: 14 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 155560
+}

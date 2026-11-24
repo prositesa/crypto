@@ -1,0 +1,26 @@
+{
+  "base": "5297da69b3cd0ef480ecb0e43ff61cdb69dc1477",
+  "claim": "49529735ce59eeb0d7b16e4fa7be973f96ac9871",
+  "claim_sync": {
+    "session": 62868,
+    "exit": 1,
+    "status": "LOCK_HELD",
+    "preserved": true
+  },
+  "initial_sync": {
+    "session": 17839,
+    "exit": 1,
+    "status": "LOCK_HELD"
+  },
+  "mutated_symbol": "deploy/router/supervisor.py::_close_spawn_owned",
+  "semantic": "Bare early raise on first caught close failure skips sibling attempts. Healthy path unchanged. No equality/source-text counterfeit subject.",
+  "kernel_before_sha256": "1ba605c139714d0fdfb82b714f51a2d1c2a1072a941ad679491fa0433ae1f23d",
+  "kernel_mutated_sha256": "be3663145c387d9892479b881194a65f61997e4856e9432db24c9ec664847e2a",
+  "only_changed_module_ast_node": [
+    "_close_spawn_owned"
+  ],
+  "all_other_kernel_ast_held": true,
+  "exact_inverse_source_bytes": true,
+  "test_bytes_held_sha256": "5a2508f37aca35fe575cfa49e092f4914e95fc9c7106b1b59ee89764a17e692c",
+  "baseline_reused": "BASELINE-REUSE.json verifiedoriginal4PASS/ZIP7a6a58ef, no rerun"
+}

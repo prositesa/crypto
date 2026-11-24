@@ -1,0 +1,71 @@
+{
+  "started_utc": "2026-11-24T15:59:25.662712+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 73836,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 98.9,
+      "tail": "{\"files\": 2831, \"directories\": 213, \"skipped\": 0}",
+      "files": 2831,
+      "directories": 213,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.7,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 1.5,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 3,
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/deploy/test_supervisor_fork_cleanup.py::test_spawn_transfers_after_cleanup_or_retires_its_actual_child[cleanup]",
+            "kind": "failed",
+            "fingerprint": "24fa6659f1d9e1ee1f89a2029da0e4cb063eb0faccbd8de5e039112278bc7e8a",
+            "lines": [
+              "E   assert not {13, 14, 15}"
+            ]
+          },
+          {
+            "id": "tests/unit/deploy/test_supervisor_fork_cleanup.py::test_spawn_transfers_after_cleanup_or_retires_its_actual_child[body-and-cleanup]",
+            "kind": "failed",
+            "fingerprint": "1e4fafffe557feac587daf98e998c30035ec70f605fcea187ab3ae1a71972162",
+            "lines": [
+              "E   AssertionError: assert OSError(5, 'declared temporary close failure') is OSError(5, 'declared nonblocking I/O failure')"
+            ]
+          },
+          {
+            "id": "tests/unit/deploy/test_supervisor_fork_cleanup.py::test_uncertain_actual_fd_holds_further_spawn_until_owner_restart",
+            "kind": "failed",
+            "fingerprint": "2aefd187e20e599dff21aac7b9cfd0e233647c36ecb63bb7f9238ccc97d141d2",
+            "lines": [
+              "E   assert {11, 12} == {12}",
+              "E",
+              "E     Extra items in the left set:",
+              "E     11",
+              "E",
+              "E     Full diff:",
+              "E       {",
+              "E     +     11,",
+              "E           12,",
+              "E       }"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

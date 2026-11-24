@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\native55-execution\disposition-measured-parent-retire-prepared-20261124\run_retire.py", line 283, in main
+    require(run["state"] == "TERMINAL" and run["exit"] == 0
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and run["identity"] == "PROVEN_CLEAN_AND_UNCHANGED",
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "Official metadata child/source/terminal unproven; preserve")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\native55-execution\disposition-measured-parent-retire-prepared-20261124\run_retire.py", line 39, in require
+    raise RuntimeError(message)
+RuntimeError: Official metadata child/source/terminal unproven; preserve

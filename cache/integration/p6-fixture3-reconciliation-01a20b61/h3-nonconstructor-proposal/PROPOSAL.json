@@ -1,0 +1,16 @@
+{
+  "status": "CACHE_PROPOSAL_ONLY_NO_TRACKED_GUARD_PERMISSION",
+  "path": "tests/hardening/h3/test_write_paths.py",
+  "before_sha256": "38851996442bb9b6dae775a55103ecd7b742a78e9e2fd5bda8a4a868ffe749f0",
+  "candidate_sha256": "f6fed70159584de4e90fb7d1dd776cde7207943a8e3a785900b0803a0ca86dbc",
+  "patch_sha256": "b8fd16155f5684dab441366a7aaf9f0116e905ad145add532a899bc144327810",
+  "all_original_assertions_AST_held": 112,
+  "old_functions_changed": [
+    "_references"
+  ],
+  "factory_constructor_and_alias_controls": "all old ASTs exact; four additional constructor/bound/alias/qualified negatives",
+  "scope": "one exact paper_service path, only one unaliased original class import and one _transport_current non-call type comparison; any extra named reference remains refused",
+  "product_or_tracked_test_writes": false,
+  "runtime": "UNRUN",
+  "requires": "P5 source-owner review/release, integrated review and actual Linux delta before adoption; producer simplification may supersede this proposal"
+}

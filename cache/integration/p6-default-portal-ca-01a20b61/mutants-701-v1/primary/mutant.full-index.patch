@@ -1,0 +1,13 @@
+diff --git a/deploy/router/portal_tls.py b/deploy/router/portal_tls.py
+index ff548a4b86e069ff37a418e1149b9c50edbd8172..802911349e0462a7ba8bd73cfa4cfb6f7595d5d4 100644
+--- a/deploy/router/portal_tls.py
++++ b/deploy/router/portal_tls.py
+@@ -343,7 +343,7 @@ def _directory(kernel: NativeKernel, path: Path) -> kernel_types.SafeDirectory:
+         if info.st_gid != 0 or stat.S_IMODE(info.st_mode) != _DIRECTORY_MODE:
+             raise PortalTlsError("PORTAL_TLS_DIRECTORY")  # noqa: TRY301 -- Retire the already opened actual directory on refusal.
+     except BaseException:
+-        _close_actions((directory.close,))
++        directory.close()
+         raise
+     return directory
+ 

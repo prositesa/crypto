@@ -1,0 +1,46 @@
+{
+  "format": "p7.cpython3146-windows-ctime-source-facts.v1",
+  "scope": "PRIMARY_SOURCE_REFERENCE_AND_EXISTING_METADATA_ONLY_NO_SOURCE_EDIT_OR_PRODUCT_TEST",
+  "interpreter_observed": "C:/Python314/python.exe; 3.14.6 tags/v3.14.6:c63aec6; win32/nt; Windows10.0.26300 AMD64",
+  "actual_metadata": "LOCAL_EVIDENCE_BIRTHTIME_METADATA.json",
+  "census_actual": {
+    "named_birthtime_ns": 1795536078707942100,
+    "held_birthtime_ns": 1795536078707942100,
+    "named_ctime_ns": 1795536078707942100,
+    "held_ctime_ns": 1795536078717317500,
+    "named_and_held_mtime_ns": 1795536078717317500
+  },
+  "ack_actual": {
+    "named_and_held_birthtime_ctime_mtime_ns": 1795536078752542300
+  },
+  "primary_source": [
+    {
+      "url": "https://github.com/python/cpython/blob/v3.14.6/Modules/posixmodule.c#L365-L378",
+      "fact": "Windows LSTAT maps to win32_lstat; FSTAT maps to _Py_fstat_noraise."
+    },
+    {
+      "url": "https://github.com/python/cpython/blob/v3.14.6/Modules/posixmodule.c#L2146-L2169",
+      "fact": "win32_xstat explicitly overwrites st_ctime and its nanoseconds with st_birthtime for legacy compatibility; win32_lstat calls win32_xstat."
+    },
+    {
+      "url": "https://github.com/python/cpython/blob/v3.14.6/Python/fileutils.c#L1148-L1196",
+      "fact": "Windows _Py_fstat_noraise obtains FILE_BASIC_INFO by handle and passes it to _Py_attribute_data_to_stat without the path caller's birthtime overwrite."
+    },
+    {
+      "url": "https://github.com/python/cpython/blob/v3.14.6/Python/fileutils.c#L1027-L1046",
+      "fact": "The FILE_BASIC_INFO mapping uses CreationTime for birthtime, ChangeTime for ctime, and LastWriteTime for mtime."
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/os.html#os.stat_result.st_ctime_ns",
+      "fact": "The official 3.14 documentation deprecates Windows ctime creation semantics and identifies birthtime_ns as the creation-time field."
+    }
+  ],
+  "conclusion": "The actual named ctime is legacy CreationTime, while held ctime is native ChangeTime. The actual ChangeTime equals LastWriteTime for this file; it is not a source-level mtime alias. Cross-API ctime equality therefore compares different semantics.",
+  "limits": "No repair, upgrade, global environment change, metadata modification or acceptance is granted. Parent owns the helper source decision and all required review/qualification.",
+  "census_contents_reread": false,
+  "census_hash_recomputed": false,
+  "source_edit": false,
+  "retire_or_SSH_retry": false,
+  "ACK_generation": false,
+  "cleanup": false
+}

@@ -1,0 +1,12 @@
+diff --git a/deploy/router/supervisor.py b/deploy/router/supervisor.py
+index bf08cc5bc6e5a8b2804f83f2ef4093dfbdae7b8e..76ee77d93e4fc3e9ef8facf7b2bdbf025a41c846 100644
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -1796,6 +1796,7 @@ def _close_spawn_owned(descriptors: list[int], primary: BaseException | None = N
+         try:
+             os.close(descriptor)
+         except BaseException as failure:  # noqa: BLE001 -- Independent owned FDs still retire during cancellation or I/O failure.
++            raise  # MUTANT: stop on the first close failure and strand sibling descriptors.
+             if primary is None:
+                 primary = failure
+             else:

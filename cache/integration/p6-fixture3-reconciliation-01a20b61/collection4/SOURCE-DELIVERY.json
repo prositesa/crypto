@@ -1,0 +1,65 @@
+{
+  "status": "CURRENT_SOURCE_COLLECTION_DELTA_GREEN_CUSTODY_RETURNED_TO_ROOT",
+  "returned_clean_pushed_head": "55079254adf2770f69f6fd17e9ca730fb053c998",
+  "qualified_exact_source_head": "9bd90a747b3a09745f41a62145ea55c25d9edcfa",
+  "base": "425dcc978fb5b434aceaeda9d15409821548ad0c",
+  "branch": "codex/p6-fixture3-reconciliation-01a20b61",
+  "after_qualification_delta": "HANDOFF result only; all test and product source bytes unchanged",
+  "source_guard_sha256": "6df0f79a18ed1fa07e9c4a006a6e1655ea6e68c8f8d71b83093f7c0968ac5bba",
+  "path": "tests/unit/risk/test_paper_guard_source.py",
+  "before_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+  "after_sha256": "974422ef013e3f871e444353c98abab3e13cbce47b3b186f11e888ecbc7b991e",
+  "retained_definitions": {
+    "before": 40,
+    "after": 39,
+    "removed_only": "test_direct_guard_registration_rejects_fake_bound_graph_before_any_callback",
+    "full_AST_held": 37,
+    "other_definition_bodies_held": 38,
+    "repr_body_AST": "EXACT",
+    "repr_decorator": "only retained guard._PreparedAssociation; three retired subjects removed"
+  },
+  "retained_assertions_AST_held": 98,
+  "linux_B": {
+    "label": "P6-COLLECTION4-9BD9-B-20261124",
+    "outcomes": {
+      "passed": 71
+    },
+    "pytest_seconds": 2.2,
+    "receipt_sha256": "99df91024e117241c51122b53580749f3de4a55f2cb30e41e2157b3f4cca0eed",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "required_scope": [
+      "tests/unit/risk/test_paper_guard_source.py"
+    ],
+    "no_skips_or_deselections": true
+  },
+  "required_A": {
+    "status": "NOT_REQUIRED",
+    "selected": [],
+    "authority": "official PREGATE-LEG-A []"
+  },
+  "static": {
+    "full_pregate_exit": 0,
+    "strict_mypy_files": 1,
+    "report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-9bd90a747b-mx3q0oy0"
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P6-COLLECTION4-9BD9-B-20261124.zip",
+    "sha256": "eeb17ff718716e1df1a7207a3307e941a127f88c24602553511e08408234a263",
+    "byteCRC": "verified"
+  },
+  "cleanup": {
+    "owned_qualification_freeze_removed": true,
+    "runner": "official --rm Docker lifecycle terminal",
+    "docker_inventory_at_read": "",
+    "unrelated_jobs": "preserved; no global-empty claim",
+    "source_worktree": "retained for Root integration"
+  },
+  "prior_fixture3": {
+    "source_bytes": "held",
+    "qualification": "467PASS/1 known H3 reference RED; unchanged evidence reused, no replay or upgrade",
+    "archive_sha256": "b873cb6d557ad669cb424a68711b3ffbb88f964ac4788e3ad5a9d45d277c133a"
+  },
+  "custody": "returned to Root for same integrated review and final integration",
+  "H3_or_product_edits": false,
+  "native_or_phase_acceptance": false
+}

@@ -1,0 +1,54 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P7-CLI-DISPOSITION-DCD6-B-20261124",
+ "label": "P7-CLI-DISPOSITION-DCD6-B-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P7-CLI-DISPOSITION-DCD6-B-20261124",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py",
+  "tests/unit/scaffold/test_linux_cli_incident_retire.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T16:19:19Z",
+  "head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "tree": "4960bf244bc10871d5c38bb64d77b6abff47911e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2613,
+  "tracked_index_sha256": "3fea0ad53fa56432c772e4dedc346ee7d26df281e5d41327947cdbcd80efa14b"
+ },
+ "after": {
+  "utc": "2026-11-24T16:25:39Z",
+  "head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "tree": "4960bf244bc10871d5c38bb64d77b6abff47911e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2613,
+  "tracked_index_sha256": "3fea0ad53fa56432c772e4dedc346ee7d26df281e5d41327947cdbcd80efa14b"
+ },
+ "scope": {
+  "base": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py",
+   "tests/unit/scaffold/test_linux_cli_incident_retire.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P7-CLI-DISPOSITION-DCD6-B-20261124: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 304840
+}

@@ -1,0 +1,14 @@
+diff --git a/deploy/router/portal_tls.py b/deploy/router/portal_tls.py
+index ff548a4b86e069ff37a418e1149b9c50edbd8172..12f694f5a773f412fd9bc42d7ecec98439cbbc37 100644
+--- a/deploy/router/portal_tls.py
++++ b/deploy/router/portal_tls.py
+@@ -594,6 +594,9 @@ def _pending_generation(base: kernel_types.SafeDirectory, budget: Budget) -> str
+         budget.remaining()
+         # Durable intent precedes the directory birth, so either interruption
+         # resumes the same owned candidate without adopting an unlisted one.
++        os.mkdir(generation, 0o700, dir_fd=base.fd)
++        os.fsync(base.fd)
++        budget.remaining()
+         _publish(base, "pending.json", pointer_bytes(generation), mode=_PRIVATE_MODE, budget=budget)
+     else:
+         generation = pending

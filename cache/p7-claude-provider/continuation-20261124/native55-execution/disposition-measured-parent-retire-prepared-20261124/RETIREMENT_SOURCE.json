@@ -1,0 +1,88 @@
+{
+ "scope": "OFFICIAL_GUARDED_INCIDENT_RETIREMENT_NOT_TEST_OR_PHASE_ACCEPTANCE",
+ "label": "P7-CLI-RETIRE-MP-TEST2-E367-20261124",
+ "head": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+ "base": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-cli-disposition-source-e367-20261124",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P7-CLI-RETIRE-MP-TEST2-E367-20261124",
+ "evidence": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-measured-parent-retire-prepared-20261124\\evidence",
+ "delivery_sha256": "c2cc580f002d4ed4177e0063bd26c3c7a931f83e25eecfd2faa49bd90bd3d6c0",
+ "census_sha256": "8a07d97a8169ffefd38c63629d4782bc2ec00d5831861e1e5d91b51671efa8c2",
+ "census_result": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-measured-parent-execution-20261124\\CENSUS_RESULT.json",
+  "sha256": "bf1b5f1f50312e4aa9af2da36392d819dc1b43a4ba843b660fe1d13dd442e0e9"
+ },
+ "census_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\META-P7-CLI-CENSUS-E367-20261124.zip",
+ "census_archive_sha256": "2240b822a774b2f4a1e4e9b5b0cb183a57bd87c67ac8963cdd8c655771348e7a",
+ "root_ack": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-cli-disposition-adoption-01a20b61\\root-ack-e367-v1\\ROOT-ACK.json",
+  "sha256": "4fe4501edfe41c34f02e9cd270f0d23eb1d5d38ea85b9c000b316aaa7e8a2f95"
+ },
+ "census_receipt_sha256": "f2754e5f4a7ab6954032a6b64ab9bcf5236a71e9ed977097eae66bca38eccf95",
+ "transport_interpreter": "C:\\Python314\\python.exe",
+ "driver_flags": [
+  "-I",
+  "-B"
+ ],
+ "official_receipt_child_flags": [
+  "-I"
+ ],
+ "clock_composition": "ORIGINAL_CENTRAL_CLOCK_REVIEWED_READONLY_DEVELOPMENT_PROFILE",
+ "x86_B": {
+  "label": "P7-CLI-DISPOSITION-E367-B-20261124",
+  "leg": "B",
+  "status": "GREEN",
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py",
+   "tests/unit/scaffold/test_linux_cli_incident_retire.py"
+  ],
+  "result_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-CLI-DISPOSITION-E367-B-20261124.json",
+  "receipt_archive_member": "receipts/P7-CLI-DISPOSITION-E367-B-20261124.json",
+  "receipt_sha256": "bc90cc9695fbf0f9ff65def3ac9284174e75c0f931039cd6f0944ff842618f12",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-E367-B-20261124.zip",
+  "archive_sha256": "b425157b60a07506007cb29e03fa684237e25a89cd55b89f3fd8f757938bf6cc"
+ },
+ "x86_A": {
+  "leg": "A",
+  "status": "NOT_REQUIRED_BY_FULL_OFFICIAL_PRE_GATE",
+  "required": []
+ },
+ "status": "PRESERVED_UNCERTAINTY",
+ "native_case_accepted": false,
+ "phase_accepted": false,
+ "old_namespace_released": false,
+ "historical81dd_freeze_or_input_removed": false,
+ "worktree_removed": false,
+ "before": {
+  "utc": "2026-11-24T16:01:18Z",
+  "head": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+  "tree": "02b95998c51bb2702bbaa59d9ea5f6ddc2da1dc5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2613,
+  "tracked_index_sha256": "b1520cf66c0a8b06680b83837a2fb6a5be3ef2b1f843e51263f76cba85aae819"
+ },
+ "transport_metadata": {
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\manifest.json",
+  "copied_fields": [
+   "identity"
+  ],
+  "private_key_material_copied": false
+ },
+ "receipt_return": 3,
+ "child_exit": 3,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-CLI-RETIRE-MP-TEST2-E367-20261124.json",
+ "receipt_state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "error": "RuntimeError: Official metadata child/source/terminal unproven; preserve",
+ "after": {
+  "utc": "2026-11-24T16:01:26Z",
+  "head": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+  "tree": "02b95998c51bb2702bbaa59d9ea5f6ddc2da1dc5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2613,
+  "tracked_index_sha256": "b1520cf66c0a8b06680b83837a2fb6a5be3ef2b1f843e51263f76cba85aae819"
+ }
+}

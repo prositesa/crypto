@@ -1,0 +1,42 @@
+{
+  "status": "CACHE_STATIC_ONLY_RUNTIME_UNRUN",
+  "candidate_sha256": "f6fed70159584de4e90fb7d1dd776cde7207943a8e3a785900b0803a0ca86dbc",
+  "rows": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/hardening/h3/test_write_paths.py",
+        "-"
+      ]
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/hardening/h3/test_write_paths.py",
+        "-"
+      ]
+    },
+    {
+      "name": "apply",
+      "exit": 0,
+      "command": [
+        "git",
+        "apply",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-fixture3-reconciliation-01a20b61\\h3-nonconstructor-proposal\\H3-NONCONSTRUCTOR.patch"
+      ]
+    }
+  ],
+  "tracked_source_sha256": "38851996442bb9b6dae775a55103ecd7b742a78e9e2fd5bda8a4a868ffe749f0",
+  "initial_harness_correction": "Direct lint of CACHE path produced118 unrelated per-file/package-context errors; no candidate source result. Corrected wrapper fixes --stdin-filename to the real tracked path, exact binary input; no autofix or ignored rule."
+}

@@ -1,0 +1,100 @@
+line-too-long: Line too long (870 > 100)
+  --> tests\unit\execution\test_liquidation_metadata.py:49:101
+   |
+47 | …
+48 | …
+49 | …},\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCU…pdate_time_ms\":123},\"native_code\":null}}",
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+50 | …ANCE: 'BINANCE'>, 'segment': <ContractVenue.USD_M: 'USD_M'>}, 'key': {'segment': <ContractVenue.USD_M: 'USD_M'>, 'symbol': 'BTCUSDT'}, 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'entry-codec-baseline', 'observed_mono_ns': 456, 'result': {'outcome': {'outcome_class': <OutcomeClass.ACCEPTED: 'ACCEPTED'>, 'rule': 'paper:committed_read', 'http_status': None, 'exchange_code': None, 'retry_after_s': None}, 'snapshot': {'scope': {'book': <RiskBook.PAPER: 'PAPER'>, 'venue_id': <VenueId.BINANCE: 'BINANCE'>, 'segment': <ContractVenue.USD_M: 'USD_M'>}, 'key': {'segment': <ContractVenue.USD_M: 'USD_M'>, 'symbol': 'BTCUSDT'}, 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'signed_quantity': Decimal('0.001'), 'qty_unit': <QuantityU…
+51 | …AL\",\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"observed_mono_ns\":456,\"result\":{\"native_code\":null,\"outcome\":{\"exchange_code\":null,\"http_status\":null,\"outcome_class\":\"ACCEPTED\",\"retry_after_s\":null,\"rule\":\"paper:committed_read\"},\"snapshot\":{\"entry_price\":\"82759.90\",\"family\":\"CRYPTO_PERPETUAL\",\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"leverage\":1,\"liquidation_price\":null,\"margin_asset\":\"USDT\",\"margin_type\":\"ISOLATED\",\"mark_price\":\"82786.24\",\"qty_unit\":\"BASE\",\"scope\":{\"book\":\"PAPER\",\"segment\":\"USD_M\",\"venue_id\":\"BINANCE\"},\"signed_quantity\":\"0.001\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":123}},\"scope\":{\"book\":\"PAPER\",\"segment\":\"USD_M\",\"venue_id\":\"BINANCE\…
+   |
+
+line-too-long: Line too long (1166 > 100)
+  --> tests\unit\execution\test_liquidation_metadata.py:50:101
+   |
+48 | …
+49 | …},\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"family\":\"CRYPTO_PERPETUAL\",\"client_id\":\"entry-codec-baseline\",\"observed_mono_ns\":456,\"result\":{\"outcome\":{\"outcome_class\":\"ACCEPTED\",\"rule\":\"paper:committed_read\",\"http_status\":null,\"exchange_code\":null,\"retry_after_s\":null},\"snapshot\":{\"scope\":{\"book\":\"PAPER\",\"venue_id\":\"BINANCE\",\"segment\":\"USD_M\"},\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"family\":\"CRYPTO_PERPETUAL\",\"signed_quantity\":\"0.001\",\"qty_unit\":\"BASE\",\"entry_price\":\"82759.90\",\"mark_price\":\"82786.24\",\"liquidation_price\":null,\"leverage\":1,\"margin_type\":\"ISOLATED\",\"margin_asset\":\"USDT\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":123},\"native_code\":null}}",
+50 | …ANCE: 'BINANCE'>, 'segment': <ContractVenue.USD_M:…pdate_time_ms': 123}, 'native_code': None}}",
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+51 | …AL\",\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"observed_mono_ns\":456,\"result\":{\"native_code\":null,\"outcome\":{\"exchange_code\":null,\"http_status\":null,\"outcome_class\":\"ACCEPTED\",\"retry_after_s\":null,\"rule\":\"paper:committed_read\"},\"snapshot\":{\"entry_price\":\"82759.90\",\"family\":\"CRYPTO_PERPETUAL\",\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"leverage\":1,\"liquidation_price\":null,\"margin_asset\":\"USDT\",\"margin_type\":\"ISOLATED\",\"mark_price\":\"82786.24\",\"qty_unit\":\"BASE\",\"scope\":{\"book\":\"PAPER\",\"segment\":\"USD_M\",\"venue_id\":\"BINANCE\"},\"signed_quantity\":\"0.001\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":123}},\"scope\":{\"book\":\"PAPER\",\"segment\":\"USD_M\",\"venue_id\":\"BINANCE\"}}"
+52 | …
+   |
+
+line-too-long: Line too long (879 > 100)
+  --> tests\unit\execution\test_liquidation_metadata.py:51:101
+   |
+49 | …},\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"family\":\"CRYPTO_PERPETUAL\",\"client_id\":\"entry-codec-baseline\",\"observed_mono_ns\":456,\"result\":{\"outcome\":{\"outcome_class\":\"ACCEPTED\",\"rule\":\"paper:committed_read\",\"http_status\":null,\"exchange_code\":null,\"retry_after_s\":null},\"snapshot\":{\"scope\":{\"book\":\"PAPER\",\"venue_id\":\"BINANCE\",\"segment\":\"USD_M\"},\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"family\":\"CRYPTO_PERPETUAL\",\"signed_quantity\":\"0.001\",\"qty_unit\":\"BASE\",\"entry_price\":\"82759.90\",\"mark_price\":\"82786.24\",\"liquidation_price\":null,\"leverage\":1,\"margin_type\":\"ISOLATED\",\"margin_asset\":\"USDT\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":123},\"native_code\":null}}",
+50 | …ANCE: 'BINANCE'>, 'segment': <ContractVenue.USD_M: 'USD_M'>}, 'key': {'segment': <ContractVenue.USD_M: 'USD_M'>, 'symbol': 'BTCUSDT'}, 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'entry-codec-baseline', 'observed_mono_ns': 456, 'result': {'outcome': {'outcome_class': <OutcomeClass.ACCEPTED: 'ACCEPTED'>, 'rule': 'paper:committed_read', 'http_status': None, 'exchange_code': None, 'retry_after_s': None}, 'snapshot': {'scope': {'book': <RiskBook.PAPER: 'PAPER'>, 'venue_id': <VenueId.BINANCE: 'BINANCE'>, 'segment': <ContractVenue.USD_M: 'USD_M'>}, 'key': {'segment': <ContractVenue.USD_M: 'USD_M'>, 'symbol': 'BTCUSDT'}, 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'signed_quantity': Decimal('0.001'), 'qty_unit': <QuantityUnit.BASE:…
+51 | …AL\",\"key\":{\"segment\":\"USD_M\",\"symbol\":\"B…gment\":\"USD_M\",\"venue_id\":\"BINANCE\"}}"
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+52 | …
+53 | …
+   |
+
+line-too-long: Line too long (446 > 100)
+  --> tests\unit\execution\test_liquidation_metadata.py:54:101
+   |
+52 | …
+53 | …
+54 | …},\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCU…d_pnl\":\"0.02634\",\"update_time_ms\":123}",
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+55 | …ANCE: 'BINANCE'>, 'segment': <ContractVenue.USD_M: 'USD_M'>}, 'key': {'segment': <ContractVenue.USD_M: 'USD_M'>, 'symbol': 'BTCUSDT'}, 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'signed_quantity': Decimal('0.001'), 'qty_unit': <QuantityUnit.BASE: 'BASE'>, 'entry_price': Decimal('82759.90'), 'mark_price': Decimal('82786.24'), 'liquid…
+56 | …\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"leverage\":1,\"liquidation_price\":null,\"margin_asset\":\"USDT\",\"margin_type\":\"ISOLATED\",\"mark_price\":\"82786.24\",\"qty_unit\":\"BASE\",\"scope\":{\"book\":\"PAPER\",\"segment\":\"USD_M\",\"venue_id\":\"BINANCE\"},\"signed_quantity\":\"0.001\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":1…
+   |
+
+line-too-long: Line too long (622 > 100)
+  --> tests\unit\execution\test_liquidation_metadata.py:55:101
+   |
+53 | …
+54 | …},\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"family\":\"CRYPTO_PERPETUAL\",\"signed_quantity\":\"0.001\",\"qty_unit\":\"BASE\",\"entry_price\":\"82759.90\",\"mark_price\":\"82786.24\",\"liquidation_price\":null,\"leverage\":1,\"margin_type\":\"ISOLATED\",\"margin_asset\":\"USDT\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":123}",
+55 | …ANCE: 'BINANCE'>, 'segment': <ContractVenue.USD_M:… Decimal('0.02634'), 'update_time_ms': 123}",
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+56 | …\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"leverage\":1,\"liquidation_price\":null,\"margin_asset\":\"USDT\",\"margin_type\":\"ISOLATED\",\"mark_price\":\"82786.24\",\"qty_unit\":\"BASE\",\"scope\":{\"book\":\"PAPER\",\"segment\":\"USD_M\",\"venue_id\":\"BINANCE\"},\"signed_quantity\":\"0.001\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":123}"
+57 | …
+   |
+
+line-too-long: Line too long (455 > 100)
+  --> tests\unit\execution\test_liquidation_metadata.py:56:101
+   |
+54 | …},\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"family\":\"CRYPTO_PERPETUAL\",\"signed_quantity\":\"0.001\",\"qty_unit\":\"BASE\",\"entry_price\":\"82759.90\",\"mark_price\":\"82786.24\",\"liquidation_price\":null,\"leverage\":1,\"margin_type\":\"ISOLATED\",\"margin_asset\":\"USDT\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":123}",
+55 | …ANCE: 'BINANCE'>, 'segment': <ContractVenue.USD_M: 'USD_M'>}, 'key': {'segment': <ContractVenue.USD_M: 'USD_M'>, 'symbol': 'BTCUSDT'}, 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'signed_quantity': Decimal('0.001'), 'qty_unit': <QuantityUnit.BASE: 'BASE'>, 'entry_price': Decimal('82759.90'), 'mark_price': Decimal('82786.24'), 'liquidation_pri…
+56 | …\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},…ed_pnl\":\"0.02634\",\"update_time_ms\":123}"
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+57 | …
+58 | …
+   |
+
+line-too-long: Line too long (628 > 100)
+  --> tests\unit\execution\test_liquidation_metadata.py:59:101
+   |
+57 | …
+58 | …
+59 | …",\"http_status\":null,\"exchange_code\":null,\"re…update_time_ms\":123},\"native_code\":null}",
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+60 | …le': 'paper:committed_read', 'http_status': None, 'exchange_code': None, 'retry_after_s': None}, 'snapshot': {'scope': {'book': <RiskBook.PAPER: 'PAPER'>, 'venue_id': <VenueId.BINANCE: 'BINANCE'>, 'segment': <ContractVenue.USD_M: 'USD_M'>}, 'key': {'segment': <ContractVenue.USD_M: 'USD_M'>, 'symbol': 'BTCUSDT'}, 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'signed_quantity': Decimal('0.001'), 'qty_unit': <QuantityUnit.BASE: 'BASE'>, 'entry_price': Decimal('82759.90'), 'mark_price': Decimal('82786.24'), 'liquidati…
+61 | …atus\":null,\"outcome_class\":\"ACCEPTED\",\"retry_after_s\":null,\"rule\":\"paper:committed_read\"},\"snapshot\":{\"entry_price\":\"82759.90\",\"family\":\"CRYPTO_PERPETUAL\",\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"leverage\":1,\"liquidation_price\":null,\"margin_asset\":\"USDT\",\"margin_type\":\"ISOLATED\",\"mark_price\":\"82786.24\",\"qty_unit\":\"BASE\",\"scope\":{\"book\":\"PAPER\",\"segment\":\"USD_M\",\"venue_id\":\"BINANCE\"},\"signed_quantity\":\"0.001\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":12…
+   |
+
+line-too-long: Line too long (823 > 100)
+  --> tests\unit\execution\test_liquidation_metadata.py:60:101
+   |
+58 | …
+59 | …",\"http_status\":null,\"exchange_code\":null,\"retry_after_s\":null},\"snapshot\":{\"scope\":{\"book\":\"PAPER\",\"venue_id\":\"BINANCE\",\"segment\":\"USD_M\"},\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"family\":\"CRYPTO_PERPETUAL\",\"signed_quantity\":\"0.001\",\"qty_unit\":\"BASE\",\"entry_price\":\"82759.90\",\"mark_price\":\"82786.24\",\"liquidation_price\":null,\"leverage\":1,\"margin_type\":\"ISOLATED\",\"margin_asset\":\"USDT\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":123},\"native_code\":null}",
+60 | …le': 'paper:committed_read', 'http_status': None, …update_time_ms': 123}, 'native_code': None}",
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+61 | …atus\":null,\"outcome_class\":\"ACCEPTED\",\"retry_after_s\":null,\"rule\":\"paper:committed_read\"},\"snapshot\":{\"entry_price\":\"82759.90\",\"family\":\"CRYPTO_PERPETUAL\",\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"leverage\":1,\"liquidation_price\":null,\"margin_asset\":\"USDT\",\"margin_type\":\"ISOLATED\",\"mark_price\":\"82786.24\",\"qty_unit\":\"BASE\",\"scope\":{\"book\":\"PAPER\",\"segment\":\"USD_M\",\"venue_id\":\"BINANCE\"},\"signed_quantity\":\"0.001\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":123}}"
+62 | …
+   |
+
+line-too-long: Line too long (637 > 100)
+  --> tests\unit\execution\test_liquidation_metadata.py:61:101
+   |
+59 | …",\"http_status\":null,\"exchange_code\":null,\"retry_after_s\":null},\"snapshot\":{\"scope\":{\"book\":\"PAPER\",\"venue_id\":\"BINANCE\",\"segment\":\"USD_M\"},\"key\":{\"segment\":\"USD_M\",\"symbol\":\"BTCUSDT\"},\"family\":\"CRYPTO_PERPETUAL\",\"signed_quantity\":\"0.001\",\"qty_unit\":\"BASE\",\"entry_price\":\"82759.90\",\"mark_price\":\"82786.24\",\"liquidation_price\":null,\"leverage\":1,\"margin_type\":\"ISOLATED\",\"margin_asset\":\"USDT\",\"unrealized_pnl\":\"0.02634\",\"update_time_ms\":123},\"native_code\":null}",
+60 | …le': 'paper:committed_read', 'http_status': None, 'exchange_code': None, 'retry_after_s': None}, 'snapshot': {'scope': {'book': <RiskBook.PAPER: 'PAPER'>, 'venue_id': <VenueId.BINANCE: 'BINANCE'>, 'segment': <ContractVenue.USD_M: 'USD_M'>}, 'key': {'segment': <ContractVenue.USD_M: 'USD_M'>, 'symbol': 'BTCUSDT'}, 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'signed_quantity': Decimal('0.001'), 'qty_unit': <QuantityUnit.BASE: 'BASE'>, 'entry_price': Decimal('82759.90'), 'mark_price': Decimal('82786.24'), 'liquidation_price'…
+61 | …atus\":null,\"outcome_class\":\"ACCEPTED\",\"retry…d_pnl\":\"0.02634\",\"update_time_ms\":123}}"
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+62 | …
+63 | …
+   |
+
+Found 9 errors.

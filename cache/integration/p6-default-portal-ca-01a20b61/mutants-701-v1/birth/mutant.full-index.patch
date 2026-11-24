@@ -1,0 +1,16 @@
+diff --git a/deploy/router/portal_tls.py b/deploy/router/portal_tls.py
+index ff548a4b86e069ff37a418e1149b9c50edbd8172..a3e5fe2b64c38aa9458d0782e67b5856afab6bfb 100644
+--- a/deploy/router/portal_tls.py
++++ b/deploy/router/portal_tls.py
+@@ -945,11 +945,6 @@ class Owner:
+         operation = _Job(group, now + self.operation_ns)
+         self.job = operation  # Register the actual owner before the first fork.
+         try:
+-            Budget(
+-                self.clock,
+-                operation.deadline_ns,
+-                lambda: self.closed or self.supervisor.stopping_at is not None,
+-            ).remaining()
+             child = self.kernel._fork_exec(
+                 (
+                     str(PYTHON),

@@ -1,0 +1,33 @@
+{
+  "base": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+  "actual_refusal": "LOCAL_EVIDENCE_BEFORE_CHECKTARGET_OR_NATIVE",
+  "measured_metadata_sha256": "300b32dff9e937af22062420375fe780f00cbba8e7998b910269d3765cec7fb8",
+  "measured_named9_stable_held9_stable_only_cross_ctime_differs": true,
+  "cross_API_comparison": {
+    "Windows": 8,
+    "Linux": 9
+  },
+  "same_API_before_after_comparison_fields": {
+    "named": 9,
+    "held": 9
+  },
+  "record_identity9_RAWexact": true,
+  "only_three_bounded_reader_changes_restore_complete_original": true,
+  "native_program_RAWexact_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "Gate_RAWexact_sha256": "2bf9b53635dbb0963e90693bf1766290fd3c020c7fb2aef5f2da304c7c4e4b45",
+  "original47_RAWexact_sha256": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20",
+  "original25_DATA_body_RAWexact_sha256": "4bae5dcf49e87d195359c4115b0d58ba97de9c0b4acf6efa1886614c0dd191c0",
+  "original25_DATA_fullfile_before_sha256": "05b65beae229b0e532426371d4b7d5546cbcd1d97a19579a550b9b49f68c0f09",
+  "new_actual_reader_controls": [
+    "test_record_reader_reads_real_linux_fd_and_retires_it",
+    "test_record_reader_accepts_stable_windows_cross_api_ctime_data_on_real_linux_fd",
+    "test_record_reader_keeps_linux_cross_api_ctime_strict_and_retires_real_fd",
+    "test_record_reader_keeps_each_api_ctime_and_mtime_change_strict_on_windows_data",
+    "test_record_reader_keeps_all_eight_cross_api_fields_strict_on_windows_data"
+  ],
+  "AST2_Ruff2_Mypy2": "GREEN_STATIC_ONLY",
+  "private_index_apply_exactblobs_inverse": "PASS",
+  "new_product_tests_runtime": "UNRUN",
+  "fresh_Census_ACK_required_for_new_head": true,
+  "source_custody_sharedworkflow_SSH_native_cleanup": "NONE"
+}

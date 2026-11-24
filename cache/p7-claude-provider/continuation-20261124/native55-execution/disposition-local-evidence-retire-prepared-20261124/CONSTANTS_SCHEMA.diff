@@ -1,0 +1,84 @@
+--- prior34d/run_retire.py
++++ new-helper314/run_retire.py
+@@ -1,9 +1,9 @@
+-"""Prepared CACHE glue: new measured-parent helper4d/nativeb31 guarded retirement.
++"""Prepared CACHE glue: new local-evidence helper314/nativeb31 guarded retirement.
+ 
+ No runtime delivery or ACK is created here. The future actual adopted source head,
+ review/tool controls and B/required-A proofs come only from the actual archived new
+ Census delivery. P6 Root authors its eight-field ACK after inspecting that Census.
+-The old311c/5053 package and historical81dd sources/inputs remain untouched.
++All prior E367/census8a07/ACK4fe/retire0709 artifacts and historical81dd remain untouched.
+ """
+ from __future__ import annotations
+ 
+@@ -20,10 +20,10 @@
+ C = Path("C:/Users/NSDAA/CRYPTO")
+ AREA = Path(__file__).resolve().parent
+ PARENT = C / ".cache/integration/frozen"
+-CENSUS_AREA = AREA.parent / "disposition-measured-parent-execution-20261124"
+-BASE = "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7"
++CENSUS_AREA = AREA.parent / "disposition-local-evidence-execution-20261124"
++BASE = "e36773bbba3a79642f21e4544bee3b059f586bd0"
+ RUN = "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4"
+-HELPER_SHA = "4d6860330ff4eb56da5117f3a04ffe1422fe1102d419ba2052478646e6f34e41"
++HELPER_SHA = "314032b2d0664a188e83effa53edf184a1a943ef3909fa13629b7167ad4cf157"
+ NATIVE_SHA = "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4"
+ CLOCK_REVIEW_SHA = "696970d8964b0e4752ab1e864a076038cf6e7b406ad2d8edcc7a73ba0becdff7"
+ WORKFLOW_FIXED = {
+@@ -166,30 +166,30 @@
+             and sys.flags.isolated and sys.dont_write_bytecode, "Use approved C314 -I -B transport")
+     config_path = regular(AREA / "delivery.json")
+     config = json.loads(config_path.read_text(encoding="utf-8"))
+-    require(config["format"] == "p7.measured-parent-retirement-delivery.v1", "Unknown delivery format")
++    require(config["format"] == "p7.local-evidence-retirement-delivery.v1", "Unknown delivery format")
+     census_delivery = pinned_file(config["census_delivery"], CENSUS_AREA / "delivery.json")
+     delivery = json.loads(census_delivery.read_text(encoding="utf-8"))
+     head = delivery["head"]
+-    require(delivery["base"] == BASE and head != BASE, "Actual new adopted head versus cc65 required")
++    require(delivery["base"] == BASE and head != BASE, "Actual new adopted head versus e367 required")
+     check_workflow(delivery)
+-    q = load("p7_measured_parent_retire_qualify", C / "_wf/claude-85437152/qualify.py")
++    q = load("p7_local_evidence_retire_qualify", C / "_wf/claude-85437152/qualify.py")
+     r = q.receipt
+     label = r.valid_label(config["label"])
+-    require(label.startswith("P7-CLI-RETIRE-MP-TEST2-"), "Fresh dedicated retirement label required")
++    require(label.startswith("P7-CLI-RETIRE-LE-TEST2-"), "Fresh dedicated retirement label required")
+     census_driver = pinned_file(config["census_driver"], CENSUS_AREA / "run_census.py")
+-    validator = load("p7_measured_parent_census_validation", census_driver)
++    validator = load("p7_local_evidence_census_validation", census_driver)
+     validated = validator.verify_delivery(delivery, q)
+     require(validated["head"] == head and validated["base"] == BASE, "Actual Census validation source differs")
+     source, input_before = Path(validated["source"]), validated["identity"]
+     require(sha(source / "scripts/linux_cli_incident_retire.py") == HELPER_SHA
+-            and delivery["native_program_sha256"] == NATIVE_SHA, "Measured-parent helper4d/nativeb31 differs")
++            and delivery["native_program_sha256"] == NATIVE_SHA, "Local-evidence helper314/nativeb31 differs")
+     require(delivery["prior_clock_review"]["sha256"] == CLOCK_REVIEW_SHA,
+             "Prior Clock review696 must remain separately reused")
+     b_proof = validated["qualification_proofs"]["B"]
+     a_proof = validated["qualification_proofs"]["A"]
+     require(bool(validated["A_required"]) == (validated["A"] is not None),
+             "Actual tool-selected A and actual archived A receipt must agree")
+-    helper = load("p7_measured_parent_retire_official_codec", source / "scripts/linux_cli_incident_retire.py")
++    helper = load("p7_local_evidence_retire_official_codec", source / "scripts/linux_cli_incident_retire.py")
+     census, census_inputs, ack_raw, census_sha = verify_census(config, delivery, r, helper)
+     frozen, evidence = PARENT / label, AREA / "evidence"
+     require(not r.present(frozen) and not r.present(evidence)
+@@ -231,7 +231,7 @@
+         require(sha(config_path) == record["delivery_sha256"], "Retirement delivery changed")
+         for key in ("census_driver", "census_delivery", "census_result", "root_ack"):
+             pinned_file(config[key])
+-        for key in ("source_review", "prior_clock_review", "tool_review", "publication_response", "B_result"):
++        for key in ("source_review", "prior_parent_review", "prior_clock_review", "tool_review", "publication_response", "B_result"):
+             pinned_file(delivery[key])
+         if validated["A"] is not None:
+             pinned_file(delivery["A_result"])
+@@ -268,7 +268,7 @@
+             with path.open("xb") as stream:
+                 stream.write(data)
+             require(path.read_bytes() == data, "Persisted input copy differs")
+-        gate = load("p7_measured_parent_retire_observer", frozen / "scripts/linux_gate.py")
++        gate = load("p7_local_evidence_retire_observer", frozen / "scripts/linux_gate.py")
+         observation(gate, "before")
+         # Recheck actual inputs immediately before the official receipt/guarded effect.
+         recheck_inputs()

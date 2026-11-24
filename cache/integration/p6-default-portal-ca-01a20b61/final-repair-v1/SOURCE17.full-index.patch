@@ -1,0 +1,4342 @@
+diff --git a/deploy/router/Dockerfile b/deploy/router/Dockerfile
+index ef8926bf8382669e1244762502ba8c73b8436e71..aaa7ee028b63ef016ca07bc72b1252eb376cf8fd 100644
+--- a/deploy/router/Dockerfile
++++ b/deploy/router/Dockerfile
+@@ -100,7 +100,7 @@ RUN set -eux; \
+     done
+ COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
+ COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/
+-COPY --chmod=0644 safebox_state.py safebox_tls.py safebox_web.py sbox_release.py sbox_tls_control.py /usr/local/lib/trader-vps/
++COPY --chmod=0644 portal_tls.py safebox_state.py safebox_tls.py safebox_web.py sbox_release.py sbox_tls_control.py /usr/local/lib/trader-vps/
+ # SI9 ADV-12 first-start key owners (sbgk 1011, bench 1210) and Root's init step-0 pin publication.
+ COPY --chmod=0644 adv12_keyowner.py adv12_pins.py /usr/local/lib/trader-vps/
+ COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/
+diff --git a/deploy/router/portal_tls.py b/deploy/router/portal_tls.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff548a4b86e069ff37a418e1149b9c50edbd8172
+--- /dev/null
++++ b/deploy/router/portal_tls.py
+@@ -0,0 +1,1254 @@
++"""Root Portal leaf jobs for the original Supervisor; never a CA issuer/controller.
++
++The existing native1010 Unix channel supplies authority independently of the
++public CA returned by it. This module creates only a local Root0600 P256 leaf
++key/CSR, validates public responses and retains coherent private pair generations.
++Only the original Supervisor starts/stops/reaps jobs and the Portal runtime.
++Unmeasured operation/retirement budgets remain None and hold before new effects.
++"""
++
++from __future__ import annotations
++
++# ruff: noqa: INP001, PLC0415, SLF001, PTH208
++# Fixed IMAGE namespace; lazy crypto at use; original Kernel private lifecycle;
++# directory enumerations consume held native FDs rather than reopened paths.
++import datetime
++import fcntl
++import hashlib
++import json
++import os
++import re
++import secrets
++import select
++import selectors
++import signal
++import socket
++import stat
++import struct
++import sys
++from dataclasses import dataclass, field
++from pathlib import Path
++from typing import TYPE_CHECKING, Final, Protocol
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Mapping, Sequence
++
++    from deploy.router import supervisor as kernel_types
++
++NS: Final = 1_000_000_000
++ROOT: Final = Path("/data/root-control/portal-tls")
++LIB: Final = Path("/usr/local/lib/trader-vps")
++PYTHON: Final = Path("/opt/sbox-bootstrap/venv/bin/python")
++GATE_SOCKET: Final = "/run/trader-sbox/sbox.sock"
++SBOX_UID: Final = 1010
++FRAME_LIMIT: Final = 65_536
++KEY_LIMIT: Final = 4096
++CSR_LIMIT: Final = 4096
++META_LIMIT: Final = 1024
++_DIRECTORY_MODE: Final = 0o700
++_PRIVATE_MODE: Final = 0o600
++_WORKER_ARGUMENTS: Final = 2
++_DEADLINE_DIGITS: Final = 20
++RENEW_BEFORE_NS: Final = 30 * 24 * 3600 * NS
++RECHECK_NS: Final = 60 * NS  # Scheduling cadence; never an operation/retirement deadline.
++OPERATION_TIMEOUT_NS: Final[int | None] = None
++RETIREMENT_TIMEOUT_NS: Final[int | None] = None
++_GENERATION: Final = re.compile(r"[0-9a-f]{32}", re.ASCII)
++_CURRENT_FORMAT: Final = "trader.portal-tls-generation.v1"
++_VERB: Final = "tls.portal_leaf"
++_SEALS: Final = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
++
++
++class PortalTlsError(ValueError):
++    """Fixed public refusal, never a private key, CSR or backend details."""
++
++
++class Clock(Protocol):
++    def mono_ns(self) -> int: ...
++    def wall_ns(self) -> int: ...
++
++
++class NativeKernel(Protocol):
++    SafeDirectory: type[kernel_types.SafeDirectory]
++    _HelperGroup: type[kernel_types._HelperGroup]
++    SupervisorError: type[kernel_types.SupervisorError]
++    _SPAWN_CLEANUP_DEBT: list[tuple[str, int]]
++
++    def _fork_exec(
++        self,
++        argv: tuple[str, ...],
++        cwd: Path,
++        env: Mapping[str, str],
++        incoming: int | None,
++        *,
++        helper_group: kernel_types._HelperGroup | None = None,
++        track_pidfd: bool = False,
++        private_read: int | None = None,
++    ) -> kernel_types.Child: ...
++
++
++@dataclass
++class Budget:
++    clock: Clock
++    deadline_ns: int
++    cancelled: Callable[[], bool]
++    previous: int = -1
++
++    def remaining(self) -> float:
++        now = self.clock.mono_ns()
++        if (
++            type(now) is not int
++            or now < 0
++            or now < self.previous
++            or type(self.deadline_ns) is not int
++            or now >= self.deadline_ns
++            or self.cancelled()
++        ):
++            raise PortalTlsError("PORTAL_TLS_DEADLINE")
++        self.previous = now
++        return (self.deadline_ns - now) / NS
++
++
++def _canonical(value: Mapping[str, object]) -> bytes:
++    return json.dumps(
++        dict(value), sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
++    ).encode("ascii")
++
++
++def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
++    result: dict[str, object] = {}
++    for name, value in items:
++        if name in result:
++            raise PortalTlsError("PORTAL_TLS_CODEC")
++        result[name] = value
++    return result
++
++
++def _number(_value: str) -> object:
++    raise PortalTlsError("PORTAL_TLS_CODEC")
++
++
++def _object(raw: bytes) -> dict[str, object]:
++    try:
++        value: object = json.loads(
++            raw.decode("ascii"),
++            object_pairs_hook=_pairs,
++            parse_float=_number,
++            parse_constant=_number,
++        )
++        if not isinstance(value, dict) or _canonical(value) != raw:
++            raise PortalTlsError("PORTAL_TLS_CODEC")
++    except (ValueError, UnicodeError, RecursionError):
++        raise PortalTlsError("PORTAL_TLS_CODEC") from None
++    return value
++
++
++def _peer(channel: socket.socket) -> None:
++    raw = channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
++    _pid, uid, _gid = struct.unpack("3i", raw)
++    # PA1 authenticates the actual reserved UID. Cross-namespace PID may be0.
++    if uid != SBOX_UID:
++        raise PortalTlsError("PORTAL_TLS_NATIVE_PEER")
++
++
++def _receive(channel: socket.socket, count: int, budget: Budget) -> bytes:
++    result = bytearray()
++    while len(result) < count:
++        channel.settimeout(budget.remaining())
++        part, rights, flags, _address = channel.recvmsg(
++            count - len(result), socket.CMSG_SPACE(FRAME_LIMIT), socket.MSG_CMSG_CLOEXEC
++        )
++        received: set[int] = set()
++        for level, kind, payload in rights:
++            if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
++                usable = len(payload) - len(payload) % struct.calcsize("i")
++                received.update(row[0] for row in struct.iter_unpack("i", payload[:usable]))
++        cleanup: OSError | None = None
++        for descriptor in received:
++            try:
++                os.close(descriptor)
++            except OSError as error:
++                if cleanup is None:
++                    cleanup = error
++        if (
++            rights
++            or flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC)
++            or cleanup is not None
++            or not part
++        ):
++            raise PortalTlsError("PORTAL_TLS_FRAME") from cleanup
++        result.extend(part)
++    return bytes(result)
++
++
++def round_trip(
++    channel: socket.socket, payload: Mapping[str, object], budget: Budget
++) -> Mapping[str, object]:
++    """Framing only: caller authenticates the actual peer first, never a reply label."""
++    raw = _canonical({"payload": dict(payload), "v": 1, "verb": _VERB})
++    if len(raw) > FRAME_LIMIT:
++        raise PortalTlsError("PORTAL_TLS_FRAME")
++    channel.settimeout(budget.remaining())
++    channel.sendall(struct.pack("!I", len(raw)) + raw)
++    size = struct.unpack("!I", _receive(channel, 4, budget))[0]
++    if not 0 < size <= FRAME_LIMIT:
++        raise PortalTlsError("PORTAL_TLS_FRAME")
++    value = _object(_receive(channel, size, budget))
++    if (
++        set(value) != {"payload", "v", "verb"}
++        or type(value["v"]) is not int
++        or value["v"] != 1
++        or value["verb"] != _VERB
++        or not isinstance(value["payload"], dict)
++    ):
++        raise PortalTlsError("PORTAL_TLS_REPLY")
++    return value["payload"]
++
++
++def request(payload: Mapping[str, object], budget: Budget) -> Mapping[str, object]:
++    """The original fixed AF_UNIX/immutable PA1/SO_PEERCRED channel, no circular TLS trust."""
++    from trader_safebox.gate.peerauth import PEER_AUTH
++
++    if PEER_AUTH != "uid":
++        raise PortalTlsError("PORTAL_TLS_NATIVE_PROFILE_UNAVAILABLE")
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
++        channel.settimeout(budget.remaining())
++        channel.connect(GATE_SOCKET)
++        _peer(channel)
++        # The same absolute budget/cancel is freshly checked in round_trip before send.
++        return round_trip(channel, payload, budget)
++
++
++@dataclass(frozen=True)
++class PairInfo:
++    sha256: str
++    ca_sha256: str
++    not_after_ns: int
++
++
++def renewal_due(info: PairInfo | None, wall_ns: int) -> bool:
++    """Original30-day renewal threshold; this is not a duration borrowed as a job budget."""
++    return info is None or info.not_after_ns - wall_ns <= RENEW_BEFORE_NS
++
++
++def validate_reply(
++    value: Mapping[str, object], csr_pem: str, *, ca_pem: str, now_ns: int
++) -> PairInfo:
++    """Public external response only; never mint a CA or a certificate in Root."""
++    from cryptography import x509
++    from cryptography.hazmat.primitives import hashes, serialization
++    from cryptography.hazmat.primitives.asymmetric import ec
++    from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
++
++    from trader_safebox.gate.portal import PORTAL_CN, PORTAL_IP, VALIDITY, _csr_key
++    from trader_safebox.vault.tls_ca import _parse_certificate, validate_public_ca
++
++    try:
++        if (
++            set(value) != {"leaf_pem", "sha256", "ca_pem", "ca_sha256"}
++            or any(type(value[name]) is not str for name in value)
++            or value["ca_pem"] != ca_pem
++        ):
++            raise PortalTlsError("PORTAL_TLS_PUBLIC_REPLY")  # noqa: TRY301 -- Fixed external reply refusal.
++        ca_info = validate_public_ca(ca_pem, now_ns)
++        ca = _parse_certificate(ca_pem)
++        leaf = _parse_certificate(str(value["leaf_pem"]))
++        public = _csr_key(csr_pem)
++        shape = serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
++        key = leaf.public_key()
++        now = datetime.datetime.fromtimestamp(now_ns // NS, tz=datetime.UTC)
++        if (
++            not isinstance(key, ec.EllipticCurvePublicKey)
++            or key.public_bytes(*shape) != public.public_bytes(*shape)
++            or leaf.subject != x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, PORTAL_CN)])
++            or leaf.issuer != ca.subject
++            or not isinstance(leaf.signature_hash_algorithm, hashes.SHA256)
++            or leaf.not_valid_after_utc - leaf.not_valid_before_utc != VALIDITY
++            or not leaf.not_valid_before_utc
++            <= now
++            < leaf.not_valid_after_utc
++            <= ca.not_valid_after_utc
++        ):
++            raise PortalTlsError("PORTAL_TLS_PUBLIC_REPLY")  # noqa: TRY301 -- Fixed external profile refusal.
++        expected = (
++            (x509.SubjectAlternativeName([x509.IPAddress(PORTAL_IP)]), False),
++            (x509.BasicConstraints(ca=False, path_length=None), True),
++            (
++                x509.KeyUsage(
++                    digital_signature=True,
++                    content_commitment=False,
++                    key_encipherment=False,
++                    data_encipherment=False,
++                    key_agreement=False,
++                    key_cert_sign=False,
++                    crl_sign=False,
++                    encipher_only=False,
++                    decipher_only=False,
++                ),
++                True,
++            ),
++            (x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), False),
++        )
++        if tuple((row.value, row.critical) for row in leaf.extensions) != expected:
++            raise PortalTlsError("PORTAL_TLS_PUBLIC_REPLY")  # noqa: TRY301 -- Fixed external extension refusal.
++        leaf.verify_directly_issued_by(ca)
++        digest = hashlib.sha256(leaf.public_bytes(serialization.Encoding.DER)).hexdigest()
++        if value["sha256"] != digest or value["ca_sha256"] != ca_info.ca_sha256:
++            raise PortalTlsError("PORTAL_TLS_PUBLIC_REPLY")  # noqa: TRY301 -- Compute external digest instead of trusting labels.
++    except Exception:  # noqa: BLE001 -- Never expose private/backend context across the public boundary.
++        raise PortalTlsError("PORTAL_TLS_PUBLIC_REPLY") from None
++    return PairInfo(digest, ca_info.ca_sha256, int(leaf.not_valid_after_utc.timestamp()) * NS)
++
++
++def pointer(raw: bytes | None) -> str | None:
++    if raw is None:
++        return None
++    value = _object(raw)
++    if (
++        set(value) != {"format", "generation"}
++        or value["format"] != _CURRENT_FORMAT
++        or type(value["generation"]) is not str
++        or _GENERATION.fullmatch(value["generation"]) is None
++    ):
++        raise PortalTlsError("PORTAL_TLS_GENERATION")
++    return value["generation"]
++
++
++def pointer_bytes(generation: str) -> bytes:
++    if _GENERATION.fullmatch(generation) is None:
++        raise PortalTlsError("PORTAL_TLS_GENERATION")
++    return _canonical({"format": _CURRENT_FORMAT, "generation": generation})
++
++
++def _generations(raw: bytes | None) -> list[str]:
++    if raw is None:
++        return []
++    value = _object(raw)
++    rows = value.get("generations")
++    if (
++        set(value) != {"format", "generations"}
++        or value["format"] != "trader.portal-tls-generations.v1"
++        or not isinstance(rows, list)
++        or any(type(item) is not str or _GENERATION.fullmatch(item) is None for item in rows)
++        or len(set(rows)) != len(rows)
++    ):
++        raise PortalTlsError("PORTAL_TLS_GENERATIONS")
++    return rows
++
++
++def _directory(kernel: NativeKernel, path: Path) -> kernel_types.SafeDirectory:
++    directory = kernel.SafeDirectory(path, 0)
++    try:
++        info = os.fstat(directory.fd)
++        if info.st_gid != 0 or stat.S_IMODE(info.st_mode) != _DIRECTORY_MODE:
++            raise PortalTlsError("PORTAL_TLS_DIRECTORY")  # noqa: TRY301 -- Retire the already opened actual directory on refusal.
++    except BaseException:
++        _close_actions((directory.close,))
++        raise
++    return directory
++
++
++def _base(kernel: NativeKernel, *, create: bool) -> kernel_types.SafeDirectory:
++    if os.getresuid() != (0, 0, 0):
++        raise PortalTlsError("PORTAL_TLS_ROOT_REQUIRED")
++    for path in (Path("/"), Path("/data"), ROOT.parent):
++        info = path.lstat()
++        if (
++            path.resolve(strict=True) != path
++            or not stat.S_ISDIR(info.st_mode)
++            or (info.st_uid, info.st_gid) != (0, 0)
++            or info.st_mode & 0o022
++        ):
++            raise PortalTlsError("PORTAL_TLS_ANCESTRY")
++    if create:
++        parent = kernel.SafeDirectory(ROOT.parent, 0)
++        try:
++            try:
++                os.mkdir(ROOT.name, 0o700, dir_fd=parent.fd)
++            except FileExistsError:
++                pass
++            else:
++                os.fsync(parent.fd)
++            parent.check()
++        finally:
++            _close_actions((parent.close,))
++    return _directory(kernel, ROOT)
++
++
++def _write_new(
++    directory: kernel_types.SafeDirectory, name: str, value: bytes, *, mode: int, budget: Budget
++) -> None:
++    budget.remaining()
++    existing = directory.read(name, FRAME_LIMIT, mode=mode)
++    if existing is not None and existing != value:
++        raise PortalTlsError("PORTAL_TLS_EXISTING_DIFFERENT")
++    if existing is None:
++        _publish(directory, name, value, mode=mode, budget=budget)
++    else:
++        os.fsync(directory.fd)
++
++
++def _publish(  # noqa: C901, PLR0912, PLR0915 -- One atomic commit and independent native cleanup paths.
++    directory: kernel_types.SafeDirectory,
++    name: str,
++    value: bytes,
++    *,
++    mode: int,
++    budget: Budget,
++) -> None:
++    """Original held-directory replace/fsync order with a fresh commit budget."""
++    directory.target(name, mode=mode)
++    temporary = ".portal-tls-" + secrets.token_hex(16)
++    budget.remaining()
++    descriptor = os.open(
++        temporary,
++        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
++        mode,
++        dir_fd=directory.fd,
++    )
++    opened: os.stat_result | None = None
++    try:
++        opened = os.fstat(descriptor)
++        os.fchmod(descriptor, mode)
++        view = memoryview(value)
++        try:
++            while view:
++                budget.remaining()
++                written = os.write(descriptor, view)
++                if written <= 0:
++                    raise PortalTlsError("PORTAL_TLS_WRITE")
++                view = view[written:]
++        finally:
++            view.release()
++        os.fsync(descriptor)
++        directory.target(name, mode=mode)
++        budget.remaining()
++        os.replace(temporary, name, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
++        os.fsync(directory.fd)
++    finally:
++        primary = sys.exception()
++        failure: BaseException | None = None
++        try:
++            os.close(descriptor)
++        except OSError as error:
++            failure = error
++        try:
++            remaining = os.stat(temporary, dir_fd=directory.fd, follow_symlinks=False)
++        except FileNotFoundError:
++            pass
++        except OSError as error:
++            if failure is None:
++                failure = error
++            else:
++                failure.add_note("portal TLS temporary observation unconfirmed")
++        else:
++            if opened is None or (remaining.st_dev, remaining.st_ino) != (
++                opened.st_dev,
++                opened.st_ino,
++            ):
++                if failure is None:
++                    failure = PortalTlsError("PORTAL_TLS_TEMPORARY_CHANGED")
++            else:
++                try:
++                    os.unlink(temporary, dir_fd=directory.fd)
++                except OSError as error:
++                    if failure is None:
++                        failure = error
++        if failure is not None:
++            if primary is not None:
++                raise primary from failure
++            raise failure
++
++
++def _close_actions(actions: Sequence[Callable[[], None]]) -> None:
++    primary = sys.exception()
++    failures: list[BaseException] = []
++    for action in actions:
++        try:
++            action()
++        except BaseException as failure:  # noqa: BLE001 -- Attempt all actual owned resources, retaining primary.
++            failures.append(failure)
++    if failures:
++        debt = BaseExceptionGroup("portal TLS resource cleanup", failures)
++        if primary is not None:
++            raise primary from debt
++        raise PortalTlsError("PORTAL_TLS_CLEANUP") from debt
++
++
++def key_and_csr(directory: kernel_types.SafeDirectory, budget: Budget) -> tuple[bytes, str]:
++    """The original Root P256/retained-CSR algorithm with fresh effect checks."""
++    from cryptography import x509
++    from cryptography.hazmat.primitives import hashes, serialization
++    from cryptography.hazmat.primitives.asymmetric import ec
++
++    key: object = None
++    raw = directory.read("key.pem", KEY_LIMIT, mode=0o600)
++    csr_raw = directory.read("csr.pem", CSR_LIMIT, mode=0o400)
++    try:
++        if raw is None:
++            if os.listdir(directory.fd):
++                raise PortalTlsError("PORTAL_TLS_KEY_MISSING")
++            budget.remaining()
++            key = ec.generate_private_key(ec.SECP256R1())
++            raw = key.private_bytes(
++                serialization.Encoding.PEM,
++                serialization.PrivateFormat.PKCS8,
++                serialization.NoEncryption(),
++            )
++            _write_new(directory, "key.pem", raw, mode=0o600, budget=budget)
++        else:
++            key = serialization.load_pem_private_key(raw, password=None)
++        if not isinstance(key, ec.EllipticCurvePrivateKey) or not isinstance(
++            key.curve, ec.SECP256R1
++        ):
++            raise PortalTlsError("PORTAL_TLS_KEY")
++        if csr_raw is None:
++            if set(os.listdir(directory.fd)) != {"key.pem"}:
++                raise PortalTlsError("PORTAL_TLS_CSR_MISSING")
++            budget.remaining()
++            csr = (
++                x509.CertificateSigningRequestBuilder()
++                .subject_name(x509.Name([]))
++                .sign(key, hashes.SHA256())
++            )
++            csr_raw = csr.public_bytes(serialization.Encoding.PEM)
++            _write_new(directory, "csr.pem", csr_raw, mode=0o400, budget=budget)
++        csr = x509.load_pem_x509_csr(csr_raw)
++        shape = serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
++        if (
++            not csr.is_signature_valid
++            or csr.public_bytes(serialization.Encoding.PEM) != csr_raw
++            or csr.public_key().public_bytes(*shape) != key.public_key().public_bytes(*shape)
++        ):
++            raise PortalTlsError("PORTAL_TLS_CSR")
++    finally:
++        key = None
++    return raw, csr_raw.decode("ascii")
++
++
++def _public_ca(value: Mapping[str, object], clock: Clock) -> str:
++    from trader_safebox.vault.tls_ca import validate_public_ca
++
++    if set(value) != {"ca_pem", "ca_sha256"} or any(type(value[name]) is not str for name in value):
++        raise PortalTlsError("PORTAL_TLS_CA_UNAVAILABLE")
++    pem = str(value["ca_pem"])
++    info = validate_public_ca(pem, clock.wall_ns())
++    if info.ca_sha256 != value["ca_sha256"]:
++        raise PortalTlsError("PORTAL_TLS_CA_UNAVAILABLE")
++    return pem
++
++
++def _pair(directory: kernel_types.SafeDirectory, clock: Clock) -> tuple[bytes, PairInfo]:
++    key = directory.read("key.pem", KEY_LIMIT, mode=0o600)
++    csr = directory.read("csr.pem", CSR_LIMIT, mode=0o400)
++    leaf = directory.read("cert.pem", FRAME_LIMIT, mode=0o400)
++    ca = directory.read("ca.pem", FRAME_LIMIT, mode=0o400)
++    if key is None or csr is None or leaf is None or ca is None:
++        raise PortalTlsError("PORTAL_TLS_PAIR_INCOMPLETE")
++    # Key/CSR matching was proved before issuance; prove it again on this read.
++    from cryptography import x509
++    from cryptography.hazmat.primitives import serialization
++
++    from trader_safebox.vault.tls_ca import validate_public_ca
++
++    private = None
++    try:
++        private = serialization.load_pem_private_key(key, password=None)
++        shape = serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
++        if private.public_key().public_bytes(*shape) != x509.load_pem_x509_csr(
++            csr
++        ).public_key().public_bytes(*shape):
++            raise PortalTlsError("PORTAL_TLS_PAIR_KEY")
++        certificate = x509.load_pem_x509_certificate(leaf)
++        ca_pem = ca.decode("ascii")
++        ca_info = validate_public_ca(ca_pem, clock.wall_ns())
++        value = {
++            "leaf_pem": leaf.decode("ascii"),
++            "ca_pem": ca_pem,
++            "ca_sha256": ca_info.ca_sha256,
++            "sha256": hashlib.sha256(
++                certificate.public_bytes(serialization.Encoding.DER)
++            ).hexdigest(),
++        }
++        info = validate_reply(value, csr.decode("ascii"), ca_pem=ca_pem, now_ns=clock.wall_ns())
++    finally:
++        private = None
++    directory.check()
++    return leaf + ca + key, info
++
++
++def _pending_generation(base: kernel_types.SafeDirectory, budget: Budget) -> str:
++    pending = pointer(base.read("pending.json", META_LIMIT))
++    current = pointer(base.read("current.json", META_LIMIT))
++    previous = pointer(base.read("previous.json", META_LIMIT))
++    known = {"renewal.lock", "current.json", "previous.json", "generations.json", "pending.json"}
++    known.update(_generations(base.read("generations.json", FRAME_LIMIT)))
++    known.update(value for value in (current, previous, pending) if value is not None)
++    entries = set(os.listdir(base.fd))
++    if entries - known:
++        raise PortalTlsError("PORTAL_TLS_CANDIDATE_UNCONFIRMED")
++    if pending is None:
++        generation = secrets.token_hex(16)
++        if generation in entries or generation in known:
++            raise PortalTlsError("PORTAL_TLS_CANDIDATE_UNCONFIRMED")
++        budget.remaining()
++        # Durable intent precedes the directory birth, so either interruption
++        # resumes the same owned candidate without adopting an unlisted one.
++        _publish(base, "pending.json", pointer_bytes(generation), mode=_PRIVATE_MODE, budget=budget)
++    else:
++        generation = pending
++    budget.remaining()
++    try:
++        os.mkdir(generation, 0o700, dir_fd=base.fd)
++    except FileExistsError:
++        pass  # The worker still validates the actual directory before key/CSR effects.
++    else:
++        os.fsync(base.fd)
++    budget.remaining()
++    return generation
++
++
++def worker(kernel: NativeKernel, budget: Budget) -> PairInfo:  # noqa: PLR0915 -- One held flock/publication transaction, no second controller.
++    """One bounded job; no second event loop, CA creation, Approval or STATE."""
++    if os.getresuid() != (0, 0, 0):
++        raise PortalTlsError("PORTAL_TLS_ROOT_REQUIRED")
++    # Authenticate/read/validate actual existing CA BEFORE private key/CSR effects.
++    ca_pem = _public_ca(request({"operation": "public_ca"}, budget), budget.clock)
++    budget.remaining()
++    base = _base(kernel, create=True)
++    lock = -1
++    directory: kernel_types.SafeDirectory | None = None
++    try:
++        lock = os.open(
++            "renewal.lock",
++            os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC,
++            0o600,
++            dir_fd=base.fd,
++        )
++        lock_info = os.fstat(lock)
++        if (
++            not stat.S_ISREG(lock_info.st_mode)
++            or lock_info.st_uid != 0
++            or lock_info.st_nlink != 1
++            or stat.S_IMODE(lock_info.st_mode) != _PRIVATE_MODE
++        ):
++            raise PortalTlsError("PORTAL_TLS_LOCK")
++        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        generation = _pending_generation(base, budget)
++        directory = _directory(kernel, ROOT / generation)
++        _key, csr = key_and_csr(directory, budget)
++        del _key
++        leaf = directory.read("cert.pem", FRAME_LIMIT, mode=0o400)
++        if leaf is None:
++            value = request({"csr_pem": csr}, budget)
++            info = validate_reply(value, csr, ca_pem=ca_pem, now_ns=budget.clock.wall_ns())
++            _write_new(directory, "ca.pem", ca_pem.encode("ascii"), mode=0o400, budget=budget)
++            _write_new(
++                directory,
++                "cert.pem",
++                str(value["leaf_pem"]).encode("ascii"),
++                mode=0o400,
++                budget=budget,
++            )
++        _bundle, info = _pair(directory, budget.clock)
++        del _bundle
++        generations = _generations(base.read("generations.json", FRAME_LIMIT))
++        if generation not in generations:
++            generations.append(generation)
++            budget.remaining()
++            _publish(
++                base,
++                "generations.json",
++                _canonical(
++                    {
++                        "format": "trader.portal-tls-generations.v1",
++                        "generations": generations,
++                    }
++                ),
++                mode=_PRIVATE_MODE,
++                budget=budget,
++            )
++        budget.remaining()
++        current = pointer(base.read("current.json", META_LIMIT))
++        if current is not None and current != generation:
++            _publish(
++                base, "previous.json", pointer_bytes(current), mode=_PRIVATE_MODE, budget=budget
++            )
++        budget.remaining()
++        _publish(base, "current.json", pointer_bytes(generation), mode=_PRIVATE_MODE, budget=budget)
++        # If current==pending after uncertainty, ordinary start holds until this job resumes.
++        budget.remaining()
++        base.target("pending.json", mode=0o600)
++        os.unlink("pending.json", dir_fd=base.fd)
++        os.fsync(base.fd)
++        base.check()
++        directory.check()
++    finally:
++        actions: list[Callable[[], None]] = []
++        if directory is not None:
++            actions.append(directory.close)
++        if lock >= 0:
++            actions.append(lambda: os.close(lock))
++        actions.append(base.close)
++        _close_actions(actions)
++    return info
++
++
++def current_generation(kernel: NativeKernel, clock: Clock) -> tuple[str, PairInfo] | None:
++    """Read an existing coherent pair; missing/partial metadata never initializes."""
++    try:
++        base = _base(kernel, create=False)
++    except FileNotFoundError:
++        return None
++    directory: kernel_types.SafeDirectory | None = None
++    try:
++        current = pointer(base.read("current.json", META_LIMIT))
++        pending = pointer(base.read("pending.json", META_LIMIT))
++        if current is not None and current == pending:
++            current = pointer(base.read("previous.json", META_LIMIT))
++        if current is None:
++            return None
++        directory = _directory(kernel, ROOT / current)
++        bundle, info = _pair(directory, clock)
++        del bundle
++        base.check()
++        return current, info
++    finally:
++        primary = sys.exception()
++        failure: BaseException | None = None
++        for close in (() if directory is None else (directory.close,)) + (base.close,):
++            try:
++                close()
++            except BaseException as error:  # noqa: BLE001 -- Attempt every independent directory even on cancellation.
++                if failure is None:
++                    failure = error
++        if failure is not None:
++            if primary is not None:
++                raise primary from failure
++            raise failure
++
++
++def sealed_bundle(kernel: NativeKernel, clock: Clock, generation: str, budget: Budget) -> int:  # noqa: PLR0912, PLR0915 -- The actual writer/reader/directory FDs retire independently.
++    """Root0400 readonly immutable leaf-key/public-chain FD; no CA private input."""
++    budget.remaining()
++    directory = _directory(kernel, ROOT / generation)
++    writer = reader = -1
++    material = bytearray()
++    try:
++        raw, _info = _pair(directory, clock)
++        material.extend(raw)
++        del raw
++        budget.remaining()
++        writer = os.memfd_create("portal-leaf-tls", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
++        view = memoryview(material)
++        try:
++            while view:
++                count = os.write(writer, view)
++                if count <= 0:
++                    raise PortalTlsError("PORTAL_TLS_BUNDLE_WRITE")
++                view = view[count:]
++        finally:
++            view.release()
++        os.fchmod(writer, 0o400)
++        fcntl.fcntl(writer, fcntl.F_ADD_SEALS, _SEALS)
++        reader = os.open(f"/proc/self/fd/{writer}", os.O_RDONLY | os.O_CLOEXEC)
++        budget.remaining()
++        directory.check()
++        result, reader = reader, -1
++    finally:
++        material[:] = bytes(len(material))
++        primary = sys.exception()
++        failure: BaseException | None = None
++        actions: list[Callable[[], None]] = []
++        if reader >= 0:
++            actions.append(lambda: os.close(reader))
++        if writer >= 0:
++            actions.append(lambda: os.close(writer))
++        actions.append(directory.close)
++        for close in actions:
++            try:
++                close()
++            except BaseException as error:  # noqa: BLE001 -- Preserve primary and retire every actual owned FD.
++                if failure is None:
++                    failure = error
++        if failure is not None:
++            if reader == -1 and "result" in locals():
++                try:
++                    os.close(result)
++                except OSError:
++                    failure.add_note("portal TLS returned reader retirement unconfirmed")
++            if primary is not None:
++                raise primary from failure
++            raise failure
++    return result
++
++
++@dataclass
++class _Job:
++    group: kernel_types._HelperGroup
++    deadline_ns: int
++    child: kernel_types.Child | None = None
++    retirement_ns: int | None = None
++    wait_status: int | None = None
++    registered: bool = False
++    output: bytearray = field(default_factory=bytearray)
++    failed: bool = False
++    cleanup_failed: bool = False
++
++
++class Owner:
++    """Internal lease bound only to the original Root Supervisor, never a new loop.
++
++    All async work is one actual registered Root child/session. Missing qualified
++    budgets holds before job/bundle/Portal births. Real process/FD uncertainty
++    retains this owner and prevents another job or launch.
++    """
++
++    def __init__(
++        self,
++        kernel: NativeKernel,
++        supervisor: kernel_types.Supervisor,
++        *,
++        operation_timeout_ns: int | None = OPERATION_TIMEOUT_NS,
++        retirement_timeout_ns: int | None = RETIREMENT_TIMEOUT_NS,
++    ) -> None:
++        if any(
++            value is not None and (type(value) is not int or value <= 0)
++            for value in (operation_timeout_ns, retirement_timeout_ns)
++        ):
++            raise PortalTlsError("PORTAL_TLS_POLICY")
++        self.kernel, self.supervisor, self.clock = kernel, supervisor, supervisor.clock
++        self.operation_ns, self.retirement_ns = operation_timeout_ns, retirement_timeout_ns
++        self.job: _Job | None = None
++        self.generation: str | None = None
++        self.info: PairInfo | None = None
++        self.next_attempt = 0
++        self.fd_debt: dict[int, str] = {}
++        self.launch_deadlines: dict[int, int] = {}
++        self.births: list[kernel_types._HelperGroup] = []
++        self.birth_retirements: dict[int, int] = {}
++        self.spawn_uncertain = False
++        self.closed = False
++        self.held = "PORTAL_TLS_UNQUALIFIED_BUDGET"
++
++    def qualified(self) -> bool:
++        return self.operation_ns is not None and self.retirement_ns is not None
++
++    def owns_job(self) -> bool:
++        return self.job is not None or bool(self.births)
++
++    def can_close(self) -> bool:
++        return not self.owns_job() and not self.fd_debt and not self._spawn_unconfirmed()
++
++    def _spawn_unconfirmed(self) -> bool:
++        if self.qualified() and self.kernel._SPAWN_CLEANUP_DEBT:
++            self.spawn_uncertain = True
++        return self.spawn_uncertain
++
++    def spawn_failed(self, failure: BaseException) -> None:
++        """Retain actual Kernel uncertainty, never retry or signal its numeric debt."""
++        now = self.clock.mono_ns()
++        for group in tuple(self.births):
++            if (
++                group.pid is None
++                and group.pidfd is None
++                and not group.members
++                and not group.uncertain
++            ):
++                # The actual Kernel refused before birth; there is no native
++                # child/FD in this registered group to retire or signal.
++                self.births.remove(group)
++                self.birth_retirements.pop(id(group), None)
++            elif self.retirement_ns is not None:
++                self.birth_retirements.setdefault(id(group), now + self.retirement_ns)
++        if vars(failure).get("spawn_cleanup_unconfirmed") or self._spawn_unconfirmed():
++            self.spawn_uncertain = True
++            self.unknown()
++
++    def held_pids(self) -> set[int]:
++        groups = [*self.births, *([] if self.job is None else [self.job.group])]
++        return {pid for group in groups for pid in (group.pid, *group.members) if pid is not None}
++
++    def unknown(self) -> None:
++        self.held = "PORTAL_TLS_RETIREMENT_UNCONFIRMED"
++        if self.job is not None:
++            self.job.failed = True
++
++    def ready(self, wall_ns: int) -> bool:
++        return (
++            not self.closed
++            and self.qualified()
++            and not self._spawn_unconfirmed()
++            and not self.fd_debt
++            and not self.births
++            and (self.job is None or not (self.job.failed or self.job.cleanup_failed))
++            and self.generation is not None
++            and self.info is not None
++            and wall_ns < self.info.not_after_ns
++        )
++
++    def _refresh(self) -> None:
++        current = current_generation(self.kernel, self.clock)
++        if current is None:
++            return
++        generation, info = current
++        previous = self.generation
++        if previous is not None and previous != generation:
++            runtime = self.supervisor.services.get("portal")
++            if runtime is not None and runtime.child is not None:
++                # The original Runtime owner signals/reaps exactly its own child.
++                self.supervisor._terminate(runtime, self.clock.mono_ns())
++        # A failed native signal must retain the old generation so the next read
++        # retries the original Runtime's reload rather than declaring it complete.
++        self.generation, self.info, self.held = generation, info, ""
++        self.supervisor.logs.emit("portal", "TLS SHA256 " + info.sha256, self.clock.mono_ns())
++
++    def tick(self, now: int, wall: int, *, stopping: bool) -> None:  # noqa: C901, PLR0911, PLR0912 -- One existing owner progresses or holds before a new birth.
++        if self.closed or not self.qualified():
++            return
++        # Start this owner read/budget before refresh, never renew after it.
++        now = self.clock.mono_ns()
++        if self.job is not None:
++            if self.job.retirement_ns is not None and now >= self.job.retirement_ns:
++                self.unknown()
++                return
++            self.drain()
++            now = self.clock.mono_ns()
++            if self.job.failed or stopping or now >= self.job.deadline_ns:
++                self.job.failed = True
++                if self.job.retirement_ns is None:
++                    if self.retirement_ns is None:
++                        self.unknown()
++                        return
++                    self.job.retirement_ns = now + self.retirement_ns
++                if self.clock.mono_ns() >= self.job.retirement_ns:
++                    self.unknown()
++                    return
++                self.job.group.kill()
++            return
++        if self.fd_debt or self._spawn_unconfirmed():
++            return
++        if self.births or stopping or now < self.next_attempt:
++            return
++        try:
++            self._refresh()
++        except (OSError, ValueError):
++            self.held = "PORTAL_TLS_UNAVAILABLE"
++        wall = self.clock.wall_ns()
++        due = renewal_due(self.info, wall)
++        self.next_attempt = now + RECHECK_NS
++        if not due:
++            return
++        if self.operation_ns is None:
++            raise PortalTlsError("PORTAL_TLS_POLICY")
++        group = self.kernel._HelperGroup()
++        operation = _Job(group, now + self.operation_ns)
++        self.job = operation  # Register the actual owner before the first fork.
++        try:
++            Budget(
++                self.clock,
++                operation.deadline_ns,
++                lambda: self.closed or self.supervisor.stopping_at is not None,
++            ).remaining()
++            child = self.kernel._fork_exec(
++                (
++                    str(PYTHON),
++                    "-I",
++                    "-B",
++                    str(LIB / "portal_tls.py"),
++                    "--worker",
++                    str(operation.deadline_ns),
++                ),
++                Path("/"),
++                {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": "/"},
++                None,
++                helper_group=group,
++                track_pidfd=True,
++            )
++            operation.child = child
++            self.supervisor.selector.register(child.log_fd, selectors.EVENT_READ, self)
++            operation.registered = True
++        except BaseException as failure:
++            self.spawn_failed(failure)
++            operation.failed = True
++            if group.pid is None:
++                # No native child was born; the kernel retains any actual FD debt.
++                self.job = None
++            elif self.retirement_ns is not None:
++                operation.retirement_ns = self.clock.mono_ns() + self.retirement_ns
++            self.held = "PORTAL_TLS_START_UNAVAILABLE"
++            raise
++
++    def drain(self) -> None:
++        operation = self.job
++        if operation is None or operation.child is None or operation.child.log_fd < 0:
++            return
++        while True:
++            try:
++                part = os.read(operation.child.log_fd, FRAME_LIMIT + 1 - len(operation.output))
++            except BlockingIOError:
++                return
++            if not part:
++                return
++            operation.output.extend(part)
++            if len(operation.output) > FRAME_LIMIT:
++                self.unknown()  # The clocked retirement stage owns every native signal.
++                return
++
++    def _retire_group(self, group: kernel_types._HelperGroup) -> int | None:
++        if group.pid is None or not group.observe_terminal():
++            return None
++        group.capture()
++        if group.members:
++            group.kill()
++            for pid in tuple(group.members):
++                done, _status = os.waitpid(pid, os.WNOHANG)
++                if done:
++                    group.consumed(done)
++            if group.members:
++                return None
++        leader = group.pid
++        done, status = os.waitpid(leader, os.WNOHANG)
++        if done != leader:
++            return None
++        group.consumed(done)
++        group.close()
++        return status
++
++    def reap(self, now: int) -> None:  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One registered native group/log/selector/FD retirement state machine.
++        """Original Supervisor calls before generic waitpid; no held anchor is stolen."""
++        now = self.clock.mono_ns()
++        for group in tuple(self.births):
++            if self.retirement_ns is None:
++                self.unknown()
++                continue
++            deadline = self.birth_retirements.setdefault(id(group), now + self.retirement_ns)
++            if self.clock.mono_ns() >= deadline:
++                self.unknown()
++                continue
++            try:
++                group.kill()
++                if self.clock.mono_ns() >= deadline:
++                    self.unknown()
++                    continue
++                if self._retire_group(group) is not None:
++                    self.births.remove(group)
++                    self.birth_retirements.pop(id(group), None)
++            except (OSError, ValueError):
++                group.uncertain = True
++                self.unknown()
++        operation = self.job
++        if operation is None or operation.cleanup_failed:
++            return
++        if operation.retirement_ns is not None and self.clock.mono_ns() >= operation.retirement_ns:
++            self.unknown()
++            return
++        self.drain()
++        now = self.clock.mono_ns()
++        if now >= operation.deadline_ns:
++            operation.failed = True
++        if operation.failed and operation.retirement_ns is None:
++            if self.retirement_ns is None:
++                self.unknown()
++                return
++            operation.retirement_ns = now + self.retirement_ns
++        if operation.retirement_ns is not None and self.clock.mono_ns() >= operation.retirement_ns:
++            self.unknown()
++            return
++        if operation.failed:
++            operation.group.kill()
++        if operation.retirement_ns is not None and self.clock.mono_ns() >= operation.retirement_ns:
++            self.unknown()
++            return
++        try:
++            status = self._retire_group(operation.group)
++        except (OSError, ValueError):
++            self.unknown()
++            return
++        if status is None:
++            if operation.retirement_ns is not None and now >= operation.retirement_ns:
++                self.unknown()
++            return
++        operation.wait_status = status
++        self.drain()
++        failure: BaseException | None = None
++        child = operation.child
++        if child is not None:
++            if operation.registered:
++                try:
++                    self.supervisor.selector.unregister(child.log_fd)
++                except BaseException as error:  # noqa: BLE001 -- Selector refusal cannot skip independent actual FDs.
++                    failure = error
++                else:
++                    operation.registered = False
++            for name in ("log_fd", "ready_fd", "pid_fd"):
++                descriptor = getattr(child, name)
++                if descriptor is None or descriptor < 0:
++                    continue
++                setattr(child, name, -1 if name == "log_fd" else None)
++                try:
++                    os.close(descriptor)
++                except OSError as error:
++                    self.fd_debt[descriptor] = "close attempted; native retirement unconfirmed"
++                    if failure is None:
++                        failure = error
++        if failure is not None:
++            operation.cleanup_failed = True
++            self.unknown()
++            return
++        success = not operation.failed and os.WIFEXITED(status) and os.WEXITSTATUS(status) == 0
++        self.job = None
++        if success:
++            try:
++                value = _object(bytes(operation.output).strip())
++                if set(value) != {"sha256", "not_after_ns"}:
++                    raise PortalTlsError("PORTAL_TLS_WORKER_REPLY")
++                self._refresh()  # Read/validate actual Root files from the original child job.
++            except (OSError, ValueError):
++                self.held = "PORTAL_TLS_UNAVAILABLE"
++        else:
++            self.held = "PORTAL_TLS_UNAVAILABLE"
++
++    def lease(self) -> int:
++        if (
++            not self.ready(self.clock.wall_ns())
++            or self.generation is None
++            or self.operation_ns is None
++        ):
++            raise PortalTlsError("PORTAL_TLS_NOT_READY")
++        deadline = self.clock.mono_ns() + self.operation_ns
++        descriptor = sealed_bundle(
++            self.kernel,
++            self.clock,
++            self.generation,
++            Budget(
++                self.clock, deadline, lambda: self.closed or self.supervisor.stopping_at is not None
++            ),
++        )
++        self.fd_debt[descriptor] = "owned per-launch native readonly FD"
++        self.launch_deadlines[descriptor] = deadline
++        return descriptor
++
++    def release(self, descriptor: int) -> None:
++        if self.fd_debt.get(descriptor) != "owned per-launch native readonly FD":
++            raise PortalTlsError("PORTAL_TLS_FD_CUSTODY")
++        self.launch_deadlines.pop(descriptor, None)
++        self.fd_debt[descriptor] = "close attempted; native retirement unconfirmed"
++        os.close(descriptor)
++        del self.fd_debt[descriptor]
++
++    def before_portal_birth(self, descriptor: int) -> kernel_types._HelperGroup:
++        if self.births or (
++            self.fd_debt and any("unconfirmed" in value for value in self.fd_debt.values())
++        ):
++            raise PortalTlsError("PORTAL_TLS_BIRTH_UNCONFIRMED")
++        deadline = self.launch_deadlines.get(descriptor)
++        if (
++            deadline is None
++            or self.fd_debt.get(descriptor) != "owned per-launch native readonly FD"
++        ):
++            raise PortalTlsError("PORTAL_TLS_FD_CUSTODY")
++        budget = Budget(
++            self.clock, deadline, lambda: self.closed or self.supervisor.stopping_at is not None
++        )
++        budget.remaining()
++        group = self.kernel._HelperGroup()
++        self.births.append(group)
++        try:
++            budget.remaining()
++        except BaseException:
++            # No fork has been called; this registered group has no native birth.
++            self.births.remove(group)
++            raise
++        return group
++
++    def transfer_portal_birth(self, group: kernel_types._HelperGroup) -> None:
++        """The original Runtime now owns the actual unreaped child; transfer before FD close."""
++        if group not in self.births or group.pid is None:
++            raise PortalTlsError("PORTAL_TLS_BIRTH_CUSTODY")
++        descriptor, group.pidfd = group.pidfd, None
++        group.pid, group.bound = None, False  # Numeric authority moved to the actual Runtime.
++        self.births.remove(group)
++        self.birth_retirements.pop(id(group), None)
++        if descriptor is not None:
++            self.fd_debt[descriptor] = "close attempted; native retirement unconfirmed"
++            os.close(descriptor)
++            del self.fd_debt[descriptor]
++
++    def close(self) -> None:
++        self.closed = True
++        if self.job is None and not self.births:
++            if self.fd_debt or self._spawn_unconfirmed():
++                raise PortalTlsError("PORTAL_TLS_FD_RETIREMENT_UNCONFIRMED")
++            return
++        if self.retirement_ns is None:
++            raise PortalTlsError("PORTAL_TLS_RETIREMENT_UNQUALIFIED")
++        deadline = self.clock.mono_ns() + self.retirement_ns
++        if self.job is not None:
++            self.job.failed = True
++            if self.job.retirement_ns is None:
++                self.job.retirement_ns = deadline
++            deadline = min(deadline, self.job.retirement_ns)
++        for group in self.births:
++            deadline = min(deadline, self.birth_retirements.setdefault(id(group), deadline))
++        while self.owns_job():
++            now = self.clock.mono_ns()
++            if now >= deadline:
++                self.unknown()
++                raise PortalTlsError("PORTAL_TLS_RETIREMENT_UNCONFIRMED")
++            self.reap(now)
++            if not self.owns_job():
++                break
++            if now >= deadline:
++                raise PortalTlsError("PORTAL_TLS_RETIREMENT_UNCONFIRMED")
++            select.select([], [], [], min(0.05, (deadline - now) / NS))
++        if self.fd_debt or self._spawn_unconfirmed():
++            raise PortalTlsError("PORTAL_TLS_FD_RETIREMENT_UNCONFIRMED")
++
++
++def _main(arguments: Sequence[str]) -> int:
++    """Internal fixed worker ABI; no key, path, credential or trust-store option."""
++    if (
++        len(arguments) != _WORKER_ARGUMENTS
++        or arguments[0] != "--worker"
++        or not arguments[1].isascii()
++        or not arguments[1].isdigit()
++        or len(arguments[1]) > _DEADLINE_DIGITS
++        or os.getresuid() != (0, 0, 0)
++    ):
++        return 78
++    # Fixed immutable IMAGE module import; no cwd, environment or caller module path.
++    import importlib.util
++
++    specification = importlib.util.spec_from_file_location(
++        "_portal_tls_image", LIB / "supervisor_image.py"
++    )
++    if specification is None or specification.loader is None:
++        return 78
++    image = importlib.util.module_from_spec(specification)
++    sys.modules[specification.name] = image
++    specification.loader.exec_module(image)
++    kernel = image.load_kernel()
++    stopped = False
++
++    def stop(_number: int, _frame: object) -> None:
++        nonlocal stopped
++        stopped = True
++
++    previous = {number: signal.signal(number, stop) for number in (signal.SIGTERM, signal.SIGINT)}
++    try:
++        result = worker(kernel, Budget(kernel.NativeClock(), int(arguments[1]), lambda: stopped))
++        sys.stdout.buffer.write(
++            _canonical({"sha256": result.sha256, "not_after_ns": result.not_after_ns}) + b"\n"
++        )
++        sys.stdout.buffer.flush()
++    except BaseException:  # noqa: BLE001 -- Internal worker must never print a private/backend traceback.
++        return 78
++    finally:
++        for number, handler in previous.items():
++            signal.signal(number, handler)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(_main(sys.argv[1:]))
+diff --git a/deploy/router/supervisor.py b/deploy/router/supervisor.py
+index bfa5574875ce4e5116abb7c9c06cd5fb6d462544..771f81fc42d7ac563a9bdb023d8f396e35d8c4fe 100644
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -42,6 +42,8 @@ if TYPE_CHECKING:
+     from collections.abc import Callable, Mapping, Sequence
+     from types import FrameType
+ 
++    from deploy.router.portal_tls import Owner as PortalTlsOwner
++
+ NS: Final = 1_000_000_000
+ MINUTE: Final = 60
+ HOUR: Final = 60 * MINUTE
+@@ -1780,7 +1782,39 @@ def _private_read(
+         raise SupervisorError("private read descriptor refused")
+ 
+ 
+-def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox metadata slots and the private read slot are its only additions.
++_SPAWN_CLEANUP_DEBT: list[tuple[str, int]] = []
++
++
++def _spawn_secondary(primary: BaseException, failure: BaseException) -> None:
++    primary.add_note("native spawn secondary cleanup failure")
++    previous = vars(primary).get("spawn_cleanup_errors", ())
++    vars(primary)["spawn_cleanup_errors"] = (*previous, failure)
++
++
++def _close_spawn_owned(descriptors: list[int], primary: BaseException | None = None) -> None:
++    """Attempt every owned FD once; an uncertain handle is never retried by number."""
++    raise_cleanup = primary is None
++    for descriptor in descriptors:
++        try:
++            os.close(descriptor)
++        except BaseException as failure:  # noqa: BLE001 -- Independent owned FDs still retire during cancellation or I/O failure.
++            if primary is None:
++                primary = failure
++            else:
++                _spawn_secondary(primary, failure)
++            try:
++                os.fstat(descriptor)
++            except BaseException as observed:  # noqa: BLE001 -- Only an actual EBADF proves the failed close left no handle.
++                if isinstance(observed, OSError) and observed.errno == errno.EBADF:
++                    continue
++                _spawn_secondary(primary, observed)
++            _SPAWN_CLEANUP_DEBT.append(("fd", descriptor))
++            vars(primary)["spawn_cleanup_unconfirmed"] = tuple(_SPAWN_CLEANUP_DEBT)
++    if raise_cleanup and primary is not None:
++        raise primary
++
++
++def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD owner; handoff follows complete temporary cleanup.
+     argv: tuple[str, ...],
+     cwd: Path,
+     env: Mapping[str, str],
+@@ -1801,6 +1835,8 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox meta
+         or len(metadata) != len(SBOX_METADATA_FDS)
+     ):
+         raise SupervisorError("sbox metadata descriptors refused")
++    if _SPAWN_CLEANUP_DEBT:
++        raise SupervisorError("native spawn cleanup unconfirmed")
+     _private_read(private_read, incoming, ready_fd, metadata)
+     reader, writer = os.pipe2(os.O_CLOEXEC)
+     opened = [reader, writer]
+@@ -1843,18 +1879,25 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox meta
+         pid_fd = None if ready_reader is None and not track_pidfd else _owned_pidfd(pid)
+         if pid_fd is not None:
+             opened.append(pid_fd)
+-        opened.remove(reader)
+-        if ready_reader is not None:
+-            opened.remove(ready_reader)
+-        if pid_fd is not None:
+-            opened.remove(pid_fd)
+-        return Child(pid, reader, ready_reader, pid_fd)
+-    except BaseException:
+-        _rollback_spawn(pid, helper_group)
++        child = Child(pid, reader, ready_reader, pid_fd)
++        transferred = {reader, ready_reader, pid_fd}
++        temporary = [descriptor for descriptor in opened if descriptor not in transferred]
++        for descriptor in temporary:
++            opened.remove(descriptor)
++        _close_spawn_owned(temporary)
++        opened.clear()  # No remaining fallible operation precedes caller custody.
++        return child  # noqa: TRY300 -- Keep ownership transfer inside the rollback lifetime.
++    except BaseException as primary:
++        try:
++            _rollback_spawn(pid, helper_group)
++        except BaseException as failure:  # noqa: BLE001 -- Preserve the initiator and actual unresolved child ownership.
++            if pid is not None and pid > 0:
++                _SPAWN_CLEANUP_DEBT.append(("child", pid))
++            _spawn_secondary(primary, failure)
++        _close_spawn_owned(opened, primary)
++        if _SPAWN_CLEANUP_DEBT:
++            vars(primary)["spawn_cleanup_unconfirmed"] = tuple(_SPAWN_CLEANUP_DEBT)
+         raise
+-    finally:
+-        for descriptor in opened:
+-            os.close(descriptor)
+ 
+ 
+ def _signal_group(pid: int, number: int) -> None:
+@@ -2747,6 +2790,7 @@ class Supervisor:
+             raise SupervisorError("ordinary supervisor requires persistent logs")
+         self._maintenance = _maintenance
+         self._pid_receipt_confirmed = True
++        self._portal_tls: PortalTlsOwner | None = None
+         self.services = {spec.name: Runtime(spec) for spec in services}
+         self.clock, self.keys, self.run_dir = clock, keys, run
+         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
+@@ -3144,6 +3188,47 @@ class Supervisor:
+             _maintenance=True,
+         )
+ 
++    def bind_portal_tls(self, owner: PortalTlsOwner) -> None:
++        """Internal IMAGE composition, no socket/CLI/UID permission change."""
++        if self._portal_tls is not None or self._maintenance or "portal" not in self.services:
++            raise SupervisorError("Portal TLS owner composition refused")
++        self._portal_tls = owner
++
++    def _start_portal(self, runtime: Runtime, now: int) -> None:
++        owner = self._portal_tls
++        if owner is None or not owner.ready(self.clock.wall_ns()):
++            raise SupervisorError("Portal TLS native owner unavailable")
++        descriptor = owner.lease()
++        primary: BaseException | None = None
++        try:
++            group = owner.before_portal_birth(descriptor)
++            child = _fork_exec(
++                runtime.spec.command(),
++                runtime.spec.cwd,
++                runtime.spec.environment(),
++                None,
++                helper_group=group,
++                track_pidfd=True,
++                private_read=descriptor,
++            )
++            # Actual Runtime ownership precedes every independent cleanup/selector effect.
++            runtime.child, runtime.started, runtime.state = child, now, State.RUNNING
++            runtime.kill_at = None
++            owner.transfer_portal_birth(group)
++            self.selector.register(child.log_fd, selectors.EVENT_READ, runtime)
++            self.logs.emit("portal", "state RUNNING", now, transition=True)
++        except BaseException as failure:
++            owner.spawn_failed(failure)
++            primary = failure
++            raise
++        finally:
++            try:
++                owner.release(descriptor)
++            except BaseException as cleanup:
++                if primary is not None:
++                    raise primary from cleanup
++                raise
++
+     def refuse_pid_receipt(self) -> None:
+         """A denial only: a failed IMAGE write cannot become a successful liveness receipt."""
+         self._pid_receipt_confirmed = False
+@@ -3173,7 +3258,7 @@ class Supervisor:
+         ):
+             raise SupervisorError("source migration holds product start")
+ 
+-    def start(self, runtime: Runtime, now: int) -> None:
++    def start(self, runtime: Runtime, now: int) -> None:  # noqa: PLR0912 -- Original service branches plus one closed Portal FD7 branch.
+         if os.geteuid() != 0:
+             raise SupervisorError("service launch root required")
+         if not hasattr(self, "services") or not hasattr(self, "helper_timeout_ns"):
+@@ -3192,6 +3277,9 @@ class Supervisor:
+         barrier_enabled = self.helper_timeout_ns is not None
+         self._require_helper_generation(runtime.spec.name, now)
+         self._require_installation(runtime.spec.name, now)
++        if runtime.spec.name == "portal":
++            self._start_portal(runtime, now)
++            return
+         incoming = self.keys.pipe(uid=CORE_UID) if runtime.spec.name == "core" else None
+         if runtime.spec.name == "attestd":
+             incoming = runtime.spec.listener_fd
+@@ -3606,6 +3694,16 @@ class Supervisor:
+             raise SupervisorError("helper generation not ready")
+ 
+     def _start_tick(self, row: Runtime, now: int) -> None:
++        if row.spec.name == "portal":
++            try:
++                self.start(row, now)
++            except (OSError, ValueError):
++                if row.child is None:
++                    row.state, row.retry_at = State.WAITING, now + CONFIG_RETRY * NS
++                else:
++                    self._terminate(row, now)
++                self.logs.emit("portal", "native TLS setup HELD", now, transition=True)
++            return
+         try:
+             self.start(row, now)
+         except (OSError, SupervisorError) as error:
+@@ -3787,7 +3885,8 @@ class Supervisor:
+             known.update(self._installation_run.descendants)
+         release = self._release_run
+         release_pids = set() if release is None else {release.group.pid, *release.group.members}
+-        for pid in sorted(known - {excluded} - migration_leaders - release_pids):
++        portal_pids = set() if self._portal_tls is None else self._portal_tls.held_pids()
++        for pid in sorted(known - {excluded} - migration_leaders - release_pids - portal_pids):
+             try:
+                 observed = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                 if observed is not None:
+@@ -3834,6 +3933,11 @@ class Supervisor:
+         self._helper_group = None
+ 
+     def _reap(self, now: int) -> None:
++        if self._portal_tls is not None:
++            try:
++                self._portal_tls.reap(now)
++            except (OSError, ValueError):
++                self._portal_tls.unknown()
+         release = self._release_run
+         if release is not None and not release.reaped:
+             self._release_tick(now)
+@@ -3857,7 +3961,7 @@ class Supervisor:
+                 return  # Held native zombie anchors cannot enter the old P_ALL loop.
+         self._reap_remaining_children(now)
+ 
+-    def _reap_remaining_children(self, now: int) -> None:
++    def _reap_remaining_children(self, now: int) -> None:  # noqa: PLR0911 -- Keep each real native zombie anchor out of the generic waiter.
+         group = self._helper_group
+         if group is not None:
+             if group.pid is None and group.terminal:
+@@ -3872,6 +3976,14 @@ class Supervisor:
+                 self._invalidate_helper(now)
+                 self._reap_known_children(now, set())
+                 return
++        if self._portal_tls is not None and self._portal_tls.owns_job():
++            try:
++                children = set(_native_children())
++            except (OSError, SupervisorError):
++                self._portal_tls.unknown()
++                children = set()
++            self._reap_known_children(now, children)
++            return
+         while True:
+             try:
+                 observed = os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+@@ -4107,6 +4219,16 @@ class Supervisor:
+         self._reap(now)
+         self._helper_tick(now)
+         self._installation_tick(now)
++        if self._portal_tls is not None:
++            if self.stopping_at is not None:
++                # A bounded refusal enters the existing independent abort path;
++                # FD-only uncertainty must not leave serve polling forever.
++                self._portal_tls.close()
++            else:
++                try:
++                    self._portal_tls.tick(now, wall, stopping=False)
++                except (OSError, ValueError):
++                    self._portal_tls.unknown()
+         if self._source_migration is not None:
+             self._source_migration.tick()
+         if self.stopping_at is None:
+@@ -4125,7 +4247,12 @@ class Supervisor:
+                     )
+                     and self._helper_allows(row.spec.name, now)
+                 ):
+-                    self._start_tick(row, now)
++                    if row.spec.name == "portal" and (
++                        self._portal_tls is None or not self._portal_tls.ready(wall)
++                    ):
++                        row.state = State.WAITING
++                    else:
++                        self._start_tick(row, now)
+                 if row.child is not None and row.kill_at is not None and now >= row.kill_at:
+                     _signal_group(row.child.pid, signal.SIGKILL)
+             self._watchdog(now)
+@@ -4249,6 +4376,11 @@ class Supervisor:
+                     previous = ()
+                 vars(primary)["release_cleanup_errors"] = (*previous, (phase, failure))
+ 
++        if self._portal_tls is not None:
++            try:
++                self._portal_tls.close()
++            except BaseException as failure:  # noqa: BLE001 -- Preserve first failure and independently retire other original owners.
++                failed("Portal TLS", failure)
+         try:
+             self._abort_release()
+         except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
+@@ -4277,6 +4409,7 @@ class Supervisor:
+             (release is not None and not release.reaped)
+             or self._helper_group is not None
+             or (self._source_migration is not None and not self._source_migration.can_close())
++            or (self._portal_tls is not None and self._portal_tls.owns_job())
+         )
+         reaped = False
+         try:
+@@ -4351,6 +4484,11 @@ class Supervisor:
+     def _dispatch_event(self, data: object) -> None:
+         if data is None:
+             self._control_request(self.clock.mono_ns())
++        elif self._portal_tls is not None and data is self._portal_tls:
++            try:
++                self._portal_tls.drain()
++            except (OSError, ValueError):
++                self._portal_tls.unknown()
+         elif isinstance(data, Runtime):
+             self._drain(data, self.clock.mono_ns())
+         elif isinstance(data, _SourceRun) and self._source_migration is not None:
+@@ -4399,6 +4537,7 @@ class Supervisor:
+                         self._installation_run is None
+                         and not self._owns_helper_group()
+                         and not self._release_owned()
++                        and (self._portal_tls is None or self._portal_tls.can_close())
+                     ):
+                         return
+                 for key, _ in self.selector.select(timeout=1):
+@@ -4412,6 +4551,7 @@ class Supervisor:
+                     or self._installation_run is not None
+                     or self._helper_group is not None
+                     or self._release_run is not None
++                    or (self._portal_tls is not None and not self._portal_tls.can_close())
+                 ):
+                     self._abort()
+             except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+@@ -4430,7 +4570,11 @@ class Supervisor:
+ 
+     def _close_finished_resources(self) -> None:
+         release = self._release_run
+-        if self._helper_group is None and (release is None or release.reaped):
++        if (
++            self._helper_group is None
++            and (release is None or release.reaped)
++            and (self._portal_tls is None or self._portal_tls.can_close())
++        ):
+             primary: BaseException | None = None
+             try:
+                 self.logs.close()
+@@ -4459,6 +4603,10 @@ class Supervisor:
+ 
+     def close(self) -> None:
+         """Close descriptors only after orderly stop or abort has reaped children."""
++        if self._portal_tls is not None:
++            self._portal_tls.close()
++            if not self._portal_tls.can_close():
++                raise SupervisorError("Portal TLS cleanup unconfirmed")
+         if self._release_run is not None:
+             raise SupervisorError("release cleanup unconfirmed")
+         if (
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index e46add7665555fe78521d0735bde889193c5404c..5cdef66bca4809002ab424a97a6d56074a5f6682 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -30,7 +30,6 @@ import stat
+ import struct
+ import subprocess
+ import sys
+-import tempfile
+ from contextlib import AbstractContextManager, contextmanager, suppress
+ from dataclasses import dataclass, replace
+ from pathlib import Path
+@@ -40,6 +39,7 @@ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator, Mapping, Sequence
+     from types import ModuleType
+ 
++    from deploy.router import portal_tls as portal_tls_types
+     from deploy.router import supervisor as kernel_types
+     from deploy.router import trader_release as native_release_types
+ 
+@@ -47,7 +47,7 @@ LIB: Final = Path("/usr/local/lib/trader-vps")
+ ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
+ ADV12_PINS: Final = LIB / "adv12_pins.py"
+ KERNEL: Final = LIB / "supervisor.py"
+-KERNEL_SHA: Final = "da03a2552c1423131cc5c983b9c3965e68202e2d11a859edadaac2be51b1970d"
++KERNEL_SHA: Final = "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65"
+ _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
+     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
+ )
+@@ -581,82 +581,9 @@ def _portal_command(k: Kernel, argv: tuple[str, ...], directory: Path) -> bytes:
+ 
+ 
+ def ensure_tls(k: Kernel) -> str:
+-    """Generate one local P256 pair atomically; never log a key or command error output."""
+-    target = PORTAL / "tls"
+-    root = k.SafeDirectory(PORTAL, PORTAL_UID)
+-    temporary: Path | None = None
+-    try:
+-        if target.is_symlink():
+-            raise ImageError("IMAGE TLS directory refused")
+-        if not target.exists():
+-            temporary = Path(tempfile.mkdtemp(prefix=".tls-new-", dir=PORTAL))
+-            os.chown(temporary, PORTAL_UID, PORTAL_UID)
+-            temporary.chmod(0o700)
+-            _portal_command(
+-                k,
+-                (
+-                    "/usr/bin/openssl",
+-                    "req",
+-                    "-x509",
+-                    "-newkey",
+-                    "ec",
+-                    "-pkeyopt",
+-                    "ec_paramgen_curve:P-256",
+-                    "-nodes",
+-                    "-days",
+-                    "3650",
+-                    "-subj",
+-                    "/CN=trader-vps",
+-                    "-addext",
+-                    "subjectAltName=IP:172.31.0.2",
+-                    "-keyout",
+-                    str(temporary / "key.pem"),
+-                    "-out",
+-                    str(temporary / "cert.pem"),
+-                ),
+-                temporary,
+-            )
+-            _regular(temporary / "key.pem", PORTAL_UID, 0o600, read=False)
+-            _regular(temporary / "cert.pem", PORTAL_UID, 0o600, read=False)
+-            root.check()
+-            Path(temporary).rename(target)
+-            temporary = None
+-            os.fsync(root.fd)
+-        pair = k.SafeDirectory(target, PORTAL_UID)
+-        try:
+-            pair.check()
+-            _regular(target / "key.pem", PORTAL_UID, 0o600, read=False)
+-            _regular(target / "cert.pem", PORTAL_UID, 0o600, read=False)
+-        finally:
+-            pair.close()
+-        fingerprint = (
+-            _portal_command(
+-                k,
+-                (
+-                    "/usr/bin/openssl",
+-                    "x509",
+-                    "-in",
+-                    str(target / "cert.pem"),
+-                    "-noout",
+-                    "-fingerprint",
+-                    "-sha256",
+-                ),
+-                target,
+-            )
+-            .decode("ascii")
+-            .strip()
+-        )
+-        matched = _FINGERPRINT.fullmatch(fingerprint)
+-        if matched is None:
+-            raise ImageError("IMAGE TLS fingerprint refused")
+-        return matched[1].upper()
+-    finally:
+-        if temporary is not None:
+-            for name in ("key.pem", "cert.pem"):
+-                with suppress(FileNotFoundError):
+-                    (temporary / name).unlink()
+-            temporary.rmdir()
+-        root.close()
++    """The old synchronous self-signed bootstrap is retired; native owner is required."""
++    del k
++    raise ImageError("IMAGE Portal TLS requires its native Root owner")
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -3210,6 +3137,10 @@ class _ImageChannelPolicy:
+             )
+ 
+ 
++class PortalTlsModule(Protocol):
++    Owner: type[portal_tls_types.Owner]
++
++
+ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH fallback and independent lifetime retirement.
+     k: Kernel,
+     declarations: Services | None,
+@@ -3246,19 +3177,9 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
+         elif not maintenance:
+             sys.stdout.write('{"event":"image","state":"' + held + '"}\n')
+             sys.stdout.flush()
+-        tls_ready = False
+-        try:
+-            fingerprint = ensure_tls(k)
+-        except (OSError, ValueError, subprocess.SubprocessError):
+-            sys.stdout.write('{"event":"image","state":"TLS_UNAVAILABLE"}\n')
+-        else:
+-            tls_ready = True
+-            sys.stdout.write("trader-vps: TLS SHA256 fingerprint " + fingerprint + "\n")
+         portal = next((spec for spec in specs if spec.name == "portal"), None)
+         if portal is not None:
+             try:
+-                if not tls_ready:
+-                    raise ImageError("IMAGE portal TLS unavailable")
+                 _portal_runtime_directory(k)
+                 _portal_device_inputs(k, portal)
+             except (OSError, ValueError, subprocess.SubprocessError) as failure:
+@@ -3325,6 +3246,16 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
+         )
+         if not pid_confirmed:
+             instance.refuse_pid_receipt()
++        if not maintenance and any(spec.name == "portal" for spec in specs):
++            try:
++                module = cast(
++                    "PortalTlsModule", _image_module(LIB / "portal_tls.py", "_trader_portal_tls")
++                )
++                owner = module.Owner(cast("portal_tls_types.NativeKernel", k), instance)
++                instance.bind_portal_tls(owner)
++            except (OSError, ValueError):
++                # Portal alone remains HELD; the original SSH/Core graph continues.
++                sys.stdout.write('{"event":"image","state":"TLS_UNAVAILABLE"}\n')
+         _bind_source(k, instance, source_directory, specs, maintenance=maintenance)
+         if release_channel:
+             instance.bind_release_channel()
+diff --git a/scripts/deploy/build_image_context.py b/scripts/deploy/build_image_context.py
+index c989ca0c4a7c2384846714393d3e205c7990b82d..0971078853213935bb61ddbf2921ae36003ceec3 100644
+--- a/scripts/deploy/build_image_context.py
++++ b/scripts/deploy/build_image_context.py
+@@ -65,6 +65,7 @@ ROUTER_FILES: Final = (
+     "brain_startup_coordinator.py",
+     "entrypoint.sh",
+     "health.sh",
++    "portal_tls.py",
+     "profile.sh",
+     "release_manifest.py",
+     "safebox_state.py",
+diff --git a/src/trader_dash/server.py b/src/trader_dash/server.py
+index 03a2f486a8292b75684ad55da91c8630991c9ed3..538701f1870767b7243bb6f067e8c50a18929fa3 100644
+--- a/src/trader_dash/server.py
++++ b/src/trader_dash/server.py
+@@ -8,6 +8,7 @@ opens no provider/credential store, trusts no proxy headers and exposes no plain
+ from __future__ import annotations
+ 
+ import argparse
++import fcntl
+ import os
+ import ssl
+ import stat
+@@ -223,9 +224,92 @@ def _tls_context(directory: Path) -> ssl.SSLContext:
+     return context
+ 
+ 
+-def build_server(settings: ServerSettings, application: ASGIApp) -> uvicorn.Server:
++_TLS_INPUT_FD: Final = 7
++_TLS_INPUT_MODE: Final = 0o400
++_TLS_SEALS: Final = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
++_TLS_CHUNK: Final = 8192
++
++
++def _inherited_tls_context() -> ssl.SSLContext:
++    """Consume Root's actual inherited leaf-only FD7 at native1002.
++
++    Root's persistent0600 key and CA-private material are never opened here.
++    Inherited read capability does not imply permission to reopen its Root inode
++    through /proc. Only an anonymous private1002 staging FD bridges stdlibSSL's
++    pathname ABI; it and7 retire before the server can listen.
++    """
++    owned: list[int] = [_TLS_INPUT_FD]
++    material = bytearray()
++    primary: BaseException | None = None
++    try:
++        _require(
++            condition=os.getresuid() == (_PORTAL_UID,) * 3 and os.getresgid() == (_PORTAL_UID,) * 3
++        )
++        info = os.fstat(_TLS_INPUT_FD)
++        flags = fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GETFL)
++        _require(
++            condition=(
++                stat.S_ISREG(info.st_mode)
++                and info.st_uid == 0
++                and info.st_gid == 0
++                and stat.S_IMODE(info.st_mode) == _TLS_INPUT_MODE
++                and info.st_nlink == 0
++                and 0 < info.st_size <= _MAX_FILE_BYTES
++                and flags & os.O_ACCMODE == os.O_RDONLY
++                and not flags & os.O_PATH
++                and fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GET_SEALS) == _TLS_SEALS
++            )
++        )
++        identity = _identity(info)
++        while len(material) < info.st_size:
++            part = os.pread(
++                _TLS_INPUT_FD, min(_TLS_CHUNK, info.st_size - len(material)), len(material)
++            )
++            _require(condition=bool(part))
++            material.extend(part)
++            part = b""
++        _require(condition=_identity(os.fstat(_TLS_INPUT_FD)) == identity)
++        staging = os.memfd_create("portal-leaf-tls", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
++        owned.append(staging)
++        view = memoryview(material)
++        try:
++            while view:
++                written = os.write(staging, view)
++                _require(condition=written > 0)
++                view = view[written:]
++        finally:
++            view.release()
++        os.fchmod(staging, 0o400)
++        fcntl.fcntl(staging, fcntl.F_ADD_SEALS, _TLS_SEALS)
++        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
++        context.minimum_version = ssl.TLSVersion.TLSv1_2
++        context.options |= ssl.OP_NO_COMPRESSION
++        context.load_cert_chain(f"/proc/self/fd/{staging}")
++    except BaseException as error:
++        primary = error
++        raise
++    else:
++        return context
++    finally:
++        material[:] = bytes(len(material))
++        cleanup: BaseException | None = None
++        for descriptor in reversed(owned):
++            try:
++                os.close(descriptor)
++            except BaseException as error:  # noqa: BLE001 -- Attempt every actual owned FD, retaining primary.
++                if cleanup is None:
++                    cleanup = error
++        if cleanup is not None:
++            if primary is not None:
++                raise primary from cleanup
++            raise cleanup
++
++
++def build_server(
++    settings: ServerSettings, application: ASGIApp, *, tls_context: ssl.SSLContext | None = None
++) -> uvicorn.Server:
+     """Compose the real listener around the explicit concrete ASGI resource owner."""
+-    context = _tls_context(settings.tls_directory)
++    context = _tls_context(settings.tls_directory) if tls_context is None else tls_context
+ 
+     def selected_context(
+         _config: uvicorn.Config, _default: Callable[[], ssl.SSLContext]
+@@ -271,8 +355,9 @@ def main(arguments: Sequence[str]) -> int:
+             and os.getresgid() == (_PORTAL_UID,) * 3
+         )
+         settings = read_settings(options.bootstrap)
++        context = _inherited_tls_context()
+         application = create_app(settings.core_path, settings.request_policy())
+-        build_server(settings, application).run()
++        build_server(settings, application, tls_context=context).run()
+     except (OSError, ValueError):
+         return 78
+     return 0
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index a5c8db1212dfc783252eb52f73976948a171d25b..fd0b0d5caf3f6ee7ed5cfc38b2c12f500b73b519 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -472,7 +472,7 @@ sha256 = "f1afbe48ec06804b55d2543735344e2c19d3a6743880743c71e22db161fc21bc"
+ [[file]]
+ path = "src/trader_safebox/mail/data/templates.toml"
+ kind = "FILE"
+-sha256 = "74476baa0797da59d6526cb2e36397345bf419722f246f15730497693c55799b"
++sha256 = "018dbeaa7f036d89fed455f5c55a4b96e4231cc02a718a1ee88fc00888b9b50b"
+ 
+ 
+ [[file]]
+@@ -1096,7 +1096,7 @@ sha256 = "c58fca2c25f6fb309256b053f7c4008c1b0073b73a91c65f7313977d41ae1176"
+ [[file]]
+ path = "src/trader_safebox/sbx.py"
+ kind = "FILE"
+-sha256 = "f9880791b04a221b21c9036bcff263febc5772f9996b85663a7d5b9be6eb1b93"
++sha256 = "85992a0d779551641110763ce6424e5deac5dce70238348a52bc21ac15390686"
+ 
+ 
+ [[file]]
+@@ -1240,7 +1240,7 @@ sha256 = "24776bb94714205c04855c3f07f0dd504b8753c7ec6c8ff79a0a0a793877b9ed"
+ [[file]]
+ path = "src/trader_safebox/gate/portal.py"
+ kind = "FILE"
+-sha256 = "a16112056f6442991b7bf683a74411e3b74d62bd6f1ed224c0e52d432a051edf"
++sha256 = "563fba29232bfbfd7a3a88f4869d1f494c5d4326f4850d9df2261c8d19d5ddf0"
+ 
+ 
+ [[file]]
+@@ -2072,7 +2072,7 @@ sha256 = "aa91f6f06b016937478018d0b2c7c5b79b234549c0c6e49d0edf9e8e1fd764b9"
+ [[file]]
+ path = "src/trader_safebox/vault/tls_ca.py"
+ kind = "FILE"
+-sha256 = "db308a544ccf408bd29329c8e5c914f48761d9cd6ece33b3a13ef430852be0dd"
++sha256 = "751bb4818b554964a0f019abde7193bfb34336be86f437ee14c6e003b2d77e47"
+ 
+ [[file]]
+ path = "src/trader_safebox/vault/tls_owner.py"
+diff --git a/src/trader_safebox/gate/portal.py b/src/trader_safebox/gate/portal.py
+index 6e0eea11d7f973a6d94a880f60e13b4649591d08..7804d233d2635df23a6471a3b007782bb1f4a811 100644
+--- a/src/trader_safebox/gate/portal.py
++++ b/src/trader_safebox/gate/portal.py
+@@ -18,7 +18,8 @@ import datetime
+ import hashlib
+ import ipaddress
+ import secrets
+-from collections.abc import Mapping
++import threading
++from collections.abc import Callable, Mapping
+ from dataclasses import dataclass
+ from typing import TYPE_CHECKING, Final
+ 
+@@ -30,6 +31,8 @@ if TYPE_CHECKING:
+     from cryptography import x509
+     from cryptography.hazmat.primitives.asymmetric import ec
+ 
++    from trader_safebox.mail.queue import Outbox
++
+ PORTAL_CN: Final = "trader-portal"
+ PORTAL_IP: Final = ipaddress.IPv4Address("172.31.0.2")
+ VALIDITY: Final = datetime.timedelta(days=365)
+@@ -45,6 +48,10 @@ class PortalLeafError(ValueError):
+     """A fixed refusal of a CSR or of the issuance rate; it never echoes the CSR."""
+ 
+ 
++class PortalCaUnavailableError(PortalLeafError):
++    """The existing in-vault CA cannot issue; never initialize or repair it here."""
++
++
+ @dataclass(frozen=True, slots=True)
+ class PortalCa:
+     """The name-constrained CA (4.8 trust store): its signing key and certificate."""
+@@ -130,10 +137,27 @@ def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
+ class PortalLeaf:
+     """The tls.portal_leaf handler (root only by the matrix) and the notAfter watch."""
+ 
+-    def __init__(self, ca: PortalCa, ledger: Ledger, clock: Clock) -> None:
+-        self._ca = ca
++    def __init__(
++        self,
++        ca: PortalCa | None,
++        ledger: Ledger,
++        clock: Clock,
++        *,
++        issuer: Callable[[str, int], Leaf] | None = None,
++        outbox: "Outbox | None" = None,
++        public_ca: Callable[[], Mapping[str, str]] | None = None,
++    ) -> None:
++        if (ca is None) == (issuer is None):
++            raise ValueError("exactly one portal issuer is required")
++        if ca is not None:
++            self._issue: Callable[[str, int], Leaf] = lambda csr, now: build_leaf(csr, ca, now)
++        elif issuer is not None:
++            self._issue = issuer
+         self._ledger = ledger
++        self._outbox = outbox
++        self._public_ca = public_ca
+         self._clock = clock
++        self._issuance = threading.Lock()
+ 
+     def _last_issue(self) -> tuple[int, int] | None:
+         rows = self._ledger.rows(LedgerKind.PORTAL_LEAF)
+@@ -147,24 +171,81 @@ class PortalLeaf:
+         self, lease: AcceptedConnection, payload: Mapping[str, object]
+     ) -> Mapping[str, object] | None:
+         del lease
++        with self._issuance:
++            if payload == {"operation": "public_ca"}:
++                if self._public_ca is None:
++                    return {"refused": "CA"}
++                try:
++                    return self._public_ca()
++                except PortalCaUnavailableError:
++                    return {"refused": "CA"}
++            return self._issue_once(payload)
++
++    def _issue_once(self, payload: Mapping[str, object]) -> Mapping[str, object] | None:
+         csr = payload.get("csr_pem")
+-        if set(payload) != {"csr_pem"} or type(csr) is not str:
++        if (
++            set(payload) != {"csr_pem"}
++            or type(csr) is not str
++            or not csr.isascii()
++            or not 0 < len(csr) <= CSR_MAX_BYTES
++        ):
+             return None
++        csr_sha256 = hashlib.sha256(csr.encode("ascii")).hexdigest()
+         now = self._clock.now_utc_ns()
+-        last = self._last_issue()
+-        if last is not None and now - last[0] < ISSUE_EVERY_NS:
+-            return {"refused": "RATE"}
++        rows = self._ledger.rows(LedgerKind.PORTAL_LEAF)
++        if rows and now - rows[-1][0] < ISSUE_EVERY_NS:
++            return self._recover(rows[-1][1], csr_sha256) or {"refused": "RATE"}
+         try:
+-            leaf = build_leaf(csr, self._ca, now)
++            ca = {} if self._public_ca is None else self._public_ca()
++            leaf = self._issue(csr, now)
++        except PortalCaUnavailableError:
++            return {"refused": "CA"}
+         except PortalLeafError:
+             return {"refused": "CSR"}
+-        self._ledger.record(
+-            LedgerKind.PORTAL_LEAF, {"sha256": leaf.sha256, "not_after_ns": leaf.not_after_ns}
+-        )
+-        return {"leaf_pem": leaf.pem, "sha256": leaf.sha256}
++        with self._ledger.atomic() as tx:
++            tx.record(
++                LedgerKind.PORTAL_LEAF,
++                {
++                    "sha256": leaf.sha256,
++                    "not_after_ns": leaf.not_after_ns,
++                    "csr_sha256": csr_sha256,
++                    "leaf_pem": leaf.pem,
++                    **ca,
++                },
++            )
++            if self._outbox is not None:
++                self._outbox.queue(
++                    tx,
++                    "RECEIPT_PORTAL_LEAF",
++                    {
++                        "sha256": leaf.sha256,
++                        "not_after_ns": leaf.not_after_ns,
++                    },
++                )
++        return {"leaf_pem": leaf.pem, "sha256": leaf.sha256, **ca}
++
++    def _recover(
++        self, previous: Mapping[str, object], csr_sha256: str
++    ) -> Mapping[str, object] | None:
++        if (
++            previous.get("csr_sha256") != csr_sha256
++            or type(previous.get("leaf_pem")) is not str
++            or type(previous.get("sha256")) is not str
++        ):
++            return None
++        reply = {"leaf_pem": previous["leaf_pem"], "sha256": previous["sha256"]}
++        if self._public_ca is not None:
++            if not (type(previous.get("ca_pem")) is str and type(previous.get("ca_sha256")) is str):
++                return None
++            reply.update(ca_pem=previous["ca_pem"], ca_sha256=previous["ca_sha256"])
++        return reply
+ 
+     def due(self) -> bool:
+         """Record PORTAL_LEAF_DUE (URGENT) once when no request came by notAfter - 21 days."""
++        with self._issuance:
++            return self._due()
++
++    def _due(self) -> bool:
+         last = self._last_issue()
+         if last is None:
+             return False
+@@ -174,5 +255,8 @@ class PortalLeaf:
+         for _when, fields in self._ledger.rows(LedgerKind.PORTAL_LEAF_DUE):
+             if fields.get("not_after_ns") == not_after:
+                 return True
+-        self._ledger.record(LedgerKind.PORTAL_LEAF_DUE, {"not_after_ns": not_after})
++        with self._ledger.atomic() as tx:
++            tx.record(LedgerKind.PORTAL_LEAF_DUE, {"not_after_ns": not_after})
++            if self._outbox is not None:
++                self._outbox.queue(tx, "PORTAL_LEAF_DUE", {"not_after_ns": not_after})
+         return True
+diff --git a/src/trader_safebox/mail/data/templates.toml b/src/trader_safebox/mail/data/templates.toml
+index 840b67ff6d691fd5f18f080859cb64155f309732..2a88d2886528a2f5827c09d41843e3f3b92e285d 100644
+--- a/src/trader_safebox/mail/data/templates.toml
++++ b/src/trader_safebox/mail/data/templates.toml
+@@ -200,3 +200,22 @@ lines = ["ملخص الأسبوع."]
+ link = ""
+ condition = []
+ fields = { proposals = "INT", deployed = "INT", rollbacks = "INT", summary = "AI_TEXT" }
++
++
++[template.RECEIPT_PORTAL_LEAF]
++source = "SBOX"
++urgent = false
++subject = "[الصندوق الآمن] إيصال شهادة البوابة"
++lines = ["أصدر الصندوق الآمن شهادة البوابة المرفقة بصمتها وموعد انتهائها."]
++link = ""
++condition = []
++fields = { sha256 = "SHA256", not_after_ns = "UTC_NS" }
++
++[template.PORTAL_LEAF_DUE]
++source = "SBOX"
++urgent = true
++subject = "[الصندوق الآمن] عاجل: تجديد شهادة البوابة"
++lines = ["لم تُجدّد شهادة البوابة وبقي على انتهائها ٢١ يوماً أو أقل."]
++link = ""
++condition = ["not_after_ns"]
++fields = { not_after_ns = "UTC_NS" }
+diff --git a/src/trader_safebox/sbx.py b/src/trader_safebox/sbx.py
+index 8a221b42940083a9bc6ff6d62565addc97193451..ae2c016e642ad12878ac6b0f2385fdb733067840 100644
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -66,7 +66,7 @@ from trader_safebox.gate.http import Origins
+ from trader_safebox.gate.journal import BOOT_ID, Journal
+ from trader_safebox.gate.peerauth import PEER_AUTH, PinTable, load_pins
+ from trader_safebox.gate.peers import socket_policy
+-from trader_safebox.gate.portal import PortalCa, PortalLeaf
++from trader_safebox.gate.portal import Leaf, PortalCa, PortalLeaf
+ from trader_safebox.gate.relay import Relay, VerbHandler, serve_sbox
+ from trader_safebox.gate.rootsock import (
+     ATTEST_SOCKET,
+@@ -136,6 +136,7 @@ from trader_safebox.vault.clock import Clock, SystemClock
+ from trader_safebox.vault.import_legacy import ImportOwner
+ from trader_safebox.vault.init_owner import BoundState, InitOwner
+ from trader_safebox.vault.keys import KeyManager
++from trader_safebox.vault.tls_ca import TlsCa
+ from trader_safebox.vault.tls_owner import TlsInitOwner
+ from trader_safebox.wire import CeilingView, PermissionState, Venue
+ 
+@@ -228,6 +229,8 @@ class Seams:
+     context: TlsContext | None = None
+     move_guard: MoveGuard = field(default_factory=MoveGuard)
+     portal_ca: PortalCa | None = None
++    portal_issuer: Callable[[str, int], Leaf] | None = None
++    portal_public_ca: Callable[[], Mapping[str, str]] | None = None
+     attest_handlers: Mapping[str, TableHandler] = field(default_factory=dict)
+     pass_freeze: Callable[[], None] = lambda: None
+     """si.freeze's hand-off to sbgk over gk.sock (the gatekeeper's task)."""
+@@ -387,8 +390,15 @@ def _verbs(  # noqa: PLR0913 - every part explicit
+         "ceilings.get": CeilingsGet(consent),
+         "mail.send": MailSend(consent, ledger),
+     }
+-    if seams.portal_ca is not None:
+-        table["tls.portal_leaf"] = PortalLeaf(seams.portal_ca, ledger, clock)
++    if seams.portal_ca is not None or seams.portal_issuer is not None:
++        table["tls.portal_leaf"] = PortalLeaf(
++            seams.portal_ca,
++            ledger,
++            clock,
++            issuer=seams.portal_issuer,
++            outbox=consent.outbox,
++            public_ca=seams.portal_public_ca,
++        )
+     return table
+ 
+ 
+@@ -861,6 +871,9 @@ def _run(  # noqa: PLR0913 -- Existing owners plus the same run actual start-sel
+                 ticks += 1
+                 if ticks % STATUS_EVERY_TICKS == 0:
+                     _write_status(layout, word(), clock)
++                    portal = verbs.get("tls.portal_leaf")
++                    if isinstance(portal, PortalLeaf):
++                        portal.due()
+                     _consent_tick(consent, shell, mailer)
+         finally:
+             for listener in reversed(started):
+@@ -1016,9 +1029,12 @@ def bootstrap_bound(bound: BoundState, *, tls_owner: TlsInitOwner | None = None)
+     if type(bound) is not BoundState:
+         return 78
+     clock = SystemClock()
++    tls = TlsCa(bound.vault, clock)
+     seams = replace(
+         production_seams(),
+         keys=VaultKeys(KeyManager(bound.vault, clock)),
++        portal_issuer=tls.issue_portal_leaf,
++        portal_public_ca=tls.public_certificate,
+         bound_state=bound,
+         tls_owner=tls_owner,
+         held_pins=bound.table,
+diff --git a/src/trader_safebox/vault/tls_ca.py b/src/trader_safebox/vault/tls_ca.py
+index 8c72be2507fe18941cbcbe37543396411f8d95ae..f332abbee5ac69f429233f049ddbd1c637f9e767 100644
+--- a/src/trader_safebox/vault/tls_ca.py
++++ b/src/trader_safebox/vault/tls_ca.py
+@@ -29,6 +29,7 @@ if TYPE_CHECKING:
+     from cryptography import x509
+     from cryptography.hazmat.primitives.asymmetric import ec
+ 
++    from trader_safebox.gate.portal import Leaf
+     from trader_safebox.vault.clock import Clock
+     from trader_safebox.vault.filevault import FileVault
+ 
+@@ -105,6 +106,14 @@ class TlsCertificates:
+     created: bool
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class CaCertificateInfo:
++    """Validated public policy facts, never transport or trust authority."""
++
++    ca_sha256: str
++    not_after_ns: int
++
++
+ @dataclass(frozen=True, slots=True)
+ class CertificateInfo:
+     """Verified public response facts for Root's no-overwrite publication boundary."""
+@@ -309,7 +318,16 @@ def _not_number(_text: str) -> NoReturn:
+     raise TlsCaError(_REFUSED)
+ 
+ 
+-def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int, str]:
++@dataclass(frozen=True, slots=True)
++class _PublicRecord:
++    state_id: str
++    intent_sha256: str
++    csr_sha256: str
++    created_utc_ns: int
++    leaf_pem: str
++
++
++def _public_record(raw: bytes) -> _PublicRecord:
+     try:
+         value: object = json.loads(
+             raw.decode("ascii"),
+@@ -321,9 +339,13 @@ def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int,
+             not isinstance(value, dict)
+             or set(value) != _RECORD_FIELDS
+             or value["format"] != _RECORD_FORMAT
+-            or value["state_id"] != request.state_id
+-            or value["intent_sha256"] != request.intent_sha256
+-            or value["csr_sha256"] != csr_sha256
++            or type(value["state_id"]) is not str
++            or _STATE_ID.fullmatch(value["state_id"]) is None
++            or value["state_id"] == "0" * 32
++            or type(value["intent_sha256"]) is not str
++            or _SHA256.fullmatch(value["intent_sha256"]) is None
++            or type(value["csr_sha256"]) is not str
++            or _SHA256.fullmatch(value["csr_sha256"]) is None
+             or type(value["created_utc_ns"]) is not int
+             or not 0 <= value["created_utc_ns"] <= _MAX_UTC_NS
+             or type(value["leaf_pem"]) is not str
+@@ -331,10 +353,27 @@ def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int,
+             or not 0 < len(value["leaf_pem"]) <= CERTIFICATE_MAX_BYTES
+             or _canonical(cast("dict[str, str | int]", value)) != raw
+         ):
+-            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- External stored input has one fixed refusal.
+-    except Exception:  # noqa: BLE001 -- Authenticated record bytes still require a strict schema.
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Closed authenticated DATA schema.
++    except Exception:  # noqa: BLE001 -- Never expose stored DATA or backend text.
+         raise TlsCaError(_REFUSED) from None
+-    return value["created_utc_ns"], value["leaf_pem"]
++    return _PublicRecord(
++        value["state_id"],
++        value["intent_sha256"],
++        value["csr_sha256"],
++        value["created_utc_ns"],
++        value["leaf_pem"],
++    )
++
++
++def _record(raw: bytes, request: TlsInitRequest, csr_sha256: str) -> tuple[int, str]:
++    value = _public_record(raw)
++    if (
++        value.state_id != request.state_id
++        or value.intent_sha256 != request.intent_sha256
++        or value.csr_sha256 != csr_sha256
++    ):
++        raise TlsCaError(_REFUSED)
++    return value.created_utc_ns, value.leaf_pem
+ 
+ 
+ def _pem(secret: Secret, limit: int) -> str:
+@@ -484,6 +523,40 @@ def validate_public_certificates(
+         raise TlsCaError(_REFUSED) from None
+ 
+ 
++def validate_public_ca(ca_pem: str, now_ns: int) -> CaCertificateInfo:
++    """Validate public CA policy; transport authentication is independent native IO.
++
++    This does not install or grant trust. Root uses it only after the original
++    image-pinned native1010 channel authenticated, before leaf-key/CSR effects.
++    """
++    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415 -- Public operation boundary.
++    from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Public operation boundary.
++    from cryptography.hazmat.primitives.serialization import Encoding  # noqa: PLC0415 -- Public operation boundary.
++
++    try:
++        ca = _parse_certificate(ca_pem)
++        public = ca.public_key()
++        if type(now_ns) is not int or not 0 <= now_ns <= _MAX_UTC_NS:
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Bound actual clock DATA before conversion.
++        now = datetime.datetime.fromtimestamp(now_ns // _NS_PER_S, tz=datetime.UTC)
++        if (
++            not isinstance(public, ec.EllipticCurvePublicKey)
++            or not isinstance(public.curve, ec.SECP256R1)
++            or ca.subject != _subject(CA_COMMON_NAME)
++            or ca.issuer != ca.subject
++            or not isinstance(ca.signature_hash_algorithm, hashes.SHA256)
++            or ca.not_valid_after_utc != _twenty_years(ca.not_valid_before_utc)
++            or not ca.not_valid_before_utc <= now < ca.not_valid_after_utc
++        ):
++            raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Same fixed existing SI9 public CA policy.
++        _profile(ca, _ca_profile())
++        public.verify(ca.signature, ca.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
++        digest = hashlib.sha256(ca.public_bytes(Encoding.DER)).hexdigest()
++    except Exception:  # noqa: BLE001 -- No foreign public input/backend details escape.
++        raise TlsCaError(_REFUSED) from None
++    return CaCertificateInfo(digest, int(ca.not_valid_after_utc.timestamp()) * _NS_PER_S)
++
++
+ class TlsCa:
+     """Opaque vault-owned CA; explicit initialization returns only public certificates."""
+ 
+@@ -553,6 +626,118 @@ class TlsCa:
+             created,
+         )
+ 
++    def issue_portal_leaf(self, csr_pem: str, now_ns: int) -> Leaf:
++        """Use the already initialized CA inside its vault owner; return only a leaf.
++
++        The native bound bootstrap composes this method into the original root-only
++        PortalLeaf handler. No initializer, CA export, private holder, publication,
++        approval, state write or clock/deadline authority is introduced here.
++        """
++        from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Explicit operation only.
++        from cryptography.hazmat.primitives.serialization import load_der_private_key  # noqa: PLC0415 -- Explicit operation only.
++
++        from trader_safebox.gate.portal import (  # noqa: PLC0415 -- Preserve the original CSR/profile builder.
++            PortalCa,
++            PortalCaUnavailableError,
++            _csr_key,
++            build_leaf,
++        )
++
++        # Reject a foreign public CSR before opening any private material.
++        _csr_key(csr_pem)
++        key = None
++        signer = None
++        try:
++            if type(now_ns) is not int or not 0 <= now_ns <= _MAX_UTC_NS:
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Original handler supplies its captured clock DATA.
++            now = datetime.datetime.fromtimestamp(now_ns // _NS_PER_S, tz=datetime.UTC)
++            generation = self._vault.generation()
++            binding = read_binding(self._vault)
++            if binding is None or not all(self._vault.exists(name) for name in ENTRIES):
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Never create missing CA material at ordinary start.
++            with self._vault.fetch(PUBLIC_RECORD_ENTRY) as held_record:
++                if not 0 < held_record.byte_length <= RECORD_MAX_BYTES:
++                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Keep the Secret context through refusal.
++                with held_record.view() as value:
++                    record = _public_record(bytes(value))
++            if record.state_id != binding.state_id:
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Reuse only this authenticated bound state.
++            with self._vault.fetch(CA_CERTIFICATE_ENTRY) as certificate:
++                ca = _parse_certificate(_pem(certificate, CERTIFICATE_MAX_BYTES))
++            old_leaf = _parse_certificate(record.leaf_pem)
++            old_public = old_leaf.public_key()
++            if not isinstance(old_public, ec.EllipticCurvePublicKey):
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- The stored SI9 profile remains fixed.
++            created = datetime.datetime.fromtimestamp(
++                record.created_utc_ns // _NS_PER_S, tz=datetime.UTC
++            )
++            with self._vault.fetch(CA_PRIVATE_ENTRY) as private:
++                # Check the original complete profile at its actual issuance time.
++                # sbweb leaf expiry is not a new authority to recreate the CA.
++                _verify(ca, old_leaf, private, old_public, record.created_utc_ns, created)
++                if (
++                    not ca.not_valid_before_utc <= now < ca.not_valid_after_utc
++                    or now - BACKDATE + LEAF_VALIDITY > ca.not_valid_after_utc
++                    or self._vault.generation() != generation
++                ):
++                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Read one authenticated CA generation.
++                with private.view() as value:
++                    key = load_der_private_key(value, password=None)
++                if not isinstance(key, ec.EllipticCurvePrivateKey):
++                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Never export a backend private holder.
++                signer = PortalCa(key, ca)
++                leaf = build_leaf(csr_pem, signer, now_ns)
++                if self._vault.generation() != generation:
++                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Recheck after signing, before returning public output.
++        except Exception:  # noqa: BLE001 -- No private/backend context crosses this operation.
++            raise PortalCaUnavailableError("TLS_CA_UNAVAILABLE") from None
++        else:
++            return leaf
++        finally:
++            signer = None
++            key = None
++
++    def public_certificate(self) -> dict[str, str]:
++        """Read the existing complete authenticated CA, without issuance or writes.
++
++        The same original root-only PortalLeaf verb exposes this public response.
++        A caller never supplies the CA, a private signer, initialization or trust.
++        """
++        from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Public read boundary.
++
++        from trader_safebox.gate.portal import PortalCaUnavailableError  # noqa: PLC0415 -- Fixed secret-free handler refusal.
++
++        try:
++            now_ns, _now_value = _now(self._clock)
++            generation = self._vault.generation()
++            binding = read_binding(self._vault)
++            if binding is None or not all(self._vault.exists(name) for name in ENTRIES):
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Missing never initializes.
++            with self._vault.fetch(PUBLIC_RECORD_ENTRY) as held:
++                if not 0 < held.byte_length <= RECORD_MAX_BYTES:
++                    raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Every private handle still retires.
++                with held.view() as value:
++                    record = _public_record(bytes(value))
++            if record.state_id != binding.state_id:
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Existing native bound state only.
++            with self._vault.fetch(CA_CERTIFICATE_ENTRY) as certificate:
++                pem = _pem(certificate, CERTIFICATE_MAX_BYTES)
++            info = validate_public_ca(pem, now_ns)
++            ca, leaf = _parse_certificate(pem), _parse_certificate(record.leaf_pem)
++            public = leaf.public_key()
++            if not isinstance(public, ec.EllipticCurvePublicKey):
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Preserve the stored original initialization profile.
++            created = datetime.datetime.fromtimestamp(
++                record.created_utc_ns // _NS_PER_S, tz=datetime.UTC
++            )
++            with self._vault.fetch(CA_PRIVATE_ENTRY) as private:
++                _verify(ca, leaf, private, public, record.created_utc_ns, created)
++            if self._vault.generation() != generation:
++                raise TlsCaError(_REFUSED)  # noqa: TRY301 -- One authenticated complete generation.
++        except Exception:  # noqa: BLE001 -- No private holder/bytes/backend context escape.
++            raise PortalCaUnavailableError("TLS_CA_UNAVAILABLE") from None
++        return {"ca_pem": pem, "ca_sha256": info.ca_sha256}
++
+     def initialize(self, request: TlsInitRequest) -> TlsCertificates:
+         """Missing-all creates once; complete-identical resumes; every partial/difference refuses.
+ 
+diff --git a/tests/unit/dash/test_server_inherited_tls.py b/tests/unit/dash/test_server_inherited_tls.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..871c09ca4f118162b719d39c735c52ac33b194ff
+--- /dev/null
++++ b/tests/unit/dash/test_server_inherited_tls.py
+@@ -0,0 +1,244 @@
++"""Native-required Linux UID1002/FD/SSL controls on synthetic TLS DATA only.
++
++Only the official fixed native Root graph calls run_native_fd7_controls. These
++are not collected/passed/skipped as ordinary x86 UID1000 pytest cases. The parent
++is the existing Root broker; production default CA integration is a separate gate.
++"""
++
++from __future__ import annotations
++
++import fcntl
++import json
++import os
++import selectors
++import signal
++import socket
++import ssl
++import subprocess
++import sys
++from contextlib import contextmanager
++from pathlib import Path
++from typing import TYPE_CHECKING
++
++from deploy.router import supervisor as kernel
++
++from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++
++if TYPE_CHECKING:
++    from collections.abc import Iterator
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++SEALS = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
++SCRIPT = r"""
++import fcntl, json, os, socket, ssl, sys
++# Original fixed native graph dependency export. -I never inherits parent paths.
++sys.path[:0] = [
++    "/run/trader-trade-portal-control/packages",
++    "/run/trader-trade-portal-control/source/src",
++    "/run/trader-trade-portal-control/source",
++]
++from trader_dash import server
++source, mode = int(sys.argv[1]), sys.argv[2]
++os.dup2(source, 7)
++if source != 7:
++    os.close(source)
++assert os.getresuid() == (1002, 1002, 1002)
++assert os.getresgid() == (1002, 1002, 1002)
++assert os.getgroups() == [1004]
++with open("/proc/self/status", encoding="ascii") as metadata:
++    status = dict(line.split(":", 1) for line in metadata if ":" in line)
++assert status["NoNewPrivs"].strip() == "1"
++assert int(status["CapEff"].strip(), 16) == 0
++assert int(status["CapPrm"].strip(), 16) == 0
++assert int(status["CapBnd"].strip(), 16) == 0
++def held_fds():
++    found = set()
++    for value in os.listdir("/proc/self/fd"):
++        number = int(value)
++        try:
++            os.fstat(number)
++        except OSError:
++            continue
++        found.add(number)
++    return found
++before = held_fds()
++assert before == {0, 1, 2, 7}
++assert os.pread(7, 1, 0) == b"-"
++if mode == "healthy":
++    try:
++        with open(sys.argv[3], "rb"):
++            raise AssertionError("persistent Root key became path-readable")
++    except PermissionError:
++        pass
++    try:
++        ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain("/proc/self/fd/7")
++        raise AssertionError("Root0400 procfd reopen unexpectedly succeeded")
++    except PermissionError:
++        pass
++    context = server._inherited_tls_context()
++else:
++    try:
++        server._inherited_tls_context()
++        raise AssertionError("invalid inherited TLS was accepted")
++    except (OSError, ValueError):
++        pass
++try:
++    os.fstat(7)
++    raise AssertionError("inherited7 leaked after TLS boundary")
++except OSError:
++    pass
++assert held_fds() == before - {7}
++if mode != "healthy":
++    print("HELD", flush=True)
++    raise SystemExit(0)
++listener = socket.socket()
++listener.settimeout(float(sys.argv[4]))
++listener.bind(("127.0.0.1", 0))
++listener.listen(1)
++print(json.dumps({"port": listener.getsockname()[1], "uid": os.getuid()}), flush=True)
++try:
++    raw, _ = listener.accept()
++    with raw, context.wrap_socket(raw, server_side=True) as channel:
++        channel.settimeout(float(sys.argv[4]))
++        assert channel.recv(2) == b"ok"
++        channel.sendall(b"yes")
++finally:
++    listener.close()
++"""
++
++
++@contextmanager
++def bundle(material: bytes, *, sealed: bool = True, readonly: bool = True) -> Iterator[int]:
++    assert os.geteuid() == 0
++    writer = os.memfd_create("synthetic-Root-portal-leaf", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
++    reader: int | None = None
++    try:
++        view = memoryview(material)
++        try:
++            while view:
++                count = os.write(writer, view)
++                assert count > 0
++                view = view[count:]
++        finally:
++            view.release()
++        os.fchmod(writer, 0o400)
++        if sealed:
++            fcntl.fcntl(writer, fcntl.F_ADD_SEALS, SEALS)
++        if readonly:
++            reader = os.open(f"/proc/self/fd/{writer}", os.O_RDONLY | os.O_CLOEXEC)
++        yield writer if reader is None else reader
++    finally:
++        try:
++            if reader is not None:
++                os.close(reader)
++        finally:
++            os.close(writer)
++
++
++def command(descriptor: int, mode: str, key_path: Path) -> list[str]:
++    spec = kernel.ServiceSpec(
++        "portal",
++        (
++            sys.executable,
++            "-I",
++            "-B",
++            "-c",
++            SCRIPT,
++            str(descriptor),
++            mode,
++            str(key_path),
++            str(WAIT_S),
++        ),
++        Path("/"),
++        (1004,),
++    )
++    return list(spec.command())
++
++
++def native_uid1002_tls(
++    tmp_path: Path,
++) -> None:
++    tls = make_server_certificate(tmp_path, "portal", make_ca(tmp_path, "portal"), loopback_names())
++    key = tmp_path / "Root-only-leaf.key"
++    key.write_bytes(tls.key_file.read_bytes())
++    key.chmod(0o600)
++    before = key.stat()
++    material = tls.cert_file.read_bytes() + key.read_bytes()
++    with bundle(material) as descriptor:
++        process = subprocess.Popen(
++            command(descriptor, "healthy", key),
++            pass_fds=(descriptor,),
++            stdout=subprocess.PIPE,
++            stderr=subprocess.PIPE,
++            stdin=subprocess.DEVNULL,
++            start_new_session=True,
++            cwd="/",
++        )
++        try:
++            assert process.stdout is not None
++            with selectors.DefaultSelector() as selection:
++                selection.register(process.stdout, selectors.EVENT_READ)
++                assert selection.select(WAIT_S)
++                facts = json.loads(process.stdout.readline())
++            assert facts["uid"] == 1002
++            client = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
++            client.load_verify_locations(cafile=tls.ca_file)
++            with (
++                socket.create_connection(("127.0.0.1", facts["port"]), timeout=WAIT_S) as raw,
++                client.wrap_socket(raw, server_hostname="127.0.0.1") as channel,
++            ):
++                channel.sendall(b"ok")
++                assert channel.recv(3) == b"yes"
++            process.communicate(timeout=WAIT_S)
++            assert process.returncode == 0
++        finally:
++            if process.poll() is None:
++                os.killpg(process.pid, signal.SIGKILL)
++            process.communicate(timeout=WAIT_S)
++    after = key.stat()
++    assert (before.st_ino, before.st_uid, before.st_mode, before.st_size) == (
++        after.st_ino,
++        after.st_uid,
++        after.st_mode,
++        after.st_size,
++    )
++
++
++def native_fd_refusal(tmp_path: Path, mode: str) -> None:
++    tls = make_server_certificate(tmp_path, "portal", make_ca(tmp_path, "portal"), loopback_names())
++    material = tls.cert_file.read_bytes() + tls.key_file.read_bytes()
++    if mode == "truncated":
++        material = material[:10]
++    with bundle(material, sealed=mode != "unsealed", readonly=mode != "write-open") as descriptor:
++        result = subprocess.run(
++            command(descriptor, "held", tmp_path / "absent"),
++            pass_fds=(descriptor,),
++            capture_output=True,
++            stdin=subprocess.DEVNULL,
++            timeout=WAIT_S,
++            start_new_session=True,
++            cwd="/",
++            check=False,
++        )
++    assert result.returncode == 0
++    assert result.stdout == b"HELD\n"
++
++
++def run_native_fd7_controls(directory: Path) -> dict[str, str | int]:
++    """Closed official Root-case API; never an arbitrary user/pytest escalation."""
++    if sys.platform != "linux" or os.getresuid() != (0, 0, 0):
++        raise RuntimeError("official native Root broker required")
++    healthy = directory / "healthy"
++    healthy.mkdir(mode=0o700)
++    native_uid1002_tls(healthy)
++    for mode in ("unsealed", "write-open", "truncated"):
++        target = directory / mode
++        target.mkdir(mode=0o700)
++        native_fd_refusal(target, mode)
++    return {
++        "profile": "OFFICIAL_NATIVE_ROOT_REQUIRED",
++        "cases": 4,
++        "Portal_uid": 1002,
++        "Root_uid": 0,
++    }
+diff --git a/tests/unit/deploy/test_brain_clock_daemon_relay.py b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+index 53561a7a09f17952e621d8f052cd99c2b140fd94..a1ab6607593b62b98f20fbffd69b24ff9f04f38b 100644
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -55,7 +55,7 @@ _PINS = {
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+     ),
+ }
+-_KERNEL_SHA = "da03a2552c1423131cc5c983b9c3965e68202e2d11a859edadaac2be51b1970d"
++_KERNEL_SHA = "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65"
+ _CLOCK_FIELDS = {
+     "helper_reply",
+     "helper_version",
+diff --git a/tests/unit/deploy/test_image_context.py b/tests/unit/deploy/test_image_context.py
+index 5e756fabd4af76d39124508f20c261e4ea89950f..921c561f3f09a9c465919fe505adb74a4530760e 100644
+--- a/tests/unit/deploy/test_image_context.py
++++ b/tests/unit/deploy/test_image_context.py
+@@ -240,6 +240,7 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
+         "brain_startup_coordinator.py",
+         "entrypoint.sh",
+         "health.sh",
++        "portal_tls.py",
+         "profile.sh",
+         "release_manifest.py",
+         "safebox_state.py",
+@@ -255,7 +256,7 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
+         "wrappers.sh",
+     }
+     assert set(build.ROUTER_FILES) == router
+-    assert len(router) == 30
++    assert len(router) == 31
+     assert set(output) == router | {
+         build.MANIFEST,
+         "safe-box-wheels/safebox.lock",
+@@ -969,6 +970,20 @@ def test_safebox_web_module_is_a_required_original_image_context_input(
+         build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+ 
+ 
++def test_portal_tls_owner_is_required_by_original_context_and_image(
++    synthetic: SyntheticData,
++) -> None:
++    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
++    name = "deploy/router/portal_tls.py"
++    assert output["portal_tls.py"] == synthetic.source[name]
++    source = dict(synthetic.source)
++    del source[name]
++    with pytest.raises(build.ContextError, match="missing"):
++        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
++    dockerfile = (PROJECT_ROOT / "deploy/router/Dockerfile").read_text(encoding="utf-8")
++    assert "COPY --chmod=0644 portal_tls.py safebox_state.py" in dockerfile
++
++
+ def test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace() -> None:
+     dockerfile = (PROJECT_ROOT / "deploy/router/Dockerfile").read_bytes()
+     assert build._image_version(dockerfile) == "0.2.1"
+diff --git a/tests/unit/deploy/test_portal_tls.py b/tests/unit/deploy/test_portal_tls.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f1241dde635859e99d186bfbccadda5d76230e2
+--- /dev/null
++++ b/tests/unit/deploy/test_portal_tls.py
+@@ -0,0 +1,944 @@
++"""Linux public PKI/FD/transport DATA controls, never a Root credential profile.
++
++Actual Root→1010 and Root→1002/default jobs remain official native obligations.
++All keys here belong to an isolated synthetic FileVault/leaf-key dataset.
++"""
++
++from __future__ import annotations
++
++# ruff: noqa: INP001 -- Existing deployment test namespace.
++import errno
++import hashlib
++import importlib.util
++import json
++import os
++import select
++import selectors
++import signal
++import socket
++import struct
++import subprocess
++import sys
++import threading
++from dataclasses import dataclass
++from pathlib import Path
++from typing import TYPE_CHECKING, cast
++
++import pytest
++from deploy.router import portal_tls as tls
++from deploy.router import supervisor as kernel
++from tests.safebox.vault.writer_support import ManualClock
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.safebox.test_tls_initialization import make_store, public_csr, request
++
++from trader_safebox.vault.tls_ca import TlsCa
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="real Linux filesystem/socket DATA")
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++NOW = 1_798_761_600_000_000_000
++
++
++@dataclass
++class ClockData:
++    mono: int = 1
++    wall: int = NOW
++
++    def mono_ns(self) -> int:
++        return self.mono
++
++    def wall_ns(self) -> int:
++        return self.wall
++
++
++def budget(clock: ClockData, cancelled: Callable[[], bool] = lambda: False) -> tls.Budget:
++    return tls.Budget(clock, clock.mono + WAIT_NS, cancelled)
++
++
++def test_actual_unprivileged_peer_is_not_native1010_without_any_request_bytes() -> None:
++    caller, peer = socket.socketpair()
++    try:
++        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_NATIVE_PEER"):
++            tls._peer(caller)
++        peer.settimeout(0)
++        with pytest.raises(BlockingIOError):
++            peer.recv(1)
++    finally:
++        caller.close()
++        peer.close()
++
++
++@pytest.mark.parametrize("stopped", [False, True])
++def test_expired_or_cancelled_roundtrip_sends_zero_bytes(stopped: bool) -> None:
++    clock = ClockData()
++    caller, peer = socket.socketpair()
++    try:
++        bound = budget(clock, lambda: stopped)
++        if not stopped:
++            clock.mono = bound.deadline_ns
++        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
++            tls.round_trip(caller, {"operation": "public_ca"}, bound)
++        peer.settimeout(0)
++        with pytest.raises(BlockingIOError):
++            peer.recv(1)
++    finally:
++        caller.close()
++        peer.close()
++
++
++def test_framing_has_one_absolute_budget_and_closed_reply() -> None:
++    clock = ClockData()
++    caller, peer = socket.socketpair()
++    failures: list[BaseException] = []
++
++    def respond() -> None:
++        try:
++            peer.settimeout(WAIT_S)
++            size = struct.unpack("!I", peer.recv(4))[0]
++            value = bytearray()
++            while len(value) < size:
++                value.extend(peer.recv(size - len(value)))
++            assert json.loads(value)["verb"] == "tls.portal_leaf"
++            reply = tls._canonical(
++                {"payload": {"refused": "CA"}, "v": 1, "verb": "tls.portal_leaf"}
++            )
++            peer.sendall(struct.pack("!I", len(reply)) + reply)
++        except BaseException as error:  # noqa: BLE001 -- Surface thread failure to the owning bounded test.
++            failures.append(error)
++
++    thread = threading.Thread(target=respond)
++    thread.start()
++    try:
++        assert tls.round_trip(caller, {"operation": "public_ca"}, budget(clock)) == {
++            "refused": "CA"
++        }
++    finally:
++        caller.close()
++        thread.join(WAIT_S)
++        peer.close()
++    assert not thread.is_alive()
++    assert failures == []
++
++
++def test_real_unexpected_rights_are_closed_before_frame_refusal(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    caller, peer = socket.socketpair()
++    owned = [os.memfd_create("synthetic-public-data") for _ in range(2)]
++    original_close = os.close
++    observed: list[int] = []
++
++    def close(descriptor: int) -> None:
++        observed.append(descriptor)
++        original_close(descriptor)
++
++    try:
++        peer.sendmsg([b"x"], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("2i", *owned))])
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "close", close)
++            with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_FRAME"):
++                tls._receive(caller, 1, budget(ClockData()))
++        assert len(observed) == 2
++        assert len(set(observed)) == 2
++        for descriptor in observed:
++            with pytest.raises(OSError, match="Bad file descriptor"):
++                os.fstat(descriptor)
++    finally:
++        caller.close()
++        peer.close()
++        for descriptor in owned:
++            original_close(descriptor)
++
++
++def test_real_public_ca_and_portal_response_bind_the_retained_local_p256_csr(
++    tmp_path: Path,
++) -> None:
++    clock = ClockData()
++    vault_clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", vault_clock)
++    ca = TlsCa(store.vault, vault_clock)
++    initialized = ca.initialize(request(public_csr()))
++    candidate = tmp_path / "candidate"
++    candidate.mkdir(mode=0o700)
++    directory = kernel.SafeDirectory(candidate, os.geteuid())
++    try:
++        private, csr = tls.key_and_csr(directory, budget(clock))
++        before = (candidate / "key.pem").stat()
++        assert tls.key_and_csr(directory, budget(clock)) == (private, csr)
++        after = (candidate / "key.pem").stat()
++        assert (before.st_ino, before.st_mode, before.st_size) == (
++            after.st_ino,
++            after.st_mode,
++            after.st_size,
++        )
++        leaf = ca.issue_portal_leaf(csr, NOW)
++        public = {
++            "leaf_pem": leaf.pem,
++            "sha256": leaf.sha256,
++            "ca_pem": initialized.ca_pem,
++            "ca_sha256": initialized.ca_sha256,
++        }
++        info = tls.validate_reply(public, csr, ca_pem=initialized.ca_pem, now_ns=NOW)
++        assert info.sha256 == leaf.sha256
++        assert info.not_after_ns == leaf.not_after_ns
++        changed = dict(public, sha256="0" * 64)
++        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_PUBLIC_REPLY"):
++            tls.validate_reply(changed, csr, ca_pem=initialized.ca_pem, now_ns=NOW)
++        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_PUBLIC_REPLY"):
++            tls.validate_reply(public, public_csr(), ca_pem=initialized.ca_pem, now_ns=NOW)
++    finally:
++        directory.close()
++
++
++def test_stop_before_root_local_publication_preserves_prior_file(tmp_path: Path) -> None:
++    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
++    try:
++        directory.write("current.json", b"prior-root-pointer-DATA")
++        before = (tmp_path / "current.json").stat()
++        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
++            tls._publish(
++                directory,
++                "current.json",
++                b"new-root-pointer-DATA",
++                mode=0o600,
++                budget=budget(ClockData(), lambda: True),
++            )
++        assert (tmp_path / "current.json").read_bytes() == b"prior-root-pointer-DATA"
++        assert (tmp_path / "current.json").stat().st_ino == before.st_ino
++        assert sorted(path.name for path in tmp_path.iterdir()) == ["current.json"]
++    finally:
++        directory.close()
++
++
++def test_root_write_close_uncertainty_preserves_primary_and_attempts_temporary_retirement(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
++    original_write = os.write
++    original_close = os.close
++    failure = OSError(errno.EIO, "synthetic source write uncertainty DATA")
++    close_failure = OSError(errno.EIO, "synthetic native close uncertainty DATA")
++    attempts: list[int] = []
++
++    def write(_descriptor: int, _value: object) -> int:
++        raise failure
++
++    def close(descriptor: int) -> None:
++        attempts.append(descriptor)
++        original_close(descriptor)
++        raise close_failure
++
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "write", write)
++            patch.setattr(os, "close", close)
++            with pytest.raises(OSError, match="source write uncertainty") as caught:
++                tls._publish(
++                    directory,
++                    "current.json",
++                    b"synthetic data",
++                    mode=0o600,
++                    budget=budget(ClockData()),
++                )
++        assert caught.value is failure
++        assert len(attempts) == 1
++        assert list(tmp_path.iterdir()) == []
++    finally:
++        assert os.write is original_write
++        directory.close()
++
++
++def test_default_unmeasured_root_owner_holds_without_file_network_or_fork_effects() -> None:
++    class MetadataSupervisor:
++        clock = ClockData()
++
++    class NoEffects:
++        def __getattr__(self, name: str) -> object:
++            raise AssertionError("unqualified Root policy caused effect: " + name)
++
++    owner = tls.Owner(
++        cast("tls.NativeKernel", NoEffects()), cast("kernel.Supervisor", MetadataSupervisor())
++    )
++    owner.tick(1, NOW, stopping=False)
++    assert not owner.qualified()
++    assert not owner.ready(NOW)
++    assert not owner.owns_job()
++    with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_NOT_READY"):
++        owner.lease()
++
++
++@pytest.mark.parametrize(
++    "raw",
++    [
++        b"{}",
++        b'{"format":"trader.portal-tls-generation.v1","generation":"../bad"}',
++        b'{"format":"trader.portal-tls-generation.v1","generation":"0","generation":"0"}',
++    ],
++)
++def test_foreign_or_noncanonical_generation_pointer_cannot_select_root_paths(raw: bytes) -> None:
++    with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_"):
++        tls.pointer(raw)
++
++
++def test_public_generation_pointer_roundtrip() -> None:
++    generation = hashlib.sha256(b"synthetic public generation DATA").hexdigest()[:32]
++    assert tls.pointer(tls.pointer_bytes(generation)) == generation
++    assert tls.pointer(None) is None
++
++
++def test_original_30day_renewal_boundary_does_not_supply_an_operation_budget() -> None:
++    info = tls.PairInfo("1" * 64, "2" * 64, NOW + tls.RENEW_BEFORE_NS)
++    assert not tls.renewal_due(info, NOW - 1)
++    assert tls.renewal_due(info, NOW)
++    assert tls.renewal_due(None, NOW)
++    assert tls.OPERATION_TIMEOUT_NS is None
++    assert tls.RETIREMENT_TIMEOUT_NS is None
++
++
++@pytest.mark.parametrize("cancel", [False, True])
++def test_original_native_job_group_reaps_actual_ordinary_child_with_no_root_claim(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancel: bool
++) -> None:
++    """Real own child/group/FDs; public worker/file graph is declared synthetic DATA."""
++    script = tmp_path / "portal_tls.py"
++    script.write_text(
++        "import json,time\n"
++        + (f"time.sleep({WAIT_S!r})\n" if cancel else "")
++        + 'print(json.dumps({"sha256":"0"*64,"not_after_ns":1},'
++        + 'sort_keys=True,separators=(",",":")))\n',
++        encoding="ascii",
++    )
++
++    class MetadataSupervisor:
++        clock = kernel.NativeClock()
++        stopping_at = None
++
++        def __init__(self) -> None:
++            self.services: dict[str, kernel.Runtime] = {}
++            self.selector = selectors.DefaultSelector()
++
++    view = MetadataSupervisor()
++    owner = tls.Owner(
++        cast("tls.NativeKernel", kernel),
++        cast("kernel.Supervisor", view),
++        operation_timeout_ns=WAIT_NS,
++        retirement_timeout_ns=WAIT_NS,
++    )
++    refreshes: list[int] = []
++    monkeypatch.setattr(owner, "_refresh", lambda: refreshes.append(view.clock.mono_ns()))
++    monkeypatch.setattr(tls, "PYTHON", Path(sys.executable))
++    monkeypatch.setattr(tls, "LIB", tmp_path)
++    original_fork = os.fork
++    registered: list[bool] = []
++
++    def fork() -> int:
++        registered.append(owner.job is not None)
++        return original_fork()
++
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "fork", fork)
++            owner.tick(view.clock.mono_ns(), view.clock.wall_ns(), stopping=False)
++        assert registered == [True]
++        assert owner.job is not None
++        assert owner.job.group.pid is not None
++        deadline = view.clock.mono_ns() + WAIT_NS
++        if cancel:
++            owner.tick(view.clock.mono_ns(), view.clock.wall_ns(), stopping=True)
++        while owner.owns_job() and view.clock.mono_ns() < deadline:
++            for key, _mask in view.selector.select(timeout=0.05):
++                key.data.drain()
++            owner.reap(view.clock.mono_ns())
++        assert not owner.owns_job()
++        assert owner.fd_debt == {}
++        assert len(refreshes) == (1 if cancel else 2)
++    finally:
++        owner.close()
++        view.selector.close()
++
++
++def test_renewed_pair_retries_original_portal_reload_after_native_signal_uncertainty(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Actual owned child and original terminate; pair metadata is public DATA."""
++    process = subprocess.Popen(
++        (sys.executable, "-I", "-B", "-c", f"import time; time.sleep({WAIT_S!r})"),
++        stdin=subprocess.DEVNULL,
++        stdout=subprocess.DEVNULL,
++        stderr=subprocess.DEVNULL,
++        start_new_session=True,
++    )
++    runtime = kernel.Runtime(kernel.ServiceSpec("portal", (sys.executable,), Path("/")))
++    runtime.child = kernel.Child(process.pid, -1)
++
++    class MetadataLog:
++        @staticmethod
++        def emit(_service: str, _text: str, _now: int) -> None:
++            pass
++
++    class MetadataSupervisor:
++        clock = kernel.NativeClock()
++        stopping_at = None
++        logs = MetadataLog()
++        _terminate = staticmethod(kernel.Supervisor._terminate)
++
++        def __init__(self) -> None:
++            self.services = {"portal": runtime}
++
++    view = MetadataSupervisor()
++    owner = tls.Owner(
++        cast("tls.NativeKernel", kernel),
++        cast("kernel.Supervisor", view),
++        operation_timeout_ns=WAIT_NS,
++        retirement_timeout_ns=WAIT_NS,
++    )
++    owner.generation = "a" * 32
++    info = tls.PairInfo("1" * 64, "2" * 64, NOW + tls.RENEW_BEFORE_NS)
++    monkeypatch.setattr(tls, "current_generation", lambda _kernel, _clock: ("b" * 32, info))
++    original_signal = kernel._signal_group
++    attempts: list[int] = []
++    failure = OSError(errno.EIO, "synthetic native signal uncertainty DATA")
++
++    def signal_owned(pid: int, number: int) -> None:
++        assert pid == process.pid
++        attempts.append(pid)
++        if len(attempts) == 1:
++            raise failure
++        original_signal(pid, number)
++
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(kernel, "_signal_group", signal_owned)
++            with pytest.raises(OSError, match="native signal uncertainty") as caught:
++                owner._refresh()
++            assert caught.value is failure
++            assert (owner.generation, runtime.kill_at) == ("a" * 32, None)
++            owner._refresh()
++        assert attempts == [process.pid, process.pid]
++        assert owner.generation == "b" * 32
++        assert runtime.kill_at is not None
++        process.wait(timeout=WAIT_S)
++    finally:
++        if process.poll() is None:
++            process.kill()
++        process.wait(timeout=WAIT_S)
++
++
++def test_temporary_observation_uncertainty_cannot_replace_original_write_failure(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
++    primary = OSError(errno.EIO, "synthetic primary write failure DATA")
++    uncertainty = OSError(errno.EIO, "synthetic temporary observation uncertainty DATA")
++    original_stat = os.stat
++
++    def write(_descriptor: int, _value: object) -> int:
++        raise primary
++
++    def observe(
++        path: int | str | bytes | os.PathLike[str] | os.PathLike[bytes],
++        *,
++        dir_fd: int | None = None,
++        follow_symlinks: bool = True,
++    ) -> os.stat_result:
++        if isinstance(path, str) and path.startswith(".portal-tls-"):
++            raise uncertainty
++        return original_stat(path, dir_fd=dir_fd, follow_symlinks=follow_symlinks)
++
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "write", write)
++            patch.setattr(os, "stat", observe)
++            with pytest.raises(OSError, match="DATA") as caught:
++                tls._publish(
++                    directory,
++                    "current.json",
++                    b"synthetic public pointer DATA",
++                    mode=0o600,
++                    budget=budget(ClockData()),
++                )
++        assert caught.value is primary
++        assert caught.value.__cause__ is uncertainty
++        assert not (tmp_path / "current.json").exists()
++        assert len(list(tmp_path.iterdir())) == 1
++    finally:
++        directory.close()
++
++
++def test_opened_temporary_fd_is_retired_when_first_native_fstat_fails(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
++    original_open, original_close, original_fstat = os.open, os.close, os.fstat
++    opened: list[int] = []
++    attempts: list[int] = []
++    primary = OSError(errno.EIO, "synthetic native fstat uncertainty DATA")
++
++    def allocate(path: str, flags: int, mode: int, *, dir_fd: int) -> int:
++        descriptor = original_open(path, flags, mode, dir_fd=dir_fd)
++        opened.append(descriptor)
++        return descriptor
++
++    def observe(descriptor: int) -> os.stat_result:
++        if descriptor in opened:
++            raise primary
++        return original_fstat(descriptor)
++
++    def close(descriptor: int) -> None:
++        if descriptor in opened:
++            attempts.append(descriptor)
++        original_close(descriptor)
++
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "open", allocate)
++            patch.setattr(os, "fstat", observe)
++            patch.setattr(os, "close", close)
++            with pytest.raises(OSError, match="native fstat uncertainty") as caught:
++                tls._publish(
++                    directory,
++                    "current.json",
++                    b"synthetic public pointer DATA",
++                    mode=0o600,
++                    budget=budget(ClockData()),
++                )
++        assert caught.value is primary
++        assert len(opened) == 1
++        assert attempts == opened
++        with pytest.raises(OSError, match="Bad file descriptor") as retired:
++            original_fstat(opened[0])
++        assert retired.value.errno == errno.EBADF
++    finally:
++        for descriptor in opened:
++            try:
++                original_fstat(descriptor)
++            except OSError as error:
++                if error.errno != errno.EBADF:
++                    raise
++            else:
++                original_close(descriptor)
++        directory.close()
++
++
++def test_owner_retains_actual_kernel_fd_debt_without_any_new_job_or_numeric_retry(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Separate actual Kernel lifetime; fixture cleanup never recovers production debt."""
++    name = "test_portal_owner_native_debt"
++    specification = importlib.util.spec_from_file_location(name, kernel.__file__)
++    assert specification is not None
++    assert specification.loader is not None
++    subject = importlib.util.module_from_spec(specification)
++    sys.modules[name] = subject
++    specification.loader.exec_module(subject)
++    reader, writer = os.pipe2(os.O_CLOEXEC)
++    original_close = os.close
++    failure = OSError(errno.EIO, "synthetic native close uncertainty DATA")
++    attempts: list[int] = []
++
++    class MetadataSupervisor:
++        clock = ClockData()
++
++    owner = tls.Owner(
++        cast("tls.NativeKernel", subject),
++        cast("kernel.Supervisor", MetadataSupervisor()),
++        operation_timeout_ns=WAIT_NS,
++        retirement_timeout_ns=WAIT_NS,
++    )
++
++    def close(descriptor: int) -> None:
++        attempts.append(descriptor)
++        if descriptor == writer:
++            raise failure  # Keep an actual open FD; no counterfeit debt label.
++        original_close(descriptor)
++
++    def unexpected_refresh() -> None:
++        pytest.fail("native debt must hold before a new file/network/job effect")
++
++    monkeypatch.setattr(owner, "_refresh", unexpected_refresh)
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "close", close)
++            with pytest.raises(OSError, match="native close uncertainty") as caught:
++                subject._close_spawn_owned([writer, reader])
++        assert caught.value is failure
++        assert attempts == [writer, reader]
++        assert vars(failure)["spawn_cleanup_unconfirmed"] == (("fd", writer),)
++        owner.spawn_failed(failure)
++        assert not owner.can_close()
++        assert not owner.ready(NOW)
++        owner.tick(1, NOW, stopping=False)
++        assert not owner.owns_job()
++        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_FD_RETIREMENT_UNCONFIRMED"):
++            owner.close()
++        assert attempts == [writer, reader]
++        assert [("fd", writer)] == subject._SPAWN_CLEANUP_DEBT
++    finally:
++        original_close(writer)
++        del sys.modules[name]
++
++
++@pytest.mark.parametrize("stopped", [False, True])
++def test_fresh_job_budget_and_cancel_hold_before_actual_native_pipe_or_fork(
++    monkeypatch: pytest.MonkeyPatch, stopped: bool
++) -> None:
++    class MetadataSupervisor:
++        def __init__(self) -> None:
++            self.clock = ClockData()
++            self.stopping_at: int | None = None
++
++    view = MetadataSupervisor()
++    owner = tls.Owner(
++        cast("tls.NativeKernel", kernel),
++        cast("kernel.Supervisor", view),
++        operation_timeout_ns=WAIT_NS,
++        retirement_timeout_ns=WAIT_NS,
++    )
++    monkeypatch.setattr(owner, "_refresh", lambda: None)
++    original_group = kernel._HelperGroup
++
++    def group() -> kernel._HelperGroup:
++        actual = original_group()
++        if stopped:
++            view.stopping_at = view.clock.mono_ns()
++        else:
++            view.clock.mono += WAIT_NS
++        return actual
++
++    def unexpected_pipe(_flags: int) -> tuple[int, int]:
++        pytest.fail("job expired/cancelled before native producer effects")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(kernel, "_HelperGroup", group)
++        patch.setattr(os, "pipe2", unexpected_pipe)
++        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
++            owner.tick(1, NOW, stopping=False)
++    assert not owner.owns_job()
++    assert owner.can_close()
++    owner.close()
++
++
++@pytest.mark.parametrize("stopped", [False, True])
++def test_portal_birth_keeps_the_actual_readonly_lease_absolute_budget(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stopped: bool
++) -> None:
++    """Ordinary real FD/cancel seam; no Root bundle, Portal UID or TLS profile credit."""
++    path = tmp_path / "synthetic-public-bundle"
++    path.write_bytes(b"synthetic public DATA, no credentials")
++    path.chmod(0o400)
++    descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC)
++    transferred = False
++
++    class MetadataSupervisor:
++        def __init__(self) -> None:
++            self.clock = ClockData()
++            self.stopping_at: int | None = None
++
++    view = MetadataSupervisor()
++    owner = tls.Owner(
++        cast("tls.NativeKernel", kernel),
++        cast("kernel.Supervisor", view),
++        operation_timeout_ns=WAIT_NS,
++        retirement_timeout_ns=WAIT_NS,
++    )
++    owner.generation = "a" * 32
++    owner.info = tls.PairInfo("1" * 64, "2" * 64, NOW + tls.RENEW_BEFORE_NS)
++
++    def bundle(
++        _kernel: tls.NativeKernel, _clock: tls.Clock, _generation: str, _budget: tls.Budget
++    ) -> int:
++        return descriptor
++
++    monkeypatch.setattr(tls, "sealed_bundle", bundle)
++    try:
++        assert owner.lease() == descriptor
++        transferred = True
++        if stopped:
++            view.stopping_at = view.clock.mono_ns()
++        else:
++            view.clock.mono += WAIT_NS
++        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
++            owner.before_portal_birth(descriptor)
++        assert not owner.births
++    finally:
++        if transferred:
++            owner.release(descriptor)
++        else:
++            os.close(descriptor)
++    assert owner.can_close()
++
++
++def test_native_directory_close_preserves_the_active_observation_primary(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """A declared ordinary held-directory port, never a mocked process UID."""
++    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
++    original_close, original_fstat = os.close, os.fstat
++    primary = OSError(errno.EIO, "synthetic native directory observation DATA")
++    cleanup = OSError(errno.EIO, "synthetic native directory close DATA")
++    attempts: list[int] = []
++
++    class DirectoryPort:
++        @staticmethod
++        def SafeDirectory(path: Path, uid: int) -> kernel.SafeDirectory:  # noqa: N802 -- Existing Kernel factory port; ordinary resource DATA only.
++            assert (path, uid) == (tmp_path, 0)
++            return directory
++
++    def observe(descriptor: int) -> os.stat_result:
++        if descriptor == directory.fd:
++            raise primary
++        return original_fstat(descriptor)
++
++    def close(descriptor: int) -> None:
++        original_close(descriptor)
++        if descriptor == directory.fd:
++            attempts.append(descriptor)
++            raise cleanup
++
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "fstat", observe)
++            patch.setattr(os, "close", close)
++            with pytest.raises(OSError, match="native directory") as caught:
++                tls._directory(cast("tls.NativeKernel", DirectoryPort()), tmp_path)
++        assert caught.value is primary
++        assert caught.value.__cause__ is not None
++        assert attempts == [directory.fd]
++    finally:
++        if not attempts:
++            original_close(directory.fd)
++
++
++class OffsetClock:
++    def __init__(self) -> None:
++        self.native = kernel.NativeClock()
++        self.offset = 0
++
++    def mono_ns(self) -> int:
++        return self.native.mono_ns() + self.offset
++
++    def wall_ns(self) -> int:
++        return self.native.wall_ns()
++
++
++@pytest.mark.parametrize("stopped", [False, True])
++def test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stopped: bool
++) -> None:
++    script = tmp_path / "portal_tls.py"
++    script.write_text('print("synthetic public DATA")\n', encoding="ascii")
++
++    class MetadataSupervisor:
++        def __init__(self) -> None:
++            self.clock = OffsetClock()
++            self.selector = selectors.DefaultSelector()
++            self.stopping_at: int | None = None
++
++    view = MetadataSupervisor()
++    owner = tls.Owner(
++        cast("tls.NativeKernel", kernel),
++        cast("kernel.Supervisor", view),
++        operation_timeout_ns=WAIT_NS,
++        retirement_timeout_ns=WAIT_NS,
++    )
++    births: list[int] = []
++    original_fork = os.fork
++
++    def refresh() -> None:
++        if stopped:
++            view.stopping_at = view.clock.mono_ns()
++        else:
++            view.clock.offset += WAIT_NS
++
++    def fork() -> int:
++        pid = original_fork()
++        if pid > 0:
++            births.append(pid)
++        return pid
++
++    monkeypatch.setattr(owner, "_refresh", refresh)
++    monkeypatch.setattr(tls, "PYTHON", Path(sys.executable))
++    monkeypatch.setattr(tls, "LIB", tmp_path)
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "fork", fork)
++            with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
++                owner.tick(view.clock.mono_ns(), view.clock.wall_ns(), stopping=False)
++        assert births == []
++        assert not owner.owns_job()
++    finally:
++        owner.close()
++        view.selector.close()
++
++
++def test_expired_retirement_keeps_the_actual_unreaped_group_without_new_cleanup_effects() -> None:
++    class MetadataSupervisor:
++        clock = kernel.NativeClock()
++
++        def __init__(self) -> None:
++            self.selector = selectors.DefaultSelector()
++
++    view = MetadataSupervisor()
++    owner = tls.Owner(
++        cast("tls.NativeKernel", kernel),
++        cast("kernel.Supervisor", view),
++        operation_timeout_ns=WAIT_NS,
++        retirement_timeout_ns=WAIT_NS,
++    )
++    group = kernel._HelperGroup()
++    child = kernel._fork_exec(
++        (sys.executable, "-I", "-B", "-c", "pass"),
++        Path("/"),
++        {},
++        None,
++        helper_group=group,
++        track_pidfd=True,
++    )
++    anchor = os.pidfd_open(child.pid)
++    operation = tls._Job(
++        group,
++        view.clock.mono_ns() + WAIT_NS,
++        child=child,
++        failed=True,
++        retirement_ns=view.clock.mono_ns() - 1,
++    )
++    owner.job = operation
++    try:
++        assert select.select([anchor], [], [], WAIT_S)[0] == [anchor]
++        owner.reap(view.clock.mono_ns())
++        assert owner.job is operation
++        assert group.pid == child.pid
++        assert os.waitid(os.P_PIDFD, anchor, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
++    finally:
++        # Separate fixture pidfd owns teardown; no expired producer/debt PID is signalled.
++        try:
++            signal.pidfd_send_signal(anchor, signal.SIGKILL)
++            os.waitid(os.P_PIDFD, anchor, os.WEXITED)
++        except (ChildProcessError, ProcessLookupError):
++            pass
++        for descriptor in {anchor, child.log_fd, child.pid_fd, group.pidfd} - {None, -1}:
++            assert descriptor is not None
++            os.close(descriptor)
++        view.selector.close()
++
++
++def test_interrupted_owned_generation_is_recovered_from_durable_pending_intent(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
++    clock = ClockData()
++    original_fsync = os.fsync
++    fired = False
++
++    def fsync(descriptor: int) -> None:
++        nonlocal fired
++        original_fsync(descriptor)
++        if (
++            descriptor == directory.fd
++            and not fired
++            and any(path.is_dir() for path in tmp_path.iterdir())
++        ):
++            fired = True
++            clock.mono += WAIT_NS
++
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "fsync", fsync)
++            with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
++                tls._pending_generation(directory, budget(clock))
++        allocated = [path.name for path in tmp_path.iterdir() if path.is_dir()]
++        assert len(allocated) == 1
++        assert tls._pending_generation(directory, budget(clock)) == allocated[0]
++        assert tls.pointer(directory.read("pending.json", 1024)) == allocated[0]
++        assert [path.name for path in tmp_path.iterdir() if path.is_dir()] == allocated
++    finally:
++        directory.close()
++
++
++def test_unlisted_foreign_generation_stays_held_and_unchanged(tmp_path: Path) -> None:
++    unknown = tmp_path / ("f" * 32)
++    unknown.mkdir(mode=0o700)
++    identity = unknown.stat().st_ino
++    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
++    try:
++        with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_CANDIDATE_UNCONFIRMED"):
++            tls._pending_generation(directory, budget(ClockData()))
++        assert unknown.stat().st_ino == identity
++        assert list(tmp_path.iterdir()) == [unknown]
++    finally:
++        directory.close()
++
++
++def test_durable_pending_intent_resumes_before_the_candidate_directory_birth(
++    tmp_path: Path,
++) -> None:
++    directory = kernel.SafeDirectory(tmp_path, os.geteuid())
++    generation = "a" * 32
++    clock = ClockData()
++    try:
++        tls._publish(
++            directory,
++            "pending.json",
++            tls.pointer_bytes(generation),
++            mode=0o600,
++            budget=budget(clock),
++        )
++        assert not (tmp_path / generation).exists()
++        assert tls._pending_generation(directory, budget(clock)) == generation
++        assert (tmp_path / generation).is_dir()
++        assert tls._pending_generation(directory, budget(clock)) == generation
++        assert sorted(path.name for path in tmp_path.iterdir()) == [generation, "pending.json"]
++    finally:
++        directory.close()
++
++
++def test_actual_pre_fork_fd_refusal_releases_only_the_empty_registered_birth(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    path = tmp_path / "synthetic-public-FD"
++    descriptor = os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
++    os.fchmod(descriptor, 0o400)
++    transferred = False
++
++    class MetadataSupervisor:
++        clock = ClockData()
++        stopping_at = None
++
++    owner = tls.Owner(
++        cast("tls.NativeKernel", kernel),
++        cast("kernel.Supervisor", MetadataSupervisor()),
++        operation_timeout_ns=WAIT_NS,
++        retirement_timeout_ns=WAIT_NS,
++    )
++    owner.generation = "a" * 32
++    owner.info = tls.PairInfo("1" * 64, "2" * 64, NOW + tls.RENEW_BEFORE_NS)
++    monkeypatch.setattr(
++        tls, "sealed_bundle", lambda _kernel, _clock, _generation, _budget: descriptor
++    )
++    try:
++        assert owner.lease() == descriptor
++        transferred = True
++        group = owner.before_portal_birth(descriptor)
++        with pytest.raises(
++            kernel.SupervisorError, match="private read descriptor refused"
++        ) as caught:
++            kernel._fork_exec(
++                (sys.executable, "-I", "-B", "-c", "pass"),
++                tmp_path,
++                {},
++                None,
++                helper_group=group,
++                private_read=descriptor,
++            )
++        assert group.pid is None
++        owner.spawn_failed(caught.value)
++        assert not owner.births
++    finally:
++        if transferred:
++            owner.release(descriptor)
++        else:
++            os.close(descriptor)
++    assert owner.can_close()
+diff --git a/tests/unit/deploy/test_supervisor_fork_cleanup.py b/tests/unit/deploy/test_supervisor_fork_cleanup.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c5bb18ffffb43face2aeb9576dd0ee381c11c71
+--- /dev/null
++++ b/tests/unit/deploy/test_supervisor_fork_cleanup.py
+@@ -0,0 +1,242 @@
++"""Real own-child/FD mechanics; no Root, role or UID acceptance."""
++
++from __future__ import annotations
++
++# ruff: noqa: INP001 -- Existing standalone deployment test namespace.
++import errno
++import fcntl
++import importlib.util
++import os
++import select
++import signal
++import sys
++from contextlib import suppress
++from typing import TYPE_CHECKING
++
++import pytest
++from deploy.router import supervisor as kernel
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++
++def opened_fds(owned: list[int]) -> set[int]:
++    result = set()
++    for fd in owned:
++        try:
++            os.fstat(fd)
++        except OSError as error:
++            if error.errno != errno.EBADF:
++                raise
++        else:
++            result.add(fd)
++    return result
++
++
++@pytest.mark.parametrize("fault", ["healthy", "cleanup", "body-and-cleanup"])
++def test_spawn_transfers_after_cleanup_or_retires_its_actual_child(  # noqa: C901, PLR0915 -- One real fork/FD observation and bounded fixture retirement lifetime.
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    parent = os.getpid()
++    assert signal.getsignal(signal.SIGCHLD) == signal.SIG_DFL
++    owned: list[int] = []
++    pipes: list[tuple[int, int]] = []
++    pidfds: list[int] = []
++    births: list[int] = []
++    anchors: list[int] = []
++    attempts: list[int] = []
++    body = OSError(errno.EIO, "declared nonblocking I/O failure")
++    cleanup = OSError(errno.EIO, "declared temporary close failure")
++    fired = False
++    real_pipe, real_open, real_dup = os.pipe2, os.open, fcntl.fcntl
++    real_pidfd, real_fork = os.pidfd_open, os.fork
++    real_close, real_blocking = os.close, os.set_blocking
++
++    def pipe(flags: int) -> tuple[int, int]:
++        pair = real_pipe(flags)
++        if os.getpid() == parent:
++            pipes.append(pair)
++            owned.extend(pair)
++        return pair
++
++    def opened(path: str, flags: int) -> int:
++        fd = real_open(path, flags)
++        if os.getpid() == parent and path == "/dev/null":
++            owned.append(fd)
++        return fd
++
++    def duplicate(fd: int, command: int, argument: int) -> int:
++        result = real_dup(fd, command, argument)
++        if os.getpid() == parent and command == fcntl.F_DUPFD_CLOEXEC:
++            owned.append(result)
++        return result
++
++    def pidfd(pid: int, flags: int = 0) -> int:
++        fd = real_pidfd(pid, flags)
++        if os.getpid() == parent:
++            owned.append(fd)
++            pidfds.append(fd)
++        return fd
++
++    def fork() -> int:
++        pid = real_fork()
++        if pid > 0:
++            births.append(pid)
++            try:
++                anchors.append(real_pidfd(pid, 0))
++            except OSError:
++                # This direct fork return is still our unreaped child; the
++                # production caller has not received its numeric PID yet.
++                with suppress(ProcessLookupError):
++                    os.kill(pid, signal.SIGKILL)
++                with suppress(ChildProcessError):
++                    os.waitpid(pid, 0)
++                raise
++        return pid
++
++    def blocking(fd: int, value: bool) -> None:
++        real_blocking(fd, value)
++        if os.getpid() == parent and fault == "body-and-cleanup":
++            raise body
++
++    def close(fd: int) -> None:
++        nonlocal fired
++        ours = os.getpid() == parent and fd in owned
++        if ours:
++            attempts.append(fd)
++        real_close(fd)
++        if ours and fault != "healthy" and not fired:
++            target = pipes[0][0 if fault == "body-and-cleanup" else 1]
++            if fd == target:
++                fired = True
++                raise cleanup
++
++    child: kernel.Child | None = None
++    caught: OSError | None = None
++    remaining: set[int] = set()
++    unreaped = False
++    ready = b""
++    try:
++        with monkeypatch.context() as patch:
++            for name, operation in (
++                ("pipe2", pipe),
++                ("open", opened),
++                ("pidfd_open", pidfd),
++                ("fork", fork),
++                ("set_blocking", blocking),
++                ("close", close),
++            ):
++                patch.setattr(os, name, operation)
++            patch.setattr(fcntl, "fcntl", duplicate)
++            try:
++                child = kernel._fork_exec(
++                    (
++                        sys.executable,
++                        "-I",
++                        "-B",
++                        "-c",
++                        "import os,signal; os.write(1,b'READY'); signal.pause()",
++                    ),
++                    tmp_path,
++                    {},
++                    None,
++                    track_pidfd=True,
++                )
++            except OSError as error:
++                caught = error
++            remaining = opened_fds(owned)
++            for anchor in anchors:
++                try:
++                    os.waitid(os.P_PIDFD, anchor, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++                except ChildProcessError:
++                    pass
++                else:
++                    unreaped = True
++            if fault == "healthy" and pipes[0][0] in remaining:
++                readable, _, _ = select.select(
++                    [pipes[0][0]], [], [], FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                )
++                if readable:
++                    ready = os.read(pipes[0][0], 5)
++    finally:
++        # Only these recorded direct fork returns and real allocated FDs are ours.
++        for anchor in anchors:
++            with suppress(ProcessLookupError):
++                signal.pidfd_send_signal(anchor, signal.SIGKILL)
++            with suppress(ChildProcessError):
++                os.waitid(os.P_PIDFD, anchor, os.WEXITED)
++            real_close(anchor)
++        for fd in owned:
++            with suppress(OSError):
++                real_close(fd)
++
++    assert len(births) == 1
++    if fault == "healthy":
++        assert caught is None
++        assert child is not None
++        assert child.pid == births[0]
++        assert child.log_fd == pipes[0][0]
++        assert child.pid_fd == pidfds[0]
++        assert remaining == {pipes[0][0], pidfds[0]}
++        assert set(attempts) == set(owned) - remaining
++        assert ready == b"READY"
++    else:
++        assert caught is (body if fault == "body-and-cleanup" else cleanup)
++        assert not remaining
++        assert not unreaped
++        assert set(attempts) == set(owned)
++        assert len(attempts) == len(owned)
++
++
++def test_uncertain_actual_fd_holds_further_spawn_until_owner_restart(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Isolate a permanent real-resource debt in its own subject module lifetime."""
++    name = "test_fork_cleanup_debt_subject"
++    spec = importlib.util.spec_from_file_location(name, kernel.__file__)
++    assert spec is not None
++    assert spec.loader is not None
++    subject = importlib.util.module_from_spec(spec)
++    sys.modules[name] = subject
++    spec.loader.exec_module(subject)
++    reader, writer = os.pipe2(os.O_CLOEXEC)
++    actual_close = os.close
++    failure = OSError(errno.EIO, "declared close did not prove FD retirement")
++    child: kernel.Child | None = None
++
++    def close(fd: int) -> None:
++        if fd == writer:
++            raise failure  # Real descriptor deliberately stays open.
++        actual_close(fd)
++
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "close", close)
++            with pytest.raises(
++                OSError, match="declared close did not prove FD retirement"
++            ) as caught:
++                subject._close_spawn_owned([writer, reader])
++            assert caught.value is failure
++            assert opened_fds([reader, writer]) == {writer}
++            assert vars(failure)["spawn_cleanup_unconfirmed"] == (("fd", writer),)
++        with pytest.raises(subject.SupervisorError, match="native spawn cleanup unconfirmed"):
++            child = subject._fork_exec(
++                (sys.executable, "-I", "-B", "-c", "pass"),
++                tmp_path,
++                {},
++                None,
++                track_pidfd=True,
++            )
++    finally:
++        if child is not None and child.pid_fd is not None:
++            with suppress(ProcessLookupError):
++                signal.pidfd_send_signal(child.pid_fd, signal.SIGKILL)
++            with suppress(ChildProcessError):
++                os.waitid(os.P_PIDFD, child.pid_fd, os.WEXITED)
++            actual_close(child.pid_fd)
++            actual_close(child.log_fd)
++        for fd in (reader, writer):
++            with suppress(OSError):
++                actual_close(fd)
++        del sys.modules[name]
+diff --git a/tests/unit/safebox/test_default_portal_ca.py b/tests/unit/safebox/test_default_portal_ca.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc7f60798efbb806939be36a8343d6ccdaf45260
+--- /dev/null
++++ b/tests/unit/safebox/test_default_portal_ca.py
+@@ -0,0 +1,370 @@
++"""Linux synthetic DATA through the real vault and original PortalLeaf.
++
++No native1010/Root/Portal1002, public trust, runtime acceptance or real key input
++is claimed. Every generated key belongs only to this isolated test dataset.
++"""
++
++from __future__ import annotations
++
++# ruff: noqa: INP001 -- Existing deployment test namespace.
++import datetime
++import ipaddress
++import sys
++import threading
++from concurrent.futures import ThreadPoolExecutor
++from typing import TYPE_CHECKING
++
++import pytest
++from cryptography import x509
++from tests.safebox.gate.fakes import FakeClock
++from tests.safebox.gate.test_web_pins_leaf import make_ca
++from tests.safebox.gate.wirepeer import lease_for
++from tests.safebox.vault.writer_support import ManualClock
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.safebox.test_tls_initialization import (
++    NS_PER_SECOND,
++    image,
++    make_store,
++    public_csr,
++    request,
++)
++
++from trader_safebox import sbx
++from trader_safebox.gate.peerauth import PinTable
++from trader_safebox.gate.portal import ISSUE_EVERY_NS, Leaf, PortalCaUnavailableError, PortalLeaf
++from trader_safebox.ledger import Ledger, LedgerKind
++from trader_safebox.mail import templates
++from trader_safebox.mail.identity import MailIdentity
++from trader_safebox.mail.queue import Mailer, Outbox
++from trader_safebox.vault.init_owner import BoundState
++from trader_safebox.vault.state_binding import read_binding
++from trader_safebox.vault.tls_ca import ENTRIES, TlsCa, TlsCaError, validate_public_ca
++
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++    from pathlib import Path
++
++    from trader_safebox.vault.clock import Clock
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="real Linux vault IO only")
++NOW = int(datetime.datetime(2026, 11, 24, 12, tzinfo=datetime.UTC).timestamp()) * NS_PER_SECOND
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++def test_existing_ca_issues_original_portal_profile_without_vault_write(tmp_path: Path) -> None:
++    clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", clock)
++    owner = TlsCa(store.vault, clock)
++    initialized = owner.initialize(request(public_csr()))
++    before, generation = image(store), store.vault.generation()
++    leaf = owner.issue_portal_leaf(public_csr(), clock.now_utc_ns())
++    certificate = x509.load_pem_x509_certificate(leaf.pem.encode("ascii"))
++    ca = x509.load_pem_x509_certificate(initialized.ca_pem.encode("ascii"))
++    certificate.verify_directly_issued_by(ca)
++    assert certificate.subject.rfc4514_string() == "CN=trader-portal"
++    san = certificate.extensions.get_extension_for_class(x509.SubjectAlternativeName)
++    assert list(san.value) == [x509.IPAddress(ipaddress.ip_address("172.31.0.2"))]
++    assert certificate.not_valid_after_utc - certificate.not_valid_before_utc == datetime.timedelta(
++        days=365
++    )
++    assert certificate.not_valid_before_utc == datetime.datetime.fromtimestamp(
++        NOW / NS_PER_SECOND, tz=datetime.UTC
++    ) - datetime.timedelta(minutes=5)
++    assert image(store) == before
++    assert store.vault.generation() == generation
++
++
++@pytest.mark.parametrize("missing", [None, *ENTRIES])
++def test_missing_or_partial_ca_never_initializes_or_changes_state(
++    tmp_path: Path, missing: str | None
++) -> None:
++    clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", clock)
++    owner = TlsCa(store.vault, clock)
++    if missing is not None:
++        owner.initialize(request(public_csr()))
++        store.vault.delete(missing)
++    before, generation = image(store), store.vault.generation()
++    with pytest.raises(PortalCaUnavailableError, match="TLS_CA_UNAVAILABLE"):
++        owner.issue_portal_leaf(public_csr(), clock.now_utc_ns())
++    assert image(store) == before
++    assert store.vault.generation() == generation
++    assert tuple(store.vault.exists(name) for name in ENTRIES) == tuple(
++        missing is not None and name != missing for name in ENTRIES
++    )
++
++
++def test_portal_renewal_reuses_one_ca_even_after_old_sbweb_leaf_expiry(tmp_path: Path) -> None:
++    clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", clock)
++    owner = TlsCa(store.vault, clock)
++    first = owner.initialize(request(public_csr()))
++    before = image(store)
++    clock.advance_ns(366 * 24 * 3600 * NS_PER_SECOND)
++    leaf = owner.issue_portal_leaf(public_csr(), clock.now_utc_ns())
++    certificate = x509.load_pem_x509_certificate(leaf.pem.encode("ascii"))
++    certificate.verify_directly_issued_by(
++        x509.load_pem_x509_certificate(first.ca_pem.encode("ascii"))
++    )
++    assert image(store) == before
++
++
++def test_default_bound_composes_only_opaque_vault_issuer_without_new_ca(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", clock)
++    binding = read_binding(store.vault)
++    assert binding is not None
++    bound = BoundState(store.vault, binding, PinTable({}, 0))
++    captured: list[sbx.Seams] = []
++
++    def serve(_layout: sbx.Layout, _clock: Clock, seams: sbx.Seams) -> int:
++        captured.append(seams)
++        return 78
++
++    monkeypatch.setattr(sbx, "production_seams", sbx.default_seams)
++    monkeypatch.setattr(sbx, "_serve_main", serve)
++    monkeypatch.setattr(sbx, "SystemClock", lambda: clock)
++    before = image(store)
++    assert sbx.bootstrap_bound(bound) == 78
++    (seams,) = captured
++    assert seams.portal_ca is None
++    assert seams.portal_issuer is not None
++    assert image(store) == before
++    with pytest.raises(PortalCaUnavailableError):
++        seams.portal_issuer(public_csr(), clock.now_utc_ns())
++    assert image(store) == before
++
++
++def test_lost_reply_recovered_from_same_csr_after_ledger_reopen_without_issuance(
++    tmp_path: Path,
++) -> None:
++    clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", clock)
++    owner = TlsCa(store.vault, clock)
++    owner.initialize(request(public_csr()))
++    ledger = Ledger(tmp_path / "public.db", clock=clock)
++    peer, lease = lease_for("sbox.sock", "root")
++    try:
++        handler = PortalLeaf(None, ledger, clock, issuer=owner.issue_portal_leaf)
++        csr = public_csr()
++        first = handler(lease, {"csr_pem": csr})
++        assert first is not None
++        assert "leaf_pem" in first
++        ledger.close()
++        ledger = Ledger(tmp_path / "public.db", clock=clock, create=False)
++
++        def forbidden(_csr: str, _now: int) -> Leaf:
++            pytest.fail("same-CSR recovery must never sign again")
++
++        resumed = PortalLeaf(None, ledger, clock, issuer=forbidden)
++        assert resumed(lease, {"csr_pem": csr}) == first
++        assert resumed(lease, {"csr_pem": public_csr()}) == {"refused": "RATE"}
++        assert len(ledger.rows(LedgerKind.PORTAL_LEAF)) == 1
++    finally:
++        lease.close()
++        peer.close()
++        ledger.close()
++
++
++def test_real_handler_threads_issue_once_per_24h_and_preserve_due_watch(tmp_path: Path) -> None:
++    clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", clock)
++    owner = TlsCa(store.vault, clock)
++    owner.initialize(request(public_csr()))
++    ledger = Ledger(tmp_path / "public.db", clock=clock)
++    peer, lease = lease_for("sbox.sock", "root")
++    start = threading.Barrier(3)
++    handler = PortalLeaf(None, ledger, clock, issuer=owner.issue_portal_leaf)
++
++    def issue(csr: str) -> Mapping[str, object] | None:
++        start.wait(timeout=WAIT_S)
++        return handler(lease, {"csr_pem": csr})
++
++    try:
++        with ThreadPoolExecutor(max_workers=2) as pool:
++            calls = [pool.submit(issue, public_csr()) for _ in range(2)]
++            start.wait(timeout=WAIT_S)
++            replies = [call.result(timeout=WAIT_S) for call in calls]
++        assert sum(reply is not None and "leaf_pem" in reply for reply in replies) == 1
++        assert sum(reply == {"refused": "RATE"} for reply in replies) == 1
++        assert len(ledger.rows(LedgerKind.PORTAL_LEAF)) == 1
++        clock.advance_ns(ISSUE_EVERY_NS)
++        assert handler(lease, {"csr_pem": public_csr()}) != {"refused": "RATE"}
++        assert len(ledger.rows(LedgerKind.PORTAL_LEAF)) == 2
++        assert not handler.due()
++        clock.advance_ns(345 * 24 * 3600 * NS_PER_SECOND)
++        assert handler.due()
++        assert handler.due()
++        assert len(ledger.rows(LedgerKind.PORTAL_LEAF_DUE)) == 1
++    finally:
++        lease.close()
++        peer.close()
++        ledger.close()
++
++
++def test_receipt_and_due_are_real_atomic_outbox_rows_waiting_for_identity(tmp_path: Path) -> None:
++    clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", clock)
++    owner = TlsCa(store.vault, clock)
++    owner.initialize(request(public_csr()))
++    ledger = Ledger(tmp_path / "public.db", clock=clock)
++    outbox = Outbox(ledger, clock, templates.load())
++    peer, lease = lease_for("sbox.sock", "root")
++    try:
++        handler = PortalLeaf(None, ledger, clock, issuer=owner.issue_portal_leaf, outbox=outbox)
++        csr = public_csr()
++        first = handler(lease, {"csr_pem": csr})
++        assert first is not None
++        assert handler(lease, {"csr_pem": csr}) == first
++        (receipt,) = outbox.rows()
++        assert receipt.template_id == "RECEIPT_PORTAL_LEAF"
++        assert receipt.fields["sha256"] == first["sha256"]
++        clock.advance_ns(345 * 24 * 3600 * NS_PER_SECOND)
++        assert handler.due()
++        assert handler.due()
++        receipt, urgent = outbox.rows()
++        assert urgent.template_id == "PORTAL_LEAF_DUE"
++        assert urgent.urgent
++        assert len(ledger.rows(LedgerKind.PORTAL_LEAF_DUE)) == 1
++
++        def forbidden_transport(*_args: object) -> None:
++            pytest.fail("no user identity or actual mail request belongs to synthetic DATA")
++
++        mailer = Mailer(
++            outbox,
++            MailIdentity(ledger, clock),
++            phrase=lambda: None,
++            transport=forbidden_transport,
++            ledger=ledger,
++            clock=clock,
++        )
++        assert mailer.drain() == 0
++        assert len(outbox.rows()) == 2
++    finally:
++        lease.close()
++        peer.close()
++        ledger.close()
++
++
++def test_failed_receipt_rolls_back_public_issuance_and_preserves_primary(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", clock)
++    owner = TlsCa(store.vault, clock)
++    owner.initialize(request(public_csr()))
++    ledger = Ledger(tmp_path / "public.db", clock=clock)
++    outbox = Outbox(ledger, clock, templates.load())
++    peer, lease = lease_for("sbox.sock", "root")
++    primary = OSError("synthetic outbox IO uncertainty DATA")
++
++    def failed_queue(*_args: object, **_kwargs: object) -> int:
++        raise primary
++
++    monkeypatch.setattr(outbox, "queue", failed_queue)
++    try:
++        handler = PortalLeaf(None, ledger, clock, issuer=owner.issue_portal_leaf, outbox=outbox)
++        with pytest.raises(OSError, match="synthetic outbox IO uncertainty DATA") as caught:
++            handler(lease, {"csr_pem": public_csr()})
++        assert caught.value is primary
++        assert ledger.rows(LedgerKind.PORTAL_LEAF) == []
++        assert outbox.rows() == []
++    finally:
++        lease.close()
++        peer.close()
++        ledger.close()
++
++
++def test_original_root_verb_public_ca_read_is_closed_without_issuance_or_vault_write(
++    tmp_path: Path,
++) -> None:
++    clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", clock)
++    owner = TlsCa(store.vault, clock)
++    initialized = owner.initialize(request(public_csr()))
++    ledger = Ledger(tmp_path / "public.db", clock=clock)
++    peer, lease = lease_for("sbox.sock", "root")
++    try:
++        handler = PortalLeaf(
++            None, ledger, clock, issuer=owner.issue_portal_leaf, public_ca=owner.public_certificate
++        )
++        before, generation = image(store), store.vault.generation()
++        lease.require_verb("tls.portal_leaf")
++        public = handler(lease, {"operation": "public_ca"})
++        assert public == {"ca_pem": initialized.ca_pem, "ca_sha256": initialized.ca_sha256}
++        assert handler(lease, {"operation": "public_ca", "csr_pem": public_csr()}) is None
++        assert image(store) == before
++        assert store.vault.generation() == generation
++        assert ledger.rows(LedgerKind.PORTAL_LEAF) == []
++        reply = handler(lease, {"csr_pem": public_csr()})
++        assert reply is not None
++        assert reply["ca_pem"] == initialized.ca_pem
++        assert reply["ca_sha256"] == initialized.ca_sha256
++    finally:
++        lease.close()
++        peer.close()
++        ledger.close()
++
++
++def test_public_ca_missing_and_expired_never_recreates_or_signs(tmp_path: Path) -> None:
++    clock = ManualClock(NOW)
++    store = make_store(tmp_path / "vault", clock)
++    owner = TlsCa(store.vault, clock)
++    before = image(store)
++    with pytest.raises(PortalCaUnavailableError, match="TLS_CA_UNAVAILABLE"):
++        owner.public_certificate()
++    assert image(store) == before
++    initialized = owner.initialize(request(public_csr()))
++    before = image(store)
++    clock.advance_ns(21 * 366 * 24 * 3600 * NS_PER_SECOND)
++    with pytest.raises(PortalCaUnavailableError, match="TLS_CA_UNAVAILABLE"):
++        owner.public_certificate()
++    with pytest.raises(TlsCaError, match="TLS_CA_REFUSED"):
++        validate_public_ca(initialized.ca_pem, clock.now_utc_ns())
++    assert image(store) == before
++
++
++BASELINE_NOW = 1_798_761_600_000_000_000
++
++
++def test_actual_bound_default_has_a_vault_owned_portal_issuer(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    clock = ManualClock(BASELINE_NOW)
++    store = make_store(tmp_path / "vault", clock)
++    binding = read_binding(store.vault)
++    assert binding is not None
++    bound = BoundState(store.vault, binding, PinTable({}, 0))
++    captured: list[sbx.Seams] = []
++
++    def serve(_layout: sbx.Layout, _clock: Clock, seams: sbx.Seams) -> int:
++        captured.append(seams)
++        return 78
++
++    monkeypatch.setattr(sbx, "production_seams", sbx.default_seams)
++    monkeypatch.setattr(sbx, "_serve_main", serve)
++    monkeypatch.setattr(sbx, "SystemClock", lambda: clock)
++    assert sbx.bootstrap_bound(bound) == 78
++    (seams,) = captured
++    assert seams.portal_ca is None
++    assert callable(getattr(seams, "portal_issuer", None)), "actual bound default has no CA issuer"
++
++
++def test_same_csr_recovers_one_already_issued_public_leaf_after_lost_reply(tmp_path: Path) -> None:
++    clock = FakeClock(utc_ns=BASELINE_NOW)
++    ledger = Ledger(tmp_path / "public.db", clock=clock)
++    peer, lease = lease_for("sbox.sock", "root")
++    try:
++        handler = PortalLeaf(make_ca(), ledger, clock)
++        csr = public_csr()
++        first = handler(lease, {"csr_pem": csr})
++        assert first is not None
++        assert "leaf_pem" in first
++        assert handler(lease, {"csr_pem": csr}) == first
++        assert len(ledger.rows(LedgerKind.PORTAL_LEAF)) == 1
++    finally:
++        lease.close()
++        peer.close()
++        ledger.close()

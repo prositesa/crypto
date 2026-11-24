@@ -1,0 +1,36 @@
+diff --git a/scripts/linux_cli_incident_retire.py b/scripts/linux_cli_incident_retire.py
+index 1e7cbdea19eb672711627bd5e8e88f02e8aca89f..cc7424ac3f147690ae8a5a8420561d00f0100dc7 100644
+--- a/scripts/linux_cli_incident_retire.py
++++ b/scripts/linux_cli_incident_retire.py
+@@ -87,6 +87,12 @@ def _record_identity(meta: os.stat_result) -> tuple[int, ...]:
+     )
+ 
+ 
++def _record_cross_api_identity(meta: os.stat_result) -> tuple[int, ...]:
++    # Windows named/held reads can report different stable ctime values.
++    identity = _record_identity(meta)
++    return identity[:8] if os.name == "nt" else identity
++
++
+ def _read_record(path: Path, limit: int) -> bytes:
+     before = path.lstat()
+     if (
+@@ -106,7 +112,8 @@ def _read_record(path: Path, limit: int) -> bytes:
+     )
+     primary: BaseException | None = None
+     try:
+-        if _record_identity(os.fstat(descriptor)) != _record_identity(before):
++        held_before = os.fstat(descriptor)
++        if _record_cross_api_identity(held_before) != _record_cross_api_identity(before):
+             _refuse("EVIDENCE")
+         data = bytearray()
+         while len(data) <= limit:
+@@ -116,7 +123,7 @@ def _read_record(path: Path, limit: int) -> bytes:
+             data.extend(piece)
+         if (
+             len(data) != before.st_size
+-            or _record_identity(os.fstat(descriptor)) != _record_identity(before)
++            or _record_identity(os.fstat(descriptor)) != _record_identity(held_before)
+             or _record_identity(path.lstat()) != _record_identity(before)
+         ):
+             _refuse("EVIDENCE")

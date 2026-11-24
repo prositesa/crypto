@@ -1,0 +1,161 @@
+{
+  "format": "phase6.integrated-independent-joined-source-review.v1",
+  "recorded_utc": "2026-11-24T16:25:34.075635+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "same_integrated_review": true,
+  "status": "ACTUAL_JOINED_SOURCE17_CLOSED0_SCOPED",
+  "open_findings": [],
+  "head": "7012e6137ef057a649a981dd97112153398c6283",
+  "base": "a4ab09c10644d54434e234ac699ab24e96ff8d07",
+  "source17_sha256": {
+    "deploy/router/Dockerfile": "852cc2a59befd1a8fa01d71c486856e5a2f42a50438577502e7a91162a578726",
+    "deploy/router/portal_tls.py": "52d0bed394d6e7f300d49fe28299f8e3bedcbbd18406ce4bbf3b2a07929068d4",
+    "deploy/router/supervisor.py": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+    "deploy/router/supervisor_image.py": "582ccd7eb011a3248f7b78ee3d4311f7bac83e210898829a2c9f9063b5ab50af",
+    "scripts/deploy/build_image_context.py": "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00",
+    "src/trader_dash/server.py": "de5b7237aa46909de4dd02c85a6afa40b44f342a9f1b6e025f9bbed83d76f950",
+    "src/trader_safebox/data/MANIFEST.toml": "feec74bf8ecde43186b0e1a28fc7da2b07bd2bbce245d925c6c16ccebca1ba3e",
+    "src/trader_safebox/gate/portal.py": "563fba29232bfbfd7a3a88f4869d1f494c5d4326f4850d9df2261c8d19d5ddf0",
+    "src/trader_safebox/mail/data/templates.toml": "018dbeaa7f036d89fed455f5c55a4b96e4231cc02a718a1ee88fc00888b9b50b",
+    "src/trader_safebox/sbx.py": "85992a0d779551641110763ce6424e5deac5dce70238348a52bc21ac15390686",
+    "src/trader_safebox/vault/tls_ca.py": "751bb4818b554964a0f019abde7193bfb34336be86f437ee14c6e003b2d77e47",
+    "tests/unit/dash/test_server_inherited_tls.py": "91c8f3f097f59f7ae5482aff2bd6400bf9cbf920fa1be0bd37fbb8d101360bb4",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "3ddd1535f343346385dbe0c6d63261f4edf78c27e5f9ac1995aec246dacdb5c3",
+    "tests/unit/deploy/test_image_context.py": "7c86060c58750e1751f3cfc8da995d52fabb53df971e2ea494248cea47c51d1b",
+    "tests/unit/deploy/test_portal_tls.py": "ba57106c08bbed8cc0fe79d002016d1b09a2dbb77eb4c91bfc546eefca50816b",
+    "tests/unit/deploy/test_supervisor_fork_cleanup.py": "5a2508f37aca35fe575cfa49e092f4914e95fc9c7106b1b59ee89764a17e692c",
+    "tests/unit/safebox/test_default_portal_ca.py": "734e9b577b778700cd085474e4bac07c7f948024ae6265e6a7ff25b15ca5c901"
+  },
+  "source_guard_sha256": "05b7d4469f0fdeb23fb838b1c1c0f2d64dc33445ba7d9dde65268a3581bbb17a",
+  "patch_sha256": "e039b3a38db2f648fba7539d44c2e2b59ba3bec4b71da572e18c9f6b1ca12797",
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-portal-ca-01a20b61\\final-repair-v1\\SOURCE17-STATIC14-RECEIPT.zip",
+    "sha256": "6013940ea69d6c3811a0920eb3edd6b267c3d640bb3ddcc6e53f54cdf0c8336a",
+    "members": 27,
+    "all_CRC_and_all17_source_bytes_match_actual_Git": true
+  },
+  "review_scope": "Actual coherent first8/Root-tail/Kernel/IMAGE/Docker/build/test/pin union, changed-input continuation of the same integrated review. Full397 module read and OPEN3 evidence reused; actual7012 repairs and final watch/FD/debt/lifecycle hooks read, no unseen WIP.",
+  "prior_source_reviews_reused": [
+    {
+      "scope": "actual first8 issuer/publicCA/outbox/FD7 and MF342",
+      "sha256": "9bb2444d5191819311ab6280966925b2fc06a4bc425f69606ef5c8e00cb055de"
+    },
+    {
+      "scope": "7aa helper91c8 fixed isolated-child Graph imports only",
+      "sha256": "7b42995eca8450458e0875066912aef260d0dc1c4c0f55c81f4a631795de01a8"
+    },
+    {
+      "scope": "5297 actual native fork cleanup mechanics and four controls",
+      "sha256": "08bdd55da2f9bf4f468c4ef97329276ac966287e1a0a40fea35c37b390bcd6bc"
+    },
+    {
+      "scope": "397 full Root-tail OPEN3 causal contract, now source-closed here",
+      "sha256": "6d09c6ea9a7e34c8d53305be27d3f8f925ad2c0e4a267648863c83f6bd12ffb3"
+    }
+  ],
+  "findings_closed": [
+    {
+      "id": "P6-PORTAL-TLS-DIRECTORY-PRIMARY",
+      "evidence": "Both native directory/base early cleanup paths use actual close-all helper that captures the active primary; original observed-fstat/write/signal fixes remain."
+    },
+    {
+      "id": "P6-PORTAL-TLS-FRESH-EFFECT-BUDGET",
+      "evidence": "Fresh original clock/stop is checked before worker and per-launch Portal births, without renewing the started budget. Operation/birth retirement has fixed stored deadlines checked before retirement effects; expired anchors/debt remain owned rather than entering generic waitpid or new producers."
+    },
+    {
+      "id": "P6-PORTAL-TLS-DURABLE-GENERATION-INTENT",
+      "evidence": "Durable pending intent precedes candidate directory birth; either interruption resumes only that owned candidate. Unlisted foreign generations still refuse unchanged; worker real Root guard stays intact."
+    }
+  ],
+  "joined_source_conclusions": [
+    "Original fixed native1010/PA1/SO_PEERCRED transport authenticates before public CA policy checks and Root leaf-key/CSR effects; Root never exports CA private material, creates a CA or derives trust from an unauthenticated returned CA.",
+    "Default bound SafeBox composes the original serialized PortalLeaf issuer/rate/same-CSR recovery with actual atomic ledger/Outbox receipt/due paths. Their firstslice bytes and MF342 are exact reused inputs.",
+    "Root keeps coherent private generations, original0600 leaf key/retained CSR, pending/current/previous publication/fsync and30-day renewal. Worker jobs belong to original Supervisor selector/native HelperGroup; no second supervisor/controller/event loop or caller command/UID/path ABI is added.",
+    "Original Runtime takes the actual Portal child before independent pidfd/selector cleanup. Per-launch readonly sealed Root0400 leaf-key/public-chain FD7 has the same absolute budget through private-read/birth; UID1002 loads via its anonymous sealed staging and closes all inherited/staging FDs. Persistent Root key ownership is not weakened.",
+    "Actual Kernel spawn debt and Owner FD/process uncertainty retain readiness/closure holds and never retry numeric cleanup authority. Held job/birth PID anchors are excluded from generic waiters; original independent abort, stop, handler restore and finished-resource paths integrate this owner.",
+    "Default IMAGE binds the owner before listening/serving on the same Supervisor, retires synchronous self-signed TLS bootstrap and leaves Portal HELD if native TLS/budgets are unavailable. Core/SSH graph remains independently owned. Docker adds only0644 portal_tls.py; existing0555 helpers and original context rules remain.",
+    "Real production operation/retirement budgets remain None. Unqualified owner returns before new TLS job/bundle/Portal birth effects. This is intentional unqualified HOLD, not a measured/default-ready policy."
+  ],
+  "independent_mechanical_proof": {
+    "all17_actual_git_pins_match": true,
+    "reviewed_Kernel_mechanics_raw_exact": [
+      "Child",
+      "_fork_exec",
+      "_spawn_secondary",
+      "_close_spawn_owned",
+      "_HelperGroup",
+      "_rollback_spawn",
+      "_private_read",
+      "_child_exec",
+      "NativeClock"
+    ],
+    "original_cleanup_test5a250_exact": true,
+    "actual_Kernel_SHA_equals_IMAGE_pin": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+    "relay_whole_raw_inverse_exact_ONE_digest_only": true,
+    "Mode0555_literal_held": true,
+    "firstslice7_and_helper91c8_exact": true,
+    "MF342": "Reuse exact previously verified feec manifest/all SafeBox firstslice inputs; new root/deploy hooks are outside that manifest."
+  },
+  "runtime_evidence": {
+    "raw_archives_independently_SHA_CRC_summary_read": [
+      {
+        "file": "DIAG-P6-PORTAL-FINAL-CBA-B.zip",
+        "sha256": "d827b624fd6421d093c289e2f3e133e8638b1bb974a70b798eecc67891e83b24",
+        "head": "cba8d082cc2a13fce11d6e9f2c2032888c88aa06",
+        "verdict": "RED",
+        "outcomes": {
+          "failed": 5,
+          "passed": 20
+        },
+        "skips": {},
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/deploy/test_portal_tls.py::test_native_directory_close_preserves_the_active_observation_primary",
+            "fingerprint": "4df6dd34cfe57803e55d11663489f5bc239590410fe4a8b94fabd9ba7cca091c"
+          },
+          {
+            "id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[False]",
+            "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa"
+          },
+          {
+            "id": "tests/unit/deploy/test_portal_tls.py::test_refresh_consuming_the_job_budget_or_observing_stop_prevents_native_birth[True]",
+            "fingerprint": "232dbb0f5e0f8aa91f642982bb85fb6726ad677c64144f6db222dcc1f1507faa"
+          },
+          {
+            "id": "tests/unit/deploy/test_portal_tls.py::test_expired_retirement_keeps_the_actual_unreaped_group_without_new_cleanup_effects",
+            "fingerprint": "feb500bd03f7b1f2d09b6e663785a36da05b9da56a8b23a0bf6b23e309b6ade9"
+          },
+          {
+            "id": "tests/unit/deploy/test_portal_tls.py::test_interrupted_owned_generation_is_recovered_from_durable_pending_intent",
+            "fingerprint": "5385dd668caf907c16fb0476910a52b70c51890baaf8cc6a024a033122dab519"
+          }
+        ]
+      },
+      {
+        "file": "DIAG-P6-PORTAL-JOIN-701-B.zip",
+        "sha256": "a992d26153d7209238afd93aefe5bd7c63b10621d9e051ede27e503af53a3bab",
+        "head": "7012e6137ef057a649a981dd97112153398c6283",
+        "verdict": "GREEN",
+        "outcomes": {
+          "passed": 32
+        },
+        "skips": {},
+        "deselected": 0,
+        "failures": []
+      }
+    ],
+    "kind": "Owner ordinary Linux x86 DIAG; exact CBA five failures measured, final7012 GREEN32 with0skip/0deselect. Non-qualifying and no Root/native profile authority.",
+    "reviewer_ran_tests": false,
+    "Kernel_mutant": "Parent/author reports exact relevant5297 cleanup mutant archive41a5365540871091d56396e88320b7fdc0d85a230b1f18586b24af0bff17a923 reused only exact held mechanics; reviewer does not promote it to new whole/native evidence."
+  },
+  "explicit_open_acceptance": [
+    "No whole official qualifying pre-gate/B/requiredA or actual native/default acceptance is granted. Static14/MF342 and ordinary32 are their exact limited scopes.",
+    "Production operation/retirement durations are unmeasured None; real native timing/load calibration, committed reviewed policy and qualified exact final image/source remain required before default TLS can be ready.",
+    "Actual complete Root0→SafeBox1010/Portal1002 FD7/private-key pathname denial, immutable PA1 channel, physical helper/Portal death/abort, startup/restart/renewal/due/email and public CA distribution/trust/pairing remain required native/default obligations.",
+    "Graph348exports/27wheels and all current Core/Hub/Portal/native/default consumers need contextual coherent adoption and source/Kernel/IMAGE pin refresh, official scopes and real native witnesses; no stale whole-file replacement.",
+    "PAPER→durable result→restart/recovery, SF1, applicable17-project obligations, mutations/whole review/final train/merge/release/deploy/memory/phase exits remain OPEN."
+  ],
+  "actions": "Read-only Git/source/AST/hash/ZIP evidence. No reviewer tracked source/tool edits, product imports/tests on Windows, Docker/native/router/SSH/key/ACK/cleanup effects.",
+  "sync": "Continuous integrated review; latest normal start/finish calls terminalLOCK_HELD and shared lock preserved; finish sync after this record pending."
+}

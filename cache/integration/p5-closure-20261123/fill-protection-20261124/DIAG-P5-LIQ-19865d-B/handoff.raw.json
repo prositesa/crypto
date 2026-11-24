@@ -1,0 +1,71 @@
+[
+  {
+    "cutoff": 145658700840,
+    "deadline": 151658700840,
+    "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+    "latest_sign": 151658700840,
+    "now": 140208789124,
+    "stage": "dispatch-enter",
+    "state": "CREATED",
+    "uncertainty_limit": 1000000000
+  },
+  {
+    "outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)",
+    "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'> key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') leverage=1 margin_type=<MarginType.ISOLATED: 'ISOLATED'> dual_side_position=None multi_assets_margin=None trading_status=None brackets=None maker_commission=None taker_commission=None",
+    "stage": "write-result"
+  },
+  {
+    "dispatch_stage": "OBSERVED",
+    "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+    "now": 141129320932,
+    "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueConfig(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), leverage=1, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, dual_side_position=None, multi_assets_margin=None, trading_status=None, brackets=None, maker_commission=None, taker_commission=None), native_code=None, liquidation_status=None)",
+    "stage": "dispatch-result",
+    "state": "SENT"
+  },
+  {
+    "cutoff": 167471433967,
+    "deadline": 173471433967,
+    "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)",
+    "latest_sign": 173471433967,
+    "now": 145726659970,
+    "stage": "dispatch-enter",
+    "state": "CREATED",
+    "uncertainty_limit": 1000000000
+  },
+  {
+    "outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)",
+    "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'> order_id='SIM-USD_M:BTCUSDT-1' client_id='entP00WW4A1T5X0ECJJXQY75C88623ZY' side=<Side.BUY: 'BUY'> order_type=<OrderType.LIMIT: 'LIMIT'> status=<OrderStatus.NEW: 'NEW'> quantity=Decimal('0.001') executed_quantity=Decimal('0') price=Decimal('82760') average_price=None tif=<TimeInForce.GTD: 'GTD'> good_till_date_ms=1795537699000 reduce_only=False update_time_ms=1795536800693 ownership=<Ownership.OWN: 'OWN'>",
+    "stage": "write-result"
+  },
+  {
+    "dispatch_stage": "OBSERVED",
+    "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)",
+    "now": 147063527915,
+    "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueOrder(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='SIM-USD_M:BTCUSDT-1', client_id='entP00WW4A1T5X0ECJJXQY75C88623ZY', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.NEW: 'NEW'>, quantity=Decimal('0.001'), executed_quantity=Decimal('0'), price=Decimal('82760'), average_price=None, tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1795537699000, reduce_only=False, update_time_ms=1795536800693, ownership=<Ownership.OWN: 'OWN'>), native_code=None, liquidation_status=None)",
+    "stage": "dispatch-result",
+    "state": "SENT"
+  },
+  {
+    "cutoff": 156224556424,
+    "deadline": 162224556424,
+    "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)",
+    "latest_sign": 162224556424,
+    "now": 151344859398,
+    "stage": "dispatch-enter",
+    "state": "CREATED",
+    "uncertainty_limit": 1000000000
+  },
+  {
+    "outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other:paper:invalid_request_or_market_state', http_status=400, exchange_code=-2010, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.REJECTED_OTHER: 'EXCH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)",
+    "snapshot": null,
+    "stage": "write-result"
+  },
+  {
+    "dispatch_stage": "OBSERVED",
+    "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0)",
+    "now": 152484613974,
+    "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other:paper:invalid_request_or_market_state', http_status=400, exchange_code=-2010, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.REJECTED_OTHER: 'EXCH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None, liquidation_status=None)",
+    "stage": "dispatch-result",
+    "state": "SENT"
+  }
+]

@@ -45,7 +45,7 @@ def main():
             raise RuntimeError("exact selected receipt refused")
     if (C / ".cache/integration/frozen" / LABEL).exists():
         raise RuntimeError("owned frozen cleanup not complete")
-    print(f"Exact{HEAD[:8]} Linux{PASSED}, byteCRC6, clean frozen removed; four WIP bytes retained")
+    print(f"Exact{HEAD[:8]} Linux{PASSED}, byteCRC6, clean frozen removed; {len(guard['held_uncommitted_wip'])} WIP files retained")
 
 
 if __name__ == "__main__":

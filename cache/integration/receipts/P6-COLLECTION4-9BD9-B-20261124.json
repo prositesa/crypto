@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P6-COLLECTION4-9BD9-B-20261124",
+ "label": "P6-COLLECTION4-9BD9-B-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P6-COLLECTION4-9BD9-B-20261124",
+  "--",
+  "tests/unit/risk/test_paper_guard_source.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T15:58:25Z",
+  "head": "9bd90a747b3a09745f41a62145ea55c25d9edcfa",
+  "tree": "7fffc03fe87b648dd01c45059bdf2a239f602978",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2827,
+  "tracked_index_sha256": "b8ba329ae6b963a7896c7a0ebf6d145f6b85e90f590cacb2ead0c6de90695669"
+ },
+ "after": {
+  "utc": "2026-11-24T15:59:11Z",
+  "head": "9bd90a747b3a09745f41a62145ea55c25d9edcfa",
+  "tree": "7fffc03fe87b648dd01c45059bdf2a239f602978",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2827,
+  "tracked_index_sha256": "b8ba329ae6b963a7896c7a0ebf6d145f6b85e90f590cacb2ead0c6de90695669"
+ },
+ "scope": {
+  "base": "425dcc978fb5b434aceaeda9d15409821548ad0c",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/risk/test_paper_guard_source.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P6-COLLECTION4-9BD9-B-20261124: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 606568
+}

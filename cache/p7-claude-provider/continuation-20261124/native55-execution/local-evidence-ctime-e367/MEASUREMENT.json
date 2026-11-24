@@ -1,0 +1,167 @@
+{
+  "format": "p7.retire-local-evidence-stable-fd-read.v1",
+  "recorded_at_utc": "2026-11-24T16:03:14.833408+00:00",
+  "scope": "ONE_BOUNDED_LOCAL_PUBLIC_FILE_METADATA_READ_NOT_PRODUCT_TEST_OR_OPERATION_RETRY",
+  "source_field_order": [
+    "st_dev",
+    "st_ino",
+    "st_mode",
+    "st_uid",
+    "st_gid",
+    "st_nlink",
+    "st_size",
+    "st_mtime_ns",
+    "st_ctime_ns"
+  ],
+  "rows": [
+    {
+      "name": "census.json",
+      "limit": 16777216,
+      "named_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 1970324838740902,
+        "st_mode": 33206,
+        "st_uid": 0,
+        "st_gid": 0,
+        "st_nlink": 1,
+        "st_size": 415815,
+        "st_mtime_ns": 1795536078717317500,
+        "st_ctime_ns": 1795536078707942100
+      },
+      "held_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 1970324838740902,
+        "st_mode": 33206,
+        "st_uid": 0,
+        "st_gid": 0,
+        "st_nlink": 1,
+        "st_size": 415815,
+        "st_mtime_ns": 1795536078717317500,
+        "st_ctime_ns": 1795536078717317500
+      },
+      "held_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 1970324838740902,
+        "st_mode": 33206,
+        "st_uid": 0,
+        "st_gid": 0,
+        "st_nlink": 1,
+        "st_size": 415815,
+        "st_mtime_ns": 1795536078717317500,
+        "st_ctime_ns": 1795536078717317500
+      },
+      "named_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 1970324838740902,
+        "st_mode": 33206,
+        "st_uid": 0,
+        "st_gid": 0,
+        "st_nlink": 1,
+        "st_size": 415815,
+        "st_mtime_ns": 1795536078717317500,
+        "st_ctime_ns": 1795536078707942100
+      },
+      "named_stable": true,
+      "held_stable": true,
+      "named_vs_held_differing_fields": [
+        "st_ctime_ns"
+      ],
+      "read_bytes": 415815,
+      "read_exact_named_size": true,
+      "read_sha256": "8a07d97a8169ffefd38c63629d4782bc2ec00d5831861e1e5d91b51671efa8c2",
+      "is_symlink": false,
+      "is_junction": false,
+      "regular": true
+    },
+    {
+      "name": "root-ack.json",
+      "limit": 4096,
+      "named_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 3940649675715497,
+        "st_mode": 33206,
+        "st_uid": 0,
+        "st_gid": 0,
+        "st_nlink": 1,
+        "st_size": 399,
+        "st_mtime_ns": 1795536078752542300,
+        "st_ctime_ns": 1795536078752542300
+      },
+      "held_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 3940649675715497,
+        "st_mode": 33206,
+        "st_uid": 0,
+        "st_gid": 0,
+        "st_nlink": 1,
+        "st_size": 399,
+        "st_mtime_ns": 1795536078752542300,
+        "st_ctime_ns": 1795536078752542300
+      },
+      "held_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 3940649675715497,
+        "st_mode": 33206,
+        "st_uid": 0,
+        "st_gid": 0,
+        "st_nlink": 1,
+        "st_size": 399,
+        "st_mtime_ns": 1795536078752542300,
+        "st_ctime_ns": 1795536078752542300
+      },
+      "named_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 3940649675715497,
+        "st_mode": 33206,
+        "st_uid": 0,
+        "st_gid": 0,
+        "st_nlink": 1,
+        "st_size": 399,
+        "st_mtime_ns": 1795536078752542300,
+        "st_ctime_ns": 1795536078752542300
+      },
+      "named_stable": true,
+      "held_stable": true,
+      "named_vs_held_differing_fields": [],
+      "read_bytes": 399,
+      "read_exact_named_size": true,
+      "read_sha256": "4fe4501edfe41c34f02e9cd270f0d23eb1d5d38ea85b9c000b316aaa7e8a2f95",
+      "is_symlink": false,
+      "is_junction": false,
+      "regular": true
+    }
+  ],
+  "actual_evidence_files": [
+    {
+      "name": "census-report.json",
+      "bytes": 512,
+      "sha256": "075fe8c33a77bb80626a3d7a452ad1d157daa59b7ff386e8e0e0a120ddb4ac67"
+    },
+    {
+      "name": "census.json",
+      "bytes": 415815,
+      "sha256": "8a07d97a8169ffefd38c63629d4782bc2ec00d5831861e1e5d91b51671efa8c2"
+    },
+    {
+      "name": "census.log",
+      "bytes": 415836,
+      "sha256": "a52b198942c0cadfeb6d79eaf07ce045c95818c2bad57bb0c0315b7821684edc"
+    },
+    {
+      "name": "retire-report.json",
+      "bytes": 200,
+      "sha256": "8f7d8e849e126428fcef6b813c9be56198eccde9939d97e0fcda770d45416a98"
+    },
+    {
+      "name": "root-ack.json",
+      "bytes": 399,
+      "sha256": "4fe4501edfe41c34f02e9cd270f0d23eb1d5d38ea85b9c000b316aaa7e8a2f95"
+    }
+  ],
+  "retire_log_present": false,
+  "source_inputs_directory_present": false,
+  "RouterLink_checktarget_native_dispatched_by_this_diag": false,
+  "source_modification": false,
+  "ACK_generation": false,
+  "cleanup": false
+}

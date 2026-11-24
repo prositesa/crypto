@@ -1,0 +1,11 @@
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base ee05750bfe1078b8bce462c4900438214456d9d4 merge-base ee05750bf, HEAD 261a5509e, 12 changed files (10 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-261a5509ea-4cutvqss
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=261a5509ea
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - tests/unit/sim/test_venue_core.py:220: unpinned subject constant trader_domain.risk_money.LiquidationStatus.NONE in fixture/row/oracle
+ - tests/unit/sim/test_venue_core.py:232: unpinned subject constant trader_domain.risk_money.LiquidationStatus.NONE in fixture/row/oracle
+ - tests/unit/sim/test_venue_core.py:252: unpinned subject constant trader_domain.risk_money.LiquidationStatus.NONE in fixture/row/oracle
+ - tests/unit/sim/test_venue_core.py:282: unpinned subject constant trader_domain.risk_money.LiquidationStatus.PRICE in fixture/row/oracle

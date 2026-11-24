@@ -1,0 +1,25 @@
+{
+  "format": "p7.local-evidence-driver-cache-preparation.v1",
+  "recorded_at_utc": "2026-11-24T16:15:13.740751+00:00",
+  "driver_sha256": "f9dfdb0f3df6a4ff63aba1d338bcc73875e93fb46b8d783c4ac79aae95ff005a",
+  "AST": "PASS",
+  "actual_head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "base": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+  "helper_sha256": "314032b2d0664a188e83effa53edf184a1a943ef3909fa13629b7167ad4cf157",
+  "native_program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "source_delivery_sha256": "65e932d260101ef7fb0f625e1c343600991374965fa2846ae91bcf30607ddea6",
+  "source_guard_sha256": "8a62bc91e79fb1fab4952c759a40666062fdce4bda39c7128c2781c051b29905",
+  "source_review": "PENDING_NEW_ACTUAL_SAME_PRIVILEGED_REVIEW",
+  "tool_review_and_controls": "PENDING_NEW_ACTUAL_INSTALLED_CONSUMER314_CONTRACT",
+  "known_tool_literal_current": "TOOL_SOURCE_CLOSED0_ACTUAL12_CONTROLS; new actual literal/count only after actual contract read, no guesses",
+  "prior_reviews": {
+    "parent": "f1a18d5480e56f78ad92f3861a62f8d370a6e36e3f1e17e408d912bb8a5f8f6b",
+    "Clock": "696970d8964b0e4752ab1e864a076038cf6e7b406ad2d8edcc7a73ba0becdff7"
+  },
+  "review_reuse": "Parent review head equals selected base e367; Clock head cc65 equals parent reviewed base and must be real ancestor of e367; Gate exact2bf9 remains required",
+  "API": "verify_delivery(config,q) same returnkeys; new required config.prior_parent_review path+SHA, prior_clock_review unchanged",
+  "required_A": "Official tool decides; actual archived A receipt if nonempty, no priorA[] inheritance",
+  "fresh_Census_ACK": "Required for dcd source; e367 Census8a07/oldACK4fe cannot be reused",
+  "no_execution": "No source edit/qual/SSH/probe/ACK/retire/native55",
+  "delivery_json_exists": false
+}

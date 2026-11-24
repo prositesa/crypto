@@ -1,0 +1,55 @@
+{
+  "format": "phase6.integrated-independent-privileged-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T16:14:00.828017+00:00",
+  "same_integrated_review": true,
+  "status": "ACTUAL_SOURCE_CLOSED0",
+  "open_findings": [],
+  "base": "e36773bbba3a79642f21e4544bee3b059f586bd0",
+  "head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "paths": {
+    "scripts/linux_cli_incident_retire.py": {
+      "sha256": "314032b2d0664a188e83effa53edf184a1a943ef3909fa13629b7167ad4cf157",
+      "git_blob": "cc7424ac3f147690ae8a5a8420561d00f0100dc7"
+    },
+    "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py": {
+      "sha256": "9bf5e8f89ab0f5f217a3687e17c0cda819c8874534e4bdfe55ae1d337d457a91",
+      "git_blob": "5be82d7702866510082aad0c611f4c9c77016c5e"
+    }
+  },
+  "source_guard_sha256": "8a62bc91e79fb1fab4952c759a40666062fdce4bda39c7128c2781c051b29905",
+  "mechanical_proof": {
+    "only_changed_existing_function": "_read_record",
+    "only_new_function": "_record_cross_api_identity",
+    "all_other_helper_AST_and_functions_raw_held": true,
+    "record_identity9_raw_held": true,
+    "native_b31_raw_held": true,
+    "Gate2bf_raw_held": true,
+    "old47_raw_held": true,
+    "all_original25_test_AST_held": true
+  },
+  "conclusion": [
+    "Windows compares the common eight named/held fields at initial admission, avoiding cross-API ctime semantics. Both full-nine held-before/held-after and named-before/named-after remain independent strict change checks.",
+    "Linux/non-Windows still compares all nine cross-API fields; using held_before for its final held check is transitively identical to the original strict comparison once initial full equality passed.",
+    "Regular file/no symlink/junction/single link/size/read bounds, exact read length, close-primary behavior, all canonical census/ACK/hash/source/current-head guards and unchanged native flock/namespace/process/deadline controls remain.",
+    "No Clock, credential, ACL, mtime, ownership, environment or metadata normalization/write-back is introduced. This is real external local-file validation, not a new self-Code/DATA fence."
+  ],
+  "measured_contract_reused": {
+    "sha256": "a6e7a509cc2ec9c08a501f15b5eb973a55432034a645813fbe832200a746b199",
+    "actual_failure_archive": "070904928c30a00287ddd70875655e10826ab2c33e2bd93c48db07e8985d67eb",
+    "local_metadata_stable_read": "300b32dff9e937af22062420375fe780f00cbba8e7998b910269d3765cec7fb8"
+  },
+  "tests_read": "15 new real Linux FD reader controls with explicitly declared Windows/Posix metadata DATA: healthy, stable Windows ctime difference, strict Linux mismatch, named/held ctime+mtime change and all common8 mutation refusals; every eligible path checks actual one-time FD closure. No Root/native/Windows product-test authority claim.",
+  "runtime_limits": {
+    "author_static": "Ruff/format/normalstrictMypy2 GREEN",
+    "new_qualification": "UNRUN_PENDING",
+    "reviewer_runtime": false
+  },
+  "next": "Root may rebind only finite consumer4d to exact314, then same actual tool policy/control review. P7 alone official affected B/tool-requiredA, then fresh census and NEW exact-source Root ACK before any guarded retire. Old e367 ACK cannot be reused.",
+  "limits": [
+    "Source review only actual two paths. Native program/old-parent contract source reviews remain scoped and reused.",
+    "No reviewer authoring, product import/test on Windows, Docker/native/SSH/probe/retire/key/ACL/environment/time mutation or ACK/cleanup.",
+    "Actual native55/default/whole phase/release/deploy remains OPEN."
+  ],
+  "sync": "Start25624 terminalLOCK_HELD; current finish94014 terminalLOCK_HELD, shared lock preserved."
+}

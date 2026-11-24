@@ -1,0 +1,103 @@
+{
+ "scope": "METADATA_ONLY_DIAGNOSTIC_NOT_QUALIFYING_NOT_NATIVE55_ACCEPTANCE",
+ "label": "META-P7-CLI-CENSUS-DCD6-20261124",
+ "head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-cli-disposition-source-dcd6-20261124",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\META-P7-CLI-CENSUS-DCD6-20261124",
+ "evidence": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-local-evidence-execution-20261124\\evidence",
+ "delivery_sha256": "66bca5eee5a532643ede344dfe92e63743ed199243f6dfb108feb866d300ce74",
+ "transport_interpreter": "C:\\Python314\\python.exe",
+ "driver_flags": [
+  "-I",
+  "-B"
+ ],
+ "official_receipt_child_flags": [
+  "-I"
+ ],
+ "existing_dependency_bytecode_protection": "ACTUAL_REVIEWED_SOURCE_CLOCK_TEMPORARY_FLAG_WITH_RESTORATION",
+ "clock_composition": "ORIGINAL_CENTRAL_CLOCK_WITH_ACTUAL_REVIEWED_READONLY_DEVELOPMENT_DEPENDENCY_PROFILE",
+ "tool_controls": "ACTUAL_NEW_POLICY_CONTROLS_AND_SAME_INDEPENDENT_REVIEW_REQUIRED",
+ "x86_B_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-DCD6-B-20261124.zip",
+ "x86_A": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-DCD6-A-20261124.zip",
+ "qualification_proofs": {
+  "B": {
+   "label": "P7-CLI-DISPOSITION-DCD6-B-20261124",
+   "leg": "B",
+   "status": "GREEN",
+   "required": [
+    "tests/architecture",
+    "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py",
+    "tests/unit/scaffold/test_linux_cli_incident_retire.py"
+   ],
+   "result_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-CLI-DISPOSITION-DCD6-B-20261124.json",
+   "receipt_archive_member": "receipts/P7-CLI-DISPOSITION-DCD6-B-20261124.json",
+   "receipt_sha256": "502d971d756da52ea86347fc7b2692295cdbe51c02a9573daa1cd4835b2bc8f4",
+   "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-DCD6-B-20261124.zip",
+   "archive_sha256": "a9b0f827339ab039b9cc5a61218a7b0286ef7c7cd4491686f6758182776c672b"
+  },
+  "A": {
+   "label": "P7-CLI-DISPOSITION-DCD6-A-20261124",
+   "leg": "A",
+   "status": "GREEN",
+   "required": [
+    "tests/unit/scaffold/test_linux_cli_incident_lock_contract.py"
+   ],
+   "result_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-CLI-DISPOSITION-DCD6-A-20261124.json",
+   "receipt_archive_member": "receipts/P7-CLI-DISPOSITION-DCD6-A-20261124.json",
+   "receipt_sha256": "dd366bea7d6578cf44af43de28d8c8db5447a5341eb5733ebf754b7970159695",
+   "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-DCD6-A-20261124.zip",
+   "archive_sha256": "611e70872e00640d6590e03d84c967ec527848614940bc7a7b43e582c0ce1028"
+  }
+ },
+ "status": "CENSUS_RECORDED_PENDING_ROOT_INSPECTION_AND_ACK",
+ "native_case_accepted": false,
+ "phase_accepted": false,
+ "old_namespace_released": false,
+ "worktree_removed": true,
+ "before": {
+  "utc": "2026-11-24T16:26:37Z",
+  "head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "tree": "4960bf244bc10871d5c38bb64d77b6abff47911e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2613,
+  "tracked_index_sha256": "3fea0ad53fa56432c772e4dedc346ee7d26df281e5d41327947cdbcd80efa14b"
+ },
+ "transport_metadata": {
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\manifest.json",
+  "copied_fields": [
+   "identity"
+  ],
+  "private_key_material_copied": false
+ },
+ "receipt_return": 3,
+ "child_exit": 0,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\META-P7-CLI-CENSUS-DCD6-20261124.json",
+ "receipt_state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "census_sha256": "0db5ee5016cf8cace9cfd75f0766dfb641d9c8bbff66635187c775f4afe6cbf9",
+ "census_report": {
+  "verdict": "CENSUS_RECORDED",
+  "census_sha256": "0db5ee5016cf8cace9cfd75f0766dfb641d9c8bbff66635187c775f4afe6cbf9",
+  "source_head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "program_sha256": "b31f9eb465edf229750b596bfd47c83ff3fa34f4e563447444f29e2d012740f4",
+  "native_case_accepted": false,
+  "phase_accepted": false,
+  "read_started_utc": "2026-11-24T16:26:58.705106+00:00",
+  "read_ended_utc": "2026-11-24T16:27:00.544480+00:00",
+  "clock_scope": "OUTSIDE_PRODUCT_HORIZON_REMOTE_READ_METADATA"
+ },
+ "metadata_receipt_interpretation": "Original wrapper return3 has no pytest GREEN marker; actual childexit0/terminal/source and original closed census report prove only metadata read, never native/phase acceptance",
+ "after": {
+  "utc": "2026-11-24T16:27:02Z",
+  "head": "dcd66fa6561e22b641e307cc4d10576fff30549a",
+  "tree": "4960bf244bc10871d5c38bb64d77b6abff47911e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2613,
+  "tracked_index_sha256": "3fea0ad53fa56432c772e4dedc346ee7d26df281e5d41327947cdbcd80efa14b"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\META-P7-CLI-CENSUS-DCD6-20261124.zip",
+ "archive_sha256": "08a1110f649500df5468aa2d224fd0a05be8d692e72f997d212e8ce5efe7daac",
+ "exit": 0
+}

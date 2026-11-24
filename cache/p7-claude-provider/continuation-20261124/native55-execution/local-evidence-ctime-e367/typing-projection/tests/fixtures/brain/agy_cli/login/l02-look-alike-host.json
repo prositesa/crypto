@@ -1,0 +1,24 @@
+{
+ "scenario": "L02",
+ "provider": "agy_cli",
+ "title": "a look-alike host that carries the allowed name as a prefix",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "the allowed host followed by another domain (an endswith check would refuse it too)",
+ "input": {
+  "pty_lines": [
+   "Authentication required. Please visit the URL to log in:",
+   "  https://accounts.google.com.evil.example/o/oauth2/auth"
+  ],
+  "slots": []
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": "HOST",
+  "refused_host": "accounts.google.com.evil.example",
+  "paste_prompt": false,
+  "password_prompt": false,
+  "token_shaped": false,
+  "success": false
+ }
+}

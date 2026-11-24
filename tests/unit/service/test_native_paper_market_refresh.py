@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import faulthandler
+import json
 import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager, suppress
 from decimal import Decimal
 from fractions import Fraction
 from functools import partial
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
@@ -30,6 +31,8 @@ from tests.unit.service.test_paper_runtime import _started
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
+from trader.risk import engine as risk_engine
+from trader.risk import native_paper as native_risk
 from trader.risk.engine import retry_observation
 from trader.store.repos.paper import PaperRepository
 from trader.sys.service import paper_financial_source as defining_source
@@ -48,6 +51,7 @@ from trader_domain.paper_ports import encode_transition
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import native_paper_guard_facts
 from trader_domain.risk_intent import IntentOrigin, RiskBook
+from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationEvent,
@@ -70,11 +74,13 @@ if TYPE_CHECKING:
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
     from trader.risk.memory_store import BookSnapshot
+    from trader.risk.memory_store import DecisionReceipt
     from trader.risk.native_paper import NativePaperMachineSnapshot
     from trader.store.repos.paper import _NativeFlatHistory
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
     from trader_domain.risk_reservations import ReservationLedger
+    from trader_domain.risk_intent import TradeIntent
 
 initial_inputs = system_cases.initial_inputs
 __all__ = ["initial_inputs"]
@@ -647,6 +653,197 @@ def test_actual_positive_rtt_market_stack_location_diagnostic(
                 raise
             with suppress(Exception):
                 sys.stdout.write(f"PAPER-STACK-UNKNOWN output_error {type(error).__name__}\n")
+
+
+type _RetainedTermSample = tuple[str, TradeIntent, DecisionReceipt, object, object]
+
+
+@contextmanager
+def _original_retained_terms() -> Iterator[tuple[list[_RetainedTermSample], list[int]]]:
+    """Capture returned DATA/booleans only; no predicate work or clock read in the subject."""
+    monitor = sys.monitoring
+    retained = risk_engine.RiskEngine._retained_entry_root.__code__
+    codes = {
+        risk_engine.RiskEngine._reread.__code__: "reading",
+        risk_engine.RiskEngine._due.__code__: "due",
+        risk_engine._moved.__code__: "moved",
+    }
+    tool = next(i for i in range(6) if monitor.get_tool(i) is None)
+    samples: list[_RetainedTermSample] = []
+    dropped = [0]
+
+    def returned(actual: CodeType, _offset: int, value: object) -> None:
+        role = codes.get(actual)
+        frame = sys._getframe(1)
+        caller = frame.f_back
+        if role is None or caller is None or caller.f_code is not retained:
+            return
+        if len(samples) == 16:
+            dropped[0] += 1
+            return
+        parent = caller.f_locals
+        reading = value if role == "reading" else parent["read"]
+        result: object = None
+        if role == "due":
+            result = value, frame.f_locals["under"], frame.f_locals.get("now")
+        elif role == "moved":
+            result = value, {
+                name: frame.f_locals.get(name)
+                for name in ("inputs", "limits", "policy", "then", "then_policy", "state")
+            }
+        samples.append((
+            role, cast("TradeIntent", parent["original"]),
+            cast("DecisionReceipt", parent["known"]), reading, result,
+        ))
+
+    monitor.use_tool_id(tool, "original-retained-three-terms-data")
+    try:
+        monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+        for code in codes:
+            monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        yield samples, dropped
+    finally:
+        for code in codes:
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+
+
+def _retained_native_data(
+    original: TradeIntent, known: DecisionReceipt, read: risk_engine._Reading, values: dict[str, Any]
+) -> dict[str, object]:
+    then, inputs = values["then"].inputs, values["inputs"]
+    moved = risk_engine._native_entry_economics_moved(
+        original, known, then, inputs, read.snapshot.ledger
+    )
+    row: dict[str, object] = {"moved": moved}
+    before, after = then.native_paper, inputs.native_paper
+    approval = known.answer.approval
+    if (
+        not moved or approval is None or approval.reservation_id is None
+        or not isinstance(before, NativePaperSourceV2)
+        or not isinstance(after, NativePaperSourceV2)
+    ):
+        return row
+    old_cut = before.economic_source.validated_originals()[0]
+    current = after.economic_source.validated_originals()[0]
+    own = native_risk._entry_own_reservation(
+        old_cut, current, approval.reservation_id, read.snapshot.ledger
+    )
+    added = frozenset(item.spec.original.reservation_id for item in current.inputs.reservation_ledger.items) - frozenset(item.spec.original.reservation_id for item in old_cut.inputs.reservation_ledger.items)
+    row.update(
+        reservation=approval.reservation_id,
+        own=None if own is None else sorted(own),
+        added=sorted(added),
+        engines_unchanged=native_risk._entry_engines_unchanged(old_cut, current),
+        pools_hold_for_added=native_risk._entry_pools_hold(old_cut, current, added),
+        old_ledger=_retained_ledger_data(old_cut.inputs.reservation_ledger),
+        current_ledger=_retained_ledger_data(current.inputs.reservation_ledger),
+        risk_ledger=_retained_ledger_data(read.snapshot.ledger),
+        old_pools=[pool.model_dump(mode="json") for pool in old_cut.pools],
+        current_pools=[pool.model_dump(mode="json") for pool in current.pools],
+        contexts_equal=tuple(state.contexts for state in old_cut.states)
+        == tuple(state.contexts for state in current.states),
+    )
+    return row
+
+
+def _retained_ledger_data(ledger: ReservationLedger) -> dict[str, object]:
+    return {
+        "revision": ledger.revision,
+        "items": [
+            {
+                "original": item.spec.original.model_dump(mode="json"),
+                "scope": str(item.spec.scope), "phase": item.phase.value,
+                "expired_at_ns": item.expired_at_ns, "retained_units": str(item.retained_units),
+                "binding": str(item.binding), "events": len(item.events),
+                "conflicts": len(item.conflicts),
+            }
+            for item in ledger.items
+        ],
+    }
+
+
+def _retained_moved_data(
+    original: TradeIntent, known: DecisionReceipt, read: risk_engine._Reading, values: dict[str, Any]
+) -> dict[str, object]:
+    inputs, limits, policy = values["inputs"], values["limits"], values["policy"]
+    then, then_policy, state = values["then"], values["then_policy"], values["state"]
+    row: dict[str, object] = {
+        "valid_until": known.answer.verdict.valid_until_utc_ns,
+        "read_utc_ns": None if inputs is None else inputs.now_utc_ns,
+        "missing": [name for name, value in values.items() if value is None],
+    }
+    if any(value is None for value in values.values()):
+        return row
+    pairs = {
+        "limit_hash": (known.answer.verdict.limit_set_hash, limits.content_hash),
+        "policy_hash": (known.answer.verdict.policy_hash, risk_engine.decision_policy_hash(
+            then_policy, risk_engine._bound_scope(read.packet, read.snapshot)
+        )),
+        "gate_codes": (then_policy.gate_codes, policy.gate_codes),
+        "working": (then.pre_state.working, state.working),
+        "kill": (risk_engine._kill_state(then.pre_state), risk_engine._kill_state(state)),
+        "guard_kill": (risk_engine._guard_kill(then_policy, original, then.inputs.now_utc_ns),
+            risk_engine._guard_kill(policy, original, inputs.now_utc_ns)),
+        "position": (risk_engine._position_of(original, then.inputs),
+            risk_engine._position_of(original, inputs)),
+        "guard_terms": (risk_engine._guard_terms(then_policy), risk_engine._guard_terms(policy)),
+        "instrument": (risk_engine._instrument_of(original, then.inputs),
+            risk_engine._instrument_of(original, inputs)),
+    }
+    row["terms"] = {
+        name: {"changed": old != new, **({"before": old, "current": new} if old != new else {})}
+        for name, (old, new) in pairs.items()
+    }
+    row["native_economics"] = _retained_native_data(original, known, read, values)
+    return row
+
+
+def _retained_term_data(sample: _RetainedTermSample) -> dict[str, object]:
+    role, original, known, reading, result = sample
+    if not isinstance(reading, risk_engine._Reading):
+        return {"event": role, "reading_kind": type(reading).__name__}
+    row: dict[str, object] = {
+        "event": role,
+        "known_after": str(known.after),
+        "read_stamp": str(reading.snapshot.stamp),
+        "stamp_changed": known.after != reading.snapshot.stamp,
+    }
+    if role == "due":
+        observed, under, at = cast("tuple[bool, risk_engine._Under, int | None]", result)
+        row.update(due_observed=observed, superseded=under.superseded, due_utc_ns=at)
+    elif role == "moved":
+        observed, operands = cast("tuple[bool, dict[str, Any]]", result)
+        row.update(moved_observed=observed, moved_fields=_retained_moved_data(
+            original, known, reading, operands
+        ))
+    return row
+
+
+def test_actual_retained_entry_original_three_term_diagnostic(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    samples: list[_RetainedTermSample] = []
+    dropped = [0]
+    try:
+        with _original_retained_terms() as (samples, dropped):
+            test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
+                initial_inputs, monkeypatch
+            )
+    finally:
+        original = sys.exception()
+        try:
+            assert samples, "original retained-entry return DATA was not captured"
+            payload = json.dumps({
+                "dropped": dropped[0], "events": [_retained_term_data(row) for row in samples]
+            }, default=str)
+            assert len(payload.encode("utf-8")) <= 131_072, "retained data exceeds diagnostic bound"
+            sys.stdout.write("RETAINED-ENTRY-TERM-DATA " + payload + "\n")
+        except Exception as error:
+            if original is None:
+                raise
+            original.add_note("RETAINED-TERM-DIAGNOSTIC-FAILED:" + repr(error))
 
 
 @asynccontextmanager

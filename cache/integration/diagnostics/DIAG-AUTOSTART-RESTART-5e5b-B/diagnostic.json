@@ -1,0 +1,15 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-AUTOSTART-RESTART-5e5b-B",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Actual ARM test3 stop/start performed by the user; verify retained boot log records both privileged-entrypoint boots at trader UID/GID with the production-candidate entrypoint hash",
+ "head": "5e5ba79902424b9885f4bdfae2571a20b89731ca",
+ "status_before": [],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-AUTOSTART-RESTART-5e5b-B: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/DIAG-AUTOSTART-RESTART-5e5b-B/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [],
+ "head_after": "5e5ba79902424b9885f4bdfae2571a20b89731ca"
+}

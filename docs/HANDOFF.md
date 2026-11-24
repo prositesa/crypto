@@ -63,6 +63,8 @@ PAPER-RISK-DECODE-ONCE-20261124 (Root coordinator/claim before edit): exclusive 
 
 PAPER-RISK-DECODE-ONCE implementation: only from_bytes comparison changed; first strict validation/to_bytes/error unchanged. Existing risk codec external controls cover canonical roundtrip/newline/wrong integer type/hash/legacy/extra fields. Ruff/stdin-format/AST/strict mypy2 GREEN; pre-edit normal sync LOCK_HELD preserved. Official affected selector and one changed x86 causal/codec run pending, no runtime/phase claim.
 
+SYSTEM-CURRENTNESS-COMPONENT-COST-20261124 (Root test-only authorization): product35e5c1 unchanged. Original contracts read: buffer both actual check_system aliases, actor stage, parent metadata, configuration current/match-record per existing owner Clock/action/physical SYSTEM job, with nested call IDs and unchanged results/exceptions. No SQL/global monitor/guard removal. Root classifies own activation-vs-raw reencoding and activation DTO/settings/policy identity plus sole own class-origin/type guards as SELF_TAMPER under user1a; compiler content/first external decode and real current Task/Writer/config generation/owner/deadline protections stay. Nested activation decode/encode aliases are timed only inside match_record; no source removal before named design. Static then ONE x86 case, appropriate ONE native test3 attribution only for surviving hardware-specific6s block under formal normal3; RootData not queued, no otherphase ACK wait.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

@@ -31,6 +31,8 @@ from trader.execution import dispatch as dispatch_module
 from trader.execution import engine as execution_engine
 from trader.execution.settings_writes import SettingsWriter
 from trader.risk import inputs as risk_inputs_module
+from trader.risk import native_paper as native_paper_module
+from trader.risk import paper_config as paper_config_module
 from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import (
     EvaluationRequest,
@@ -38,13 +40,20 @@ from trader.risk.memory_store import (
     bound_decision_context,
 )
 from trader.risk.native_paper import _entry_economic_predecessor_holds
+from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.store.connection import WriterConnection
+from trader.store.repos import paper as paper_journal_module
 from trader.store.repos import paper_financial as financial_journal
 from trader.store.repos import paper_protection as protection_journal
 from trader.store.repos import paper_risk as journal_module
 from trader.store.repos.paper import PaperRepository, _native_event_cursor_pending
 from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
-from trader.sys.service import paper_financial_source, paper_protection_source
+from trader.sys.service import (
+    paper_financial_source,
+    paper_order_records,
+    paper_plans,
+    paper_protection_source,
+)
 from trader.sys.service.paper_order_records import NativePaperOrderRecords
 from trader_domain import paper_financial as money_model
 from trader_domain import risk_replay as replay_model
@@ -1004,12 +1013,159 @@ def _setting_cost_report(
         print("SETTING-ORIGIN-COST-DIAG " + json.dumps(rows, sort_keys=True))  # noqa: T201 -- Buffered real calls/constructors only; strict validation and results forwarded unchanged.
 
 
+def _system_component_context(
+    state: dict[str, Any],
+    stack: list[dict[str, Any]],
+    name: str,
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+) -> tuple[Any, Any, Any, Any] | None:
+    job, action, clock = state.get("job"), state.get("action"), state.get("clock")
+    if clock is None or (
+        job is None
+        and not stack
+        and action not in {"submit_system", "reserve_async", "claim_sent_async"}
+    ):
+        return None
+    phase = None if job is None else job["row"]["phase"]
+    if name == "check_system":
+        capture = args[0] if args else kwargs.get("value")
+        phase = getattr(getattr(capture, "phase", None), "value", phase)
+    if phase is None:
+        phase_by_action: dict[str | None, str] = {"reserve_async": "TX1", "claim_sent_async": "TX2"}
+        phase = stack[-1]["phase"] if stack else phase_by_action.get(action)
+    return clock, job, action, phase
+
+
+def _system_component_call(
+    state: dict[str, Any],
+    rows: list[dict[str, Any]],
+    stacks: dict[int, list[dict[str, Any]]],
+    name: str,
+    original: Any,
+    *,
+    only_parent: str | None = None,
+) -> Any:
+    def measured(*args: Any, **kwargs: Any) -> Any:
+        stack = stacks.setdefault(threading.get_ident(), [])
+        if only_parent is not None and (not stack or stack[-1]["kind"] != only_parent):
+            return original(*args, **kwargs)
+        context = _system_component_context(state, stack, name, args, kwargs)
+        if context is None:
+            return original(*args, **kwargs)
+        clock, job, action, phase = context
+        row: dict[str, Any] = {
+            "call": len(rows) + 1,
+            "kind": name,
+            "start_ns": clock.monotonic_ns(),
+            "system_job": None if job is None else job["row"]["job"],
+            "phase": phase,
+            "action": action,
+            "caller": sys._getframe(1).f_code.co_name,
+            "thread": threading.get_ident(),
+            "parent_call": None if not stack else stack[-1]["call"],
+            "caller_flag": kwargs.get("caller"),
+            "current_flag": kwargs.get("current"),
+            "cleanup_flag": kwargs.get("cleanup"),
+        }
+        rows.append(row)
+        stack.append(row)
+        try:
+            value = original(*args, **kwargs)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        else:
+            row["returned"] = True
+            return value
+        finally:
+            row["end_ns"] = clock.monotonic_ns()
+            stack.pop()
+
+    return measured
+
+
+@pytest.fixture
+def _system_component_report(
+    monkeypatch: pytest.MonkeyPatch,
+    capfd: pytest.CaptureFixture[str],
+    _system_cost_report: dict[str, Any],
+) -> Iterator[None]:
+    rows: list[dict[str, Any]] = []
+    stacks: dict[int, list[dict[str, Any]]] = {}
+    for module in (native_paper_module, paper_journal_module):
+        monkeypatch.setattr(
+            module,
+            "_check_native_paper_system",
+            _system_component_call(
+                _system_cost_report,
+                rows,
+                stacks,
+                "check_system",
+                cast("Any", module)._check_native_paper_system,
+            ),
+        )
+    monkeypatch.setattr(
+        paper_order_records,
+        "_system_stage",
+        _system_component_call(
+            _system_cost_report, rows, stacks, "system_stage", paper_order_records._system_stage
+        ),
+    )
+    monkeypatch.setattr(
+        paper_plans,
+        "_setting_parent_metadata",
+        _system_component_call(
+            _system_cost_report,
+            rows,
+            stacks,
+            "setting_parent",
+            paper_plans._setting_parent_metadata,
+        ),
+    )
+    for attribute, name in (
+        ("_current", "configuration_current"),
+        ("_match_record", "match_record"),
+    ):
+        monkeypatch.setattr(
+            NativePaperConfigurationOwner,
+            attribute,
+            _system_component_call(
+                _system_cost_report,
+                rows,
+                stacks,
+                name,
+                getattr(NativePaperConfigurationOwner, attribute),
+            ),
+        )
+    for attribute, name in (
+        ("native_paper_configuration_from_bytes", "activation_decode"),
+        ("native_paper_configuration_bytes", "activation_encode"),
+    ):
+        monkeypatch.setattr(
+            paper_config_module,
+            attribute,
+            _system_component_call(
+                _system_cost_report,
+                rows,
+                stacks,
+                name,
+                getattr(paper_config_module, attribute),
+                only_parent="match_record",
+            ),
+        )
+    yield
+    with capfd.disabled():
+        print("SYSTEM-COMPONENT-COST-DIAG " + json.dumps(rows, sort_keys=True))  # noqa: T201 -- Buffered unchanged currentness calls, not an authority/check bypass.
+
+
 @pytest.fixture(autouse=True)
 def _current_collection_reads(
     monkeypatch: pytest.MonkeyPatch,
     _native_risk_cause_report: dict[str, list[dict[str, Any]]],
     _system_cost_report: dict[str, Any],
     _setting_cost_report: None,
+    _system_component_report: None,
 ) -> None:
     """Use the production per-read refresh with this fixture's actual public clients."""
     create = system_cases._actual_setting_chain

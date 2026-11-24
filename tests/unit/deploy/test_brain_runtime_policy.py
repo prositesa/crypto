@@ -267,7 +267,13 @@ def test_root_composer_publication_fences_listener_and_any_service_construction(
         assert kwargs["build_utc_ns"] == 0
         assert kwargs["watchdog_poll_s"] is None
         events.append("SSH construction")
+
+        def bind_release(*, cli_only: bool) -> None:
+            assert cli_only is True
+            events.append("CLI-only release binding")
+
         return SimpleNamespace(
+            bind_release_channel=bind_release,
             listen=ssh_control,
             serve=lambda: events.append("SSH serve"),
             close=lambda: events.append("supervisor close"),
@@ -301,6 +307,7 @@ def test_root_composer_publication_fences_listener_and_any_service_construction(
         *([] if publication_refused else ["load", "listener"]),
         "pid record",
         "SSH construction",
+        "CLI-only release binding",
         "SSH control",
         "SSH serve",
         "supervisor close",

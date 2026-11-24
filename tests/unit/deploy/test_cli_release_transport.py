@@ -286,3 +286,124 @@ def test_original_image_job_calls_approved_intake_installer_with_closed_identity
             "brain_account_homes.py",
         )
     ]
+
+
+@pytest.mark.parametrize("ssh_only", [False, True])
+def test_brain_cli_channel_binds_the_existing_brain_role_graph(
+    runtime: kernel.Supervisor,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    ssh_only: bool,
+) -> None:
+    """Role/admission DATA only; actual Root and IMAGE execution remain native duties."""
+    from tests.unit.deploy.test_brain_helper_barrier import (  # noqa: PLC0415 -- Existing IMAGE declaration contract.
+        _declared_brain_specs,
+    )
+
+    specs = _declared_brain_specs()
+    if ssh_only:
+        specs = specs[:1]
+    monkeypatch.setattr(runtime, "services", {spec.name: kernel.Runtime(spec) for spec in specs})
+    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
+    # Causal old-source control: the VPS-only binder cannot bind either genuine brain graph.
+    runtime.bind_release_channel(cli_only=True)
+    sentinel = OSError("synthetic original fork boundary")
+    calls: list[tuple[str, ...]] = []
+
+    def fork(
+        argv: tuple[str, ...], _cwd: Path, _environment: object, keypipe: object, **options: object
+    ) -> NoReturn:
+        calls.append(argv)
+        assert keypipe is None
+        assert options["track_pidfd"] is True
+        raise sentinel
+
+    monkeypatch.setattr(kernel, "_fork_exec", fork)
+    with pytest.raises(OSError, match="synthetic original fork boundary") as caught:
+        runtime._release_request(FRAME, 19)
+    assert caught.value is sentinel
+    assert calls == [
+        (
+            "/usr/local/bin/python3",
+            "-I",
+            "-B",
+            "/usr/local/lib/trader-vps/supervisor_image.py",
+            "--release-job",
+            "cli-install",
+            "claude_cli",
+            "2.1.292",
+            "a" * 32,
+        )
+    ]
+    assert runtime._release_run is None
+
+
+def test_brain_cli_binding_refuses_a_vps_graph_before_enabling_release(
+    runtime: kernel.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
+    with pytest.raises(kernel.SupervisorError, match="release binding stage refused"):
+        runtime.bind_release_channel(cli_only=True)
+    assert runtime._release_enabled is False
+
+
+@pytest.mark.parametrize("operation", ["observe", "selfcheck"])
+def test_brain_cli_channel_never_grants_vps_release_operations(
+    runtime: kernel.Supervisor, monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    from tests.unit.deploy.test_brain_helper_barrier import (  # noqa: PLC0415 -- Existing IMAGE declaration contract.
+        _declared_brain_specs,
+    )
+
+    monkeypatch.setattr(
+        runtime, "services", {spec.name: kernel.Runtime(spec) for spec in _declared_brain_specs()}
+    )
+    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
+    runtime.bind_release_channel(cli_only=True)
+
+    def forbidden(*_args: object, **_kwargs: object) -> NoReturn:
+        raise AssertionError("foreign operation reached the original child owner")
+
+    fields: dict[str, object] = {
+        "verb": "release." + operation,
+        "request_id": "b" * 32,
+        "operation": operation,
+        "candidate": "1.0.0",
+        "bundle_sha256": "c" * 64,
+    }
+    monkeypatch.setattr(kernel, "_fork_exec", forbidden)
+    # Mutant: omit CLI-only operation admission; this reaches forbidden() instead.
+    with pytest.raises(kernel.SupervisorError, match="release channel unavailable"):
+        runtime._release_request(fields, 19)
+    assert runtime._release_run is None
+
+
+def test_brain_cli_channel_reuses_its_existing_owned_request_and_poll(
+    runtime: kernel.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.unit.deploy.test_brain_helper_barrier import (  # noqa: PLC0415 -- Existing IMAGE declaration contract.
+        _declared_brain_specs,
+    )
+
+    monkeypatch.setattr(
+        runtime, "services", {spec.name: kernel.Runtime(spec) for spec in _declared_brain_specs()}
+    )
+    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
+    runtime.bind_release_channel(cli_only=True)
+    pending = _run()  # Existing metadata-only owner fixture, not a native-child witness.
+    runtime._release_run = pending
+
+    def forbidden(*_args: object, **_kwargs: object) -> NoReturn:
+        raise AssertionError("duplicate original child launch")
+
+    monkeypatch.setattr(kernel, "_fork_exec", forbidden)
+    try:
+        first = runtime._release_request(FRAME, 19)
+        assert first == runtime._release_request({**FRAME, "verb": "release.poll"}, 20)
+        assert first["state"] == "PENDING"
+        assert first["request_id"] == "a" * 32
+        assert runtime._release_run is pending
+        with pytest.raises(kernel.SupervisorError, match="release slot busy"):
+            runtime._release_request({**FRAME, "request_id": "b" * 32}, 21)
+    finally:
+        runtime._release_run = None

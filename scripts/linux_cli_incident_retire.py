@@ -10,13 +10,14 @@ import re
 import shlex
 import stat
 import zlib
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from pathlib import Path
     from types import ModuleType
     from typing import NoReturn
+
+    from trader_domain.clock import Clock
 
 RUN = "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4"
 TARGET = "test2"
@@ -926,13 +927,14 @@ def main(phase: str, evidence: Path, ack_path: Path | None, gate: ModuleType) ->
             >= TRANSPORT_LIMIT
         ):
             _refuse("TRANSPORT_SIZE")
-        started_utc = datetime.now(UTC).isoformat()  # noqa: TID251 -- Root-required outside-product-horizon read metadata.
+        clock: Clock = gate.source_clock(gate.ROOT)
+        started_utc = clock.now_utc().isoformat()
         try:
             code, output = link.remote(
                 remote, cwd=evidence, timeout_s=20, log=evidence / (phase + ".log")
             )
         finally:
-            ended_utc = datetime.now(UTC).isoformat()  # noqa: TID251 -- Root-required outside-product-horizon read metadata.
+            ended_utc = clock.now_utc().isoformat()
         if code != 0:
             _refuse("REMOTE_REFUSED")
         result: dict[str, object]

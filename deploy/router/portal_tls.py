@@ -72,6 +72,7 @@ class NativeKernel(Protocol):
     SafeDirectory: type[kernel_types.SafeDirectory]
     _HelperGroup: type[kernel_types._HelperGroup]
     SupervisorError: type[kernel_types.SupervisorError]
+    _SPAWN_CLEANUP_DEBT: list[tuple[str, int]]
 
     def _fork_exec(
         self,
@@ -811,6 +812,7 @@ class Owner:
         self.next_attempt = 0
         self.fd_debt: dict[int, str] = {}
         self.births: list[kernel_types._HelperGroup] = []
+        self.spawn_uncertain = False
         self.closed = False
         self.held = "PORTAL_TLS_UNQUALIFIED_BUDGET"
 
@@ -821,7 +823,18 @@ class Owner:
         return self.job is not None or bool(self.births)
 
     def can_close(self) -> bool:
-        return not self.owns_job() and not self.fd_debt
+        return not self.owns_job() and not self.fd_debt and not self._spawn_unconfirmed()
+
+    def _spawn_unconfirmed(self) -> bool:
+        if self.qualified() and self.kernel._SPAWN_CLEANUP_DEBT:
+            self.spawn_uncertain = True
+        return self.spawn_uncertain
+
+    def spawn_failed(self, failure: BaseException) -> None:
+        """Retain actual Kernel uncertainty, never retry or signal its numeric debt."""
+        if vars(failure).get("spawn_cleanup_unconfirmed") or self._spawn_unconfirmed():
+            self.spawn_uncertain = True
+            self.unknown()
 
     def held_pids(self) -> set[int]:
         groups = [*self.births, *([] if self.job is None else [self.job.group])]
@@ -836,6 +849,7 @@ class Owner:
         return (
             not self.closed
             and self.qualified()
+            and not self._spawn_unconfirmed()
             and not self.fd_debt
             and not self.births
             and (self.job is None or not (self.job.failed or self.job.cleanup_failed))
@@ -861,13 +875,15 @@ class Owner:
         self.supervisor.logs.emit("portal", "TLS SHA256 " + info.sha256, self.clock.mono_ns())
 
     def tick(self, now: int, wall: int, *, stopping: bool) -> None:
-        if self.closed or not self.qualified() or self.fd_debt:
+        if self.closed or not self.qualified():
             return
         if self.job is not None:
             self.drain()
-            if stopping or now >= self.job.deadline_ns:
+            if self.job.failed or stopping or now >= self.job.deadline_ns:
                 self.job.failed = True
                 self.job.group.kill()
+            return
+        if self.fd_debt or self._spawn_unconfirmed():
             return
         if self.births or stopping or now < self.next_attempt:
             return
@@ -903,7 +919,8 @@ class Owner:
             operation.child = child
             self.supervisor.selector.register(child.log_fd, selectors.EVENT_READ, self)
             operation.registered = True
-        except BaseException:
+        except BaseException as failure:
+            self.spawn_failed(failure)
             operation.failed = True
             if group.pid is None:
                 # No native child was born; the kernel retains any actual FD debt.
@@ -1066,7 +1083,7 @@ class Owner:
     def close(self) -> None:
         self.closed = True
         if self.job is None and not self.births:
-            if self.fd_debt:
+            if self.fd_debt or self._spawn_unconfirmed():
                 raise PortalTlsError("PORTAL_TLS_FD_RETIREMENT_UNCONFIRMED")
             return
         if self.retirement_ns is None:
@@ -1085,7 +1102,7 @@ class Owner:
             if now >= deadline:
                 raise PortalTlsError("PORTAL_TLS_RETIREMENT_UNCONFIRMED")
             select.select([], [], [], min(0.05, (deadline - now) / NS))
-        if self.fd_debt:
+        if self.fd_debt or self._spawn_unconfirmed():
             raise PortalTlsError("PORTAL_TLS_FD_RETIREMENT_UNCONFIRMED")
 
 

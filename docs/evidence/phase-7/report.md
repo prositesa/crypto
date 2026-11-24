@@ -39,19 +39,22 @@ exposed the same4 failures, both archived clean unchanged with owned cleanup.
 P6 adopted P7's bounded repair in exactb915742b55 with source review0. Official
 full pre-gate/selected B6 passed2552 cases413.06s, no other outcomes; the tool
 selected A=[]/NOT_REQUIRED with no A run. Both archives and cleanup are proven.
-The first native attempt then stopped locally before freeze/SSH/receipt/native:
-a read changed only wheel access time, which the glue and official host artifact
-boundary incorrectly included in file identity. All5 hashes match. P7 prepared
-the two-file stable-identity repair and removed duplicate live wheel reads from
-its glue; actual P6 source adoption/review/changed-input qualification remain
-pending. Native0, unused slot released. Exact source, original refusals and
-receipts are in the [shared-runtime record](shared-runtime-integration.md).
-All new P7 native jobs use explicit `--target test2`; historical evidence remains
-bound to its actual original source/target.
+The first native attempt stopped locally before target action due to read access
+time being mistaken for a file write. P6 adopted the bounded repair in exact6680:
+current x86B1465/A12 GREEN, zero other outcomes, review0; reverse-guard causal
+mutant killed. All source/ZIP/hash/size/link/identity protection stays. The next
+official target attempt refused TARGET before-mkrun because the old census
+admits .3 only and P7 owns approvedtest2/.4. No namespace was created and no
+native55 control ran; archive/clean identity/owned frozen cleanup are proven.
+P7 prepares the closed-target boundary repair for P6's sole source adoption and
+review. The [shared-runtime record](shared-runtime-integration.md) binds original
+refusals and exact scope. All new P7 native jobs use explicit `--target test2`.
+Current measured capacity is3 concurrent jobs, one per dedicated target; phases
+start independently, with real locks/deadlines/load and acceptance unchanged.
 
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
-| Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier repaired/qualified onb915 (B2552, A not required, review0). First native preparation found the host atime identity defect; bounded source repair is prepared for P6 adoption. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |
+| Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The actual target attempt exposed the old default-only census guard; bounded closed-target repair is prepared for P6 adoption. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |
 | Actual approved CLI installation, measured installed-tree pin and activation | OPEN; an offline candidate digest or DATA intake receipt cannot supply Root-installed truth. |
 | B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
 | Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |

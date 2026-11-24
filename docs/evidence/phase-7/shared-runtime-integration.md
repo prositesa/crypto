@@ -90,10 +90,39 @@ the repaired committed source is qualified. Original refusal, driver and plan
 are preserved; known-bad source is not retried and no native acceptance claimed.
 The unused global native slot was released; no target cleanup was needed.
 
+P6 adopted the exact atime repair in
+`6680ffb9fb9031a2554e5178874b230a86728fbf`, source review0 SHA256
+`ba182f89ad4f070ecc08cddf5e548203a004039fe82810a594c0c32acd0aafa5`.
+Official changed-input B passed1465 cases381.79s and required A passed12,
+zero other outcomes, both clean unchanged/archived/owned cleanup proven.
+Archives: B `a25ced0dd062b1ce3793c85c1a6e41aa6b80f58b44911508e57b91e44846e5a3`,
+A `9322ce4b667f5ef51afe6aa64faa3b466f1282674302126209aa669614cce071`.
+The reverse-guard mutant a0e994bcc803 was killed by the actual-read atime node
+(1 expected FAIL0.10s), using an explicit detached diagnostic receipt, exact clean
+unchanged source, archive SHA256
+`53aea03d88c1e7f1e03341577427a789d8d19bf50d176f6b62fa334539011ff3`
+and proven owned cleanup. The earlier raw light diagnostic's stable branch
+before/after result is retained as non-qualifying method-limited history.
+
+The first actual target attempt on exact6680 reached the official pre-mkrun
+boundary but refused locally with TARGET: remote_precondition_census accepts
+only Root default .3, while the approved P7 targettest2 is .4. No census was sent
+by that branch, no namespace was created, and no native55 control ran. Record:
+`DIAG-P7-NATIVE55-6680-TEST2-20261124`, archive SHA256
+`1e88535ff8e52f4ef81a55be6a7aaa312b88d202931a7c0c6bfc952090e23e88`.
+Source remained clean unchanged. Code ordering, census/site/refusal and absent
+creation record prove the unused owned freeze can be removed; shared cleanup
+completed and its separate proof preserves the original uncertainty result.
+Actual load reads were1.39/1.31/1.15 before and0.93/1.07/1.09 after, not peak or
+causal timing proof. The P6-owned selected-target boundary needs a bounded repair;
+P7 prepares that patch/controls in `native55-execution/repair-target-6680/`.
+No target change or refusal bypass is authorized by this finding.
+
 The user's later dedicated-target decision assigns new P7 native jobs to
 `--target test2` / `trader-test2`; P5 uses test3 and P6 uses test. Existing global
-max2 native jobs, measured load, actual target locks and P5 first-ready PAPER
-priority remain. Historical P7 test2 receipts keep their actual recorded target;
+capacity is now3 concurrent native jobs, one per dedicated target, after Root's
+actual three-way288-pass probe (main96f35732dd). Phases start independently;
+actual target locks, real deadlines and load observations remain. Historical P7 test2 receipts keep their actual recorded target;
 no past receipt is relabeled and no active frozen run is moved.
 
 ## Concrete inputs delivered

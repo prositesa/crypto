@@ -389,7 +389,7 @@ The closed `scripts/linux_gate.py` target selector is now available:
 The shared `qualify.py` freezes exact source, runs the full pre-gate, chooses every
 required affected importer, records the receipt, byte-verifies its archive and
 cleans its owned frozen tree. Use full B plus the tool-selected file-I/O A subset.
-Native jobs run only in the throwaway targets, with at most two globally; measure
+Native jobs run only in their dedicated phase targets, up to three concurrently after the measured 288-pass probe; measure
 the router load with timing. Never use trader-vps or ARM emulation. The current
 user assignment releases Phase7 test capacity subject to those shared limits and
 P5's first ready real-path priority. Current ownership is in HANDOFF.

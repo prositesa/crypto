@@ -567,15 +567,23 @@ class DescendantOwner:
 
 @contextlib.contextmanager
 def _direct_children() -> Iterator[dict[int, int]]:
-    """Single-threaded broker: kernel children stay unreaped throughout binding."""
+    """Discover candidates in procfs; only the kernel admits an actual child."""
     handles: dict[int, int] = {}
     try:
-        raw = Path(f"/proc/self/task/{os.getpid()}/children").read_text(encoding="utf-8")
-        for value in raw.split():
-            pid = int(value)
-            # A live child returns None; an exited child remains reserved by
-            # WNOWAIT. ECHILD/EACCES are real refusals, never guessed absence.
-            os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        for entry in Path("/proc").iterdir():
+            if not entry.name.isdigit():
+                continue
+            pid = int(entry.name)
+            try:
+                os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            except ChildProcessError:
+                # Discovery includes unrelated/vanished processes. ECHILD
+                # rejects that candidate, not an already-owned child. Other
+                # errors, including permission refusal, remain failures.
+                continue
+            # A live child returns None. The single-threaded broker has default
+            # SIGCHLD and no concurrent reaper; WNOWAIT also reserves an exited
+            # child. Its PID therefore cannot recycle before this native bind.
             handles[pid] = os.pidfd_open(pid)
         yield handles
     finally:
@@ -589,6 +597,7 @@ def _drain_children(
     abandon: bool,
     channel: socket.socket | None = None,
 ) -> None:
+    exited_roots: set[int] = set()
     for signum, phase in ((signal.SIGTERM, "TERM"), (signal.SIGKILL, "KILL")):
         if channel is not None:
             _send(channel, {"phase": phase})
@@ -602,8 +611,14 @@ def _drain_children(
                     if not _wait_ready(live, timer):
                         break
                     reaped = 0
+                    newly_exited = False
                     for pid, fd in children.items():
-                        if not _ready(fd) or (pid in roots and not abandon):
+                        if not _ready(fd):
+                            continue
+                        if pid in roots and not abandon:
+                            if pid not in exited_roots:
+                                exited_roots.add(pid)
+                                newly_exited = True
                             continue
                         if pid in roots:
                             process, retained = roots.pop(pid)
@@ -612,9 +627,11 @@ def _drain_children(
                         else:
                             os.waitpid(pid, 0)
                         reaped += 1
-                    # Re-scan after reaping/adoption. Retained request zombies
-                    # may remain, but cannot fork; their SID is still reserved.
-                    if not live and not reaped:
+                    # A retained root can fork after discovery then exit before
+                    # the readiness check. Observe its new exit with one fresh
+                    # census before concluding that no adopted child is live.
+                    # Retained zombies cannot fork and still reserve their SID.
+                    if not live and not reaped and not newly_exited:
                         return
     raise RuntimeError("private owner's real children did not retire within cleanup waits")
 

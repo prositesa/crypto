@@ -59,6 +59,8 @@ Root native SYSTEM handoff-boundary measurement authorization (2026-11-24): Sett
 
 Root SYSTEM constructor-cost measurement authorization (2026-11-24): unchanged production8f55; test-only buffered original forwards measure _native_setting_origin and its actual TypeAdapter constructors, _next_machine and new/prior PaperRiskEvent.from_bytes with original classmethod receiver preserved. Existing actual owner Clock/phase/job/cursors only, no extra SQL/global profiler or validation/deadline changes. Static then ONE x86 causal case, preserving known later protection RED; no native during Root three-container capacity probe and no adapter/cache source edit before attributable cost/design.
 
+PAPER-RISK-DECODE-ONCE-20261124 (Root coordinator/claim before edit): exclusive CORE lease extends ONLY PaperRiskEvent.from_bytes in src/trader/store/repos/paper_risk.py plus directly needed existing codec/causal controls and own docs. Original strict model_validate_json remains; replace its subsequent to_bytes second validation with SAME canonical_bytes(value.model_dump(mode="json")) exact comparison and unchanged PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED refusal. to_bytes/other callers/schema/origin/semantic checks/money/deadlines unchanged; no result cache/adapters/TTL/class-MRO-donor fences. Five-adapter prebuild explicitly rejected by actual0.1% phase cost. Commit claim+normal sync before edit, static then existing codec controls/one changed x86 actual case with same buffered before/after origin counts/cost, retaining original RED; native only after genuine x86 path and formal capacity release/test3 proof.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

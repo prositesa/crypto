@@ -335,6 +335,45 @@ def test_data_partial_fork_group_stays_owned_until_its_retirement_is_proven(
             transaction.close(NativeClock.mono_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * owner.NS)
 
 
+@pytest.mark.parametrize("fault", ["expired", "cancelled"])
+def test_data_owned_job_refuses_before_fork_when_its_own_budget_or_stop_has_ended(
+    fault: str,
+) -> None:
+    """Declared fork boundary DATA; no actual helper or native Root role is created."""
+    group = native_supervisor._HelperGroup()
+    effects: list[str] = []
+
+    def forbidden_fork(*_args: object, **_kwargs: object) -> None:
+        effects.append("fork")
+        raise RuntimeError("public forbidden fork effect")
+
+    observed_kernel = SimpleNamespace(
+        NativeClock=SimpleNamespace(mono_ns=NativeClock.mono_ns),
+        _HelperGroup=lambda: group,
+        _fork_exec=forbidden_fork,
+    )
+    transaction = owner.Activation(
+        observed_kernel, owner.Timing(*([FUNCTIONAL_JOURNAL_WAIT_MS] * 4))
+    )
+    deadline = NativeClock.mono_ns() + (
+        -1 if fault == "expired" else FUNCTIONAL_JOURNAL_WAIT_MS * owner.NS
+    )
+    expected = (
+        "SBOX_ACTIVATION_CHILD_DEADLINE" if fault == "expired" else "SBOX_ACTIVATION_CANCELLED"
+    )
+    with pytest.raises(owner.SboxReleaseError, match=expected):
+        owner._owned_job(
+            observed_kernel,
+            ("/public-unused-DATA",),
+            deadline,
+            FUNCTIONAL_JOURNAL_WAIT_MS,
+            owner=transaction,
+            cancelled=lambda: fault == "cancelled",
+        )
+    assert effects == []
+    assert transaction.jobs == []
+
+
 def test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

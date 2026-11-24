@@ -765,6 +765,7 @@ def _cleanup(created: list[_Created], *, original: BaseException | None = None) 
 def install_tree(verified: VerifiedBundle) -> dict[str, object]:
     """Install one immutable root tree; preserve the first failure and all cleanup debt."""
     _root()
+    hashlib.sha256(verified.artifact).hexdigest()
     row = _APPROVED[(verified.provider, verified.version)]
     bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
     state = _Run()

@@ -3090,6 +3090,7 @@ def helper_connection(
     }.get(case.scenario, {"EXITED", "CANCELLED"} if case.scenario == "S09" else {"EXITED"})
     assert result.reason in reasons
     if case.scenario == "S20":
+        assert helper.RSS_CAP_BYTES == 1_610_612_736
         assert result.peak_rss_bytes > helper.RSS_CAP_BYTES
     if case.scenario in REGULAR_CALL_SCENARIOS and case.scenario != "S09":
         ended = os.waitstatus_to_exitcode(result.wait_status)

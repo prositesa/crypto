@@ -1,5 +1,7 @@
 # Lessons (moved verbatim from AGENTS.md on 2026-11-20)
 
+- Pin a subject constant independently before using it as a native fixture oracle (2026-11-25): full normal-main static17bf caught unpinned RSS_CAP_BYTES in S20 while strict Mypy661 and donor static30 were GREEN. Read the actual original cap expression, assert its independent literal in the same consuming scope, retain every old peak/cleanup/security assertion, and update only the declared fixture-hash consumer. Keep existing self_oracle_guard as the automated prevention; a narrow repair-base static does not promote the still-RED protected whole source, and disjoint artifact inputs do not need rebuilding.
+
 - Observe a long real subject with one finite tool case, keeping product deadlines intact (2026-11-25): the existing sign-in TTL is900s and idle600s, while the default Root case is180s. The explicitly released TTL-only case chooses fixed Root1200 from setup180 + subject900 + four original functional30 phases, with the existing host margin300 yielding1500. Keep default180, original client frame/cancel30, relaycleanup15, TERM5, clocks, controller and all FD/OS guards. Actual eight-hunk adoption is byte-exact, other23 source pins stay held, and real-path AST30/TOML/Ruff/format/normal strict Mypy30 passed. This proves source composition and static contracts; real900 expiry, independent relay timing, idle renewal and process cleanup still require the official Linux owner.
 
 

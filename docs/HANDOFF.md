@@ -31,6 +31,8 @@
 
 - **P6-PORTAL DIAG5932 TERMINAL:**61failed/653passed,356.6s;22 missing genuine shared observation helper+38 exit-signature AST helper+1 obsolete lookup mutation. All three test-only causes repaired; actual source remains5932002731. Original RED byte archiveb495191b and owned frozen cleanup verified, terminal audit canonical p6-portal-simplify-20261124/DIAG-P6-PORTAL-SIMPL5932-B-terminal.json. NEXT changed-input tests/unit/dash/test_core_market.py+tripwires x86 DIAG;653 unchanged passes reused, no phase/gate credit. Repeated missing-export class sent Root for shared static guard, active shared tools untouched.
 
+- **P6-PORTAL CONTRACT1918 TERMINAL:**363passed/3architecture-mutant oracle failures,212.2s; genuine market runtime cases passed. Required source publication/await/primary-precedence assertions restored in the checker, production5932 bytes unchanged. Original RED archived and owned frozen removed via shared qualifier functions; terminal audit canonical p6-portal-simplify-20261124/DIAG-P6-PORTAL-CONTRACT-B-terminal.json. NEXT changed architecture-only x86 DIAG, then one real external-correlation disabling mutant; independent source review and full qualification/native/phase exits stay OPEN.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

@@ -5969,6 +5969,10 @@ def _assert_portal_market_stream(tree: ast.Module) -> None:
         assert method.body.index(admission) < method.body.index(owned[0])
         _portal_market_sequence(owned[0].body, (awaited, "self._current()"))
         _portal_core_calls(method, f"asyncio.create_task({create})")
+        if name == "__aenter__":
+            _portal_core_statements(
+                method.body, "task = self._operation = asyncio.create_task(self._open())"
+            )
         _portal_core_calls(method, "self.close()", 2 if name == "__aenter__" else 3)
         for handler in owned[0].handlers:
             assert any(
@@ -6042,6 +6046,7 @@ def _assert_portal_market_stream(tree: ast.Module) -> None:
     _portal_core_calls(closing, "_close_exchange(self._writer, self._endpoint)")
     _portal_core_calls(closing, "asyncio.shield(cleanup)", 2)
     success = next(node for node in closing.body if isinstance(node, ast.Try))
+    _portal_core_statements(success.body, "await asyncio.shield(cleanup)")
     _portal_core_statements(
         success.orelse,
         (
@@ -6059,6 +6064,12 @@ def _assert_portal_market_stream(tree: ast.Module) -> None:
     _portal_core_calls(exchange, "writer.close()")
     _portal_core_calls(exchange, "writer.wait_closed()")
     _portal_core_calls(exchange, "endpoint.close()", 2)
+    secondary = next(
+        node
+        for node in ast.walk(exchange)
+        if isinstance(node, ast.ExceptHandler) and node.name == "secondary"
+    )
+    _portal_core_statements(secondary.body, "raise primary from secondary")
 
 
 def test_portal_market_fourth_owned_channel_context_is_closed() -> None:

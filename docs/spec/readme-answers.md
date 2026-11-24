@@ -2290,3 +2290,27 @@ User 2026-11-24: «اي اكتبعا له انه يسجل البث الحي». B
 ## CODEX-ORDER-DATA-THEN-P5-20261124
 
 User 2026-11-24 («اي»), on Claude's proposed order so the data side work does not distract from Phase 5: (1) first the quick, time-sensitive pieces: Bybit/OKX long/short + taker ratios (history shrinks daily), the live aggTrade stream of the top-50 symbols, and AUTOSTART on trader-vps; (2) then back fully to Phase 5 closure; (3) the long history downloads (aggTrades top 50, Deribit DVOL, venues) run by themselves in the background, heavy parts at night. Native Phase 5 measurements account for the router load.
+
+
+## PUBLIC-RECORDER-RAW-CLOCK-20261124 — وقت استقبال التسجيل مستقل (2026-11-24)
+
+عرض كوديكس القياس: فحص الساعة المعماري رفض قراءتي وقت المضيف في مسجّل البيانات المستقل؛ بيئة المسجّل الفعلية فيها websockets17.2 ولا توجد pydantic أو حزمة البوت، فربط المسجّل بساعة البوت يضيف تبعيات لا يحتاجها التسجيل. أوصى بإبقاء وقت وصول بيانات التسجيل مستقلًا مع إبقاء ساعة التداول وحمايتها. جواب المستخدم: «اعتمد وقت التسجيل المستقل (الموصى به)».
+
+Approved scope: the standalone public recorder/history workers may read raw host receive time and monotonic pacing in their small named clock helpers. This metadata is archival receive time, never execution freshness, risk admission, exchange-clock authority or trading readiness. Existing trading and safe-box clocks and their architecture checks remain. Keep the allowance narrow to scripts/public_market_recorder.py now_ms/monotonic_s and scripts/public_market_history.py utc_ms/monotonic_s; every other raw read remains checked. No Pydantic/core installation is required merely to obtain a timestamp for these standalone archives.
+
+
+## 2026-11-24 — Phase6 assigned to Codex through full closure
+
+P6-FULL-CLOSURE-01a20b61-20261124: user «اكمل المرحلة السادسه حتى الاغلاق الكامل عندك مساحة نكفي بالراوتر والجهاز للفحوصات». Continue the existing Phase6 source and saved evidence through actual complete closure, using available laptop/router test capacity under the existing official Linux/native runners, maximum two native jobs, phase dependencies, shared simplification baseline and user-only account/RouterOS/LIVE boundaries. No acceptance or waived gate is implied by capacity. Existing Phase5/data owners are preserved.
+
+
+## PHASE-DEDICATED-NATIVE-TARGETS-20261124
+
+User 2026-11-24: «في ٣ حاويات اختبار بالراوتر انت خصص وحده لمرحله ٥ ووحده لمرحله.٦ ووحده لمرحله ٧». Dedicate one existing closed router test target to each phase. The initial P7 mapping was prepared concurrently with Root's allocation and is superseded by ROUTER-PHASE-DEDICATED-TARGETS-20261124 below. The single current mapping is Phase5 -> test3 / trader-test3; Phase6 -> test / trader-test; Phase7 -> test2 / trader-test2. Each new official qualify.py/native invocation specifies its assigned --target explicitly. This allocates the existing test containers; it does not rename/reconfigure RouterOS or move/kill an active frozen run. Historical evidence keeps its actual target (including earlier P7 test2 receipts). Existing global maximum two concurrent native jobs, genuine per-target locks, measured router load, x86-first qualification, P5 first-ready real PAPER priority, production exclusion and user-only boundaries remain; three simultaneous jobs were not requested or inferred.
+
+
+## ROUTER-PHASE-DEDICATED-TARGETS-20261124 — حاوية اختبار مستقلة لكل مرحلة (2026-11-24)
+
+قرار المستخدم: «في ٣ حاويات اختبار بالراوتر انت خصص وحده لمرحله ٥ ووحده لمرحله.٦ ووحده لمرحله ٧». التخصيص: المرحلة٥ trader-test3/172.31.0.5 (--target test3)، المرحلة٦ trader-test/172.31.0.3 (--target test)، المرحلة٧ trader-test2/172.31.0.4 (--target test2). كل مالك يلتزم بحاويته ولا يستعير حاوية مرحلة أخرى. هذا تخصيص للفحوصات عبر المشغّل الرسمي؛ لا يتطلب تغيير RouterOS أو نقل بيانات.
+
+The assignment supersedes older target reservations/borrowing, not source ownership or phase dependencies. Keep native runner locks, clean frozen receipts, real deadlines and production isolation. Existing maximum two simultaneous native jobs remains until the previously required measured three-container parallel capacity probe records actual router load/memory and each owned runner result; do not infer capacity from allocation alone. Phase owners coordinate that probe through HANDOFF and use their own source/target. No completed acceptance check is replayed without changed input or a concrete unresolved concern.

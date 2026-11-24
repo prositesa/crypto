@@ -113,3 +113,13 @@ PORTAL-REACT-TS-20261108 in readme-answers formally adopts React+TypeScript for 
 ## User reaffirmation: preserve selected portal design (2026-11-08)
 
 PORTAL-DESIGN-CONTINUITY-20261108 in readme-answers binds PORTAL-REACT-TS-20261108 to the existing "Portal look, replaced (2026-10-15)"/LX PORTAL STYLE AMENDMENT2 design: light warm off-white/white cards, Arabic-first navigation, summary/limit rings/activity/provider tiles, original safety colors. React adoption does not authorize a redesign or imported template identity. Retain visual parity at P17 migration acceptance; earlier dark reference is optional only. Runtime/security/financial contracts and5/6 remain unchanged.
+
+
+## Standalone public recorder receive time (2026-11-24)
+
+PUBLIC-RECORDER-RAW-CLOCK-20261124 in readme-answers authorizes raw host receive-time/monotonic pacing only in the two standalone public recorder/history workers named there. These archival timestamps grant no trading freshness/readiness. Trading and safe-box clock rules remain unchanged; architecture retains every other clock finding.
+
+
+## Dedicated router test targets (2026-11-24)
+
+ROUTER-PHASE-DEDICATED-TARGETS-20261124 in readme-answers assigns Phase5 to test3, Phase6 to test, Phase7 to test2. It replaces older borrowing/reservations; official runner locks, production isolation and the measured parallel-capacity requirement remain.

@@ -1,0 +1,85 @@
+{
+  "grade": "BOUNDED_SOURCE_ADOPTION_LINUX_REVIEW_PENDING",
+  "base_head": "2a2e9797c1",
+  "source_rows": [
+    {
+      "path": "deploy/router/.dockerignore",
+      "before_sha256": "664ac36242da61996b8dfe25dba12b2dce75c585b7433ac19e974548510482fa",
+      "after_sha256": "224625446a77ab10405c99b5adf45d13702dd0f9d3cdf327b6f7694175b963ba"
+    },
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "before_sha256": null,
+      "after_sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a"
+    },
+    {
+      "path": "deploy/router/Dockerfile",
+      "before_sha256": "ba9002d2919462052c38af42559014622053b51682ea2fb4711fd730ea02762f",
+      "after_sha256": "467e5c4a965eb3f1c120bbfcfe0800301943594a842809b271144c21278e5496"
+    },
+    {
+      "path": "deploy/router/trader_release.py",
+      "before_sha256": "3184390fad92c48c3537c415e6c605540329c38439cb9d40ad50327360ea61c2",
+      "after_sha256": "3312a8206d41d69b159658b18c8e0e89fca0c43d89378ac02fc70ef3eb2487f1"
+    },
+    {
+      "path": "scripts/container_checks.py",
+      "before_sha256": "dab19923d3eff4049d569cf2fc3489175f39e5760ae495238ced9f17b89cd2e8",
+      "after_sha256": "3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0"
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "before_sha256": "85a6b681bdf6a0567053030c1ed4065b5594a6f4b13c17d937461db91cdd4df9",
+      "after_sha256": "23f77ab6026b1a63f31762d63d04b73b1e5d89e4c991396ee6628a0b0e4275d5"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+      "before_sha256": null,
+      "after_sha256": "adeaab72a381785b6681ae48f7f408225b34798e894fc87625d53df61d4111d6"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "before_sha256": null,
+      "after_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432"
+    },
+    {
+      "path": "tests/unit/deploy/test_container_checks.py",
+      "before_sha256": "d73c7f9c1c3d389af1c186e66a2f8544f917a97c72949f7ee5426888086b8034",
+      "after_sha256": "bfa75475fb9e6a1239132cadd746faa4d2e5b46615261864a44ed071158267b4"
+    },
+    {
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "before_sha256": "a500645384c628bee542605ca5643b5617c0c5573fe63abc372f7ebe7e0a490b",
+      "after_sha256": "1030067a67fe7f1fd4860600dc7341c2ce3f693e4e980be586537272b30f791c",
+      "initial_cache_sha256": "0f3d529c5b23dcb120f44e7fd3b725f88bde11c6b7f311ba285fe99394cbb6a1",
+      "repair": "same-commit independent literal ROUTER_FILES pin adds actual CLI installer; measured strictMypy comparison-overlap25vs26"
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "before_sha256": "1c8238b1f750b9eb35245ee22cbcd503c216b2bab4af8adbf2c6717b2cab7c56",
+      "after_sha256": "7fc4ddb097ff2d03e7e5e18378745af781008e8f3e829081480e0d39091f6fe8"
+    },
+    {
+      "path": "tests/unit/deploy/test_release_tool_cli.py",
+      "before_sha256": null,
+      "after_sha256": "9f44b5fa59c4cf46d73b83214183f7a46abd42a31ff3cc596f5026faa3cb0ee1"
+    },
+    {
+      "path": "scripts/deploy/build_claude_bundle.py",
+      "before_sha256": null,
+      "after_sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef"
+    },
+    {
+      "path": "scripts/deploy/verify_claude_bundle.py",
+      "before_sha256": null,
+      "after_sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a"
+    }
+  ],
+  "native55_11pins_match_actual_adopted_source": true,
+  "p7_branch_edited": false,
+  "shared_runner_existing_paths_edited": false,
+  "native_or_product_execution": false,
+  "static": "Ruff14 logical Python files GREEN; strictMypy14 firstRED1 existing25vs26 literal pin, exact literal moved and changedfileGREEN",
+  "native55_new_module_sha256": "e995dfa54904c407e3bf4b3ce3ce091ea145f46d0fbb0418aea7290cb68ffb2b",
+  "native55_new_scaffold_sha256": "cd615858d3b15627e663fe4303ad771c4194d167e7d331996d31417a6432e289"
+}

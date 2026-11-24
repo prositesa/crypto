@@ -134,7 +134,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "a64af11f1bc18e76139a4eb2691cbf5d971a0baa",
+ "commit": "30a5269e8a6c2486a89bd025edb9675a3328afa0",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -60308,6 +60308,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 17700,
+   "path": "cache/integration/diagnostics/DIAG-DATA-ARCHIVE-STAT-NATIVE-B/diagnostic.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 64,
    "path": "cache/integration/frozen/DIAG-P6V-FACTE45-B/.git",
    "reason": "unsafe name"
@@ -60665,12 +60670,12 @@
   {
    "bytes": 7258,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/contract/transport/test_secret_hygiene.py",
-   "reason": "possible secret (secret assignment)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 169476,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/contract/venue/test_fake_fidelity_okx.py",
-   "reason": "possible secret (secret assignment)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 2211,
@@ -60700,22 +60705,22 @@
   {
    "bytes": 27988,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/safebox/vault/test_intake.py",
-   "reason": "possible secret (secret assignment)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 4407,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/safebox/vault/test_scrub.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 4888,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/safebox/vault/test_secret_scan.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 15643,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/security/test_secret_sinks.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 26925,
@@ -60725,42 +60730,42 @@
   {
    "bytes": 13384,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/brain/test_runner.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 40182,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/config/test_bootstrap.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 10931,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/config/test_export_and_scan.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 31573,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/config/test_loader_fail_closed.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 9010,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/config/test_secret_names_and_depth.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 10711,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/ctl/test_public_composition.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 87644,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/ctl/test_risk_command.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 24144,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/deploy/test_entrypoint_static.py",
-   "reason": "possible secret (secret assignment)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 50557,
@@ -60785,37 +60790,37 @@
   {
    "bytes": 42228,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/service/test_app.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 5867,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/transport/test_hmac_key.py",
-   "reason": "possible secret (secret assignment)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 5136,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/transport/test_request_signer.py",
-   "reason": "possible secret (secret assignment)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 5737,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/transport/test_scrub_venue_headers.py",
-   "reason": "possible secret (secret assignment)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 5536,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/transport/test_scrubber.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 16630,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/transport/test_signing.py",
-   "reason": "possible secret (secret assignment)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 9815,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/transport/test_signing_rsa.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 5507,
@@ -60825,12 +60830,12 @@
   {
    "bytes": 18024,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/vault/test_keypairs_rsa.py",
-   "reason": "possible secret (secret assignment)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 7211,
    "path": "cache/integration/frozen/PRE-P6V-E45-B/tests/unit/vault/test_scrub.py",
-   "reason": "possible secret (private key)"
+   "reason": "FileNotFoundError"
   },
   {
    "bytes": 35080,
@@ -60843,82 +60848,82 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 798720,
+   "bytes": 2531328,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.0.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 581632,
+   "bytes": 2297856,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.1.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1142784,
+   "bytes": 2727936,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.10.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 794624,
+   "bytes": 2060288,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.11.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 679936,
+   "bytes": 2056192,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.12.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 802816,
+   "bytes": 2215936,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.13.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 614400,
+   "bytes": 1933312,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.14.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 786432,
+   "bytes": 2060288,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.15.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1073152,
+   "bytes": 2723840,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.2.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 540672,
+   "bytes": 3792896,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.3.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 614400,
+   "bytes": 3715072,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.4.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 720896,
+   "bytes": 2351104,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.5.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1191936,
+   "bytes": 2621440,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.6.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 667648,
+   "bytes": 2023424,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.7.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1146880,
+   "bytes": 2510848,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.8.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1183744,
+   "bytes": 2215936,
    "path": "cache/integration/p6-portal-default-01a20b61/mypy-stream/3.13/cache.9.db",
    "reason": "excluded suffix"
   },
@@ -61098,6 +61103,181 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 417792,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 573440,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 876544,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 663552,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 421888,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 667648,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 425984,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 884736,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 704512,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 671744,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 479232,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 565248,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 950272,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 630784,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 815104,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 622592,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 16,
+   "path": "cache/integration/p6-trade-market-01a20b61/mypy-cache/missing_stubs",
+   "reason": "FileNotFoundError"
+  },
+  {
+   "bytes": 13057,
+   "path": "cache/integration/p6-trade-market-01a20b61/prototype/src/trader/marketdata/trade_display.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 5394,
+   "path": "cache/integration/p6-trade-market-01a20b61/prototype/src/trader_domain/trade_display.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 1114112,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1118208,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1753088,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 655360,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 581632,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 860160,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 798720,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 602112,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 905216,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2486272,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3059712,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 942080,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 983040,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 622592,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 413696,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 868352,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-cli-causal/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 2416640,
    "path": "cache/integration/p6-version-simplify-01a20b61/mypy-factory-history/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -61258,6 +61438,86 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 1118208,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1396736,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1671168,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 696320,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 708608,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1032192,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 815104,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 565248,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 974848,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2461696,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3022848,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1073152,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 978944,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 622592,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 434176,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 835584,
+   "path": "cache/integration/p6-version-simplify-01a20b61/mypy-native55-shared/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 26447,
    "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/conflicted-source/tests/unit/deploy/test_entrypoint_static.py",
    "reason": "possible secret (secret assignment)"
@@ -61278,14 +61538,89 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 1388544,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1695744,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1810432,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 782336,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 933888,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1101824,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 929792,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 647168,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1089536,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2633728,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3248128,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1220608,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1269760,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 860160,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 569344,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 954368,
+   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/mypy-adoption/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 26305,
    "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/proposed-source/tests/unit/deploy/test_entrypoint_static.py",
    "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 73515,
-   "path": "cache/integration/p6-version-simplify-01a20b61/native55-adapter/shared-adapter-proposed/scripts/linux_si9_root_control.py",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7484,
@@ -61323,483 +61658,163 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 1363968,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.0.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.0.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.0.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1376256,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.1.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.1.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.1.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1863680,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.10.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.10.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.10.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1445888,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.11.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.11.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.11.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1122304,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.12.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.12.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.12.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1470464,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.13.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.13.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.13.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1261568,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.14.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.14.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.14.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1368064,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.15.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.15.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.15.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1318912,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.2.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.2.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.2.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1626112,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.3.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.3.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.3.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 2998272,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.4.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.4.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.4.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1249280,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.5.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.5.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.5.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1196032,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.6.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.6.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.6.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1204224,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.7.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.7.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.7.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1949696,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.8.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.8.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.8.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1306624,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.9.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 32768,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.9.db-shm",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/pregate-cache/mypy-economic-cut-k3d5vy6o/3.13/cache.9.db-wal",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 90112,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.0.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 212992,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.1.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 598016,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.10.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 208896,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.11.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 180224,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.12.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 167936,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.13.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 172032,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.14.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 327680,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.15.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 122880,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.2.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 172032,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.3.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 188416,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.4.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 110592,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.5.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 114688,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.6.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 49152,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.7.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 147456,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.8.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 622592,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-0d9f3cif/3.13/cache.9.db",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1003520,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.0.db",
+   "bytes": 1040384,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.0.db",
    "reason": "excluded suffix"
   },
   {
    "bytes": 1048576,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.1.db",
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.1.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1552384,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.10.db",
+   "bytes": 1540096,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.10.db",
    "reason": "excluded suffix"
   },
   {
    "bytes": 606208,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.11.db",
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.11.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 462848,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.12.db",
+   "bytes": 507904,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.12.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 856064,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.13.db",
+   "bytes": 839680,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.13.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 753664,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.14.db",
+   "bytes": 757760,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.14.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 483328,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.15.db",
+   "bytes": 524288,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.15.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 843776,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.2.db",
+   "bytes": 811008,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.2.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2383872,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.3.db",
+   "bytes": 2379776,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.3.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2772992,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.4.db",
+   "bytes": 2805760,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.4.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 774144,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.5.db",
+   "bytes": 823296,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.5.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 745472,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.6.db",
+   "bytes": 786432,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.6.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 434176,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.7.db",
+   "bytes": 475136,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.7.db",
    "reason": "excluded suffix"
   },
   {
    "bytes": 389120,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.8.db",
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.8.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 782336,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-80_m9dii/3.13/cache.9.db",
+   "bytes": 847872,
+   "path": "cache/integration/pregate-cache/deribit-live-first/3.13/cache.9.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1003520,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.0.db",
+   "bytes": 1040384,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.0.db",
    "reason": "excluded suffix"
   },
   {
    "bytes": 1048576,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.1.db",
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.1.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1552384,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.10.db",
+   "bytes": 1540096,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.10.db",
    "reason": "excluded suffix"
   },
   {
    "bytes": 606208,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.11.db",
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.11.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 462848,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.12.db",
+   "bytes": 512000,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.12.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 856064,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.13.db",
+   "bytes": 839680,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.13.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 753664,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.14.db",
+   "bytes": 757760,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.14.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 483328,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.15.db",
+   "bytes": 524288,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.15.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 843776,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.2.db",
+   "bytes": 811008,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.2.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2383872,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.3.db",
+   "bytes": 2379776,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.3.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2772992,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.4.db",
+   "bytes": 2805760,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.4.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 774144,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.5.db",
+   "bytes": 823296,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.5.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 745472,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.6.db",
+   "bytes": 786432,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.6.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 434176,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.7.db",
+   "bytes": 475136,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.7.db",
    "reason": "excluded suffix"
   },
   {
    "bytes": 389120,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.8.db",
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.8.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 782336,
-   "path": "cache/integration/pregate-cache/mypy-public-reconcile-loop-8hpbc9r_/3.13/cache.9.db",
+   "bytes": 847872,
+   "path": "cache/integration/pregate-cache/deribit-live-second/3.13/cache.9.db",
    "reason": "excluded suffix"
   },
   {
@@ -63963,6 +63978,16 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 3060,
+   "path": "cache/integration/public-market-20261124/DIAG-DATA-ARCHIVE-STAT-NATIVE-B.summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9589,
+   "path": "cache/integration/public-market-20261124/DIAG-DATA-ARCHIVE-STAT-NATIVE-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 5336,
    "path": "cache/integration/public-market-20261124/DIAG-DATA-CLOCK-46ec-B.zip",
    "reason": "excluded suffix"
@@ -64758,7 +64783,7 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 0,
+   "bytes": 20652,
    "path": "cache/integration/receipts/PRE-P6V-E45-B.stdout.txt",
    "reason": "ChangedWhileReadingError"
   },
@@ -65453,6 +65478,16 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 9030,
+   "path": "cache/integration/run-logs/CORE-ECONCUT-20261124/DIAG-P5-DIRECTOBS-b83f28-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 8877,
+   "path": "cache/integration/run-logs/CORE-ECONCUT-20261124/DIAG-P5-DURABLESTATE-505654-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 12603,
    "path": "cache/integration/run-logs/CORE-ECONCUT-20261124/DIAG-P5-ECONCUT-cb0675-B.zip",
    "reason": "excluded suffix"
@@ -65523,6 +65558,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 2674,
+   "path": "cache/integration/run-logs/DIAG-P6-PORTAL-TLS6874-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 2653,
    "path": "cache/integration/run-logs/DIAG-P7-B12-README-B-20261124.zip",
    "reason": "excluded suffix"
@@ -65558,8 +65598,18 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 420035,
+   "path": "cache/integration/run-logs/DIAG-PUBLIC-DERIBIT-USDC-0596.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 7226,
    "path": "cache/integration/run-logs/DIAG-PUBLIC-RECONCILE-6d24-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2691,
+   "path": "cache/integration/run-logs/DIAG-PUBLIC-RECONCILE-LOOP-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -65640,6 +65690,11 @@
   {
    "bytes": 10644,
    "path": "cache/integration/run-logs/PRE-P6V-F5FD-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1080,
+   "path": "cache/integration/run-logs/PUBLIC-RECONCILE-LOOP-STATIC-1483.zip",
    "reason": "excluded suffix"
   },
   {
@@ -65930,6 +65985,11 @@
   {
    "bytes": 7856,
    "path": "cache/integration/run-logs/p6-closure-01a20b61/MUT-P6-TIMER0940-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 6231,
+   "path": "cache/integration/run-logs/p6-trade-market-01a20b61/DIAG-P6-TRADE6B-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -228934,16 +228994,16 @@
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/claude/p6-portal",
+  "sync-wip/win-naji/claude/p6-version",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
-  "sync-wip/win-naji/codex/public-market-reconcile-20261124",
+  "sync-wip/win-naji/codex/public-deribit-live-20261124",
   "sync-wip/win-naji/p07r6a-src",
   "sync-wip/win-naji/p5-stdlib3148-typing-input-b2"
  ],
  "worktrees": [
   {
    "branch": "main",
-   "commit": "a64af11f1bc18e76139a4eb2691cbf5d971a0baa",
+   "commit": "30a5269e8a6c2486a89bd025edb9675a3328afa0",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -228961,13 +229021,13 @@
   },
   {
    "branch": "codex/market-data-recorder-20261124",
-   "commit": "257cc9513e5637335d938a40409652c27df01e9d",
+   "commit": "ab5042ac19d2e53b336744809b7b58dd52f66e65",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\market-data-recorder-20261124"
   },
   {
    "branch": "codex/p5-economic-cut-20261124",
-   "commit": "11df2c9958127107545f101eb437dfc625c9b5a7",
+   "commit": "69206b25ae732e2bacc78c86f59ab54c795f3ba6",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-economic-cut-20261124"
   },
@@ -229010,7 +229070,7 @@
   {
    "branch": "codex/public-deribit-live-20261124",
    "commit": "059668d0fef98cc20e419f4e5d3ef47a0f5bed9f",
-   "dirty": false,
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-deribit-live-20261124"
   },
   {
@@ -229021,8 +229081,8 @@
   },
   {
    "branch": "codex/public-market-reconcile-20261124",
-   "commit": "81107caa14555fd97e72c841194559d46214aa71",
-   "dirty": true,
+   "commit": "2cf925fc04d7134ab56aeed5ca6cf917a8e1f988",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-market-reconcile-20261124"
   },
   {
@@ -229036,6 +229096,18 @@
    "commit": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p07r6a-src"
+  },
+  {
+   "branch": "",
+   "commit": "6874e653fe2d558dfde58e92f7e2d7623f475a7b",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-PORTAL-TLS6874-B"
+  },
+  {
+   "branch": "",
+   "commit": "9a599be6d5ebb8e3c171d16a8196b06a84176b40",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-TRADE6B-B"
   },
   {
    "branch": "",
@@ -229057,9 +229129,9 @@
   },
   {
    "branch": "",
-   "commit": "257cc9513e5637335d938a40409652c27df01e9d",
+   "commit": "059668d0fef98cc20e419f4e5d3ef47a0f5bed9f",
    "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-DATA-257c-NATIVE-B"
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-deribit-live-20261124\\frozen\\DIAG-PUBLIC-DERIBIT-USDC-0596"
   },
   {
    "branch": "",
@@ -229141,20 +229213,20 @@
   },
   {
    "branch": "codex/p6-coordination-01a20b61",
-   "commit": "a64af11f1bc18e76139a4eb2691cbf5d971a0baa",
+   "commit": "30a5269e8a6c2486a89bd025edb9675a3328afa0",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-coordination-01a20b61"
   },
   {
    "branch": "codex/p6-core-schema-join-01a20b61",
-   "commit": "c8d1b8dcdb5ed6ec7740e799854ca44fad50eda1",
+   "commit": "577eb8aadc7deaa7f4b492570dab079df9a0ac60",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-schema-01a20b61"
   },
   {
    "branch": "claude/p6-portal",
-   "commit": "0c85ceaf4044dbca4d339b86494ab8e7c6315300",
-   "dirty": true,
+   "commit": "6874e653fe2d558dfde58e92f7e2d7623f475a7b",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-01a20b61"
   },
   {
@@ -229165,8 +229237,8 @@
   },
   {
    "branch": "claude/p6-version",
-   "commit": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
-   "dirty": false,
+   "commit": "2a2e9797c1116e3f5b47ef2f8f147042fad6ec03",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61"
   },
   {

@@ -1,0 +1,24 @@
+scripts/public_deribit_recorder.py
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> scripts\public_deribit_recorder.py:238:5
+    |
+236 |     clock: Clock,
+237 |     received_ms: int,
+238 |     heartbeat: bool,
+    |     ^^^^^^^^^
+239 | ) -> None:
+240 |     params = object_map(frame.get("params"))
+    |
+
+Found 2 errors (1 fixed, 1 remaining).
+tests/unit/scaffold/test_public_deribit_recorder.py
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\scaffold\test_public_deribit_recorder.py:773:5
+    |
+773 | def test_usdc_unclassified_trade_is_retained_until_real_catalogue_refresh(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+774 |     monkeypatch: pytest.MonkeyPatch,
+775 | ) -> None:
+    |
+
+Found 1 error.

@@ -1,0 +1,15 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-DATA-ARCHIVE-STAT-NATIVE-B",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Measure actual router filesystem fingerprint after equal-size foreign ZIP rewrite with restored mtime; x86 passed and native failed, cause not inferred.",
+ "head": "ab5042ac19d2e53b336744809b7b58dd52f66e65",
+ "status_before": [],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-DATA-ARCHIVE-STAT-NATIVE-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-DATA-ARCHIVE-STAT-NATIVE-B/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [],
+ "head_after": "ab5042ac19d2e53b336744809b7b58dd52f66e65"
+}

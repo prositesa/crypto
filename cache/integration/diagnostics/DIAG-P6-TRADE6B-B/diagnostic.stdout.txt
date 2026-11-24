@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/binance_market/test_trade_display_gap.py
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_all_market_ticker_reaches_typed_ingress[BTCUSDT-1] ____________
+tests/unit/binance_market/test_trade_display_gap.py:37: in test_all_market_ticker_reaches_typed_ingress
+    assert not isinstance(result, UnknownEvent), "required all-market 24h stream is still unread"
+E   AssertionError: required all-market 24h stream is still unread
+E   assert not True
+E    +  where True = isinstance(UnknownEvent(stream='!ticker@arr', event_type='24hrTicker'), UnknownEvent)
+_________ test_all_market_ticker_reaches_typed_ingress[BTCUSD_PERP-2] __________
+tests/unit/binance_market/test_trade_display_gap.py:37: in test_all_market_ticker_reaches_typed_ingress
+    assert not isinstance(result, UnknownEvent), "required all-market 24h stream is still unread"
+E   AssertionError: required all-market 24h stream is still unread
+E   assert not True
+E    +  where True = isinstance(UnknownEvent(stream='!ticker@arr', event_type='24hrTicker'), UnknownEvent)
+________ test_selected_aggregate_print_reaches_typed_ingress[BTCUSDT-1] ________
+tests/unit/binance_market/test_trade_display_gap.py:62: in test_selected_aggregate_print_reaches_typed_ingress
+    assert not isinstance(result, UnknownEvent), "required selected-symbol prints are still unread"
+E   AssertionError: required selected-symbol prints are still unread
+E   assert not True
+E    +  where True = isinstance(UnknownEvent(stream='btcusdt@aggTrade', event_type='aggTrade'), UnknownEvent)
+______ test_selected_aggregate_print_reaches_typed_ingress[BTCUSD_PERP-2] ______
+tests/unit/binance_market/test_trade_display_gap.py:62: in test_selected_aggregate_print_reaches_typed_ingress
+    assert not isinstance(result, UnknownEvent), "required selected-symbol prints are still unread"
+E   AssertionError: required selected-symbol prints are still unread
+E   assert not True
+E    +  where True = isinstance(UnknownEvent(stream='btcusd_perp@aggTrade', event_type='aggTrade'), UnknownEvent)
+=========================== short test summary info ============================
+FAILED tests/unit/binance_market/test_trade_display_gap.py::test_all_market_ticker_reaches_typed_ingress[BTCUSDT-1]
+FAILED tests/unit/binance_market/test_trade_display_gap.py::test_all_market_ticker_reaches_typed_ingress[BTCUSD_PERP-2]
+FAILED tests/unit/binance_market/test_trade_display_gap.py::test_selected_aggregate_print_reaches_typed_ingress[BTCUSDT-1]
+FAILED tests/unit/binance_market/test_trade_display_gap.py::test_selected_aggregate_print_reaches_typed_ingress[BTCUSD_PERP-2]
+4 failed in 0.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T04:22:35.257890+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82812, "steps": {"snapshot": {"exit": 0, "seconds": 63.9, "tail": "{\"files\": 2655, \"directories\": 205, \"skipped\": 0}", "files": 2655, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/binance_market/test_trade_display_gap.py::test_all_market_ticker_reaches_typed_ingress[BTCUSDT-1]", "kind": "failed", "fingerprint": "48f7f1962d7f9eebada8416bc1fc133c3c27f5705c9024370eba85ed8da710c3", "lines": ["E   AssertionError: required all-market 24h stream is still unread", "E   assert not True", "E    +  where True = isinstance(UnknownEvent(stream='!ticker@arr', event_type='24hrTicker'), UnknownEvent)"]}, {"id": "tests/unit/binance_market/test_trade_display_gap.py::test_all_market_ticker_reaches_typed_ingress[BTCUSD_PERP-2]", "kind": "failed", "fingerprint": "48f7f1962d7f9eebada8416bc1fc133c3c27f5705c9024370eba85ed8da710c3", "lines": ["E   AssertionError: required all-market 24h stream is still unread", "E   assert not True", "E    +  where True = isinstance(UnknownEvent(stream='!ticker@arr', event_type='24hrTicker'), UnknownEvent)"]}, {"id": "tests/unit/binance_market/test_trade_display_gap.py::test_selected_aggregate_print_reaches_typed_ingress[BTCUSDT-1]", "kind": "failed", "fingerprint": "bea34031a82bc914248b44a6507e52e0b4d5884f50faaaab82d8e5173fca89e9", "lines": ["E   AssertionError: required selected-symbol prints are still unread", "E   assert not True", "E    +  where True = isinstance(UnknownEvent(stream='btcusdt@aggTrade', event_type='aggTrade'), UnknownEvent)"]}, {"id": "tests/unit/binance_market/test_trade_display_gap.py::test_selected_aggregate_print_reaches_typed_ingress[BTCUSD_PERP-2]", "kind": "failed", "fingerprint": "3fee8ef4dc97ac5b70d7e60a9d4c80538f9499e67c452f0aa1320f0e25d354e7", "lines": ["E   AssertionError: required selected-symbol prints are still unread", "E   assert not True", "E    +  where True = isinstance(UnknownEvent(stream='btcusd_perp@aggTrade', event_type='aggTrade'), UnknownEvent)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/binance_market/test_trade_display_gap.py::test_all_market_ticker_reaches_typed_ingress[BTCUSDT-1]
+  - failed: tests/unit/binance_market/test_trade_display_gap.py::test_all_market_ticker_reaches_typed_ingress[BTCUSD_PERP-2]
+  - failed: tests/unit/binance_market/test_trade_display_gap.py::test_selected_aggregate_print_reaches_typed_ingress[BTCUSDT-1]
+  - failed: tests/unit/binance_market/test_trade_display_gap.py::test_selected_aggregate_print_reaches_typed_ingress[BTCUSD_PERP-2]
+RED DIAG-P6-TRADE6B-B: pytest-B: 6 finding(s)

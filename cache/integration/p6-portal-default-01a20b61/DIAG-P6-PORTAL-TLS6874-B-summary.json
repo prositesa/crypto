@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P6-PORTAL-TLS6874-B",
+ "head": "6874e653fe2d558dfde58e92f7e2d7623f475a7b",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-24T04:20:14.577859+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 206532,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 53.3,
+   "tail": "{\"files\": 2576, \"directories\": 208, \"skipped\": 0}",
+   "files": 2576,
+   "directories": 208,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 36.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 40
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

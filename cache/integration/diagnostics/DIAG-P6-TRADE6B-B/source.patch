@@ -1,0 +1,87 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index 070b31d482..feaa5b1b68 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -1,5 +1,7 @@
+ # HANDOFF: current work
+ 
++- **DIAG-P6-TRADE6B-B owner:** Codex01a20b61 / win-naji / session01a20b61-2815-7c51-a5d5-1665b95fbec3. Dedicated detached snapshot on6b09955d0b; test-only four UM/CM actual decoder cases measure the missing ticker/aggregate-print route. Product source stays byte-held. This is light NON-QUALIFYING Linux x86 diagnosis, native0, no provider/network/account effects. Canonical normal claim sync624944 is active; no lock bypass. Source and terminal logs will be preserved/archived before owned cleanup.
++
+ ## Now — Root Codex01a20925 / win-naji (2026-11-23)
+ 
+ - **P5-FULL-CLOSURE-SOLE-CODEX-20261123:** all FOUR workstreams owned: full Phase5, WaveB, SPEEDUP13, AUTOSTART. No Claude dependency. P5 carrier claude/p5-path-merge, exact source recorded per run; actual Linux path still RED, full acceptance/all18 exits OPEN. Furthest native proof remains8-pass start/order TX1/TX2/restart/recovery on6c383c937c; no phase closure inferred.
+diff --git a/tests/unit/binance_market/test_trade_display_gap.py b/tests/unit/binance_market/test_trade_display_gap.py
+new file mode 100644
+index 0000000000..84bbe978f7
+--- /dev/null
++++ b/tests/unit/binance_market/test_trade_display_gap.py
+@@ -0,0 +1,69 @@
++"""The actual P6 Trade ingress gap on the existing Phase 3 decoder."""
++
++import json
++from dataclasses import asdict
++from decimal import Decimal
++
++import pytest
++
++from trader.adapters.binance.parse_stream import BinanceStreamDecoder
++from trader_domain.market_ports import MalformedFrame, UnknownEvent
++
++
++@pytest.mark.parametrize("symbol,venue_tag", [("BTCUSDT", 1), ("BTCUSD_PERP", 2)])
++def test_all_market_ticker_reaches_typed_ingress(symbol: str, venue_tag: int) -> None:
++    payload = {
++        "e": "24hrTicker",
++        "E": 1_790_000_000_100,
++        "s": symbol,
++        "st": venue_tag,
++        "p": "100.5",
++        "P": "0.5",
++        "w": "19950.25",
++        "c": "20100.5",
++        "Q": "2",
++        "o": "20000",
++        "h": "20200",
++        "l": "19800",
++        "v": "1000",
++        "q": "20000000",
++        "O": 1_789_913_600_000,
++        "C": 1_790_000_000_000,
++        "F": 40,
++        "L": 80,
++        "n": 41,
++    }
++    result = BinanceStreamDecoder().decode(json.dumps({"stream": "!ticker@arr", "data": [payload]}))
++    assert not isinstance(result, UnknownEvent), "required all-market 24h stream is still unread"
++    assert not isinstance(result, MalformedFrame)
++    parsed = asdict(result)
++    assert parsed["ticks"][0]["symbol"] == symbol
++    assert parsed["ticks"][0]["last_price"] == Decimal("20100.5")
++    assert parsed["ticks"][0]["venue_tag"] == venue_tag
++
++
++@pytest.mark.parametrize("symbol,venue_tag", [("BTCUSDT", 1), ("BTCUSD_PERP", 2)])
++def test_selected_aggregate_print_reaches_typed_ingress(symbol: str, venue_tag: int) -> None:
++    payload = {
++        "e": "aggTrade",
++        "E": 1_790_000_000_100,
++        "T": 1_790_000_000_090,
++        "s": symbol,
++        "st": venue_tag,
++        "a": 50,
++        "p": "20100.5",
++        "q": "2",
++        "f": 40,
++        "l": 41,
++        "m": True,
++    }
++    stream = f"{symbol.lower()}@aggTrade"
++    result = BinanceStreamDecoder().decode(json.dumps({"stream": stream, "data": payload}))
++    assert not isinstance(result, UnknownEvent), "required selected-symbol prints are still unread"
++    assert not isinstance(result, MalformedFrame)
++    parsed = asdict(result)
++    assert parsed["trade"]["symbol"] == symbol
++    assert parsed["trade"]["aggregate_id"] == 50
++    assert parsed["trade"]["price"] == Decimal("20100.5")
++    assert parsed["trade"]["buyer_maker"] is True
++    assert parsed["trade"]["venue_tag"] == venue_tag

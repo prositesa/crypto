@@ -7,6 +7,13 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 
 ## Current checkpoint, 2026-11-24
 
+The active continuation plan now reflects actual native55 retirement/cleanup and
+the current prepared Root-channel step; its older incident-held wording is archived.
+Formal Phase7 exit names are independently being prepared from existing requirements
+under EXIT-NAMES-P7-P8-20261113. No name decision, result or phase acceptance is
+inferred from source preparation. Current shared candidate84e3 still needs its
+actual integrated review and official qualifying pre-gate/B/requiredA.
+
 Approved P7-S1–S5 source preparation is qualified on exact isolated candidate
 `5473b3f73be0ce62546a682ea7746266244cd49c`, retained as
 `origin/codex/p7-simplification-candidate-20261124`. The12 P7 hunks remain the

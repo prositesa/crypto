@@ -48,43 +48,43 @@ tool-selected delta; an unchanged input does not receive another historical proo
    review0 and four killed causal mutants. Six exact files are released to P6
    for the current runtime join; shared integration is still open and those
    released P7 source/hunk bytes are frozen here. See the shared-runtime handoff.
-3. Complete the actual Root install invocation and official native installer runner,
-   including their remaining payload/integration dependencies. Cached source-only
-   reviews and unrun pure tests are not native acceptance.
-   Current2bef joins the actual owned Root invocation with zero new defects in
-   bounded source inspection, and all five fixed-path payloads are staged.
-   Original courier and measured IMAGE-library/observer repair are integrated
-   in reviewedb915; its exact x86B2552 is GREEN and selected A is not required.
-   The atime-only host-boundary repair is now qualified on6680 (B1465/A12,
-   review0 and killed causal mutant). Actual target preparation then refused
-   before-mkrun at the old .3-only census. The selected-target repair is adopted
-   on81dd, review0 and affected x86B2658/A1205 GREEN (one original native-only
-   skip each); actual native55 then failed at a note-bearing error assertion and
-   is unqualified. Its namespace/freeze are held because cleanup was unconfirmed;
-   notes3 is now qualified on exacte0c1 (B1598/A133/review4ed8). Governed disposition
-   exactb9 is x86B2705 GREEN/A NOT_REQUIRED, but its host central-Clock dependency
-   cannot use the Windows SSH agent from Low-integrity virtualenvs. The frozen
-   native-read-clock3 CACHE proposal cb7e4331/94bd79ae keeps stdlib transport and
-   separates guest read-time metadata from canonical census/state/ACK. Actual P6
-   adoption/same review/finite tool controls and new-source B/requiredA remain,
-   then official fresh census/Root-ACKed retirement before another native job.
-   The census-only glue is statically ready, not dispatched. The glue delegates validation
-   once to the original courier. New P7 native jobs use dedicated `--target test2`,
-   one per target/up to3 concurrently under measured capacity; source ownership
-   and full runtime acceptance remain required.
+3. The official native installer component is DONE on exact E0C1
+   `e0c10669109c7e1dc6a8dc187b2ff7910f46bac0`: original55 controls passed on
+   test2/aarch64 with actual Root UID/GID0, terminal clean unchanged source and
+   official namespace/frozen cleanup. Archive
+   `ffd1874660c6446d514a84ea4f41af3206996652ed30deb5b80a8d0f829bd9c8`;
+   parent inspection `fa264dcc`. Its exact x86 B1598/A133 and review4ed8 are reused.
+   This is component-only diagnostic evidence; production invocation and release
+   acceptance remain in item4.
 
-   Update8a735b138a: the same privileged reviewer holds the native-clock3 proposal
-   for a central-Clock mismatch. P6 now implements only Gate.source_clock's temporary
-   read-only access to existing canonical public development dependencies for C314,
-   without .pth/bytecode/install/integrity/ACL changes. Original helper72f/native5053
-   and tool43acd2 remain. Await this actual reviewed source and qualify its affected
-   B/requiredA; do not dispatch the held native-clock wire or rebind unchanged policy.
-4. Actual brain binder4177 is reviewed/qualified x86B3065; A not required. Adopt
-   the prepared physical-channel6 and the measured mode2 consumer repair, then
-   qualify the actual install/tree/restart/reconcile through the original release
-   authority. Original confirmed-slot/start-check/SF1 export and build/web
-   composition are explicit implementation dependencies; actual decider pin,
-   activation and rollback cannot be replaced by an offline candidate digest.
+   The original81dd INFRA/UNQUALIFIED result remains immutable. Qualified DCD
+   `dcd66fa6561e22b641e307cc4d10576fff30549a` (B1540/A40, source reviewbb714720,
+   actual shared-tool review/13controls) produced fresh Census0db5 and Root ACK3c38.
+   Guarded retirement D10F actually removed the old namespace; five owned host
+   freezes/source inputs were then removed through official q.cleanup, with
+   original archives unchanged (sidecar bundle13f9c90a). No old source, census,
+   held-clock proposal or failed retirement is retried or relabeled.
+
+   Previous progress wording is preserved in
+   [the historical status archive](../../handoff-archive/P7-closure-plan-status-20261124.md).
+   Production source ownership, full qualification and all other acceptance stay
+   required. P7 uses dedicated test2, one job per target/up to3 concurrent native
+   jobs under the measured capacity; no production tests or ARM emulation.
+4. Original brain binder4177 is reviewed/qualified x86 B3065; A not required.
+   Physical-channel and approved-vendor control source, measured IMAGE mode repair,
+   shared lifecycle and later default/FD repairs have been adopted by their P6
+   owners; current coherent candidate observed is clean
+   `84e3b971d5864ccd61c4b4152a40ae9f27331a75`, Gate560. A prepared current-source
+   courier is not current qualifying evidence. After actual current integrated
+   review and official pre-gate/tool-selected B/requiredA/closure/pins are GREEN,
+   execute the original approved-vendor brain Root channel on test2. Its one case
+   includes baseline, install and restart/reconciliation; a second synthetic case
+   is not a prerequisite and cannot prove vendor approval.
+
+   Approved gzip `aa1cb6e9`/110318926 bytes is materialized; installed-tree truth
+   must still come from the actual Root measurement. Confirmed-slot/start-check/SF1
+   export, build/web composition, actual decider pin, activation and rollback remain
+   required. An offline candidate digest never substitutes for those results.
 5. Integrate the Phase6 runner/attestd/helper chain and relevant B7/B8/B9/paired early
    portal producers. Complete S01–S26, genuine security controls and mutations.
 6. DONE: P7 OpenMausBot scoped reference disposition is reconciled against exact6680;
@@ -95,7 +95,8 @@ tool-selected delta; an unchanged input does not receive another historical proo
    portal sign-in/account/canary acceptance session only when the path is ready,
    under SIGNIN-AT-P7-P8-ACCEPTANCE-20261113.
 8. Close the integrated independent review, verify the ordinary exact-head merge and
-   required official release/deploy, show/register the exact existing phase exit names,
+   required official release/deploy, present/register the exact Phase7 exit names from
+   the existing requirements under EXIT-NAMES-P7-P8-20261113 (not yet registered),
    and update the report, HANDOFF and existing canonical memory.
 
 The final phase remains OPEN until all required items actually pass. A previous

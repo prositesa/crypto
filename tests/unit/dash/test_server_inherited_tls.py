@@ -211,18 +211,25 @@ def native_fd_refusal(tmp_path: Path, mode: str) -> None:
     if mode == "truncated":
         material = material[:10]
     with bundle(material, sealed=mode != "unsealed", readonly=mode != "write-open") as descriptor:
-        result = subprocess.run(
-            command(descriptor, "held", tmp_path / "absent"),
-            pass_fds=(descriptor,),
-            capture_output=True,
-            stdin=subprocess.DEVNULL,
-            timeout=WAIT_S,
-            start_new_session=True,
-            cwd="/",
-            check=False,
-        )
+        result = _capture(command(descriptor, "held", tmp_path / "absent"), pass_fds=(descriptor,))
     assert result.returncode == 0
     assert result.stdout == b"HELD\n"
+
+
+def _capture(
+    arguments: list[str], *, pass_fds: tuple[int, ...], timeout_s: float = WAIT_S
+) -> subprocess.CompletedProcess[bytes]:
+    """Original captured-pipe boundary, extracted unchanged for ordinary Linux causality."""
+    return subprocess.run(
+        arguments,
+        pass_fds=pass_fds,
+        capture_output=True,
+        stdin=subprocess.DEVNULL,
+        timeout=timeout_s,
+        start_new_session=True,
+        cwd="/",
+        check=False,
+    )
 
 
 def run_native_fd7_controls(directory: Path) -> dict[str, str | int]:

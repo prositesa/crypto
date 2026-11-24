@@ -21,6 +21,27 @@ python -I /data/recorder/public_market_history.py loop \
   --inventory /data/recorder/market-symbols.json --root /data/archive
 ```
 
+The official startup passes `--initial-plan /data/recorder/aggTrades-seed-plan.json`.
+This immutable deployment seed is the already validated saved50 plan,632517 bytes,
+SHA256 `112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5`.
+Only when the working plan is absent does the worker validate/reclassify the seed
+offline and durably adopt it. An existing working plan always wins; a missing or
+invalid explicitly configured seed refuses instead of silently re-listing50 symbols.
+The seed stays unchanged. The evolving working plan under `manifests/public-history`
+is never a source-managed deploy file, so a later deployment cannot roll it back.
+
+The deploy self-check is metadata-only and works outside the heavy window:
+
+```sh
+python -I /data/recorder/public_market_history.py check-plan \
+  --inventory /data/recorder/market-symbols.json \
+  --initial-plan /data/recorder/aggTrades-seed-plan.json
+```
+
+It validates the existing plan schema/pinned inventory, makes no provider request,
+and creates no archive state or lock. Normal history resumes the working plan and
+performs a fresh listing only under the existing completed-plan/24-hour policy.
+
 `list` measures the complete official S3 monthly **and** daily aggTrades
 directories for all pinned symbols, including pagination, before any ZIP fetch.
 The durable plan records the inventory file's SHA256, every selected key/size/

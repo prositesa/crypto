@@ -1382,10 +1382,17 @@ def load_plan(
     try:
         original = path.read_bytes()
     except FileNotFoundError:
-        if args.command == "fetch":
+        seed = getattr(args, "initial_plan", None)
+        if seed is not None:
+            seeded = reclassify_plan(read_json(Path(seed)), symbols, inventory_sha)
+            plan_rows(seeded, symbols, inventory_sha)
+            original = canonical(seeded)
+            publish(path, original)
+        elif args.command == "fetch":
             raise RefusedError("list actual archive sizes before fetch") from None
-        original = canonical(build_plan(http, symbols, inventory_sha))
-        publish(path, original, replace=True)
+        else:
+            original = canonical(build_plan(http, symbols, inventory_sha))
+            publish(path, original, replace=True)
     plan = obj(json.loads(original))
     reclassified = reclassify_plan(plan, symbols, inventory_sha)
     if reclassified is not plan:
@@ -1561,9 +1568,21 @@ def run_loop(
 def execute(args: argparse.Namespace, http: HTTP) -> None:
     root = Path(args.root)
     state = root / "manifests" / "public-history"
+    symbols, inventory_sha = inventory(Path(args.inventory))
+    if args.command == "check-plan":
+        seed = getattr(args, "initial_plan", None)
+        if seed is None:
+            raise RefusedError("--initial-plan is required for check-plan")
+        plan = read_json(Path(seed))
+        rows = plan_rows(plan, symbols, inventory_sha)
+        print(
+            canonical(
+                {"status": "validated-plan", "files": len(rows), "bytes": plan["selected_bytes"]}
+            ).decode()
+        )
+        return
     mkdir(root)
     mkdir(state)
-    symbols, inventory_sha = inventory(Path(args.inventory))
     with (state / "history.lock").open("a", encoding="utf-8") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -1585,11 +1604,16 @@ def execute(args: argparse.Namespace, http: HTTP) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("list", "fetch", "dvol", "loop"))
+    parser.add_argument("command", choices=("list", "fetch", "dvol", "loop", "check-plan"))
     parser.add_argument(
         "--inventory", required=True, help="SAME pinned50 market-symbols.json as live recorder"
     )
     parser.add_argument("--root", default="/data/archive")
+    parser.add_argument(
+        "--initial-plan",
+        type=Path,
+        help="validated immutable seed, adopted only when the working plan is absent",
+    )
     parser.add_argument(
         "--bytes-per-second", type=int, default=1_000_000, help="serial ZIP rate; default 8 Mbit/s"
     )

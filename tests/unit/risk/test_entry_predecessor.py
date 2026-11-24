@@ -22,6 +22,7 @@ from trader.risk.native_paper import (
     _entry_own_reservation,
     _entry_pools_hold,
 )
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_cash import PaperCashAmount
 from trader_domain.paper_financial import encode_financial
@@ -217,10 +218,17 @@ def assert_committed_recheck_predecessor(
         decided, current, known, before.inputs.reservation_ledger, receipts
     )
 
-    def changed_source(cut: PaperFinancialCut) -> NativePaperSource:
+    document = loads_strict(encode_financial(now))
+    assert isinstance(document, dict)
+    pools = document["pools"]
+    assert isinstance(pools, list)
+    pool_document = pools[0]
+    assert isinstance(pool_document, dict)
+
+    def changed_source(changes: dict[str, object]) -> NativePaperSource:
         return NativePaperSource(
             version=1,
-            cut_json=encode_financial(cut).decode("utf-8"),
+            cut_json=canonical_bytes(document | changes).decode("ascii"),
             policy_json=current.policy_json,
         )
 
@@ -252,27 +260,21 @@ def assert_committed_recheck_predecessor(
         increased = terms.combine(
             one, "ADD", unit=terms.unit, root=terms.root_sha256, utc=terms.utc_ns
         )
-        changed_pool = type(pool).model_validate(
-            dict(pool) | {name + "_terms": increased}, strict=True
-        )
-        cut = type(now).model_validate(
-            dict(now) | {"pools": (changed_pool, *now.pools[1:])}, strict=True
-        )
+        changed_pool = pool_document | {name + "_terms": increased.model_dump(mode="json")}
         assert not _entry_economic_predecessor_holds(
-            decided, changed_source(cut), known, ledger, receipts
+            decided, changed_source({"pools": [changed_pool, *pools[1:]]}), known, ledger, receipts
         ), name
 
-    state = now.states[0]
-    engine = state.engines[0]
-    changed_engine = type(engine).model_validate(
-        dict(engine) | {"leverage": engine.leverage + 1}, strict=True
-    )
-    changed_state = type(state).model_validate(
-        dict(state) | {"engines": (changed_engine, *state.engines[1:])}, strict=True
-    )
-    cut = type(now).model_validate(
-        dict(now) | {"states": (changed_state, *now.states[1:])}, strict=True
-    )
+    states = document["states"]
+    assert isinstance(states, list)
+    state = states[0]
+    assert isinstance(state, dict)
+    engines = state["engines"]
+    assert isinstance(engines, list)
+    engine = engines[0]
+    assert isinstance(engine, dict)
+    changed_engine = engine | {"leverage": now.states[0].engines[0].leverage + 1}
+    changed_state = state | {"engines": [changed_engine, *engines[1:]]}
     assert not _entry_economic_predecessor_holds(
-        decided, changed_source(cut), known, ledger, receipts
+        decided, changed_source({"states": [changed_state, *states[1:]]}), known, ledger, receipts
     )

@@ -240,6 +240,13 @@ def test_malformed_and_wrong_channel_frames_do_not_kill_following_valid_trade() 
                 "{broken",
                 json.dumps(notification([TRADE], "ETH")),
                 json.dumps(notification([{**TRADE, "price": float("nan")}])),
+                json.dumps(
+                    {
+                        "jsonrpc": "2.0",
+                        "method": "subscription",
+                        "params": {"channel": "trades.option.BTC.100ms"},
+                    }
+                ),
             ):
                 await ws.send(raw)
             await ws.send(json.dumps(notification([TRADE])))
@@ -259,7 +266,7 @@ def test_malformed_and_wrong_channel_frames_do_not_kill_following_valid_trade() 
             finally:
                 await cancel(task)
         invalid = [r for r in captured if r["kind"] == "invalid_frame"]
-        assert len(invalid) == 3
+        assert len(invalid) == 4
         assert invalid[0]["data"] == "{broken"
         assert all(row["observed_gap"] for row in invalid)
         assert [r["data"] for r in captured if r["kind"] == "trades"] == [notification([TRADE])]
@@ -656,6 +663,59 @@ def test_durable_retry_reuses_identical_batch_after_lost_ack_and_new_arrival(
     asyncio.run(exercise())
 
 
+def test_run_stop_drains_new_rows_behind_a_frozen_lost_ack_batch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    room(monkeypatch)
+    journal = shared.Journal(tmp_path)
+
+    class LostAck:
+        def __init__(self) -> None:
+            self.first = True
+
+        def publish(self, area: str, batch: list[dict[str, Any]]) -> int:
+            count = journal.publish(area, batch)
+            if self.first:
+                self.first = False
+                raise OSError("ack lost after durable publication")
+            return count
+
+    async def exercise() -> None:
+        writer = LostAck()
+        buffer = deribit.Buffer(writer)
+        first = {"ts": STAMP, "data": TRADE}
+        second = {"ts": STAMP + 1, "data": SUMMARY}
+        await buffer.emit(first)
+        with pytest.raises(OSError, match="ack lost"):
+            await buffer.flush()
+        await buffer.emit(second)
+        monkeypatch.setattr(deribit, "Buffer", lambda _writer: buffer)
+        blocked = asyncio.Event()
+        stop = asyncio.Event()
+        stop.set()
+
+        class WaitingHTTP:
+            async def get(self, _currency: str, _method: str) -> object:
+                await blocked.wait()
+                raise AssertionError("stop must cancel the waiting HTTP worker")
+
+        @contextlib.asynccontextmanager
+        async def waiting_socket() -> Any:
+            await blocked.wait()
+            raise AssertionError("stop must cancel the waiting socket connection")
+            yield  # pragma: no cover -- Defines an async context manager; no connection is admitted.
+
+        await asyncio.wait_for(
+            deribit.run(writer, clock(), stop, http=WaitingHTTP(), connect=waiting_socket), WAIT_S
+        )
+        stored = rows(tmp_path)
+        assert stored.count(first) == 1
+        assert stored.count(second) == 1
+        assert not buffer.pending and buffer.pending_bytes == 0
+
+    asyncio.run(exercise())
+
+
 def test_reserve_failure_retains_backlog_without_deleting_prior_data(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -845,7 +905,7 @@ def test_isolated_installed_cli_with_actual_sibling_locks_flushes_and_stops(tmp_
         module_file = module.__file__
         assert module_file is not None
         shutil.copyfile(module_file, installed / Path(module_file).name)
-    root = tmp_path / "capture"
+    root = tmp_path / "new-parent" / "new-child" / "capture"
     program = r"""
 import importlib.util,os,sys
 from pathlib import Path
@@ -854,10 +914,24 @@ spec=importlib.util.spec_from_file_location('installed_options',sys.argv[1])
 module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
 module.WS_URL=sys.argv[3];module.HTTP_URL=sys.argv[4]
 os.statvfs=lambda _path:SimpleNamespace(f_bavail=800*10**9,f_blocks=1000*10**9,f_frsize=1)
+missing_parents=set()
+current=Path(sys.argv[2])
+while not current.exists():
+    missing_parents.add(str(current.parent))
+    current=current.parent
+synced_directories=set()
+real_fsync=os.fsync
+def observed_fsync(fd):
+    real_fsync(fd)
+    target=Path(os.readlink('/proc/self/fd/'+str(fd)))
+    if target.is_dir():
+        synced_directories.add(str(target))
+os.fsync=observed_fsync
 real_run=module.run
 async def observed_run(writer,clock,stop):
     class ObservedWriter:
         def publish(self,area,rows):
+            assert missing_parents <= synced_directories, (missing_parents,synced_directories)
             count=writer.publish(area,rows)
             os.write(1,b'durable\n')
             return count

@@ -240,7 +240,7 @@ async def emit_trades(
     heartbeat: bool,
 ) -> None:
     params = object_map(frame.get("params"))
-    trades = params["data"]
+    trades = params.get("data")
     names = trade_names(trades)
     facts = {
         "ts": received_ms,
@@ -685,13 +685,15 @@ async def run(
         for task in [*workers, flushing, stopped]:
             task.cancel()
         await asyncio.gather(*workers, flushing, stopped, return_exceptions=True)
-        # A final failed flush is an explicit failure, not a silently successful stop.
-        await buffer.flush()
+        # The frozen retry batch can precede later arrivals. Producers are now
+        # joined, so drain every remaining batch or propagate the real I/O error.
+        while buffer.pending:
+            await buffer.flush()
 
 
 @contextlib.contextmanager
 def lock(root: Path) -> Iterator[TextIO]:
-    root.mkdir(parents=True, exist_ok=True)
+    # The CLI's Journal has already made every new ancestor durable.
     with (root / ".deribit-options.lock").open("a", encoding="utf-8") as handle:
         fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         yield handle
@@ -713,13 +715,14 @@ def main() -> int:
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     clock = Clock(module.now_ms, module.monotonic_s)
+    writer = module.Journal(args.root)
 
     async def start() -> None:
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
         for signum in (signal.SIGINT, signal.SIGTERM):
             loop.add_signal_handler(signum, stop.set)
-        await run(module.Journal(args.root), clock, stop)
+        await run(writer, clock, stop)
 
     with lock(args.root):
         asyncio.run(start())

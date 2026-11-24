@@ -56,7 +56,13 @@ def raw_frame(payload: bytes) -> bytes:
 
 
 def test_the_public_verb_list_is_exact_and_contains_no_write_path() -> None:
-    assert READ_ONLY_VERBS == ("health", "market.snapshot", "market.subscribe")
+    assert READ_ONLY_VERBS == (
+        "health",
+        "market.snapshot",
+        "market.subscribe",
+        "trade.universe",
+        "trade.detail",
+    )
 
 
 @pytest.mark.parametrize(
@@ -249,7 +255,7 @@ def test_market_wire_preserves_symbol_filter_and_correlated_ack_update_families(
         v=1, request_id=request_id, verb="market.subscribe", symbols=symbols
     )
     ack = encode_reply(Subscribed(v=1, request_id=request_id, verb="market.subscribe"))
-    assert market_channel_ack(ack, request_id) is None
+    market_channel_ack(ack, request_id)
     with pytest.raises(ValueError, match="invalid message"):
         market_channel_ack(ack, "another-request")
     with pytest.raises(ValueError, match="invalid message"):

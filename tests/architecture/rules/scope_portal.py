@@ -104,14 +104,16 @@ PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
         "SCOPE-NET",
         "calls open_unix_connection",
         EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
-        "Exactly four owned callsites to the same selected protected native Core endpoint: "
+        "Exactly five owned callsites to the same selected protected native Core endpoint: "
         "original private-portal/v1 read, one original AdminWriteV2 provider.disable, and "
         "one fresh original HealthRequest/HealthReply v1 public liveness exchange, plus one "
         "original Subscribe/Subscribed future-market channel for 1..64 symbols only; "
         "fresh original device/hash-CSRF after peer await, no-await to its fixed frame, "
         "correlation, EOF for scalar exchanges, peer rechecks and owned cleanup. The market "
         "channel retains native peer/source/FD ownership, bounded frames, exact ACK and "
-        "sequence/loss continuity; no snapshot, retry, HTTP auth or write authority.",
+        "sequence/loss continuity. One fifth scalar exchange carries only the closed "
+        "trade.universe/trade.detail v1 display families with page/revision/symbol correlation "
+        "and the same bounded frame/EOF/peer/cleanup; no retry, HTTP auth or write authority.",
     ),
 )
 

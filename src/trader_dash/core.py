@@ -33,6 +33,8 @@ if TYPE_CHECKING:
     from types import TracebackType
     from typing import Self
 
+    from trader_domain import trade_display as td
+
 _CORE_UID: Final = 1001
 _PORTAL_UID: Final = 1002
 _SOCKET_MODE: Final = 0o660
@@ -396,13 +398,78 @@ class PortalCoreClient:
         finally:
             self._busy, self._operation = False, None
 
+    async def _trade_exchange(self, frame: bytes) -> bytes:
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and os.geteuid() == _PORTAL_UID
+        )
+        endpoint = _Endpoint(self._path)
+        writer: asyncio.StreamWriter | None = None
+        self._busy, self._operation = True, asyncio.current_task()
+        try:
+            try:
+                async with asyncio.timeout(_TIMEOUT_S):
+                    endpoint.open()
+                    reader, writer = await asyncio.open_unix_connection(self._path)
+                    original = _peer(writer, endpoint)
+                    _require(condition=not self._closed)
+                    writer.write(frame)
+                    await writer.drain()
+                    _require(condition=_peer(writer, endpoint) == original)
+                    header = await reader.readexactly(FRAME_HEADER_BYTES)
+                    body = await reader.readexactly(frame_length(header))
+                    _require(condition=await reader.read(1) == b"")
+                    _require(condition=_peer(writer, endpoint) == original)
+            except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):
+                raise PortalCoreRefusedError from None
+        except BaseException as primary:
+            try:
+                await self._finish(writer, endpoint)
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        else:
+            await self._finish(writer, endpoint)
+            _require(condition=not self._closed)
+            return header + body
+        finally:
+            self._busy, self._operation = False, None
+
+    async def trade_universe(
+        self, *, after: str | None = None, revision: int | None = None, limit: int = hw.MAX_SYMBOLS
+    ) -> td.TradeUniversePage:
+        request_id = os.urandom(16).hex()
+        try:
+            frame = hw.trade_universe_request(
+                request_id, after=after, revision=revision, limit=limit
+            )
+            return hw.trade_universe_state(
+                await self._trade_exchange(frame),
+                request_id,
+                after=after,
+                revision=revision,
+                limit=limit,
+            )
+        except (ValueError, TypeError):
+            raise PortalCoreRefusedError from None
+
+    async def trade_detail(self, symbol: str) -> td.TradeSymbolDetail | None:
+        request_id = os.urandom(16).hex()
+        try:
+            frame = hw.trade_detail_request(request_id, symbol)
+            return hw.trade_detail_state(await self._trade_exchange(frame), request_id, symbol)
+        except (ValueError, TypeError):
+            raise PortalCoreRefusedError from None
+
     def begin_close(self) -> None:
         self._closed = True
 
-    def subscribe(self, symbols: tuple[str, ...]) -> _MarketChannel:
+    def subscribe(self, symbols: tuple[str, ...], *, details: bool = False) -> _MarketChannel:
         """Reserve one owned native market channel, independently of scalar requests."""
         _require(condition=not self._closed and self._market_channel is None)
-        channel = _MarketChannel(self, symbols)
+        channel = _MarketChannel(self, symbols, details=details)
         self._market_channel = channel
         return channel
 
@@ -448,12 +515,14 @@ class PortalCoreClient:
 class _MarketChannel:
     """One owned native pull channel with no reconnect or buffered authority."""
 
-    def __init__(self, parent: PortalCoreClient, symbols: tuple[str, ...]) -> None:
+    def __init__(
+        self, parent: PortalCoreClient, symbols: tuple[str, ...], *, details: bool = False
+    ) -> None:
         _require(condition=type(parent) is PortalCoreClient and not parent._closed)  # noqa: SLF001 -- Actual parent owns the channel reservation.
         self._parent = parent
         self._path = parent._path  # noqa: SLF001 -- Same configured native endpoint owner.
         self._request_id = os.urandom(16).hex()
-        self._frame = hw.market_channel_request(symbols, self._request_id)
+        self._frame = hw.market_channel_request(symbols, self._request_id, details=details)
         self._endpoint = _Endpoint(self._path)
         self._writer: asyncio.StreamWriter | None = None
         self._reader: asyncio.StreamReader | None = None

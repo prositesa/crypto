@@ -1,0 +1,89 @@
+{
+  "grade": "CURRENT_VERSION_CACHE_ONLY_NOT_ADOPTED_OR_RUNTIME_QUALIFIED",
+  "actual_version_head": "a47b74d2e35fc4abdf9883c0476e58a022c449ee",
+  "shared_lease": "HELD_ACTIVE_P5; noactualsourcewrites",
+  "rows": [
+    {
+      "path": "scripts/linux_gate.py",
+      "actual_version_sha256": "6ccde9a212a30caba8259615a63738c92bdf33b13cdc9d4b17c7257cf4678c67",
+      "candidate_sha256": "dc65c384220d559ad4057d69df9f1ec208ec25026d0994bb396cddf86489de97",
+      "patch_sha256": "09d2899a6bbc8ff7cf8ec4469a019fbeb1b499105b66d86c0654b2fe49c26a57",
+      "original_functions": 321,
+      "unchanged_functions": 310,
+      "changed_functions": [
+        "RouterJob.__post_init__",
+        "RouterJob.step",
+        "_RootRoleFence.retire",
+        "_parser",
+        "_role_courier_inputs",
+        "_role_prepare_courier",
+        "_root_role_case",
+        "_router_role_run",
+        "router_main",
+        "router_role_inner_main",
+        "router_role_main"
+      ],
+      "added_functions": [
+        "_InstalledRoleControl.run_cli_install",
+        "_cli_control_module"
+      ],
+      "missing_functions": [],
+      "tracked_path_edited": false,
+      "changed_top_level_DATA_tables": [
+        "_ROOT_ROLE_CASES"
+      ],
+      "other_top_level_DATA_tables_byte_semantics_held": true
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "actual_version_sha256": "eeacb40bd8c9bfd8732cd6a700ce8a647543938f29a200dc080c76fa43911be2",
+      "candidate_sha256": "4f5f2418cf4d0f9117a7218def3612bd30dbc76b596bb26cf947b41e261d4bce",
+      "patch_sha256": "44a8dcdc4d765147d7890d8045e8f39a5e9f286e20fd66cb02684d72e32b7f23",
+      "original_functions": 138,
+      "unchanged_functions": 138,
+      "changed_functions": [],
+      "added_functions": [
+        "run_cli_install"
+      ],
+      "missing_functions": [],
+      "tracked_path_edited": false,
+      "changed_top_level_DATA_tables": [
+        "ROLE_PRECONDITIONS"
+      ],
+      "other_top_level_DATA_tables_byte_semantics_held": true
+    }
+  ],
+  "static": "Ruff2/Mypy4 shadowGREEN",
+  "precondition": "add closedCLI case withactualcaps/container/Root/prefixparent declaration; existing3rows/fouractualnative readers/pin source/census/FD behavior unchanged; new55 fixtureowns random/run only",
+  "case_preservation": "allcurrent SI9/ADV12/native-release dispatch anddata retained; no functions removed",
+  "historical": "R1 bindsolderP5base6b099; R2reversedmergeinputs rejected/rawretained; R3propermerge12conflicts retained; R4explicit12conflictunion pluscurrent_role_courier_inputs/root_role_case adaptation",
+  "open": "independentreview/actualownerrelease/causalLinux/wholequalifying/nativeRoot55/defaultphaseproof",
+  "precondition_original3rows_exactly_held": true,
+  "new_cli_precondition_rows": [
+    [
+      "caps_required",
+      [
+        "PRESENT"
+      ]
+    ],
+    [
+      "container",
+      [
+        "TRADER_TEST"
+      ]
+    ],
+    [
+      "credentials",
+      [
+        "ROOT"
+      ]
+    ],
+    [
+      "prefix_parents",
+      [
+        "ROOT_SAFE"
+      ]
+    ]
+  ],
+  "Mypy4_shadow_static_exit": 0
+}

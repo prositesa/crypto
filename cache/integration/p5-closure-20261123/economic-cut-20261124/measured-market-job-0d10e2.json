@@ -1,0 +1,444 @@
+{
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "0d10e2624e66018e697e7a2b63926cc104f255d3",
+  "product_head": "186c69f77e48cb613863888cd334e212fa21345e",
+  "label": "DIAG-P5-MARKET-JOB-0d10e2-B",
+  "result": "RED:PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+  "wall_costs": "inclusive, diagnostic observer active; not exclusive/CPU",
+  "max_consume": {
+    "after_after": 23,
+    "after_before": 0,
+    "elapsed_ns": 10478485760,
+    "end_ns": 14201046160070,
+    "id": 60,
+    "job": {
+      "dispatch": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)",
+      "economic_publication_id": "3fe4ff97cf7d03bbc2492585fd51727c8893f80024db8a6148e413ea3a9c21b3",
+      "event_ordinal": 0,
+      "execution_type": "TRADE",
+      "format": "trader.native-paper-primary-observed.v1",
+      "publication_id": "604d3f87386f546e9f90fcdc7f648c38a6f558bb9114858d5967fd1c63b78f1c",
+      "received_mono_ns": 14189852511597,
+      "saved_sequence": 20,
+      "transition_event_id": "17f7a87eb6f63672b9ab0602e297a4b43851ab81f985bbcff6235d0763bd01bd"
+    },
+    "phase": "Source.market_worker",
+    "start_ns": 14190567674310,
+    "sync_id": 60
+  },
+  "prior_sync": {
+    "after_after": 22,
+    "after_before": 22,
+    "elapsed_ns": 14137108,
+    "end_ns": 14190169006674,
+    "failed": false,
+    "fingerprint": [
+      59,
+      2
+    ],
+    "id": 59,
+    "incremental": true,
+    "job": {
+      "dispatch": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)",
+      "economic_publication_id": "3fe4ff97cf7d03bbc2492585fd51727c8893f80024db8a6148e413ea3a9c21b3",
+      "event_ordinal": 0,
+      "execution_type": "TRADE",
+      "format": "trader.native-paper-primary-observed.v1",
+      "received_mono_ns": 14189852511597,
+      "saved_sequence": 20,
+      "transition_event_id": "17f7a87eb6f63672b9ab0602e297a4b43851ab81f985bbcff6235d0763bd01bd"
+    },
+    "phase": "Source.market_worker",
+    "prior_fingerprint": [
+      59,
+      2
+    ],
+    "prior_same_writer": true,
+    "start_ns": 14190154869566
+  },
+  "post_owned_full_sync": {
+    "after_after": 23,
+    "after_before": 22,
+    "elapsed_ns": 10566479157,
+    "end_ns": 14201050235087,
+    "failed": false,
+    "fingerprint": [
+      61,
+      2
+    ],
+    "id": 60,
+    "incremental": false,
+    "job": {
+      "dispatch": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)",
+      "economic_publication_id": "3fe4ff97cf7d03bbc2492585fd51727c8893f80024db8a6148e413ea3a9c21b3",
+      "event_ordinal": 0,
+      "execution_type": "TRADE",
+      "format": "trader.native-paper-primary-observed.v1",
+      "publication_id": "604d3f87386f546e9f90fcdc7f648c38a6f558bb9114858d5967fd1c63b78f1c",
+      "received_mono_ns": 14189852511597,
+      "saved_sequence": 20,
+      "transition_event_id": "17f7a87eb6f63672b9ab0602e297a4b43851ab81f985bbcff6235d0763bd01bd"
+    },
+    "phase": "Source.market_worker",
+    "prior_fingerprint": null,
+    "prior_same_writer": false,
+    "start_ns": 14190483755930
+  },
+  "immutable_decodes": [
+    {
+      "context_sha256": "8df804203b7e44d2a69ab05311aa1e7de521a6f8a6252cceed397607938a596f",
+      "record_sha256": "5ac06865c88f59ddd4a79662954f0ccb8aff39d7e6e073a5c53fc2dbffc68b30",
+      "calls": 9
+    },
+    {
+      "context_sha256": "2251d1a1573866aea3080cc7d8d1333f80775c931e0bef24b3fa87dac8b76f3c",
+      "record_sha256": "ba3cce71ce71727483812ecfcb5d1d9ffb012ef81c4bf9645b9806a43e12d902",
+      "calls": 9
+    }
+  ],
+  "market_costs": [
+    {
+      "calls": 1,
+      "inclusive_ns": 12198844216,
+      "max_ns": 12198844216,
+      "operation": "Source.market_refresh",
+      "phase": "Source.market_refresh"
+    },
+    {
+      "calls": 18,
+      "inclusive_ns": 5916419310,
+      "max_ns": 417779399,
+      "operation": "Model.decode_context",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 5,
+      "inclusive_ns": 391500477,
+      "max_ns": 199763322,
+      "operation": "Model.derive_financial",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 566,
+      "inclusive_ns": 1701732031,
+      "max_ns": 24916689,
+      "operation": "Model.encode_financial",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 78,
+      "inclusive_ns": 154359676,
+      "max_ns": 34832585,
+      "operation": "Risk.event",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 1,
+      "inclusive_ns": 12198649977,
+      "max_ns": 12198649977,
+      "operation": "Source.market_worker",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 17,
+      "inclusive_ns": 2874949082,
+      "max_ns": 1710754399,
+      "operation": "Store.audited_records",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 10,
+      "inclusive_ns": 10619836792,
+      "max_ns": 10478485760,
+      "operation": "Store.consume",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 1,
+      "inclusive_ns": 45358,
+      "max_ns": 45358,
+      "operation": "Store.flat_check",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 1,
+      "inclusive_ns": 46473039,
+      "max_ns": 46473039,
+      "operation": "Store.flat_history",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 10,
+      "inclusive_ns": 10722430208,
+      "max_ns": 10566479157,
+      "operation": "Store.sync",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 10,
+      "inclusive_ns": 67639,
+      "max_ns": 9886,
+      "operation": "Store.trusted",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 4,
+      "inclusive_ns": 600312797,
+      "max_ns": 278591421,
+      "operation": "Store.verify_financial",
+      "phase": "Source.market_worker"
+    },
+    {
+      "calls": 2,
+      "inclusive_ns": 411050998,
+      "max_ns": 227273134,
+      "operation": "Writer.transaction",
+      "phase": "Source.market_worker"
+    }
+  ],
+  "full_exits": [
+    {
+      "at_ns": 14189743419250,
+      "job": {
+        "operation": "MARKET",
+        "operation_id": "MARKET:3:1795500221373360058",
+        "saved_event_id": "17f7a87eb6f63672b9ab0602e297a4b43851ab81f985bbcff6235d0763bd01bd",
+        "saved_sequence": 20
+      },
+      "phase": "Source.market_worker",
+      "synchronous": "FULL",
+      "transaction_active": false
+    },
+    {
+      "at_ns": 14190483577574,
+      "job": {
+        "dispatch": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)",
+        "economic_publication_id": "3fe4ff97cf7d03bbc2492585fd51727c8893f80024db8a6148e413ea3a9c21b3",
+        "event_ordinal": 0,
+        "execution_type": "TRADE",
+        "format": "trader.native-paper-primary-observed.v1",
+        "publication_id": "604d3f87386f546e9f90fcdc7f648c38a6f558bb9114858d5967fd1c63b78f1c",
+        "received_mono_ns": 14189852511597,
+        "saved_sequence": 20,
+        "transition_event_id": "17f7a87eb6f63672b9ab0602e297a4b43851ab81f985bbcff6235d0763bd01bd"
+      },
+      "phase": "Source.market_worker",
+      "synchronous": "FULL",
+      "transaction_active": false
+    }
+  ],
+  "budgets": [
+    {
+      "deadline_ns": 14219300450182,
+      "elapsed_ns": 394416448,
+      "end_ns": 14201497263983,
+      "first_fill_mono_ns": 14189852511597,
+      "load_end": {
+        "/proc/loadavg": "0.87 0.87 0.90 1/439 93",
+        "/sys/fs/cgroup/cpu.max": "max 100000",
+        "/sys/fs/cgroup/cpu.stat": "usage_usec 45703653\nuser_usec 42933002\nsystem_usec 2770650\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "/sys/fs/cgroup/memory.current": "452239360"
+      },
+      "load_start": {
+        "/proc/loadavg": "0.86 0.86 0.90 1/439 93",
+        "/sys/fs/cgroup/cpu.max": "max 100000",
+        "/sys/fs/cgroup/cpu.stat": "usage_usec 45306073\nuser_usec 42551219\nsystem_usec 2754854\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "/sys/fs/cgroup/memory.current": "452435968"
+      },
+      "phase": "read_origin",
+      "remaining_end_ns": 17803186199,
+      "remaining_start_ns": 18197602647,
+      "start_ns": 14201102847535
+    },
+    {
+      "deadline_ns": 14194852511597,
+      "elapsed_ns": 716810,
+      "end_ns": 14201498345303,
+      "error": "RepositoryConflictError:PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+      "load_end": {
+        "/proc/loadavg": "0.87 0.87 0.90 1/439 93",
+        "/sys/fs/cgroup/cpu.max": "max 100000",
+        "/sys/fs/cgroup/cpu.stat": "usage_usec 45704688\nuser_usec 42933975\nsystem_usec 2770713\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "/sys/fs/cgroup/memory.current": "452239360"
+      },
+      "load_start": {
+        "/proc/loadavg": "0.87 0.87 0.90 1/439 93",
+        "/sys/fs/cgroup/cpu.max": "max 100000",
+        "/sys/fs/cgroup/cpu.stat": "usage_usec 45703653\nuser_usec 42933002\nsystem_usec 2770650\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "/sys/fs/cgroup/memory.current": "452239360"
+      },
+      "phase": "begin_stage",
+      "remaining_end_ns": -6645833706,
+      "remaining_start_ns": -6645116896,
+      "start_ns": 14201497628493,
+      "verify_deadline_ms": 5000
+    }
+  ],
+  "first_fill_clock_ns": 14189852511597,
+  "first_full_relative_to_fill_receive_ns": -109092347,
+  "observed_full_relative_to_fill_receive_ns": 631065977,
+  "read_origin_relative_to_fill_receive_ns": 11250335938,
+  "loaded_events_in_consume": [
+    {
+      "at_ns": 14190688377649,
+      "consume_id": 60,
+      "event_id": "f6c1313dc314817251998845b138a05c41c86c6ce25b61d4ea30370abfa15071",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 3
+    },
+    {
+      "at_ns": 14190689534782,
+      "consume_id": 60,
+      "event_id": "6da892ae457e955e6014d588a5ec25f60d9be4b5d7812b0b54357d1e6ebf9ca8",
+      "kind": "PAPER_FINANCIAL_V1",
+      "phase": "Source.market_worker",
+      "sequence": 2
+    },
+    {
+      "at_ns": 14190797410898,
+      "consume_id": 60,
+      "event_id": "4a0db9419ea84f521e81ad10a88db61924ab1fd77b0ad05a43bf34a108d6568c",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 4
+    },
+    {
+      "at_ns": 14190821314838,
+      "consume_id": 60,
+      "event_id": "7f59c400b720c5347bb176bedbb858a087e28d7f032a6627c9ee4eeeed58ffe8",
+      "kind": "PAPER_CONFIGURATION_ACTIVATION_V1",
+      "phase": "Source.market_worker",
+      "sequence": 5
+    },
+    {
+      "at_ns": 14190902826486,
+      "consume_id": 60,
+      "event_id": "199dd33f22efdd4c4e1a1788d847ecd5de36d09331e912312d01122ed51f20f3",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 6
+    },
+    {
+      "at_ns": 14194122336080,
+      "consume_id": 60,
+      "event_id": "168d56533ed0059d71e8b17dd9e138f45e119593794fdedf60e11965f0e13a8f",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 7
+    },
+    {
+      "at_ns": 14194262614717,
+      "consume_id": 60,
+      "event_id": "2240b7008b14a923c7b3f2975fb52b1b2055338099f5ee79cee5b6c64b09912c",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 8
+    },
+    {
+      "at_ns": 14194561192993,
+      "consume_id": 60,
+      "event_id": "1fb6de526ed69085d6389da1ffeff99e3e80d39353c167766f59156d5ddd7784",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 11
+    },
+    {
+      "at_ns": 14194603271641,
+      "consume_id": 60,
+      "event_id": "2a57f75ea7aed3162461b2a98069f360366cba89b68b0197ae94de79853dcc9c",
+      "kind": "PAPER_FINANCIAL_V1",
+      "phase": "Source.market_worker",
+      "sequence": 10
+    },
+    {
+      "at_ns": 14194620939398,
+      "consume_id": 60,
+      "event_id": "00d7bbfd69a44a745d39a5579f75c62620b6c69fc044446286ebce31e6e6f16f",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 12
+    },
+    {
+      "at_ns": 14194871705877,
+      "consume_id": 60,
+      "event_id": "713a495304181b2a0605ac7c9283a496112ab6528a3fcbea942d0527735e6136",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 13
+    },
+    {
+      "at_ns": 14200030078736,
+      "consume_id": 60,
+      "event_id": "0111b998f774acc4792c57a5bf71a683d982de848f0f67d6676e1995999e838c",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 14
+    },
+    {
+      "at_ns": 14200173055100,
+      "consume_id": 60,
+      "event_id": "6f9e37c839b0f69c2220980e05933891848abf5b472720a43b9a4d226d194ae4",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 15
+    },
+    {
+      "at_ns": 14200369023878,
+      "consume_id": 60,
+      "event_id": "49b2ffdcba6df6206fbc61264f9eed051a3500add4b6db0ddecb8933315ace5e",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 18
+    },
+    {
+      "at_ns": 14200376154627,
+      "consume_id": 60,
+      "event_id": "a51103e90508b3a49f29a5335ad9db9b7c7d4850f6885e7e2040b930aeb68449",
+      "kind": "PAPER_FINANCIAL_V1",
+      "phase": "Source.market_worker",
+      "sequence": 17
+    },
+    {
+      "at_ns": 14200401017545,
+      "consume_id": 60,
+      "event_id": "8e275a84aecc42d77c6c0115f651688b1f220f566eb30a4b82c95385acb6b30d",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 19
+    },
+    {
+      "at_ns": 14200839144455,
+      "consume_id": 60,
+      "event_id": "3fe4ff97cf7d03bbc2492585fd51727c8893f80024db8a6148e413ea3a9c21b3",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 22
+    },
+    {
+      "at_ns": 14200853165777,
+      "consume_id": 60,
+      "event_id": "501a5d2d159f49d92f1a017cee124291eee050d7b013e20a94b6f1e715d59053",
+      "kind": "PAPER_FINANCIAL_V1",
+      "phase": "Source.market_worker",
+      "sequence": 21
+    },
+    {
+      "at_ns": 14200869108596,
+      "consume_id": 60,
+      "event_id": "604d3f87386f546e9f90fcdc7f648c38a6f558bb9114858d5967fd1c63b78f1c",
+      "kind": "PAPER_RISK_PUBLICATION_V2",
+      "phase": "Source.market_worker",
+      "sequence": 23
+    }
+  ],
+  "metadata_overflow": false,
+  "observer_open_at_cleanup": 0,
+  "load": {
+    "/proc/loadavg": "0.87 0.87 0.90 1/439 93",
+    "/sys/fs/cgroup/cpu.max": "max 100000",
+    "/sys/fs/cgroup/cpu.stat": "usage_usec 45705549\nuser_usec 42934784\nsystem_usec 2770765\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "/sys/fs/cgroup/memory.current": "452239360"
+  },
+  "archive": "c1c21ea81ad8a411704adca8773ba3fc36dae350fe615a45278a1064f3982d31"
+}

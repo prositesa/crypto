@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_owned_subprocess.py::test_async_handoff_waits_for_actual_setsid_and_preserves_the_transferred_child tests/unit/scaffold/test_owned_subprocess.py::test_requested_handoff_that_never_occurs_times_out_and_cleans_the_own_session tests/unit/scaffold/test_public_market_startup.py::test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers tests/unit/scaffold/test_public_market_startup.py::test_missing_collector_exec_does_not_block_archive_and_recovers_when_file_arrives
+.....                                                                    [100%]
+5 passed in 5.67s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T05:55:42.608100+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 63236, "steps": {"snapshot": {"exit": 0, "seconds": 61.6, "tail": "{\"files\": 2519, \"directories\": 205, \"skipped\": 0}", "files": 2519, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 7.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 5}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-PUBLIC-PROCESS-0b08-B: pytest-B

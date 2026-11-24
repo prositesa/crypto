@@ -1,0 +1,66 @@
+{
+  "status": "BOUNDED_COMPONENT_COMPLETE_SOURCE_READY_DIAGNOSTIC_NOT_PHASE_ACCEPTANCE",
+  "branch": "codex/p6-trade-page-capacity-01a20b61",
+  "head": "1f844b128ac36e433eac915024e6468b2dc8a5b7",
+  "base": "c46a6450e619cc48512f174d34df0f4f75681e34",
+  "repaired_product_test_head": "7199ce179dd07f99a7b2a889dd6ae715e57195c7",
+  "baseline_head": "760d9b46fddb9a467ef94a1444fb7d3a8b947940",
+  "mutation_head": "c797f09d75e5da79e696a0d59651923e289020ba",
+  "product_test_pins": {
+    "src/trader_domain/trade_page_budget.py": "aa834852e913ed3331323ba461329074aa2a405526580a07c4ac11aac9324a71",
+    "tests/unit/service/test_trade_wire_page_capacity.py": "e2dedb134f622ad14151e0adefae9f45753207786ed3432857412705c5cc7655"
+  },
+  "same_baseline_repaired_fixture_pins": {
+    "_records": "1499b416d76b4848d45da9a7300d3156403755539e18e75dab2e92d355a4fa9a",
+    "_evidence": "7205b10e32353230f985e5659e024a61f1d384d6d2f54fc18056fd948b378889",
+    "_fresh": "ac8393fcec6fc7fe2761d1636625f9d006664aa76196597432d19051a56c258c",
+    "_healthy_page": "02f7548760f87f418bd8ae528b50d74693a470da77b6d7e7e2b7fe2213632e3a"
+  },
+  "actual_measurement": {
+    "rows": 64,
+    "realistic_body_bytes": 229703,
+    "bounded_body_bytes": 654791,
+    "unchanged_payload_cap": 262144
+  },
+  "proofs": {
+    "baseline_full_B3": {
+      "result": "RED1/PASS1",
+      "archive_sha256": "cd11bf3707bb37c8fd7b89308a3e9425f5c4d8df8b4cb8c04514b2787157f627",
+      "fingerprint": "444ab13e48a738dd8691c436a104f02443525b11ee8dfb6ae7f7ade4aaf141ef"
+    },
+    "repair": {
+      "result": "GREEN49",
+      "archive_sha256": "57bb3ec88c6f7089787887a7fc0ce58c29832b2de1c6b46b4c53f586df5b578b"
+    },
+    "cursor_mutant": {
+      "result": "RED1 at semantic None versus ETHBTC after valid encode/decode",
+      "archive_sha256": "f411115dfcd169be31eb358fbf0e5023e10c6da48e93fda1db32c8ef70d533f2",
+      "fingerprint": "30de35d76e3b6726c1d5683bda500c41d945731057b9157cbca705a60396d9ef",
+      "patch_sha256": "0cdd6756e843155aa40e6925f7e2a9bf413b517f8206fde6aaea51c96f33fd06"
+    }
+  },
+  "earlier_artifacts_preserved": {
+    "B": "initial clean branch run lacked explicit detached/lock; raw diagnostic original retained, not qualifying",
+    "B2": "proper frozen same failure; complete primary diagnostic/meta/test/patch customarchive5c3a3a0161442e87347dc82b140897b9e5b7a8a2daed33363b05adc5352f8fcc but redundant per-step sidecars not captured before cleanup; never reconstructed, fullcoverage repeated onlyB3"
+  },
+  "never_merge_refs": [
+    "codex/diag-p6-page64-c46-01a20b61-never-merge",
+    "codex/mut-p6-page-cursor-01a20b61-never-merge"
+  ],
+  "retired_tests": [],
+  "changes": [
+    "NEW explicit fitting reply adapter validates/dumps one full captured envelope, canonicalizes each row once, accounts exact metadata/commas/cursor, returns largest fitting prefix or refuses no progress",
+    "Generic health_wire encoder and fixed cap unchanged; all old codec controls retained inGREEN49",
+    "Same captured row values/revision/asof preserved, full-fitting reply unchanged; exact existing cursor and empty-page semantics preserved"
+  ],
+  "root_integration": "from trader_domain.trade_page_budget import fit_trade_universe_reply; wire.encode_reply(fit_trade_universe_reply(request.request_id, captured_page))",
+  "remaining": [
+    "Root actual Core _public_request adapter integration and relevant end-to-end HTTP all-symbol pagination with real Hub producer",
+    "One final integrated independent source review and required actual whole B/file-I/O A/native acceptance/final train/release remain Root-owned",
+    "No tracked held P5 source or active peer health_wire/UI file changed; no Windows product/provider/router/prod runtime calls"
+  ],
+  "static": "Ruff and strict Mypy GREEN2; baseline/repaired/mutation runtime only official Linux x86 diagnostics",
+  "lease": "New source/test custody released to Root; current carrier retained for ordinary merge",
+  "cleanup": "All four owned frozen diagnostic worktrees and owned mutation development worktree removed normally after identity/terminal/nested/archive checks; immutable Git nevermerge refs preserved",
+  "patch_sha256": "1b08444fc721d9493f2548ea1e2fe2f1eb75d797eeb111ce4758f75bc021fdde"
+}

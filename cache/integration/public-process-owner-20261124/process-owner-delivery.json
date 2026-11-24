@@ -1,0 +1,78 @@
+{
+  "branch": "codex/public-process-owner-20261124",
+  "initial_base": "e7b1b28473d7ae6803ed2fe7bc1bcbdaf13daa1e",
+  "approved_dependency_normal_merge": "7e65a727467d440d66de4b11488e5c9830211ecc",
+  "source_commit": "0b0880eb429485c2ee3cb9575b450b4de529720d",
+  "delivery_commit": "793191e7aa87d1a7f8d79902328a33cf45c19785",
+  "delivery_delta": "narrow HANDOFF/ledger only; source identical to0b08",
+  "source_sha256": {
+    "tests/support/owned_subprocess.py": "333f43751ba64134e4a52a6593293f8fa5c3568773b4614d590178c1de4e0638",
+    "tests/unit/scaffold/test_owned_subprocess.py": "83a5a98e274cc881861e55801eb81cb7212f470c125cf432adeab3c5f84d898a",
+    "tests/unit/scaffold/test_public_market_startup.py": "3cc4e196e5a8183ae17549af2cfc8f0d7b00dd8c9bc1349cb7c1ffd9f8ad2acf",
+    "tests/unit/scaffold/test_public_market_reconcile.py": "ece7074392717f8f462a95005d1dd9084ce71e543645abd81db7367c41e5af6d",
+    "tests/unit/scaffold/test_public_market_reconcile_loop.py": "52feb7b8f40953f3654ff96ad0def6ed9ec0c34678b6834e10abad754a32a1c5"
+  },
+  "static": {
+    "ruff_stdin_and_format": "GREEN5 files/10 commands",
+    "mypy_strict_fresh_cache": "GREEN5 files",
+    "metadata": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\static-handoff-final.json",
+    "shared_actual_cheap_pregate": "GREEN0b08/fence0/no guard-ok",
+    "pregate_metadata": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\pregate-0b08.json",
+    "selected_B_and_A": [
+      "tests/unit/scaffold/test_owned_subprocess.py",
+      "tests/unit/scaffold/test_public_market_startup.py",
+      "tests/unit/scaffold/test_public_market_reconcile.py",
+      "tests/unit/scaffold/test_public_market_reconcile_loop.py"
+    ]
+  },
+  "initial_diagnostic": {
+    "source": "cc863dfe3585ef84e7795e9459c98b0be2fdbc94",
+    "label": "DIAG-PUBLIC-PROCESS-cc86-B",
+    "passed": 71,
+    "failed": 3,
+    "cause": "Fixture transfer contract: strict normal-exit cleanup competed with intentional asynchronous nohup-to-setsid transfer; not a production-data failure",
+    "helper_controls_passed": 12,
+    "new_seed_cases_passed": 4,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-PROCESS-cc86-B.zip",
+    "archive_sha256": "3c4fd2d1bd327a2c80f822733bae85835a6ba194cf5ba4a7baa6775959d65913",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_frozen_removed": true
+  },
+  "focused_diagnostic": {
+    "source": "0b0880eb429485c2ee3cb9575b450b4de529720d",
+    "label": "DIAG-PUBLIC-PROCESS-0b08-B",
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 5.67,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING;2newhandoff controls+3actualstartup failures ONLY",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-PROCESS-0b08-B.zip",
+    "archive_sha256": "2c5b6c8749ae089301f55be606138bf3b433ff9767250b802e3e16ea093061f5",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_frozen_removed": true
+  },
+  "reused": "Original71GREEN retained at cc86 inputs; no repeat and no synthetic whole qualification claimed",
+  "interface": {
+    "call": "run_owned(command, *, cwd=None,env=None,timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS/1000,encoding=utf-8,as_session_leader=True,wait_for_handoff=False)->CompletedProcess[str]",
+    "captures": "actual private0600 regular TemporaryFiles, no capturedPIPE EOF dependency; original argv returned",
+    "owner": "Popen start_new_session=True; direct leader remains unreaped until cleanup; actual kernel getsid + held pidfds; same-SID process-group changes covered",
+    "default_cleanup": "strict on timeout AND ordinary leader exit; TERM/KILL each with one functional timer for whole set, repeated census catches sameSID descendants; permission/refusal propagates, never absence",
+    "nonleader": "as_session_leader=False only existing genuine refusal control; command runs inside owned parentSID without leading it",
+    "async_handoff": "wait_for_handoff=True ONLYWorkers.start; actual ownSID emptiness/childexit before cleanup, oneFUNCTIONAL deadline +blocking relative1ms kernel tick; no guessed margin or ownership exemption",
+    "timeout": "standard TimeoutExpired with originalargv and captured bytes; phase note, after cleanup/reap",
+    "clock": "relative timerfd counters only; no new raw hostclock reads",
+    "replacements": "all5 identified captured subprocess.run calls in3oldfiles now share helper",
+    "seed_peer": "optional--initial-plan accepted;archive path asserted workers.recorder/aggTrades-seed-plan.json;launcher/source owned byRoot"
+  },
+  "lease": "RELEASED; clean sourceworktree handed toRoot ordinarymerge/fullqualification",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-process-owner-20261124",
+  "unrun": [
+    "Whole coherent required pre-gate/static+B/A qualification",
+    "Whole native acceptance",
+    "Production deployment"
+  ],
+  "next_step": "Root ordinarymerge final793191e7, rerun actual coherent full shared pre-gate and all tool-selected B/A/native obligations; preserve priorRED969e9816 and our RED3/71 archive; no more helper implementation/probes",
+  "sync_start": "Both normal attempts REFUSED LOCK_HELD; preserved",
+  "sync_end": "REFUSED LOCK_HELD exit1; canonical .git/sync-state/lock preserved without bypass",
+  "final_source_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\final-source-proof.json"
+}

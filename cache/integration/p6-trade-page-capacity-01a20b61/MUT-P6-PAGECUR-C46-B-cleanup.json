@@ -1,0 +1,40 @@
+{
+  "label": "MUT-P6-PAGECUR-C46-B",
+  "head": "c797f09d75e5da79e696a0d59651923e289020ba",
+  "expected_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "failures": [
+    {
+      "id": "tests/unit/service/test_trade_wire_page_capacity.py::test_bounded_continuation_delivers_every_captured_row_once_without_new_observation",
+      "kind": "failed",
+      "fingerprint": "30de35d76e3b6726c1d5683bda500c41d945731057b9157cbca705a60396d9ef",
+      "lines": [
+        "E           AssertionError: assert None == 'ETHBTC'",
+        "E            +  where None = TradeUniversePage(as_of_mono_ns=9000000000000000, revision=37, rows=(TradeUniverseRow(record=ContractRecord(symbol='AAVEUSD_PERP', pair='AAVEUSD', venue=<ContractVenue.COIN_M: 'COIN_M'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='AAVE', quote_asset='USD', margin_asset='AAVE', tick_size=Decimal('0.010'), step_size=Decimal('1'",
+        "E            +  and   'ETHBTC' = ContractRecord(symbol='ETHBTC', pair='ETHBTC', venue=<ContractVenue.USD_M: 'USD_M'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='ETH', quote_asset='BTC', margin_asset='BTC', tick_size=Decimal('0.000001'), step_size=Decimal('0.01'), min_price=Decimal('0.000010'), max_price=Decimal('200'), contract_size=None, delivery_ms=41",
+        "E            +    where ContractRecord(symbol='ETHBTC', pair='ETHBTC', venue=<ContractVenue.USD_M: 'USD_M'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='ETH', quote_asset='BTC', margin_asset='BTC', tick_size=Decimal('0.000001'), step_size=Decimal('0.01'), min_price=Decimal('0.000010'), max_price=Decimal('200'), contract_size=None, delivery_ms=41334048000"
+      ]
+    }
+  ],
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P6-PAGECUR-C46-B.zip",
+  "archive_sha256": "f411115dfcd169be31eb358fbf0e5023e10c6da48e93fda1db32c8ef70d533f2",
+  "archive_byte_verified_by_official_helper": true,
+  "before": {
+    "head": "c797f09d75e5da79e696a0d59651923e289020ba",
+    "clean": true,
+    "detached": true,
+    "lock": "worktree C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/MUT-P6-PAGECUR-C46-B\nHEAD c797f09d75e5da79e696a0d59651923e289020ba\ndetached\nlocked P6 page owned DIAG MUT-P6-PAGECUR-C46-B owner01a20b61",
+    "nested": []
+  },
+  "after": {
+    "head": "c797f09d75e5da79e696a0d59651923e289020ba",
+    "clean": true,
+    "detached": true,
+    "lock": "worktree C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/MUT-P6-PAGECUR-C46-B\nHEAD c797f09d75e5da79e696a0d59651923e289020ba\ndetached\nlocked P6 page owned DIAG MUT-P6-PAGECUR-C46-B owner01a20b61",
+    "nested": []
+  },
+  "driver_sha256": "85901f47673c5335c49f60264b1593be8398630e7419c79b15e8f9708afdbdc6",
+  "ordinary_owned_cleanup": true
+}

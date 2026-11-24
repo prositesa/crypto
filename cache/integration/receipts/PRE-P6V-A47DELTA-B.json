@@ -1,0 +1,56 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\PRE-P6V-A47DELTA-B",
+ "label": "PRE-P6V-A47DELTA-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-P6V-A47DELTA-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_cli_release_transport.py",
+  "tests/unit/deploy/test_release_tool_cli.py",
+  "tests/unit/deploy/test_si9b_no_healthcheck.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T05:54:13Z",
+  "head": "a47b74d2e35fc4abdf9883c0476e58a022c449ee",
+  "tree": "09c015f08b22bafc5c002cb30a93557745bdc886",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "cb5c7cd03ae2a5707a2b2f9d88eaa633593ccff6f015e6297ad0218d2d74765f"
+ },
+ "after": {
+  "utc": "2026-11-24T06:00:30Z",
+  "head": "a47b74d2e35fc4abdf9883c0476e58a022c449ee",
+  "tree": "09c015f08b22bafc5c002cb30a93557745bdc886",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "cb5c7cd03ae2a5707a2b2f9d88eaa633593ccff6f015e6297ad0218d2d74765f"
+ },
+ "scope": {
+  "base": "fee86f6721bad91947e43369a0e5d4a0520131c8",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_cli_release_transport.py",
+   "tests/unit/deploy/test_release_tool_cli.py",
+   "tests/unit/deploy/test_si9b_no_healthcheck.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6V-A47DELTA-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 350460
+}

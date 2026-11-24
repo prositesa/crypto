@@ -1,0 +1,10 @@
+diff --git a/src/trader_domain/trade_page_budget.py b/src/trader_domain/trade_page_budget.py
+index 072a85e7e7..9c5aa2a1a2 100644
+--- a/src/trader_domain/trade_page_budget.py
++++ b/src/trader_domain/trade_page_budget.py
+@@ -41,4 +41,4 @@ def fit_trade_universe_reply(request_id: str, page: TradeUniversePage) -> wire.T
+     if not best_count:
+         raise wire.WireError("frame size refused")
+     rows = page.rows[:best_count]
+-    return _reply(request_id, replace(page, rows=rows, next_after=rows[-1].record.symbol))
++    return _reply(request_id, replace(page, rows=rows, next_after=page.next_after))

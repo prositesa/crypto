@@ -1,0 +1,34 @@
+{
+  "grade": "CORRECT_INPUT_ORDER_CURRENT_VERSION_CACHE_ONLY_NOT_ADOPTED",
+  "rejected_prior": "r2 current/base merge-file arguments reversed; retained raw and neveradopted",
+  "rows": [
+    {
+      "path": "scripts/linux_gate.py",
+      "actual_version_head": "a47b74d2e35fc4abdf9883c0476e58a022c449ee",
+      "actual_version_sha256": "6ccde9a212a30caba8259615a63738c92bdf33b13cdc9d4b17c7257cf4678c67",
+      "base_p5_head": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+      "input_order": [
+        "current",
+        "base",
+        "r1"
+      ],
+      "merge_exit": 12,
+      "candidate_sha256": "accf2932edeb27ff6884ee4bc6ef9ebe6f4310970a0f803010c78ad87eb339c9",
+      "status": "CACHE_ONLY_UNREVIEWED_CONFLICTS"
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "actual_version_head": "a47b74d2e35fc4abdf9883c0476e58a022c449ee",
+      "actual_version_sha256": "eeacb40bd8c9bfd8732cd6a700ce8a647543938f29a200dc080c76fa43911be2",
+      "base_p5_head": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+      "input_order": [
+        "current",
+        "base",
+        "r1"
+      ],
+      "merge_exit": 0,
+      "candidate_sha256": "c7262168b18ae30943b25ba7250e53f2993f22ddc4a81f30771628a035509d2a",
+      "status": "CACHE_ONLY_UNREVIEWED_MERGE"
+    }
+  ]
+}

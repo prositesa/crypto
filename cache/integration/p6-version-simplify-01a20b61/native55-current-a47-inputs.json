@@ -1,0 +1,103 @@
+{
+  "head": "a47b74d2e35fc4abdf9883c0476e58a022c449ee",
+  "grade": "CURRENT_NATIVE55_INPUTS_ONLY_NOT_RUNTIME_ACCEPTANCE",
+  "sources": [
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "actual_matches_literal": true
+    },
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "actual_matches_literal": true
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "actual_matches_literal": true
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "actual_matches_literal": true
+    },
+    {
+      "path": "deploy/router/trader_release.py",
+      "sha256": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+      "actual_matches_literal": true
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+      "actual_matches_literal": true
+    },
+    {
+      "path": "deploy/router/release_manifest.py",
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "actual_matches_literal": true
+    },
+    {
+      "path": "scripts/deploy/build_claude_bundle.py",
+      "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "actual_matches_literal": true
+    },
+    {
+      "path": "scripts/deploy/verify_claude_bundle.py",
+      "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "actual_matches_literal": true
+    },
+    {
+      "path": "scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67",
+      "actual_matches_literal": true
+    },
+    {
+      "path": "scripts/deploy/__init__.py",
+      "sha256": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+      "actual_matches_literal": true
+    }
+  ],
+  "payloads": [
+    {
+      "name": "pytest-9.1.1-py3-none-any.whl",
+      "sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c",
+      "bytes": 386536,
+      "hash_only_no_import_install": true
+    },
+    {
+      "name": "iniconfig-2.3.0-py3-none-any.whl",
+      "sha256": "f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12",
+      "bytes": 7484,
+      "hash_only_no_import_install": true
+    },
+    {
+      "name": "packaging-26.3-py3-none-any.whl",
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "bytes": 129956,
+      "hash_only_no_import_install": true
+    },
+    {
+      "name": "pluggy-1.6.0-py3-none-any.whl",
+      "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+      "bytes": 20538,
+      "hash_only_no_import_install": true
+    },
+    {
+      "name": "pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "bytes": 1250147,
+      "hash_only_no_import_install": true
+    }
+  ],
+  "runner_source": {
+    "path": "scripts/linux_cli_install_control.py",
+    "sha256": "a17c81f916fdd8abb17bfa461083243aa17b4005e83936e91295cd0884f63d44"
+  },
+  "independent_scaffold": {
+    "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+    "sha256": "371fd1622f3de9ad3079abbe0cebdf9723540c3732d6834ddbc21c4b20fba0c1"
+  },
+  "shared_adapter": "shared-adapter-r1/MANIFEST.json; heldCACHEonly",
+  "open": "original55 genuine native install test fixture and actual newRootCLI/defaultportal native integration remain distinct queued obligations"
+}

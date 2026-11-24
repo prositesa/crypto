@@ -1,0 +1,54 @@
+{
+ "source": "0b0880eb429485c2ee3cb9575b450b4de529720d",
+ "label": "DIAG-PUBLIC-PROCESS-0b08-B",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\frozen\\DIAG-PUBLIC-PROCESS-0b08-B",
+  "label": "DIAG-PUBLIC-PROCESS-0b08-B",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-PUBLIC-PROCESS-0b08-B",
+   "--",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_async_handoff_waits_for_actual_setsid_and_preserves_the_transferred_child",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_requested_handoff_that_never_occurs_times_out_and_cleans_the_own_session",
+   "tests/unit/scaffold/test_public_market_startup.py::test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs",
+   "tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers",
+   "tests/unit/scaffold/test_public_market_startup.py::test_missing_collector_exec_does_not_block_archive_and_recovers_when_file_arrives"
+  ],
+  "before": {
+   "utc": "2026-11-24T05:55:37Z",
+   "head": "0b0880eb429485c2ee3cb9575b450b4de529720d",
+   "tree": "ce03cac47ee1ed23b4dc0a8e6e476a5d09d232ba",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "ff7552fc1d37e54dc239d51689fea281e22791a96af98efca37c287b2ada2401"
+  },
+  "after": {
+   "utc": "2026-11-24T05:56:55Z",
+   "head": "0b0880eb429485c2ee3cb9575b450b4de529720d",
+   "tree": "ce03cac47ee1ed23b4dc0a8e6e476a5d09d232ba",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "ff7552fc1d37e54dc239d51689fea281e22791a96af98efca37c287b2ada2401"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-PUBLIC-PROCESS-0b08-B: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 162452
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-PROCESS-0b08-B.zip",
+ "archive_sha256": "2c5b6c8749ae089301f55be606138bf3b433ff9767250b802e3e16ea093061f5",
+ "frozen_removed": true
+}

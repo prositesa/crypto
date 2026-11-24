@@ -25,6 +25,7 @@ from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
 from trader.sys.service import paper_financial_source, paper_protection_source
 from trader_domain import risk_evaluate as risk_kernel
 from trader_domain.exec_machine import EffectKind, OrderState
+from trader_domain.risk_ceilings import PaperNativeGuardFacts
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_reservations import ReservationPhase
@@ -32,7 +33,9 @@ from trader_domain.risk_reservations import ReservationPhase
 if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from tests.unit.service.test_native_paper_system_journal import _ActualSettingChain
+    from trader.risk.memory_store import ContextBinding
     from trader.store.connection import Row
+    from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.risk_inputs import NativePaperSource
     from trader_domain.risk_reservations import ReservationLedger
 
@@ -77,7 +80,7 @@ def _economic_delta(before: object, after: object, path: str = "") -> list[dict[
     return rows
 
 
-def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
+def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: C901, PLR0915 -- Temporary actual-failure observer, removed before delivery.
     original = native_risk._entry_economic_predecessor_holds
 
     def measured(
@@ -166,11 +169,14 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(risk_engine.RiskEngine, "_recheck_refusal", observed_refusal)
     monkeypatch.setattr(risk_engine.RiskEngine, "_commit", observed_commit)
     monkeypatch.setattr(risk_engine.RiskEngine, "_judge_verification", observed_verification)
-    evaluate, require = risk_engine.evaluate, risk_kernel._GateRun.require
+    evaluate, require = risk_kernel.evaluate, risk_kernel._GateRun.require
 
     def evaluated(*args: Any, **kwargs: Any) -> Any:
         answer = evaluate(*args, **kwargs)
-        if RiskCode.CALC_FAILURE in answer.verdict.reason_codes:
+        if any(
+            code in answer.verdict.reason_codes
+            for code in (RiskCode.CALC_FAILURE, RiskCode.LIQUIDITY_UNKNOWN)
+        ):
             inputs, policy = args[1], args[5]
             guard = None if policy is None else policy.guard
             source = getattr(guard, "source", None)
@@ -183,7 +189,7 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
             print(  # noqa: T201 -- Temporary real L0 refusal operands.
                 "L0-RECHECK-DIAG "
                 + json.dumps(
-                    {  # noqa: T201 -- Temporary real L0 refusal operands.
+                    {
                         "gates": None
                         if answer.verdict.gates is None
                         else answer.verdict.gates.model_dump(mode="json"),
@@ -205,16 +211,77 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
         return answer
 
     def required(self: Any, condition: object, code: RiskCode) -> None:
-        if not condition and code is RiskCode.CALC_FAILURE:
+        if not condition and code in (RiskCode.CALC_FAILURE, RiskCode.LIQUIDITY_UNKNOWN):
             frame = traceback.extract_stack(limit=3)[-2]
             print(  # noqa: T201 -- Actual failed financial predicate callsite only.
                 "L0-FAILED-PREDICATE "
                 + json.dumps({"file": frame.filename, "line": frame.lineno, "function": frame.name})
-            )  # noqa: T201 -- Actual failed financial predicate callsite only.
+            )
+        if not condition and code is RiskCode.LIQUIDITY_UNKNOWN and self.market is not None:
+            liquidity = self.market.liquidity
+            depth, volume, top = liquidity.depth, liquidity.volume, liquidity.top
+            print(  # noqa: T201 -- Actual unchanged liquidity refusal operands.
+                "LIQUIDITY-INPUT-DIAG "
+                + json.dumps(
+                    {
+                        "now_utc_ns": self.inputs.now_utc_ns,
+                        "source": liquidity.source.value,
+                        "spec": None
+                        if self.spec is None
+                        else self.spec.model_dump(
+                            mode="json",
+                            include={
+                                "symbol",
+                                "venue",
+                                "quantity_unit",
+                                "margin_asset",
+                                "contract_size",
+                                "contract_value",
+                                "tick",
+                                "step",
+                                "as_of_utc_ns",
+                                "onboard_ms",
+                                "min_notional",
+                            },
+                        ),
+                        "volume": None if volume is None else volume.model_dump(mode="json"),
+                        "top": None if top is None else top.model_dump(mode="json"),
+                        "depth": None if depth is None else depth.model_dump(mode="json"),
+                        "volume_age_ns": None
+                        if volume is None
+                        else self.inputs.now_utc_ns - volume.as_of_utc_ns,
+                        "top_age_ns": None
+                        if top is None
+                        else self.inputs.now_utc_ns - top.as_of_utc_ns,
+                        "depth_age_ns": None
+                        if depth is None
+                        else self.inputs.now_utc_ns - depth.as_of_utc_ns,
+                        "price_age_limit_ns": self.policy.book_terms.max_price_age_ns,
+                        "depth_age_limit_ns": self.settings.depth_snapshot_max_age_ns,
+                        "depth_band_fraction": None if depth is None else str(depth.band_fraction),
+                        "volume_notional_share_limit": str(
+                            self.limits.max_notional_share_of_volume_24h
+                        ),
+                    }
+                )
+            )
         require(self, condition, code)
 
     monkeypatch.setattr(risk_engine, "evaluate", evaluated)
     monkeypatch.setattr(risk_kernel._GateRun, "require", required)
+
+
+def _assert_recheck_guard(
+    context: ContextBinding, source: NativePaperSourceV2, cut: PaperFinancialCut
+) -> None:
+    policy = bound_decision_context(context).evaluation_policy()
+    guard = policy.guard
+    assert isinstance(guard, PaperNativeGuardFacts)
+    assert guard.source.model_dump() == source.model_dump()
+    assert guard.as_of_ns == cut.inputs.utc_ns
+    assert guard.facts_seq == cut.revision
+    assert policy.guard_origin is not None
+    assert policy.guard_origin.virtual_account_hash == guard.virtual_account_hash
 
 
 def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
@@ -256,6 +323,7 @@ def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
         before.economic_source.validated_originals()[0],
         after.economic_source.validated_originals()[0],
     )
+    _assert_recheck_guard(replacement.context, after, after_cut)
     original = next(
         row
         for state in before_cut.states

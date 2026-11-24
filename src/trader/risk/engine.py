@@ -66,7 +66,11 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_book import RiskScope
-from trader_domain.risk_ceilings import guard_snapshot_hash
+from trader_domain.risk_ceilings import (
+    PaperNativeGuardFacts,
+    guard_snapshot_hash,
+    native_paper_guard_facts,
+)
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_evaluate import (
     AggregateContext,
@@ -567,6 +571,7 @@ def _increase_view(
     snapshot = _increasing_view(repository, original.book)
     _require(snapshot.stamp == expected)
     inputs = packet.inputs.canonical_snapshot()
+    policy = packet.policy
     ledger = snapshot.ledger
     if under is not None and under.superseded is not None:
         stored = reservation_views(ledger).views
@@ -589,7 +594,17 @@ def _increase_view(
                 prior_record_json=prior.records[-1].to_json(),
                 evaluation_utc_ns=inputs.now_utc_ns,
             )
-            native = native.model_copy(update={"recheck": recheck})
+            recheck_source = native.model_copy(update={"recheck": recheck})
+            if policy is not None and isinstance(policy.guard, PaperNativeGuardFacts):
+                # NATIVE-RECHECK-GUARD-VIEW-20261124: the same physical source must
+                # already match. Derive its guard for this evaluation representation,
+                # preserving the original cut epoch, canary and GuardOrigin.
+                _require(policy.guard.source == native)
+                policy = replace(
+                    policy,
+                    guard=native_paper_guard_facts(recheck_source, policy.guard.canary),
+                )
+            native = recheck_source
             native_projection = native_paper_projection(native)
             evaluation_ledger = native_projection.reservation_ledger
             _require(evaluation_ledger == ledger)
@@ -613,9 +628,7 @@ def _increase_view(
     limits = packet.limits
     if limits is not None:
         limits = _model(RiskLimitSet, limits)
-    return _View(
-        snapshot, inputs, limits, state, packet.policy, ledger, _bound_scope(packet, snapshot)
-    )
+    return _View(snapshot, inputs, limits, state, policy, ledger, _bound_scope(packet, snapshot))
 
 
 def _bound_scope(packet: PreviewPacket, snapshot: BookSnapshot) -> AggregateContext | None:

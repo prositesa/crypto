@@ -27,7 +27,7 @@ import struct
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -39,26 +39,70 @@ from trader_domain.clock import SystemClock
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
+    from tests.unit.brain.cli_fixtures import Fixture
+
+    from trader_domain.brain_wire import BrainInvocationV1
+    from trader_safebox.attestd.server import AttestationPort, ExecutionPort
+    from trader_safebox.attestd.status_execution import HelperStatusExecution
+
 
 import asyncio
+import contextlib
+import fcntl
 from typing import TYPE_CHECKING
 
 from deploy.router import brain_root_policy as image_policy
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.brain.cli_fixtures import load
-from tests.unit.brain.fakecli import fixture_path, read_observation, write_fake
+from tests.unit.brain.fakecli import behaviour_of, read_observation, write_fake
 from tests.unit.brain.test_wire import call_request
+from tests.unit.deploy import brain_credential_audit as credential_audit
+from tests.unit.deploy import brain_security_controls as security
+from tests.unit.deploy import brain_signin_controls as signin_controls
+from tests.unit.deploy.brain_call_scenarios import (
+    REGULAR_CALL_SCENARIOS,
+    assert_regular_result,
+    regular_fixture,
+    regular_result_summary,
+)
+from tests.unit.deploy.brain_special_process import (
+    CORE_CANCEL_ENDPOINT,
+    CORE_CANCEL_NOTICE,
+    PROCESS_SPECIAL_SCENARIOS,
+    RSS_ALLOCATION_BYTES,
+    S18_REQUEST_BUDGET_MS,
+    assert_process_result,
+    cancel_hello,
+    cancel_invocation,
+    cancel_runner_session,
+    core_cancel_peer,
+    memory_preflight,
+    process_fixture,
+)
+from tests.unit.deploy.brain_special_status import (
+    STATUS_SCENARIOS,
+    NoLegacyStatusCall,
+    NoStatusAttestation,
+    StatusCase,
+    make_status_case,
+    run_model_refusal,
+    special_fixture,
+    status_backend,
+    status_current,
+    status_helper_budget,
+    status_remaining_budget,
+    status_runner,
+)
 
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_specs import CLAUDE_SPEC, render_argv, render_env
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
+from trader_domain.brain_wire import BrainCallRequest, BrainCallResult
 from trader_harness.supervisor.attest_client import (
     AttestCallClient,
     CallContext,
     encode_call_payload,
 )
 from trader_harness.supervisor.attest_output import RunKind
-from trader_harness.supervisor.invocation import _WorkPort
+from trader_harness.supervisor.invocation import _WorkPort, context_of
 from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
 from trader_harness.supervisor.startup import guard_process
 from trader_safebox.attestd.execution import AccountBinding, HelperExecution
@@ -73,6 +117,8 @@ from trader_safebox.vault.clock import SystemClock as SafeBoxClock
 
 if TYPE_CHECKING:
     from trader_safebox import wire
+    from trader_safebox.attestd.reply import PreSpawnCode
+    from trader_safebox.attestd.signin import SignInRelay
     from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
 
 
@@ -2575,7 +2621,7 @@ def _native_protocol_main() -> None:
 # B6 composed lower-chain fixture: consumed ONLY by the existing owned role.
 @dataclass(frozen=True, slots=True)
 class CorpusCase:
-    """Exact first two call cells; no arbitrary execution or mutable request knobs."""
+    """One declared ordinary call; no arbitrary execution or mutable request knobs."""
 
     scenario: str
     request: BrainCallRequest
@@ -2586,6 +2632,71 @@ class CorpusCase:
     rendered: RenderedPrompt
     observation: Path
     tree: Path
+    expected: Fixture
+    invocation: BrainInvocationV1 | None = None
+    public_canaries: dict[str, str] = field(default_factory=dict)
+    probe_target: tuple[int, int] | None = None
+    log_fd: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class AdmissionCase:
+    request: BrainCallRequest
+    profiles: ProfileTable
+    home: Path
+    expected: Fixture
+    public_canaries: dict[str, str] = field(default_factory=dict)
+    probe_target: tuple[int, int] | None = None
+    log_fd: int | None = None
+
+
+def _b6_stage_profile(
+    scenario: str,
+    profiles: ProfileTable,
+    observation: Path,
+    *,
+    public_canaries: dict[str, str] | None = None,
+) -> tuple[ProfileTable, Path]:
+    base = profiles.listed_peer(1131)
+    tree = Path("/data/bin/claude_cli") / base.version
+    binary_dir = tree / "bin"
+    assert binary_dir.is_dir()
+    if scenario == "S16":
+        # The finite Root loop has already staged S01. Reuse its genuine bytes;
+        # local model rejection never stages a second fake or launches anything.
+        launcher = binary_dir / "fake-claude_cli-s01"
+        assert launcher.is_file()
+    elif scenario == "S22":
+        launcher = binary_dir / "fake-claude_cli-s22-exec-failure"
+        with launcher.open("xb") as stream:
+            stream.write(b"B6 synthetic invalid executable image\n")
+    else:
+        chosen = behaviour_of(ProviderId.CLAUDE_CLI, scenario)
+        if scenario == "S20":
+            chosen.update(ignore_sigterm=True, rss_allocate_bytes=RSS_ALLOCATION_BYTES)
+        elif scenario == "S21":
+            chosen["hold_on_stdout_close"] = True
+        launcher = write_fake(
+            binary_dir,
+            ProviderId.CLAUDE_CLI,
+            scenario,
+            observe=observation,
+            behaviour=chosen,
+            public_canaries=public_canaries,
+            ready_path=CORE_CANCEL_NOTICE if scenario == "S19" else None,
+        )
+        launcher.with_name(launcher.name + ".json").chmod(0o444)
+    launcher.chmod(0o555)
+    pin = image_policy.tree_sha256(tree)
+    profile = replace(base, binary=str(launcher), tree_sha256=pin)
+    table = replace(
+        profiles,
+        profiles=tuple(
+            profile if row.provider == base.provider else row for row in profiles.profiles
+        ),
+    )
+    table.__post_init__()
+    return table, tree
 
 
 def prepare_case(
@@ -2596,6 +2707,7 @@ def prepare_case(
     observation: Path,
     *,
     charter: bytes,
+    public_canaries: dict[str, str] | None = None,
 ) -> CorpusCase:
     """Root stages only the original fake in its ALREADY owned fixed test namespace.
 
@@ -2604,7 +2716,12 @@ def prepare_case(
     manufactured here. Its source archive must contain the original driver/corpus.
     """
     assert os.getresuid() == (0, 0, 0)
-    assert scenario in {"S01", "S09"}
+    assert scenario in (*REGULAR_CALL_SCENARIOS, *PROCESS_SPECIAL_SCENARIOS)
+    expected = (
+        regular_fixture(scenario)
+        if scenario in REGULAR_CALL_SCENARIOS
+        else process_fixture(scenario)
+    )
     account = request.account_id
     expected_home = Path("/home/ai/claude/accounts") / account / "home"
     assert home == expected_home
@@ -2614,24 +2731,10 @@ def prepare_case(
     assert not observation.exists()
     assert observation.parent.is_dir()
     assert observation.parent.lstat().st_uid == 1101
-    base = profiles.listed_peer(1131)
-    tree = Path("/data/bin/claude_cli") / base.version
-    binary_dir = tree / "bin"
-    assert binary_dir.is_dir()
-    launcher = write_fake(binary_dir, ProviderId.CLAUDE_CLI, scenario, observe=observation)
-    # The genuine immutable-tree algorithm measures the fixture's actual bytes;
-    # this pin is local test DATA and never enters the vendor approval table.
-    launcher.chmod(0o555)
-    launcher.with_name(launcher.name + ".json").chmod(0o444)
-    pin = image_policy.tree_sha256(tree)
-    profile = replace(base, binary=str(launcher), tree_sha256=pin)
-    table = replace(
-        profiles,
-        profiles=tuple(
-            profile if row.provider == base.provider else row for row in profiles.profiles
-        ),
+    table, tree = _b6_stage_profile(
+        scenario, profiles, observation, public_canaries=public_canaries
     )
-    table.__post_init__()
+    profile = table.for_peer(1131)
     assert profile.outer_timeout_ms is not None
     assert request.deadline_utc_ns > SystemClock().now_utc_ns()
     context = CallContext(
@@ -2643,6 +2746,9 @@ def prepare_case(
         request,
         schema_json='{"type":"object"}',
     )
+    invocation = cancel_invocation(request, SystemClock()) if scenario == "S19" else None
+    if invocation is not None:
+        context = context_of(invocation)
     call = bind_call(
         decode_call(encode_call_payload(context, request)), peer_uid=1131, profiles=table
     )
@@ -2662,7 +2768,20 @@ def prepare_case(
     )
     # Reuse the actual external-wire validator before workers are started.
     _request(call, rendered, binding)
-    return CorpusCase(scenario, request, context, call, table, binding, rendered, observation, tree)
+    return CorpusCase(
+        scenario,
+        request,
+        context,
+        call,
+        table,
+        binding,
+        rendered,
+        observation,
+        tree,
+        expected,
+        invocation,
+        public_canaries={} if public_canaries is None else dict(public_canaries),
+    )
 
 
 class FixtureAccounts:
@@ -2702,8 +2821,58 @@ class NoAttestation:
         raise AssertionError("non-attested case reached the attestation receiver")
 
 
+class _B6AttestServer(AttestServer):
+    """Own the actual original handlers until their real cleanup/slot release ends."""
+
+    def __init__(
+        self,
+        profiles: ProfileTable,
+        slots: SlotPool,
+        *,
+        execution: ExecutionPort,
+        attestation: AttestationPort,
+        frame_timeout_ms: int,
+        status: HelperStatusExecution | None = None,
+        signin: SignInRelay | None = None,
+    ) -> None:
+        super().__init__(
+            profiles,
+            slots,
+            execution=execution,
+            attestation=attestation,
+            frame_timeout_ms=frame_timeout_ms,
+            status=status,
+            signin=signin,
+        )
+        self.connections: set[asyncio.Task[None]] = set()
+        self.admission_codes: list[str] = []
+
+    async def _refuse_admission(
+        self, writer: asyncio.StreamWriter, profile: LaunchProfile, code: PreSpawnCode
+    ) -> None:
+        await super()._refuse_admission(writer, profile, code)
+        self.admission_codes.append(code.value)
+        assert len(self.admission_codes) <= 1
+
+    async def handle_connection(
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+    ) -> None:
+        current = asyncio.current_task()
+        assert current is not None
+        self.connections.add(current)
+        try:
+            await super().handle_connection(reader, writer)
+        finally:
+            self.connections.discard(current)
+
+
 async def attestd_worker(
-    case: CorpusCase, listener: socket.socket, *, ready: asyncio.Event, finished: asyncio.Event
+    case: CorpusCase | StatusCase | signin_controls.SignInCase,
+    listener: socket.socket,
+    *,
+    ready: asyncio.Event,
+    finished: asyncio.Event,
+    observation: dict[str, object],
 ) -> None:
     """Original UID1120 worker; real peer, pool, drain, sealed output and helper client.
 
@@ -2721,35 +2890,70 @@ async def attestd_worker(
         cleanup_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
     )
     slots = SlotPool(case.profiles)
-    execution = HelperExecution(
-        case.profiles,
-        helper,
-        clock,
-        charter=FixtureCharter(case),
-        accounts=FixtureAccounts(case),
-    )
-    server = AttestServer(
-        case.profiles,
-        slots,
-        execution=execution,
-        attestation=NoAttestation(),
-        frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
-    )
+    signin_port = None
+    if isinstance(case, signin_controls.SignInCase):
+        relay, signin_port = signin_controls.signin_backend(case, helper, slots)
+        server = _B6AttestServer(
+            case.profiles,
+            slots,
+            execution=NoLegacyStatusCall(),
+            attestation=NoStatusAttestation(),
+            frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            signin=relay,
+        )
+    elif isinstance(case, StatusCase):
+        server = _B6AttestServer(
+            case.profiles,
+            slots,
+            execution=NoLegacyStatusCall(),
+            attestation=NoStatusAttestation(),
+            frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            status=status_backend(case, slots, helper, clock),
+        )
+    else:
+        execution = HelperExecution(
+            case.profiles,
+            helper,
+            clock,
+            charter=FixtureCharter(case),
+            accounts=FixtureAccounts(case),
+        )
+        server = _B6AttestServer(
+            case.profiles,
+            slots,
+            execution=execution,
+            attestation=NoAttestation(),
+            frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
     endpoint = await server.start(listener)
     listener.listen(16)
     try:
         ready.set()
         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
             await finished.wait()
+            endpoint.close()
+            await endpoint.wait_closed()
+            if server.connections:
+                await asyncio.gather(*tuple(server.connections))
         # Owner signals only AFTER the runner exchange and helper receipt finish.
         assert slots.snapshot().total == 0
+        if signin_port is not None:
+            assert isinstance(case, signin_controls.SignInCase)
+            expected_codes = (
+                ["SLOT_BUSY"] if case.scenario in {"SIGNIN_SUCCESS", "SIGNIN_DEVICE"} else []
+            )
+            assert server.admission_codes == expected_codes
+            observation.update(signin_port.summary())
+            observation["actual_admission_codes"] = server.admission_codes
     finally:
         endpoint.close()
         await endpoint.wait_closed()
         helper.close_identity()
 
 
-async def runner_worker(case: CorpusCase) -> BrainCallResult | AdmissionRefusal:
+async def runner_worker(
+    case: CorpusCase, *, clock_reads: dict[str, int], ready: tuple[int, int, int] | None = None
+) -> BrainCallResult | AdmissionRefusal:
     """Original UID1131 BrainRunner with its real one-use authenticated client."""
     assert os.getresuid() == (1131, 1131, 1131)
     spec = replace(CLAUDE_SPEC, tree_sha256=case.call.profile.tree_sha256)
@@ -2766,20 +2970,15 @@ async def runner_worker(case: CorpusCase) -> BrainCallResult | AdmissionRefusal:
         clock,
         _WorkPort(client),
     )
+    await security.guarded_ready(ready)
+    clock_reads["deadline_utc_ns"] = case.request.deadline_utc_ns
+    clock_reads["before_run_utc_ns"] = clock.now_utc_ns()
     result = await runner.run(case.request, run_dir=Path("/run/brain/composed-b6"))
-    expected = load(fixture_path(ProviderId.CLAUDE_CLI, case.scenario))
-    assert isinstance(result, BrainCallResult)
-    if case.scenario == "S01":
-        assert result.outcome is CallOutcome.OK
-        assert result.output_json == expected.expect_output_json
-        assert result.exit_code == expected.exit_code == 0
-        assert result.reason is None
-        assert result.lockdown_ok
+    clock_reads["after_run_utc_ns"] = clock.now_utc_ns()
+    if case.scenario in REGULAR_CALL_SCENARIOS:
+        assert_regular_result(case.expected, result, clock_reads)
     else:
-        assert result.outcome is CallOutcome.ABSTAIN
-        assert result.reason is BrainReason.LOCKDOWN_VIOLATION
-        assert result.output_json is None
-        assert not result.lockdown_ok
+        assert_process_result(case.expected, result, clock_reads)
     assert not runner._in_flight
     return result
 
@@ -2847,20 +3046,45 @@ class CorpusPolicy:
 
 def helper_connection(
     case: CorpusCase, connection: socket.socket, *, fixture: _Fixture
-) -> helper.Exit:
+) -> helper.Exit | helper.SpawnFailedError:
     """One connection on the original role-owned helper listener; no new Root entry."""
     assert os.getresuid() == (0, 0, 0)
     assert connection.getsockname() == str(HELPER_SOCKET)
-    result = helper.serve_connection(
-        connection,
-        policy=CorpusPolicy(case, fixture.clock),
-        clock=fixture.clock,
-        run_root=fixture.runs,
-        request_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
-    )
+    failure: helper.SpawnFailedError | None = None
+    result: object = None
+    try:
+        result = helper.serve_connection(
+            connection,
+            policy=CorpusPolicy(case, fixture.clock),
+            clock=fixture.clock,
+            run_root=fixture.runs,
+            request_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+    except helper.SpawnFailedError as error:
+        failure = error
+    if failure is not None:
+        assert case.scenario == "S22"
+        assert failure.child.wait_status is not None
+        assert os.waitstatus_to_exitcode(failure.child.wait_status) != 0
+        assert not any(fixture.runs.iterdir())
+        assert not case.observation.exists()
+        return failure
     assert isinstance(result, helper.Exit)
     assert result.cleanup == "COMPLETE"
     assert result.protocol_version == 1
+    expected = case.expected
+    reasons = {
+        "S18": {"TIMEOUT"},
+        "S19": {"CANCELLED"},
+        "S20": {"RSS_LIMIT"},
+        "S21": {"CANCELLED"},
+    }.get(case.scenario, {"EXITED", "CANCELLED"} if case.scenario == "S09" else {"EXITED"})
+    assert result.reason in reasons
+    if case.scenario == "S20":
+        assert result.peak_rss_bytes > helper.RSS_CAP_BYTES
+    if case.scenario in REGULAR_CALL_SCENARIOS and case.scenario != "S09":
+        ended = os.waitstatus_to_exitcode(result.wait_status)
+        assert ended == (expected.exit_code if expected.signal is None else -expected.signal)
     assert not any(fixture.runs.iterdir())
     seen = read_observation(case.observation)
     assert seen["scenario"] == case.scenario
@@ -2888,6 +3112,81 @@ def helper_connection(
     return result
 
 
+@dataclass(frozen=True, slots=True)
+class CorpusStatusPolicy:
+    case: StatusCase
+    clock: SystemClock
+    tree: Path
+    protocol_version: int = 1
+
+    def resolve(self, data: bytes) -> helper.Launch:
+        profile = self.case.profiles.for_peer(1131)
+        timeout = status_helper_budget(self.case, data, self.clock)
+        return helper.Launch(
+            profile.provider,
+            profile.cli_uid,
+            Path(profile.binary),
+            self.case.home,
+            profile.tree_sha256,
+            timeout,
+            kind="STATUS",
+            protocol_version=1,
+        )
+
+    def verify_tree(self, launch: helper.Launch) -> None:
+        assert image_policy.tree_sha256(self.tree) == launch.tree_sha256
+
+    def render(self, launch: helper.Launch, paths: helper.RunPaths) -> helper.Invocation:
+        profile = self.case.profiles.for_peer(1131)
+        command = profile.frozen_command("STATUS")
+        return helper.Invocation(
+            command,
+            render_env(
+                CLAUDE_SPEC,
+                {
+                    "home": str(launch.home),
+                    "tmp": str(paths.temporary),
+                    "api_timeout_ms": str(launch.timeout_ms),
+                },
+            ),
+            b"",
+            b"",
+            b"",
+        )
+
+    def status_timeout(self, launch: helper.Launch) -> int:
+        assert launch.timeout_ms is not None
+        return status_remaining_budget(self.case, self.clock, launch.timeout_ms)
+
+    def status_fence(self, _launch: helper.Launch) -> None:
+        status_current(self.case, self.clock)
+
+
+def _b6_status_connection(
+    case: StatusCase, connection: socket.socket, fixture: _Fixture, tree: Path, observe: Path
+) -> helper.Exit:
+    result = helper.serve_connection(
+        connection,
+        policy=CorpusStatusPolicy(case, fixture.clock, tree),
+        clock=fixture.clock,
+        run_root=fixture.runs,
+        request_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert isinstance(result, helper.Exit)
+    assert result.reason == "EXITED"
+    assert result.cleanup == "COMPLETE"
+    assert result.protocol_version == 1
+    assert os.waitstatus_to_exitcode(result.wait_status) == case.expected.exit_code
+    assert not any(fixture.runs.iterdir())
+    seen = read_observation(observe)
+    assert seen["fds"] == [0, 1, 2]
+    assert seen["cwd_empty"] is True
+    assert seen["argv"] == list(case.profiles.for_peer(1131).frozen_command("STATUS"))
+    assert seen["stdin_sha256"] == hashlib.sha256(b"").hexdigest()
+    assert seen["pid"] == seen["pgid"] == seen["sid"]
+    return result
+
+
 async def _b6_read_one(descriptor: int) -> bytes:
     loop = asyncio.get_running_loop()
     future: asyncio.Future[bytes] = loop.create_future()
@@ -2904,32 +3203,46 @@ async def _b6_read_one(descriptor: int) -> bytes:
         loop.remove_reader(descriptor)
 
 
-def _b6_worker(
+def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/handshake/result/audit lifetime.
     role: str,
-    case: CorpusCase,
+    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
     listener: socket.socket,
     report: int,
     proceed: int,
     finish: int,
     parent: int,
 ) -> None:
-    """A fork owned by the existing Root courier; never a Root command entry."""
-    assert role in {"attestd", "runner"}
+    assert role in {"attestd", "runner", "core-cancel", "proc-attacker"}
     custody = sys.modules["_governed_installed_role_control"]
     retained = {0, 1, 2, report, proceed}
+    if role in {"attestd", "core-cancel"}:
+        retained.add(listener.fileno())
     if role == "attestd":
-        retained.update((listener.fileno(), finish))
+        retained.add(finish)
+    assert case.log_fd is not None
+    os.dup2(case.log_fd, 1)
+    os.dup2(case.log_fd, 2)
     helper._close_except(retained)
-    custody._b6_worker_drop(role, parent)
+    custody._b6_worker_drop("runner" if role == "proc-attacker" else role, parent)
     guard_process()
+    guarded_ns = SystemClock().monotonic_ns()
     assert _fd_set() == retained
-    assert os.write(report, b"R") == 1
-    assert os.read(proceed, 1) == b"G"
-    os.close(proceed)
+    if role != "runner":
+        packet = b"R" + guarded_ns.to_bytes(8, "big")
+        assert os.write(report, packet) == len(packet)
+        assert os.read(proceed, 1) == b"G"
+        os.close(proceed)
+
+    attester_observation: dict[str, object] = {}
 
     async def serve() -> None:
+        assert not isinstance(case, AdmissionCase)
         ready, finished = asyncio.Event(), asyncio.Event()
-        task = asyncio.create_task(attestd_worker(case, listener, ready=ready, finished=finished))
+        task = asyncio.create_task(
+            attestd_worker(
+                case, listener, ready=ready, finished=finished, observation=attester_observation
+            )
+        )
         try:
             async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                 await ready.wait()
@@ -2943,27 +3256,131 @@ def _b6_worker(
             await asyncio.gather(task, return_exceptions=True)
             os.close(finish)
 
+    scenario = _b6_scenario(case)
+    audit = None
+    if role in {"attestd", "runner"}:
+        audit = credential_audit.CredentialAudit(
+            "attestd" if role == "attestd" else "runner",
+            _b6_operation(case),
+            Path("/run/brain/audit-public") / scenario / role,
+            case.profiles,
+            SystemClock(),
+        )
     try:
-        if role == "attestd":
-            asyncio.run(serve())
-            result: dict[str, object] = {"retired": True}
-        else:
-            value = asyncio.run(runner_worker(case))
-            assert isinstance(value, BrainCallResult)
-            result = {
-                "outcome": value.outcome.value,
-                "reason": None if value.reason is None else value.reason.value,
-                "detail_code": value.detail_code,
-            }
+        with security.worker_debug(), audit if audit is not None else contextlib.nullcontext():
+            if role == "attestd":
+                asyncio.run(serve())
+                result: dict[str, object] = {"retired": True, **attester_observation}
+            elif role == "proc-attacker":
+                assert os.getresuid() == (1131, 1131, 1131)
+                assert case.probe_target is not None
+                result = security.proc_open_attempts(case.probe_target[0])
+            elif role == "core-cancel":
+                assert isinstance(case, CorpusCase)
+                assert case.invocation is not None
+                result = asyncio.run(
+                    core_cancel_peer(
+                        case.invocation,
+                        cancel_hello(case.call.profile),
+                        listener,
+                        report,
+                        public_canaries=case.public_canaries,
+                    )
+                )
+            else:
+                clock_reads: dict[str, int] = {}
+                ready_pipe = (report, proceed, guarded_ns)
+                value: BrainCallResult | AdmissionRefusal
+                if isinstance(case, AdmissionCase):
+                    execution_observation: dict[str, bool] = {}
+                    value = asyncio.run(
+                        run_model_refusal(
+                            case.request,
+                            case.profiles.for_peer(1131),
+                            case.home,
+                            expected=case.expected,
+                            clock_reads=clock_reads,
+                            execution_observation=execution_observation,
+                            ready=ready_pipe,
+                        )
+                    )
+                    full = {"reason": value.reason.value, "detail_code": value.detail_code}
+                    result_scan = security.serialize_result_read(full, case.public_canaries)
+                    result = {
+                        "result": regular_result_summary(value, clock_reads),
+                        "execution_observation": execution_observation,
+                        "result_scan": result_scan,
+                    }
+                elif isinstance(case, signin_controls.SignInCase):
+                    result, actual_events = asyncio.run(
+                        signin_controls.signin_runner(
+                            case, clock_reads=clock_reads, ready=ready_pipe
+                        )
+                    )
+                    result["result_scan"] = security.serialize_result_read(
+                        actual_events, case.public_canaries
+                    )
+                    result["public_code_result"] = security.serialize_result_read(
+                        actual_events, {"public_paste_code": signin_controls.PUBLIC_CODE}
+                    )
+                elif isinstance(case, StatusCase):
+                    status = asyncio.run(
+                        status_runner(case, clock_reads=clock_reads, ready=ready_pipe)
+                    )
+                    full_status = status.model_dump(mode="json")
+                    result_scan = security.serialize_result_read(full_status, case.public_canaries)
+                    result = {
+                        "result_type": "AccountStatusReportV1",
+                        "report": full_status,
+                        "clock": clock_reads,
+                        "result_scan": result_scan,
+                    }
+                elif case.scenario == "S19":
+                    assert case.invocation is not None
+                    result = asyncio.run(
+                        cancel_runner_session(
+                            case.invocation,
+                            cancel_hello(case.call.profile),
+                            case.call.profile,
+                            Path(case.binding.home),
+                            ready=ready_pipe,
+                        )
+                    )
+                    result_scan = security.serialize_result_read(result, case.public_canaries)
+                    result["result_scan"] = result_scan
+                else:
+                    value = asyncio.run(
+                        runner_worker(case, clock_reads=clock_reads, ready=ready_pipe)
+                    )
+                    actual_result = (
+                        value.model_dump(mode="json")
+                        if isinstance(value, BrainCallResult)
+                        else {"reason": value.reason.value, "detail_code": value.detail_code}
+                    )
+                    result_scan = security.serialize_result_read(
+                        actual_result, case.public_canaries
+                    )
+                    result = regular_result_summary(value, clock_reads)
+                    result["result_scan"] = result_scan
+        if audit is not None:
+            result["credential_audit"] = audit.summary()
         encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
+        assert len(encoded) <= min(32768, fcntl.fcntl(report, fcntl.F_GETPIPE_SZ))
         assert os.write(report, encoded) == len(encoded)
     finally:
+        sys.stdout.flush()
+        sys.stderr.flush()
         os.close(report)
 
 
 def _b6_start_worker(
-    role: str, case: CorpusCase, listener: socket.socket, finish: int
-) -> tuple[int, int, int, int, dict[str, object]]:
+    role: str,
+    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
+    listener: socket.socket,
+    finish: int,
+    *,
+    release: bool = True,
+) -> tuple[int, int, int, int, dict[str, object], int]:
     custody = sys.modules["_governed_installed_role_control"]
     reader = writer = go_read = go_write = pidfd = -1
     parent = os.getpid()
@@ -2986,11 +3403,17 @@ def _b6_start_worker(
         ready = select.select([reader, pidfd, 3], [], [], None)[0]
         custody._role_active(3)
         assert reader in ready
-        assert os.read(reader, 1) == b"R"
-        witness = custody._release_native_child(pid, pidfd, "brain-" + role)
+        packet = os.read(reader, 9)
+        assert len(packet) == 9
+        assert packet[:1] == b"R"
+        guarded_ns = int.from_bytes(packet[1:], "big")
+        witness = custody._release_native_child(
+            pid, pidfd, "brain-runner" if role == "proc-attacker" else "brain-" + role
+        )
         witness["role"] = role
-        assert os.write(go_write, b"G") == 1
-        result = pid, pidfd, reader, go_write, witness
+        if release:
+            assert os.write(go_write, b"G") == 1
+        result = pid, pidfd, reader, go_write, witness, guarded_ns
         reader = pidfd = go_write = -1
         return result
     finally:
@@ -3003,13 +3426,176 @@ def _b6_start_worker(
             raise
 
 
-def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:  # noqa: PLR0915 -- One original Root-owned pipe/worker/receipt lifetime.
-    """Two actual workers inside the ORIGINAL courier's already owned fixed prefixes."""
+def _b6_probe_runner(
+    runner: tuple[int, int, int, int, dict[str, object], int],
+    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
+    listener: socket.socket,
+    children: list[tuple[int, int, int, int, dict[str, object], int]],
+    log_fd: int,
+) -> dict[str, object]:
     custody = sys.modules["_governed_installed_role_control"]
-    assert scenario in {"S01", "S09"}
-    request = call_request(
-        deadline_utc_ns=fixture.clock.now_utc_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    target_before = _b6_target_check(runner)
+    runner_birth = runner[4]["start_ticks"]
+    assert type(runner_birth) is int
+    attacker = _b6_start_worker(
+        "proc-attacker",
+        replace(case, probe_target=(runner[0], runner_birth), log_fd=log_fd),
+        listener,
+        -1,
     )
+    children.append(attacker)
+    assert custody._wait(attacker[0], 3) == 0
+    attacker[4]["wait_status"] = 0
+    raw_probe = json.loads(os.read(attacker[2], 4096))
+    assert isinstance(raw_probe, dict)
+    probe: dict[str, object] = raw_probe
+    target_after = _b6_target_check(runner)
+    probe.update(
+        attacker=attacker[4],
+        target_pid=runner[0],
+        target_start_ticks=runner_birth,
+        target_guarded_mono_ns=runner[5],
+        target_alive_before=True,
+        target_alive_after=True,
+        target_checks=[target_before, target_after],
+    )
+    print("B6_PROC_OPEN " + json.dumps(probe, sort_keys=True), flush=True)  # noqa: T201 -- Bounded public kernel metadata only, never proc contents.
+    security.require_proc_denial(probe)
+    return probe
+
+
+def _b6_collect_security(
+    canaries: dict[str, str],
+    probe: dict[str, object],
+    observed: dict[str, object] | None,
+    result_reads: list[dict[str, object]],
+    log_fds: dict[str, int],
+    children: list[tuple[int, int, int, int, dict[str, object], int]],
+    *,
+    root_logged: bool,
+) -> dict[str, object]:
+    reads: dict[str, list[dict[str, object]]] = {}
+    if observed is not None:
+        driver = observed["public_surface_reads"]
+        assert isinstance(driver, dict)
+        for surface in ("argv", "env", "stdin", "cwd"):
+            row = driver[surface]
+            assert isinstance(row, dict)
+            reads[surface] = [row]
+    reads["results"] = result_reads
+    sources = [("root", os.getpid())] if root_logged else []
+    sources.extend((str(child[4]["role"]), child[0]) for child in children)
+    reads["logs"] = [security.read_owned_log(log_fds[role], pid, canaries) for role, pid in sources]
+    absent = ("argv", "env", "stdin", "cwd") if observed is None else ()
+    poison = security.summarize_reads(canaries, reads, unobserved_surfaces=absent)
+    return {"poisoned_parent": poison, "proc_probe": probe}
+
+
+def retire_special_public() -> None:
+    """Only after original owner retirement; attempt both fixed public resources."""
+    failures: list[BaseException] = []
+    for retire in (credential_audit.retire_audit_public, signin_controls.retire_signin_public):
+        try:
+            retire()
+        except BaseException as error:  # noqa: BLE001 -- Preserve every owned public cleanup failure.
+            failures.append(error)
+    if failures:
+        raise BaseExceptionGroup("B6 public fixture retirement", failures)
+
+
+def _b6_scenario(case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase) -> str:
+    return (
+        "S16"
+        if isinstance(case, AdmissionCase)
+        else (case.expected.scenario if isinstance(case, StatusCase) else case.scenario)
+    )
+
+
+def _b6_operation(
+    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
+) -> credential_audit.Operation:
+    if isinstance(case, signin_controls.SignInCase):
+        return "SIGN_IN"
+    return "STATUS" if isinstance(case, StatusCase) else "CALL"
+
+
+@dataclass(frozen=True, slots=True)
+class CorpusSignInPolicy:
+    """Fixed fixture DATA on the original protected IMAGE LOGIN seam."""
+
+    case: signin_controls.SignInCase
+    protocol_version: int = 1
+
+    def resolve(self, data: bytes) -> helper.Launch:
+        assert data == signin_controls.signin_helper_request(self.case)
+        profile = self.case.profiles.for_peer(1131)
+        assert profile.login is not None
+        return helper.Launch(
+            profile.provider,
+            profile.cli_uid,
+            Path(profile.binary),
+            Path(self.case.binding.home),
+            profile.tree_sha256,
+            profile.login.ttl_ms,
+            mode="LOGIN",
+            protocol_version=1,
+        )
+
+    def verify_tree(self, launch: helper.Launch) -> None:
+        assert image_policy.tree_sha256(self.case.tree) == launch.tree_sha256
+
+    def render(self, launch: helper.Launch, paths: helper.RunPaths) -> helper.Invocation:
+        profile = self.case.profiles.for_peer(1131)
+        assert profile.login is not None
+        assert launch.timeout_ms is not None
+        env = render_env(
+            CLAUDE_SPEC,
+            {
+                "home": str(launch.home),
+                "tmp": str(paths.temporary),
+                "api_timeout_ms": str(max(1, launch.timeout_ms - 2000)),
+            },
+        )
+        env = tuple((key, "xterm-256color" if key == "TERM" else value) for key, value in env)
+        return helper.Invocation(profile.login.argv, env, b"", b"", b"")
+
+
+def _b6_signin_connection(
+    case: signin_controls.SignInCase, connection: socket.socket, fixture: _Fixture
+) -> helper.Exit:
+    image = helper.serve_connection(
+        connection,
+        policy=CorpusSignInPolicy(case),
+        clock=fixture.clock,
+        run_root=fixture.runs,
+        request_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert isinstance(image, helper.Exit)
+    assert image.cleanup == "COMPLETE"
+    assert image.protocol_version == 1
+    assert not any(fixture.runs.iterdir())
+    if case.scenario in {"SIGNIN_SUCCESS", "SIGNIN_DEVICE"}:
+        assert image.reason == "EXITED"
+        assert os.waitstatus_to_exitcode(image.wait_status) == 0
+    else:
+        assert image.reason in {"EXITED", "CANCELLED", "TIMEOUT"}
+    return image
+
+
+def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One original Root-owned fixed cell lifetime.
+    fixture: _Fixture, scenario: str, public_canaries: dict[str, str]
+) -> dict[str, object]:
+    """The original fixture owns each finite cell and every actual worker/receipt."""
+    custody = sys.modules["_governed_installed_role_control"]
+    assert scenario in (
+        *REGULAR_CALL_SCENARIOS,
+        *PROCESS_SPECIAL_SCENARIOS,
+        *STATUS_SCENARIOS,
+        *signin_controls.SIGNIN_SCENARIOS,
+        "S16",
+    )
+    budget = S18_REQUEST_BUDGET_MS if scenario == "S18" else FUNCTIONAL_JOURNAL_WAIT_MS
+    request = call_request(deadline_utc_ns=fixture.clock.now_utc_ns() + budget * 1_000_000)
     home = Path("/home/ai/claude/accounts") / request.account_id / "home"
     observe = home / (scenario + ".json")
     tree = Path("/data/bin/claude_cli/2.1.292")
@@ -3024,19 +3610,71 @@ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
     table = load_profiles(
         (Path(__file__).parents[3] / "src/trader_safebox/attestd/data/deciders.toml").read_bytes()
     )
-    case = prepare_case(
-        scenario,
-        request,
-        table,
-        home,
-        observe,
-        charter=b"Synthetic B6 non-attested fixture charter",
+    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase
+    if scenario in signin_controls.SIGNIN_SCENARIOS:
+        case = signin_controls.prepare_signin_case(
+            scenario, table, home, observe, public_canaries=public_canaries
+        )
+    elif scenario in STATUS_SCENARIOS or scenario == "S16":
+        expected = special_fixture(scenario)
+        table, tree = _b6_stage_profile(scenario, table, observe, public_canaries=public_canaries)
+        if scenario == "S16":
+            assert expected.model is not None
+            request = call_request(model_id=expected.model, deadline_utc_ns=request.deadline_utc_ns)
+            case = AdmissionCase(request, table, home, expected)
+        else:
+            case = make_status_case(
+                expected,
+                table,
+                home,
+                clock=fixture.clock,
+                boot_id=Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip(),
+                time_namespace=str(Path("/proc/self/ns/time").readlink()),
+            )
+        case = replace(case, public_canaries=dict(public_canaries))
+    else:
+        if scenario == "S19":
+            CORE_CANCEL_NOTICE.parent.mkdir(mode=0o733)
+            CORE_CANCEL_NOTICE.parent.chmod(0o733)
+        case = prepare_case(
+            scenario,
+            request,
+            table,
+            home,
+            observe,
+            charter=b"Synthetic B6 non-attested fixture charter",
+            public_canaries=public_canaries,
+        )
+    resources = memory_preflight(fixture.clock) if scenario == "S20" else None
+    for actor in ("root", "attestd", "runner"):
+        credential_audit.prepare_public_marker(scenario, actor)
+    log_root = fixture.root / "logs"
+    log_root.mkdir(mode=0o700, exist_ok=True)
+    log_roles = (
+        ("runner", "proc-attacker")
+        if scenario == "S16"
+        else (
+            "root",
+            "attestd",
+            "runner",
+            "proc-attacker",
+            *(("core-cancel",) if scenario == "S19" else ()),
+        )
     )
+    log_fds: dict[str, int] = {}
     finish_read = finish_write = -1
-    children: list[tuple[int, int, int, int, dict[str, object]]] = []
+    children: list[tuple[int, int, int, int, dict[str, object], int]] = []
     helper_listener: socket.socket | None = None
     attest_listener: socket.socket | None = None
+    core_listener: socket.socket | None = None
+    sockets: list[tuple[Path, os.stat_result]] = []
     try:
+        for role in log_roles:
+            log_fds[role] = os.open(
+                log_root / f"{scenario}-{role}.log",
+                os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC,
+                0o600,
+            )
         finish_read, finish_write = os.pipe2(os.O_CLOEXEC)
         helper_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         attest_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -3044,13 +3682,59 @@ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
         os.chown(HELPER_SOCKET, 0, 1120)
         HELPER_SOCKET.chmod(0o660)
         helper_listener.listen(1)
-        helper_identity = HELPER_SOCKET.lstat()
+        sockets.append((HELPER_SOCKET, HELPER_SOCKET.lstat()))
         attest_listener.bind(str(LISTEN_PATH))
         os.chown(LISTEN_PATH, 0, 1110)
         LISTEN_PATH.chmod(0o660)
         attest_listener.listen(16)
-        attest_identity = LISTEN_PATH.lstat()
-        attester = _b6_start_worker("attestd", case, attest_listener, finish_read)
+        sockets.append((LISTEN_PATH, LISTEN_PATH.lstat()))
+        if isinstance(case, AdmissionCase):
+            runner = _b6_start_worker(
+                "runner",
+                replace(case, log_fd=log_fds["runner"]),
+                attest_listener,
+                -1,
+                release=False,
+            )
+            children.append(runner)
+            proc_probe = _b6_probe_runner(
+                runner, case, attest_listener, children, log_fds["proc-attacker"]
+            )
+            assert os.write(runner[3], b"G") == 1
+            assert custody._wait(runner[0], 3) == 0
+            runner[4]["wait_status"] = 0
+            assert not select.select([helper_listener, attest_listener], [], [], 0)[0]
+            assert not observe.exists()
+            assert not any(fixture.runs.iterdir())
+            data = json.loads(os.read(runner[2], 32768))
+            admission_audit = data.pop("credential_audit")
+            result_read = data.pop("result_scan")
+            assert isinstance(result_read, dict)
+            measured_security = _b6_collect_security(
+                public_canaries,
+                proc_probe,
+                None,
+                [result_read],
+                log_fds,
+                children,
+                root_logged=False,
+            )
+            return {
+                "scenario": scenario,
+                "runner": data["result"],
+                "execution_observation": {
+                    **data["execution_observation"],
+                    "helper_listener_received": False,
+                    "attest_listener_received": False,
+                    "cli_observation_present": False,
+                },
+                "workers": [runner[4]],
+                "security": measured_security,
+                "credential_audit": [admission_audit],
+            }
+        attester = _b6_start_worker(
+            "attestd", replace(case, log_fd=log_fds["attestd"]), attest_listener, finish_read
+        )
         children.append(attester)
         closing, finish_read = finish_read, -1
         os.close(closing)
@@ -3058,67 +3742,232 @@ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
         custody._role_active(3)
         assert attester[2] in ready
         assert os.read(attester[2], 1) == b"L"
-        runner = _b6_start_worker("runner", case, attest_listener, -1)
+        core = None
+        if scenario == "S19":
+            core_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            core_listener.bind(str(CORE_CANCEL_ENDPOINT))
+            os.chown(CORE_CANCEL_ENDPOINT, 0, 1110)
+            CORE_CANCEL_ENDPOINT.chmod(0o660)
+            core_listener.listen(16)
+            sockets.append((CORE_CANCEL_ENDPOINT, CORE_CANCEL_ENDPOINT.lstat()))
+            core = _b6_start_worker(
+                "core-cancel", replace(case, log_fd=log_fds["core-cancel"]), core_listener, -1
+            )
+            children.append(core)
+            ready = select.select([core[2], core[1], 3], [], [], None)[0]
+            custody._role_active(3)
+            assert core[2] in ready
+            assert os.read(core[2], 1) == b"L"
+        runner = _b6_start_worker(
+            "runner", replace(case, log_fd=log_fds["runner"]), attest_listener, -1, release=False
+        )
         children.append(runner)
+        proc_probe = _b6_probe_runner(
+            runner, case, attest_listener, children, log_fds["proc-attacker"]
+        )
+        assert os.write(runner[3], b"G") == 1
         ready = select.select([helper_listener.fileno(), runner[1], attester[1], 3], [], [], None)[
             0
         ]
         custody._role_active(3)
         assert helper_listener.fileno() in ready
         connection, _ = helper_listener.accept()
-        helper_connection(case, connection, fixture=fixture)
+        image: helper.Exit | helper.SpawnFailedError
+        root_audit = credential_audit.CredentialAudit(
+            "root",
+            _b6_operation(case),
+            Path("/run/brain/audit-public") / scenario / "root",
+            case.profiles,
+            SystemClock(),
+        )
+        with security.root_debug(log_fds["root"]), root_audit:
+            if isinstance(case, signin_controls.SignInCase):
+                image = _b6_signin_connection(case, connection, fixture)
+            elif isinstance(case, StatusCase):
+                image = _b6_status_connection(case, connection, fixture, tree, observe)
+            else:
+                image = helper_connection(case, connection, fixture=fixture)
+        core_data = None
+        if core is not None:
+            assert custody._wait(core[0], 3) == 0
+            core[4]["wait_status"] = 0
+            core_data = json.loads(os.read(core[2], 8192))
         assert custody._wait(runner[0], 3) == 0
         runner[4]["wait_status"] = 0
         assert os.write(finish_write, b"F") == 1
         assert custody._wait(attester[0], 3) == 0
         attester[4]["wait_status"] = 0
-        for path, identity in ((HELPER_SOCKET, helper_identity), (LISTEN_PATH, attest_identity)):
-            current = path.lstat()
-            assert (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino)
-            path.unlink()
-        runner_data = json.loads(os.read(runner[2], 4096))
-        assert json.loads(os.read(attester[2], 4096)) == {"retired": True}
-        seen = read_observation(observe)
-        observation = {
-            key: seen[key]
-            for key in (
-                "pid",
-                "pgid",
-                "sid",
-                "fds",
-                "cwd_empty",
-                "argv",
-                "env_names",
-                "stdin_sha256",
-            )
-        }
-        return {
+        runner_data = json.loads(os.read(runner[2], 32768))
+        result_read = runner_data.pop("result_scan")
+        assert isinstance(result_read, dict)
+        result_reads = [result_read]
+        if core_data is not None:
+            core_read = core_data.pop("result_scan")
+            assert isinstance(core_read, dict)
+            result_reads.append(core_read)
+        attester_data = json.loads(os.read(attester[2], 32768))
+        assert attester_data.pop("retired") is True
+        audits = [
+            root_audit.summary(),
+            attester_data.pop("credential_audit"),
+            runner_data.pop("credential_audit"),
+        ]
+        if not isinstance(case, signin_controls.SignInCase):
+            assert attester_data == {}
+        result: dict[str, object] = {
             "scenario": scenario,
             "runner": runner_data,
-            "observation": observation,
-            "workers": [attester[4], runner[4]],
+            "credential_audit": audits,
+            "workers": [child[4] for child in children if child[4]["role"] != "proc-attacker"],
         }
+        seen = None
+        if isinstance(image, helper.SpawnFailedError):
+            result["exec_failure"] = {
+                "result_type": "SpawnFailedError",
+                "pid": image.child.pid,
+                "wait_status": image.child.wait_status,
+                "peak_rss_bytes": image.child.peak_rss_bytes,
+                "cleanup": "COMPLETE",
+                "notice_sequence": "READY_THEN_EXEC_FAILED",
+            }
+        else:
+            result["image_exit"] = {
+                "reason": image.reason,
+                "wait_status": image.wait_status,
+                "peak_rss_bytes": image.peak_rss_bytes,
+                "cleanup": image.cleanup,
+                "protocol_version": image.protocol_version,
+            }
+            seen = read_observation(observe)
+            if isinstance(case, signin_controls.SignInCase):
+                assert seen["uid"] == 1101
+                assert seen["tty"] == [True, True, True]
+                assert seen["size"] == [50, 500]
+                assert seen["fds"] == [0, 1, 2]
+                assert seen["pid"] == seen["pgid"] == seen["sid"]
+                assert seen["argv"] == ["auth", "login"]
+                assert seen["echo_after"] is False
+                result["signin_pty"] = attester_data
+                result["observation"] = seen
+            else:
+                result["observation"] = {
+                    key: seen[key]
+                    for key in (
+                        "pid",
+                        "pgid",
+                        "sid",
+                        "fds",
+                        "cwd_empty",
+                        "argv",
+                        "env_names",
+                        "stdin_sha256",
+                    )
+                }
+        if core_data is not None:
+            assert core is not None
+            assert runner_data["original_invocation_session_closed"] is True
+            assert runner_data["active_call_retired"] is True
+            assert runner_data["core_peer_pid"] == core[0]
+            assert runner_data["core_peer_uid"] == 1001
+            assert runner_data["core_peer_gid"] == 1001
+            core_data["runner_link_peer"] = {
+                "pid": runner_data["core_peer_pid"],
+                "uid": runner_data["core_peer_uid"],
+                "gid": runner_data["core_peer_gid"],
+            }
+            result["runner"] = core_data["result"]
+            result["core_cancel"] = core_data
+        if resources is not None:
+            result["resource_preflight"] = resources
+        result["security"] = _b6_collect_security(
+            public_canaries,
+            proc_probe,
+            None if isinstance(case, signin_controls.SignInCase) else seen,
+            result_reads,
+            log_fds,
+            children,
+            root_logged=True,
+        )
+        if isinstance(case, signin_controls.SignInCase):
+            result["public_code_logs"] = [
+                security.read_owned_log(
+                    fd,
+                    os.getpid()
+                    if role == "root"
+                    else next(child[0] for child in children if child[4]["role"] == role),
+                    {"public_paste_code": signin_controls.PUBLIC_CODE},
+                )
+                for role, fd in log_fds.items()
+            ]
+        return result
     finally:
-        # The ORIGINAL Root owner retires every descendant before any prefix is removed.
-        # Per-case cleanup only closes owned descriptors; uncertain children retain its fence.
+        # Original Root retirement still owns descendant uncertainty and prefix removal.
+        # Socket identities are removed only after this successful case's real reaps.
         primary = sys.exception()
         failures: list[BaseException] = []
-        for listener in (helper_listener, attest_listener):
+        if primary is None:
+            for path, identity in sockets:
+                try:
+                    current = path.lstat()
+                    assert (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino)
+                    path.unlink()
+                except BaseException as error:  # noqa: BLE001 -- Retire every owned endpoint independently.
+                    failures.append(error)
+        for listener in (helper_listener, attest_listener, core_listener):
             if listener is not None:
                 try:
                     listener.close()
-                except BaseException as failure:  # noqa: BLE001 -- Retire each owned socket before propagating all failures.
-                    failures.append(failure)
+                except BaseException as error:  # noqa: BLE001 -- Retire all owned listeners while preserving primary.
+                    failures.append(error)
         try:
             custody._role_close(
-                (finish_read, finish_write, *(fd for child in children for fd in child[1:4]))
+                (
+                    finish_read,
+                    finish_write,
+                    *log_fds.values(),
+                    *(fd for child in children for fd in child[1:4]),
+                )
             )
-        except BaseException as failure:  # noqa: BLE001 -- FD retirement must run independently of socket failures.
-            failures.append(failure)
+        except BaseException as error:  # noqa: BLE001 -- All descriptor retirement attempts remain independent.
+            failures.append(error)
         if failures:
             if primary is not None:
-                raise primary from BaseExceptionGroup("B6 case descriptor retirement", failures)
-            raise BaseExceptionGroup("B6 case descriptor retirement", failures)
+                raise primary from BaseExceptionGroup("B6 endpoint retirement", failures)
+            raise BaseExceptionGroup("B6 endpoint retirement", failures)
+
+
+def _b6_target_check(
+    runner: tuple[int, int, int, int, dict[str, object], int],
+) -> dict[str, object]:
+    """Fresh held-pidfd AND native birth/parent read, never a donated alive bit."""
+    custody = sys.modules["_governed_installed_role_control"]
+    clock = SystemClock()
+    started = clock.monotonic_ns()
+    assert not select.select([runner[1]], [], [], 0)[0]
+    proc = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        parent, birth = custody._RoleChildren._record(proc, runner[0])
+    finally:
+        os.close(proc)
+    assert parent == os.getpid()
+    assert birth == runner[4]["start_ticks"]
+    assert not select.select([runner[1]], [], [], 0)[0]
+    return {
+        "reader_pid": os.getpid(),
+        "reader_uid": os.geteuid(),
+        "target_pid": runner[0],
+        "parent_pid": parent,
+        "start_ticks": birth,
+        "pidfd_ready": False,
+        "started_mono_ns": started,
+        "finished_mono_ns": clock.monotonic_ns(),
+    }
+
+
+def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
+    """The same finite original case with an explicitly public poisoned parent."""
+    with security.public_poisoned_parent() as canaries:
+        return _native_composed_security_case(fixture, scenario, canaries)
 
 
 if __name__ == "__main__":

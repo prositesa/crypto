@@ -1144,38 +1144,7 @@ class NativeReleasePorts:
             self.last_reason = "ROOT_OBSERVATION_UNAVAILABLE"
             return NativeFactsUnavailable(bundle_sha256, self.last_reason)
         _native_instance_check(self)
-        observed = result["observation"]
-        if (
-            result["state"] != "HOLD"
-            or result["reason"] != "SCHEMA_EXPORTS_UNAVAILABLE"
-            or type(observed) is not dict
-            or set(observed)
-            != {
-                "bundle_sha256",
-                "image",
-                "target",
-                "python_sha256",
-                "live_authorized",
-                "schemas",
-                "reason",
-            }
-            or observed["bundle_sha256"] != bundle_sha256
-            or observed["schemas"] is not None
-            or observed["reason"] != "SCHEMA_EXPORTS_UNAVAILABLE"
-            or (
-                observed["live_authorized"] is not None
-                and type(observed["live_authorized"]) is not bool
-            )
-        ):
-            raise ReleaseError("NATIVE_PARTIAL_FACTS_REFUSED")
-        rm.image_version(observed["image"])
-        _hash(observed["python_sha256"])
-        target = observed["target"]
-        if type(target) is not dict or set(target) != {"python", "platform"}:
-            raise ReleaseError("NATIVE_TARGET_REFUSED")
-        rm.Target(target["python"], target["platform"])
-        # Actual core export + authoritative market schema do not exist: never construct facts.
-        return NativeFactsUnavailable(bundle_sha256, "SCHEMA_EXPORTS_UNAVAILABLE")
+        return _native_observed_facts(result, bundle_sha256)
 
     def selfcheck(self, argv: tuple[str, ...], bundle_sha256: str) -> object:
         _native_instance_check(self)
@@ -1208,6 +1177,75 @@ class NativeReleasePorts:
         ):
             raise ReleaseError("NATIVE_CHECK_BINDING_REFUSED")
         return check
+
+
+def _native_observed_facts(
+    result: dict[str, object], bundle_sha256: str
+) -> PlatformFacts | NativeFactsUnavailable:
+    """Strict metadata projection after the actual Root exchange has authenticated its peer."""
+    observed = result["observation"]
+    if type(result["reason"]) is not str:
+        raise ReleaseError("NATIVE_PARTIAL_FACTS_REFUSED")
+    if (
+        type(observed) is not dict
+        or set(observed)
+        != {
+            "bundle_sha256",
+            "image",
+            "target",
+            "python_sha256",
+            "live_authorized",
+            "schemas",
+            "reason",
+        }
+        or observed["bundle_sha256"] != bundle_sha256
+    ):
+        raise ReleaseError("NATIVE_PARTIAL_FACTS_REFUSED")
+    rm.image_version(observed["image"])
+    _hash(observed["python_sha256"])
+    target = observed["target"]
+    if type(target) is not dict or set(target) != {"python", "platform"}:
+        raise ReleaseError("NATIVE_TARGET_REFUSED")
+    parsed_target = rm.Target(target["python"], target["platform"])
+    schemas = observed["schemas"]
+    if schemas is None:
+        if (
+            result["state"] != "HOLD"
+            or result["reason"]
+            not in {
+                "SCHEMA_EXPORTS_UNAVAILABLE",
+                "ROOT_OBSERVATION_UNAVAILABLE",
+            }
+            or observed["reason"] != result["reason"]
+            or (
+                observed["live_authorized"] is not None
+                and type(observed["live_authorized"]) is not bool
+            )
+        ):
+            raise ReleaseError("NATIVE_PARTIAL_FACTS_REFUSED")
+        return NativeFactsUnavailable(bundle_sha256, result["reason"])
+    if (
+        result["state"] != "PASS"
+        or result["reason"] != "NATIVE_FACTS_OBSERVED"
+        or observed["reason"] != "NATIVE_FACTS_OBSERVED"
+        or type(schemas) is not dict
+        or set(schemas) != rm.SCHEMAS
+        or any(
+            type(version) is not int or not 1 <= version <= rm.MAX_SCHEMA
+            for version in schemas.values()
+        )
+        or type(observed["live_authorized"]) is not bool
+    ):
+        raise ReleaseError("NATIVE_PARTIAL_FACTS_REFUSED")
+    return PlatformFacts(
+        observer_uid=0,
+        bundle_sha256=bundle_sha256,
+        image=observed["image"],
+        target=parsed_target,
+        schemas=tuple((name, schemas[name]) for name in sorted(rm.SCHEMAS)),
+        live_authorized=observed["live_authorized"],
+        python_sha256=observed["python_sha256"],
+    )
 
 
 def _native_instance_check(port: object, root: Directory | None = None) -> None:

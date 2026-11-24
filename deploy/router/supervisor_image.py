@@ -46,7 +46,7 @@ LIB: Final = Path("/usr/local/lib/trader-vps")
 ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
 ADV12_PINS: Final = LIB / "adv12_pins.py"
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "296174689b57b10e9a3fc870ef5f932bba3143b7329f705d174e7a42bbd1092f"
+KERNEL_SHA: Final = "aa3d586eac495b022cbd9c6bf0aaf033229d4ae40629045e315c3280feebf812"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -4153,26 +4153,139 @@ def _release_live_reply(payload: bytes, request_id: str) -> tuple[bool | None, i
     return flags[0], stamp
 
 
-def _release_live(k: Kernel) -> bool | None:  # noqa: C901, PLR0912, PLR0915 -- One original native-peer/frame/EOF/cleanup lifetime.
-    """Existing live.status only; this opens no Store, config, vault or authority."""
+@dataclass(slots=True)
+class _ReleaseCoreBudget:
+    previous: int
+    deadline: int
+
+    def remaining(self, k: Kernel) -> float:
+        now = k.NativeClock.mono_ns()
+        if type(now) is not int or now < self.previous or now >= self.deadline:
+            raise ImageError("IMAGE LIVE deadline refused")
+        self.previous = now
+        return (self.deadline - now) / NS
+
+
+def _release_core_budget(k: Kernel) -> _ReleaseCoreBudget:
+    require_root()
+    started = k.NativeClock.mono_ns()
+    if type(started) is not int or started < 0:
+        raise ImageError("IMAGE Core clock unavailable")
+    return _ReleaseCoreBudget(started, started + _RELEASE_EXCHANGE_NS)
+
+
+@dataclass(frozen=True, slots=True)
+class _ReleaseSchemaFact:
+    database_name: str
+    version: int
+    migration_name: str
+    checksum: str
+    schema_sha256: str
+    observed_utc_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class _ReleaseCoreRead:
+    live: bool | None
+    schemas: tuple[_ReleaseSchemaFact, ...] | None
+    identity: tuple[int, tuple[int, int, int, int], os.stat_result]
+
+
+def _release_schemas_reply(
+    payload: bytes, request_id: str
+) -> tuple[tuple[_ReleaseSchemaFact, ...] | None, int | None]:
+    """Decode the retained Root-only release.schemas full SchemaFact row ABI."""
+    value = _object(payload)
+    if type(value.get("v")) is not int or value["v"] != 1 or value.get("request_id") != request_id:
+        raise ImageError("IMAGE SCHEMA correlation refused")
+    if value.get("verb") == "refused":
+        if (
+            set(value) != {"v", "request_id", "verb", "code"}
+            or type(value["code"]) is not str
+            or value["code"]
+            not in {
+                "BAD_REQUEST",
+                "PEER_REFUSED",
+                "UNAVAILABLE",
+                "LIMIT",
+                "EDIT_ON_SAFE_BOX_PAGE",
+                "CONDITION_HOLDS",
+                "AUDIT_FAILED",
+                "REFUSED",
+            }
+        ):
+            raise ImageError("IMAGE SCHEMA refusal refused")
+        return None, None
+    if (
+        set(value) != {"v", "request_id", "verb", "as_of_utc_ns", "rows"}
+        or value["verb"] != "release.schemas"
+    ):
+        raise ImageError("IMAGE SCHEMA reply refused")
+    stamp, rows = value["as_of_utc_ns"], value["rows"]
+    databases = ("core.db", "market.db")
+    if (
+        type(stamp) is not int
+        or not 0 <= stamp < 2**63
+        or type(rows) is not list
+        or len(rows) != len(databases)
+    ):
+        raise ImageError("IMAGE SCHEMA metadata refused")
+    names = (
+        "database_name",
+        "version",
+        "migration_name",
+        "checksum",
+        "schema_sha256",
+        "observed_utc_ns",
+    )
+    result: list[_ReleaseSchemaFact] = []
+    for row, database_name in zip(rows, databases, strict=True):
+        if type(row) is not list or len(row) != len(names):
+            raise ImageError("IMAGE SCHEMA fields refused")
+        values: list[object] = []
+        for pair, name in zip(row, names, strict=True):
+            if type(pair) is not list or len(pair) != _RELEASE_PAIR or pair[0] != name:
+                raise ImageError("IMAGE SCHEMA field order refused")
+            values.append(pair[1])
+        database, version, migration_name, checksum, schema_sha256, observed = values
+        if (
+            database != database_name
+            or type(version) is not int
+            or not 1 <= version <= 2**31 - 1
+            or type(migration_name) is not str
+            or not migration_name.startswith(f"{version:04d}_")
+            or re.fullmatch(r"[0-9]{4}_[a-z][a-z0-9_]*\.sql", migration_name) is None
+            or type(checksum) is not str
+            or _RELEASE_DIGEST.fullmatch(checksum) is None
+            or type(schema_sha256) is not str
+            or _RELEASE_DIGEST.fullmatch(schema_sha256) is None
+            or type(observed) is not int
+            or not 0 <= observed <= stamp
+        ):
+            raise ImageError("IMAGE SCHEMA values refused")
+        result.append(
+            _ReleaseSchemaFact(
+                database_name, version, migration_name, checksum, schema_sha256, observed
+            )
+        )
+    return tuple(result), stamp
+
+
+def _release_core_read(  # noqa: C901, PLR0912, PLR0915 -- One native Core peer/frame/EOF/cleanup lifetime.
+    k: Kernel, verb: Literal["live.status", "release.schemas"], budget: _ReleaseCoreBudget
+) -> _ReleaseCoreRead:
+    """One fixed original Core read; no Store, config, vault or authority is opened."""
     require_root()
     parent: kernel_types.SafeDirectory | None = None
     connection: socket.socket | None = None
     view: kernel_types._ProcCensus | None = None
     pidfd = -1
     primary: BaseException | None = None
-    result: bool | None = None
-    previous = k.NativeClock.mono_ns()
-    deadline = previous + _RELEASE_EXCHANGE_NS
+    result: _ReleaseCoreRead | None = None
     started_wall = k.NativeClock.wall_ns()
 
     def remaining() -> float:
-        nonlocal previous
-        now = k.NativeClock.mono_ns()
-        if type(now) is not int or now < previous or now >= deadline:
-            raise ImageError("IMAGE LIVE deadline refused")
-        previous = now
-        return (deadline - now) / NS
+        return budget.remaining(k)
 
     def read(size: int) -> bytes:
         if connection is None:
@@ -4210,7 +4323,7 @@ def _release_live(k: Kernel) -> bool | None:  # noqa: C901, PLR0912, PLR0915 -- 
             raise ImageError("IMAGE LIVE endpoint changed")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
         request_id = "release-" + secrets.token_hex(16)
         body = json.dumps(
-            {"v": 1, "request_id": request_id, "verb": "live.status"},
+            {"v": 1, "request_id": request_id, "verb": verb},
             sort_keys=True,
             separators=(",", ":"),
         ).encode("ascii")
@@ -4229,9 +4342,20 @@ def _release_live(k: Kernel) -> bool | None:  # noqa: C901, PLR0912, PLR0915 -- 
         parent.check()
         if endpoint.lstat() != before:
             raise ImageError("IMAGE LIVE endpoint changed")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
-        result, stamp = _release_live_reply(payload, request_id)
+        live: bool | None = None
+        schemas: tuple[_ReleaseSchemaFact, ...] | None = None
+        if verb == "live.status":
+            live, stamp = _release_live_reply(payload, request_id)
+        else:
+            schemas, stamp = _release_schemas_reply(payload, request_id)
         if stamp is not None and not started_wall <= stamp <= k.NativeClock.wall_ns():
-            raise ImageError("IMAGE LIVE stale response refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+            raise ImageError("IMAGE LIVE stale response refused")  # noqa: TRY301 -- Preserve native validation primary through independent owned cleanup.
+        if schemas is not None and (
+            stamp is None
+            or any(not started_wall <= fact.observed_utc_ns <= stamp for fact in schemas)
+        ):
+            raise ImageError("IMAGE SCHEMA stale observation refused")  # noqa: TRY301 -- Preserve native validation primary through independent owned cleanup.
+        result = _ReleaseCoreRead(live, schemas, (pid, birth, before))
 
     except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
         primary = failure
@@ -4266,7 +4390,27 @@ def _release_live(k: Kernel) -> bool | None:  # noqa: C901, PLR0912, PLR0915 -- 
     if primary is not None:
         raise primary
     remaining()  # Cleanup is inside the original ONE deadline; no fresh budget on success.
+    if result is None:
+        raise ImageError("IMAGE Core observation unavailable")
     return result
+
+
+def _release_live(k: Kernel) -> bool | None:
+    """Read the current original authority; preserve the existing public helper API."""
+    return _release_core_read(k, "live.status", _release_core_budget(k)).live
+
+
+def _release_metadata(k: Kernel) -> tuple[bool | None, tuple[tuple[str, int], ...] | None]:
+    """One deadline and one actual Core lifetime for both metadata reads and cleanup."""
+    budget = _release_core_budget(k)
+    schema = _release_core_read(k, "release.schemas", budget)
+    if schema.schemas is None:
+        return None, None
+    authority = _release_core_read(k, "live.status", budget)
+    if authority.identity != schema.identity:
+        raise ImageError("IMAGE Core metadata lifetime changed")
+    budget.remaining(k)
+    return authority.live, tuple((fact.database_name, fact.version) for fact in schema.schemas)
 
 
 def _release_job(k: Kernel, words: tuple[str, ...]) -> int:  # noqa: C901, PLR0912, PLR0915 -- One original Root-to-Core same-birth exec boundary.
@@ -4299,21 +4443,32 @@ def _release_job(k: Kernel, words: tuple[str, ...]) -> int:  # noqa: C901, PLR09
         files, _ = manifest_format._tar_files(bundle)  # noqa: SLF001 -- Original accepted parser.
         if candidate.read("manifest.json", manifest_format.MAX_MANIFEST) != files["manifest.json"]:
             raise ImageError("IMAGE release manifest binding refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
-        try:
-            live = _release_live(k)
-        except (OSError, ValueError):
-            live = None
         if operation == "observe":
+            try:
+                live, schemas = _release_metadata(k)
+            except (OSError, ValueError):
+                live, schemas = None, None
+            complete = schemas is not None and type(live) is bool
             answer = {
                 "bundle_sha256": digest,
                 **identity,
                 "live_authorized": live,
-                "schemas": None,
-                "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
+                "schemas": dict(schemas) if complete and schemas is not None else None,
+                "reason": "NATIVE_FACTS_OBSERVED"
+                if complete
+                else (
+                    "SCHEMA_EXPORTS_UNAVAILABLE"
+                    if schemas is None
+                    else "ROOT_OBSERVATION_UNAVAILABLE"
+                ),
             }
             sys.stdout.write(json.dumps(answer, separators=(",", ":"), sort_keys=True) + "\n")
             sys.stdout.flush()
             return 0
+        try:
+            live = _release_live(k)
+        except (OSError, ValueError):
+            live = None
         if live is not False:
             raise ImageError("IMAGE release LIVE posture unavailable")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
         executable, executable_identity = _release_candidate_executable(k, candidate)

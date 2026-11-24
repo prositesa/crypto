@@ -4892,6 +4892,45 @@ def _release_answer(
     }
 
 
+def _release_observed_answer(
+    key: tuple[str, str, str, str], observed: dict[str, object]
+) -> dict[str, object]:
+    """Project only the closed payload already read from the actual UID0 observation child."""
+    refused = _release_answer(key, "REFUSED", "NATIVE_OBSERVATION_UNCONFIRMED", None)
+    if set(observed) != {
+        "bundle_sha256",
+        "image",
+        "target",
+        "python_sha256",
+        "live_authorized",
+        "schemas",
+        "reason",
+    }:
+        return refused
+    if observed["bundle_sha256"] != key[3]:
+        return refused
+    if observed["schemas"] is None:
+        if type(observed["reason"]) is not str or observed["reason"] not in {
+            "SCHEMA_EXPORTS_UNAVAILABLE",
+            "ROOT_OBSERVATION_UNAVAILABLE",
+        }:
+            return refused
+        return _release_answer(key, "HOLD", observed["reason"], observed)
+    schemas = observed["schemas"]
+    if (
+        type(schemas) is not dict
+        or set(schemas) != {"core.db", "market.db"}
+        or any(
+            type(version) is not int or not 1 <= version <= 2**31 - 1
+            for version in schemas.values()
+        )
+        or type(observed["live_authorized"]) is not bool
+        or observed["reason"] != "NATIVE_FACTS_OBSERVED"
+    ):
+        return refused
+    return _release_answer(key, "PASS", "NATIVE_FACTS_OBSERVED", observed)
+
+
 def _release_finish(run: _ReleaseRun, uids: tuple[int, ...], exit_code: int) -> dict[str, object]:  # noqa: PLR0911 -- Closed mutually exclusive native result variants.
     refused = _release_answer(run.key, "REFUSED", "NATIVE_OBSERVATION_UNCONFIRMED", None)
     if os.getresuid() != (0, 0, 0) or run.failed or not run.eof or exit_code < 0:
@@ -4902,23 +4941,7 @@ def _release_finish(run: _ReleaseRun, uids: tuple[int, ...], exit_code: int) -> 
             if uids != (0, 0, 0, 0) or exit_code != 0 or len(lines) != 1:
                 return refused
             observed = _object(lines[0])
-            if set(observed) != {
-                "bundle_sha256",
-                "image",
-                "target",
-                "python_sha256",
-                "live_authorized",
-                "schemas",
-                "reason",
-            }:
-                return refused
-            if (
-                observed["bundle_sha256"] != run.key[3]
-                or observed["schemas"] is not None
-                or observed["reason"] != "SCHEMA_EXPORTS_UNAVAILABLE"
-            ):
-                return refused
-            return _release_answer(run.key, "HOLD", "SCHEMA_EXPORTS_UNAVAILABLE", observed)
+            return _release_observed_answer(run.key, observed)
         if (
             uids != (CORE_UID,) * 4
             or len(lines) != _RELEASE_CHECK_LINES

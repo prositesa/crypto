@@ -430,6 +430,17 @@ class InvalidResponseError(ValueError):
         self.payload = raw.decode("utf-8", errors="replace")
 
 
+class HTTPFailureError(OSError):
+    """Detached bounded error details; the original response owns no live socket."""
+
+    def __init__(self, response: urllib.error.HTTPError, raw: bytes) -> None:
+        super().__init__(f"public HTTP {response.code}: {response.reason}")
+        self.status = response.code
+        self.retry_after = response.headers.get("Retry-After")
+        self.payload = raw.decode("utf-8", errors="replace")
+        self.truncated = len(raw) > MAX_RESPONSE_BYTES
+
+
 def reject_constant(value: str) -> None:
     raise ValueError(f"invalid JSON numeric constant {value}")
 
@@ -463,10 +474,10 @@ class PublicHTTP:
             self.next_at = self.clock.monotonic_s() + 1.0
             try:
                 return await joined(asyncio.to_thread(self.read, currency, method))
-            except urllib.error.HTTPError as exc:
-                if exc.code in (403, 429):
+            except HTTPFailureError as exc:
+                if exc.status in (403, 429):
                     self.next_at = self.clock.monotonic_s() + retry_after(
-                        exc.headers.get("Retry-After"), self.clock.now_ms()
+                        exc.retry_after, self.clock.now_ms()
                     )
                 raise
 
@@ -485,10 +496,15 @@ class PublicHTTP:
             )
         )
         request = urllib.request.Request(url, headers={"User-Agent": "trader-vps-public-options/1"})  # noqa: S310 -- Closed public HTTPS host and methods.
-        with urllib.request.build_opener(NoRedirect()).open(
-            request, timeout=HTTP_TIMEOUT_S
-        ) as response:
-            raw = response.read(MAX_RESPONSE_BYTES + 1)
+        try:
+            with urllib.request.build_opener(NoRedirect()).open(
+                request, timeout=HTTP_TIMEOUT_S
+            ) as response:
+                raw = response.read(MAX_RESPONSE_BYTES + 1)
+        except urllib.error.HTTPError as exc:
+            with exc:
+                raw = exc.read(MAX_RESPONSE_BYTES + 1)
+            raise HTTPFailureError(exc, raw) from exc
         if len(raw) > MAX_RESPONSE_BYTES:
             raise ValueError("public options response exceeds limit")
         try:
@@ -589,7 +605,7 @@ async def snapshots(
                 }
             )
         except (OSError, ValueError, TypeError) as exc:
-            if isinstance(exc, InvalidResponseError):
+            if isinstance(exc, (InvalidResponseError, HTTPFailureError)):
                 raw = exc.payload
             await emit(
                 observation(
@@ -601,6 +617,10 @@ async def snapshots(
                     response_received_ms=received_ms,
                     error=str(exc),
                     observed_gap=True,
+                    http_status=exc.status if isinstance(exc, HTTPFailureError) else None,
+                    response_truncated=exc.truncated
+                    if isinstance(exc, HTTPFailureError)
+                    else False,
                 )
             )
             delay = REFUSAL_BACKOFF_S if isinstance(raw, dict) and "error" in raw else backoff

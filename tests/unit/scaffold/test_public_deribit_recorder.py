@@ -505,14 +505,43 @@ def test_real_http_refusal_respects_retry_after_and_closed_methods(
         with http_server(lambda _path: (code, {"Retry-After": "1200"}, b"rate limited")) as url:
             monkeypatch.setattr(deribit, "HTTP_URL", url)
             client = deribit.PublicHTTP(clock())
-            with pytest.raises(urllib.error.HTTPError) as error:
+            with pytest.raises(deribit.HTTPFailureError) as error:
                 await client.get("BTC", "get_instruments")
-            assert error.value.code == code
+            assert error.value.status == code
+            assert error.value.payload == "rate limited"
+            original = error.value.__cause__
+            assert isinstance(original, urllib.error.HTTPError)
+            assert original.fp.closed
             assert client.next_at == 1200
             with pytest.raises(ValueError, match="closed public"):
                 await client.get("BTC", "private/get_positions")
             with pytest.raises(ValueError, match="closed public"):
                 deribit.PublicHTTP.read("USDT", "get_instruments")
+            captured: list[dict[str, Any]] = []
+            ready = asyncio.Event()
+
+            async def emit(row: dict[str, Any]) -> None:
+                captured.append(row)
+                ready.set()
+
+            task = asyncio.create_task(
+                deribit.snapshots(
+                    "BTC",
+                    "get_instruments",
+                    deribit.PublicHTTP(clock()),
+                    emit,
+                    clock(),
+                    deribit.Catalogue(),
+                )
+            )
+            try:
+                await asyncio.wait_for(ready.wait(), WAIT_S)
+            finally:
+                await cancel(task)
+            assert captured[0]["kind"] == "snapshot_failure"
+            assert captured[0]["http_status"] == code
+            assert captured[0]["data"] == "rate limited"
+            assert captured[0]["response_truncated"] is False
 
     asyncio.run(exercise())
 
@@ -545,9 +574,12 @@ def test_real_http_redirect_is_refused_without_contacting_other_destination(
         http_server(lambda _path: (302, {"Location": other}, b"")) as origin,
     ):
         monkeypatch.setattr(deribit, "HTTP_URL", origin)
-        with pytest.raises(urllib.error.HTTPError) as error:
+        with pytest.raises(deribit.HTTPFailureError) as error:
             deribit.PublicHTTP.read("BTC", "get_instruments")
-    assert error.value.code == 302
+    assert error.value.status == 302
+    original = error.value.__cause__
+    assert isinstance(original, urllib.error.HTTPError)
+    assert original.fp.closed
     assert contacts == []
 
 

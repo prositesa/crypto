@@ -453,39 +453,6 @@ def test_close_admission_precedes_native_done_notification(
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("operation", ["producer", "signin_view", "settings"])
-def test_substituted_source_operation_is_refused_before_consumption(
-    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, operation: str
-) -> None:
-    async def run() -> None:
-        async with data.rig(tmp_path, owned_status_files) as rig, _owner(rig) as owner:
-            target, name = {
-                "producer": (rig.producer, "produce"),
-                "signin_view": (rig.runtime, "signin_view"),
-                "settings": (rig.files, "preview"),
-            }[operation]
-
-            def forbidden(*_args: object, **_kwargs: object) -> None:
-                raise AssertionError("substituted source must not execute")
-
-            before = rig.journal.tip
-            with monkeypatch.context() as patch:
-                patch.setitem(target.__dict__, name, forbidden)
-                with pytest.raises(RuntimeRefusedError, match="CANARY_OWNER_UNAVAILABLE"):
-                    owner.consume()
-                assert rig.journal.tip == before
-                assert rig.runtime.budget.view(data.P).hour == 0
-                assert not owner._calls
-            assert name not in target.__dict__
-            owner.event.set()
-            async with asyncio.timeout(2):
-                frame = await rig.channel.sent.get()
-            receipt = rig.runtime.receive(rig.session, _answer(rig, owner, frame))
-            assert receipt is await owner._calls[data.P].future
-
-    asyncio.run(run())
-
-
 def test_failed_automatic_task_still_retires_genuine_owned_market_task(
     tmp_path: Path, owned_status_files: Path
 ) -> None:

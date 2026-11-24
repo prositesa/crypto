@@ -226,39 +226,3 @@ def test_failed_future_does_not_retire_original_uncertain_delivery_debt(
             assert not any(type(e.record) is AiCallRecord for e in rig.journal.replay())
 
     asyncio.run(run())
-
-
-def test_changed_defining_producer_operation_is_refused_before_human_trigger(
-    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def run() -> None:
-        async with data.rig(tmp_path, owned_status_files) as rig:
-
-            def forbidden(*_args: object, **_kwargs: object) -> None:
-                raise AssertionError("a substituted producer must never run")
-
-            before = rig.journal.tip
-            with monkeypatch.context() as patch:
-                patch.setitem(rig.producer.__dict__, "produce", forbidden)
-                reply = rig.admin.handle(data.canary_request(rig))
-                assert type(reply) is aw.AdminRefusedV2
-                assert reply.code == "CAPABILITY_UNAVAILABLE"
-                assert rig.journal.tip == before
-                assert not _human_tests(rig)
-                assert rig.runtime.budget.view(data.P).hour == 0
-                assert rig.channel.sent.empty()
-            assert "produce" not in rig.producer.__dict__
-            restored = rig.admin.handle(data.canary_request(rig))
-            assert type(restored) is aw.AdminStateV2
-            async with asyncio.timeout(2):
-                frame = await rig.channel.sent.get()
-            _dispatched(rig, frame)
-            issued = rig.owner._calls[data.P]
-            receipt = rig.runtime.receive(rig.session, data.answer(rig, frame))
-            assert receipt is not None
-            assert receipt is await issued.future
-            assert (data.P, rig.account, data.MODEL) in rig.runtime._canaries
-            assert rig.runtime.budget.view(data.P).hour == 1
-            assert rig.runtime.budget.view(data.P).in_flight == 0
-
-    asyncio.run(run())

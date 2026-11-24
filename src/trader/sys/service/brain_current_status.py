@@ -6,8 +6,6 @@ This owner has no pump/task and makes no installation/version/default selection.
 
 from __future__ import annotations
 
-from inspect import getattr_static
-from types import FunctionType, MethodType
 from typing import TYPE_CHECKING
 
 from trader.agent.brain.journal import BrainJournal
@@ -32,19 +30,6 @@ if TYPE_CHECKING:
     from trader_domain.clock import Clock
 
 
-def _definitions() -> None:
-    for owner, name, source, code in _DEFINITIONS:
-        if getattr_static(owner, name, None) is not source or source.__code__ is not code:
-            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
-
-
-def _method(owner: object, name: str, source: FunctionType) -> bool:
-    if name in vars(owner) or getattr_static(type(owner), name, None) is not source:
-        return False
-    actual = getattr(owner, name, None)
-    return type(actual) is MethodType and actual.__self__ is owner and actual.__func__ is source
-
-
 class CurrentStatusOwner:
     """Original four-owner binding, one stable attempt, no SID authority."""
 
@@ -55,7 +40,6 @@ class CurrentStatusOwner:
         contexts: AccountContextPublisher,
         producer: CoreStatusCurrentProducer,
     ) -> None:
-        _definitions()
         if (
             type(runtime) is not BrainRuntime
             or type(files) is not SettingsFile
@@ -83,7 +67,6 @@ class CurrentStatusOwner:
         return self._clock
 
     def check_binding(self) -> None:
-        _definitions()
         runtime, files, contexts, producer = self._original
         if (
             type(self) is not CurrentStatusOwner
@@ -105,17 +88,6 @@ class CurrentStatusOwner:
             or runtime._status_contexts is not contexts  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
         ):
             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
-        for owner, name, source, _code in _DEFINITIONS:
-            instance = next(
-                (
-                    actual
-                    for actual in (self, runtime, files, contexts, producer, self._journal)
-                    if type(actual) is owner
-                ),
-                None,
-            )
-            if instance is not None and not _method(instance, name, source):
-                raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
         SettingsFile.check(files)
         policy, models = SettingsFile.preview(files, files.values)
         if runtime.settings != policy or runtime._models != models:  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
@@ -238,8 +210,7 @@ class CurrentStatusOwner:
             raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED") from None
 
     def prune_retired(self) -> None:
-        """Pure ownership/definition checks only; no settings/file/Clock IO here."""
-        _definitions()
+        """Check actual resource ownership; no settings/file/Clock IO here."""
         runtime, _files, contexts, producer = self._original
         if (
             type(self) is not CurrentStatusOwner
@@ -260,63 +231,3 @@ class CurrentStatusOwner:
         BrainRuntime._revoke_all_current_statuses(self.runtime)  # noqa: SLF001 -- Original collector attempts every row before raising its actual primary.
         if self.runtime._current_status_exchanges:  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
             raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
-
-
-_DEFINITIONS = tuple(
-    (owner, name, source, source.__code__)
-    for owner, names in (
-        (
-            CurrentStatusOwner,
-            (
-                "__init__",
-                "check_binding",
-                "start",
-                "notify_startup",
-                "poll",
-                "check_intent",
-                "retire_intent",
-                "check_completed",
-                "begin_close",
-                "close",
-                "prune_retired",
-            ),
-        ),
-        (
-            BrainRuntime,
-            (
-                "bind_current_status_owner",
-                "current_status_idle",
-                "admit_current_status",
-                "runner_session",
-                "_revoke_all_current_statuses",
-                "current_status_proof_retained",
-            ),
-        ),
-        (SettingsFile, ("check", "preview")),
-        (
-            AccountContextPublisher,
-            ("publish_current_status", "check_current_status", "retire_current_status"),
-        ),
-        (
-            CoreStatusCurrentProducer,
-            (
-                "prepare_startup",
-                "revalidate_seed",
-                "bind_startup",
-                "check_startup_intent",
-                "check_completed_startup",
-                "retain_completed_startup",
-                "current_startup",
-                "revalidate_startup",
-                "_owner",
-                "_startup_selection",
-                "_observe_startup",
-                "prune_retired",
-            ),
-        ),
-        (BrainJournal, ("replay",)),
-    )
-    for name in names
-    for source in (getattr_static(owner, name),)
-    if type(source) is FunctionType
-)

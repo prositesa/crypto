@@ -18,8 +18,7 @@ from collections import deque
 from contextlib import suppress
 from dataclasses import dataclass, replace
 from enum import StrEnum
-from inspect import getattr_static
-from types import FunctionType, MappingProxyType, MethodType
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Protocol, cast
 from urllib.parse import urlsplit
 
@@ -715,7 +714,6 @@ class BrainRuntime:
             tuple[ProviderId, str], _CompletedStatus | _CurrentCompletedStatus
         ] = {}
         self._current_status_owner: CurrentStatusOwnerPort | None = None
-        self._current_status_methods: dict[str, tuple[FunctionType, object]] = {}
         self._current_status_exchanges: dict[str, _CurrentStatusExchange] = {}
         self._current_status_pending: dict[str, tuple[Session, CurrentStatusIntent]] = {}
         self._installation_owner: InstallationAdmissionOwner | None = None
@@ -932,7 +930,7 @@ class BrainRuntime:
         self._status_contexts = owner
 
     def bind_current_status_owner(self, owner: CurrentStatusOwnerPort) -> None:
-        """Sole constructor bind before tasks/sessions; capture actual bound operations."""
+        """Bind the same journal/clock owner before any tasks or sessions."""
         if (
             self._current_status_owner is not None
             or self._sessions
@@ -941,43 +939,15 @@ class BrainRuntime:
             or self._closed
         ):
             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
-        methods: dict[str, tuple[FunctionType, object]] = {}
-        for name in (
-            "check_binding",
-            "poll",
-            "check_intent",
-            "retire_intent",
-            "check_completed",
-            "prune_retired",
-        ):
-            source = getattr_static(type(owner), name, None)
-            if type(source) is not FunctionType or name in vars(owner):
-                raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
-            methods[name] = source, source.__code__
         if owner.clock is not self.clock or owner.journal is not self.journal:
             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
         owner.check_binding()
-        self._current_status_methods = methods
         self._current_status_owner = owner
 
     def _current_owner(self) -> CurrentStatusOwnerPort:
         owner = self._current_status_owner
         if owner is None:
             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
-        for name, (source, code) in self._current_status_methods.items():
-            if (
-                getattr_static(type(owner), name, None) is not source
-                or source.__code__ is not code
-                or name in vars(owner)
-            ):
-                raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
-            method = getattr(owner, name, None)
-            if (
-                type(method) is not MethodType
-                or method.__self__ is not owner
-                or method.__func__ is not source
-            ):
-                raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
         owner.check_binding()
         return owner
 
@@ -985,23 +955,6 @@ class BrainRuntime:
         owner = self._current_status_owner
         if owner is None:
             return
-        entry = self._current_status_methods.get("prune_retired")
-        if entry is None:
-            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
-        source, code = entry
-        if (
-            getattr_static(type(owner), "prune_retired", None) is not source
-            or source.__code__ is not code
-            or "prune_retired" in vars(owner)
-        ):
-            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
-        method = getattr(owner, "prune_retired", None)
-        if (
-            type(method) is not MethodType
-            or method.__self__ is not owner
-            or method.__func__ is not source
-        ):
-            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
         owner.prune_retired()
 
     def current_status_proof_retained(self, intent: CurrentStatusIntent) -> bool:

@@ -412,7 +412,9 @@ def test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_he
         events=Events(),
         clock=clock,
     )
-    journal = Journal(tmp_path / "journal", boot_id=BOOT_A, clock=clock)
+    journal_path = tmp_path / "journal"
+    journal_path.mkdir(mode=0o700)
+    journal = Journal(journal_path, boot_id=BOOT_A, clock=clock)
     listener.start(protect(journal, UnreachableVenues()))
     replacement = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
@@ -736,10 +738,10 @@ def test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel(
                     )
             worker.join(WAIT)
             assert not worker.is_alive()
+            assert_wire_data(window, fault, received, rights)
             assert not errors
             assert timeouts
             assert all(0 < value <= WAIT for value in timeouts)
-            assert_wire_data(window, fault, received, rights)
             assert os.pread(descriptor, 64, 0) == b"public request DATA"
     finally:
         os.close(descriptor)

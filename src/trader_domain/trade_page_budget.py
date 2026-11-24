@@ -41,4 +41,4 @@ def fit_trade_universe_reply(request_id: str, page: TradeUniversePage) -> wire.T
     if not best_count:
         raise wire.WireError("frame size refused")
     rows = page.rows[:best_count]
-    return _reply(request_id, replace(page, rows=rows, next_after=rows[-1].record.symbol))
+    return _reply(request_id, replace(page, rows=rows, next_after=page.next_after))

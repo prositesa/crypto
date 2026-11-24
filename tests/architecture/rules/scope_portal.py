@@ -158,3 +158,25 @@ PORTAL_DISABLE_GRANTS: tuple[Grant, ...] = tuple(
     )
     for path in ("src/trader_dash/app.py", "src/trader_dash/core.py")
 )
+
+# The raw SCOPE-STREAM tripwires admit these two rows exactly like PORTAL_HTTP_GRANTS: only the
+# original identity-owned objects at their pinned (path, rule, detail); the occurrence and AST
+# context checks live in test_tripwires.
+PINNED_PORTAL_DISABLE_STREAM: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_dash/app.py", "SCOPE-STREAM", "identifier POST"),
+    ("src/trader_dash/core.py", "SCOPE-STREAM", "identifier POST"),
+)
+
+
+def pinned_portal_disable_stream_grants(
+    table: tuple[Grant, ...] | None = None,
+) -> tuple[Grant, ...]:
+    """Only the original two identity-owned provider.disable browser-method rows."""
+    rows = PORTAL_DISABLE_GRANTS if table is None else table
+    return tuple(
+        grant
+        for grant in rows
+        if any(grant is owned for owned in PORTAL_DISABLE_GRANTS)
+        and grant.rule == "SCOPE-STREAM"
+        and (grant.path, grant.rule, grant.detail) in PINNED_PORTAL_DISABLE_STREAM
+    )

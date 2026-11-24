@@ -652,7 +652,7 @@ def _repair_foreign(*_args: object, **_kwargs: object) -> None:
         "_FSTAT",
         "_identity",
         "_finish",
-        "_close_all",
+        "_close_owned_descriptors",
         "finish-code",
         "close-code",
         "field",
@@ -900,7 +900,7 @@ def _repair_source_observer(
     native_read, native_stat, native_close = os.read, os.fstat, os.close
     retire_code = next(
         item
-        for item in assets._close_all.__code__.co_consts
+        for item in assets._close_owned_descriptors.__code__.co_consts
         if isinstance(item, CodeType) and item.co_name == "retire"
     )
     foreign_code = _repair_foreign.__code__
@@ -921,7 +921,9 @@ def _repair_source_observer(
             if mutation == "field":
                 patch.setattr(assets._Handle, "descriptor", property(_repair_foreign))
             elif mutation in {"finish-code", "close-code"}:
-                target = assets._finish if mutation == "finish-code" else assets._close_all
+                target = (
+                    assets._finish if mutation == "finish-code" else assets._close_owned_descriptors
+                )
                 patch.setattr(target, "__code__", foreign_code)
             else:
                 patch.setattr(assets, mutation, _repair_foreign)
@@ -945,7 +947,7 @@ def _repair_allocation_and_close_fault(
     read_code = assets._read_bytes.__code__
     retire_code = next(
         item
-        for item in assets._close_all.__code__.co_consts
+        for item in assets._close_owned_descriptors.__code__.co_consts
         if isinstance(item, CodeType) and item.co_name == "retire"
     )
     close_code, primary_code = (retire_code, read_code) if read_first else (open_code, open_code)
@@ -1287,10 +1289,13 @@ sys.exit(7 if sys.argv[1] == "failed" else 0)
     else:
         try:
             try:
-                stat = Path("/proc", str(observed["child"]), "stat").read_text(encoding="ascii")
-            except FileNotFoundError:
+                stat = Path("/proc", str(observed["child"]), "stat").read_text(encoding="utf-8")
+            except (FileNotFoundError, ProcessLookupError):
+                # ENOENT: /proc/<child> was already removed at open. ESRCH: the open found the
+                # entry but the original task was reaped before read(). Both mean it is gone.
                 pass
             else:
+                assert stat.isascii()
                 current_birth = int(stat.rsplit(")", 1)[1].split()[19])
                 if current_birth == observed["birth"]:
                     terminal = bool(select.select([descriptor], [], [], _RUNNER_REAP_TIMEOUT_S)[0])

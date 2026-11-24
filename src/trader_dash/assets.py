@@ -185,7 +185,7 @@ def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = No
     return descriptor
 
 
-def _close_all() -> Callable[[list[_Handle]], None]:
+def _close_owned_descriptors() -> Callable[[list[_Handle]], None]:
     """Declare this operation's native retirement before any descriptor opens."""
     native_close, native_stat = _CLOSE, _FSTAT
     descriptor_slot = cast("MemberDescriptorType", _GETATTR(_Handle, "descriptor"))
@@ -283,8 +283,8 @@ def _read(root_fd: int, spec: _Spec) -> bytes:
         and type(spec) is _Spec
         and any(spec is original for original in _SPECS)
     )
-    close_all = _close_all()
-    finish = _finish(close_all)
+    close_descriptors = _close_owned_descriptors()
+    finish = _finish(close_descriptors)
     native_stat = _FSTAT
     handles: list[_Handle] = []
     directories: list[tuple[int, str, int, tuple[int, ...]]] = []
@@ -318,7 +318,7 @@ def _read(root_fd: int, spec: _Spec) -> bytes:
         finish(handles, primary)
         raise
     else:
-        close_all(handles)
+        close_descriptors(handles)
         _ORIGINAL_ORIGIN()
         return body
 
@@ -339,8 +339,8 @@ def _anchors(handles: list[_Handle]) -> list[tuple[int, str, int, tuple[int, ...
 def _load() -> tuple[tuple[_Spec, PortalAsset, bytes], ...]:
     _ORIGINAL_ORIGIN()
     _require(condition=sys.platform == "linux")
-    close_all = _close_all()
-    finish = _finish(close_all)
+    close_descriptors = _close_owned_descriptors()
+    finish = _finish(close_descriptors)
     handles: list[_Handle] = []
     try:
         anchors = _anchors(handles)
@@ -363,7 +363,7 @@ def _load() -> tuple[tuple[_Spec, PortalAsset, bytes], ...]:
         finish(handles, primary)
         raise
     else:
-        close_all(handles)
+        close_descriptors(handles)
         _ORIGINAL_ORIGIN()
         return tuple(result)
 
@@ -513,7 +513,7 @@ _DECLARATIONS: Final = tuple(
         _identity,
         _directory_identity,
         _open,
-        _close_all,
+        _close_owned_descriptors,
         _finish,
         _file_current,
         _read_bytes,

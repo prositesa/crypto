@@ -827,3 +827,8 @@ SPEEDUP13 explicitly authorizes a12-rule core and current short HANDOFF, with ar
 ### AUTOSTART production configuration observation (Root,2026-11-24)
 
 A broad RouterOS container detail request also emitted env-current; existing lesson432 already forbids that observation shape. The production kit now uses only named getters, no-detail state census and explicit user-observed S transitions, with no unsupported status getter. User-only env/mount lists are copied by reference without printing values. Actual independent mountinfo and named executable hashes proved the six CLIs remain on the shared home and required system executables match the image. Preserve old root/layers rather than claiming a complete writable-root equality from that bounded measurement. No credentials are read or stored in evidence.
+
+
+### Portal continuation recovered later remote repairs before changing source (P6,2026-11-24)
+
+Local portal7564 was stale. Claim push5f9acdc00 refused non-fast-forward; explicit branch fetch found remote7e178df12e with all three named saved fixes already delivered:2e40fcaed0 names FD retirement without a financial bulk verb,18b6f8c15f reads /proc UTF8 then validates ASCII and treats ENOENT/ESRCH as already reaped,7e178df12e admits only the two pinned provider-disable POST grant rows with occurrence/AST controls. Preserve the refusal and ordinary-merge the real continuation; never duplicate a repair from an old HANDOFF failure list. Current-source qualification is separate from inherited implementation.

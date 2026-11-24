@@ -70,11 +70,13 @@ from tests.architecture.rules.scope_portal import (
     EARLY_PORTAL_PACKAGES,
     EARLY_PORTAL_PLANS,
     PINNED_PORTAL_DISABLE_METHODS,
+    PINNED_PORTAL_DISABLE_STREAM,
     PINNED_PORTAL_HTTP_STREAM,
     PORTAL_APP_GRANTS,
     PORTAL_CORE_GRANTS,
     PORTAL_DISABLE_GRANTS,
     PORTAL_HTTP_GRANTS,
+    pinned_portal_disable_stream_grants,
     pinned_portal_http_stream_grants,
 )
 from tests.architecture.rules.scope_sb import (
@@ -414,6 +416,7 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
         (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8"),
         (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8"),
     )
+    _assert_portal_disable_stream_occurrences(stream)
     allowed = (
         pinned_kraken_stream_grants()
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
@@ -424,6 +427,7 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
         + pinned_safe_box_page_stream_grants()
         + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
         + pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
+        + pinned_portal_disable_stream_grants()  # L12/B11: exact provider.disable method DATA
     )
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
@@ -1207,6 +1211,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     safe_box += pinned_safe_box_page_stream_grants()
     safe_box += pinned_mv_stream_grants()  # MV17/MV18: identity-pinned write-table rows
     safe_box += pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
+    safe_box += pinned_portal_disable_stream_grants()  # L12/B11: exact disable method DATA
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
@@ -5251,6 +5256,30 @@ def _assert_portal_disable_owned_table(table: tuple[Grant, ...]) -> None:
     )
 
 
+def _assert_portal_disable_stream_occurrences(findings: list[Violation]) -> None:
+    """The provider.disable browser-method POST at exactly its pinned 3 + 1 raw occurrences in its
+    four owned contexts; any other stream finding in the two portal files fails."""
+    expected = (
+        ("src/trader_dash/app.py", "SCOPE-STREAM", "identifier POST", 3),
+        ("src/trader_dash/core.py", "SCOPE-STREAM", "identifier POST", 1),
+    )
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path in {"src/trader_dash/app.py", "src/trader_dash/core.py"}
+        and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+    assert tuple(row[:3] for row in expected) == PINNED_PORTAL_DISABLE_STREAM
+    _assert_portal_disable_methods(
+        (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8"),
+        (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8"),
+    )
+
+
 def test_portal_disable_method_rows_and_all_original_raw_findings_are_closed() -> None:
     app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
     core_source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
@@ -5299,6 +5328,27 @@ def test_portal_disable_method_grants_require_owned_identity(fault: str) -> None
         rows += rows[:1]
     with pytest.raises(AssertionError):
         _assert_portal_disable_owned_table(rows)
+
+
+def test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows() -> None:
+    """The raw SCOPE-STREAM tripwires admit only the two original disable row objects."""
+    assert PINNED_PORTAL_DISABLE_STREAM == (
+        ("src/trader_dash/app.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader_dash/core.py", "SCOPE-STREAM", "identifier POST"),
+    )
+    owned = pinned_portal_disable_stream_grants()
+    assert len(owned) == 2
+    assert all(row is grant for row, grant in zip(owned, PORTAL_DISABLE_GRANTS, strict=True))
+    assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_PORTAL_DISABLE_STREAM
+    assert all(sum(row is grant for grant in ALL_GRANTS) == 1 for row in owned)
+    assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, PORTAL_DISABLE_GRANTS) == list(owned)
+    for row in owned:
+        copied = Grant(row.path, row.rule, row.detail, row.document, row.reason)
+        foreign = Grant("src/trader/other.py", row.rule, row.detail, row.document, row.reason)
+        assert copied == row
+        assert copied is not row
+        assert pinned_portal_disable_stream_grants((copied, foreign)) == ()
+        assert pinned_portal_disable_stream_grants((row,)) == (row,)
 
 
 @pytest.mark.parametrize(

@@ -537,3 +537,26 @@ def test_root_observe_projects_complete_schema_pair_through_original_artifact_pa
         "schemas": {"core.db": 4, "market.db": 5},
         "reason": "NATIVE_FACTS_OBSERVED",
     }
+
+
+def test_actual_release_declaration_includes_original_portal_module_after_core(
+    installed: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real receiver artifacts and Kernel declarations; no listener or native role claim."""
+    _activate(installed)
+    monkeypatch.setattr(image, "watchdog_poll", lambda _k, _chosen: 5)
+    declared = image.release_services(K, strict_modes_no=False)
+    assert declared is not None
+    assert tuple(spec.name for spec in declared.specs) == ("sshd", "core", "portal")
+    portal = declared.specs[2]
+    assert portal.argv == (
+        str(installed / "venv/bin/python"),
+        "-I",
+        "-B",
+        "-m",
+        "trader_dash",
+        "--bootstrap",
+        "/etc/trader/bootstrap.toml",
+    )
+    assert portal.cwd == installed
+    assert portal.supplementary_groups == (os.getgid(),)

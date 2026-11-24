@@ -1133,3 +1133,39 @@ def test_original_contract_constants_are_literal_pinned() -> None:
     assert frozenset({"claude_cli"}) == release.CLI_PROVIDERS
     assert release.CLI_INTAKE == "cli-intake"
     assert rm.MAX_NAME == 100
+
+
+def test_actual_intake_path_hands_explicit_request_to_original_root_port(
+    root: release.Directory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual private intake IO plus a declared Root-port DATA leaf, never UID/tree proof."""
+    report: dict[str, object] = {
+        "status": "CLI_TREE_INSTALLED",
+        "provider": "claude_cli",
+        "version": "2.1.292",
+        "target_root": "/data/bin/claude_cli/2.1.292",
+        "tar_sha256": "a" * 64,
+        "installed_tree_format": "brain.cli.tree.v1",
+        "installed_tree_sha256": "b" * 64,
+        "installed_tree_measured": True,
+        "activated": False,
+        "executed": False,
+    }
+    calls: list[tuple[str, str]] = []
+
+    class DeclaredRootData:
+        def __init__(self, directory: release.Directory) -> None:
+            directory.check()
+
+        def cli_install(self, provider: str, version: str) -> dict[str, object]:
+            calls.append((provider, version))
+            return {"state": "PASS", "reason": "CLI_TREE_INSTALLED", "observation": dict(report)}
+
+    monkeypatch.setattr(release, "NativeReleasePorts", DeclaredRootData)
+    with io.TextIOWrapper(io.BytesIO(PAYLOAD), encoding="utf-8") as stdin:
+        monkeypatch.setattr(sys, "stdin", stdin)
+        result = release._cli_native_result(native(root), ("cli-install", PROVIDER, VERSION))
+    assert result["state"] == "CLI_TREE_INSTALLED"
+    assert result["installed"] == report
+    assert calls == [("claude_cli", "2.1.292")]
+    assert (target(root) / "bundle.tar.gz").read_bytes() == PAYLOAD

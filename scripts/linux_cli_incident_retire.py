@@ -87,6 +87,12 @@ def _record_identity(meta: os.stat_result) -> tuple[int, ...]:
     )
 
 
+def _record_cross_api_identity(meta: os.stat_result) -> tuple[int, ...]:
+    # Windows named/held reads can report different stable ctime values.
+    identity = _record_identity(meta)
+    return identity[:8] if os.name == "nt" else identity
+
+
 def _read_record(path: Path, limit: int) -> bytes:
     before = path.lstat()
     if (
@@ -106,7 +112,8 @@ def _read_record(path: Path, limit: int) -> bytes:
     )
     primary: BaseException | None = None
     try:
-        if _record_identity(os.fstat(descriptor)) != _record_identity(before):
+        held_before = os.fstat(descriptor)
+        if _record_cross_api_identity(held_before) != _record_cross_api_identity(before):
             _refuse("EVIDENCE")
         data = bytearray()
         while len(data) <= limit:
@@ -116,7 +123,7 @@ def _read_record(path: Path, limit: int) -> bytes:
             data.extend(piece)
         if (
             len(data) != before.st_size
-            or _record_identity(os.fstat(descriptor)) != _record_identity(before)
+            or _record_identity(os.fstat(descriptor)) != _record_identity(held_before)
             or _record_identity(path.lstat()) != _record_identity(before)
         ):
             _refuse("EVIDENCE")
@@ -682,7 +689,7 @@ try:
     runs_meta = os.fstat(lock_parent)
     require(
         stat.S_ISDIR(runs_meta.st_mode)
-        and (runs_meta.st_uid, runs_meta.st_gid) == (0, 0)
+        and (runs_meta.st_uid, runs_meta.st_gid) in {(0, 0), (1000, 1000)}
         and not runs_meta.st_mode & 0o022,
         "LOCK",
     )

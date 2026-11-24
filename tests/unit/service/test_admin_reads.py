@@ -733,11 +733,11 @@ def test_schema_one_outer_deadline_refuses_late_market_result_without_reuse(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("fault", ["tamper", "sql"])
-def test_release_schema_integrity_failure_reaches_its_own_observer(
+@pytest.mark.parametrize("fault", ["order_effect_update", "sql"])
+def test_release_schema_reports_metadata_without_claiming_order_effect_integrity(
     schema_runtime: ExecutionStoreRuntime, fault: str
 ) -> None:
-    """Actual audit/effect mismatch is integrity, while a schema/SQL refusal is unavailable."""
+    """Schema metadata is distinct from the financial reader's effect-integrity proof."""
     owner = schema_runtime.core_writer
     DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
     seen: list[str] = []
@@ -748,18 +748,23 @@ def test_release_schema_integrity_failure_reaches_its_own_observer(
             owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, schemas=source, integrity=seen.append
         )
         try:
-            assert await adapter.read(_schema_command()) is not None
+            initial = await adapter.read(_schema_command())
+            assert initial is not None
             statement = (
                 'UPDATE "order" SET cum_qty=9,revision=revision+1'
-                if fault == "tamper"
+                if fault == "order_effect_update"
                 else 'DROP TABLE "order"'
             )
             await asyncio.to_thread(owner.call, lambda writer: writer.execute(statement))
             before = await asyncio.to_thread(changes, owner)
-            assert await adapter.read(_schema_command()) is None
-            assert seen == (["release.schemas"] if fault == "tamper" else [])
-            assert await adapter.read(_schema_command()) is None
-            assert seen == (["release.schemas"] if fault == "tamper" else [])
+            for _ in range(2):
+                result = await adapter.read(_schema_command())
+                if fault == "order_effect_update":
+                    assert result is not None
+                    assert result.rows == initial.rows
+                else:
+                    assert result is None
+                assert seen == []
             assert await asyncio.to_thread(changes, owner) == before
         finally:
             await source.reap()
@@ -767,13 +772,14 @@ def test_release_schema_integrity_failure_reaches_its_own_observer(
     asyncio.run(scenario())
 
 
-def test_cancelled_release_schema_observer_reports_the_exact_delayed_integrity_failure_once(
+def test_cancelled_release_schema_read_retires_original_worker_and_recaptures_fresh_metadata(
     schema_runtime: ExecutionStoreRuntime,
 ) -> None:
-    """Pause the real native read, cancel its observer, then consume its actual audit failure."""
+    """Retire the real cancelled read without reusing its completed metadata result."""
     owner = schema_runtime.core_writer
     DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
-    owner.call(lambda writer: writer.execute('UPDATE "order" SET cum_qty=9,revision=revision+1'))
+    clock = schema_runtime.clock
+    assert isinstance(clock, ManualClock)
     seen: list[str] = []
     entered, release = Event(), Event()
     reader = owner._reader
@@ -803,23 +809,21 @@ def test_cancelled_release_schema_observer_reports_the_exact_delayed_integrity_f
             pending.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await pending
-            retained = source._core_task
-            assert retained is core
+            assert source._core_task is core
             assert not core.done()
             release.set()
             async with asyncio.timeout(timeout_s()):
                 await completed.wait()
-            assert core.done()
-            assert not core.cancelled()
-            retained = source._core_task
-            assert retained is core
-            # This boundary retrieves the same completed task's real exception.
-            assert await adapter.read(_schema_command()) is None
-            assert seen == ["release.schemas"]
+            assert source._core_task is core
+            completed_fact = core.result()
+            assert completed_fact is not None
+            clock.advance_ns(1)
+            fresh = await adapter.read(_schema_command())
+            assert fresh is not None
+            assert dict(fresh.rows[0])["observed_utc_ns"] == completed_fact.observed_utc_ns + 1
+            assert seen == []
             consumed = source._core_task
             assert consumed is None
-            assert await adapter.read(_schema_command()) is None
-            assert seen == ["release.schemas"]
         finally:
             release.set()
             threading.setprofile(previous_profile)

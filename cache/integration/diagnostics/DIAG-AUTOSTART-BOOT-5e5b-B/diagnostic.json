@@ -1,0 +1,15 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-AUTOSTART-BOOT-5e5b-B",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Actual cold boot of byte-verified ARM image after the user RouterOS test3 swap; actual PID1 hook log ownership and entrypoint hash cannot be established by x86 shell mechanics",
+ "head": "5e5ba79902424b9885f4bdfae2571a20b89731ca",
+ "status_before": [],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-AUTOSTART-BOOT-5e5b-B: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/DIAG-AUTOSTART-BOOT-5e5b-B/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [],
+ "head_after": "5e5ba79902424b9885f4bdfae2571a20b89731ca"
+}

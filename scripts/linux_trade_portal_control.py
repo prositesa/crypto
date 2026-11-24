@@ -1045,7 +1045,6 @@ def _retire_graph(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One finite retire
 
 
 def _control_socketpairs() -> tuple[socket.socket, socket.socket, socket.socket, socket.socket]:
-    data = _data_module()  # Acquire the independent close primitive before any live sockets.
     peers: list[socket.socket] = []
     try:
         core, deploy_core = socket.socketpair()
@@ -1054,6 +1053,7 @@ def _control_socketpairs() -> tuple[socket.socket, socket.socket, socket.socket,
         peers.extend((portal, deploy_portal))
         return core, deploy_core, portal, deploy_portal  # noqa: TRY300 -- Transfer all four only after complete acquisition.
     except BaseException:
+        data = _data_module()  # MUTANT: deferred helper I/O can strand the first real pair.
         data.close_descriptors((), peers=tuple(peers), primary=sys.exception())
         raise
 

@@ -1,5 +1,8 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+Semantic mutation receipt pending: isolate the actual helper-acquisition lifetime regression in a never-merge source, keeping candidate ae09 and all genuine OS/FD assertions. Only official x86 diagnostic outcome can prove the actual new control bites; no donor/own-Code authentication subject and no fabricated runtime credit.
+
+
 ## 2026-11-24 - Dynamic custody types do not make a borrowed constructor general
 
 Graph final source-contract read caught an avoidable caller error before native: SI9 _role_parent is deliberately closed to /usr/local/lib,/opt,/run; DataWindow.fixed had passed / and later run passed /data. Static Any hid the mismatch. Preserve that old allowset/body and every inherited boundary. The new fixed read-only Root anchor verifies actual UID/GID/mode/type/named inode; the later data parent is a duplicate of the already captured, same-inode, activated root-safe FD. Never broaden the original constructor or fake a Root UID to make ordinary tests pass. Add three real original-path positives, two real original refusals and actual Root-FD identity/close positive; the active-data publication remains a genuine native subject. Pin/read all12 borrowed callee contracts; source-found evidence and cheap read-only Linux controls carry no native acceptance.

@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import json
-from typing import TYPE_CHECKING
+import sys
+import traceback
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_refresh as market_cases
+from trader.risk import engine as risk_engine
 from trader.risk import native_paper as native_risk
 from trader.risk.memory_store import EvaluationRequest, RecheckRequest, bound_decision_context
 from trader.store.repos.paper import _native_event_cursor_pending
@@ -106,6 +109,56 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
         return result
 
     monkeypatch.setattr(native_risk, "_entry_economic_predecessor_holds", measured)
+    monkeypatch.setattr(risk_engine, "_entry_economic_predecessor_holds", measured)
+    fault, refusal = risk_engine.RiskEngine._evaluate_fault, risk_engine.RiskEngine._recheck_refusal
+    commit, verified = risk_engine.RiskEngine._commit, risk_engine.RiskEngine._judge_verification
+
+    def show(stage: str, exc: BaseException | None) -> None:
+        print(
+            "RISK-FAULT-DIAG "
+            + json.dumps(
+                {  # noqa: T201 -- Temporary real recheck failure observation.
+                    "stage": stage,
+                    "exception": None if exc is None else type(exc).__name__,
+                    "message": None if exc is None else str(exc)[:2400],
+                    "frames": []
+                    if exc is None
+                    else [
+                        f"{row.filename}:{row.lineno}:{row.name}"
+                        for row in traceback.extract_tb(exc.__traceback__)[-6:]
+                    ],
+                }
+            )
+        )
+
+    def observed_fault(*args: Any, **kwargs: Any) -> Any:
+        show("evaluate:" + str(args[-1]), sys.exception())
+        return fault(*args, **kwargs)
+
+    def observed_refusal(*args: Any, **kwargs: Any) -> Any:
+        show("recheck-refusal:" + str(args[-1]), sys.exception())
+        return refusal(*args, **kwargs)
+
+    async def observed_commit(*args: Any, **kwargs: Any) -> Any:
+        try:
+            result = await commit(*args, **kwargs)
+        except BaseException as exc:
+            show("commit", exc)
+            raise
+        if isinstance(result, risk_engine.CashBudgetRejected):
+            show("cash-budget:" + str(result.reason), None)
+        return result
+
+    def observed_verification(*args: Any, **kwargs: Any) -> Any:
+        result = verified(*args, **kwargs)
+        if result is not None:
+            show("verification-refused", None)
+        return result
+
+    monkeypatch.setattr(risk_engine.RiskEngine, "_evaluate_fault", observed_fault)
+    monkeypatch.setattr(risk_engine.RiskEngine, "_recheck_refusal", observed_refusal)
+    monkeypatch.setattr(risk_engine.RiskEngine, "_commit", observed_commit)
+    monkeypatch.setattr(risk_engine.RiskEngine, "_judge_verification", observed_verification)
 
 
 def _assert_setting_recheck(actual: _ActualSettingChain) -> None:

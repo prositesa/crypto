@@ -75,6 +75,7 @@ from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock
 from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.init_owner import InitOwner
+from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.venues.common import ParamType
 from trader_safebox.wire import FaultPhase, GateEffect, GateOutcomeKind, NotReadyReason, Venue
 
@@ -1217,6 +1218,40 @@ class Listener:
         self._live: dict[AcceptedConnection, threading.Thread] = {}
         self._socket: socket.socket | None = None
         self._thread: threading.Thread | None = None
+        self._bound_path: tuple[int, int] | None = None
+
+    def local_health(self) -> dict[str, str | int]:
+        """Facts of this actual listening socket, never a caller ready flag."""
+        with self._lock:
+            listener = self._socket
+            if (
+                listener is None
+                or self._stopping.is_set()
+                or self._thread is None
+                or not self._thread.is_alive()
+            ):
+                raise ServerError("local listener unavailable")
+            fd_info = os.fstat(listener.fileno())
+            path_info = Path(self._address).stat(follow_symlinks=False)
+            if (
+                listener.getsockname() != self._address
+                or listener.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) != 1
+                or not stat.S_ISSOCK(fd_info.st_mode)
+                or not stat.S_ISSOCK(path_info.st_mode)
+                or path_info.st_uid != os.geteuid()
+                or (path_info.st_dev, path_info.st_ino) != self._bound_path
+            ):
+                raise ServerError("local listener identity differs")
+            return {
+                "name": self._name,
+                "path": self._address,
+                "fd_device": fd_info.st_dev,
+                "fd_inode": fd_info.st_ino,
+                "path_device": path_info.st_dev,
+                "path_inode": path_info.st_ino,
+                "uid": path_info.st_uid,
+                "mode": stat.S_IMODE(path_info.st_mode),
+            }
 
     @property
     def connection_count(self) -> int:
@@ -1229,6 +1264,9 @@ class Listener:
         if self._socket is not None:
             raise ServerError("already listening")
         self._socket = _bind(self._address, self._mode)
+        if not self._address.startswith("\0"):
+            bound = Path(self._address).stat(follow_symlinks=False)
+            self._bound_path = bound.st_dev, bound.st_ino
         self._thread = threading.Thread(
             target=self._accept_loop, name=f"sbox-accept-{self._name}", daemon=True
         )
@@ -1240,6 +1278,7 @@ class Listener:
         *,
         import_owner: ImportOwner | None = None,
         init_owner: InitOwner | None = None,
+        tls_owner: TlsInitOwner | None = None,
     ) -> None:
         """SI9 STUCK root-only ownership, never a protected gate capability.
 
@@ -1276,6 +1315,7 @@ class Listener:
                 init_owner.handle,
                 clock,
                 importer=None if import_owner is None else import_owner.handle,
+                tls_initializer=None if tls_owner is None else tls_owner.handle,
             )
         else:
             self._handler = (
@@ -1401,8 +1441,16 @@ class Listener:
         self.refusals.flush(force=True)
         if not self._address.startswith("\0"):
             path = Path(self._address)
-            if path.is_socket():
-                path.unlink()
+            try:
+                current = path.stat(follow_symlinks=False)
+            except FileNotFoundError:
+                return
+            if (
+                not stat.S_ISSOCK(current.st_mode)
+                or (current.st_dev, current.st_ino) != self._bound_path
+            ):
+                raise ServerError("local listener path replacement retained")
+            path.unlink()
 
 
 def serve_gate(pipeline: GateWrite, clock: Clock) -> ConnectionHandler:

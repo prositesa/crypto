@@ -127,6 +127,10 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "brain_runtime_policy.py",
         "brain_account_operations.py",
         "safebox_state.py",
+        "safebox_tls.py",
+        "safebox_web.py",
+        "sbox_release.py",
+        "sbox_tls_control.py",
         "release_manifest.py",
         "trader_release.py",
         "context-manifest.json",
@@ -137,6 +141,9 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "sbox-bootstrap/",
         "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
         "sbox-bootstrap/source.json",
+        "sbox-bootstrap/release.tar",
+        "sbox-bootstrap/MANIFEST.toml",
+        "sbox-bootstrap/release.json",
     }
     assert "sbox-bootstrap/*" in ignore
     wheel_copies = [
@@ -281,6 +288,52 @@ def test_image_declares_the_bench_1210_user_without_home_or_password() -> None:
     assert "--create-home --shell /usr/sbin/nologin bench" not in docker
     for uid in (*range(1201, 1207), *range(1211, 1215), *range(1221, 1227)):
         assert f"--uid {uid}" not in docker  # every other workshop uid belongs to SI14
+
+
+def test_image_retains_original_release_data_at_root_readonly_fixed_leaves() -> None:
+    docker = source("Dockerfile")
+    rows = [shlex.split(line) for line in docker.splitlines() if line.startswith("COPY ")]
+    names = {
+        "sbox-bootstrap/release.tar",
+        "sbox-bootstrap/MANIFEST.toml",
+        "sbox-bootstrap/release.json",
+    }
+    assert [row for row in rows if names & set(row)] == [
+        [
+            "COPY",
+            "--chown=0:0",
+            "--chmod=0444",
+            "sbox-bootstrap/release.tar",
+            "sbox-bootstrap/MANIFEST.toml",
+            "sbox-bootstrap/release.json",
+            "/opt/sbox-bootstrap/",
+        ]
+    ]
+    assert docker.index("sbox-bootstrap/release.tar") < docker.index("python3 -I -B -m venv")
+    for name in names:
+        assert not _dockerignore_excludes(name)
+    for name in (
+        "sbox-bootstrap/candidate.tar",
+        "sbox-bootstrap/statement.sig",
+        "sbox-bootstrap/approval.key",
+    ):
+        assert _dockerignore_excludes(name)
+
+
+def test_safebox_web_image_library_and_1012_identity_have_no_home_or_password() -> None:
+    docker = source("Dockerfile")
+    rows = [shlex.split(line) for line in docker.splitlines() if line.startswith("COPY ")]
+    assert [row for row in rows if "safebox_web.py" in row] == [
+        ["COPY", "--chmod=0644", "safebox_state.py", "safebox_web.py", "/usr/local/lib/trader-vps/"]
+    ]
+    assert "    groupadd --gid 1012 sbweb; \\" in docker
+    assert (
+        "    useradd --uid 1012 --gid 1012 --home-dir / --no-create-home"
+        " --shell /usr/sbin/nologin sbweb; \\" in docker
+    )
+    assert "    usermod --password '*' sbweb; \\" in docker
+    assert (docker.count("--uid 1012"), docker.count("--gid 1012")) == (1, 2)
+    assert not _dockerignore_excludes("safebox_web.py")
 
 
 def _workshop_branch(text: str) -> str:
@@ -643,6 +696,10 @@ def test_entrypoint_static_pins_its_subject_constants() -> None:
         "profile.sh",
         "release_manifest.py",
         "safebox_state.py",
+        "safebox_tls.py",
+        "safebox_web.py",
+        "sbox_release.py",
+        "sbox_tls_control.py",
         "sbox_health.py",
         "sshd_config",
         "supervisor.py",

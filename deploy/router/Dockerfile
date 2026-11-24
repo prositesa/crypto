@@ -100,7 +100,7 @@ RUN set -eux; \
     done
 COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/
-COPY --chmod=0644 safebox_state.py /usr/local/lib/trader-vps/
+COPY --chmod=0644 safebox_state.py safebox_tls.py safebox_web.py sbox_release.py sbox_tls_control.py /usr/local/lib/trader-vps/
 # SI9 ADV-12 first-start key owners (sbgk 1011, bench 1210) and Root's init step-0 pin publication.
 COPY --chmod=0644 adv12_keyowner.py adv12_pins.py /usr/local/lib/trader-vps/
 COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/
@@ -114,6 +114,8 @@ COPY --chmod=0444 safe-box-wheels/*.whl /opt/wheels/safebox/
 COPY --chmod=0444 safe-box-wheels/safebox.lock /opt/wheels/safebox.lock
 COPY --chmod=0444 sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
 COPY --chmod=0444 sbox-bootstrap/source.json /opt/sbox-bootstrap/source.json
+# Original frozen archive/manifest retained before installation; never rebuilt from a venv.
+COPY --chown=0:0 --chmod=0444 sbox-bootstrap/release.tar sbox-bootstrap/MANIFEST.toml sbox-bootstrap/release.json /opt/sbox-bootstrap/
 COPY --chown=0:0 --chmod=0444 core-builder-subsets.json /opt/sbox-bootstrap/core-builder-subsets.json
 RUN set -eux; \
     groupadd --gid 1010 sbox; \
@@ -122,6 +124,9 @@ RUN set -eux; \
     groupadd --gid 1011 sbgk; \
     useradd --uid 1011 --gid 1011 --home-dir / --no-create-home --shell /usr/sbin/nologin sbgk; \
     usermod --password '*' sbgk; \
+    groupadd --gid 1012 sbweb; \
+    useradd --uid 1012 --gid 1012 --home-dir / --no-create-home --shell /usr/sbin/nologin sbweb; \
+    usermod --password '*' sbweb; \
     groupadd --gid 1210 bench; \
     useradd --uid 1210 --gid 1210 --home-dir / --no-create-home --shell /usr/sbin/nologin bench; \
     usermod --password '*' bench; \

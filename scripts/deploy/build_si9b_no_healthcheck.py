@@ -50,16 +50,16 @@ PARENT_HEALTHCHECK: Final = {
 }
 READER_PINS: Final = {
     "scripts/container_checks.py": (
-        "3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0"
+        "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
     ),
     "scripts/router_test_image.py": (
         "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
     ),
     "scripts/deploy/build_image_context.py": (
-        "23f77ab6026b1a63f31762d63d04b73b1e5d89e4c991396ee6628a0b0e4275d5"
+        "6a838de13dae4e6bed71401b27d514639afe8c498bc5d33d9c233a5b86cc25bc"
     ),
     "scripts/deploy/build_sbox_bootstrap.py": (
-        "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"
+        "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
     ),
     "deploy/router/release_manifest.py": (
         "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"

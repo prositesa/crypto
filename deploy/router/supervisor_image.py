@@ -47,7 +47,7 @@ LIB: Final = Path("/usr/local/lib/trader-vps")
 ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
 ADV12_PINS: Final = LIB / "adv12_pins.py"
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "d61734851ed3dad679f34b7b9d215c7e301adaac7550e8746023a5b030ae3258"
+KERNEL_SHA: Final = "da03a2552c1423131cc5c983b9c3965e68202e2d11a859edadaac2be51b1970d"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -3506,6 +3506,27 @@ def _sbox_pair(arguments: Sequence[str]) -> int:
 def _wrapper(kind: Literal["vault", "ctl", "safebox"], arguments: Sequence[str]) -> int:
     """Run the fixed Root SBOX import/init or the activated receipt-consistent VPS wrapper."""
     if kind == "safebox":
+        if tuple(arguments) == ("tls-init",):
+            kernel = load_kernel()
+            _sbox_live_role(kernel)()
+            _sbox_program()
+            # Exec the existing wrapper process: no second key-bearing owner,
+            # credential read, subprocess or caller-provided budget/path.
+            command = (
+                "/opt/sbox-bootstrap/venv/bin/python",
+                "-I",
+                "-B",
+                str(LIB / "sbox_tls_control.py"),
+            )
+            os.execve(command[0], command, _ENV)  # noqa: S606 -- Fixed authenticated IMAGE interpreter/helper.
+        if tuple(arguments) == ("approval-key-init",):
+            kernel = load_kernel()
+            live = _sbox_live_role(kernel)
+            role = live()
+            owner = _image_module(LIB / "sbox_release.py", "_trader_sbox_release")
+            result = owner.approval_key_init(kernel, role)
+            sys.stdout.write(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
+            return 0
         if arguments and arguments[0] == "pair":
             return _sbox_pair(arguments)
         return _sbox_init(arguments)
@@ -4001,23 +4022,20 @@ def _serve_sbox() -> int:
     info = run.lstat()
     if (
         not stat.S_ISDIR(info.st_mode)
-        or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (1010, 1010, 0o700)
+        or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
+        not in {(1010, 1010, 0o700), (1010, 1012, 0o750)}
         or run.resolve(strict=True) != run
     ):
         raise ImageError("IMAGE sbox runtime refused")
     keys = k.take_root_key(3)
-    metadata = None
     try:
-        metadata = _sbox_metadata(k, mounted=mounted)
-        if metadata is None:
-            return k.run_sbox_bootstrap(keys)
-        return k.run_sbox_bootstrap(keys, metadata)
+        # The same Root/key owner stays in root-only technical setup until
+        # explicit InitOwner/TLS actions and real preflight permit a fresh start.
+        release_owner = _image_module(LIB / "sbox_release.py", "_trader_sbox_release")
+        activation = release_owner.prepare(k)
+        return k.run_sbox_bootstrap(keys, activation=activation)
     finally:
-        try:
-            keys.close()
-        finally:
-            for descriptor in metadata or ():
-                os.close(descriptor)
+        keys.close()
 
 
 def _bench_identity(k: Kernel) -> str | None:

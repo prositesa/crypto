@@ -394,6 +394,7 @@ def test_kind_of_is_exact_and_everything_else_is_none(name: Any) -> None:
 
 
 def test_per_symbol_kinds_are_the_kinds_whose_name_starts_with_a_symbol() -> None:
+    assert StreamKind.MARK_PRICE.value == "MARK_PRICE"
     assert (
         frozenset(
             {

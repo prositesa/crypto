@@ -85,6 +85,7 @@ def _cleanup(actions: tuple[Callable[[], None], ...]) -> None:
 
 
 def _public_csr() -> str:
+    assert CSR_MAX_BYTES == 4096
     descriptor = os.open(CSR, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
     try:
         before = os.fstat(descriptor)

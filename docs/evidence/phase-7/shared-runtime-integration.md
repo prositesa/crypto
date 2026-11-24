@@ -48,7 +48,7 @@ tracked `linux_gate.py` and `linux_si9_root_control.py` at2bef do not yet dispat
 with Root/P5. Normal uid1000 pytest does not supply privileged native55 evidence.
 
 The user's later dedicated-target decision assigns new P7 native jobs to
-`--target test` / `trader-test`; P5 uses test3 and P6 uses test2. Existing global
+`--target test2` / `trader-test2`; P5 uses test3 and P6 uses test. Existing global
 max2 native jobs, measured load, actual target locks and P5 first-ready PAPER
 priority remain. Historical P7 test2 receipts keep their actual recorded target;
 no past receipt is relabeled and no active frozen run is moved.

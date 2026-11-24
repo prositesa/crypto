@@ -37,7 +37,7 @@ present at that helper's fixed cache path. These are source/input readiness,
 not native execution. The existing Root/P5 courier adoption remains open; see
 the [shared-runtime record](shared-runtime-integration.md) for exact review and
 placement receipts. Per the user's dedicated-target decision, all new P7 native
-jobs use explicit `--target test`; previous test2 evidence remains unchanged.
+jobs use explicit `--target test2`; previous test2 evidence remains unchanged.
 
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|

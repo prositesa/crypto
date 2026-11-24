@@ -54,7 +54,7 @@ tool-selected delta; an unchanged input does not receive another historical proo
    Current2bef joins the actual owned Root invocation with zero new defects in
    bounded source inspection, and all five fixed-path payloads are staged.
    Original courier adoption remains the existing P5/P6 dependency. New P7
-   native jobs use the user's dedicated `--target test`, with max2 globally.
+   native jobs use the user's dedicated `--target test2`, with max2 globally.
 4. Qualify the actual install, installed-tree measurement, decider pin, activation,
    restart/recovery and real rollback through the existing release authority.
 5. Integrate the Phase6 runner/attestd/helper chain and relevant B7/B8/B9/paired early

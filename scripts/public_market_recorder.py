@@ -58,7 +58,8 @@ FLOOR_EXTRA_BYTES = 20 * 10**9
 SYMBOL_COUNT = 50
 REST_PAGE_SIZE = 500
 ID_WINDOW = 100_000
-WS_ARGS_LIMIT = 20_000
+# Bybit's documented total public-connection args limit (docs/v5/ws/connect).
+WS_ARGS_LIMIT = 21_000
 HEARTBEAT_S = 20
 STABLE_STREAM_S = 60
 CATALOGUE_ATTEMPTS = 3

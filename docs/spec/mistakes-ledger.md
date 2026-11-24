@@ -517,3 +517,8 @@ DIAG-DATA-RECOVERY-COHERENT-B at4ff062c2ba passed44 controls, including real Web
 ### AUTOSTART production configuration observation (Root,2026-11-24)
 
 A broad RouterOS container detail request also emitted env-current; existing lesson432 already forbids that observation shape. The production kit now uses only named getters, no-detail state census and explicit user-observed S transitions, with no unsupported status getter. User-only env/mount lists are copied by reference without printing values. Actual independent mountinfo and named executable hashes proved the six CLIs remain on the shared home and required system executables match the image. Preserve old root/layers rather than claiming a complete writable-root equality from that bounded measurement. No credentials are read or stored in evidence.
+
+
+### Public Bybit catalogue exceeded an invented smaller args bound (Root,2026-11-24)
+
+DIAG-PUBLIC-PROVIDERS-00bd fetched834 real Bybit USDT perpetual symbols; their serialized args length20065 exceeded the local20000 cap, so the actual live supervisor would refuse the whole Bybit stream. The official Connect documentation explicitly permits21000 characters per public connection: https://bybit-exchange.github.io/docs/v5/ws/connect#public-channel. Use that documented21000 bound, preserving the real external-input refusal above it. Do not silently replace all available symbols with a smaller subset or inflate a limit without checking its actual primary contract. The original network RED and catalogue are retained; changed-source public live observation remains required. No account keys/auth/private channel is added.

@@ -402,7 +402,7 @@ def test_inherited_read_signers_are_explicit_frozen_migration_debt() -> None:
             "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de"
         ),
         "src/trader/adapters/binance/client.py": (
-            "c70bd544547acff0b2e8ede26a485d15da1b2b725cfcce601f72331b327df147"
+            "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
         ),
     }
     for label in LEGACY_SIGNING_AST:

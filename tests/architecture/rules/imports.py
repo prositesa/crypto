@@ -144,6 +144,46 @@ def is_stdlib(module: str) -> bool:
     return top_level(module) in sys.stdlib_module_names
 
 
+def _type_checking_stub_lines(tree: ast.Module) -> set[int]:
+    """Only _typeshed imports under an unrebound typing.TYPE_CHECKING guard are static."""
+    resolver = Resolver(tree)
+    rebound = {
+        node.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)
+    }
+    rebound.update(node.arg for node in ast.walk(tree) if isinstance(node, ast.arg))
+    rebound.update(
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+    )
+    result: set[int] = set()
+    for guard in ast.walk(tree):
+        if (
+            not isinstance(guard, ast.If)
+            or resolver.qualified(guard.test) != "typing.TYPE_CHECKING"
+        ):
+            continue
+        root = guard.test
+        while isinstance(root, ast.Attribute):
+            root = root.value
+        if not isinstance(root, ast.Name) or root.id in rebound:
+            continue
+        for statement in guard.body:
+            for node in ast.walk(statement):
+                if (
+                    isinstance(node, ast.ImportFrom)
+                    and node.level == 0
+                    and node.module == "_typeshed"
+                ) or (
+                    isinstance(node, ast.Import)
+                    and all(alias.name == "_typeshed" for alias in node.names)
+                ):
+                    result.add(node.lineno)
+    return result
+
+
 def scan_process_boundary(
     tree: ast.Module,
     label: str,
@@ -153,6 +193,7 @@ def scan_process_boundary(
 ) -> list[Violation]:
     """Check one module of ``package`` against its process boundary and dependency closure."""
     imports, unanalysable = collect_imports(tree)
+    static_stubs = _type_checking_stub_lines(tree)
     findings = [
         Violation(label, line, "IMP-4", "import name is not a literal") for line in unanalysable
     ]
@@ -162,6 +203,8 @@ def scan_process_boundary(
             continue
         if top in PROJECT_PACKAGES:
             findings.extend(_project_edge(package, top, ref, label))
+            continue
+        if top == "_typeshed" and ref.line in static_stubs:
             continue
         providers = distributions.get(top)
         if not providers:

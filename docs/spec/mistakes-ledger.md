@@ -1,5 +1,10 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+## 2026-11-24 - Reconcile stale architecture oracles without waiving real producer obligations
+
+Exact4c official B progress measured stale signer whole-file debt, runtime distribution treatment of static _typeshed, UTF-8-only rejection of deliberate strictASCII, missing original1010 CA crypto rows and a listener fixture that assumed only one SSLContext despite two actual secure Source17 paths. The same job also measured real P5 import cycles and protected HYG state: those remain OPEN, not accepted. CACHEc81ea/patch2ca27 is adopted under claim79083671aa only for nine rules/tests. Historical inverse33c27ff2 proves the signer implementation and all signature/header/class/function source unchanged except the canceled defining-module method tuple. Exact risk-two inverse03b6b459 removes only canceled own-receiver/method variants, holding every other test AST. The new static guards retain project/runtime dependency checks, strict ASCII error handling, exact two capability rows, old listener negatives and six new inherited-FD negatives. AST/Ruff/format/strictMypy9 are actual static GREEN; runtime is UNRUN and SAME actual source review remains required. No product source or P5 protected file changed; _RECEIVER_QUERIES actual invocation ownership and the real Task/lease paths must not be deleted as donor registries. No new runtime authenticity fence or blanket HYG/cycle/signing permission is introduced.
+
+
 Graph ownership regression evidence: exactae09 readonly constructor6 GREEN (ZIP818ecd5c) preserves all original allowed/refused paths without Root UID mocks. The never-merge helper-order semantic mutant efdc1de was killed by a real first socketpair side effect (RED1/9dae249f, ZIP2cde3599), not an import/collection/donor authenticity failure; retain the original pass-floor finding as written. All actual terminal freezes were source/lock/nested checked, byte/CRC archived and ordinarily removed. Same-review final disposition and actual joined Source16/Kernel closure/full B+A/native remain required; no count aggregation or component-to-phase promotion.
 
 

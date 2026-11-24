@@ -1,0 +1,473 @@
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -75,6 +75,8 @@
+     PORTAL_CORE_GRANTS,
+     PORTAL_DISABLE_GRANTS,
+     PORTAL_HTTP_GRANTS,
++    PORTAL_LISTENER_GRANTS,
++    PORTAL_MARKET_HTTP_GRANTS,
+     pinned_portal_disable_stream_grants,
+     pinned_portal_http_stream_grants,
+ )
+@@ -165,6 +167,8 @@
+ ALL_GRANTS += PORTAL_CORE_GRANTS
+ ALL_GRANTS += PORTAL_DISABLE_GRANTS
+ ALL_GRANTS += PORTAL_APP_GRANTS
++ALL_GRANTS += PORTAL_LISTENER_GRANTS
++ALL_GRANTS += PORTAL_MARKET_HTTP_GRANTS
+ # L6: one separately pinned Linux file-vault credential import, no generic rule change.
+ ALL_GRANTS += LINUX_PORT_GRANTS
+ # L8: exact local Unix networking only; no signer, private stream or process grant.
+@@ -4102,6 +4106,7 @@
+         (0, "trader_dash.security", "PortalSecurity", None),
+         (0, "trader_domain", "brain_adminwire", "aw"),
+         (0, "trader_domain", "health_wire", "hw"),
++        (0, "trader_domain", "trade_display", "td"),
+         (0, "trader_domain.brain_catalog", "ProviderId", None),
+         (0, "trader_domain.brain_portal_view", "BrainPortalView", None),
+         (0, "trader_domain.brain_portal_view", "PortalRead", None),
+@@ -4117,7 +4122,8 @@
+     assert set(bindings) == expected
+     _portal_core_statements(
+         tree.body,
+-        "if TYPE_CHECKING:\n    from types import TracebackType\n    from typing import Self",
++        "if TYPE_CHECKING:\n    from types import TracebackType\n"
++        "    from typing import Self\n    from trader_domain import trade_display as td",
+     )
+     protected = {alias or name for _, _, name, alias in expected}
+     assert not any(
+@@ -4383,7 +4389,8 @@
+     disable = _portal_core_function(client, "disable")
+     health = _portal_core_function(client, "health")
+     market = _portal_core_function(_portal_core_class(tree, "_MarketChannel"), "_open")
+-    assert len(connections) == 4
++    trade = _portal_core_function(client, "_trade_exchange")
++    assert len(connections) == 5
+     assert connections == (
+         _portal_core_calls(
+             market,
+@@ -4395,6 +4402,7 @@
+         + _portal_core_calls(read, "asyncio.open_unix_connection(self._path)")
+         + _portal_core_calls(disable, "asyncio.open_unix_connection(self._path)")
+         + _portal_core_calls(health, "asyncio.open_unix_connection(self._path)")
++        + _portal_core_calls(trade, "asyncio.open_unix_connection(self._path)")
+     )
+     deadline = _portal_core_calls(read, "asyncio.timeout(_TIMEOUT_S)")[0]
+     protected = [
+@@ -4505,6 +4513,7 @@
+     _assert_portal_disable_exchange(tree, client)
+     _assert_portal_health_exchange(tree, client)
+     _assert_portal_market_context(tree)
++    _assert_portal_trade_exchange(tree, client)
+ 
+ 
+ def test_portal_core_network_grants_are_exact_live_and_context_bounded() -> None:
+@@ -4520,10 +4529,10 @@
+         ("src/trader_dash/core.py", "SCOPE-NET", "imports socket"),
+         ("src/trader_dash/core.py", "SCOPE-NET", "calls open_unix_connection"),
+     ]
+-    assert len(findings) == 5
++    assert len(findings) == 6
+     assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_CORE_GRANTS] == [
+         1,
+-        4,
++        5,
+     ]
+     assert apply_grants(findings, PORTAL_CORE_GRANTS) == []
+     assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, PORTAL_CORE_GRANTS) == []
+@@ -4716,12 +4725,15 @@
+ def compose_http_app(security: PortalSecurity, client: PortalCoreClient) -> FastAPI:
+     return _framework(_HTTP(security, client))
+ 
+-def create_app(core_path: Path) -> FastAPI:
++def create_app(
++    core_path: Path,
++    request_policy: policy.PortalRequestPolicy = policy.DEFAULT_REQUEST_POLICY
++) -> FastAPI:
+     _held(
+         condition=type(core_path) is type(Path("/"))
+         and core_path.is_absolute() and core_path.name == "core.sock"
+     )
+-    return _framework(_Runtime(core_path))
++    return _framework(_Runtime(core_path, request_policy))
+ """
+     )
+     for template in expected.body:
+@@ -4873,16 +4885,16 @@
+             '    application = object()\n    application.mount("/", owner)',
+         ),
+         "default_path": (
+-            "def create_app(core_path: Path)",
+-            'def create_app(core_path: Path = Path("/run/foreign/core.sock"))',
++            "def create_app(\n    core_path: Path,",
++            'def create_app(\n    core_path: Path = Path("/run/foreign/core.sock"),',
+         ),
+         "caller_auth_flag": (
+-            "def create_app(core_path: Path)",
+-            "def create_app(core_path: Path, *, authenticated: bool = False)",
++            "def create_app(\n    core_path: Path,",
++            "def create_app(\n    core_path: Path, authenticated: bool = False,",
+         ),
+         "caller_callback": (
+-            "def create_app(core_path: Path)",
+-            "def create_app(core_path: Path, callback: object)",
++            "def create_app(\n    core_path: Path,",
++            "def create_app(\n    core_path: Path, callback: object,",
+         ),
+         "framework_rebind": (
+             "def _framework(owner:",
+@@ -5998,9 +6010,9 @@
+             ast.dump(node) for node in expected_handlers.handlers
+         ]
+     updates = _portal_market_method(tree, "next")
+-    owned = next(node for node in updates.body if isinstance(node, ast.Try))
++    update_owned = next(node for node in updates.body if isinstance(node, ast.Try))
+     _portal_market_sequence(
+-        owned.body,
++        update_owned.body,
+         (
+             "self._current()",
+             "task = self._operation = asyncio.create_task(self._frame_read())",
+@@ -6008,7 +6020,7 @@
+             "self._current()",
+         ),
+     )
+-    payload = next(node for node in owned.body if isinstance(node, ast.If))
++    payload = next(node for node in update_owned.body if isinstance(node, ast.If))
+     _portal_market_sequence(
+         payload.body,
+         (
+@@ -6025,7 +6037,7 @@
+         ),
+     )
+     _portal_market_sequence(
+-        owned.orelse,
++        update_owned.orelse,
+         (
+             "if update is None:\n    await self.close()\n    raise StopAsyncIteration",
+             "return update",
+@@ -6322,3 +6334,324 @@
+     assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+     with pytest.raises(AssertionError):
+         _assert_portal_market_context(ast.parse(changed))
++
++
++def _assert_portal_trade_exchange(tree: ast.Module, client: ast.ClassDef) -> None:
++    """The fifth socket call serves only bounded, correlated public display families."""
++    _portal_core_calls(tree, "self._trade_exchange(frame)", 2)
++    exchange = _portal_core_function(client, "_trade_exchange")
++    _portal_core_statements(
++        exchange.body,
++        "_require(condition=not self._closed and not self._busy and "
++        "self._cleanup is None and os.geteuid() == _PORTAL_UID)",
++    )
++    _portal_core_statements(exchange.body, "endpoint = _Endpoint(self._path)")
++    deadline = _portal_core_calls(exchange, "asyncio.timeout(_TIMEOUT_S)")[0]
++    scopes = [
++        node
++        for node in ast.walk(exchange)
++        if isinstance(node, ast.AsyncWith)
++        and len(node.items) == 1
++        and node.items[0].context_expr is deadline
++    ]
++    assert len(scopes) == 1
++    body = scopes[0].body
++    critical = (
++        "endpoint.open()",
++        "reader, writer = await asyncio.open_unix_connection(self._path)",
++        "original = _peer(writer, endpoint)",
++        "writer.write(frame)",
++        "await writer.drain()",
++        "header = await reader.readexactly(FRAME_HEADER_BYTES)",
++        "body = await reader.readexactly(frame_length(header))",
++        "_require(condition=await reader.read(1) == b'')",
++    )
++    positions = [_portal_core_statements(body, statement)[0].lineno for statement in critical]
++    assert positions == sorted(positions)
++    checks = _portal_core_statements(
++        body, "_require(condition=_peer(writer, endpoint) == original)", 2
++    )
++    assert positions[4] < checks[0].lineno < positions[5]
++    assert positions[-1] < checks[1].lineno
++    outer = next(node for node in exchange.body if isinstance(node, ast.Try))
++    _portal_core_statements(outer.orelse, "await self._finish(writer, endpoint)")
++    _portal_core_statements(outer.orelse, "return header + body")
++    failure = outer.handlers[0]
++    assert isinstance(failure.type, ast.Name)
++    assert failure.type.id == "BaseException"
++    _portal_core_calls(failure, "self._finish(writer, endpoint)")
++    _portal_core_statements(outer.finalbody, "self._busy, self._operation = False, None")
++    universe = _portal_core_function(client, "trade_universe")
++    detail = _portal_core_function(client, "trade_detail")
++    for method in (universe, detail):
++        _portal_core_calls(method, "os.urandom(16).hex()")
++        _portal_core_calls(method, "self._trade_exchange(frame)")
++    _portal_core_calls(
++        universe,
++        "hw.trade_universe_request(request_id, after=after, revision=revision, limit=limit)",
++    )
++    _portal_core_calls(
++        universe,
++        "hw.trade_universe_state(await self._trade_exchange(frame), request_id, "
++        "after=after, revision=revision, limit=limit)",
++    )
++    _portal_core_calls(detail, "hw.trade_detail_request(request_id, symbol)")
++    _portal_core_calls(
++        detail, "hw.trade_detail_state(await self._trade_exchange(frame), request_id, symbol)"
++    )
++
++
++def _assert_portal_listener_context(source: str) -> None:
++    tree = ast.parse(source)
++    _portal_core_statements(tree.body, "_PORTAL_UID: Final = 1002")
++    context_calls = [
++        node
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Call)
++        and isinstance(node.func, ast.Attribute)
++        and ast.unparse(node.func) == "ssl.SSLContext"
++    ]
++    assert len(context_calls) == 1
++    listener_calls = [
++        node
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Call)
++        and isinstance(node.func, ast.Attribute)
++        and isinstance(node.func.value, ast.Name)
++        and node.func.value.id == "uvicorn"
++    ]
++    assert len(listener_calls) == 2
++    tls = _portal_core_function(tree, "_tls_context")
++    _portal_core_calls(tls, "ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)")
++    _portal_core_statements(tls.body, "context.minimum_version = ssl.TLSVersion.TLSv1_2")
++    _portal_core_statements(tls.body, "context.options |= ssl.OP_NO_COMPRESSION")
++    _portal_core_calls(tls, "_protected_file(directory / 'cert.pem', private=True)")
++    _portal_core_calls(tls, "_protected_file(directory / 'key.pem', private=True)")
++    scope = next(node for node in tls.body if isinstance(node, ast.With))
++    _portal_core_calls(
++        scope, "context.load_cert_chain(f'/proc/self/fd/{certificate}', f'/proc/self/fd/{key}')"
++    )
++    build = _portal_core_function(tree, "build_server")
++    _portal_core_statements(build.body, "context = _tls_context(settings.tls_directory)")
++    configs = _portal_core_calls(
++        build,
++        "uvicorn.Config(application, host=settings.host, port=settings.port, loop='asyncio', "
++        "http='h11', ws='none', lifespan='on', interface='asgi3', workers=1, "
++        "proxy_headers=False, forwarded_allow_ips='', access_log=False, log_config=None, "
++        "log_level='critical', server_header=False, date_header=False, limit_concurrency=16, "
++        "timeout_keep_alive=5, timeout_graceful_shutdown=20, "
++        "h11_max_incomplete_event_size=8192, ssl_context_factory=selected_context)",
++    )
++    assert len(configs) == 1
++    selected = next(
++        node
++        for node in build.body
++        if isinstance(node, ast.FunctionDef) and node.name == "selected_context"
++    )
++    _portal_core_statements(selected.body, "return context")
++    _portal_core_calls(build, "config.load()")
++    _portal_core_calls(build, "uvicorn.Server(config)")
++    main = _portal_core_function(tree, "main")
++    role = _portal_core_calls(
++        main,
++        "_require(condition=sys.platform == 'linux' and "
++        "os.getresuid() == (_PORTAL_UID,) * 3 and os.getresgid() == (_PORTAL_UID,) * 3)",
++    )[0]
++    settings = _portal_core_calls(main, "read_settings(options.bootstrap)")[0]
++    app = _portal_core_calls(main, "create_app(settings.core_path, settings.request_policy())")[0]
++    run = _portal_core_calls(main, "build_server(settings, application).run()")[0]
++    assert role.lineno < settings.lineno < app.lineno < run.lineno
++    imports = [
++        node
++        for node in ast.walk(tree)
++        if isinstance(node, ast.ImportFrom) and node.module == "starlette.types"
++    ]
++    assert len(imports) == 1
++    assert [alias.name for alias in imports[0].names] == ["ASGIApp"]
++    annotations = next(
++        node
++        for node in tree.body
++        if isinstance(node, ast.If)
++        and isinstance(node.test, ast.Name)
++        and node.test.id == "TYPE_CHECKING"
++    )
++    assert imports[0] in annotations.body
++
++
++def _assert_portal_http_market_stream(source: str) -> None:
++    tree = ast.parse(source)
++    relay = _portal_core_class(tree, "HTTPMarketStream")
++    check = _portal_core_function(relay, "_check")
++    _portal_core_calls(check, "self._current()")
++    _portal_core_calls(check, "self._security.paired_stream(self._facts, self._cookie)")
++    deliver = _portal_core_function(relay, "_deliver")
++    _portal_core_calls(deliver, "self._check()", 2)
++    guard = next(node for node in deliver.body if isinstance(node, ast.With))
++    _portal_core_calls(guard, "self._security.paired_stream(self._facts, self._cookie)")
++    _portal_core_statements(guard.body, "await send(message)")
++    watch = _portal_core_function(relay, "_watch")
++    _portal_core_calls(watch, "self._check()")
++    _portal_core_calls(watch, "asyncio.sleep(_RECHECK_S)")
++    wait = _portal_core_function(relay, "_wait")
++    _portal_core_calls(
++        wait, "asyncio.wait((operation, disconnect, watcher), return_when=asyncio.FIRST_COMPLETED)"
++    )
++    _portal_core_calls(wait, "self._check()", 2)
++    query = _portal_core_function(tree, "stream_query")
++    _portal_core_calls(query, "wire.market_channel_request(symbols, '0' * 32)")
++    ctor = _portal_core_function(relay, "__init__")
++    _portal_core_statements(
++        ctor.body, "self._client = PortalCoreClient(client._path) if details else client"
++    )
++    native = _portal_core_function(relay, "_relay")
++    _portal_core_calls(native, "self._client.subscribe(symbols, details=self._details)")
++    finish = _portal_core_function(relay, "_finish")
++    _portal_core_calls(finish, "task.cancel()")
++    _portal_core_statements(
++        finish.body, "results = await asyncio.gather(*tasks, return_exceptions=True)"
++    )
++    _portal_core_statements(
++        finish.body, "close_results = await asyncio.gather(*closers, return_exceptions=True)"
++    )
++    _portal_core_calls(finish, "self._client.close()")
++    _portal_core_calls(finish, "self._channel.close()")
++    _portal_core_statements(finish.body, "self._retired = True")
++
++
++def test_default_https_and_market_relay_grants_keep_actual_network_boundaries() -> None:
++    for path, grants, context in (
++        ("trader_dash/server.py", PORTAL_LISTENER_GRANTS, _assert_portal_listener_context),
++        (
++            "trader_dash/http_market_stream.py",
++            PORTAL_MARKET_HTTP_GRANTS,
++            _assert_portal_http_market_stream,
++        ),
++    ):
++        source = (SRC_ROOT / path).read_text(encoding="utf-8")
++        context(source)
++        context(ast.unparse(ast.parse(source)))
++        findings = [
++            item
++            for item in scan_scope_law(ast.parse(source), "src/" + path)
++            if item.rule == "SCOPE-NET"
++        ]
++        assert len(findings) == len(grants)
++        assert apply_grants(findings, grants) == []
++        assert all(sum(row is grant for grant in ALL_GRANTS) == 1 for row in grants)
++        assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, grants) == []
++
++
++@pytest.mark.parametrize("fault", ["client-tls", "old-tls", "proxy", "access-log", "path-key"])
++def test_listener_grant_refuses_same_raw_boundary_corruptions(fault: str) -> None:
++    source = (SRC_ROOT / "trader_dash/server.py").read_text(encoding="utf-8")
++    _assert_portal_listener_context(source)
++    replacements = {
++        "client-tls": ("ssl.PROTOCOL_TLS_SERVER", "ssl.PROTOCOL_TLS_CLIENT"),
++        "old-tls": ("ssl.TLSVersion.TLSv1_2", "ssl.TLSVersion.TLSv1"),
++        "proxy": ("proxy_headers=False", "proxy_headers=True"),
++        "access-log": ("access_log=False", "access_log=True"),
++        "path-key": ('f"/proc/self/fd/{key}"', '"/data/portal/tls/key.pem"'),
++    }
++    before, after = replacements[fault]
++    changed = source.replace(before, after, 1)
++    assert changed != source
++    assert [
++        (row.rule, row.detail)
++        for row in scan_scope_law(ast.parse(changed), "src/trader_dash/server.py")
++    ] == [
++        (row.rule, row.detail)
++        for row in scan_scope_law(ast.parse(source), "src/trader_dash/server.py")
++    ]
++    with pytest.raises((AssertionError, StopIteration)):
++        _assert_portal_listener_context(changed)
++
++
++@pytest.mark.parametrize("fault", ["post-send", "idle", "query-cap", "join"])
++def test_market_relay_grant_refuses_same_raw_lifetime_corruptions(fault: str) -> None:
++    source = (SRC_ROOT / "trader_dash/http_market_stream.py").read_text(encoding="utf-8")
++    _assert_portal_http_market_stream(source)
++    tree = ast.parse(source)
++    relay = _portal_core_class(tree, "HTTPMarketStream")
++    if fault == "post-send":
++        _portal_core_function(relay, "_deliver").body[-1] = ast.Pass()
++    elif fault == "idle":
++        loop = _portal_core_function(relay, "_watch").body[0]
++        assert isinstance(loop, ast.While)
++        loop.body[0] = ast.Pass()
++    elif fault == "query-cap":
++        query = _portal_core_function(tree, "stream_query")
++        query.body[-2] = ast.Pass()
++    else:
++        finish = _portal_core_function(relay, "_finish")
++        join = next(
++            node
++            for node in finish.body
++            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Await)
++        )
++        assert isinstance(join.value, ast.Await)
++        join.value = join.value.value
++    changed = ast.unparse(ast.fix_missing_locations(tree))
++    assert [
++        (row.rule, row.detail)
++        for row in scan_scope_law(ast.parse(changed), "src/trader_dash/http_market_stream.py")
++    ] == [
++        (row.rule, row.detail)
++        for row in scan_scope_law(ast.parse(source), "src/trader_dash/http_market_stream.py")
++    ]
++    with pytest.raises((AssertionError, StopIteration)):
++        _assert_portal_http_market_stream(changed)
++
++
++@pytest.mark.parametrize("fault", ["peer", "eof", "deadline", "cleanup", "nonce", "symbol", "page"])
++def test_fifth_trade_exchange_grant_refuses_same_raw_boundary_corruptions(fault: str) -> None:
++    source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
++    tree = ast.parse(source)
++    client = _portal_core_class(tree, "PortalCoreClient")
++    _assert_portal_trade_exchange(tree, client)
++    exchange = _portal_core_function(client, "_trade_exchange")
++    if fault in {"peer", "eof", "deadline"}:
++        scope = next(node for node in ast.walk(exchange) if isinstance(node, ast.AsyncWith))
++        if fault == "deadline":
++            deadline = _portal_core_calls(exchange, "asyncio.timeout(_TIMEOUT_S)")[0]
++            deadline.args[0] = ast.Constant(3600)
++        else:
++            statement = (
++                "original = _peer(writer, endpoint)"
++                if fault == "peer"
++                else "_require(condition=await reader.read(1) == b'')"
++            )
++            original = _portal_core_statements(scope.body, statement)[0]
++            scope.body[scope.body.index(original)] = ast.Pass()
++    elif fault == "cleanup":
++        outer = next(node for node in exchange.body if isinstance(node, ast.Try))
++        outer.orelse[0] = ast.Pass()
++    elif fault == "symbol":
++        method = _portal_core_function(client, "trade_detail")
++        call = _portal_core_calls(
++            method, "hw.trade_detail_state(await self._trade_exchange(frame), request_id, symbol)"
++        )[0]
++        call.args[2] = ast.Constant("BTCUSDT")
++    else:
++        method = _portal_core_function(client, "trade_universe")
++        call = _portal_core_calls(
++            method,
++            "hw.trade_universe_state(await self._trade_exchange(frame), request_id, "
++            "after=after, revision=revision, limit=limit)",
++        )[0]
++        if fault == "nonce":
++            call.args[1] = ast.Constant("fixed")
++        else:
++            next(row for row in call.keywords if row.arg == "revision").value = ast.Constant(None)
++    changed = ast.unparse(ast.fix_missing_locations(tree))
++    assert [
++        (row.rule, row.detail)
++        for row in scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
++    ] == [
++        (row.rule, row.detail)
++        for row in scan_scope_law(ast.parse(source), "src/trader_dash/core.py")
++    ]
++    changed_tree = ast.parse(changed)
++    with pytest.raises((AssertionError, StopIteration)):
++        _assert_portal_trade_exchange(
++            changed_tree, _portal_core_class(changed_tree, "PortalCoreClient")
++        )

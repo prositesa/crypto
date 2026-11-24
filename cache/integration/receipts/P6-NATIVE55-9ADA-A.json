@@ -1,0 +1,68 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P6-NATIVE55-9ADA-A",
+ "label": "P6-NATIVE55-9ADA-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P6-NATIVE55-9ADA-A",
+  "--",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_cli_install_control.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_precondition.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_retire_program.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T07:27:47Z",
+  "head": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+  "tree": "537bf60a036805be11d853130e336755b24f5a9f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "4f68699a7082489082bb77ffffb2702328ca9e0cfee37aeb4af49974920345a2"
+ },
+ "after": {
+  "utc": "2026-11-24T07:29:01Z",
+  "head": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+  "tree": "537bf60a036805be11d853130e336755b24f5a9f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2610,
+  "tracked_index_sha256": "4f68699a7082489082bb77ffffb2702328ca9e0cfee37aeb4af49974920345a2"
+ },
+ "scope": {
+  "base": "a47b74d2e35fc4abdf9883c0476e58a022c449ee",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_linux_cli_install_control.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_precondition.py",
+   "tests/unit/scaffold/test_linux_gate_retire.py",
+   "tests/unit/scaffold/test_linux_gate_retire_program.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P6-NATIVE55-9ADA-A: pytest-A: 5 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 33720
+}

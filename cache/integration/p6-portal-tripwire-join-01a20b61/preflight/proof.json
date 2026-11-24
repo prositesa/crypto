@@ -1,0 +1,41 @@
+{
+  "status": "READONLY_PREFLIGHT_RUNTIME_UNRUN",
+  "claim_head": "18a31b5fa9c1d6806541859f403e1e45808ecb55",
+  "p5_head": "2b19ceca6dfa09af7306712ca88515dc9d450ed6",
+  "before_sha256": "f66aed97088806a040bd0ad1ec513a2b93cee3a2d3b537811e0ff020e815fb06",
+  "proposal_sha256": "216b15128e91234527aa647f1a8b9bcefbeda4a4d4ad8ea8352ae414c34163f0",
+  "p5_current_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+  "p5_6b_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+  "p5_current_matches_6b": true,
+  "modified_declarations": [
+    "_assert_portal_app_factory_context",
+    "_assert_portal_core_bindings",
+    "_assert_portal_core_exchange",
+    "_assert_portal_core_network_context",
+    "_assert_portal_market_stream",
+    "test_portal_app_framework_imports_cannot_admit_a_changed_context",
+    "test_portal_core_network_grants_are_exact_live_and_context_bounded"
+  ],
+  "added_declarations": [
+    "_assert_portal_http_market_stream",
+    "_assert_portal_listener_context",
+    "_assert_portal_trade_exchange",
+    "test_default_https_and_market_relay_grants_keep_actual_network_boundaries",
+    "test_fifth_trade_exchange_grant_refuses_same_raw_boundary_corruptions",
+    "test_listener_grant_refuses_same_raw_boundary_corruptions",
+    "test_market_relay_grant_refuses_same_raw_lifetime_corruptions"
+  ],
+  "removed_declarations": [],
+  "held_declaration_count": 183,
+  "p5_to_portal_preexisting_changed_declarations": [
+    "_assert_e8_face_context",
+    "test_e17_native_channel_grant_names_exact_read_only_unix_context",
+    "test_e2_native_gate_data_import_cannot_admit_other_helpers_or_aliases",
+    "test_linux_runtime_has_exact_local_network_grants_and_no_other_capability",
+    "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it"
+  ],
+  "p5_to_portal_newly_changed_declarations": [],
+  "cancelled_donor_tests_retired": [],
+  "apply_check_exit": 0
+}

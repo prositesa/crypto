@@ -1,0 +1,52 @@
+{
+  "format": "p7.native55.router-scan-repair.v1",
+  "source": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+  "scope": "CACHE_ONLY_CANDIDATE_NOT_APPLIED",
+  "path": "tests/unit/scaffold/test_linux_gate.py",
+  "original_sha256": "7cd6d56c4460fed740e5d634386e75fc46c5e2f33135af3f8179fd7055a3ee22",
+  "candidate_sha256": "ce6ba2e9fe7620a28a3c6b7c30b428b515fc8a62b78866244b8b0f9bcf85c979",
+  "helper_sha256_observation_only": "2a73afda409d0f358779eb274e4436a23451cbf97fe360b27827e976dcf720aa",
+  "helper_contract": "Explicit tests/support/autostart_boot_trial.py native node IDs are invoked only after user RouterOS cold boot/restart, never ordinary whole-suite collection. _actual_boot asserts exact LINUX_GATE_TARGET, actual trader-test3 hostname and uid/gid1000; it supplies no pytest/router-only skip. Helper unchanged and not rerun.",
+  "pytest_contract": {
+    "source": "pyproject.toml:254-265; tests/conftest.py:68-77",
+    "testpaths": [
+      "tests"
+    ],
+    "configured_python_files": null,
+    "effective_default_patterns": [
+      "test_*.py",
+      "*_test.py"
+    ],
+    "helper_matches_ordinary_file_pattern": false,
+    "helper_router_only_names": false,
+    "helper_pytest_skip_calls": []
+  },
+  "measured_failure": {
+    "receipt": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/P6-NATIVE55-9ADA-A.stdout.txt",
+    "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/P6-NATIVE55-9ADA-A/result.json",
+    "status": "RED",
+    "test": "tests/unit/scaffold/test_linux_gate.py::test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker",
+    "cause": "Raw marker name LINUX_GATE_TARGET in an explicit uncollected helper was counted as an additional ordinary router-only source user."
+  },
+  "static_before_users": [
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/support/autostart_boot_trial.py"
+  ],
+  "static_after_users": [
+    "tests/safebox/gate/test_si5c_system.py"
+  ],
+  "static_changed_users": [
+    "tests/support/autostart_boot_trial.py"
+  ],
+  "inverse_replacement_is_byte_exact": true,
+  "allowset_and_skip_guard": "No change to scripts/linux_gate.py ROUTER_ONLY_TESTS/ALLOWED_NONWINDOWS_SKIPS/ROUTER_ONLY_REASON, marked == gate.ROUTER_ONLY_TESTS, approved users == LATENCY_FILE or exact pytest.mark.skipif constructor assertion. Full-tree scan retained for every other path; no generic support/non-test exclusion. Explicit helper branch additionally refuses collection-pattern match, ROUTER_ONLY/on_router_target names, or direct pytest skip/skipif calls.",
+  "original_guard_assertions_retained": true,
+  "operations": {
+    "actual_source_edits": false,
+    "product_tests": false,
+    "product_imports": false,
+    "helper_execution": false,
+    "native_jobs": 0
+  },
+  "validation": "AST parse and static text/AST facts only; Linux qualification belongs to P6/Root after adoption."
+}

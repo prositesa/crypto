@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\PRE-P6PORTAL-0963-B",
+ "label": "PRE-P6PORTAL-0963-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-P6PORTAL-0963-B",
+  "--",
+  "tests/architecture/test_tripwires.py",
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T07:40:19Z",
+  "head": "09636819fb1562508aa48fabac139c1ea60eb23c",
+  "tree": "3da524196d15c191492b8fad5bb46432fd8dec77",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2578,
+  "tracked_index_sha256": "22cbd6a3b8d0c9ba5aae3a1091812a4777d13a31694fc26742431be17590b749"
+ },
+ "after": null,
+ "scope": {
+  "base": "16732e66448214042d1fd4c8aad155b402985760",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture/test_tripwires.py",
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 232812
+}

@@ -1,0 +1,12 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -rP tests/unit/scaffold/test_owned_subprocess.py::test_real_two_term_reentrancy_inside_event_condition_captures_native_stack
+.                                                                        [100%]
+==================================== PASSES ====================================
+__ test_real_two_term_reentrancy_inside_event_condition_captures_native_stack __
+----------------------------- Captured stdout call -----------------------------
+REENTRANT-STACK {"trace": "Current thread 0x00007aa9a65bf380 [python] (most recent call first):\n  File \"/usr/local/lib/python3.14/threading.py\", line 314 in __enter__\n  File \"/usr/local/lib/python3.14/threading.py\", line 637 in set\n  File \"<string>\", line 8 in controlled\n  File \"<string>\", line 7 in controlled\n  File \"<string>\", line 13 in <module>\n"}
+1 passed in 0.12s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T07:23:28.721073+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62732, "steps": {"snapshot": {"exit": 0, "seconds": 65.8, "tail": "{\"files\": 2519, \"directories\": 205, \"skipped\": 0}", "files": 2519, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 6.6, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 2.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-PUBLIC-PROCESS-c9d5-A: pytest-A

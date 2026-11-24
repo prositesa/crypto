@@ -1,0 +1,35 @@
+{
+  "label": "DIAG-P6-TRADE-PRODUCER-RAW-B",
+  "base_actual_producer": "24b62388afa09b53a5e97365c949f23ea81cb160",
+  "head": "cfce279b1f99472e696e311e498ca79418123a5d",
+  "remote_ref": "origin/codex/diag-p6-trade-producer-raw-01a20b61-never-merge",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-TRADE-PRODUCER-RAW-B",
+  "original_causal_input_sha256": "5bfe0e0ff7e703080c5cf05c4effa3d62b5a57f30f7efa5d2a5e078552fca052",
+  "original_baseline": "9a599be6d5ebb8e3c171d16a8196b06a84176b40",
+  "product_source_changed_by_snapshot": false,
+  "diagnostic_only": true,
+  "before_result": "RED4 exactly UnknownEvent",
+  "before_archive_sha256": "c2d36360dfaa69710e8781771ad7a36f83d9c0d7a9e0edbe2a28dacd9e6eebdf",
+  "after_outcomes": {
+    "passed": 4
+  },
+  "pytest_seconds": 0.53,
+  "source15_pins": {
+    "src/trader/adapters/binance/market_client.py": "8d4f08611cc9b3fd0875814442f9f9c73b147e02b65d5f4da393c2c09cd1d940",
+    "src/trader/adapters/binance/market_endpoints.py": "cf75e97ff3a7df8385ccafd5e19b058d99c428bc2672ec1ac5f0e13dd4cac4fe",
+    "src/trader/adapters/binance/parse_market_rest.py": "974248aa8d2678e52bab81fde6f99c8bab8ed1814ef5217108c57abf83340878",
+    "src/trader/adapters/binance/parse_stream.py": "7451398cb482a7d438fd7ee40ffb7e486cb107fc26ce543b1564179ca6b38ff1",
+    "src/trader/adapters/binance/stream_names.py": "fa080b87cd8512a88e987105e5a64bc031bcbc6e8329ac885190f27f292acb19",
+    "src/trader/marketdata/events.py": "0d3a66175c126bb544e728dd676c45e25d97aba924869c830d9785bbcc890973",
+    "src/trader/marketdata/ingest.py": "393794cea5711619238dc7d4101fea9ef79e1bd2f1fe3fb762459bd8e38663a0",
+    "src/trader/marketdata/session.py": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303",
+    "src/trader/marketdata/subscriptions.py": "f8f17ffe8cb8e8a0ffea5e04223b7a1ee8e5166e0eee4278af0242bd1d47356f",
+    "src/trader/marketdata/supervisor.py": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4",
+    "src/trader/marketdata/trade_display.py": "1f8cccf1ee033d432d5ab379f2cdf9e2dda2c87d71a6564cb324ab745996e5b4",
+    "src/trader/marketdata/trade_display_owner.py": "edad49a2fb4db351c493a7dc223c782078881a907021fe5c14ea2ac49668124e",
+    "src/trader_domain/market_models.py": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+    "src/trader_domain/market_ports.py": "7359fe9ef1cb9607582dc991413fdd5a502b5e54d6261483514aa0e64c3aea7c",
+    "src/trader_domain/trade_display.py": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5"
+  },
+  "scope": "Same original UM/CM ticker and aggTrade inputs reach typed ingress. Not Hub/default/UI/phase acceptance."
+}

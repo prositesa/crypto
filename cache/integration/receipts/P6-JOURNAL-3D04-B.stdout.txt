@@ -1,0 +1,270 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/integration/brain/test_core_runner_loopback.py tests/unit/brain/test_account_context_cleanup.py tests/unit/brain/test_account_operation_current_rpc.py tests/unit/brain/test_account_operation_journal.py tests/unit/brain/test_admin.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_budget.py tests/unit/brain/test_canary_budget_availability.py tests/unit/brain/test_canary_context_current.py tests/unit/brain/test_canary_schedule_history.py tests/unit/brain/test_canary_verdict_journal.py tests/unit/brain/test_canary_verdict_runtime.py tests/unit/brain/test_cycle.py tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_cycle_runtime.py tests/unit/brain/test_invocation_runtime.py tests/unit/brain/test_link_server.py tests/unit/brain/test_pool_runtime.py tests/unit/brain/test_runtime.py tests/unit/brain/test_status_cancel_cleanup_lifetime.py tests/unit/service
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+..................................................ACCOUNT-SIGNOUT-PHASE-OBSERVATION {"diagnostic_only":true,"events":[{"event":"call","line":580,"phase":"settings.check"},{"event":"return","line":618,"phase":"settings.check"},{"event":"call","line":580,"phase":"settings.check"},{"event":"return","line":618,"phase":"settings.check"},{"event":"call","line":580,"phase":"settings.check"},{"event":"return","line":618,"phase":"settings.check"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"call","line":1275,"phase":"admin.handle"},{"event":"call","line":1079,"phase":"admin.action"},{"event":"call","line":580,"phase":"settings.check"},{"event":"return","line":618,"phase":"settings.check"},{"event":"call","line":910,"phase":"runtime.context_retirement"},{"event":"return","line":914,"phase":"runtime.context_retirement"},{"event":"call","line":2984,"phase":"runtime.set_state"},{"event":"return","line":3013,"phase":"runtime.set_state"},{"event":"call","line":910,"phase":"runtime.context_retirement"},{"event":"return","line":914,"phase":"runtime.context_retirement"},{"event":"return","line":1151,"phase":"admin.action"},{"event":"return","line":1279,"phase":"admin.handle"},{"event":"call","line":1275,"phase":"admin.handle"},{"event":"call","line":1079,"phase":"admin.action"},{"event":"call","line":580,"phase":"settings.check"},{"event":"return","line":618,"phase":"settings.check"},{"event":"call","line":910,"phase":"runtime.context_retirement"},{"event":"return","line":914,"phase":"runtime.context_retirement"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"call","line":2984,"phase":"runtime.set_state"},{"event":"return","line":3013,"phase":"runtime.set_state"},{"event":"call","line":910,"phase":"runtime.context_retirement"},{"event":"return","line":914,"phase":"runtime.context_retirement"},{"event":"return","line":1151,"phase":"admin.action"},{"event":"return","line":1279,"phase":"admin.handle"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"call","line":1275,"phase":"admin.handle"},{"event":"call","line":1079,"phase":"admin.action"},{"event":"call","line":580,"phase":"settings.check"},{"event":"return","line":618,"phase":"settings.check"},{"event":"call","line":580,"phase":"settings.check"},{"event":"return","line":618,"phase":"settings.check"},{"event":"call","line":680,"phase":"operation.preflight"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"call","line":1103,"phase":"context.current"},{"event":"return","line":1114,"phase":"context.current"},{"event":"return","line":699,"phase":"operation.preflight"},{"event":"call","line":910,"phase":"runtime.context_retirement"},{"event":"return","line":914,"phase":"runtime.context_retirement"},{"event":"call","line":1195,"phase":"operation.prepare"},{"event":"call","line":2135,"phase":"runtime.revoke"},{"event":"call","line":2329,"phase":"runtime.finish_signin"},{"event":"call","line":2984,"phase":"runtime.set_state"},{"event":"return","line":3013,"phase":"runtime.set_state"},{"event":"return","line":2340,"phase":"runtime.finish_signin"},{"event":"return","line":2148,"phase":"runtime.revoke"},{"event":"call","line":1103,"phase":"context.current"},{"event":"return","line":1114,"phase":"context.current"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"return","line":1384,"phase":"operation.prepare"},{"event":"call","line":1477,"phase":"operation.publish"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"call","line":224,"phase":"installation.check"},{"event":"return","line":226,"phase":"installation.check"},{"event":"call","line":1103,"phase":"context.current"},{"event":"return","line":1114,"phase":"context.current"},{"event":"return","line":1532,"phase":"operation.publish"},{"event":"call","line":910,"phase":"runtime.context_retirement"},{"event":"return","line":914,"phase":"runtime.context_retirement"},{"event":"return","line":1151,"phase":"admin.action"},{"event":"return","line":1279,"phase":"admin.handle"},{"event":"call","line":1103,"phase":"context.current"},{"event":"return","line":1114,"phase":"context.current"},{"event":"call","line":910,"phase":"runtime.context_retirement"},{"event":"return","line":914,"phase":"runtime.context_retirement"}],"fixed_code_map":{"admin.action":{"bytecode_sha256":"e19a21e917b4b23c981084d69772e17f5eb9dc833dfcdfefbbda511e807a77d2","first_line":1079},"admin.handle":{"bytecode_sha256":"f8726b150e0b402a805ae5d444f844cab224859bd14b1fea795d55485f4a2727","first_line":1275},"context.current":{"bytecode_sha256":"77d6337d5d0f0232769cd2c5deaf45da4644cbc253abdc9e3e3c74b6a87c7574","first_line":1103},"installation.check":{"bytecode_sha256":"ee2aba89334edc0edc0c668763bcc13911bced5da86ac88a0ecba9e1f9891682","first_line":224},"operation.need":{"bytecode_sha256":"986d6acebdfdb136cac5e2b53e733cb20b82391c4330dc27964bd8217c7c3d4e","first_line":70},"operation.preflight":{"bytecode_sha256":"b5621e6e4e62b7916f1a2ec599845dfb905c47221c182bb8cea6ebd0a751b561","first_line":680},"operation.prepare":{"bytecode_sha256":"38fc3c7892477b0df424d3914c872c7488ed262a89ca185fabde7fb75bd79d27","first_line":1195},"operation.publish":{"bytecode_sha256":"e05d4d64e48039d7bb1c40fe338916b19c713c74108784c7065a749e5352a654","first_line":1477},"runtime.context_retirement":{"bytecode_sha256":"f574edad9784a33720c743e84af52ae230691464de1d84db8d2f2b203d857890","first_line":910},"runtime.finish_signin":{"bytecode_sha256":"7a05d09707bd265e246a124215b213794df9ff87e76c4b0dfb4ec160c6ecc752","first_line":2329},"runtime.revoke":{"bytecode_sha256":"04d1e39ba79acd99a8b02eec8c31af6779124d1dab38527202c7821ffa90dd58","first_line":2135},"runtime.set_state":{"bytecode_sha256":"7e90b48fcc5f3a6945a1d12c6a763da890882daee50e1f11e6e4ef75ede84afa","first_line":2984},"settings.check":{"bytecode_sha256":"f64260eb15f20c6f2b48a583d697f9e5734eacca7f74ab472d2fd442009a5c08","first_line":580}},"format":"brain.account-signout.phase-observer.v1","overflow_unknown":false,"phase_accepted":false}
+...................... [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+......................................................................PREFIX16M-OBSERVATION {"EJ_construction_ns":413331744,"before_prefix":{"capacity":16777216,"device":2128,"end":563031,"format":"control.fallback.prefix.v1","head":"9a18c88ee76b561f9e285f4c52f679f260706eba3489413361160c877ef4f878","inode":101055,"seq":2048},"capacity_bytes":16777216,"captured_product_timeout_ms":500,"clock":"SystemClock","contended_snapshot_ns":179654771,"declared_historical_rows":2048,"fallback_construction_ns":103977522,"fixture_prefix_bytes":563031,"fixture_prefix_sha256":"904fb3e8cff1e82eccc922148a649a9764f7dcced071aac5a930b9a86a86b19a","format":"p5.control-prefix.read-observation.v1","guard_entry_ns":168841810,"history_loading":"PUBLIC DATA original codec batch, not per-note producer proof","machine":"x86_64","observation_error":"SinkFailureError:CONTROL_FALLBACK_HELD","owner_uid":1000,"phase_accepted":false,"prefix_read_deadline_ns":null,"python":"3.14.8","setup_wait_ms":30000,"snapshot_ns":165926365,"software_approval":false,"spare_files":1,"stop_error":"SinkFailureError:CONTROL_FALLBACK_HELD","stop_mutex_wait_ns":179526693,"stop_original_note_io_ns":731222965,"stop_total_ns":910749658,"suffix_ns":224050948,"timeout_purpose":"original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"}
+F. [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+_______ test_real_system_clock_default_16mib_prefix_and_stop_observation _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_system_clock_default0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e6b0ff39470>
+capsys = <_pytest.capture.CaptureFixture object at 0x7e6b0cc45a50>
+
+    def test_real_system_clock_default_16mib_prefix_and_stop_observation(  # noqa: PLR0915 -- One closed native measurement/cleanup record.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """Raw native observation only; no read-budget, Root/CLOCK, issuer or phase approval."""
+        registry = default_registry()
+        prealloc = registry.resolve("exec.ejournal.prealloc_mb").default.value
+        spares = registry.resolve("exec.ejournal.spare_files").default.value
+        timeout = registry.resolve("exec.journal.db_timeout_ms").default.value
+        assert type(prealloc) is int
+        assert type(spares) is int
+        assert type(timeout) is int
+        assert prealloc == 16
+        directory = tmp_path / "real-clock-prefix16-DATA"
+        directory.mkdir(mode=0o700)
+        at = SystemClock()
+        metrics: dict[str, object] = {
+            "format": "p5.control-prefix.read-observation.v1",
+            "machine": platform.machine(),
+            "python": sys.version.split()[0],
+            "owner_uid": os.geteuid(),
+            "clock": type(at).__name__,
+            "capacity_bytes": prealloc * 1024 * 1024,
+            "spare_files": spares,
+            "declared_historical_rows": 2048,
+            "captured_product_timeout_ms": timeout,
+            "timeout_purpose": (
+                "original note post-fsync deadline includes its read, excludes mutex wait; "
+                "no prefix-only read deadline"
+            ),
+            "prefix_read_deadline_ns": None,
+            "setup_wait_ms": FUNCTIONAL_JOURNAL_WAIT_MS,
+            "history_loading": "PUBLIC DATA original codec batch, not per-note producer proof",
+            "software_approval": False,
+            "phase_accepted": False,
+        }
+        row_count = 2048
+    
+        def load_public_history(owner: EmergencyJournal) -> None:
+            # Batch DATA setup avoids measuring quadratic per-note seeding work. The
+            # actual native LOG inode/length/custody is retained, and the ORIGINAL
+            # codec constructs every closed row and the original-format HEAD.
+            provisioned = ControlFallback.provision(
+                owner, RecordingAudit(), timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            )
+            provisioned.close()
+            files = ControlFiles(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            try:
+                with files._mutex, owner._mutex:
+                    info = os.fstat(files._file)
+                    head = initial(info.st_dev, info.st_ino, owner.capacity)
+                    chunks: list[bytes] = []
+                    end = 0
+                    captured = at.now_utc_ns()
+                    for index in range(row_count):
+                        row, raw = encode_note(
+                            head,
+                            "control.user_stop_trip",
+                            {"index": index, "at_utc_ns": captured},
+                            "TEST.DATA",
+                            captured,
+                        )
+                        chunks.append(raw)
+                        end += len(raw)
+                        head = {**head, "seq": row["seq"], "head": row["hash"], "end": end}
+                    data = b"".join(chunks)
+                    assert len(data) < owner.capacity
+                    assert os.pwrite(files._file, data, 0) == len(data)
+                    os.fsync(files._file)
+                    anchor = canonical_bytes(head) + b"\n"
+                    assert os.pwrite(files._anchor_fd, anchor, 0) == len(anchor)
+                    os.ftruncate(files._anchor_fd, len(anchor))
+                    os.fsync(files._anchor_fd)
+                    files.directory.file_check(LOG, files._file)
+                    files.directory.file_check(HEAD, files._anchor_fd)
+                    assert os.fstat(files._file).st_size == owner.capacity
+                    metrics["fixture_prefix_bytes"] = len(data)
+                    metrics["fixture_prefix_sha256"] = hashlib.sha256(data).hexdigest()
+            finally:
+                files.close()
+    
+        try:
+            started = at.monotonic_ns()
+            with closing(
+                EmergencyJournal(
+                    directory,
+                    "read16_DATA",
+                    at,
+                    owner_uid=os.geteuid(),
+                    prealloc_mb=prealloc,
+                    spare_files=spares,
+                )
+            ) as emergency:
+                metrics["EJ_construction_ns"] = at.monotonic_ns() - started
+                load_public_history(emergency)
+                started = at.monotonic_ns()
+                with closing(ControlFallback(emergency, timeout_ms=timeout)) as fallback:
+                    metrics["fallback_construction_ns"] = at.monotonic_ns() - started
+                    started = at.monotonic_ns()
+                    prefix = fallback.prefix_snapshot()
+                    metrics["snapshot_ns"] = at.monotonic_ns() - started
+                    assert prefix["seq"] == row_count
+                    assert prefix["capacity"] == prealloc * 1024 * 1024
+                    started = at.monotonic_ns()
+                    with fallback.prefix_guard(prefix):
+                        metrics["guard_entry_ns"] = at.monotonic_ns() - started
+                    started = at.monotonic_ns()
+                    assert fallback.prefix_suffix(prefix) == ()
+                    metrics["suffix_ns"] = at.monotonic_ns() - started
+                    metrics["before_prefix"] = dict(prefix)
+                    entered = Event()
+                    failures: list[Exception] = []
+                    original_read = ControlFiles._read
+    
+                    def observed_read(self: ControlFiles, name: str, fd: int, maximum: int) -> bytes:
+                        # No delay and no substituted bytes; signal only a real LOG
+                        # read under the original prefix owner's actual mutex.
+                        if self is fallback._files and name == LOG:
+                            entered.set()
+                        return original_read(self, name, fd, maximum)
+    
+                    monkeypatch.setattr(ControlFiles, "_read", observed_read)
+    
+                    def reader() -> None:
+                        started = at.monotonic_ns()
+                        try:
+                            assert fallback.prefix_snapshot() == prefix
+                        except Exception as error:  # noqa: BLE001 -- Preserve real read failure.
+                            failures.append(error)
+                        finally:
+                            metrics["contended_snapshot_ns"] = at.monotonic_ns() - started
+    
+                    def stop() -> None:
+                        try:
+                            assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                            beginning = at.monotonic_ns()
+                            with fallback._files._mutex:
+                                acquired = at.monotonic_ns()
+                                metrics["stop_mutex_wait_ns"] = acquired - beginning
+                                try:
+                                    fallback.note(
+                                        "control.emergency_mode",
+                                        {
+                                            "command": "STOP",
+                                            "run_id": "read16_DATA",
+                                            "lva_id": None,
+                                            "at_utc_ns": at.now_utc_ns(),
+                                        },
+                                        "TEST.DATA",
+                                    )
+                                    metrics["stop_durable_note_returned"] = True
+                                finally:
+                                    ending = at.monotonic_ns()
+                                    metrics["stop_original_note_io_ns"] = ending - acquired
+                                    metrics["stop_total_ns"] = ending - beginning
+                        except Exception as error:  # noqa: BLE001 -- Refusal is data, never permission.
+                            metrics["stop_error"] = type(error).__name__ + ":" + str(error)
+                            failures.append(error)
+    
+                    observer, stopper = Thread(target=reader), Thread(target=stop)
+                    stopper.start()
+                    observer.start()
+                    observer.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    stopper.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    assert not observer.is_alive()
+                    assert not stopper.is_alive()
+                    if failures:
+>                       raise failures[0]  # noqa: TRY301 -- Re-raise the actual owned worker failure.
+                        ^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_control_runtime.py:1032: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_control_runtime.py:1005: in stop
+    fallback.note(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.control_fallback.ControlFallback object at 0x7e6b0e0df710>
+action = 'control.emergency_mode'
+payload = {'command': 'STOP', 'run_id': 'read16_DATA', 'lva_id': None, 'at_utc_ns': 1795504323930038405}
+actor = 'TEST.DATA'
+
+    def note(self, action: str, payload: Mapping[str, object], actor: str) -> None:
+        with self._files._mutex, self.owner._mutex:
+            try:
+                started = self._files.start()
+                head, _rows = self._files.read(self._head)
+                poisoned = self._files.poison(canonical_bytes(head) + b"\n", started)
+                row, raw = encode_note(head, action, payload, actor, self.owner.clock.now_utc_ns())
+                end = cast("int", head["end"])
+                self._files.append(raw, end, started)
+                committed = {
+                    **head,
+                    "seq": row["seq"],
+                    "head": row["hash"],
+                    "end": end + len(raw),
+                }
+                self._files._anchor(canonical_bytes(committed) + b"\n", poisoned, started)
+                self._head = committed
+            except (OSError, ValueError, SinkFailureError):
+                self._files._failed = True
+>               raise SinkFailureError("CONTROL_FALLBACK_HELD") from None
+E               trader_domain.exec_journal.SinkFailureError: CONTROL_FALLBACK_HELD
+
+src/trader/sys/service/control_fallback.py:72: SinkFailureError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation
+1 failed, 3355 passed in 1046.30s (0:17:26)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T06:57:31.705835+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 500720, "steps": {"snapshot": {"exit": 0, "seconds": 26.0, "tail": "{\"files\": 2555, \"directories\": 207, \"skipped\": 0}", "files": 2555, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1049.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3355}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation", "kind": "failed", "fingerprint": "5357e4cb7a50a81cd399320ce5bf35bef1c93ea25e21a7c91f869090d516d1d1", "lines": ["E               trader_domain.exec_journal.SinkFailureError: CONTROL_FALLBACK_HELD"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation
+RED P6-JOURNAL-3D04-B: pytest-B: 2 finding(s)

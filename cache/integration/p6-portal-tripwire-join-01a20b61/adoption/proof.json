@@ -1,0 +1,36 @@
+{
+  "status": "EXACT_RELEASED_TEST_PATCH_ADOPTED_STATIC_PENDING_RUNTIME_UNRUN",
+  "claim_head": "18a31b5fa9c1d6806541859f403e1e45808ecb55",
+  "before_sha256": "f66aed97088806a040bd0ad1ec513a2b93cee3a2d3b537811e0ff020e815fb06",
+  "after_sha256": "216b15128e91234527aa647f1a8b9bcefbeda4a4d4ad8ea8352ae414c34163f0",
+  "before_git_blob": "bab0291d02f5c13b3f54019a1535cf4f8b24591e",
+  "after_git_blob": "7237931d34ccdca3b55d152a48f6526d926ac9de",
+  "inverse_git_blob": "bab0291d02f5c13b3f54019a1535cf4f8b24591e",
+  "inverse_recovered_original": true,
+  "held_declarations_byte_exact": 183,
+  "modified_declarations": [
+    "_assert_portal_app_factory_context",
+    "_assert_portal_core_bindings",
+    "_assert_portal_core_exchange",
+    "_assert_portal_core_network_context",
+    "_assert_portal_market_stream",
+    "test_portal_app_framework_imports_cannot_admit_a_changed_context",
+    "test_portal_core_network_grants_are_exact_live_and_context_bounded"
+  ],
+  "added_declarations": [
+    "_assert_portal_http_market_stream",
+    "_assert_portal_listener_context",
+    "_assert_portal_trade_exchange",
+    "test_default_https_and_market_relay_grants_keep_actual_network_boundaries",
+    "test_fifth_trade_exchange_grant_refuses_same_raw_boundary_corruptions",
+    "test_listener_grant_refuses_same_raw_boundary_corruptions",
+    "test_market_relay_grant_refuses_same_raw_lifetime_corruptions"
+  ],
+  "removed_declarations": [],
+  "scope_portal_byte_held_sha256": "415a6806171582cdbacc8424472128ed146f34d0b3bcee918b315d2056d14616",
+  "other_tracked_paths_changed": [
+    "tests/architecture/test_tripwires.py"
+  ],
+  "p5_preexisting_prefix_divergence": "Six already divergent declarations recorded in preflight/proof.json are byte-held by this delta; final ordinary source union must preserve current P5 counterparts.",
+  "runtime_runs": 0
+}

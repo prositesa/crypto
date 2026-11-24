@@ -1,0 +1,50 @@
+{
+  "format": "p7.native55-library-mode-repair.v1",
+  "source": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+  "status": "CACHE_CANDIDATE_STATIC_ONLY_NO_TESTS",
+  "measured_failure": "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_library_rows_are_exactly_the_image_library_files_with_their_copy_modes",
+  "reason": "Original actual Dockerfile COPY includes brain_cli_install.py0644; installed-role library DATA table omitted it. _role_layout writes all ROLE_LIBRARY_MODES rows from immutable source and ROLE_REQUIRED_SOURCE derives the same filenames. Exact table addition restores actual IMAGE/source-pack contract.",
+  "measured_baseline_archive": "dd9ebfff3d40f708deacb853e12aa36e819ff75d74a91c0a3a074b83f7e08fe5",
+  "old_table_count": 16,
+  "new_table_count": 17,
+  "exact_added_row": {
+    "brain_cli_install.py": "0o644"
+  },
+  "other_rows_unchanged": true,
+  "actual_docker_library_rows": [
+    "COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/",
+    "COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py /usr/local/lib/trader-vps/",
+    "COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/",
+    "COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/",
+    "COPY --chmod=0644 safebox_state.py /usr/local/lib/trader-vps/",
+    "COPY --chmod=0644 adv12_keyowner.py adv12_pins.py /usr/local/lib/trader-vps/",
+    "COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/",
+    "COPY --chmod=0644 brain_startup.py brain_runtime_policy.py brain_startup_coordinator.py /usr/local/lib/trader-vps/",
+    "COPY --chmod=0644 brain_cli_install.py /usr/local/lib/trader-vps/"
+  ],
+  "candidate_table_equals_actual_Dockerfile": true,
+  "inverse_remove_added_row_reproduces_source_bytes": true,
+  "all_existing_control_functions_classes_unchanged": true,
+  "existing_function_class_count": 108,
+  "test_change": "Existing real Dockerfile-to-table equality retained. Add explicit installer presence/mode assertion so jointly deleting it from Dockerfile+table cannot silently remove P7 library requirement. No skip/acceptance changes.",
+  "inverse_remove_test_assertion_reproduces_source_bytes": true,
+  "pin_effect": "Control whole-file byte hash changes; current courier binds actual source/root_control_source hashes dynamically. No stale literal pin for this control whole-file SHA was found in scripts/tests at exact9ada; helper SOURCE_PINS excludes the control and original source snapshots remain untouched.",
+  "files": [
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "base_sha256": "4f5f2418cf4d0f9117a7218def3612bd30dbc76b596bb26cf947b41e261d4bce",
+      "candidate_sha256": "b5d08f5ece9842f2f72d81b4b98644ed771d97712d1ad021139949ff759e1ee8",
+      "base_bytes": 173285,
+      "candidate_bytes": 173320,
+      "ast_parse": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "base_sha256": "704fb24491b27f218ab1b0e987517453d0f36f0747293f9b037af8029dbdba4a",
+      "candidate_sha256": "e9244bc65035fd30eea712e9407ed255d2b62e75081c509c74047806071b0b2c",
+      "base_bytes": 85259,
+      "candidate_bytes": 85354,
+      "ast_parse": true
+    }
+  ]
+}

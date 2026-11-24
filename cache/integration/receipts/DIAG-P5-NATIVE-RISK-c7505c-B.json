@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-NATIVE-RISK-c7505c-B",
+ "label": "DIAG-P5-NATIVE-RISK-c7505c-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--target",
+  "test3",
+  "--label",
+  "DIAG-P5-NATIVE-RISK-c7505c-B",
+  "--",
+  "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack"
+ ],
+ "before": {
+  "utc": "2026-11-24T07:21:41Z",
+  "head": "c7505c616cd535917a361e16b169b3ce31ff3f94",
+  "tree": "fb0fc6407452bc6ab7146acfb80f684745653d12",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2653,
+  "tracked_index_sha256": "f716bb988fb477f451f252c85d18801d9046dec8d2bce9fcc929b0ad9619c9a1"
+ },
+ "after": {
+  "utc": "2026-11-24T07:23:35Z",
+  "head": "c7505c616cd535917a361e16b169b3ce31ff3f94",
+  "tree": "fb0fc6407452bc6ab7146acfb80f684745653d12",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2653,
+  "tracked_index_sha256": "f716bb988fb477f451f252c85d18801d9046dec8d2bce9fcc929b0ad9619c9a1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-NATIVE-RISK-c7505c-B: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-NATIVE-RISK-c7505c-B/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 682396
+}

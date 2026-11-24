@@ -1,0 +1,48 @@
+{
+ "source": "c9d542ec54d2b37d452a74c2546fb5fb47b4190d",
+ "label": "DIAG-PUBLIC-PROCESS-c9d5-A",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\frozen\\DIAG-PUBLIC-PROCESS-c9d5-A",
+  "label": "DIAG-PUBLIC-PROCESS-c9d5-A",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "A",
+   "--label",
+   "DIAG-PUBLIC-PROCESS-c9d5-A",
+   "--",
+   "-rP",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_real_two_term_reentrancy_inside_event_condition_captures_native_stack"
+  ],
+  "before": {
+   "utc": "2026-11-24T07:23:10Z",
+   "head": "c9d542ec54d2b37d452a74c2546fb5fb47b4190d",
+   "tree": "d7f044786294191db4b7b1b0c81b67443273420d",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "7270defc5e5f29db56c557cee3d599c52de1d1126d8fd0683d6b9de059b68a8b"
+  },
+  "after": {
+   "utc": "2026-11-24T07:24:44Z",
+   "head": "c9d542ec54d2b37d452a74c2546fb5fb47b4190d",
+   "tree": "d7f044786294191db4b7b1b0c81b67443273420d",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "7270defc5e5f29db56c557cee3d599c52de1d1126d8fd0683d6b9de059b68a8b"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-PUBLIC-PROCESS-c9d5-A: pytest-A"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 221204
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+}

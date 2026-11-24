@@ -1,0 +1,11 @@
+Prepared only; no jobs, SSH, imports of product code, provider calls or RouterOS actions launched.
+
+Use run_native55.py --label <fresh-label> for plan-only. Root owns exact-head x86 B P6-NATIVE55-9ADA-B and required A. Once those official results are GREEN, add --execute --x86-b-result <official result> and --x86-a-result <official result> if the B archive full pre-gate selects A. The driver validates evidence first.
+
+One native command is fixed to router-pytest --leg B --root-control cli-installed --target test2. The receipt uses diagnostic=True because qualify CLI intentionally has no root-control qualification slot. This composes official freeze/ident, receipt/lock, archive_logs and cleanup APIs rather than adding a native runner. The allowed official RouterLink performs only bounded cat /proc/loadavg before/after; its timestamps are read-time metadata, never causal performance proof.
+
+The official9ada courier finds canonical wheels through common .git and writes actual run logs into canonical .cache/linux-gate/<label>. No wheel payload copy into the frozen tree is needed. Passing CANON to archive_logs deliberately captures those official canonical logs. The normal frozen worktree remains the argument to cleanup.
+
+Only proven terminal clean unchanged results with namespace retirement allow cleanup after byte-verified archive. Refusal, interrupt, lost delivery or uncertain cleanup preserves worktree/receipt/locks; no bypass or automatic replay. Root retains global at-most-two-native coordination; P5=test3/P6=test/P7=test2. Original runner/courier owns native target checking, process deadline, locks and namespace cleanup.
+
+Current status: PREPARED_NOT_LAUNCHED; source review0 reused; AST parse only. See command-plan.json for exact APIs, source and command.

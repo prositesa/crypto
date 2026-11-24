@@ -1,0 +1,191 @@
+{
+  "format": "phase6.schema-read-boundary-review.v1",
+  "reviewer": "Codex /root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24 07:25:53 UTC",
+  "same_integrated_review": true,
+  "status": "TEST_CONTRACT_MISMATCH_IDENTIFIED_PRODUCT_REPAIR_NOT_REQUIRED",
+  "scope": {
+    "producer_head": "eb84a7e03ad94b91bde6a96f8fd16fd2ee231694",
+    "native_caller_head": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+    "native_caller_path": "deploy/router/supervisor_image.py",
+    "native_caller_blob": "a9d66f72b9011594053f139a22bffb9ab8036af2",
+    "native_caller_sha256": "f87af5a61b432f7c9a454d398d4cf073dbef54aa4722802330553f712c289729",
+    "actions": "Read exact Git source, tests and current caller only. No product source/test edits and no test execution.",
+    "source_pins": [
+      {
+        "path": "src/trader/store/runtime.py",
+        "blob": "84690e03795bd76166d9b039e4594c4da50cb4a7",
+        "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+        "relevant_lines": [
+          433,
+          482
+        ]
+      },
+      {
+        "path": "src/trader/store/reader_thread.py",
+        "blob": "ae86056241ddb4ef172ef7190b1d8612ae63792e",
+        "sha256": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+        "relevant_lines": [
+          74,
+          147
+        ]
+      },
+      {
+        "path": "src/trader/store/audit_db.py",
+        "blob": "d4c0d7d153a34ec2a89083d14ddab811a867ef03",
+        "sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c"
+      },
+      {
+        "path": "src/trader/store/writer_thread.py",
+        "blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+        "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7",
+        "relevant_lines": [
+          188,
+          201
+        ]
+      },
+      {
+        "path": "src/trader/store/migrate.py",
+        "blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+        "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e",
+        "relevant_lines": [
+          112,
+          166
+        ]
+      },
+      {
+        "path": "src/trader/store/repos/admin.py",
+        "blob": "51286f77d4489ddc4991d60e7760641448f3f316",
+        "sha256": "81a3ba5f3b775319bfe8de286492608bf9f1e79b046c810cdf48b742310e7a63",
+        "relevant_lines": [
+          72,
+          99
+        ]
+      },
+      {
+        "path": "src/trader/store/repos/base.py",
+        "blob": "e18d01175a3bdb51d4451c327a79d2f5720dbb19",
+        "sha256": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a",
+        "relevant_lines": [
+          237,
+          287
+        ]
+      },
+      {
+        "path": "src/trader/sys/service/admin_reads.py",
+        "blob": "87ca809df4b8c21aabf4212ac8599bfd02075f2a",
+        "sha256": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9"
+      },
+      {
+        "path": "tests/unit/service/test_admin_reads.py",
+        "blob": "3e0dca19fe66b71534c0faf75718c91ea61e8afa",
+        "sha256": "fdd2b24b76f5a8984a337d85188933fb280e2eee6762fedae9bd56c92dbe5d5c"
+      }
+    ]
+  },
+  "first_actual_failure": {
+    "run": "DIAG-P6-SCHEMA-EB84-B",
+    "evidence_origin": "Root's terminal report supplied with this review task; raw receipt/log path was requested and not yet supplied at record creation. This reviewer did not execute or independently certify the run.",
+    "reported_result": {
+      "passed": 67,
+      "failed": 2,
+      "reported_findings_including_step": 3
+    },
+    "failed_cases": [
+      "test_release_schema_integrity_failure_reaches_its_own_observer[tamper]",
+      "test_cancelled_release_schema_observer_reports_the_exact_delayed_integrity_failure_once"
+    ],
+    "boundary": "Both tests mutate order.cum_qty/revision but issue release.schemas, whose admitted operation calls only observe_schema(reader,clock). No financial verifier or materialized-order effect check is called. An unchanged valid schema pair is therefore returned rather than the asserted None/AuditIntegrityError.",
+    "source_locations": {
+      "immediate_test": [
+        737,
+        767
+      ],
+      "cancelled_test": [
+        770,
+        828
+      ],
+      "core_capture": [
+        472,
+        478
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "P6-SCHEMA-EB84-TEST-BOUNDARY",
+      "priority": "P2",
+      "status": "OPEN_TEST_REPAIR",
+      "kind": "New test contract error; not a demonstrated production integrity regression",
+      "title": "Do not require a schema metadata read to verify unrelated order materialization",
+      "evidence": [
+        "SchemaFact contains database_name,version,migration_name,checksum,schema_sha256,observed_utc_ns. The schema digest hashes sqlite_schema definitions; it is not a digest of order/fill/audit business row contents.",
+        "observe_schema still checks registered migration/history/checksum, actual DDL digest, STRICT tables, foreign_key_check and a current timestamp. A valid order.cum_qty update does not change those facts.",
+        "ReaderThread._work opens the real read-only snapshot, observes its schema, offers/confirms the optional verified-prefix optimization and then invokes the supplied operation. It does not call AuditLog.verify_new or materialized effect verification automatically.",
+        "NativeAuditPrefix offer/confirm supplies a possible work-bound prefix to a later verifier. An external commit invalidates that optimization; it does not itself run the full verifier. WriterThread._observe_audit_prefix catches AuditIntegrityError, invalidates the prefix and returns no optimization proof.",
+        "AdminReadRepository.orders explicitly calls AuditLog.verify_new, then load_row. load_row compares the actual materialized effect against its audited effect hash and raises MATERIALIZED_EFFECT_CHANGED on this tamper. That financial boundary and its existing observer control remain required."
+      ],
+      "consequence": "The two new schema tests require cross-scope behavior not provided by the six-field metadata contract. Making them pass by adding financial replay/effect verification to every metadata read would introduce unrequired financial work and would conceal the fixture's false premise.",
+      "recommended_scope": "Test/documentation correction only on the unchanged eb84 production source. No new schema-source financial replay or weakening/removal of existing financial checks."
+    }
+  ],
+  "prior_review_correction": {
+    "statement": "The earlier proposal of an actual order.cum_qty tamper as a native P1/P2 causal was based on my incorrect assumption that ReaderThread automatically verifies audit/effects. That assumption is withdrawn.",
+    "source_semantics": "The existing r3 catch ordering and completed-task clearing preserve a typed AuditIntegrityError if one is actually produced, including once-only consumption. They are conditional defensive behavior, not evidence that the present metadata operation detects financial tamper.",
+    "native_risk_claim": "No present native core/market schema-read operation was identified that raises AuditIntegrityError for the tested order-data mutation. Earlier source review does not establish that causal path or a runtime integrity proof.",
+    "history": "Prior cache inputs, RED evidence and review artifacts stay immutable. This record qualifies the earlier inference rather than silently rewriting its history."
+  },
+  "actual_audit_error_origins": [
+    {
+      "path": "src/trader/store/audit_db.py:351",
+      "origin": "NativeAuditPrefix construction invokes AuditLog.verify when the actual Writer owner is opened.",
+      "boundary": "A genuine corrupt audit chain may fail startup here before SchemaReads exists; it is not an in-request release.schemas core-task failure."
+    },
+    {
+      "path": "src/trader/store/writer_thread.py:188",
+      "origin": "The optional prefix metadata observation can encounter AuditIntegrityError.",
+      "boundary": "This method catches it, invalidates the optimization and returns None; later operations that require finance still run their own verifier."
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py:436",
+      "origin": "The final schema ReadResult calls audit_db.now(clock), which explicitly raises AUDIT_CLOCK_REFUSED for an out-of-range UTC reading (audit_db.py:74-78).",
+      "boundary": "A bad final UTC sample is a genuine outer-adapter clock refusal, not order/audit tamper. It is already caught by StoreAdminReads' typed observer path and does not exercise SchemaReads' immediate/delayed core-task catches. No such fault was injected or executed in this review."
+    }
+  ],
+  "current_native_caller_contract": {
+    "locations": {
+      "schema_decoder": [
+        4358,
+        4435
+      ],
+      "physical_core_read": [
+        4438,
+        4559
+      ],
+      "paired_metadata_read": [
+        4567,
+        4577
+      ]
+    },
+    "behavior": "The current Root caller strictly decodes both full six-field schema rows, validates their names/types/hashes/timestamps and projects versions only after the same actual Core peer/birth/endpoint and one original monotonic deadline. It separately reads live.status from that same Core lifetime. It does not treat SchemaFact as an audit/effect-health attestation or as financial authority.",
+    "preserve": "Actual peer/FD/image/hash/clock/deadline validation and true unavailable/HOLD behavior remain."
+  },
+  "narrow_correct_fix_and_causal_proof": [
+    "For the immediate new test, keep the materialized order UPDATE as an explicit positive metadata/no-observer case: actual schema observations remain available, the five identity/schema fields remain unchanged, timestamps remain actual, and the read writes nothing. Keep DROP TABLE as metadata UNAVAILABLE with no integrity notification.",
+    "For the cancelled new test, exercise the actual retained ReaderThread lifetime: pause the native worker, cancel its observing coroutine, retain/join that physical work, then recapture fresh schema observations without reusing its late result. A real schema/DDL refusal can also be used, with no invented AuditIntegrityError.",
+    "Preserve test_only_an_integrity_failure_reaches_the_integrity_observer and failing-observer behavior (test_admin_reads.py:403 onward), plus all genuine DbJournal, audit-chain and materialized-effect corruption assertions. Reuse those existing financial boundary controls instead of relabeling them schema controls.",
+    "If a typed exception-propagation unit control is retained for the defensive P1/P2 branches, label it explicit boundary fault injection. It cannot be reported as a native order-tamper causal; no product verifier should be added solely to manufacture that path.",
+    "Run the narrow corrected controls on Linux against the unchanged exact eb84 production bytes, then the affected official workflow. Preserve the original67PASS/2FAIL record and prove no financial verifier/guard/test assertion was weakened. No result is predicted or labelled passing here."
+  ],
+  "limits": {
+    "green_claim": false,
+    "tests_executed": false,
+    "source_edits": false,
+    "native_jobs": 0,
+    "router_operations": false,
+    "qualification_or_phase_acceptance": false,
+    "unresolved_product_question": false,
+    "sync": "Initial required sync refused existing shared LOCK_HELD; preserved. Finish result will be reported separately."
+  }
+}
+

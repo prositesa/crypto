@@ -1,0 +1,54 @@
+{
+ "source": "8125db32cc9ecefa612e4d0c2f9f7d89d2ebcfd0",
+ "label": "DIAG-PUBLIC-PROCESS-8125-A",
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\frozen\\DIAG-PUBLIC-PROCESS-8125-A",
+  "label": "DIAG-PUBLIC-PROCESS-8125-A",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "A",
+   "--label",
+   "DIAG-PUBLIC-PROCESS-8125-A",
+   "--",
+   "-rP",
+   "tests/unit/scaffold/test_owned_subprocess.py::test_two_real_terms_during_notification_critical_section_exit_cleanly",
+   "tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers",
+   "tests/unit/scaffold/test_public_market_startup.py::test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session",
+   "tests/unit/scaffold/test_public_market_startup.py::test_late_rejected_interpreter_with_ignored_term_is_retired"
+  ],
+  "before": {
+   "utc": "2026-11-24T07:33:37Z",
+   "head": "8125db32cc9ecefa612e4d0c2f9f7d89d2ebcfd0",
+   "tree": "b19954f2911e193b33da49780a44140a6f454ec9",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "0a1de770de91d823ba103e9dbfe2bb7c1133b15d3d540a0e5552ec87a15925a5"
+  },
+  "after": {
+   "utc": "2026-11-24T07:35:12Z",
+   "head": "8125db32cc9ecefa612e4d0c2f9f7d89d2ebcfd0",
+   "tree": "b19954f2911e193b33da49780a44140a6f454ec9",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2518,
+   "tracked_index_sha256": "0a1de770de91d823ba103e9dbfe2bb7c1133b15d3d540a0e5552ec87a15925a5"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-PUBLIC-PROCESS-8125-A: pytest-A"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 88276
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-PROCESS-8125-A.zip",
+ "archive_sha256": "2f07e37e83c1d0c6811cb24addbe17ea9688c043b65c4f0225611569d951aace",
+ "frozen_removed": true
+}

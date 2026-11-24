@@ -1,0 +1,147 @@
+{
+  "delivery_head": "f8d033ff0c615e0aca48bb351b4a5e63200039eb",
+  "source_head": "8125db32cc9ecefa612e4d0c2f9f7d89d2ebcfd0",
+  "branch": "codex/public-process-owner-20261124",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-process-owner-20261124",
+  "clean_and_pushed": true,
+  "scope": "FOCUSED_DIAGNOSTIC_NOT_QUALIFYING",
+  "source_proof": [
+    {
+      "path": "tests/support/owned_subprocess.py",
+      "sha256": "b22cffa1efec92dd70eae93eee12f03e736f2363abe8f9e55dbc11e15a842c6c",
+      "qualified_and_delivery_and_worktree_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_owned_subprocess.py",
+      "sha256": "8c5aea1dd6937029a4e24d332626072277116b3bce337227ad5faf962be043df",
+      "qualified_and_delivery_and_worktree_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_startup.py",
+      "sha256": "cc2633feebb721d4de167739eadd185ae47588d9f92ecc5ec4c7a2138444e2aa",
+      "qualified_and_delivery_and_worktree_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_reconcile.py",
+      "sha256": "ece7074392717f8f462a95005d1dd9084ce71e543645abd81db7367c41e5af6d",
+      "qualified_and_delivery_and_worktree_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+      "sha256": "52feb7b8f40953f3654ff96ad0def6ed9ec0c34678b6834e10abad754a32a1c5",
+      "qualified_and_delivery_and_worktree_bytes_equal": true
+    }
+  ],
+  "runtime": {
+    "source": "8125db32cc9ecefa612e4d0c2f9f7d89d2ebcfd0",
+    "label": "DIAG-PUBLIC-PROCESS-8125-A",
+    "receipt": {
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\frozen\\DIAG-PUBLIC-PROCESS-8125-A",
+      "label": "DIAG-PUBLIC-PROCESS-8125-A",
+      "command": [
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "A",
+        "--label",
+        "DIAG-PUBLIC-PROCESS-8125-A",
+        "--",
+        "-rP",
+        "tests/unit/scaffold/test_owned_subprocess.py::test_two_real_terms_during_notification_critical_section_exit_cleanly",
+        "tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers",
+        "tests/unit/scaffold/test_public_market_startup.py::test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session",
+        "tests/unit/scaffold/test_public_market_startup.py::test_late_rejected_interpreter_with_ignored_term_is_retired"
+      ],
+      "before": {
+        "utc": "2026-11-24T07:33:37Z",
+        "head": "8125db32cc9ecefa612e4d0c2f9f7d89d2ebcfd0",
+        "tree": "b19954f2911e193b33da49780a44140a6f454ec9",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2518,
+        "tracked_index_sha256": "0a1de770de91d823ba103e9dbfe2bb7c1133b15d3d540a0e5552ec87a15925a5"
+      },
+      "after": {
+        "utc": "2026-11-24T07:35:12Z",
+        "head": "8125db32cc9ecefa612e4d0c2f9f7d89d2ebcfd0",
+        "tree": "b19954f2911e193b33da49780a44140a6f454ec9",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2518,
+        "tracked_index_sha256": "0a1de770de91d823ba103e9dbfe2bb7c1133b15d3d540a0e5552ec87a15925a5"
+      },
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "result_lines": [
+        "GREEN DIAG-PUBLIC-PROCESS-8125-A: pytest-A"
+      ],
+      "worktree_lock": "locked",
+      "child_pid": 88276
+    },
+    "terminal_proven": true,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-PROCESS-8125-A.zip",
+    "archive_sha256": "2f07e37e83c1d0c6811cb24addbe17ea9688c043b65c4f0225611569d951aace",
+    "frozen_removed": true
+  },
+  "source_contracts": [
+    "run_owned retains original args/TimeoutExpired command; POSIX exec transports UTF8 bytes without changing host locale; private tempfile captures, unreaped leader/pidfds and actual SID cleanup stay bounded.",
+    "Workers.start alone requests bounded real handoff; before exec SCM_RIGHTS transfers actual stable SID/PGID supervisor and worker native pidfds, receiver retains before ACK and cleans partial transfer on refusal/cancel.",
+    "Rejected pre-exec interpreter exact native fd may require KILL; admitted supervisor and worker retain TERM-to-bounded-KILL cleanup and all resource refusals.",
+    "Actual shared scalar signal notification acquires no mutex; PEER OS wakeup pipe preserves readiness and shutdown event/retry/exit assertions; real nested two-TERM critical regression exits cleanly."
+  ],
+  "causal_proof": {
+    "source": "c9d542ec54",
+    "label": "DIAG-PUBLIC-PROCESS-c9d5-A",
+    "passed": 1,
+    "seconds": 0.12,
+    "archive_sha256": "ee22768fd8de693f13592e7bd7157586ed345809c108b02093890324f3dc1a93",
+    "observed": "raw native USR1 stack: threading.Condition.__enter__314 -> Event.set637 -> two nested controlled frames, actual child alive/deadlocked before owned KILL"
+  },
+  "static": {
+    "ruff_format_and_check_all5": "final-static-ruff.txt",
+    "mypy_strict_all5": "final-static-mypy.txt",
+    "commands_and_source_hashes": "final-static.json",
+    "shared_actual_affected_pg": "final-cheap-pg.json",
+    "raw_pg_stdout": "final-cheap-pg-stdout.txt",
+    "raw_pg_stderr": "final-cheap-pg-stderr.txt"
+  },
+  "preserved_prior_evidence": [
+    {
+      "label": "DIAG-PUBLIC-PROCESS-0c97-A",
+      "result": "30 PASS/1 retry teardown ERROR; Unicode/ENC/partial refusal/cancel PASS",
+      "archive_sha256": "3851906d2476a2f8a675b60e255efbcd622b3142068ebcc003aecf566fce5e0b"
+    },
+    {
+      "label": "DIAG-PUBLIC-PROCESS-8937-A",
+      "result": "4 PASS/1 retry teardown ERROR",
+      "archive_sha256": "fb383949ded9e6da80ccafde331712b6c0f40e9e71465ba4f3a6c4b0bc11ea07"
+    },
+    {
+      "label": "DIAG-PUBLIC-PROCESS-5439-A",
+      "result": "1 bounded PASS, no fix inferred",
+      "archive_sha256": "d1dfa984eab32aceff5cbb75ab3f79a483577cdbab7176770f0551097f66a4b0"
+    },
+    {
+      "label": "DIAG-PUBLIC-PROCESS-6c87-A",
+      "result": "5 PASS bodies/2 teardown ERROR; workers catch TERM, not ignored",
+      "archive_sha256": "6bab81969629f734f1e12f028e5e81194a4d84a9436e2003cb75cd5f7e733bc3"
+    },
+    {
+      "label": "DIAG-PUBLIC-PROCESS-d3d9-A",
+      "result": "5 PASS bodies/1 teardown ERROR; trace pruned by reporter, no stack cause claimed",
+      "archive_sha256": "664b69b42ab07171024f60c2d0245b65de11f00240576c61a348c8a2da5e862f"
+    }
+  ],
+  "release": "All leased test/helper paths released to Root; worktree retained solely for ordinary integration and later verified owned cleanup; frozen diagnostic removed.",
+  "unrun_required": "Root coherent whole pre-gate, full B/required A, integrated review and native acceptance. No production source edits, native/prod/provider jobs, deadline increase or guard exemption.",
+  "next_step": "Root ordinary merge f8d033ff0c then integrated review/whole qualifying workflow. Preserve original RED evidence and handle inventory/seed separately.",
+  "end_sync": {
+    "action": "normal end sync; no lock override",
+    "exit": 1,
+    "stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "stderr": ""
+  }
+}

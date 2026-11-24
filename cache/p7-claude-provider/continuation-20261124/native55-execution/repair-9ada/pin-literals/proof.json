@@ -1,0 +1,284 @@
+{
+  "format": "native55-measured-four-pin-repair.v1",
+  "source": "9ada5008ac5024f96bc3654c92333e44ee00a881",
+  "preceding_source": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+  "status": "CACHE_CANDIDATE_ONLY_NOT_APPLIED_OR_TESTED",
+  "measured_failure": {
+    "label": "P6-NATIVE55-9ADA-A",
+    "status": "RED",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive_sha256": "dd9ebfff3d40f708deacb853e12aa36e819ff75d74a91c0a3a074b83f7e08fe5",
+    "frozen_removed": true
+  },
+  "files": [
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\pin-literals\\candidate\\tests\\unit\\scaffold\\test_linux_gate_precondition.py",
+      "before_sha256": "dcbb3d9ecddeb9a2a6d2ad190df3e123748245311ce76bee3133e5214da8acef",
+      "candidate_sha256": "a4fa0cff350521963e6b0a4f2dbb0356b916b9b3d20b80a98bc838d7e6cf2697",
+      "inverse_bytes_equal": true,
+      "ast_parse_only": true,
+      "changed_literals": 1
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\repair-9ada\\pin-literals\\candidate\\tests\\unit\\scaffold\\test_linux_gate_retire.py",
+      "before_sha256": "59c12ba249bd2149ac91e0659a514458b1de000da221d9f9b19d25f2174f09c4",
+      "candidate_sha256": "d97903825c56d98def9f1fbcd8d1918a9be23f32bbcf7a4c06626e5b8268dad1",
+      "inverse_bytes_equal": true,
+      "ast_parse_only": true,
+      "changed_literals": 3
+    }
+  ],
+  "literal_changes": [
+    {
+      "name": "router_main",
+      "before": "29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460",
+      "after": "13c08299da87c448a4ddf65b4971ef3fec6262d563db6759e475476b656c01e6"
+    },
+    {
+      "name": "_RootRoleFence",
+      "before": "82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc",
+      "after": "9dd0c611e88f7fe46c2cf2d5e576e4b57dcdee704813339a15cbb35eec06ecba"
+    },
+    {
+      "name": "_router_role_run",
+      "before": "1b78661324dbe59a2c3090fe5335bf1adddff364caf85651429538d14dcc2feb",
+      "after": "1e0c8d35d76ecacdf9c478edf9c07bf09b1a11d1ae38b938edf23bf1b181bb1e"
+    },
+    {
+      "name": "router_role_inner_main",
+      "before": "2bf0c9b31005e679282c8d2dbd5679cd7d13e27b49750ec089178f7dd4d406da",
+      "after": "316027fa59b12f4df81ab342f3228a0dd4a623c64ad35d4546c51fc91daeb01d"
+    }
+  ],
+  "literal_rows": [
+    {
+      "group": "precondition",
+      "name": "_router_run",
+      "test_old": "4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4",
+      "source_current": "4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4",
+      "literal_changed": false
+    },
+    {
+      "group": "precondition",
+      "name": "router_main",
+      "test_old": "29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460",
+      "source_current": "13c08299da87c448a4ddf65b4971ef3fec6262d563db6759e475476b656c01e6",
+      "literal_changed": true
+    },
+    {
+      "group": "precondition",
+      "name": "target_command",
+      "test_old": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
+      "source_current": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
+      "literal_changed": false
+    },
+    {
+      "group": "precondition",
+      "name": "target_answer_problems",
+      "test_old": "4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c",
+      "source_current": "4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c",
+      "literal_changed": false
+    },
+    {
+      "group": "precondition",
+      "name": "check_target",
+      "test_old": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
+      "source_current": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_ROOT_NATIVE_NAMESPACE_SOURCE",
+      "test_old": "691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5",
+      "source_current": "691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_ROOT_ROLE_MKRUN",
+      "test_old": "aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632",
+      "source_current": "aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_ROOT_ROLE_START",
+      "test_old": "855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3",
+      "source_current": "855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_ROOT_ROLE_CLEAN",
+      "test_old": "88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d",
+      "source_current": "88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "root_role_clean_command",
+      "test_old": "6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae",
+      "source_current": "6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "root_role_start_command",
+      "test_old": "f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1",
+      "source_current": "f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "root_role_mkrun_command",
+      "test_old": "539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b",
+      "source_current": "539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_root_role_host_cleanup",
+      "test_old": "191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5",
+      "source_current": "191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_root_role_fetch",
+      "test_old": "d253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430",
+      "source_current": "d253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_router_role_run",
+      "test_old": "1b78661324dbe59a2c3090fe5335bf1adddff364caf85651429538d14dcc2feb",
+      "source_current": "1e0c8d35d76ecacdf9c478edf9c07bf09b1a11d1ae38b938edf23bf1b181bb1e",
+      "literal_changed": true
+    },
+    {
+      "group": "retire",
+      "name": "router_role_inner_main",
+      "test_old": "2bf0c9b31005e679282c8d2dbd5679cd7d13e27b49750ec089178f7dd4d406da",
+      "source_current": "316027fa59b12f4df81ab342f3228a0dd4a623c64ad35d4546c51fc91daeb01d",
+      "literal_changed": true
+    },
+    {
+      "group": "retire",
+      "name": "_root_role_remove_marker",
+      "test_old": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
+      "source_current": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_root_role_uncertain",
+      "test_old": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
+      "source_current": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_root_role_release",
+      "test_old": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",
+      "source_current": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_root_role_namespace_census",
+      "test_old": "63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab",
+      "source_current": "63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_root_role_capture_namespace",
+      "test_old": "18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752",
+      "source_current": "18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_root_role_inner_retire",
+      "test_old": "a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13",
+      "source_current": "a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "_RootRoleFence",
+      "test_old": "82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc",
+      "source_current": "9dd0c611e88f7fe46c2cf2d5e576e4b57dcdee704813339a15cbb35eec06ecba",
+      "literal_changed": true
+    },
+    {
+      "group": "retire",
+      "name": "_RootRoleScope",
+      "test_old": "f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1",
+      "source_current": "f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "RouterLock",
+      "test_old": "27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9",
+      "source_current": "27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "ROUTER_SIDE",
+      "test_old": "63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc",
+      "source_current": "63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "validate_root_role_run",
+      "test_old": "37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f",
+      "source_current": "37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f",
+      "literal_changed": false
+    },
+    {
+      "group": "retire",
+      "name": "check_target",
+      "test_old": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
+      "source_current": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
+      "literal_changed": false
+    }
+  ],
+  "precondition_other_rows_held": 4,
+  "retire_other_rows_held": 20,
+  "all_other_test_bytes_held_by_inverse": true,
+  "source_changes": false,
+  "product_imports_or_tests": false,
+  "cleanup_control_notes": "CLEAN_SHA256, executed _ROOT_ROLE_CLEAN bytes, all retirement tests and actual cleanup checks are untouched. Only four expected hashes of already reviewed committed source move.",
+  "source_inverse_proofs": {
+    "router_main": {
+      "remove_exact_cli_dispatch_line_to_2bef": true,
+      "current_sha256": "13c08299da87c448a4ddf65b4971ef3fec6262d563db6759e475476b656c01e6",
+      "preceding_sha256": "3f35c11b97d7734db810ea19a6fcef517f1bd79004212cdc2feeae9358d8cbec",
+      "older_literal_origin_ref": "99fe48ecc9de",
+      "older_literal_origin_sha256": "29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460",
+      "inherited_summary_delta": "job floor -> selections and floors; inverse reproduces old29b literal exactly"
+    },
+    "_router_role_run": {
+      "remove_exact_cli_dispatch_line_to_2bef": true
+    },
+    "router_role_inner_main": {
+      "remove_exact_closed_case_addition_plus_cli_pin_row_and_noqa_to_2bef": true
+    },
+    "_RootRoleFence": {
+      "remove_exact_cli_param/prove_removed/cli-specific_prefix_choice_and_noqa_to_2bef": true
+    }
+  },
+  "source_diffs": {
+    "router_main": "--- 2bef18ef11b2:router_main\n+++ 9ada5008ac50:router_main\n@@ -3,6 +3,7 @@\n     if job.root_control in {\n         \"sbox-installed-role\",\n         \"sbox-installed-metadata\",\n+        \"cli-installed\",\n         \"sbox-installed-adv12\",\n         RELEASE_NATIVE_CASE,\n     }:\n",
+    "_RootRoleFence": "--- 2bef18ef11b2:_RootRoleFence\n+++ 9ada5008ac50:_RootRoleFence\n@@ -67,8 +67,13 @@\n         ):\n             raise InfraError(\"installed-role uncertainty marker changed\")\n \n-    def retire(\n-        self, scope: _RootRoleScope, *, metadata: bool = False, release: bool = False\n+    def retire(  # noqa: C901 -- One original native fence/retirement scope for the closed cases.\n+        self,\n+        scope: _RootRoleScope,\n+        *,\n+        metadata: bool = False,\n+        release: bool = False,\n+        cli: bool = False,\n     ) -> None:\n         self.verify(scope)\n         try:\n@@ -77,13 +82,21 @@\n             pass\n         else:\n             raise InfraError(\"installed-role descendants are not proven retired\")\n+        if cli:\n+            if scope.directory is None:\n+                raise InfraError(\"native installer scope retired\")\n+            _cli_control_module().prove_removed(scope.directory)\n         for raw in (\n-            \"/usr/local/lib/trader-vps\",\n-            \"/opt/wheels\",\n-            \"/opt/bootstrap\",\n-            \"/opt/sbox-bootstrap\",\n-            \"/run/sbox-local\",\n-            \"/run/trader-image-control\",\n+            ()\n+            if cli\n+            else (\n+                \"/usr/local/lib/trader-vps\",\n+                \"/opt/wheels\",\n+                \"/opt/bootstrap\",\n+                \"/opt/sbox-bootstrap\",\n+                \"/run/sbox-local\",\n+                \"/run/trader-image-control\",\n+            )\n         ):\n             try:\n                 Path(raw).lstat()\n",
+    "_router_role_run": "--- 2bef18ef11b2:_router_role_run\n+++ 9ada5008ac50:_router_role_run\n@@ -9,6 +9,7 @@\n     if not release and job.root_control not in {\n         \"sbox-installed-role\",\n         \"sbox-installed-metadata\",\n+        \"cli-installed\",\n         \"sbox-installed-adv12\",\n     }:\n         raise InfraError(\"native courier closed case refused\")\n",
+    "router_role_inner_main": "--- 2bef18ef11b2:router_role_inner_main\n+++ 9ada5008ac50:router_role_inner_main\n@@ -1,4 +1,4 @@\n-def router_role_inner_main(run: str) -> int:\n+def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- One original native custody/dispatch/cleanup lifetime.\n     \"\"\"Only the protected initial bootstrap can reach this fixed stdlib Root purpose.\"\"\"\n     run = validate_root_role_run(run)\n     base = Path(ROOT_ROLE_RUNS) / run\n@@ -10,6 +10,7 @@\n         not in {\n             \"sbox-installed-role\",\n             \"sbox-installed-metadata\",\n+            \"cli-installed\",\n             \"sbox-installed-adv12\",\n             RELEASE_NATIVE_CASE,\n         }\n@@ -42,6 +43,10 @@\n             name: hashlib.sha256((ROOT / \"scripts\" / name).read_bytes()).hexdigest()\n             for name in (\"linux_gate.py\", \"linux_si9_root_control.py\")\n         }\n+        if job.root_control == \"cli-installed\":\n+            pins[\"linux_cli_install_control.py\"] = hashlib.sha256(\n+                (ROOT / \"scripts/linux_cli_install_control.py\").read_bytes()\n+            ).hexdigest()\n         report = _root_role_case(module, job.root_control, fence, scope)\n         result = {\n             \"machine\": os.uname().machine,\n"
+  }
+}

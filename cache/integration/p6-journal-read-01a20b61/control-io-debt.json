@@ -1,0 +1,68 @@
+{
+  "status": "OPEN_P5_CONTROL_IO_SCOPE",
+  "source": "3d04e3490d5e6571aa0096d1f9fdfd6f2b8f38ac",
+  "base": "a8b22822cfa3630d2125beb10d41a0a3cc366dfb",
+  "failure": {
+    "id": "tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation",
+    "kind": "failed",
+    "fingerprint": "5357e4cb7a50a81cd399320ce5bf35bef1c93ea25e21a7c91f869090d516d1d1",
+    "lines": [
+      "E               trader_domain.exec_journal.SinkFailureError: CONTROL_FALLBACK_HELD"
+    ]
+  },
+  "outcomes": {
+    "failed": 1,
+    "passed": 3355
+  },
+  "pytest_seconds": 1046.3,
+  "pytest_step_seconds": 1049.0,
+  "raw_stdout_sha256": "619f8c40d15229425880f4f10e861ef67cb0301a9840944a786e3dee7cc5049e",
+  "metrics": {
+    "EJ_construction_ns": 413331744,
+    "before_prefix": {
+      "capacity": 16777216,
+      "device": 2128,
+      "end": 563031,
+      "format": "control.fallback.prefix.v1",
+      "head": "9a18c88ee76b561f9e285f4c52f679f260706eba3489413361160c877ef4f878",
+      "inode": 101055,
+      "seq": 2048
+    },
+    "capacity_bytes": 16777216,
+    "captured_product_timeout_ms": 500,
+    "clock": "SystemClock",
+    "contended_snapshot_ns": 179654771,
+    "declared_historical_rows": 2048,
+    "fallback_construction_ns": 103977522,
+    "fixture_prefix_bytes": 563031,
+    "fixture_prefix_sha256": "904fb3e8cff1e82eccc922148a649a9764f7dcced071aac5a930b9a86a86b19a",
+    "format": "p5.control-prefix.read-observation.v1",
+    "guard_entry_ns": 168841810,
+    "history_loading": "PUBLIC DATA original codec batch, not per-note producer proof",
+    "machine": "x86_64",
+    "observation_error": "SinkFailureError:CONTROL_FALLBACK_HELD",
+    "owner_uid": 1000,
+    "phase_accepted": false,
+    "prefix_read_deadline_ns": null,
+    "python": "3.14.8",
+    "setup_wait_ms": 30000,
+    "snapshot_ns": 165926365,
+    "software_approval": false,
+    "spare_files": 1,
+    "stop_error": "SinkFailureError:CONTROL_FALLBACK_HELD",
+    "stop_mutex_wait_ns": 179526693,
+    "stop_original_note_io_ns": 731222965,
+    "stop_total_ns": 910749658,
+    "suffix_ns": 224050948,
+    "timeout_purpose": "original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"
+  },
+  "control_paths_byte_identical_to_base": {
+    "src/trader/sys/service/control_fallback.py": "d688ff8b2c30cb5399388abb3d475d2395ce95c8dacb32a79a091416146880ed",
+    "src/trader/sys/service/control_fallback_files.py": "8f72dfb33f2d101845de64bdbb704c31df7c07726d7ec26d05fe86fad84f9cae",
+    "tests/unit/service/test_control_runtime.py": "20d723e2d4723d810349d49cf0d57659d350b28353c45efd8f5271162eb01321"
+  },
+  "owner": "P5 Root01a20925; coordinated follow-up/main HANDOFF request by Phase6 Root01a20b61",
+  "load_at_failure": "Not captured by this official gate; cannot reconstruct or attribute contention/host load retrospectively.",
+  "limits": "Observed original note window731222965ns exceeds captured500ms; common ControlFallback wrapper reports CONTROL_FALLBACK_HELD without its inner exception, so a unique filesystem/load cause is not proved. No deadline raise, waiver, source edit, or whole-scope third replay without changed input.",
+  "phase_acceptance": false
+}

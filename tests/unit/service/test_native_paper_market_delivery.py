@@ -24,6 +24,7 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
 from trader.execution import dispatch as dispatch_module
 from trader.execution import engine as execution_engine
+from trader.risk import inputs as risk_inputs_module
 from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import (
     EvaluationRequest,
@@ -598,8 +599,107 @@ def _paper_read_profile(
             )
 
 
+@pytest.fixture
+def _native_risk_cause_report(
+    monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> Iterator[dict[str, list[dict[str, Any]]]]:
+    observations: dict[str, list[dict[str, Any]]] = {"current": [], "unavailable": [], "reads": []}
+    original_current = risk_inputs_module._current
+    original_unavailable = risk_inputs_module._unavailable
+
+    def current(facts: Any, ceiling: Any, now_utc_ns: int, max_age_ns: int) -> str:
+        source = getattr(facts, "source", None)
+        row = {
+            "as_of_ns": facts.as_of_ns,
+            "now_utc_ns": now_utc_ns,
+            "age_ns": now_utc_ns - facts.as_of_ns,
+            "max_age_ns": max_age_ns,
+            "facts_ceiling_sha256": facts.ceiling_set_sha256,
+            "ceiling_sha256": ceiling.sha256,
+            "source_version": getattr(source, "version", None),
+            "economic_event_id": getattr(source, "economic_event_id", None),
+            "economic_audit_sequence": getattr(source, "economic_audit_sequence", None),
+            "risk_publication_id": getattr(source, "risk_publication_id", None),
+            "risk_revision": getattr(source, "risk_revision", None),
+        }
+        observations["current"].append(row)
+        try:
+            reason = original_current(facts, ceiling, now_utc_ns, max_age_ns)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        row["returned_reason"] = reason
+        return reason
+
+    def unavailable(book: RiskBook, ceiling: Any, reason: str) -> Any:
+        row: dict[str, Any] = {
+            "book": book.value,
+            "reason": reason,
+            "ceiling_sha256": None if ceiling is None else ceiling.sha256,
+        }
+        observations["unavailable"].append(row)
+        try:
+            result = original_unavailable(book, ceiling, reason)
+        except BaseException as exc:
+            row["exception"] = _native_risk_exception(exc)
+            raise
+        row.update(
+            returned_note=result.note,
+            guard_missing=result.guard is None,
+            origin_missing=result.origin is None,
+        )
+        return result
+
+    monkeypatch.setattr(risk_inputs_module, "_current", current)
+    monkeypatch.setattr(risk_inputs_module, "_unavailable", unavailable)
+    yield observations
+    reads = []
+    for entry in observations["reads"]:
+        row = dict(entry)
+        actual_read = row.pop("read_result", None)
+        if actual_read is not None:
+            row.update(
+                activations=[item.model_dump(mode="json") for item in actual_read.activations],
+                venue_operating=[
+                    item.model_dump(mode="json") for item in actual_read.venue_operating
+                ],
+                operating=None
+                if actual_read.operating is None
+                else actual_read.operating.model_dump(mode="json"),
+                markets=[item.model_dump(mode="json") for item in actual_read.markets],
+                funding=[item.model_dump(mode="json") for item in actual_read.funding],
+            )
+        reads.append(row)
+    with capfd.disabled():
+        print(  # noqa: T201 -- Buffered first native refusal and existing facts after the horizon.
+            "NATIVE-RISK-FIRST-CAUSE-DIAG "
+            + json.dumps(
+                {
+                    "current": observations["current"],
+                    "unavailable": observations["unavailable"],
+                    "reads": reads,
+                },
+                sort_keys=True,
+            )
+        )
+
+
+def _native_risk_exception(exc: BaseException) -> dict[str, object]:
+    return {
+        "type": type(exc).__name__,
+        "message": str(exc),
+        "trace": [
+            {"name": item.name, "line": item.lineno, "path": item.filename}
+            for item in traceback.extract_tb(exc.__traceback__)[-8:]
+        ],
+    }
+
+
 @pytest.fixture(autouse=True)
-def _current_collection_reads(monkeypatch: pytest.MonkeyPatch) -> None:
+def _current_collection_reads(
+    monkeypatch: pytest.MonkeyPatch,
+    _native_risk_cause_report: dict[str, list[dict[str, Any]]],
+) -> None:
     """Use the production per-read refresh with this fixture's actual public clients."""
     create = system_cases._actual_setting_chain
 
@@ -630,8 +730,34 @@ def _current_collection_reads(monkeypatch: pytest.MonkeyPatch) -> None:
                 # NativePaperInputs._read awaits ports.refresh before these same reads.
                 # This helper obtains real funding, quote statistics and depth, retaining
                 # each response's actual timestamps; it never restamps cached observations.
-                await actor_cases._refresh_reads_as_production(actual.original, deadline)
-                return await read(book, keys, accounts)
+                row: dict[str, Any] = {
+                    "book": book.value,
+                    "start_mono_ns": clock.monotonic_ns(),
+                    "functional_deadline_ns": deadline,
+                    "max_guard_age_ns": collector._terms.max_guard_age_ns,
+                    "human_integrity_enabled": None
+                    if collector._terms.gate_policy is None
+                    else collector._terms.gate_policy.integrity_enabled,
+                    "receptions_before": actor_cases._published_receptions(
+                        actual.original, actual.original.reads.statistics_source
+                    ),
+                }
+                _native_risk_cause_report["reads"].append(row)
+                try:
+                    await actor_cases._refresh_reads_as_production(actual.original, deadline)
+                    row["refresh_end_mono_ns"] = clock.monotonic_ns()
+                    result = await read(book, keys, accounts)
+                except BaseException as exc:
+                    row["exception"] = _native_risk_exception(exc)
+                    raise
+                else:
+                    row["read_result"] = result
+                    row["receptions_after"] = actor_cases._published_receptions(
+                        actual.original, actual.original.reads.statistics_source
+                    )
+                    return result
+                finally:
+                    row["end_mono_ns"] = clock.monotonic_ns()
 
             with monkeypatch.context() as patch:
                 patch.setattr(collector, "_read", current_read)

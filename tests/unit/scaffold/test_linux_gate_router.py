@@ -4085,7 +4085,9 @@ def test_public_loader_refuses_oid_mismatch_and_metadata_drift(
     with pytest.raises(gate.InfraError, match="immutable OID"):
         gate._public_source_bytes(sealed)
     monkeypatch.setattr(gate, "_role_git_bytes", original)
-    monkeypatch.setattr(gate, "_public_source_metadata", lambda: replace(sealed, tree="c" * 40))
+    monkeypatch.setattr(
+        gate, "_public_source_metadata", lambda **_options: replace(sealed, tree="c" * 40)
+    )
     with pytest.raises(gate.InfraError, match="metadata changed"):
         gate._public_source_bytes(sealed)
 
@@ -5040,8 +5042,8 @@ def test_approved_brain_job_is_one_literal_b_only_component_case() -> None:
 
 
 def _approved_bootstrap_metadata_functions() -> dict[str, Any]:
-    """Run only four trusted pure definitions, never the bootstrap's native statements."""
-    wanted = {"refuse", "path_ok", "approved_payload_rows", "rows_ok"}
+    """Run the actual pure metadata definitions and their duplicate-key dependency."""
+    wanted = {"refuse", "pairs", "path_ok", "approved_payload_rows", "rows_ok"}
     nodes = [
         node
         for node in ast.parse(gate._ROOT_ROLE_START).body
@@ -5081,6 +5083,16 @@ def test_approved_payload_metadata_admits_one_exact_large_leaf_and_keeps_source_
     scope["rows_ok"]({"ordinary": {"size": 33554432, "sha256": "1" * 64}})
     with pytest.raises(SystemExit):
         scope["rows_ok"]({"ordinary": {"size": 33554433, "sha256": "1" * 64}}, approved=True)
+
+
+def test_approved_payload_metadata_refuses_duplicate_json_keys() -> None:
+    scope = _approved_bootstrap_metadata_functions()
+    binding, body = _approved_bootstrap_binding()
+    raw = json.dumps(body)
+    duplicate = raw.replace('"case":', '"case": "brain-cli-approved-installed", "case":', 1)
+    assert duplicate != raw
+    with pytest.raises(SystemExit):
+        scope["approved_payload_rows"](binding, duplicate)
 
 
 @pytest.mark.parametrize(

@@ -72,6 +72,13 @@ tool-selected delta; an unchanged input does not receive another historical proo
    once to the original courier. New P7 native jobs use dedicated `--target test2`,
    one per target/up to3 concurrently under measured capacity; source ownership
    and full runtime acceptance remain required.
+
+   Update8a735b138a: the same privileged reviewer holds the native-clock3 proposal
+   for a central-Clock mismatch. P6 now implements only Gate.source_clock's temporary
+   read-only access to existing canonical public development dependencies for C314,
+   without .pth/bytecode/install/integrity/ACL changes. Original helper72f/native5053
+   and tool43acd2 remain. Await this actual reviewed source and qualify its affected
+   B/requiredA; do not dispatch the held native-clock wire or rebind unchanged policy.
 4. Actual brain binder4177 is reviewed/qualified x86B3065; A not required. Adopt
    the prepared physical-channel6 and the measured mode2 consumer repair, then
    qualify the actual install/tree/restart/reconcile through the original release

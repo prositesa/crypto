@@ -155,6 +155,16 @@ After qualifying the new source, the next operations are fresh census, Root's re
 and canonical ACK, guarded retirement with actual namespace-absence evidence, then
 the already prepared e0c1 native55 replay. Neither B9 nor disposal closes native55/P7.
 
+Subsequent owner decision8a735b138a: the same privileged reviewer leaves that
+native-clock proposal OPEN because moving time.time_ns into an informational
+native string does not satisfy the central Clock rule. Preserve it as CACHE only;
+do not adopt or dispatch it. P6 instead owns a bounded Gate.source_clock repair
+overb9: expose the existing canonical public development dependencies temporarily
+and read-only to C314, without .pth processing, bytecode writes, installs, ACL or
+interpreter changes. The original Clock, helper72f/native5053/tool43acd2 remain.
+Actual source review and new exact-source affected B/requiredA precede census;
+the new driver must consume this actual delivery, not the held native-clock wire.
+
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
 | Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The old default-only census guard is repaired/reviewed on81dd, affected x86B2658/A1205 GREEN with one existing native-only skip each. The native55 component is terminal unqualified at its error-with-notes assertion; notes3 repair is adopted/qualified x86B1598/A133 and the old namespace/freeze remain held for governed retirement; disposition A has a measured official-interpreter mismatch pending its one-line transport repair. Actual brain CLI-only binder4177 is now source-reviewed and officially qualified x86B3065, A not required. Physical brain-channel/approved-vendor controls remain prepared; mode2 is adopted/reviewed with official A2 GREEN and affected B6FAIL/2846PASS, its architecture causes still open. Original confirmed-slot/SF1/TLS source43 is delivered for contextual adoption and actual acceptance, which remains OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |

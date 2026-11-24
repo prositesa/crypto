@@ -245,3 +245,10 @@ P7's census-only driver is statically prepared; actual new-source B/requiredA mu
 pass before SSH. Fresh census then Root ACK then guarded retirement must prove the
 old namespace gone before the prepared e0c1 native55 replay. No ACK or retirement
 exists, and the original failure/uncertainty remains preserved.
+
+Owner decision8a735b138a subsequently holds that CACHE proposal: the same
+privileged reviewer found an OPEN central-Clock mismatch in its native time.time_ns
+read. P6 implements a separate single-Gate read-only existing-development-dependency
+profile for C314/originalClock, retaining helper72f/native5053/tool43acd2. No .pth,
+bytecode write, installation, integrity/ACL or transport-identity change. Use only
+the actual reviewed/qualified new delivery; the native-clock wire stays unadopted.

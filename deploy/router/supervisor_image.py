@@ -4246,7 +4246,8 @@ def _release_image_identity(extra_files: tuple[str, ...] = ()) -> dict[str, obje
         record = pins.get(name)
         if type(record) is not dict or set(record) != {"sha256", "size"}:
             raise ImageError("IMAGE release source pin absent")
-        content = _release_bytes(LIB / name, MAX_ENV, mode=0o644)
+        mode = 0o555 if name == "brain_account_homes.py" else 0o644
+        content = _release_bytes(LIB / name, MAX_ENV, mode=mode)
         if record != {"sha256": hashlib.sha256(content).hexdigest(), "size": len(content)}:
             raise ImageError("IMAGE release source pin differs")
         if (

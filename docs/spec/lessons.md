@@ -4,6 +4,8 @@ Decision LEGENDARY-HOME-ROUTER-20261120 (docs/spec/readme-answers.md) made the r
 
 Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 4 as a core testing rule; its neighbour 83 (receipt worktree lock) is below. Where a lesson below says 'both legs', 'A/B' or 'both complete suites', the AGENTS.md 'Test legs' rule applies: the full suite runs in leg B, leg A runs only the encoding/file-I/O subset. New lessons are added here (not to AGENTS.md), in the same commit as their fix.
 
+- P6 Root Portal final owner/publication (2026-11-24): use the all-close/primary-preserving path for every held-directory exit, capture one operation budget before refresh and recheck cancellation before native birth, and refuse new retirement effects after its fixed expiry while retaining the real owner. Publish the durable pending generation intent before mkdir so interruption resumes the same candidate; continue holding unlisted foreign resources. Actual397 inverse-AST causal CBA5RED20PASS/d827b624 measured all three groups; ordinary real-FD/own-child/resume controls automate them without UID mocks or Root acceptance.
+
 - P6 Root Portal renewal/IO (2026-11-24): advance the observed certificate generation only after the original Runtime accepts its native reload signal, so EIO leaves a retryable transition. Register every allocated FD before its first fstat, and preserve the initiating write error when temporary-file observation also fails. Actual978 Linux causal RED2/PASS16, archive7add30b3; retain unknown resources and cover real own-child signalling and real opened-FD cleanup, without UID mocks.
 
 - Dependency integration checks: unchanged test/function AST is not unchanged behaviour when its

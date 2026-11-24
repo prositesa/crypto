@@ -72,6 +72,7 @@ class NativeKernel(Protocol):
     SafeDirectory: type[kernel_types.SafeDirectory]
     _HelperGroup: type[kernel_types._HelperGroup]
     SupervisorError: type[kernel_types.SupervisorError]
+    _SPAWN_CLEANUP_DEBT: list[tuple[str, int]]
 
     def _fork_exec(
         self,
@@ -342,7 +343,7 @@ def _directory(kernel: NativeKernel, path: Path) -> kernel_types.SafeDirectory:
         if info.st_gid != 0 or stat.S_IMODE(info.st_mode) != _DIRECTORY_MODE:
             raise PortalTlsError("PORTAL_TLS_DIRECTORY")  # noqa: TRY301 -- Retire the already opened actual directory on refusal.
     except BaseException:
-        directory.close()
+        _close_actions((directory.close,))
         raise
     return directory
 
@@ -370,7 +371,7 @@ def _base(kernel: NativeKernel, *, create: bool) -> kernel_types.SafeDirectory:
                 os.fsync(parent.fd)
             parent.check()
         finally:
-            parent.close()
+            _close_actions((parent.close,))
     return _directory(kernel, ROOT)
 
 
@@ -576,6 +577,37 @@ def _pair(directory: kernel_types.SafeDirectory, clock: Clock) -> tuple[bytes, P
     return leaf + ca + key, info
 
 
+def _pending_generation(base: kernel_types.SafeDirectory, budget: Budget) -> str:
+    pending = pointer(base.read("pending.json", META_LIMIT))
+    current = pointer(base.read("current.json", META_LIMIT))
+    previous = pointer(base.read("previous.json", META_LIMIT))
+    known = {"renewal.lock", "current.json", "previous.json", "generations.json", "pending.json"}
+    known.update(_generations(base.read("generations.json", FRAME_LIMIT)))
+    known.update(value for value in (current, previous, pending) if value is not None)
+    entries = set(os.listdir(base.fd))
+    if entries - known:
+        raise PortalTlsError("PORTAL_TLS_CANDIDATE_UNCONFIRMED")
+    if pending is None:
+        generation = secrets.token_hex(16)
+        if generation in entries or generation in known:
+            raise PortalTlsError("PORTAL_TLS_CANDIDATE_UNCONFIRMED")
+        budget.remaining()
+        # Durable intent precedes the directory birth, so either interruption
+        # resumes the same owned candidate without adopting an unlisted one.
+        _publish(base, "pending.json", pointer_bytes(generation), mode=_PRIVATE_MODE, budget=budget)
+    else:
+        generation = pending
+    budget.remaining()
+    try:
+        os.mkdir(generation, 0o700, dir_fd=base.fd)
+    except FileExistsError:
+        pass  # The worker still validates the actual directory before key/CSR effects.
+    else:
+        os.fsync(base.fd)
+    budget.remaining()
+    return generation
+
+
 def worker(kernel: NativeKernel, budget: Budget) -> PairInfo:  # noqa: PLR0915 -- One held flock/publication transaction, no second controller.
     """One bounded job; no second event loop, CA creation, Approval or STATE."""
     if os.getresuid() != (0, 0, 0):
@@ -602,25 +634,7 @@ def worker(kernel: NativeKernel, budget: Budget) -> PairInfo:  # noqa: PLR0915 -
         ):
             raise PortalTlsError("PORTAL_TLS_LOCK")
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        pending = pointer(base.read("pending.json", META_LIMIT))
-        if pending is None:
-            current = pointer(base.read("current.json", META_LIMIT))
-            previous = pointer(base.read("previous.json", META_LIMIT))
-            known = {"renewal.lock", "current.json", "previous.json", "generations.json"}
-            known.update(_generations(base.read("generations.json", FRAME_LIMIT)))
-            known.update(value for value in (current, previous) if value is not None)
-            if set(os.listdir(base.fd)) - known:
-                raise PortalTlsError("PORTAL_TLS_CANDIDATE_UNCONFIRMED")
-            generation = secrets.token_hex(16)
-            budget.remaining()
-            os.mkdir(generation, 0o700, dir_fd=base.fd)
-            os.fsync(base.fd)
-            budget.remaining()
-            _publish(
-                base, "pending.json", pointer_bytes(generation), mode=_PRIVATE_MODE, budget=budget
-            )
-        else:
-            generation = pending
+        generation = _pending_generation(base, budget)
         directory = _directory(kernel, ROOT / generation)
         _key, csr = key_and_csr(directory, budget)
         del _key
@@ -810,7 +824,10 @@ class Owner:
         self.info: PairInfo | None = None
         self.next_attempt = 0
         self.fd_debt: dict[int, str] = {}
+        self.launch_deadlines: dict[int, int] = {}
         self.births: list[kernel_types._HelperGroup] = []
+        self.birth_retirements: dict[int, int] = {}
+        self.spawn_uncertain = False
         self.closed = False
         self.held = "PORTAL_TLS_UNQUALIFIED_BUDGET"
 
@@ -821,7 +838,32 @@ class Owner:
         return self.job is not None or bool(self.births)
 
     def can_close(self) -> bool:
-        return not self.owns_job() and not self.fd_debt
+        return not self.owns_job() and not self.fd_debt and not self._spawn_unconfirmed()
+
+    def _spawn_unconfirmed(self) -> bool:
+        if self.qualified() and self.kernel._SPAWN_CLEANUP_DEBT:
+            self.spawn_uncertain = True
+        return self.spawn_uncertain
+
+    def spawn_failed(self, failure: BaseException) -> None:
+        """Retain actual Kernel uncertainty, never retry or signal its numeric debt."""
+        now = self.clock.mono_ns()
+        for group in tuple(self.births):
+            if (
+                group.pid is None
+                and group.pidfd is None
+                and not group.members
+                and not group.uncertain
+            ):
+                # The actual Kernel refused before birth; there is no native
+                # child/FD in this registered group to retire or signal.
+                self.births.remove(group)
+                self.birth_retirements.pop(id(group), None)
+            elif self.retirement_ns is not None:
+                self.birth_retirements.setdefault(id(group), now + self.retirement_ns)
+        if vars(failure).get("spawn_cleanup_unconfirmed") or self._spawn_unconfirmed():
+            self.spawn_uncertain = True
+            self.unknown()
 
     def held_pids(self) -> set[int]:
         groups = [*self.births, *([] if self.job is None else [self.job.group])]
@@ -836,6 +878,7 @@ class Owner:
         return (
             not self.closed
             and self.qualified()
+            and not self._spawn_unconfirmed()
             and not self.fd_debt
             and not self.births
             and (self.job is None or not (self.job.failed or self.job.cleanup_failed))
@@ -860,14 +903,30 @@ class Owner:
         self.generation, self.info, self.held = generation, info, ""
         self.supervisor.logs.emit("portal", "TLS SHA256 " + info.sha256, self.clock.mono_ns())
 
-    def tick(self, now: int, wall: int, *, stopping: bool) -> None:
-        if self.closed or not self.qualified() or self.fd_debt:
+    def tick(self, now: int, wall: int, *, stopping: bool) -> None:  # noqa: C901, PLR0911, PLR0912 -- One existing owner progresses or holds before a new birth.
+        if self.closed or not self.qualified():
             return
+        # Start this owner read/budget before refresh, never renew after it.
+        now = self.clock.mono_ns()
         if self.job is not None:
+            if self.job.retirement_ns is not None and now >= self.job.retirement_ns:
+                self.unknown()
+                return
             self.drain()
-            if stopping or now >= self.job.deadline_ns:
+            now = self.clock.mono_ns()
+            if self.job.failed or stopping or now >= self.job.deadline_ns:
                 self.job.failed = True
+                if self.job.retirement_ns is None:
+                    if self.retirement_ns is None:
+                        self.unknown()
+                        return
+                    self.job.retirement_ns = now + self.retirement_ns
+                if self.clock.mono_ns() >= self.job.retirement_ns:
+                    self.unknown()
+                    return
                 self.job.group.kill()
+            return
+        if self.fd_debt or self._spawn_unconfirmed():
             return
         if self.births or stopping or now < self.next_attempt:
             return
@@ -875,6 +934,7 @@ class Owner:
             self._refresh()
         except (OSError, ValueError):
             self.held = "PORTAL_TLS_UNAVAILABLE"
+        wall = self.clock.wall_ns()
         due = renewal_due(self.info, wall)
         self.next_attempt = now + RECHECK_NS
         if not due:
@@ -885,6 +945,11 @@ class Owner:
         operation = _Job(group, now + self.operation_ns)
         self.job = operation  # Register the actual owner before the first fork.
         try:
+            Budget(
+                self.clock,
+                operation.deadline_ns,
+                lambda: self.closed or self.supervisor.stopping_at is not None,
+            ).remaining()
             child = self.kernel._fork_exec(
                 (
                     str(PYTHON),
@@ -903,11 +968,14 @@ class Owner:
             operation.child = child
             self.supervisor.selector.register(child.log_fd, selectors.EVENT_READ, self)
             operation.registered = True
-        except BaseException:
+        except BaseException as failure:
+            self.spawn_failed(failure)
             operation.failed = True
             if group.pid is None:
                 # No native child was born; the kernel retains any actual FD debt.
                 self.job = None
+            elif self.retirement_ns is not None:
+                operation.retirement_ns = self.clock.mono_ns() + self.retirement_ns
             self.held = "PORTAL_TLS_START_UNAVAILABLE"
             raise
 
@@ -924,8 +992,7 @@ class Owner:
                 return
             operation.output.extend(part)
             if len(operation.output) > FRAME_LIMIT:
-                operation.failed = True
-                operation.group.kill()
+                self.unknown()  # The clocked retirement stage owns every native signal.
                 return
 
     def _retire_group(self, group: kernel_types._HelperGroup) -> int | None:
@@ -948,25 +1015,51 @@ class Owner:
         group.close()
         return status
 
-    def reap(self, now: int) -> None:  # noqa: C901, PLR0912, PLR0915 -- One registered native group/log/selector/FD retirement state machine.
+    def reap(self, now: int) -> None:  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One registered native group/log/selector/FD retirement state machine.
         """Original Supervisor calls before generic waitpid; no held anchor is stolen."""
         now = self.clock.mono_ns()
         for group in tuple(self.births):
-            group.kill()
-            if self._retire_group(group) is not None:
-                self.births.remove(group)
+            if self.retirement_ns is None:
+                self.unknown()
+                continue
+            deadline = self.birth_retirements.setdefault(id(group), now + self.retirement_ns)
+            if self.clock.mono_ns() >= deadline:
+                self.unknown()
+                continue
+            try:
+                group.kill()
+                if self.clock.mono_ns() >= deadline:
+                    self.unknown()
+                    continue
+                if self._retire_group(group) is not None:
+                    self.births.remove(group)
+                    self.birth_retirements.pop(id(group), None)
+            except (OSError, ValueError):
+                group.uncertain = True
+                self.unknown()
         operation = self.job
         if operation is None or operation.cleanup_failed:
             return
+        if operation.retirement_ns is not None and self.clock.mono_ns() >= operation.retirement_ns:
+            self.unknown()
+            return
         self.drain()
+        now = self.clock.mono_ns()
         if now >= operation.deadline_ns:
             operation.failed = True
-            operation.group.kill()
         if operation.failed and operation.retirement_ns is None:
             if self.retirement_ns is None:
                 self.unknown()
                 return
             operation.retirement_ns = now + self.retirement_ns
+        if operation.retirement_ns is not None and self.clock.mono_ns() >= operation.retirement_ns:
+            self.unknown()
+            return
+        if operation.failed:
+            operation.group.kill()
+        if operation.retirement_ns is not None and self.clock.mono_ns() >= operation.retirement_ns:
+            self.unknown()
+            return
         try:
             status = self._retire_group(operation.group)
         except (OSError, ValueError):
@@ -1033,22 +1126,40 @@ class Owner:
             ),
         )
         self.fd_debt[descriptor] = "owned per-launch native readonly FD"
+        self.launch_deadlines[descriptor] = deadline
         return descriptor
 
     def release(self, descriptor: int) -> None:
         if self.fd_debt.get(descriptor) != "owned per-launch native readonly FD":
             raise PortalTlsError("PORTAL_TLS_FD_CUSTODY")
+        self.launch_deadlines.pop(descriptor, None)
         self.fd_debt[descriptor] = "close attempted; native retirement unconfirmed"
         os.close(descriptor)
         del self.fd_debt[descriptor]
 
-    def before_portal_birth(self) -> kernel_types._HelperGroup:
+    def before_portal_birth(self, descriptor: int) -> kernel_types._HelperGroup:
         if self.births or (
             self.fd_debt and any("unconfirmed" in value for value in self.fd_debt.values())
         ):
             raise PortalTlsError("PORTAL_TLS_BIRTH_UNCONFIRMED")
+        deadline = self.launch_deadlines.get(descriptor)
+        if (
+            deadline is None
+            or self.fd_debt.get(descriptor) != "owned per-launch native readonly FD"
+        ):
+            raise PortalTlsError("PORTAL_TLS_FD_CUSTODY")
+        budget = Budget(
+            self.clock, deadline, lambda: self.closed or self.supervisor.stopping_at is not None
+        )
+        budget.remaining()
         group = self.kernel._HelperGroup()
         self.births.append(group)
+        try:
+            budget.remaining()
+        except BaseException:
+            # No fork has been called; this registered group has no native birth.
+            self.births.remove(group)
+            raise
         return group
 
     def transfer_portal_birth(self, group: kernel_types._HelperGroup) -> None:
@@ -1058,6 +1169,7 @@ class Owner:
         descriptor, group.pidfd = group.pidfd, None
         group.pid, group.bound = None, False  # Numeric authority moved to the actual Runtime.
         self.births.remove(group)
+        self.birth_retirements.pop(id(group), None)
         if descriptor is not None:
             self.fd_debt[descriptor] = "close attempted; native retirement unconfirmed"
             os.close(descriptor)
@@ -1066,26 +1178,31 @@ class Owner:
     def close(self) -> None:
         self.closed = True
         if self.job is None and not self.births:
-            if self.fd_debt:
+            if self.fd_debt or self._spawn_unconfirmed():
                 raise PortalTlsError("PORTAL_TLS_FD_RETIREMENT_UNCONFIRMED")
             return
         if self.retirement_ns is None:
             raise PortalTlsError("PORTAL_TLS_RETIREMENT_UNQUALIFIED")
         deadline = self.clock.mono_ns() + self.retirement_ns
+        if self.job is not None:
+            self.job.failed = True
+            if self.job.retirement_ns is None:
+                self.job.retirement_ns = deadline
+            deadline = min(deadline, self.job.retirement_ns)
+        for group in self.births:
+            deadline = min(deadline, self.birth_retirements.setdefault(id(group), deadline))
         while self.owns_job():
             now = self.clock.mono_ns()
-            if self.job is not None:
-                self.job.failed = True
-                self.job.group.kill()
-            for group in self.births:
-                group.kill()
+            if now >= deadline:
+                self.unknown()
+                raise PortalTlsError("PORTAL_TLS_RETIREMENT_UNCONFIRMED")
             self.reap(now)
             if not self.owns_job():
                 break
             if now >= deadline:
                 raise PortalTlsError("PORTAL_TLS_RETIREMENT_UNCONFIRMED")
             select.select([], [], [], min(0.05, (deadline - now) / NS))
-        if self.fd_debt:
+        if self.fd_debt or self._spawn_unconfirmed():
             raise PortalTlsError("PORTAL_TLS_FD_RETIREMENT_UNCONFIRMED")
 
 

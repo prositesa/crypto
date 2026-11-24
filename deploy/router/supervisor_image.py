@@ -30,7 +30,6 @@ import stat
 import struct
 import subprocess
 import sys
-import tempfile
 from contextlib import AbstractContextManager, contextmanager, suppress
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -40,6 +39,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping, Sequence
     from types import ModuleType
 
+    from deploy.router import portal_tls as portal_tls_types
     from deploy.router import supervisor as kernel_types
     from deploy.router import trader_release as native_release_types
 
@@ -47,7 +47,7 @@ LIB: Final = Path("/usr/local/lib/trader-vps")
 ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
 ADV12_PINS: Final = LIB / "adv12_pins.py"
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "da03a2552c1423131cc5c983b9c3965e68202e2d11a859edadaac2be51b1970d"
+KERNEL_SHA: Final = "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -581,82 +581,9 @@ def _portal_command(k: Kernel, argv: tuple[str, ...], directory: Path) -> bytes:
 
 
 def ensure_tls(k: Kernel) -> str:
-    """Generate one local P256 pair atomically; never log a key or command error output."""
-    target = PORTAL / "tls"
-    root = k.SafeDirectory(PORTAL, PORTAL_UID)
-    temporary: Path | None = None
-    try:
-        if target.is_symlink():
-            raise ImageError("IMAGE TLS directory refused")
-        if not target.exists():
-            temporary = Path(tempfile.mkdtemp(prefix=".tls-new-", dir=PORTAL))
-            os.chown(temporary, PORTAL_UID, PORTAL_UID)
-            temporary.chmod(0o700)
-            _portal_command(
-                k,
-                (
-                    "/usr/bin/openssl",
-                    "req",
-                    "-x509",
-                    "-newkey",
-                    "ec",
-                    "-pkeyopt",
-                    "ec_paramgen_curve:P-256",
-                    "-nodes",
-                    "-days",
-                    "3650",
-                    "-subj",
-                    "/CN=trader-vps",
-                    "-addext",
-                    "subjectAltName=IP:172.31.0.2",
-                    "-keyout",
-                    str(temporary / "key.pem"),
-                    "-out",
-                    str(temporary / "cert.pem"),
-                ),
-                temporary,
-            )
-            _regular(temporary / "key.pem", PORTAL_UID, 0o600, read=False)
-            _regular(temporary / "cert.pem", PORTAL_UID, 0o600, read=False)
-            root.check()
-            Path(temporary).rename(target)
-            temporary = None
-            os.fsync(root.fd)
-        pair = k.SafeDirectory(target, PORTAL_UID)
-        try:
-            pair.check()
-            _regular(target / "key.pem", PORTAL_UID, 0o600, read=False)
-            _regular(target / "cert.pem", PORTAL_UID, 0o600, read=False)
-        finally:
-            pair.close()
-        fingerprint = (
-            _portal_command(
-                k,
-                (
-                    "/usr/bin/openssl",
-                    "x509",
-                    "-in",
-                    str(target / "cert.pem"),
-                    "-noout",
-                    "-fingerprint",
-                    "-sha256",
-                ),
-                target,
-            )
-            .decode("ascii")
-            .strip()
-        )
-        matched = _FINGERPRINT.fullmatch(fingerprint)
-        if matched is None:
-            raise ImageError("IMAGE TLS fingerprint refused")
-        return matched[1].upper()
-    finally:
-        if temporary is not None:
-            for name in ("key.pem", "cert.pem"):
-                with suppress(FileNotFoundError):
-                    (temporary / name).unlink()
-            temporary.rmdir()
-        root.close()
+    """The old synchronous self-signed bootstrap is retired; native owner is required."""
+    del k
+    raise ImageError("IMAGE Portal TLS requires its native Root owner")
 
 
 @dataclass(frozen=True, slots=True)
@@ -3210,6 +3137,10 @@ class _ImageChannelPolicy:
             )
 
 
+class PortalTlsModule(Protocol):
+    Owner: type[portal_tls_types.Owner]
+
+
 def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH fallback and independent lifetime retirement.
     k: Kernel,
     declarations: Services | None,
@@ -3246,19 +3177,9 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
         elif not maintenance:
             sys.stdout.write('{"event":"image","state":"' + held + '"}\n')
             sys.stdout.flush()
-        tls_ready = False
-        try:
-            fingerprint = ensure_tls(k)
-        except (OSError, ValueError, subprocess.SubprocessError):
-            sys.stdout.write('{"event":"image","state":"TLS_UNAVAILABLE"}\n')
-        else:
-            tls_ready = True
-            sys.stdout.write("trader-vps: TLS SHA256 fingerprint " + fingerprint + "\n")
         portal = next((spec for spec in specs if spec.name == "portal"), None)
         if portal is not None:
             try:
-                if not tls_ready:
-                    raise ImageError("IMAGE portal TLS unavailable")
                 _portal_runtime_directory(k)
                 _portal_device_inputs(k, portal)
             except (OSError, ValueError, subprocess.SubprocessError) as failure:
@@ -3325,6 +3246,16 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
         )
         if not pid_confirmed:
             instance.refuse_pid_receipt()
+        if not maintenance and any(spec.name == "portal" for spec in specs):
+            try:
+                module = cast(
+                    "PortalTlsModule", _image_module(LIB / "portal_tls.py", "_trader_portal_tls")
+                )
+                owner = module.Owner(cast("portal_tls_types.NativeKernel", k), instance)
+                instance.bind_portal_tls(owner)
+            except (OSError, ValueError):
+                # Portal alone remains HELD; the original SSH/Core graph continues.
+                sys.stdout.write('{"event":"image","state":"TLS_UNAVAILABLE"}\n')
         _bind_source(k, instance, source_directory, specs, maintenance=maintenance)
         if release_channel:
             instance.bind_release_channel()

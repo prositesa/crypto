@@ -1,6 +1,18 @@
 # Phase 6 evidence and remaining acceptance
 
-Status: OPEN. Owner: Codex01a20b61 / win-naji. Source carrier: claude/p6-canary. This report records bounded delivery and preserves the whole phase obligations; no current production release or full-phase acceptance is claimed.
+Status: OPEN. Owner: Codex01a20b61 / win-naji. Source carrier: codex/p6-phase-join-01a20b61 (actual coherent source through38dc1c03; later dedicated source slices must join before acceptance). This report records bounded delivery and preserves the whole phase obligations; no current production release or full-phase acceptance is claimed.
+
+## Actual joined boundary — 2026-11-24
+
+The coherent carrier through38dc1c03 includes the actual released public Core read/stream r3 and single display_rest bootstrap argument (6d869b2c), current canary/status/private projection, Portal/theme/page-budget integration, Source15 producer with the measured foreign-venue repair66727574, retained schema export, native selected-target/binder/notes, IMAGE homes0555 repairadf1 and test-only Core/Portal controls71b9. The current public adapter preserves the private Brain suffix and original native peer admission. These are adopted source, not whole-phase acceptance. Source reviews are CLOSED0 for the actual R3 join6ff1beb9, cancelled-fence removal840c0e68, producer semantic delta05293c27 and IMAGE modef49a9b15.
+
+Actual disposition merge d9e9a9a0 preserves prior short-traceback and boot DATA parsing changes and adds exactly the reviewed bf5 three-hunk delta; other3 files are exactbf5. Git-object proofb65d2006 and same integrated review25823faa establish the contextual union. Root incorrectly committed after a failed whole-file proof in an outer tool sequence; the measured correctione6ee4f26 preserves that refusal/history and binds future proof+commit in one checked expected-head pipeline. No SSH, Root ACK, retire or deployment was performed. The nonfrozen pre-gate that started1b84 and read d9e9 is not accepted exact-source GREEN.
+
+The official frozen disposition attempt P6-DISPOSITION-JOIN-38DC-B ended PREGATE_RED before any runtime, clean unchanged and archived1932d4be; its freeze was removed. Section5b misclassifies the intentionally archived original81dd gate80573 as a current-source pin. Historical80573/8bcc and the exact reviewed controller remain preserved; the bounded tooling correction and negative controls are pending. P7 owns the BF5A official affected B/requiredA and later actual census; Root has authored no ACK and test2 remains held.
+
+The complete original producer f130 B129 remains25184PASS/88FAIL/1COLLECTION (archived2af9776). The narrow repaired producer667 is953PASS/5FAIL (archive1923937e), with genuine foreign-venue mutant killedRED1/PASS2 (archive0a573f34); five remaining P5-owned assertions and original collection/H3 schema fixture actions are pinned in owner matrix8184e522. None is waived or claimed repaired. Joined Core/Portal diagnosis60PASS/9FAIL exposed fixture causes; test-only controls preserve all product bytes, subsequent160PASS/1FAIL and the corrected final4PASS are separately archivedcf3aebd1/dd33fe53, without relabelling the original failed run GREEN. IMAGE causal2PASS archiveb07fb31b proves the ordinary metadata consumer only.
+
+Original confirmed-slot/start-health/SF1 and retained SafeBox/sbweb source35 is now claimed to p6_activation_pipeline, based on packet408bc340/bf75f4b5, with current IMAGE mode/lifetimes preserved. The additive original Core and Brain native case union remains cache preparation with actual source/control pins; no case or source proposal is native acceptance. Production timing/address/TLS and real Root/1010/1012/UID/port/channel/default installation facts remain unqualified until measured. All eleven exit rows below, applicable seventeen-project duties, real P5 start→PAPER→durability→restart/recovery, complete Core→Hub→Portal/default/browser path, whole gates/native acceptance, ordinary final train, image/release/deploy and memory remain OPEN. Real provider account duties keep their explicit P7/P8 timing.
 
 ## Verified journal reads
 
@@ -10,7 +22,7 @@ Seven consumers now use the verified journal snapshot directly, without the canc
 
 ## Current source and runtime boundaries — 2026-11-24
 
-Phase6 remains OPEN. Later current results below supersede earlier pending-work wording only for their exact stated inputs; they do not promote a component to phase acceptance. Final dedicated router targets are P5=test3, P6=test, P7=test2; maximum two native jobs globally and the P5 first-ready reservation remain. Historical P6 profile runs on test2 retain their real target.
+Phase6 remains OPEN. Later current results below supersede earlier pending-work wording only for their exact stated inputs; they do not promote a component to phase acceptance. Final dedicated router targets are P5=test3, P6=test, P7=test2; three native jobs may run concurrently, one per dedicated target, without cross-phase waiting (main96f35732); frozen receipts, real load observations and phase acceptance remain required. Historical P6 profile runs on test2 retain their real target.
 
 | Slice | Exact current evidence | Remaining boundary |
 |---|---|---|

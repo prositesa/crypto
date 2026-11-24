@@ -1,0 +1,296 @@
+{
+  "format": "p7-shared-join-source-review.v1",
+  "utc": "2026-11-24T06:48:56.396757+00:00",
+  "reviewer": "Codex /root/p7_shared_join_review with one integrated native55 source subreview",
+  "source": "2bef18ef11b2427c3e8e84553a976cd298f12029",
+  "released_p7_source": "5473b3f73be0ce62546a682ea7746266244cd49c",
+  "source_review_status": "CLOSED_0_NEW_CONCRETE_PRODUCTION_DEFECTS_IN_BOUNDED_SCOPE",
+  "scope": "P7-facing shared-runtime adoption, four measured conflict resolutions, original Root CLI owned lifecycle and actual native55 routing. Read-only immutable Git source review; this is not phase/native acceptance and imposes no additional review or gate.",
+  "source_edits": false,
+  "product_tests_or_probes_on_windows": false,
+  "runtime_tests_executed": false,
+  "adoption": [
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "blob": "f2f6284f4e7f55e5564af5dce33ec9b2ae050eeb",
+      "bytes": 39128,
+      "released_sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "released_blob": "f2f6284f4e7f55e5564af5dce33ec9b2ae050eeb",
+      "unchanged_from_released_source": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "blob": "6fafbe772d7b956d3bbe748fed2d4c6fd26b7409",
+      "bytes": 108895,
+      "released_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "released_blob": "6fafbe772d7b956d3bbe748fed2d4c6fd26b7409",
+      "unchanged_from_released_source": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+      "sha256": "adeaab72a381785b6681ae48f7f408225b34798e894fc87625d53df61d4111d6",
+      "blob": "3cd8b06731b4c66136d6ed9bdc86cf66883fedb2",
+      "bytes": 10464,
+      "released_sha256": "adeaab72a381785b6681ae48f7f408225b34798e894fc87625d53df61d4111d6",
+      "released_blob": "3cd8b06731b4c66136d6ed9bdc86cf66883fedb2",
+      "unchanged_from_released_source": true
+    },
+    {
+      "path": "tests/unit/deploy/test_release_tool_cli.py",
+      "sha256": "8e7838d9925a10d374258c4dd4ccf0f09a8eb706f8c6f46546e1078a87a81ff4",
+      "blob": "22d77df37981fb1a7da52e5eaeda60b5c5cf4efc",
+      "bytes": 48869,
+      "released_sha256": "9f44b5fa59c4cf46d73b83214183f7a46abd42a31ff3cc596f5026faa3cb0ee1",
+      "released_blob": "bffcfe54eb520d5bbea80998cd729f7feda9db38",
+      "unchanged_from_released_source": false
+    },
+    {
+      "path": "scripts/deploy/build_claude_bundle.py",
+      "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "blob": "933947b3a016d2bf76cdee81adfdcd4c85dca449",
+      "bytes": 11333,
+      "released_sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "released_blob": "933947b3a016d2bf76cdee81adfdcd4c85dca449",
+      "unchanged_from_released_source": true
+    },
+    {
+      "path": "scripts/deploy/verify_claude_bundle.py",
+      "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "blob": "c9a6d4e26a3d8bf0518ca2186ecb7d26fa1eb541",
+      "bytes": 13870,
+      "released_sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "released_blob": "c9a6d4e26a3d8bf0518ca2186ecb7d26fa1eb541",
+      "unchanged_from_released_source": true
+    }
+  ],
+  "native55_source_pin_checks": [
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "declared": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "actual": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "match": true
+    },
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "declared": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "actual": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "match": true
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "declared": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "actual": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "match": true
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "declared": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "actual": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "match": true
+    },
+    {
+      "path": "deploy/router/trader_release.py",
+      "declared": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+      "actual": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+      "match": true
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "declared": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+      "actual": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+      "match": true
+    },
+    {
+      "path": "deploy/router/release_manifest.py",
+      "declared": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "actual": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "match": true
+    },
+    {
+      "path": "scripts/deploy/build_claude_bundle.py",
+      "declared": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "actual": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "match": true
+    },
+    {
+      "path": "scripts/deploy/verify_claude_bundle.py",
+      "declared": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "actual": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "match": true
+    },
+    {
+      "path": "scripts/__init__.py",
+      "declared": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67",
+      "actual": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67",
+      "match": true
+    },
+    {
+      "path": "scripts/deploy/__init__.py",
+      "declared": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+      "actual": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+      "match": true
+    }
+  ],
+  "reviewed_subject_identities": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "sha256": "451d0d9889f42418ae6c72f4cdd15e00f14da5708accd74842bff56e4a58926b",
+      "blob": "3a45ca2cb6363742cb5725ad8803cd32ddf0ab7a",
+      "bytes": 214454
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "sha256": "f87af5a61b432f7c9a454d398d4cf073dbef54aa4722802330553f712c289729",
+      "blob": "a9d66f72b9011594053f139a22bffb9ab8036af2",
+      "bytes": 199074
+    },
+    {
+      "path": "deploy/router/trader_release.py",
+      "sha256": "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678",
+      "blob": "40d6beff63e911e0167f05b349310e37a03f2aba",
+      "bytes": 72463
+    },
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "sha256": "a17c81f916fdd8abb17bfa461083243aa17b4005e83936e91295cd0884f63d44",
+      "blob": "7dd3907ea25edcf076935d7f3ed2e25b5a890ff0",
+      "bytes": 34078
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "6ccde9a212a30caba8259615a63738c92bdf33b13cdc9d4b17c7257cf4678c67",
+      "blob": "31f17b9bcb84aa8fb4253c8e6f2af5a8e3a7c69f",
+      "bytes": 416066
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "eeacb40bd8c9bfd8732cd6a700ce8a647543938f29a200dc080c76fa43911be2",
+      "blob": "c838316a0a40f0f240b3d13dc785c79b524d1c18",
+      "bytes": 172335
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "sha256": "371fd1622f3de9ad3079abbe0cebdf9723540c3732d6834ddbc21c4b20fba0c1",
+      "blob": "cdd760c37c74cf1fe96e0badf6e412b1cd6769b3",
+      "bytes": 15098
+    },
+    {
+      "path": "tests/unit/deploy/test_container_checks.py",
+      "sha256": "bfa75475fb9e6a1239132cadd746faa4d2e5b46615261864a44ed071158267b4",
+      "blob": "005e99c0897cd99bc212155e832680d84fe3f3c5",
+      "bytes": 54684
+    },
+    {
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "sha256": "1030067a67fe7f1fd4860600dc7341c2ce3f693e4e980be586537272b30f791c",
+      "blob": "42317d4a8fcdba9d43dd717b9ca6766915bea038",
+      "bytes": 26337
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "sha256": "7fc4ddb097ff2d03e7e5e18378745af781008e8f3e829081480e0d39091f6fe8",
+      "blob": "68377815ac03d6850df0eb66e59eb940811a6c2a",
+      "bytes": 33772
+    }
+  ],
+  "conflict_definition_preservation": [
+    {
+      "path": "tests/unit/deploy/test_container_checks.py",
+      "removed_top_level_definitions": [],
+      "added_top_level_definitions": []
+    },
+    {
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "removed_top_level_definitions": [],
+      "added_top_level_definitions": [
+        "_copy_sources",
+        "_dockerignore_excludes",
+        "_workshop_branch",
+        "_workshop_prefix",
+        "test_entrypoint_static_pins_its_subject_constants",
+        "test_entrypoint_workshop_branch_refuses_a_vault_key_and_keeps_the_shell_parent",
+        "test_entrypoint_workshop_refuses_any_vault_key_with_builtins_only",
+        "test_entrypoint_workshop_without_a_vault_key_prepares_its_role_first",
+        "test_every_router_file_the_dockerfile_copies_is_admitted_by_dockerignore",
+        "test_image_declares_the_bench_1210_user_without_home_or_password",
+        "test_sbox_health_is_baked_executable_beside_the_one_unchanged_healthcheck"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "removed_top_level_definitions": [],
+      "added_top_level_definitions": [
+        "test_image_manifest_binds_original_declared_version_target_and_receiver_bytes",
+        "test_image_version_fault_refuses_before_context_identity_can_be_published",
+        "test_image_version_requires_original_native_bytes",
+        "test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace",
+        "test_release_receiver_cannot_be_omitted_from_image_context"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_release_tool_cli.py",
+      "removed_top_level_definitions": [],
+      "added_top_level_definitions": [
+        "test_actual_intake_path_hands_explicit_request_to_original_root_port"
+      ]
+    }
+  ],
+  "production_findings": [],
+  "observations": [
+    {
+      "id": "root-cli-actual-wiring",
+      "status": "SOURCE_PRESENT",
+      "evidence": [
+        "deploy/router/trader_release.py:1345-1378",
+        "deploy/router/trader_release.py:1549-1687",
+        "deploy/router/supervisor.py:2806-3067",
+        "deploy/router/supervisor.py:4939-5046",
+        "deploy/router/supervisor_image.py:4172-4264",
+        "deploy/router/supervisor_image.py:4587-4638"
+      ],
+      "detail": "Actual private intake calls original authenticated Root port. Closed provider/version operation uses the original one child/group, fixed deadline, poll, native UID/birth, EOF/reap and bounded abort/cleanup lifetime; approved IMAGE8 source bytes precede unchanged install_from_intake. Measured reports alone mark installed. Known refusal/debt and unconfirmed output remain explicit. No automatic resend or obsolete terminal UNKNOWN_HELD lifecycle is introduced."
+    },
+    {
+      "id": "physical-and-schema-protection",
+      "status": "PRESERVED_IN_REVIEWED_JOIN",
+      "detail": "Five immutable released P7 files retain prior reviewed external bundle validation, physical no-follow/path/UID/mode/single-link/hash/limits, actual installer lock, durable publication/recovery and cancellation cleanup. trader_release retains actual release/schema caller and original CLI intake; conflict tests retain every previous top-level definition and add current context/receiver assertions. No new own-code/DATA origin/donor fence requested."
+    },
+    {
+      "id": "adapted-sixth-file",
+      "status": "EXPLICIT_ADAPTATION",
+      "path": "tests/unit/deploy/test_release_tool_cli.py",
+      "lines": "416,463-465,1142-1175",
+      "detail": "Sixth released file is adapted rather than byte-identical: adds explicit unconfirmed reason, actual private RELEASES fixture binding and one declared Root-port DATA handoff control; original tests retained. It supplies no native UID/tree proof."
+    }
+  ],
+  "remaining_acceptance_seams": [
+    {
+      "id": "native55-courier",
+      "status": "KNOWN_UNMET_SHARED_P5_DEPENDENCY",
+      "evidence": [
+        "scripts/linux_gate.py:2233-2249",
+        "scripts/linux_gate.py:8019-8026",
+        "scripts/linux_gate.py:8288-8304",
+        "scripts/linux_gate.py:9383-9394",
+        "tests/unit/scaffold/test_linux_cli_install_control.py:116-126"
+      ],
+      "detail": "Actual tracked gate/control contain no cli-installed/linux_cli_install_control route. RouterJob rejects selector and parser omits it, so the new direct selector control cannot pass on this exact snapshot. This was already declared and actively assigned; it is not a newly discovered production defect or a request to rerun unchanged P7 gates. Original courier adoption must preserve actual Root/capability/container/session/parent preconditions, payload/source transport and result consumption."
+    },
+    {
+      "id": "native55-wheel-fixed-path",
+      "status": "RESOLVED_BY_ROOT_OWNED_EXCLUSIVE_STAGING",
+      "evidence": "scripts/linux_cli_install_control.py:742-753",
+      "placement_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-fixed-wheel-placement.json",
+      "placement_receipt_sha256": "d3c50cdc4b62f6d88422e8c777fe637585cb43dc5d9e4da1a62047767c1c7bb3",
+      "detail": "Helper uses the fixed continuation-20261117 native-control/wheels path. Root has now exclusively staged all five exact matching current-lock wheels there and retained original current payloads. No source fallback, import, install, product test or native action was used."
+    }
+  ],
+  "evidence_limits": [
+    "Existing 5473 x86/native B2168/A350, review0 and four causal mutation results remain reusable only for unchanged source/input scope.",
+    "Current P6 reports its separate integrated review0 and bounded B1640; this artifact is the already requested bounded inspection, not another gate.",
+    "Source pins and helper staging are hash-only facts. Actual native55 execution, full affected gates and existing Root/IMAGE/default/activation/account/release/deploy/phase obligations remain under the established owning workflow."
+  ],
+  "next_action": "P6 and shared Root/P5 owners continue their already assigned current courier adoption and existing acceptance workflow. Record the adapted sixth test identity and this immutable source review; do not replay unchanged P7 proof or open redundant review."
+}

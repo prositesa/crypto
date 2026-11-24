@@ -17,7 +17,7 @@ inventory=folder+'market-symbols.json'
 history=folder+'public_market_history.py'
 seed=folder+'aggTrades-seed-plan.json'
 inventory_check='import json,re,sys; x=json.load(open(sys.argv[1],encoding="utf-8")); s=x["symbols"]; assert x["schema"]==1 and len(s)==50 and len(set(s))==50 and all(isinstance(v,str) and re.fullmatch(r"[A-Z0-9]+USDT",v) for v in s)'
-additions=[entry('market_symbols','repo/deploy/router/market-symbols.json',inventory,[py,'-I','-c',inventory_check,inventory])]
+additions=[entry('market_symbols','cache/integration/public-market-20261124/pinned-market-symbols.json',inventory,[py,'-I','-c',inventory_check,inventory])]
 for name in ['public_market_recorder','public_market_history','public_market_reconcile','public_deribit_recorder']:
     target=folder+name+'.py'
     additions.append(entry(name,'repo/scripts/'+name+'.py',target,[py,'-I',target,'--selftest' if name=='public_market_recorder' else '--help']))

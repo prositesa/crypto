@@ -1,0 +1,78 @@
+{
+  "head": "db4d48172adea5fafade6759c9444dd6ffac853c",
+  "status": "OPEN2_SOURCE_REVIEW_ONLY",
+  "findings": [
+    {
+      "id": "PM-DEPLOY-01",
+      "priority": "P1",
+      "title": "Actual seed plan is bound to different inventory bytes than the pending deployment installs",
+      "file": "scripts/public_market_history.py",
+      "line": 464,
+      "related_files": [
+        "deploy/router/market-symbols.json",
+        "C:/Users/NSDAA/CRYPTO/.cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json",
+        "C:/Users/NSDAA/CRYPTO/.cache/integration/public-market-20261124/manifest.public.pending.json"
+      ],
+      "scenario": "The actual632517-byte seed112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5 contains inventory_sha256=2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120. The frozen tracked deploy/router/market-symbols.json that the manifest installs hashes to d9ffd3b1d28ede08778313b3c6f139b91394532a63302e00a25b530213eff4f2. inventory hashes raw bytes and plan_rows requires exact equality. The pending seed after-command therefore refuses check-plan against the installed inventory; official deployment stops before launcher/parent activation. Missing-working-plan archive startup would refuse the same pair even without the deploy check. No runtime is needed to establish the actual unequal values.",
+      "requested_change": "Reconcile the actual deployment inventory/seed pair from preserved measured metadata, validating the same pinned50 and all plan rows. Preserve the original immutable seed/evidence; do not relist or overwrite a recurring runtime plan. Update the external payload/hash/manifest preparation consistently and run the actual metadata-only check through the authorized workflow."
+    },
+    {
+      "id": "PM-TEST-OWN-01",
+      "priority": "P2",
+      "title": "Partial async handoff failure leaves detached test supervisors outside fixture custody",
+      "file": "tests/unit/scaffold/test_public_market_startup.py",
+      "line": 181,
+      "related_files": [
+        {"file": "tests/support/owned_subprocess.py", "lines": [204,209,221,226]},
+        {"file": "tests/unit/scaffold/test_public_market_startup.py", "lines": [187,189]}
+      ],
+      "scenario": "Workers.start registers the printed launcher PID handles only after run_owned returns normally. The start command can launch several supervisors: some transfer into their own setsid sessions, while another remains in the initial SID until the handoff timeout or inspection refusal. run_owned deliberately cleans only its initial SID and raises with captured stdout; the caller never reaches handle registration. The already-transferred supervisors are excluded from helper cleanup by design, and fixture.close has no handles for them. They remain running until the outer test-container cleanup instead of being retired by this fixture. The new controls cover all-transfer and no-transfer, but not a mixed transfer plus caller exception.",
+      "requested_change": "Ensure the fixture acquires and retires its deliberately transferred processes even when the terminal/handoff helper raises, using actual retained process handles or the real fixture event channel. Add a partial-transfer failure control; retain unrelated-session protection and do not replace ownership with pgrep or code-origin authentication."
+    }
+  ],
+  "reviewer": "/root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "review_kind": "one continued integrated delta review; no runtime replay",
+  "review_base": "e7b1b28473d7ae6803ed2fe7bc1bcbdaf13daa1e",
+  "source_worktree": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/market-data-recorder-20261124",
+  "open_findings": 2,
+  "source_scope": [
+    "Typed Deribit list boundary moved once before trade validation, actual WebSocket stop fixture and direct os monkeypatch",
+    "History immutable missing-working-plan seed adoption, metadata-only check-plan and archive launcher flag",
+    "Entire owned_subprocess.py229-line helper,301-line direct controls and five adopted command calls in three existing tests",
+    "External eight-file deploy receipt helper and actual pending manifest/preparation files"
+  ],
+  "carried_business_review": {
+    "artifact": "public-market-final-review-e7b1.json",
+    "status": "PREVIOUS_PRODUCT_BUSINESS_SCOPE_CLOSED0_CARRIED",
+    "evidence": "Previously reviewed journal, cache sealing, reconciliation, Deribit and startup business algorithms are unchanged outside the explicit small deltas. No full remapping or mutation/replay of prior GREEN evidence was performed."
+  },
+  "other_delta_conclusions": [
+    "Deribit checks external data is a list at emit_trades once, then passes a typed list to trade_names. Missing/null/non-array input still reaches the contained TypeError path; no validation was removed from the actual producer boundary.",
+    "History seed is consulted only on FileNotFoundError for the working plan; existing working state wins and explicit invalid seed refuses without HTTP. Reclassification/plan validation completes before immutable publication. check-plan reads inventory/seed and validates outside the heavy window before any archive root/lock/state creation.",
+    "The subprocess helper retains its unreaped leader/SID, binds actual pidfds, checks session membership, closes retained handles, uses relative timerfd bounds and cleans live members including another process group in that same session. Permission refusals propagate and trigger direct-child cleanup rather than being treated as absence.",
+    "Private regular temporary capture files avoid pipe EOF waits on retained descendants. Nonleader subjects use a directly waited child inside an owned SID. Handoff waits use actual membership plus blocking timer ticks and apply only to the intentional async start caller. The uncovered partial-transfer caller path is separately reported above.",
+    "The external receipt verifier retains the earlier full shared x86/native A/B, clean/frozen terminal, archive SHA/CRC, closed exact-head review, merged-main/no-after-code/tracked-clean and entry-byte requirements. PAYLOAD is now exactly eight including the cached seed; it still runs no product imports or private qualification."
+  ],
+  "actual_manifest_review": {
+    "status": "ORDER_CORRECT; ACTUAL_INVENTORY_SEED_BINDING_OPEN",
+    "pending_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/public-market-20261124/manifest.public.pending.json",
+    "pending_sha256": "8e2f0cee83948b49edff7589ea8e0d69ae14357c780dfc207bfb03e1460a9225",
+    "original_manifest_sha256": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
+    "legacy_preservation": "All11 entries other than the intentionally promoted start_recorder entry are structurally identical to the current actual12-entry manifest. The promoted parent source/test changes are intentional and its new entry is last.",
+    "new_order": ["market_symbols", "public_market_recorder", "public_market_history", "public_market_reconcile", "public_deribit_recorder", "public_aggtrades_seed", "start_public_market", "start_recorder"],
+    "official_tool_contract": "sync_state.deploy_plan preserves manifest order for selected changed entries; deploy_entries stops at the first failure. Seed check-plan executes after inventory/modules and before launcher/parent. Parent's sh-n check precedes its restart command. No recurring manifests/public-history/aggTrades-plan.json is source-managed.",
+    "state": "Prepared only; actual manifest remained unchanged during reviewer inspection."
+  },
+  "observed_hashes": {
+    "tests/support/owned_subprocess.py": "333f43751ba64134e4a52a6593293f8fa5c3568773b4614d590178c1de4e0638",
+    "seed": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5",
+    "tracked_inventory": "d9ffd3b1d28ede08778313b3c6f139b91394532a63302e00a25b530213eff4f2"
+  },
+  "limits": [
+    "SOURCE/WORKFLOW REVIEW ONLY. No imports, product tests, gates, provider requests, Docker/router or deployment by reviewer; no extra agents used.",
+    "Exact db4d source was clean/pushed and frozen during ongoing qualification. Only this delegated JSON review artifact was written; no source/docs/git mutation.",
+    "Reported strict/DIAG71+3RED/changed5GREEN and qualification pre-gate evidence remains separate; no earlier tests were replayed or upgraded by reviewer.",
+    "The two findings were reported immediately to Root. No final full qualification, merged release or deployment acceptance is implied."
+  ]
+}

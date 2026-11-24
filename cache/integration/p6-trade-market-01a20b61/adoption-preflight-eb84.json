@@ -1,0 +1,168 @@
+{
+  "scope": "CACHE-only preflight; no source edits/branch/worktree/test execution",
+  "base": "eb84a7e03ad94b91bde6a96f8fd16fd2ee231694",
+  "packet_manifest_sha256": "943ff761685c3752c7eae725c997c5e19c528095a9624d3fe20fa5232df9cabb",
+  "rows": [
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "before_expected": "f34b3c20dba0fc8ab8ac18abb25a94b27f4376965cceadc78ba37a61e384d256",
+      "base_sha256": "f34b3c20dba0fc8ab8ac18abb25a94b27f4376965cceadc78ba37a61e384d256",
+      "delivery_sha256": "8d4f08611cc9b3fd0875814442f9f9c73b147e02b65d5f4da393c2c09cd1d940",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "before_expected": "8b9accd9e4dcb796df9ff035babd739cdc3b6da4ad772d32b145848e2419b5c1",
+      "base_sha256": "8b9accd9e4dcb796df9ff035babd739cdc3b6da4ad772d32b145848e2419b5c1",
+      "delivery_sha256": "cf75e97ff3a7df8385ccafd5e19b058d99c428bc2672ec1ac5f0e13dd4cac4fe",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "before_expected": "84b3daea03f0e95a6f55b936b153213550d971d63907e7c7239a9579b462cfde",
+      "base_sha256": "84b3daea03f0e95a6f55b936b153213550d971d63907e7c7239a9579b462cfde",
+      "delivery_sha256": "974248aa8d2678e52bab81fde6f99c8bab8ed1814ef5217108c57abf83340878",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_stream.py",
+      "before_expected": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+      "base_sha256": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+      "delivery_sha256": "7451398cb482a7d438fd7ee40ffb7e486cb107fc26ce543b1564179ca6b38ff1",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader/adapters/binance/stream_names.py",
+      "before_expected": "9d14ef1ad85be6ef293e4f5443a44c3e194f3edd86a439339992e32590a9b10d",
+      "base_sha256": "9d14ef1ad85be6ef293e4f5443a44c3e194f3edd86a439339992e32590a9b10d",
+      "delivery_sha256": "fa080b87cd8512a88e987105e5a64bc031bcbc6e8329ac885190f27f292acb19",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader/marketdata/events.py",
+      "before_expected": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+      "base_sha256": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+      "delivery_sha256": "0d3a66175c126bb544e728dd676c45e25d97aba924869c830d9785bbcc890973",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "before_expected": "9946b67686de8fa671d6678f060b25db286903107c4b2b14b4ab7b6e8e1b7cc3",
+      "base_sha256": "9946b67686de8fa671d6678f060b25db286903107c4b2b14b4ab7b6e8e1b7cc3",
+      "delivery_sha256": "393794cea5711619238dc7d4101fea9ef79e1bd2f1fe3fb762459bd8e38663a0",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "before_expected": "b2e6bd37e4661f1e0c5c52febd785af591eaf3bb2a2f85ae5d9c5c34b3a9bb31",
+      "base_sha256": "b2e6bd37e4661f1e0c5c52febd785af591eaf3bb2a2f85ae5d9c5c34b3a9bb31",
+      "delivery_sha256": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader/marketdata/subscriptions.py",
+      "before_expected": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8",
+      "base_sha256": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8",
+      "delivery_sha256": "f8f17ffe8cb8e8a0ffea5e04223b7a1ee8e5166e0eee4278af0242bd1d47356f",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "before_expected": "c3d1cde2bf6f7a5ae039f973f9233c830246dce6abe20e6cc8085cd7dbff0b44",
+      "base_sha256": "c3d1cde2bf6f7a5ae039f973f9233c830246dce6abe20e6cc8085cd7dbff0b44",
+      "delivery_sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader/marketdata/trade_display.py",
+      "before_expected": null,
+      "base_sha256": null,
+      "delivery_sha256": "1f8cccf1ee033d432d5ab379f2cdf9e2dda2c87d71a6564cb324ab745996e5b4",
+      "state": "NEW_PATH_ABSENT"
+    },
+    {
+      "path": "src/trader/marketdata/trade_display_owner.py",
+      "before_expected": null,
+      "base_sha256": null,
+      "delivery_sha256": "edad49a2fb4db351c493a7dc223c782078881a907021fe5c14ea2ac49668124e",
+      "state": "NEW_PATH_ABSENT"
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "before_expected": "e3a8d4cfc617fa4f48db3c6a314665c2e6d285a2fa87c0c46303cf5a5ad11d47",
+      "base_sha256": "e3a8d4cfc617fa4f48db3c6a314665c2e6d285a2fa87c0c46303cf5a5ad11d47",
+      "delivery_sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader_domain/market_ports.py",
+      "before_expected": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+      "base_sha256": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+      "delivery_sha256": "7359fe9ef1cb9607582dc991413fdd5a502b5e54d6261483514aa0e64c3aea7c",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "src/trader_domain/trade_display.py",
+      "before_expected": null,
+      "base_sha256": null,
+      "delivery_sha256": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+      "state": "NEW_PATH_ABSENT"
+    },
+    {
+      "path": "tests/unit/binance_market/test_parse_stream.py",
+      "before_expected": "d3d84c05e26dcc6ddc958ac7cc85f06d8d4c89647bf42d518e71ca52dab27788",
+      "base_sha256": "d3d84c05e26dcc6ddc958ac7cc85f06d8d4c89647bf42d518e71ca52dab27788",
+      "delivery_sha256": "432019cf73cf565b6c7b64d27e60f840dedca9cbebad3349b3d29516ddb16dfc",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "tests/unit/binance_market/test_parse_stream_rejections.py",
+      "before_expected": "622feef43da3688b2a7bc27cba6e9862ee15f0693d6d48db486a4dba246f2e8b",
+      "base_sha256": "622feef43da3688b2a7bc27cba6e9862ee15f0693d6d48db486a4dba246f2e8b",
+      "delivery_sha256": "bb6e535636838f3843cf5ee1f4e50ee867ab656884268292aaa9e4858ca1496a",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "tests/unit/binance_market/test_stream_names.py",
+      "before_expected": "2d05b61495418a67d989fc3688722624f58251a2e8a3cab4393930f63758403b",
+      "base_sha256": "2d05b61495418a67d989fc3688722624f58251a2e8a3cab4393930f63758403b",
+      "delivery_sha256": "281bf523d9f394ed982316001c8887366ba865ede39f8ba674feb4b342e2be59",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "tests/unit/binance_market/test_trade_display_gap.py",
+      "before_expected": null,
+      "base_sha256": null,
+      "delivery_sha256": "b4224e681e8f9285a6fd91ea55d4b9abee477d85fb66dfb2dbc10bcfa7c79469",
+      "state": "NEW_PATH_ABSENT"
+    },
+    {
+      "path": "tests/unit/binance_market/test_trade_display_rest.py",
+      "before_expected": null,
+      "base_sha256": null,
+      "delivery_sha256": "4d97981a599a6ee65c6cc07d3186c68da47df62891905c987df594110c990d87",
+      "state": "NEW_PATH_ABSENT"
+    },
+    {
+      "path": "tests/unit/domain/test_market_ports.py",
+      "before_expected": "8027092d04fa9ae498022b2345d9429d579bc92db5694a574bfd6aef8c9276e0",
+      "base_sha256": "8027092d04fa9ae498022b2345d9429d579bc92db5694a574bfd6aef8c9276e0",
+      "delivery_sha256": "dfa4f8da83038da1b68a74af8630b145cf0d34902897079757e1e4d2345f5d9a",
+      "state": "BEFORE_BYTE_EXACT"
+    },
+    {
+      "path": "tests/unit/marketdata/test_trade_display.py",
+      "before_expected": null,
+      "base_sha256": null,
+      "delivery_sha256": "c452ffedc85aaa99ac75ae148e95e92e7614336a09a057b54bd7a7f1a8eeaa48",
+      "state": "NEW_PATH_ABSENT"
+    },
+    {
+      "path": "tests/unit/marketdata/test_trade_display_owner.py",
+      "before_expected": null,
+      "base_sha256": null,
+      "delivery_sha256": "533668a28a5cae628620b66af63b9ca3aa6fb48c1259f28bd716dd21776bccc1",
+      "state": "NEW_PATH_ABSENT"
+    }
+  ]
+}

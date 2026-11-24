@@ -1,0 +1,84 @@
+{
+  "status": "CACHE_ONLY_STATIC_GREEN_RUNTIME_UNRUN_P5_LEASE_PENDING",
+  "owner": "Codex /root/p6_trade_server_controls; parent session01a20b61 win-naji",
+  "source_base": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+  "server_r3_sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a",
+  "server_r2_causal_baseline_sha256": "7462879a7f0cec060aa9bef6e6ad12b2108f16fa9bda25a9b7e12ca75bf32ba0",
+  "consumer": "16732e66448214042d1fd4c8aad155b402985760",
+  "producer_manifest_sha256": "943ff761685c3752c7eae725c997c5e19c528095a9624d3fe20fa5232df9cabb",
+  "prerequisites": [
+    {
+      "path": "src/trader_domain/trade_page_budget.py",
+      "head": "7199ce179dd07f99a7b2a889dd6ae715e57195c7",
+      "sha256": "aa834852e913ed3331323ba461329074aa2a405526580a07c4ac11aac9324a71"
+    },
+    {
+      "path": "tests/unit/service/test_trade_wire_page_capacity.py",
+      "head": "7199ce179dd07f99a7b2a889dd6ae715e57195c7",
+      "sha256": "e2dedb134f622ad14151e0adefae9f45753207786ed3432857412705c5cc7655",
+      "copied_for_static_only": true,
+      "included_in_patch": false
+    }
+  ],
+  "files": [
+    {
+      "path": "tests/unit/service/trade_core_native_controls.py",
+      "bytes": 32028,
+      "sha256": "366a6a4fede9f106eca45c9987640df1583134f945c1dcff91c7ce2dcdf26f05",
+      "before": "NEW_PATH"
+    },
+    {
+      "path": "tests/unit/service/test_trade_core_dispatch.py",
+      "bytes": 2241,
+      "sha256": "0822c2aca96ca9048fa7aa6925fe91cf78ce7596f2a60c23340a87ac087eaa19",
+      "before": "NEW_PATH"
+    }
+  ],
+  "static": {
+    "proof": "../static-delivery/results.json",
+    "sha256": "fc0b855a14f9f039bbb1ac0f7b56d66ab13ebd73b211ef2c86286460bd346c5c",
+    "ruff_check_format_files": 2,
+    "strict_mypy_files": 3,
+    "includes_pinned_existing_page_fixture": true
+  },
+  "tests_collected_after_adoption": "10 parametrized semantic scenarios +1 actual UID1000 peer refusal",
+  "boundaries": {
+    "unit": "Actual CoreServer._public_request/_trade_stream/_send, actual local streams, EventBroker/EventSubscription; explicit seam below peer admission. Domain read/Interest input port is test DATA.",
+    "refusal": "Actual CoreServer.start/_serve and actual Linux UID1000 peer; require no public read, borrow or subscription. No role/peer patch.",
+    "closed_native_scenario": "Same ten exported SCENARIOS accept native=True, then require actual UID0/1002/1003 and CoreServer.start. No runner/shared gate was changed; not ordinary pytest acceptance.",
+    "blocked_output": "Actual Unix socket buffers and actual writer.drain; client transport pauses reading. No substituted Core send/drain."
+  },
+  "coverage": [
+    "largest-prefix actual scalar page continuation",
+    "exact correlated listing-revision refusal only",
+    "detail and unavailable detail",
+    "legacy bytes and no display borrow",
+    "nonselected UNIVERSE reaches stream while TOP stays selected",
+    "selected UNIVERSE is not duplicated",
+    "selected book/prints/candle/OI and clear",
+    "sum actual two-feed drops18 and sequence",
+    "partial borrow acquisition and actual broker second-subscription refusal cleanup",
+    "actual service/unit cancellation cleanup",
+    "OS blocked output bounds pulling and awaited retirement"
+  ],
+  "runtime": {
+    "linux_runs": 0,
+    "windows_product_tests": false,
+    "qualifying": false,
+    "r2_red_to_r3_green": "UNRUN",
+    "whole_hub_portal_default_native_accepted": false
+  },
+  "remaining": [
+    "P5 source lease and clean ordinary source join",
+    "actual x86 causal r2 RED to r3 GREEN and full affected gates",
+    "actual production Hub borrowing/refcount/transport integration",
+    "paired HTTP/TLS/SSE default path",
+    "official actual allowed-UID role runner for exported scenarios",
+    "whole phase/default/image/release/native acceptance"
+  ],
+  "patch_sha256": "7df193e678aadd7373003f77b7bf4b18c831f1702b454cce56cfc333a7039172",
+  "archive_sha256": "89f7f0ab08dacd92938cd93af6552e0ae3d647f7d00b705fb7ffd84ecb3afb09",
+  "archive_crc_readback_verified": true,
+  "static_first_failures": "../static-first and ../static-r2 preserved; workflow repaired type/style and native-close ordering before publication, no product run/replay",
+  "context": "PREP-P6-CORETRADE-16732 was read-only; only new test/cache files were written. No Git or tracked source changes."
+}

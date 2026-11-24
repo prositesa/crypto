@@ -19,7 +19,7 @@ PAYLOAD = {
     'scripts/public_market_recorder.py', 'scripts/public_market_history.py',
     'scripts/public_market_reconcile.py', 'scripts/public_deribit_recorder.py',
     'deploy/router/start-public-market.sh', 'deploy/router/start-recorder.sh',
-    'deploy/router/market-symbols.json',
+    '.cache/integration/public-market-20261124/pinned-market-symbols.json',
     '.cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json',
 }
 

@@ -1,0 +1,64 @@
+{
+  "head": "db4d48172adea5fafade6759c9444dd6ffac853c",
+  "status": "OPEN1_SOURCE_REVIEW_ONLY",
+  "findings": [
+    {
+      "id": "PM-TEST-OWN-01",
+      "status": "OPEN_CARRIED_AUTHOR_REPAIR_PENDING_REVIEW",
+      "file": "tests/unit/scaffold/test_public_market_startup.py",
+      "line": 181,
+      "reference": "public-market-final-review-db4d.json",
+      "description": "Partial async handoff plus helper exception still requires actual retained fixture custody/cleanup of already-detached supervisors. Mutable author repair was not reviewed or closed in this bounded transport review."
+    }
+  ],
+  "reviewer": "/root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "review_kind": "bounded continuation: prepared eight-file deployment transport and receipt guard only",
+  "prior_artifact": "public-market-final-review-db4d.json",
+  "closed_disposition": {
+    "id": "PM-DEPLOY-01",
+    "status": "CLOSED_FOR_CURRENT_PREPARED_CACHE_TRANSPORT",
+    "cause_refinement": "Root's physical development working file had CRLF bytes while the db4 Git blob/fresh frozen file used LF under existing .gitattributes. The earlier observed actual pending source mismatch was a transport-byte problem, not a fresh-frozen product/schema mismatch. Original review evidence remains preserved.",
+    "current_evidence": [
+      "Pending inventory src is now cache/integration/public-market-20261124/pinned-market-symbols.json,2666 bytes/SHA2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120.",
+      "The immutable632517-byte seed remains SHA112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5 and contains exactly that inventory_sha256,3408 selected files,306048977828 selected bytes and no unresolved entries.",
+      "The cache inventory contains schema1 and50 unique symbols. Read-only source inspection confirms the pending after-command passes its installed path and immutable seed to metadata-only check-plan.",
+      "Canonical DIAG-PUBLIC-SEED-TRANSPORT-db4 result records the exact copied input hashes and fresh frozen inventory2f1619, head db4, exit0, provider_requests0, router_writes false, PROVEN_CLEAN_AND_UNCHANGED and owned frozen worktree removal. Root's actual Linux check-plan GREEN is reused, not rerun."
+    ],
+    "diagnostic_result": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-PUBLIC-SEED-TRANSPORT-db4/result.json",
+    "diagnostic_archive_sha256": "ed46a8d5f56ea2b7eb9314e481e17d4b4c36ea4e64b3efcb190b3ace06a8c230"
+  },
+  "receipt_guard_review": {
+    "status": "NO_NEW_RELEASE_SAFETY_FINDING_IN_CURRENT_GUARD",
+    "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-closure-20261123/public_release_receipts.py",
+    "sha256": "9296784d850577a652ededa87fe38c54bdfa7da8c6989330372b777eece26a2c",
+    "checks": [
+      "PAYLOAD is exactly four runtime modules, two startup scripts, the canonical cached LF inventory and the immutable actual seed. Both cache data inputs are pinned by the configured per-entry byte hashes, not Git EOL conversion.",
+      "Existing full shared x86/native A/B GREEN qualification, clean/frozen terminal source, archive SHA/CRC and official terminal summary/leg requirements are unchanged.",
+      "The guard still requires CLOSED0 exact-head empty-findings review, merged main ancestry, no post-qualification code changes, tracked clean source and exact closed eight-path membership/byte hashes before it prints GREEN.",
+      "It is workflow-only and executes no product import, private qualification or deployment. A diagnostic/RED/open review cannot substitute for the required full receipts."
+    ]
+  },
+  "manifest_review": {
+    "status": "NO_NEW_ORDER_OR_MAPPING_FINDING",
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/public-market-20261124/manifest.public.pending.json",
+    "sha256": "3b4dab7c4f626bb9cfd4c4b7df5f6d378eb794499511fd29ce9caf8a8a775d46",
+    "order": ["market_symbols", "public_market_recorder", "public_market_history", "public_market_reconcile", "public_deribit_recorder", "public_aggtrades_seed", "start_public_market", "start_recorder"],
+    "checks": [
+      "Inventory/modules precede immutable seed metadata self-check, then launcher syntax check, then parent syntax check/restart last.",
+      "Actual official sync_state selection preserves manifest entry order and stops on first failed after-command; no pytest runs in production.",
+      "Prior eleven unrelated entries remain preserved; only the intended promoted start_recorder entry is replaced/moved last. No recurring runtime plan path is source-managed.",
+      "All eight new/replaced entries use the official shared-receipt verifier as their deployment test; no private train or source install was performed by reviewer."
+    ]
+  },
+  "remaining_known_work": [
+    "PM-TEST-OWN-01 and the author's actual UTF8 failure repair need the final delivered source delta review.",
+    "Root reports full db4 pre-gate GREEN but x86B1721/1RED andA496/2RED; these are not acceptance and remain preserved evidence.",
+    "Final exact-head full x86/native A/B, merged-main/clean proof, official manifest adoption, self-check, deployment and monitor/phase obligations retain actual pending status."
+  ],
+  "limits": [
+    "Read-only source/workflow/data review; no product imports, tests, gate replay, provider requests, Docker/router or deployment by reviewer; no extra agents.",
+    "Only this JSON addendum was written. Previous db4 artifact remains unchanged. The working branch showed an in-progress docs-only merge/conflicts during this inspection; reviewer did not resolve or disturb it or assert current workspace clean.",
+    "Current source HEAD remained db4; mutable author-owned partial-handoff/UTF8 repair was intentionally not inspected. No whole-source CLOSED0 or release acceptance is asserted here."
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "4058ce62b0389fc516a0f1d573169729f79678ab",
+  "product_head": "da869ba81c52cf166fe3790d1e19acf9cda23987",
+  "label": "DIAG-P5-ORIGIN-BOUNDARY-4058ce-B",
+  "result": "RED:SYSTEM pre-FULL physical protection read deadline; retirement debt retained",
+  "measurement": "owned Clock call-boundary inclusive wall; buffered only, no global monitoring or extra SQL",
+  "first_fill_mono_ns": 17060058780974,
+  "origin_calls": [
+    {
+      "at_sequence": null,
+      "call": 1,
+      "callers": [
+        {
+          "line": 524,
+          "name": "_capture_protection_origin"
+        },
+        {
+          "line": 311,
+          "name": "capture_protection_origin"
+        },
+        {
+          "line": 2676,
+          "name": "_read_native_protection_origin"
+        },
+        {
+          "line": 407,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "end_ns": 17061434755792,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 17060058780974,
+      "inclusive_ns": 389105236,
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "source_publication_id": null,
+      "start_ns": 17061045650556,
+      "relative_start_ns": 986869582,
+      "relative_end_ns": 1375974818
+    },
+    {
+      "at_sequence": 23,
+      "call": 2,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1200,
+          "name": "publish_checkpoint"
+        },
+        {
+          "line": 2731,
+          "name": "_publish_native_protection_checkpoint"
+        },
+        {
+          "line": 888,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "end_ns": 17061861733844,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 17060058780974,
+      "inclusive_ns": 372980264,
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "source_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "start_ns": 17061488753580,
+      "relative_start_ns": 1429972606,
+      "relative_end_ns": 1802952870
+    },
+    {
+      "at_sequence": 23,
+      "call": 3,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1323,
+          "name": "consume_checkpoint"
+        },
+        {
+          "line": 2804,
+          "name": "_consume"
+        },
+        {
+          "line": 2644,
+          "name": "_sync"
+        }
+      ],
+      "current_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "end_ns": 17062300588826,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 17060058780974,
+      "inclusive_ns": 412323803,
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "source_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "start_ns": 17061888265023,
+      "relative_start_ns": 1829484049,
+      "relative_end_ns": 2241807852
+    },
+    {
+      "at_sequence": 23,
+      "call": 4,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1200,
+          "name": "publish_checkpoint"
+        },
+        {
+          "line": 2731,
+          "name": "_publish_native_protection_checkpoint"
+        },
+        {
+          "line": 888,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "end_ns": 17062766414117,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 17060058780974,
+      "inclusive_ns": 383589655,
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "source_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "start_ns": 17062382824462,
+      "relative_start_ns": 2324043488,
+      "relative_end_ns": 2707633143
+    },
+    {
+      "at_sequence": 23,
+      "call": 5,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1323,
+          "name": "consume_checkpoint"
+        },
+        {
+          "line": 2804,
+          "name": "_consume"
+        },
+        {
+          "line": 2644,
+          "name": "_sync"
+        }
+      ],
+      "current_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "end_ns": 17063262284348,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 17060058780974,
+      "inclusive_ns": 461057314,
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "source_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "start_ns": 17062801227034,
+      "relative_start_ns": 2742446060,
+      "relative_end_ns": 3203503374
+    },
+    {
+      "at_sequence": 23,
+      "call": 6,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1352,
+          "name": "check_system_origin"
+        },
+        {
+          "line": 2050,
+          "name": "publish"
+        },
+        {
+          "line": 4328,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "end_ns": 17063870535955,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 17060058780974,
+      "inclusive_ns": 398375431,
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "source_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "start_ns": 17063472160524,
+      "relative_start_ns": 3413379550,
+      "relative_end_ns": 3811754981
+    },
+    {
+      "at_sequence": 23,
+      "call": 7,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1352,
+          "name": "check_system_origin"
+        },
+        {
+          "line": 2780,
+          "name": "_consume"
+        },
+        {
+          "line": 2644,
+          "name": "_sync"
+        }
+      ],
+      "current_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "end_ns": 17064324398674,
+      "event_ordinal": 0,
+      "first_fill_mono_ns": 17060058780974,
+      "inclusive_ns": 380649157,
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "source_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "start_ns": 17063943749517,
+      "relative_start_ns": 3884968543,
+      "relative_end_ns": 4265617700
+    },
+    {
+      "at_sequence": 26,
+      "call": 8,
+      "callers": [
+        {
+          "line": 563,
+          "name": "check_checkpoint"
+        },
+        {
+          "line": 1352,
+          "name": "check_system_origin"
+        },
+        {
+          "line": 2050,
+          "name": "publish"
+        },
+        {
+          "line": 4328,
+          "name": "<lambda>"
+        }
+      ],
+      "current_publication_id": "5ffa58d6abc0148d49199e44bf4fbfd3ab3f25c742a12e7b8284ec05da730878",
+      "end_ns": 17065064064855,
+      "error": "RepositoryConflictError:PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+      "event_ordinal": 0,
+      "inclusive_ns": 398402887,
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "source_publication_id": "5ffa58d6abc0148d49199e44bf4fbfd3ab3f25c742a12e7b8284ec05da730878",
+      "start_ns": 17064665661968,
+      "relative_start_ns": 4606880994,
+      "relative_end_ns": 5005283881
+    }
+  ],
+  "origin_calls_inclusive_ns": 3196483747,
+  "exact_coordinate_groups": [
+    {
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "event_ordinal": 0,
+      "current_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "source_publication_id": null,
+      "at_sequence": null,
+      "calls": [
+        1
+      ],
+      "inclusive_ns": 389105236
+    },
+    {
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "event_ordinal": 0,
+      "current_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "source_publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "at_sequence": 23,
+      "calls": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "inclusive_ns": 2408975624
+    },
+    {
+      "publication_id": "b3d571e426eedcd97b9c3575befeff47753ec15004aa225ea8cd81e3bcc1c275",
+      "event_ordinal": 0,
+      "current_publication_id": "5ffa58d6abc0148d49199e44bf4fbfd3ab3f25c742a12e7b8284ec05da730878",
+      "source_publication_id": "5ffa58d6abc0148d49199e44bf4fbfd3ab3f25c742a12e7b8284ec05da730878",
+      "at_sequence": 26,
+      "calls": [
+        8
+      ],
+      "inclusive_ns": 398402887
+    }
+  ],
+  "load_before": {
+    "/proc/loadavg": "1.31 0.84 1.07 2/431 16",
+    "/sys/fs/cgroup/cpu.max": "max 100000",
+    "/sys/fs/cgroup/cpu.stat": "usage_usec 12464766\nuser_usec 10856278\nsystem_usec 1608488\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "/sys/fs/cgroup/memory.current": "405094400"
+  },
+  "load_after": {
+    "/proc/loadavg": "1.20 0.86 1.07 1/433 96",
+    "/sys/fs/cgroup/cpu.max": "max 100000",
+    "/sys/fs/cgroup/cpu.stat": "usage_usec 28863322\nuser_usec 26758957\nsystem_usec 2104364\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "/sys/fs/cgroup/memory.current": "466722816"
+  },
+  "root_preceding_docker_sample": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p5-origin-load-20261124.json",
+    "observed_utc": "2026-11-24T06:49:29.446527+00:00",
+    "empty": true,
+    "is_contemporaneous_proof": false
+  },
+  "archive_sha256": "e8875603ce6dfb78f1afecaf78283bdfdcf9486249adc9240449434b6e3efee8"
+}

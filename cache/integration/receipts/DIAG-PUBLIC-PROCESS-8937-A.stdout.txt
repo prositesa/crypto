@@ -1,0 +1,57 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_startup.py::test_late_rejected_interpreter_with_ignored_term_is_retired tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers tests/unit/scaffold/test_public_market_startup.py::test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session
+..E..                                                                    [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_one_worker_failure_retries_without_stopping_other_actual_workers _
+
+tmp_path = PosixPath('/scratch/basetemp/test_one_worker_failure_retrie0')
+
+    @pytest.fixture
+    def workers(tmp_path: Path) -> Iterator[Workers]:
+        assert os.getuid() == 1000  # Official Linux gate's actual unprivileged process identity.
+        rig = Workers(tmp_path)
+        try:
+            yield rig
+        finally:
+>           rig.close()
+
+tests/unit/scaffold/test_public_market_startup.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_public_market_startup.py:323: in close
+    self.stop()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x772d9daf39d0>
+
+    def stop(self) -> None:
+        # PID descriptors bind actual processes, including detached launcher candidates.
+        # Never infer ownership from pgrep or signal a PID record after it is reused.
+        with self.condition:
+            self.stopping = True
+        for descriptor in self.descriptors():
+            with contextlib.suppress(ProcessLookupError):
+                signal.pidfd_send_signal(descriptor, signal.SIGTERM)
+        overdue = []
+        for descriptor in self.descriptors():
+            readable, _, _ = select.select([descriptor], [], [], WAIT_S)
+            if not readable:
+                with contextlib.suppress(ProcessLookupError):
+                    signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+                assert select.select([descriptor], [], [], WAIT_S)[0]
+                overdue.append(descriptor)
+        for process in self.processes:
+            process.communicate(timeout=WAIT_S)
+>       assert not overdue, f"owned startup supervisors exceeded functional stop wait: {overdue}"
+E       AssertionError: owned startup supervisors exceeded functional stop wait: [20, 21]
+E       assert not [20, 21]
+
+tests/unit/scaffold/test_public_market_startup.py:319: AssertionError
+=========================== short test summary info ============================
+ERROR tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers
+4 passed, 1 error in 63.63s (0:01:03)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T06:50:00.535283+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 63572, "steps": {"snapshot": {"exit": 0, "seconds": 73.7, "tail": "{\"files\": 2519, \"directories\": 205, \"skipped\": 0}", "files": 2519, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 64.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "passed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers", "kind": "error", "fingerprint": "da2c3d8109dabfaa630c2c97a2de42a9db23d57580448b16127035125e4bcab7", "lines": ["E       AssertionError: owned startup supervisors exceeded functional stop wait: [20, 21]", "E       assert not [20, 21]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - error: tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers
+RED DIAG-PUBLIC-PROCESS-8937-A: pytest-A: 2 finding(s)

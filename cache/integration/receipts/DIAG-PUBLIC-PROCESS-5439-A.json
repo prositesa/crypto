@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-process-owner-20261124\\frozen\\DIAG-PUBLIC-PROCESS-5439-A",
+ "label": "DIAG-PUBLIC-PROCESS-5439-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PUBLIC-PROCESS-5439-A",
+  "--",
+  "tests/unit/scaffold/test_public_market_startup.py::test_one_worker_failure_retries_without_stopping_other_actual_workers"
+ ],
+ "before": {
+  "utc": "2026-11-24T06:55:12Z",
+  "head": "5439b9e760386a64581488a84e4acdb1f5b70050",
+  "tree": "025f88a6a86c36519924cec19d15df015f612476",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "5b5a80e4b33f1b1bd57e51e30bf8d89edf1e7763bd6a2fbd869a5799fa43e0c0"
+ },
+ "after": {
+  "utc": "2026-11-24T06:56:34Z",
+  "head": "5439b9e760386a64581488a84e4acdb1f5b70050",
+  "tree": "025f88a6a86c36519924cec19d15df015f612476",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2518,
+  "tracked_index_sha256": "5b5a80e4b33f1b1bd57e51e30bf8d89edf1e7763bd6a2fbd869a5799fa43e0c0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-PUBLIC-PROCESS-5439-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 767608
+}

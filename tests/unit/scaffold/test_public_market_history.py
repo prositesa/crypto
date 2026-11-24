@@ -1,0 +1,605 @@
+"""Wire-shaped responses and physical archive/checkpoint recovery controls."""
+
+from __future__ import annotations
+
+import datetime as dt
+import fcntl
+import gzip
+import hashlib
+import io
+import json
+import os
+import shutil
+import threading
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from email.message import Message
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from scripts import public_market_history as history
+
+if TYPE_CHECKING:
+    from typing import Self
+
+
+def _zip_bytes(payload: bytes = b"1,100.25,0.01,1,1,1704067200000,true\n") -> bytes:
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_STORED) as archive:
+        archive.writestr("BTCUSDT-aggTrades-2024-01.csv", payload)
+    return stream.getvalue()
+
+
+class Response(io.BytesIO):
+    def __init__(
+        self, body: bytes, *, status: int = 200, headers: dict[str, str] | None = None
+    ) -> None:
+        super().__init__(body)
+        self.status = status
+        self.headers = Message()
+        for name, value in (headers or {}).items():
+            self.headers[name] = value
+
+    def __enter__(self) -> Self:
+        return self
+
+    def geturl(self) -> str:
+        return history.DVOL_URL
+
+
+class Peer:
+    def __init__(
+        self, *, small: list[bytes] | None = None, responses: list[Response] | None = None
+    ) -> None:
+        self.metadata = list(small or [])
+        self.responses = list(responses or [])
+        self.urls: list[str] = []
+        self.requests: list[tuple[str, dict[str, str] | None]] = []
+
+    def small(self, url: str) -> bytes:
+        self.urls.append(url)
+        return self.metadata.pop(0)
+
+    def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
+        self.requests.append((url, headers))
+        return self.responses.pop(0)
+
+
+def _row(body: bytes, *, date: str = "2024-01", etag: str = '"object-version"') -> history.Archive:
+    period = "monthly" if len(date) == 7 else "daily"
+    return history.Archive(
+        f"data/futures/um/{period}/aggTrades/BTCUSDT/BTCUSDT-aggTrades-{date}.zip",
+        len(body),
+        "2024-02-05T00:00:00.000Z",
+        etag,
+    )
+
+
+def _checksum(body: bytes, row: history.Archive) -> bytes:
+    return f"{hashlib.sha256(body).hexdigest()}  {row.key.rsplit('/', 1)[1]}\n".encode("ascii")
+
+
+def _response(body: bytes, row: history.Archive, *, offset: int = 0) -> Response:
+    headers = {"Content-Length": str(len(body)), "ETag": row.etag}
+    if offset:
+        headers["Content-Range"] = f"bytes {offset}-{row.size - 1}/{row.size}"
+    return Response(body, status=206 if offset else 200, headers=headers)
+
+
+def _ready(monkeypatch: pytest.MonkeyPatch) -> None:
+    def abundant(_path: object) -> Any:
+        return shutil._ntuple_diskusage(1000 * 10**9, 200 * 10**9, 800 * 10**9)
+
+    monkeypatch.setattr(shutil, "disk_usage", abundant)
+    monkeypatch.setattr(history, "utc_ms", lambda: 21 * 3_600_000)
+    monkeypatch.setattr(history, "wait", lambda _seconds: None)
+    monkeypatch.setattr(history, "STOP", threading.Event())
+
+
+def _xml(rows: list[history.Archive], *, truncated: bool = False, marker: str = "") -> bytes:
+    entries = "".join(
+        f"<Contents><Key>{row.key}</Key><Size>{row.size}</Size>"
+        f"<LastModified>{row.modified}</LastModified><ETag>{row.etag}</ETag></Contents>"
+        for row in rows
+    )
+    next_marker = f"<NextMarker>{marker}</NextMarker>" if marker else ""
+    return (
+        f'<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">'
+        f"{entries}<IsTruncated>{str(truncated).lower()}</IsTruncated>{next_marker}"
+        "</ListBucketResult>"
+    ).encode()
+
+
+def test_inventory_uses_exact_existing_fifty_and_raw_inventory_digest(tmp_path: Path) -> None:
+    symbols = [f"COIN{i}USDT" for i in range(50)]
+    body = json.dumps({"symbols": symbols, "quote_volumes": {"COIN0USDT": "1.25"}}).encode()
+    path = tmp_path / "market-symbols.json"
+    path.write_bytes(body)
+    assert history.inventory(path) == (symbols, hashlib.sha256(body).hexdigest())
+    symbols[-1] = symbols[0]
+    path.write_bytes(history.canonical({"symbols": symbols}))
+    with pytest.raises(history.RefusedError, match="duplicate pinned symbol"):
+        history.inventory(path)
+
+
+def test_s3_pagination_uses_actual_marker_and_keeps_actual_sizes() -> None:
+    first, second = _row(b"123", date="2024-01"), _row(b"45678", date="2024-02")
+    peer = Peer(small=[_xml([first], truncated=True, marker=first.key), _xml([second])])
+    prefix = "data/futures/um/monthly/aggTrades/BTCUSDT/"
+    assert history.list_prefix(peer, prefix) == [first.identity(), second.identity()]
+    assert urllib.parse.parse_qs(urllib.parse.urlsplit(peer.urls[1]).query)["marker"] == [first.key]
+
+
+def test_s3_repeated_or_outside_prefix_key_refuses_instead_of_looping() -> None:
+    row = _row(b"123")
+    peer = Peer(small=[_xml([row], truncated=True, marker=row.key), _xml([row])])
+    with pytest.raises(history.RefusedError, match="repeated or rolled back"):
+        history.list_prefix(peer, "data/futures/um/monthly/aggTrades/BTCUSDT/")
+    assert len(peer.urls) == 2
+    with pytest.raises(history.RefusedError, match="escaped prefix"):
+        history.list_prefix(Peer(small=[_xml([row])]), "data/futures/um/monthly/aggTrades/ETHUSDT/")
+
+
+def test_complete_actual_monthly_and_daily_listing_precedes_selection() -> None:
+    monthly = _row(b"monthly")
+    covered = _row(b"covered-day", date="2024-01-01")
+    uncovered = _row(b"new-day", date="2024-02-01")
+    peer = Peer(small=[_xml([monthly]), _xml([covered, uncovered])])
+    plan = history.build_plan(peer, ["BTCUSDT"], "inventory-digest")
+    assert plan["listed_files"] == 3
+    assert plan["listed_bytes"] == monthly.size + covered.size + uncovered.size
+    assert plan["selected_bytes"] == monthly.size + uncovered.size
+    assert {row.key for row in history.plan_rows(plan, ["BTCUSDT"], "inventory-digest")} == {
+        monthly.key,
+        uncovered.key,
+    }
+    assert not peer.requests
+    with pytest.raises(history.RefusedError, match="SAME pinned inventory"):
+        history.plan_rows(plan, ["BTCUSDT"], "other-inventory")
+    plan["rows"][0]["size"] += 1
+    with pytest.raises(history.RefusedError, match="durable digest"):
+        history.plan_rows(plan, ["BTCUSDT"], "inventory-digest")
+
+
+@pytest.mark.parametrize(
+    ("status", "headers", "message"),
+    [
+        (200, {"Content-Length": "7", "Content-Range": "bytes 3-9/10"}, "Range/status"),
+        (206, {"Content-Length": "7", "Content-Range": "bytes 2-8/10"}, "Content-Range"),
+        (206, {"Content-Length": "6", "Content-Range": "bytes 3-9/10"}, "Content-Length"),
+        (
+            206,
+            {"Content-Length": "7", "Content-Range": "bytes 3-9/10", "ETag": '"changed"'},
+            "ETag",
+        ),
+        (
+            206,
+            {"Content-Length": "7", "Content-Range": "bytes 3-9/10", "Content-Encoding": "gzip"},
+            "encoded ZIP",
+        ),
+    ],
+)
+def test_resume_requires_exact_http_range_status_length_version(
+    status: int, headers: dict[str, str], message: str
+) -> None:
+    row = _row(b"0123456789", etag="")
+    if message == "ETag":
+        row = _row(b"0123456789")
+    with pytest.raises(history.RefusedError, match=message):
+        history.check_response(Response(b"3456789", status=status, headers=headers), row, 3)
+    history.check_response(_response(b"3456789", row, offset=3), row, 3)
+
+
+def test_download_verifies_real_zip_sha_and_reuses_unchanged_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+    peer = Peer(small=[_checksum(body, row)], responses=[_response(body, row)])
+    downloader = history.Downloader(peer, tmp_path)
+    assert downloader.fetch(row) == "downloaded"
+    path = history.destination(tmp_path, row)
+    assert path.read_bytes() == body
+    assert history.unchanged(path, row)
+    assert downloader.fetch(row) == "unchanged"
+    assert len(peer.urls) == len(peer.requests) == 1
+    assert not list(tmp_path.rglob("*.public-history.part*"))
+
+
+@pytest.mark.parametrize("invalid", ["sha", "crc", "filename"])
+def test_official_checksum_and_actual_zip_crc_both_guard_publication(
+    invalid: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    original = _zip_bytes()
+    body = original
+    if invalid in {"sha", "crc"}:
+        body = original.replace(b"100.25", b"100.26", 1)
+    row = _row(body)
+    checksum = _checksum(original if invalid == "sha" else body, row)
+    if invalid == "filename":
+        checksum = checksum.replace(b"BTCUSDT-aggTrades-2024-01.zip", b"other.zip")
+    peer = Peer(small=[checksum], responses=[_response(body, row)])
+    with pytest.raises(
+        history.RefusedError,
+        match={"sha": "SHA256", "crc": "ZIP CRC", "filename": "CHECKSUM"}[invalid],
+    ):
+        history.Downloader(peer, tmp_path).fetch(row)
+    assert not history.destination(tmp_path, row).exists()
+    if invalid != "filename":
+        assert next(tmp_path.rglob("*.public-history.part")).read_bytes() == body
+    else:
+        assert not peer.requests
+
+
+def test_interrupted_transfer_resumes_actual_durable_prefix_with_range(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+
+    class Interrupted(Response):
+        def read(self, size: int | None = -1) -> bytes:
+            if self.tell():
+                raise OSError("controlled interrupted transport")
+            amount = 17 if size is None or size < 0 else min(size, 17)
+            return super().read(amount)
+
+    interrupted = Interrupted(body, headers={"Content-Length": str(len(body)), "ETag": row.etag})
+    peer = Peer(small=[_checksum(body, row)], responses=[interrupted])
+    with pytest.raises(OSError, match="interrupted transport"):
+        history.Downloader(peer, tmp_path).fetch(row)
+    part = next(tmp_path.rglob("*.public-history.part"))
+    assert part.read_bytes() == body[:17]
+    assert history.read_json(history.partial_state(part))["offset"] == 17
+    resumed = Peer(small=[_checksum(body, row)], responses=[_response(body[17:], row, offset=17)])
+    assert history.Downloader(resumed, tmp_path).fetch(row) == "downloaded"
+    assert resumed.requests[0][1] == {
+        "Accept-Encoding": "identity",
+        "Range": "bytes=17-",
+        "If-Match": row.etag,
+    }
+    assert history.destination(tmp_path, row).read_bytes() == body
+
+
+def test_resume_server_ignored_range_preserves_partial_without_appending(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+    path = history.destination(tmp_path, row)
+    path.parent.mkdir(parents=True)
+    part = path.with_name(path.name + ".public-history.part")
+    prefix = body[:19]
+    part.write_bytes(prefix)
+    sha = hashlib.sha256(body).hexdigest()
+    history.checkpoint(part, row, sha, hashlib.sha256(prefix), len(prefix))
+    peer = Peer(small=[_checksum(body, row)], responses=[_response(body, row)])
+    with pytest.raises(history.RefusedError, match="Range/status"):
+        history.Downloader(peer, tmp_path).fetch(row)
+    assert part.read_bytes() == prefix
+    assert not path.exists()
+
+
+@pytest.mark.parametrize("extra", [False, True])
+def test_actual_response_body_must_have_exact_listed_size(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: bool
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+    wire = body + b"unexpected" if extra else body[:-7]
+    response = Response(wire, headers={"Content-Length": str(row.size), "ETag": row.etag})
+    peer = Peer(small=[_checksum(body, row)], responses=[response])
+    with pytest.raises(history.RefusedError, match=r"body (exceeds|ended before)"):
+        history.Downloader(peer, tmp_path).fetch(row)
+    assert not history.destination(tmp_path, row).exists()
+    part = next(tmp_path.rglob("*.public-history.part"))
+    assert part.read_bytes() == (body if extra else wire)
+
+
+def test_owned_uncheckpointed_tail_after_file_sync_is_hashed_once_and_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+    path = history.destination(tmp_path, row)
+    path.parent.mkdir(parents=True)
+    part = path.with_name(path.name + ".public-history.part")
+    part.write_bytes(body[:11])
+    sha = hashlib.sha256(body).hexdigest()
+    history.checkpoint(part, row, sha, hashlib.sha256(body[:11]), 11)
+    with part.open("ab") as handle:
+        handle.write(body[11:29])
+        handle.flush()
+        os.fsync(handle.fileno())
+    resumed = Peer(small=[_checksum(body, row)], responses=[_response(body[29:], row, offset=29)])
+    assert history.Downloader(resumed, tmp_path).fetch(row) == "downloaded"
+    headers = resumed.requests[0][1]
+    assert headers is not None
+    assert headers["Range"] == "bytes=29-"
+    assert path.read_bytes() == body
+
+
+def test_final_link_before_receipt_recovers_and_cleans_only_its_owned_partial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+    path = history.destination(tmp_path, row)
+    part = path.with_name(path.name + ".public-history.part")
+    real_sync = history.fsync_dir
+
+    def interrupted(folder: Path) -> None:
+        if folder == path.parent and path.exists() and part.exists():
+            raise OSError("controlled final publication directory-sync failure")
+        real_sync(folder)
+
+    monkeypatch.setattr(history, "fsync_dir", interrupted)
+    peer = Peer(small=[_checksum(body, row)], responses=[_response(body, row)])
+    with pytest.raises(OSError, match="publication directory-sync"):
+        history.Downloader(peer, tmp_path).fetch(row)
+    assert path.read_bytes() == part.read_bytes() == body
+    assert not history.mark_path(path).exists()
+    monkeypatch.setattr(history, "fsync_dir", real_sync)
+    recovered = Peer(small=[_checksum(body, row)])
+    assert history.Downloader(recovered, tmp_path).fetch(row) == "rechecked"
+    assert path.read_bytes() == body
+    assert not part.exists()
+    assert not history.partial_state(part).exists()
+    assert history.unchanged(path, row)
+    assert not recovered.requests
+
+
+@pytest.mark.parametrize("change", ["changed-prefix", "rollback"])
+def test_changed_or_rolled_back_partial_cannot_supply_a_durable_prefix(
+    change: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+    part = tmp_path / "owned.public-history.part"
+    part.write_bytes(body[:20])
+    sha = hashlib.sha256(body).hexdigest()
+    history.checkpoint(part, row, sha, hashlib.sha256(body[:20]), 20)
+    changed = b"x" + body[1:20] if change == "changed-prefix" else body[:10]
+    part.write_bytes(changed)
+    with pytest.raises(history.RefusedError, match=r"changed|rollback"):
+        history.resume(part, row, sha)
+    assert part.read_bytes() == changed
+
+
+def test_partial_truncation_between_stat_and_read_refuses_at_first_eof(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+    part = tmp_path / "owned.public-history.part"
+    part.write_bytes(body[:20])
+    sha = hashlib.sha256(body).hexdigest()
+    history.checkpoint(part, row, sha, hashlib.sha256(body[:20]), 20)
+    real_open = Path.open
+
+    def truncation_at_open(
+        path: Path,
+        mode: str = "r",
+        buffering: int = -1,
+        encoding: str | None = None,
+        errors: str | None = None,
+        newline: str | None = None,
+    ) -> Any:
+        if path == part and mode == "rb":
+            part.write_bytes(body[:5])
+        return real_open(path, mode, buffering, encoding, errors, newline)
+
+    monkeypatch.setattr(Path, "open", truncation_at_open)
+    with pytest.raises(history.RefusedError, match="truncated during durable-prefix read"):
+        history.resume(part, row, sha)
+    assert part.read_bytes() == body[:5]
+
+
+def test_shared_mirror_lock_is_respected_and_released_without_history_deletion(
+    tmp_path: Path,
+) -> None:
+    preserved = tmp_path / "older-history.zip"
+    preserved.write_bytes(b"preserved")
+    with (tmp_path / ".lock").open("a", encoding="utf-8") as mirror:
+        fcntl.flock(mirror, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with pytest.raises(history.PausedError, match="mirror"), history.mirror_lease(tmp_path):
+            pytest.fail("a busy existing mirror cannot admit a history ZIP writer")
+    with (
+        history.mirror_lease(tmp_path),
+        (tmp_path / ".lock").open("a", encoding="utf-8") as contender,
+        pytest.raises(BlockingIOError),
+    ):
+        fcntl.flock(contender, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with (tmp_path / ".lock").open("a", encoding="utf-8") as released:
+        fcntl.flock(released, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    assert preserved.read_bytes() == b"preserved"
+
+
+def test_receipt_stat_change_or_provider_version_change_requires_full_verification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+    path = history.destination(tmp_path, row)
+    path.parent.mkdir(parents=True)
+    path.write_bytes(body)
+    history.Downloader(Peer(), tmp_path).verify(path, row, hashlib.sha256(body).hexdigest())
+    previous = path.stat()
+    path.write_bytes(body.replace(b"100.25", b"100.26", 1))
+    os.utime(path, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+    assert not history.unchanged(path, row)
+    peer = Peer(small=[_checksum(body, row)])
+    with pytest.raises(history.RefusedError, match="SHA256"):
+        history.Downloader(peer, tmp_path).fetch(row)
+    path.write_bytes(body)
+    changed_version = _row(body, etag='"republished-version"')
+    peer = Peer(small=[_checksum(body, changed_version)])
+    assert history.Downloader(peer, tmp_path).fetch(changed_version) == "rechecked"
+    assert history.unchanged(path, changed_version)
+    assert not peer.requests
+
+
+def test_capacity_floor_accounts_for_same_filesystem_reserve_without_deleting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = tmp_path / "older-history.zip"
+    original.write_bytes(b"preserved")
+    monkeypatch.setattr(
+        shutil,
+        "disk_usage",
+        lambda _path: shutil._ntuple_diskusage(1000 * 10**9, 880 * 10**9, 120 * 10**9),
+    )
+    assert history.capacity(tmp_path, 0)["reserve"] == 120 * 10**9
+    with pytest.raises(history.RefusedError, match="capacity refusal"):
+        history.capacity(tmp_path, 1)
+    assert original.read_bytes() == b"preserved"
+    assert list(tmp_path.iterdir()) == [original]
+
+
+@pytest.mark.parametrize(
+    ("hour", "minute", "allowed"),
+    [(20, 59, False), (21, 0, True), (0, 0, True), (2, 59, True), (3, 0, False)],
+)
+def test_heavy_download_window_has_exact_utc_boundaries(
+    hour: int, minute: int, allowed: bool
+) -> None:
+    stamp = int(dt.datetime(2024, 1, 1, hour, minute, tzinfo=dt.UTC).timestamp() * 1000)
+    assert history.night(stamp) is allowed
+
+
+def test_night_boundary_pauses_only_after_durable_prefix_and_resumes_next_night(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+
+    class Dawn(Response):
+        def read(self, size: int | None = -1) -> bytes:
+            amount = 23 if size is None or size < 0 else min(size, 23)
+            result = super().read(amount)
+            monkeypatch.setattr(history, "utc_ms", lambda: 3 * 3_600_000)
+            return result
+
+    peer = Peer(
+        small=[_checksum(body, row)],
+        responses=[Dawn(body, headers={"Content-Length": str(len(body)), "ETag": row.etag})],
+    )
+    with pytest.raises(history.PausedError, match="outside"):
+        history.Downloader(peer, tmp_path).fetch(row)
+    part = next(tmp_path.rglob("*.public-history.part"))
+    assert history.read_json(history.partial_state(part))["offset"] == 23
+    monkeypatch.setattr(history, "utc_ms", lambda: 21 * 3_600_000)
+    resumed = Peer(small=[_checksum(body, row)], responses=[_response(body[23:], row, offset=23)])
+    assert history.Downloader(resumed, tmp_path).fetch(row) == "downloaded"
+
+
+def _dvol(rows: list[list[float | int]], cursor: int | None) -> bytes:
+    return history.canonical({"jsonrpc": "2.0", "result": {"data": rows, "continuation": cursor}})
+
+
+def test_dvol_uses_actual_backwards_end_timestamp_cursor_and_compressed_pages(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    peer = Peer(small=[_dvol([[1500, 50, 52, 49, 51]], 1000), _dvol([[500, 45, 47, 44, 46]], None)])
+    state = tmp_path / "state"
+    assert history.DVOL(peer, tmp_path, state).sync("BTC", 2000) == 2
+    params = [urllib.parse.parse_qs(urllib.parse.urlsplit(url).query) for url in peer.urls]
+    assert [value["end_timestamp"] for value in params] == [["2000"], ["1000"]]
+    assert all(
+        value["start_timestamp"] == ["0"] and value["resolution"] == ["1"] for value in params
+    )
+    saved = [
+        json.loads(gzip.decompress(path.read_bytes()))
+        for path in sorted(tmp_path.rglob("*.json.gz"))
+    ]
+    assert {page["request"]["end_timestamp"] for page in saved} == {1000, 2000}
+    assert history.read_json(state / "dvol-BTC-1.json")["complete"] is True
+    assert history.DVOL(Peer(), tmp_path, state).sync("BTC", 2000) == 0
+    incremental = Peer(small=[_dvol([[2500, 50, 52, 49, 51]], None)])
+    assert history.DVOL(incremental, tmp_path, state).sync("BTC", 3000) == 1
+    assert urllib.parse.parse_qs(urllib.parse.urlsplit(incremental.urls[0]).query)[
+        "start_timestamp"
+    ] == ["2001"]
+
+
+def test_dvol_page_publication_recovers_before_missing_cursor_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    real_publish = history.publish
+    state = tmp_path / "state"
+    checkpoint = state / "dvol-ETH-1.json"
+
+    def refused(path: Path, body: bytes, *, replace: bool = False) -> None:
+        if path == checkpoint and json.loads(body).get("complete"):
+            raise OSError("controlled cursor publication failure")
+        real_publish(path, body, replace=replace)
+
+    monkeypatch.setattr(history, "publish", refused)
+    peer = Peer(small=[_dvol([[500, 45, 47, 44, 46]], None)])
+    with pytest.raises(OSError, match="cursor publication"):
+        history.DVOL(peer, tmp_path, state).sync("ETH", 1000)
+    assert history.read_json(checkpoint)["complete"] is False
+    assert len(list(tmp_path.rglob("*.json.gz"))) == 1
+    monkeypatch.setattr(history, "publish", real_publish)
+    recovered = Peer()
+    assert history.DVOL(recovered, tmp_path, state).sync("ETH", 1000) == 1
+    assert not recovered.urls
+    assert history.read_json(checkpoint)["complete"] is True
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"result": {"data": [[500, 45, 47, 44, 46]], "continuation": 1000}},
+        {"result": {"data": [[500, 45, 47, 44, 46], [500, 45, 47, 44, 46]], "continuation": None}},
+        {"result": {"data": [[500, 45, 44, 47, 46]], "continuation": None}},
+        {"result": {"data": [[500, 45, float("nan"), 44, 46]], "continuation": None}},
+        {"result": {"data": [], "continuation": 500}},
+    ],
+)
+def test_dvol_rejects_nonprogress_duplicate_nonfinite_or_invalid_wire_candles(
+    payload: object,
+) -> None:
+    with pytest.raises(history.RefusedError):
+        history.validate_dvol(payload, 0, 1000)
+
+
+def test_public_http_honors_429_retry_after_before_next_attempt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    headers = Message()
+    headers["Retry-After"] = "720"
+    refused = urllib.error.HTTPError(history.DVOL_URL, 429, "rate limited", headers, None)
+    response = Response(b"{}")
+    replies: list[Response | urllib.error.HTTPError] = [refused, response]
+    delays: list[float] = []
+
+    def open_peer(_request: object, *, timeout: int) -> Response:
+        assert timeout == 30
+        value = replies.pop(0)
+        if isinstance(value, urllib.error.HTTPError):
+            raise value
+        return value
+
+    monkeypatch.setattr(history, "wait", delays.append)
+    monkeypatch.setattr(history, "monotonic_s", lambda: 0.0)
+    monkeypatch.setattr(history, "utc_ms", lambda: 0)
+    monkeypatch.setattr(urllib.request, "urlopen", open_peer)
+    assert history.PublicHTTP().small(history.DVOL_URL) == b"{}"
+    assert delays == [0.0, 720.0]

@@ -1,0 +1,131 @@
+# Free public historical data continuation
+
+`scripts/public_market_history.py` is a standalone Linux, standard-library worker.
+It makes public GET requests only. No exchange keys, account operations, paid
+options-chain archive, LIVE trading or RouterOS change belongs to this worker.
+
+Source delivery is not runtime acceptance or deployment. Root runs the official
+Linux qualifier, integrated source review and deployment workflow. The history
+helper has not run product tests or a long download on Windows or production.
+
+## Inputs and commands
+
+Use the **same existing file** that pins the live recorder's fifty symbols.
+Never invoke `select` again for history or use the older size-ranked 396 GB
+estimate as a measurement of the current volume-ranked inventory.
+
+```sh
+python -I /data/recorder/public_market_history.py list \
+  --inventory /data/recorder/market-symbols.json --root /data/archive
+python -I /data/recorder/public_market_history.py loop \
+  --inventory /data/recorder/market-symbols.json --root /data/archive
+```
+
+`list` measures the complete official S3 monthly **and** daily aggTrades
+directories for all pinned symbols, including pagination, before any ZIP fetch.
+The durable plan records the inventory file's SHA256, every selected key/size/
+LastModified/ETag, row digest, aggregate bytes and bytes per symbol. It also records
+all listed bytes separately. Select a monthly ZIP when published; use all listed
+daily ZIPs only for months without a monthly ZIP. Already stored dailies are kept.
+The plan therefore provides full available coverage without downloading duplicate
+daily copies of already available monthly data.
+
+`fetch` consumes the saved exact plan, and refuses a missing or changed inventory
+or plan. `dvol` continues only BTC/ETH DVOL. `loop` alternates up to 25 DVOL pages
+per currency with one new/rechecked ZIP, so a large Binance history cannot starve
+DVOL. After completing a plan, the next night at least 24 hours after its listing
+re-lists official directories to discover new or republished objects. An unfinished
+plan resumes first. Live recording runs independently, continuously.
+
+Every command except metadata `list` enforces the heavy window **21:00–03:00 UTC**
+(00:00–06:00 Riyadh), including local hash/CRC reads and each transfer chunk.
+SIGTERM/SIGINT leave durable progress. `fetch`/`dvol` return cleanly when paused;
+the loop waits and resumes next night. One nonblocking Linux flock owns this
+worker's archive state. One ZIP transfer runs at a time, default **8 Mbit/s**;
+`--bytes-per-second` can lower the rate. Public requests are spaced at least one
+second apart. HTTP 403/418/429 and transient 5xx use bounded retries and respect
+numeric/date `Retry-After`, defaulting to a conservative ten-minute cooldown.
+
+## Capacity and durable immutable files
+
+Preflight uses actual listed **selected** ZIP sizes minus existing bytes, plus
+the measured DVOL sample forecast. It requires free bytes after the work to stay
+above **10% of that same filesystem's total capacity + 20,000,000,000 bytes**.
+The same floor is rechecked before each ZIP write or DVOL page publication.
+Insufficient capacity produces a visible refusal and preserves history. No user
+history, dailies, foreign partial files or archives are evicted. Root must report
+the actual estimate and obtain the user's capacity decision if it does not fit.
+
+Binance files retain their original bucket-key layout under `/data/archive/data/`.
+They remain ZIPs. Their official `.CHECKSUM` must name the exact ZIP and contain a
+SHA256; full downloaded bytes and all ZIP member CRCs must verify before immutable
+publication. This does not extract any CSV onto disk. Existing final paths are
+never overwritten, even when Binance republishes a key: a differing official
+version causes recheck/refusal with existing bytes preserved.
+
+Owned partials use `<zip>.public-history.part` and an atomic durable `.json`
+checkpoint. A checkpoint records source version, expected size/SHA, durable offset
+and prefix digest. Restart reads the partial prefix once. Resume requires HTTP 206,
+the exact Content-Range, listed total/remaining Content-Length and ETag. A server
+that ignores Range cannot truncate a partial. Short bodies, interrupted transfer,
+bad digest, CRC failure and rollback remain visible. A crash between data fsync
+and checkpoint can retain extra prefix bytes, whose full final SHA must still
+verify. A final hardlink published before receipt failure is reverified and only
+its matching owned partial hardlink/checkpoint can then be cleaned.
+
+An owned `.public-history.ok.json` receipt binds key/version/SHA to device, inode,
+size, mtime and ctime. A later poll reuses this verified receipt when unchanged;
+it does not rehash every historical ZIP. Foreign file changes, timestamp rollback,
+missing receipts or source-version changes require full SHA/CRC verification.
+
+State and health live in `/data/archive/manifests/public-history/`:
+
+- `aggTrades-plan.json`, `aggTrades-complete.json`: exact listing and completion.
+- `dvol-<currency>-<resolution>-estimate.json`: coarse coverage, first fine page,
+  compressed sample size, projected rows/bytes/request count and uncertainty.
+- `dvol-<currency>-<resolution>.json`: next end cursor and committed page identity.
+- `status.json`: timestamp, activity, capacity totals, refusal/pause and progress.
+
+This worker does not send alerts itself. AUTOSTART/health monitor integration is
+owned by Root and must retain the existing SafeBox-only mail route.
+
+## Deribit public DVOL contract
+
+The official endpoint is
+[`public/get_volatility_index_data`](https://docs.deribit.com/api-reference/market-data/public-get_volatility_index_data).
+It returns `[timestamp, open, high, low, close]` candles. Its integer
+`result.continuation` becomes the **next `end_timestamp`**; null terminates that
+requested interval. The worker starts at epoch zero rather than inventing a first
+listing date, keeps the original bounded target, rejects nondecreasing cursors,
+and resumes backwards until null. A later sync appends the new interval after the
+prior completed target. Resolution defaults to the finest official public `1`
+second. Supported alternatives are `60`, `3600`, `43200` and `1D`; paths and
+checkpoints keep each resolution separate.
+
+Before a long CLI backfill, it walks the small `1D` history to measure actual coarse
+coverage and samples one page at the requested resolution. The report projects
+request count and compressed bytes with a twofold sample allowance. These are
+estimates: coarse earliest coverage does **not** establish the earliest available
+one-second candle or a guaranteed size. Disk floor checks continue during actual
+pages. The first sampled finest page is reused for its exact request. Saved
+compressed pages preserve the public request and response under
+`public-dvol/<currency>/<resolution>/<start>-<end>.json.gz`. Page publication is
+durable before cursor advancement. Recovery uses a published page instead of
+making a duplicate request. Changed committed-page metadata triggers full gzip/
+SHA recheck; the cursor never advances from a failed publication.
+
+Binance's official [public data contract](https://github.com/binance/binance-public-data)
+documents daily/monthly files, futures aggTrades and per-ZIP `.CHECKSUM`; the S3
+listing and actual ZIP transfer still provide the current source sizes/versions.
+
+## Explicit remaining integration work
+
+This source supplies the selected archive inventory, verified ZIP paths and durable
+history/DVOL continuation. **Live-stream versus daily-ZIP aggregate-ID and actual
+payload comparison/gap reconciliation is not implemented here.** A sealed live
+day must be compared with the matching verified official daily archive, missing
+IDs recovered from that ZIP, and a truthful verification receipt produced by the
+integrating owner. An unavailable current-day archive must never be called
+verified. Monthly-only coverage is historical coverage, not proof of a live day's
+payload. Deribit live options recording is also a separate authorization and
+implementation; DVOL history does not claim that task complete.

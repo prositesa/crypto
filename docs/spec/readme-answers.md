@@ -2254,3 +2254,35 @@ User 2026-11-23: «وعطه مشكله التحديث كمان حقه السجل
 ## ALL-OPEN-WORK-ACK-CODEX-20261123
 
 The user explicitly checked that Codex has read all current open work: full Phase5 closure, WaveB simplification, all13 proposals and the recorder/history automatic-start task. Root read the complete SPEEDUP-13 and AUTOSTART entries and accepts all four without depending on stopped Claude. Phase5 remains the priority; the independent named work must not block it. The original AUTOSTART image-only plan and user-only RouterOS container swap remain. SPEEDUP item11 still requires the user's decision for each proposed exit/component removal; no blanket removal was authorized.
+
+## SPEEDUP-PATH-ITEMS-20261123
+
+User 2026-11-23, on Claude's list of measured costs in the entry path and the restart (from earlier native DIAGs), answering «كلهم»: all items approved. Entry path: (a) the pre-entry fresh market read (~3.4 s) reuses the judge's observation while it is younger than risk.guard.facts_max_age_ms (10 s, GUARD-AGE-10S), otherwise it reads fresh; (b) the decision FULL stops re-verifying what this same Writer just committed (~1 s; a foreign write or rollback still triggers the full check); (c) encode_paper_step (~1.15 s) is made faster without changing its bytes. Restart: (d) verified checkpoints replace the whole-history startup replay (5.8 s and growing); (e) operating_state_unit once (~1.4 s saved), (f) the 13 flat-history checks once (~1.07 s), (g) one capture_source read instead of 10 (~1.26 s), (h) one decode per job of the same state (~2.4 s). The judge's risk calculation and every money, durability, race, freshness and AI-health guard stay. Codex executes them, each measured on the current head before and after.
+
+## SIMPLIFY-ALL-PHASES-BASELINE-20261124
+
+User 2026-11-24, after Claude proposed simplifying Phase 6 code and the plans of Phases 7-20 (not reopening 1-4): «اكتب لكوديكس وانت حسب الانجاز يعني مو شرط احد فيكم يمسكها لكن تكونون اثنينكم لنفس البينه لما اقول لاحد فيكم يشتغل على المرحله». No assistant owns it in advance; both follow ONE shared baseline, docs/spec/simplification-baseline.md, and whichever the user assigns to a phase applies it.
+
+## MONITOR-ALERT-EARLY-20261124
+
+User 2026-11-24, on Claude's review of a pasted list of ten containers («اعتمده»): approved the monitoring and alerting item, moved EARLIER than Phase 19: a small health check inside the system (not a new heavy container such as Uptime Kuma) that alerts the user when the bot, the market recorder or the exchange-history mirrors stop or stall (no new tape/log writes, process gone, sync not finished by its time). It would have caught the recorder outage of 2026-10-23..11-23 on its first day. Lightweight on the router; alerts through an existing project channel (outside the safe box nothing signs, seals or mails, AR-SB-03), a new channel such as Telegram needs the user's own setup. The other nine containers of that list were not adopted (Redis, PostgreSQL/TimescaleDB, LiteLLM, Dozzle, Unbound, Cloudflare Tunnel, Grafana; backups and RouterOS NTP checked separately if asked).
+
+## MORE-MARKET-DATA-20261124
+
+User 2026-11-24 («اي حطها»), on Claude's three selected free data additions: (1) Binance aggTrades for about the top 20 traded symbols (realistic slippage for the PAPER fill simulation; not all symbols, to protect the disk); (2) Deribit public options data for BTC and ETH (implied volatility/fear as an early signal; free public API, no key); (3) long/short and taker ratios from Bybit and OKX, like the Binance ones already recorded, for cross-venue comparison. Free sources only (no paid data keys), recorded 24/7 by the existing recorder/mirror tools on trader-vps /data with the AUTOSTART and MONITOR-ALERT-EARLY tasks; heavy downloads at night; whoever the user assigns does it.
+
+## MORE-MARKET-DATA-ALL-HISTORY-TO-CODEX-20261124
+
+User 2026-11-24: «اكتب لكوديكس وحمل كل التاريخ». MORE-MARKET-DATA-20261124 goes to Codex now, and the history download is ALL available free history (not only the last one or two years): Binance aggTrades of the ~top-20 symbols from their first archive month; Deribit: the full free DVOL history plus live options recording from now (full options-chain history is paid elsewhere and stays out); Bybit/OKX long/short and taker ratios: everything their APIs still return, recorded continuously from now. Order: Bybit/OKX ratios first (their history shrinks every day), then Deribit, then the Binance aggTrades history at night. Disk: measure the archive listing sizes before downloading and keep a free-space floor on the 916 GB NVMe; if all history does not fit, stop and ask the user instead of filling the disk.
+
+## AGGTRADES-TOP50-20261124
+
+User 2026-11-24, after Claude measured the Binance USD-M aggTrades archives (all 1067 symbols 1155 GB zipped; top50 396 GB; ~681 GB free on the 916 GB NVMe): «خلنا على ال ٥٠ الحين». The aggTrades history of MORE-MARKET-DATA-ALL-HISTORY-TO-CODEX-20261124 covers the top 50 symbols by size/volume (~396 GB zipped, full history), kept zipped; more only with a bigger disk.
+
+## AGGTRADES-LIVE-STREAM-20261124
+
+User 2026-11-24: «اي اكتبعا له انه يسجل البث الحي». Besides the full aggTrades history of the top 50 symbols, the recorder on trader-vps subscribes to Binance's live aggTrade WebSocket stream for those same 50 symbols and records every trade as it happens, 24/7; the daily archive file then verifies the recorded day and fills any gap. Covered by AUTOSTART and MONITOR-ALERT-EARLY; files kept compressed.
+
+## CODEX-ORDER-DATA-THEN-P5-20261124
+
+User 2026-11-24 («اي»), on Claude's proposed order so the data side work does not distract from Phase 5: (1) first the quick, time-sensitive pieces: Bybit/OKX long/short + taker ratios (history shrinks daily), the live aggTrade stream of the top-50 symbols, and AUTOSTART on trader-vps; (2) then back fully to Phase 5 closure; (3) the long history downloads (aggTrades top 50, Deribit DVOL, venues) run by themselves in the background, heavy parts at night. Native Phase 5 measurements account for the router load.

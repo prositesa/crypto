@@ -26,6 +26,7 @@ _DETAIL = "/api/v1/market/snapshot"
 def test_actual_native_trade_pages_and_detail_preserve_external_bounds_and_no_write_effects(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    assert wire.MAX_FRAME_BYTES == 262144
     rig = hubrig.make_hub()
 
     async def scenario() -> None:

@@ -90,6 +90,7 @@ def _fresh(kind: InputKind, profile: Literal["realistic", "bounded"]) -> InputVe
 
 
 def _healthy_page(profile: Literal["realistic", "bounded"]) -> td.TradeUniversePage:
+    assert InputKind.PRICE.value == "PRICE"
     global_verdict = aggregate_global(
         tuple(
             _fresh(kind, profile)

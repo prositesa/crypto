@@ -500,3 +500,7 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
 
 
 - Windows evidence readers (P7, 2026-11-24): C3143.14.6 path stat/lstat ctime uses creation time, while FD fstat ctime uses ChangeTime. Compare common fields across APIs, but retain strict nine-field before/after checks separately within each API; Linux cross-API remains nine-field strict. Never make a valid file fit a mistaken cross-API assumption by changing its timestamps or dropping same-view mutation checks. Real-reader/FD-close and declared platform-DATA regressions guard this measured class.
+
+## 2026-11-24: complete-source static checks expose inherited fixture drift
+
+The first normal-base627-file pre-gate on2861 found three shadowed snapshot tests, old public/entrypoint tuples, statically folded patched UID comparisons and stale build consumers. Preserve the actual RED. Remove a duplicate only after its complete decorated AST equals the retained control; keep every unique node. Pin external wire limits and enum fixture values with independent literals in a collected or owning scope, and refresh all real builder hash consumers after final producer bytes. Runtime-patched tester expectations are observations, not native identity evidence. Existing Ruff F811, strict Mypy and actual self-oracle guards enforce this class.

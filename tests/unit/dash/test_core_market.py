@@ -103,7 +103,9 @@ async def _market_case(
     await rig.hold(12)
     async with native_core.portal_case(tmp_path, patch) as value:
         # The fixture changes literal role expectations only; native authority is unqualified.
-        assert core._CORE_UID == core._PORTAL_UID == os.geteuid()
+        current_uid = os.geteuid()
+        assert int(core._CORE_UID) == current_uid
+        assert int(core._PORTAL_UID) == current_uid
         original_hub = value.service._hub
         value.service._hub = rig.hub
         try:

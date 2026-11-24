@@ -23,7 +23,9 @@ from trader.risk.memory_store import (
 from trader.store.repos.paper import _native_event_cursor_pending
 from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
 from trader.sys.service import paper_financial_source, paper_protection_source
+from trader_domain import risk_evaluate as risk_kernel
 from trader_domain.exec_machine import EffectKind, OrderState
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_reservations import ReservationPhase
 
@@ -164,6 +166,55 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(risk_engine.RiskEngine, "_recheck_refusal", observed_refusal)
     monkeypatch.setattr(risk_engine.RiskEngine, "_commit", observed_commit)
     monkeypatch.setattr(risk_engine.RiskEngine, "_judge_verification", observed_verification)
+    evaluate, require = risk_engine.evaluate, risk_kernel._GateRun.require
+
+    def evaluated(*args: Any, **kwargs: Any) -> Any:
+        answer = evaluate(*args, **kwargs)
+        if RiskCode.CALC_FAILURE in answer.verdict.reason_codes:
+            inputs, policy = args[1], args[5]
+            guard = None if policy is None else policy.guard
+            source = getattr(guard, "source", None)
+            native = inputs.native_paper
+            without_recheck = (
+                None
+                if not isinstance(native, NativePaperSourceV2)
+                else native.model_copy(update={"recheck": None})
+            )
+            print(  # noqa: T201 -- Temporary real L0 refusal operands.
+                "L0-RECHECK-DIAG "
+                + json.dumps(
+                    {  # noqa: T201 -- Temporary real L0 refusal operands.
+                        "gates": None
+                        if answer.verdict.gates is None
+                        else answer.verdict.gates.model_dump(mode="json"),
+                        "native_source_equal": source == native,
+                        "source_without_recheck_equal": source == without_recheck,
+                        "guard_recheck": isinstance(source, NativePaperSourceV2)
+                        and source.recheck is not None,
+                        "input_recheck": isinstance(native, NativePaperSourceV2)
+                        and native.recheck is not None,
+                        "guard_as_of_ns": getattr(guard, "as_of_ns", None),
+                        "input_now_ns": inputs.now_utc_ns,
+                        "guard_origin_hash_equal": guard is not None
+                        and policy.guard_origin is not None
+                        and policy.guard_origin.virtual_account_hash
+                        == getattr(guard, "virtual_account_hash", None),
+                    }
+                )
+            )
+        return answer
+
+    def required(self: Any, condition: object, code: RiskCode) -> None:
+        if not condition and code is RiskCode.CALC_FAILURE:
+            frame = traceback.extract_stack(limit=3)[-2]
+            print(  # noqa: T201 -- Actual failed financial predicate callsite only.
+                "L0-FAILED-PREDICATE "
+                + json.dumps({"file": frame.filename, "line": frame.lineno, "function": frame.name})
+            )  # noqa: T201 -- Actual failed financial predicate callsite only.
+        require(self, condition, code)
+
+    monkeypatch.setattr(risk_engine, "evaluate", evaluated)
+    monkeypatch.setattr(risk_kernel._GateRun, "require", required)
 
 
 def _assert_setting_recheck(actual: _ActualSettingChain) -> None:

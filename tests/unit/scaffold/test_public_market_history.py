@@ -986,42 +986,69 @@ def test_capacity_floor_accounts_for_same_filesystem_reserve_without_deleting(
     assert list(tmp_path.iterdir()) == [original]
 
 
-@pytest.mark.parametrize(
-    ("hour", "minute", "allowed"),
-    [(20, 59, False), (21, 0, True), (0, 0, True), (2, 59, True), (3, 0, False)],
-)
-def test_heavy_download_window_has_exact_utc_boundaries(
-    hour: int, minute: int, allowed: bool
+@pytest.mark.parametrize(("hour", "minute"), [(20, 59), (21, 0), (0, 0), (2, 59), (3, 0), (12, 0)])
+def test_history_downloads_verified_archive_at_all_hours_without_bandwidth_wait(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, hour: int, minute: int
 ) -> None:
+    _ready(monkeypatch)
     stamp = int(dt.datetime(2024, 1, 1, hour, minute, tzinfo=dt.UTC).timestamp() * 1000)
-    assert history.night(stamp) is allowed
+    monkeypatch.setattr(history, "utc_ms", lambda: stamp)
+    waits: list[float] = []
+    monkeypatch.setattr(history, "wait", waits.append)
+    body = _zip_bytes()
+    row = _row(body)
+    peer = Peer(small=[_checksum(body, row)], responses=[_response(body, row)])
+    assert history.Downloader(peer, tmp_path).fetch(row) == "downloaded"
+    assert history.destination(tmp_path, row).read_bytes() == body
+    assert history.read_json(history.mark_path(history.destination(tmp_path, row)))["sha256"] == (
+        hashlib.sha256(body).hexdigest()
+    )
+    assert waits == []
 
 
-def test_night_boundary_pauses_only_after_durable_prefix_and_resumes_next_night(
+def test_full_speed_shutdown_keeps_durable_prefix_and_resumes_without_a_time_window(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _ready(monkeypatch)
     body = _zip_bytes()
     row = _row(body)
 
-    class Dawn(Response):
+    class Shutdown(Response):
         def read(self, size: int | None = -1) -> bytes:
             amount = 23 if size is None or size < 0 else min(size, 23)
             result = super().read(amount)
-            monkeypatch.setattr(history, "utc_ms", lambda: 3 * 3_600_000)
+            history.STOP.set()
             return result
 
     peer = Peer(
         small=[_checksum(body, row)],
-        responses=[Dawn(body, headers={"Content-Length": str(len(body)), "ETag": row.etag})],
+        responses=[Shutdown(body, headers={"Content-Length": str(len(body)), "ETag": row.etag})],
     )
-    with pytest.raises(history.PausedError, match="outside"):
+    with pytest.raises(history.PausedError, match="shutdown"):
         history.Downloader(peer, tmp_path).fetch(row)
     part = next(tmp_path.rglob("*.public-history.part"))
     assert history.read_json(history.partial_state(part))["offset"] == 23
-    monkeypatch.setattr(history, "utc_ms", lambda: 21 * 3_600_000)
+    history.STOP.clear()
+    monkeypatch.setattr(history, "utc_ms", lambda: 12 * 3_600_000)
     resumed = Peer(small=[_checksum(body, row)], responses=[_response(body[23:], row, offset=23)])
     assert history.Downloader(resumed, tmp_path).fetch(row) == "downloaded"
+
+
+def test_explicit_download_rate_still_paces_and_negative_rate_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    monkeypatch.setattr(history, "monotonic_s", lambda: 0.0)
+    waits: list[float] = []
+    monkeypatch.setattr(history, "wait", waits.append)
+    body = _zip_bytes()
+    row = _row(body)
+    peer = Peer(small=[_checksum(body, row)], responses=[_response(body, row)])
+    with pytest.raises(ValueError, match="nonnegative"):
+        history.Downloader(peer, tmp_path, bytes_per_second=-1)
+    assert peer.requests == []
+    assert history.Downloader(peer, tmp_path, bytes_per_second=100).fetch(row) == "downloaded"
+    assert waits == [len(body) / 100]
 
 
 def _dvol(rows: list[list[float | int]], cursor: int | None) -> bytes:

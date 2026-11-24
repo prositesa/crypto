@@ -1,4 +1,4 @@
-"""Serial, night-only, free public archive continuation for the pinned live 50.
+"""All-hours, free public archive continuation for the pinned live 50.
 
 Linux standalone entrypoint; no credentials, trading imports or archive deletion.
 Binance ZIPs remain compressed. Deribit DVOL pages are immutable gzip JSON.
@@ -52,8 +52,6 @@ UNSORTED_MONTH = re.compile(r"(?P<symbol>[^/]+)-aggTrades-(?P<month>\d{4}-\d{2})
 ARTIFACT_KINDS = frozenset({"spark-part", "unsorted-month"})
 STOP = threading.Event()
 SYMBOL_COUNT = 50
-NIGHT_BEGIN = 21
-NIGHT_END = 3
 HTTP_OK = 200
 HTTP_PARTIAL = 206
 RETRIES = 6
@@ -65,7 +63,7 @@ DAY_MS = 86_400_000
 
 
 class PausedError(Exception):
-    """A checkpoint is durable; resume in the next permitted night window."""
+    """A checkpoint is durable; resume when shutdown or contention has cleared."""
 
 
 class RefusedError(Exception):
@@ -164,14 +162,9 @@ def inventory(path: Path) -> tuple[list[str], str]:
     return symbols, hashlib.sha256(body).hexdigest()
 
 
-def night(at_ms: int) -> bool:
-    hour = dt.datetime.fromtimestamp(at_ms / 1000, dt.UTC).hour
-    return hour >= NIGHT_BEGIN or hour < NIGHT_END
-
-
 def heavy_allowed() -> None:
-    if STOP.is_set() or not night(utc_ms()):
-        raise PausedError("heavy history paused outside 21:00-03:00 UTC or on shutdown")
+    if STOP.is_set():
+        raise PausedError("shutdown requested")
 
 
 def capacity(root: Path, additional: int) -> dict[str, int]:
@@ -731,9 +724,9 @@ def remaining_bytes(root: Path, rows: list[Archive]) -> int:
 
 
 class Downloader:
-    def __init__(self, http: HTTP, root: Path, *, bytes_per_second: int = 1_000_000) -> None:
-        if bytes_per_second <= 0:
-            raise ValueError("positive download byte rate required")
+    def __init__(self, http: HTTP, root: Path, *, bytes_per_second: int = 0) -> None:
+        if bytes_per_second < 0:
+            raise ValueError("nonnegative download byte rate required; zero is unlimited")
         self.http = http
         self.root = root
         self.bytes_per_second = bytes_per_second
@@ -833,7 +826,8 @@ class Downloader:
             digest.update(chunk)
             offset += len(chunk)
             checkpoint(part, row, sha, digest, offset)
-            wait(max(0.0, len(chunk) / self.bytes_per_second - (monotonic_s() - started)))
+            if self.bytes_per_second:
+                wait(max(0.0, len(chunk) / self.bytes_per_second - (monotonic_s() - started)))
         if response.read(1):
             raise RefusedError("HTTP body exceeds listed expected size")
 
@@ -1615,14 +1609,17 @@ def main() -> int:
         help="validated immutable seed, adopted only when the working plan is absent",
     )
     parser.add_argument(
-        "--bytes-per-second", type=int, default=1_000_000, help="serial ZIP rate; default 8 Mbit/s"
+        "--bytes-per-second",
+        type=int,
+        default=0,
+        help="serial ZIP byte rate; default 0 is unlimited",
     )
     parser.add_argument(
         "--dvol-resolution", choices=("1", "60", "3600", "43200", "1D"), default="1"
     )
     args = parser.parse_args()
-    if args.bytes_per_second <= 0:
-        parser.error("--bytes-per-second must be positive")
+    if args.bytes_per_second < 0:
+        parser.error("--bytes-per-second must be nonnegative; zero is unlimited")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
     def stop(_number: int, _frame: object) -> None:

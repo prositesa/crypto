@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+from hashlib import sha256
+from inspect import unwrap
 import sys
 import threading
 import traceback
@@ -29,6 +31,7 @@ from trader.risk.memory_store import (
     bound_decision_context,
 )
 from trader.risk.native_paper import _entry_economic_predecessor_holds
+from trader.store.connection import WriterConnection
 from trader.store.repos import paper_financial as financial_journal
 from trader.store.repos import paper_protection as protection_journal
 from trader.store.repos import paper_risk as journal_module
@@ -47,7 +50,7 @@ from trader_domain.user_events import OrderEvent
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
-    from types import CodeType, FunctionType
+    from types import CodeType, FrameType, FunctionType
 
     from tests.unit.binance_read.fake_exchange import Recorded, Reply
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
@@ -233,6 +236,15 @@ class _PaperReadProfile:
     active: dict[tuple[int, object, CodeType], list[tuple[int, str]]] = field(default_factory=dict)
     totals: dict[tuple[str, str], list[int]] = field(default_factory=dict)
     reads: list[dict[str, object]] = field(default_factory=list)
+    consumes: list[dict[str, Any]] = field(default_factory=list)
+    consume_stack: dict[tuple[int, object], list[int]] = field(default_factory=dict)
+    decodes: list[dict[str, object]] = field(default_factory=list)
+    loaded: list[dict[str, object]] = field(default_factory=list)
+    fulls: list[dict[str, object]] = field(default_factory=list)
+    loaded_keys: set[tuple[object, ...]] = field(default_factory=set)
+    previous_phase: dict[tuple[int, object, CodeType], list[str]] = field(default_factory=dict)
+    market_seen: bool = False
+    metadata_overflow: bool = False
 
     @staticmethod
     def key(code: CodeType) -> tuple[int, object, CodeType]:
@@ -242,48 +254,110 @@ class _PaperReadProfile:
             task = None
         return threading.get_ident(), task, code
 
+    @staticmethod
+    def capture_metadata(local: dict[str, Any]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        captured = local.get("captured")
+        text = getattr(captured, "origin_json", None)
+        if isinstance(text, str):
+            document = json.loads(text)
+            for name in ("format", "economic_publication_id", "transition_event_id", "event_ordinal", "saved_sequence"):
+                if name in document:
+                    result[name] = document[name]
+        record = getattr(captured, "record", None)
+        if record is not None:
+            result["dispatch"] = str(record.key)
+        evidence = getattr(captured, "evidence", None)
+        event = getattr(evidence, "event", None)
+        if event is not None:
+            result["execution_type"] = getattr(event, "execution_type", None)
+            result["received_mono_ns"] = event.stamp.received_mono_ns
+        return result
+
+    @classmethod
+    def frame_metadata(cls, frame: FrameType | None) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for _ in range(14):
+            if frame is None:
+                break
+            local = frame.f_locals
+            result.update(cls.capture_metadata(local))
+            if isinstance(local.get("publication_id"), str):
+                result["publication_id"] = local["publication_id"]
+            proposed = local.get("proposed")
+            if proposed is not None and hasattr(proposed, "operation"):
+                result["operation"] = proposed.operation
+                result["operation_id"] = proposed.operation_id
+            saved = local.get("saved")
+            if saved is not None and hasattr(saved, "event_id"):
+                result["saved_event_id"] = saved.event_id
+                result["saved_sequence"] = saved.sequence
+            frame = frame.f_back
+        return result
+
+    def consume_id(self, key: tuple[int, object, CodeType]) -> int | None:
+        stack = self.consume_stack.get(key[:2])
+        return None if not stack else stack[-1]
+
     def entered(self, code: CodeType, _offset: int) -> None:
-        now = self.clock.monotonic_ns()
-        self.active.setdefault(self.key(code), []).append((now, self.phase))
-        name = self.codes[code]
+        now, key, name = self.clock.monotonic_ns(), self.key(code), self.codes[code]
+        if name in {"Source.market_refresh", "Source.market_worker"}:
+            self.previous_phase.setdefault(key, []).append(self.phase)
+            self.phase = name
+            self.market_seen = True
+        self.active.setdefault(key, []).append((now, self.phase))
+        frame = sys._getframe(1)
+        local = frame.f_locals
         if name in {"Store.read_origin", "Store.read_checkpoint"}:
-            local = sys._getframe(1).f_locals
             deadline = local["deadline_ns"]
             physical_now = local["self"].owner.clock.monotonic_ns()
-            self.reads.append(
-                {
-                    "phase": self.phase,
-                    "operation": name,
-                    "deadline_ns": deadline,
-                    "current_ns": physical_now,
-                    "remaining_ns": deadline - physical_now,
-                }
-            )
+            self.reads.append({"phase": self.phase, "operation": name, "deadline_ns": deadline, "current_ns": physical_now, "remaining_ns": deadline-physical_now})
+        if name == "Store.consume":
+            ordinal = len(self.consumes) + 1
+            self.consumes.append({"id": ordinal, "start_ns": now, "phase": self.phase, "after_before": local["self"]._after, "job": self.frame_metadata(frame.f_back)})
+            self.consume_stack.setdefault(key[:2], []).append(ordinal)
+        if name == "Model.decode_context" and self.market_seen:
+            self.decodes.append({"at_ns": now, "phase": self.phase, "consume_id": self.consume_id(key), "context_sha256": local["expected_context_hash"], "record_sha256": sha256(local["expected_record_bytes"]).hexdigest(), "context_bytes": len(local["data"]), "job": self.frame_metadata(frame.f_back)})
 
-    def returned(self, code: CodeType, _offset: int, _value: object) -> None:
+    def returned(self, code: CodeType, _offset: int, value: object) -> None:
         if code not in self.codes:
             return
-        stack = self.active.get(self.key(code))
+        key, now, name = self.key(code), self.clock.monotonic_ns(), self.codes[code]
+        stack = self.active.get(key)
         if not stack:
             return
         started, phase = stack.pop()
-        elapsed = self.clock.monotonic_ns() - started
-        row = self.totals.setdefault((phase, self.codes[code]), [0, 0, 0])
+        elapsed = now-started
+        row = self.totals.setdefault((phase, name), [0, 0, 0])
         row[0] += 1
         row[1] += elapsed
         row[2] = max(row[2], elapsed)
+        frame = sys._getframe(1)
+        if name == "Store.consume":
+            ordinal = self.consume_stack[key[:2]].pop()
+            self.consumes[ordinal-1].update(end_ns=now, elapsed_ns=elapsed, after_after=frame.f_locals["self"]._after)
+        if self.market_seen and not isinstance(value, BaseException):
+            self.record_return(name, key, now, frame, value)
+        previous = self.previous_phase.get(key)
+        if previous:
+            self.phase = previous.pop()
+
+    def record_return(self, name: str, key: tuple[int, object, CodeType], now: int, frame: FrameType, value: object) -> None:
+        if name == "Risk.event":
+            event = cast("Any", value)
+            unique = (self.consume_id(key), event.event_id, event.sequence, event.kind)
+            if unique not in self.loaded_keys:
+                self.loaded_keys.add(unique)
+                if len(self.loaded) < 256:
+                    self.loaded.append({"at_ns": now, "phase": self.phase, "consume_id": unique[0], "event_id": event.event_id, "sequence": event.sequence, "kind": event.kind})
+                else:
+                    self.metadata_overflow = True
+        if name == "Writer.transaction":
+            writer = frame.f_locals["self"]
+            self.fulls.append({"at_ns": now, "phase": self.phase, "synchronous": writer.settings.synchronous.value, "transaction_active": writer.transaction_active, "job": self.frame_metadata(frame.f_back)})
 
     def summary(self) -> list[dict[str, object]]:
-        return [
-            {
-                "phase": phase,
-                "operation": name,
-                "calls": row[0],
-                "inclusive_ns": row[1],
-                "max_ns": row[2],
-            }
-            for (phase, name), row in sorted(self.totals.items())
-        ]
+        return [{"phase": phase, "operation": name, "calls": row[0], "inclusive_ns": row[1], "max_ns": row[2]} for (phase, name), row in sorted(self.totals.items())]
 
 
 @contextmanager
@@ -292,6 +366,10 @@ def _paper_read_profile(
 ) -> Iterator[None]:
     clock = actual.original.active.case.paper.owner.clock
     functions = {
+        "Source.market_refresh": paper_financial_source.NativePaperFinancialSource.refresh_market,
+        "Source.market_worker": paper_financial_source.NativePaperFinancialSource._run_market,
+        "Writer.transaction": unwrap(WriterConnection.transaction),
+        "Risk.event": journal_module.PaperRiskRepository._event,
         "Store.flat_history": PaperRepository.native_flat_history,
         "Store.flat_check": PaperRepository._check_native_flat_history,
         "Store.sync": PaperRepository._sync,
@@ -383,6 +461,11 @@ def _paper_read_profile(
                     {
                         "inclusive_costs": profile.summary(),
                         "physical_reads": profile.reads,
+                    "consume_jobs": profile.consumes,
+                    "market_context_decodes": profile.decodes,
+                    "loaded_events": profile.loaded,
+                    "physical_full_exits": profile.fulls,
+                    "metadata_overflow": profile.metadata_overflow,
                         "open_at_cleanup": sum(len(stack) for stack in profile.active.values()),
                         "load": _linux_load(),
                     },

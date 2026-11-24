@@ -25,7 +25,7 @@ import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping
 from contextlib import asynccontextmanager, contextmanager, suppress
 from contextvars import ContextVar
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Annotated, Final, Protocol, runtime_checkable
 
 from pydantic import Field, StrictStr, TypeAdapter
@@ -62,7 +62,9 @@ from trader.risk.paper_prepared import (
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
 from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.candles import parse_timeframe
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.financial_job_scope import financial_job_scope
+from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import guard_snapshot_hash
 from trader_domain.risk_codes import RiskCode, catalogue_order
@@ -75,7 +77,7 @@ from trader_domain.risk_evaluate import (
     evaluate,
     evaluate_minimum,
 )
-from trader_domain.risk_inputs import NativePaperSourceV2, RiskInputs
+from trader_domain.risk_inputs import NativePaperRecheckData, NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import (
     ENTRY_ACTIONS,
     IntentAction,
@@ -373,6 +375,7 @@ class _Under:
 
     request: DecisionRequest
     superseded: str | None = None
+    prior: DecisionReceipt | None = field(default=None, repr=False)
 
     def base(self, ledger: ReservationLedger, at_utc_ns: int) -> ReservationLedger:
         """The ledger the decision builds on: ``ledger`` less the superseded reservation,
@@ -570,7 +573,32 @@ def _increase_view(
         _require(content_hash(inputs.reservations) == content_hash(stored))
         ledger = under.base(ledger, inputs.now_utc_ns)
         kept = tuple(view for view in stored if view.reservation_id != under.superseded)
-        inputs = inputs.model_copy(update={"reservations": kept}).canonical_snapshot()
+        updates: dict[str, object] = {"reservations": kept}
+        native = inputs.native_paper
+        if isinstance(native, NativePaperSourceV2):
+            # NATIVE-RECHECK-DATA-PRODUCER-20261124: retain the current durable ledger,
+            # and describe the evaluation's own revocation with its actual stored pair.
+            # The committed models are already validated; do not replay their context.
+            prior = under.prior
+            if prior is None:
+                raise InvalidCommit("native recheck requires its retained decision pair")
+            recheck = NativePaperRecheckData(
+                prior_answer_json=canonical_bytes(prior.answer.model_dump(mode="json")).decode(
+                    "ascii"
+                ),
+                prior_record_json=prior.records[-1].to_json(),
+                evaluation_utc_ns=inputs.now_utc_ns,
+            )
+            native = native.model_copy(update={"recheck": recheck})
+            native_projection = native_paper_projection(native)
+            evaluation_ledger = native_projection.reservation_ledger
+            _require(evaluation_ledger == ledger)
+            updates.update(
+                native_paper=native,
+                accounts=native_projection.accounts,
+                reservations=reservation_views(evaluation_ledger).views,
+            )
+        inputs = inputs.model_copy(update=updates).canonical_snapshot()
     projection = reservation_views(ledger)
     _require(
         not projection.blocks_new_increases
@@ -1841,7 +1869,7 @@ class RiskEngine:
             if content_hash(receipt.answer) == wanted:
                 approval = receipt.answer.approval
                 return receipt, _Under(
-                    request, None if approval is None else approval.reservation_id
+                    request, None if approval is None else approval.reservation_id, receipt
                 )
             receipt = repository.lookup(request)
         return None

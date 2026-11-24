@@ -14,7 +14,12 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_refresh as market_cases
 from trader.risk import engine as risk_engine
 from trader.risk import native_paper as native_risk
-from trader.risk.memory_store import EvaluationRequest, RecheckRequest, bound_decision_context
+from trader.risk.memory_store import (
+    CashBudgetRejected,
+    EvaluationRequest,
+    RecheckRequest,
+    bound_decision_context,
+)
 from trader.store.repos.paper import _native_event_cursor_pending
 from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
 from trader.sys.service import paper_financial_source, paper_protection_source
@@ -114,10 +119,10 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
     commit, verified = risk_engine.RiskEngine._commit, risk_engine.RiskEngine._judge_verification
 
     def show(stage: str, exc: BaseException | None) -> None:
-        print(
+        print(  # noqa: T201 -- Temporary real recheck failure observation.
             "RISK-FAULT-DIAG "
             + json.dumps(
-                {  # noqa: T201 -- Temporary real recheck failure observation.
+                {
                     "stage": stage,
                     "exception": None if exc is None else type(exc).__name__,
                     "message": None if exc is None else str(exc)[:2400],
@@ -145,7 +150,7 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
         except BaseException as exc:
             show("commit", exc)
             raise
-        if isinstance(result, risk_engine.CashBudgetRejected):
+        if isinstance(result, CashBudgetRejected):
             show("cash-budget:" + str(result.reason), None)
         return result
 
@@ -181,6 +186,21 @@ def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
     after = bound_decision_context(replacement.context).payload.decision.inputs.native_paper
     assert isinstance(before, NativePaperSourceV2)
     assert isinstance(after, NativePaperSourceV2)
+    assert after.recheck is not None
+    assert after.recheck.prior_answer == first.answer
+    assert after.recheck.prior_record.record_hash == first.records[-1].record_hash
+    assert (
+        after.recheck.evaluation_utc_ns
+        == bound_decision_context(replacement.context).payload.decision.inputs.now_utc_ns
+    )
+    original_ledger = {
+        item.spec.original.reservation_id: item for item in after.reservation_ledger.items
+    }
+    evaluated_ledger = {
+        item.spec.original.reservation_id: item for item in after.evaluation_ledger.items
+    }
+    assert original_ledger[old.reservation_id].phase is ReservationPhase.RESERVED
+    assert evaluated_ledger[old.reservation_id].phase is ReservationPhase.EXPIRED
     before_cut, after_cut = (
         before.economic_source.validated_originals()[0],
         after.economic_source.validated_originals()[0],

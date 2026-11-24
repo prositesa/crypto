@@ -151,6 +151,16 @@ def test_ratio_wire_contracts_keep_exact_values_and_page_before_boundary() -> No
     }
 
 
+@pytest.mark.parametrize(
+    "row",
+    [[], ["1630425600000"], ["1630425600000", "1.25", "extra"], None, {"ts": "1630425600000"}],
+)
+def test_malformed_okx_ratio_rows_refuse_before_cursor_or_cross_venue_escape(row: object) -> None:
+    peer = PublicPeer([{"data": [row]}])
+    with pytest.raises((TypeError, ValueError), match=r"array|ratio"):
+        asyncio.run(recorder.Ratio("okx", "BTC", "long_short", "5m").page(peer))
+
+
 @pytest.mark.parametrize("symbol", ["../outside", "/absolute", "BTC/../../outside", "BTC\\other"])
 def test_external_ratio_symbols_cannot_escape_journal(symbol: str) -> None:
     with pytest.raises(ValueError, match="unsupported"):

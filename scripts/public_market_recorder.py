@@ -316,7 +316,14 @@ class Ratio:
         if before is not None:
             params["end"] = str(before)
         response = mapping(await http.get("okx", path, params))
-        return [{"ts": int(row[0]), "data": row} for row in response["data"]]
+        rows: list[dict[str, Any]] = []
+        expected_fields = 3 if self.metric == "taker" else 2
+        for value in sequence(response["data"]):
+            row = sequence(value)
+            if len(row) != expected_fields:
+                raise ValueError("OKX ratio row differs from its documented field count")
+            rows.append({"ts": int(row[0]), "data": row})
+        return rows
 
 
 async def bybit_symbols(http: PublicGET) -> list[str]:

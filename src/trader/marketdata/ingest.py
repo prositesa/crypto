@@ -270,6 +270,7 @@ class FrameIngest:
                 FrameKind.CONTROL,
                 FrameKind.UNKNOWN,
                 FrameKind.MALFORMED,
+                FrameKind.TICKER24H,
             }
         ):
             receipt = Receipt.from_frame(frame)

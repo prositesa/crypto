@@ -1,0 +1,110 @@
+{
+  "format": "phase6.integrated-independent-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T15:50:04.931005+00:00",
+  "same_integrated_review": true,
+  "status": "ACTUAL_FULL_ROOT_TAIL_MODULE_OPEN_THREE_P2_GROUPS",
+  "head": "397db6c04111f9da36177369eac4d40d23eb04b7",
+  "prior_actual_source": "42bf4a8c4236a6dded5782b64e77f9368805ce5c",
+  "scope": [
+    "deploy/router/portal_tls.py",
+    "tests/unit/deploy/test_portal_tls.py"
+  ],
+  "paths": {
+    "deploy/router/portal_tls.py": {
+      "sha256": "c08d0f5d7bd2cdd98893d18fed92a49f94b5e616848dcdcf0bb569d8ec6217f1",
+      "git_blob": "02b92473c1769d789666616c202fa93de69e51f3"
+    },
+    "tests/unit/deploy/test_portal_tls.py": {
+      "sha256": "f3218e4a2194a9b3ac869d6c3c879845e7a76cd2ad0ea071b7698aebd2cc2ddb",
+      "git_blob": "cf8ea7b64a45044c483a57b167408a6d1881dee6"
+    }
+  },
+  "source_guard_sha256": "6eee70462d8dbf4664030982abe6524765716010a54ee3abcd3cd9f92527b602",
+  "read_scope": "Entire actual1137-line module and meaningful retained transport/PKI/FD/own-child/worker controls; no unseen IMAGE/Kernel/build WIP approval.",
+  "prior_measured_fixes_confirmed": [
+    "Owner._refresh advances generation/info only after original Supervisor termination call succeeds; real signal failure now leaves the prior generation for retry.",
+    "_publish owns allocatedFD before fstat and preserves the original write/body error across temporary observation/cleanup error, attempting FD retirement."
+  ],
+  "open_findings": [
+    {
+      "id": "P6-PORTAL-TLS-DIRECTORY-PRIMARY",
+      "priority": "P2",
+      "path": "deploy/router/portal_tls.py",
+      "locations": {
+        "_directory": 338,
+        "_base": 350
+      },
+      "cause": "_directory calls bare directory.close inside an active except, and _base uses bare parent.close in finally. A real close error can replace the original fstat/refusal/mkdir/fsync error.",
+      "small_fix": "Use the existing all-actions/primary-preserving cleanup boundary for these actual directory resources; attempt every retained close and keep cleanup as secondary/debt without numeric retries.",
+      "causal_requirement": "Ordinary owned-directory descriptors with declared fstat/mkdir/fsync primary plus real-close EIO outcome; assert initiating exception identity and all eligible close attempts. Native Root profile is not claimed."
+    },
+    {
+      "id": "P6-PORTAL-TLS-FRESH-EFFECT-BUDGET",
+      "priority": "P2",
+      "path": "deploy/router/portal_tls.py",
+      "locations": {
+        "Owner.tick": 863,
+        "Owner.reap": 951,
+        "Owner._retire_group": 931
+      },
+      "cause": "tick carries incoming now/stopping across a potentially slow _refresh, constructs an operation deadline from that stale now and forks without a fresh actual deadline/stop check. A refresh delay or actual stop request may precede a forbidden expired/stopping birth. reap also calls effectful retirement/group kill before the fixed retirement_ns expiry check and may repeat effects after uncertainty/expiry.",
+      "small_fix": "Check fresh real monotonic/deadline and original owner stop/cancel immediately before birth and each effectful retirement step. Keep the original fixed budget; do not renew a started job or retry expired effects. Retain real uncertainty/debt after expiry; passive observation may continue only within the actual original ownership contract.",
+      "causal_requirement": "One actual own-child/declared-clock batch proving refresh-to-fork expiry/cancel produces no birth and retirement expiry produces no later signal/effect; keep one healthy positive and initiating/cleanup ownership."
+    },
+    {
+      "id": "P6-PORTAL-TLS-DURABLE-GENERATION-INTENT",
+      "priority": "P2",
+      "path": "deploy/router/portal_tls.py",
+      "function": "worker",
+      "line": 579,
+      "cause": "worker creates+fsyncs a new generation directory before publishing pending.json. Cancellation/timeout at the immediately following budget check leaves an unlisted generation without durable intent. On every later worker, the known-name check refuses that own leftover as CANDIDATE_UNCONFIRMED, preventing renewal recovery.",
+      "small_fix": "Order durable original generation intent and directory allocation so an interrupted own allocation is recoverable without adopting/deleting foreign or unknown names. Keep same-CSR retention, current/previous generation coherence, fsync and no-overwrite semantics.",
+      "causal_requirement": "Actual owned held directory with interruption exactly between allocation and pending publication, then resume. Exact transaction may be mechanically extracted for ordinary Linux testing while the actual worker Root guard stays unchanged; demonstrate AST inverse and preserve foreign-name refusal."
+    }
+  ],
+  "reviewed_boundaries_without_additional_finding": [
+    "Root requests the original fixed AF_UNIX channel, checks immutablePA1 profile and actual native1010 SO_PEERCRED before public CA/leaf requests; fetched CA does not itself grant transport trust.",
+    "External canonical bounded framing/ancillary retirement and public CA/leaf/CSR/profile/signature/fingerprint checks are explicit. Root never creates or exports CA private material; local Root0600 P256 key/retained CSR remains separate.",
+    "Coherent current/previous/pending metadata, Root-private generation directory ownership, sealed Root0400 readonly FD bundle and all owner group/birth/log/selector channels are visible, with production operation/retirement defaults still None.",
+    "Same-CSR SafeBox recovery and original issuer/outbox/FD7 firstslice reviews are reused; no new code-origin/DATA counterfeit fence is demanded."
+  ],
+  "runtime_evidence": {
+    "archives_independently_hash_CRC_raw_summary_verified": [
+      {
+        "file": "DIAG-P6-PORTAL-TAIL-978-B.zip",
+        "sha256": "7add30b3db4d9b823428f51d00c5c2e4014b77bff374cd98c25aca99d07fbd23",
+        "head": "97802aa32b0adcc22c760d80273ddc2a92f97ef8",
+        "verdict": "RED",
+        "outcomes": {
+          "failed": 2,
+          "passed": 16
+        },
+        "deselected": 0,
+        "skips": {}
+      },
+      {
+        "file": "DIAG-P6-PORTAL-TAIL-397-B.zip",
+        "sha256": "98d76402b07470f0d1b95137abca8519913a8e7b614cd0117bb1b85c4c0a119d",
+        "head": "397db6c04111f9da36177369eac4d40d23eb04b7",
+        "verdict": "GREEN",
+        "outcomes": {
+          "passed": 19
+        },
+        "deselected": 0,
+        "skips": {}
+      }
+    ],
+    "kind": "Owner ordinaryLinux x86 DIAG with actual ownUID1000 children/FDs and declared PKI/data seams, non-qualifying",
+    "reviewer_ran_tests": false,
+    "remaining_three_groups": "Source evidence accepted by author; one exact397 cause batch/extraction then repair pending."
+  },
+  "coordination": "Full-module completion flag sent to source owner and Root before repairs; author agreed one finite causal batch and preserves actual397. No additional native/Root or wholecase credit.",
+  "integration_limits": [
+    "This module is OPEN; no SOURCE_CLOSED0 or full Source16/default approval.",
+    "Uncommitted IMAGE/build/Kernel hooks were not reviewed. Final composition must preserve Kernel5297 actual spawn_cleanup_unconfirmed debt in owner readiness/closure, without treating absent group.pid as proven cleanup; inspect actual committed hooks when ready.",
+    "Current full Source16/Kernel/image/relay pins, Root roles, actual native channel+FD7/default startup/restart/renewal, production operation/retirement timing, SF1/PAPER/whole B/requiredA/native/phase/release/deploy remain OPEN.",
+    "No reviewer tracked edits, product imports/tests on Windows, Docker/native/router/SSH/key access/RootACK/cleanup."
+  ],
+  "sync": "Start51521 terminalLOCK_HELD/exit1; shared lock preserved."
+}

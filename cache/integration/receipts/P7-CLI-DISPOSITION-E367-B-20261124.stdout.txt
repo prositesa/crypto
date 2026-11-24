@@ -1,0 +1,30 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/scaffold/test_linux_cli_incident_lock_contract.py tests/unit/scaffold/test_linux_cli_incident_retire.py
+..................................CTL_RISK_GATE_OBSERVATION={"format": "test.cold-risk-gate-observation.v1", "source_sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f", "rows": [{"kind": "gate_report", "codes": [], "caller": {"function": "evaluate_gates", "line": 1904, "file": "src/trader_domain/risk_evaluate.py", "local_presence": {}}, "consumed": {"now_utc_ns": 1795535259510110845, "spec": {"present": true, "as_of_utc_ns": 1795535259187963509, "onboard_ms": 1567965300000}, "market_present": true, "mark": {"present": true, "as_of_utc_ns": 1795535259284702596, "funding_rate": "0.0001"}, "book_bounds": {"present": true, "max_price_age_ns": 4000000000, "max_account_age_ns": 10000000000}, "gate_bounds": {"present": true, "depth_snapshot_max_age_ns": 5000000000, "operating_max_age_ns": 3000000000, "instrument_max_age_ns": 3600000000000, "fee_max_age_ns": null, "bracket_max_age_ns": 3600000000000}, "liquidity_source": "MARKET_VIEW", "volume": {"present": true, "as_of_utc_ns": 1795535259361975955}, "top": {"present": true, "as_of_utc_ns": 1795535259291780701}, "depth": {"present": true, "as_of_utc_ns": 1795535259337189543, "band_fraction": "0.005"}}}], "frame_counts": {"require": 43, "fresh": 12, "run": 1}, "errors": [], "valid": true, "limits": "Local original-Code monitoring; overhead, no performance qualification.", "global_events_unchanged": true, "tool_owners_restored": true}
+...................................... [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.............                                                            [100%]
+1525 passed in 332.44s (0:05:32)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T15:47:02.345316+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 328276, "steps": {"snapshot": {"exit": 0, "seconds": 24.0, "tail": "{\"files\": 2614, \"directories\": 209, \"skipped\": 0}", "files": 2614, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 334.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1525}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P7-CLI-DISPOSITION-E367-B-20261124: pytest-B

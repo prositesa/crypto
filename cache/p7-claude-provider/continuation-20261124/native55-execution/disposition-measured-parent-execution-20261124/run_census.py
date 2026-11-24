@@ -103,10 +103,10 @@ def verify_delivery(config, q):
     clock = json.loads(clock_path.read_text(encoding="utf-8"))
     require(clock["status"] == "ACTUAL_SOURCE_CLOSED0" and clock["open_findings"] == [] and clock["head"] == base and clock["reviewer"] == review["reviewer"] and clock["path"] == "scripts/linux_gate.py" and sha(source / clock["path"]) == clock["after_sha256"], "Prior actual Clock/Gate review not reusable exact")
     tool = json.loads(pinned_file(config["tool_review"]).read_text(encoding="utf-8"))
-    require(tool["status"] == config["tool_review_status"] == "TOOL_SOURCE_CLOSED_0_ACTUAL_5B_CONTROLS_11" and tool["findings"] == [] and tool["same_integrated_review"] is True and tool["reviewer"] == review["reviewer"] and tool["scope"]["consumer_head"] == head, "Actual new finite-consumer tool review not closed")
+    require(tool["status"] == config["tool_review_status"] == "TOOL_SOURCE_CLOSED0_ACTUAL12_CONTROLS" and tool["open_findings"] == [] and tool["same_integrated_review"] is True and tool["reviewer"] == review["reviewer"] and tool["scope"]["consumer_head"] == head, "Actual new finite-consumer tool review not closed")
     require(tool["scope"]["after_sha256"] == sha(r.PREGATE) and tool["scope"]["consumer_sha256"] == sha(source / "scripts/linux_cli_incident_retire.py") == EXPECTED_HELPER, "Actual new finite policy/helper4d pins differ")
     controls = json.loads(pinned_file(tool["actual_controls"]).read_text(encoding="utf-8"))
-    require(controls["status"] == "GREEN_ACTUAL_TOOL_SECTION_CONTROLS" and controls["tool_sha256"] == sha(r.PREGATE) and controls["consumer_sha256"] == EXPECTED_HELPER and controls["cases"] == tool["actual_controls"]["cases"] and controls["cases"] and all(case["status"] == "PASS" for case in controls["cases"]), "Actual new finite policy controls not closed")
+    require(controls["status"] == "GREEN_ACTUAL_TOOL_SECTION_CONTROLS" and controls["tool_sha256"] == sha(r.PREGATE) and controls["consumer_sha256"] == EXPECTED_HELPER and controls["cases"] == tool["actual_controls"]["cases"] and len(controls["cases"]) == 12 and all(case["status"] == "PASS" for case in controls["cases"]), "Actual new finite policy controls not closed")
     b, pre, b_proof = qualification(config["B_result"], "B", head, base, r)
     a_required = r.selected_scope(pre, "A")
     a = None

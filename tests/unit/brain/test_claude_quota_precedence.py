@@ -22,7 +22,8 @@ _RESET: Final = int((_NOW + timedelta(hours=2)).timestamp())
 
 @pytest.mark.parametrize("successful", [True, False])
 def test_rejected_quota_preserves_a_valid_answer_but_classifies_a_failed_call(
-    *, successful: bool,
+    *,
+    successful: bool,
 ) -> None:
     """Mutant: classify structured quota before its successful-answer branch."""
     captured = load(FIXTURES / "claude_cli" / "s01-schema-valid.json")

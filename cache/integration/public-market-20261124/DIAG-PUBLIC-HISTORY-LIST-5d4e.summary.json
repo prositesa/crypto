@@ -1,0 +1,32 @@
+{
+ "label": "DIAG-PUBLIC-HISTORY-LIST-5d4e",
+ "head": "5d4e66108887a851c11921a16ee8e52d41c8fb78",
+ "verdict": "RED",
+ "findings": [
+  "step run failed with exit 1"
+ ],
+ "started_utc": "2026-11-24T01:01:34.904213+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 55600,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.4,
+   "tail": "{\"files\": 2500, \"directories\": 205, \"skipped\": 0}",
+   "files": 2500,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "run": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": ""
+  }
+ }
+}

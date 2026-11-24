@@ -1,0 +1,13 @@
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 4b309b43dbc1ded6b0e22fe477bf5cdb25d8f444 merge-base 4b309b43d, HEAD 0940b6d60, 106 changed files (99 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-0940b6d601-4hi_j57d
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD RED net_new=5 files_red=1 shim=0 (base 0) real=0 head=0940b6d601
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\service\test_brain_canary_backoff.py:728: error: Module "tests.unit.service.test_brain_canary_schedule" does not explicitly export attribute "old"  [attr-defined]
+  tests\unit\service\test_brain_canary_backoff.py:797: error: Module "tests.unit.service.test_brain_canary_schedule" does not explicitly export attribute "old"  [attr-defined]
+  Found 2 errors in 1 file (checked 99 source files)
+ - fence_guard (no new self-tamper fence): FENCE-GUARD RED net_new=5 files_red=1 shim=0 (base 0) real=0 head=0940b6d601
+  - NET-NEW src/trader/store/market_schema.py: vars() unjustified at HEAD 5 > all at merge-base 0 (+5); lines 99, 51, 57, 93, 54

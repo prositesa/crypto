@@ -1,0 +1,18 @@
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 07eeab3fb9d1103fc3dacbd4b0aea3b654b7b7e3 merge-base 07eeab3fb, HEAD b067769a5, 2 changed files (1 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-b067769a52-jt0_pve4
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=b067769a52
+PREGATE RED:
+ - ruff format --check --no-cache:
+  unformatted: File would be reformatted
+    --> tests\unit\brain\test_claude_quota_precedence.py:25:7
+     |
+  24 | def test_rejected_quota_preserves_a_valid_answer_but_classifies_a_failed_call(
+     -     *, successful: bool,
+  25 +     *,
+  26 +     successful: bool,
+  27 | ) -> None:
+     |
+  
+  1 file would be reformatted

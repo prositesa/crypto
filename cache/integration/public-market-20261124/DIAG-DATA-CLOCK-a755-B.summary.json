@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-DATA-CLOCK-a755-B",
+ "head": "a755ef69c38724dd1af53935d1f8ba356a7eb7e3",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-24T02:45:34.429388+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 95104,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.9,
+   "tail": "{\"files\": 2509, \"directories\": 205, \"skipped\": 0}",
+   "files": 2509,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 28.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P7-QUOTA-PRECEDENCE-B2-20261124",
+ "label": "P7-QUOTA-PRECEDENCE-B2-20261124",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P7-QUOTA-PRECEDENCE-B2-20261124",
+  "--",
+  "tests/unit/brain/test_claude_quota_precedence.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T02:44:33Z",
+  "head": "d307a65f38d85e8ba7d52ebb0664043155fd1863",
+  "tree": "457013539d9ec96ea6ce91229fe6b2f52649d994",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2524,
+  "tracked_index_sha256": "cc033c7734157373ca22c6ce7c5d8602d449b9744aa581e2f882f7eb5914b151"
+ },
+ "after": {
+  "utc": "2026-11-24T02:45:07Z",
+  "head": "d307a65f38d85e8ba7d52ebb0664043155fd1863",
+  "tree": "457013539d9ec96ea6ce91229fe6b2f52649d994",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2524,
+  "tracked_index_sha256": "cc033c7734157373ca22c6ce7c5d8602d449b9744aa581e2f882f7eb5914b151"
+ },
+ "scope": {
+  "base": "07eeab3fb9d1103fc3dacbd4b0aea3b654b7b7e3",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/brain/test_claude_quota_precedence.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P7-QUOTA-PRECEDENCE-B2-20261124: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 718384
+}

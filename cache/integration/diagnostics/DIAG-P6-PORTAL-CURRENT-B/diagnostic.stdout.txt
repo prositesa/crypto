@@ -1,0 +1,14 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/dash/test_assets.py tests/architecture/test_tripwires.py
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+........................................................................ [ 60%]
+........................................................................ [ 76%]
+........................................................................ [ 91%]
+.........................................                                [100%]
+473 passed in 243.94s (0:04:03)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T02:46:27.131263+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 120224, "steps": {"snapshot": {"exit": 0, "seconds": 68.6, "tail": "{\"files\": 2571, \"directories\": 208, \"skipped\": 0}", "files": 2571, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 245.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 473}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-PORTAL-CURRENT-B: pytest-B

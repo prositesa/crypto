@@ -1,0 +1,13 @@
+[
+  {
+    "stage": "evaluate:increasing-view",
+    "exception": "ValidationError",
+    "message": "1 validation error for RiskInputs\n  Value error, native PAPER accounts/reservations differ from their same-cut originals [type=value_error, input_value={'book': <RiskBook.PAPER:...f_ms': 1795488000680},)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+    "frames": [
+      "/work/src/trader/risk/engine.py:1610:_judge_evaluation",
+      "/work/src/trader/risk/engine.py:573:_increase_view",
+      "/work/src/trader_domain/risk_inputs.py:2778:canonical_snapshot",
+      "/opt/venv/lib/python3.14/site-packages/pydantic/main.py:732:model_validate"
+    ]
+  }
+]

@@ -1,0 +1,56 @@
+{
+  "grade": "STATIC_SOURCE_DELIVERY_RUNTIME_UNRUN",
+  "owner": "Root01a20b61/DEVICES helper",
+  "source_tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-closure-01a20b61",
+  "source_head": "c32a1d465dea5c44008478049e42cb161c87650d",
+  "files": {
+    "src/trader_dash/_device_sources.py": {
+      "sha256": "3801c06a69b4bec80bc43fcf8b68fe14744f3136436f6e039d7f0f4779d03a4b",
+      "bytes": 689
+    },
+    "src/trader_dash/_device_files.py": {
+      "sha256": "1f782bd243154d3f13744b0996783778254295f95275d2f9b1733998983a0fb5",
+      "bytes": 12437
+    },
+    "src/trader_dash/devices.py": {
+      "sha256": "64b011f26552a696e542a4b5f6654e69fa3b06eddd43ab25c9750c8ddb578d86",
+      "bytes": 13153
+    },
+    "src/trader_dash/security.py": {
+      "sha256": "605099884c9449e3e1b5c283bacdb25dbf391f0b4d167a6b034b9ee5256da617",
+      "bytes": 12448
+    },
+    "src/trader_dash/pairing.py": {
+      "sha256": "b9493f101b2f389000269de41b4b63873d74ea33a255de7f2267de4a0246655e",
+      "bytes": 21048
+    },
+    "tests/unit/dash/test_device_sources.py": {
+      "sha256": "df2e191052e92e529e609765b448af762dc425763eac9e31a220210e8956b667",
+      "bytes": 3859
+    },
+    "tests/unit/dash/test_devices.py": {
+      "sha256": "8b977044e0fb123bfdd66a9bbe4c881043cfb17a8e37bf1b130f3747b1b47332",
+      "bytes": 17591
+    },
+    "tests/unit/dash/test_security.py": {
+      "sha256": "6656786c845f6be06e78e9c73ac78a1b05d4e5fb33594fa9584b92097afe54b5",
+      "bytes": 25140
+    },
+    "tests/unit/dash/test_pairing.py": {
+      "sha256": "6dab8c2f3f3c5f1863fc27b2278a5400a19fdc87792255884f39180c17e04485",
+      "bytes": 22180
+    }
+  },
+  "static": {
+    "ruff_check": "GREEN9",
+    "ruff_format": "GREEN9",
+    "git_diff_check": "GREEN"
+  },
+  "runtime": "UNRUN",
+  "retirements": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-devices-simplify-01a20b61\\retired-tests.json",
+    "sha256": "f01fe81622215995fb4c450855cbd3e83b06d80b2e3f8cdce807d665380a6855"
+  },
+  "retained": "Actual Linux UID/FD/path/flock/fsync ownership; SystemClock/os.urandom production inputs; monotonic/count/type clock/entropy checks; native SO_PEERCRED and bounded socket/task deadlines; one-use pairing and global lockout, CSRF/cookie/host/origin/body bounds; durable revocation and recheck before private completion",
+  "lesson": "Remove both producer and consumer halves of cancelled source authentication; direct typed source calls retain actual file guards and source value checks, while native production-source selection remains a real boundary."
+}

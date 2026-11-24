@@ -1,0 +1,438 @@
+{
+  "status": "REFERENCE_DELIVERY_PREPARED_ACCEPTANCE_OPEN",
+  "head": "d307a65f38d85e8ba7d52ebb0664043155fd1863",
+  "upstream_commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+  "new_control": "tests/unit/brain/test_claude_quota_precedence.py",
+  "new_control_provenance": "SYNTHETIC derivative of OUR retained S01 CAPTURED; not a new vendor capture",
+  "upstream_runtime_adopted": false,
+  "reference_license_boundary": "Apache-2.0 root; enterprise not selected; T3 MIT notice applies to selected egress source; no copied implementation",
+  "rows": [
+    {
+      "id": "OMB-P6-01",
+      "topic": "Claude structured quota, reset and overage",
+      "source_qualification_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\P6_REFERENCE_QUALIFICATION.json",
+      "current_source": [
+        {
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "same_file_as_retained_qualification": true,
+          "named_nodes_unchanged": {
+            "classify": true
+          }
+        },
+        {
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "same_file_as_retained_qualification": true,
+          "named_nodes_unchanged": {
+            "_on_rate_limit": true
+          }
+        }
+      ],
+      "upstream_selected_source": [
+        {
+          "path": "server/drivers/claude-limits.ts",
+          "sha256": "c4cece952485a9273689ae045ace30fab8f4714c672911b9f8e42e6da3333fe1"
+        },
+        {
+          "path": "server/drivers/claude-limits.ts",
+          "sha256": "c4cece952485a9273689ae045ace30fab8f4714c672911b9f8e42e6da3333fe1"
+        }
+      ],
+      "controls": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers.py",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "nodes": [
+            {
+              "name": "test_a_rejected_rate_limit_is_a_quota_until_its_reset",
+              "line": 543,
+              "end_line": 578,
+              "kind": "FunctionDef",
+              "ast_sha256": "38e584c52b3fd6c31efc49a895e391c8d0b1049f6f514fd5d8060d2f84b4babc"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_a_rejected_rate_limit_is_a_quota_until_its_reset"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers.py",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "nodes": [
+            {
+              "name": "test_http_529_is_overloaded_but_a_recovered_retry_is_an_answer",
+              "line": 581,
+              "end_line": 596,
+              "kind": "FunctionDef",
+              "ast_sha256": "7df3c3f6b6cbc03da05dae0b02e52e5f1392ececcb7b3275caf13e0d1be194a9"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_http_529_is_overloaded_but_a_recovered_retry_is_an_answer"
+        }
+      ],
+      "gap": "Upstream documents 2.1.295 api_error_params/isUsingOverage/model-window/credits fields, a different CLI pin. Our inspected test covers rejected+failed and allowed_warning+success, not an explicit rejected+valid-success row. No product defect measured; valid-success precedence already exists.",
+      "remaining": [
+        "Reuse an OWN captured successful answer to prepare a clearly SYNTHETIC rejected/overage-success precedence control if a source owner selects the boundary; no need to replay existing success tests without that new control.",
+        "Accept any new quota/window/credits/reset semantics only after a redacted OUR 2.1.292 source event is available; do not import OMB text or enable extra spending.",
+        "Keep current authorized budget/account switching policy; no automatic quota evasion."
+      ]
+    },
+    {
+      "id": "OMB-P6-02",
+      "topic": "Claude plain quota, auth and throttle texts",
+      "source_qualification_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\P6_REFERENCE_QUALIFICATION.json",
+      "current_source": [
+        {
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+          "same_file_as_retained_qualification": false
+        },
+        {
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "same_file_as_retained_qualification": true,
+          "named_nodes_unchanged": {
+            "classify": true
+          }
+        }
+      ],
+      "upstream_selected_source": [
+        {
+          "path": "server/drivers/retry.ts",
+          "sha256": "f65612ce8544ad5692519dff68d547a0add47c095cab6f841858905b6ce4888c"
+        },
+        {
+          "path": "server/drivers/claude-limits.ts",
+          "sha256": "c4cece952485a9273689ae045ace30fab8f4714c672911b9f8e42e6da3333fe1"
+        }
+      ],
+      "controls": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers.py",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "nodes": [
+            {
+              "name": "test_a_server_throttle_is_never_a_quota",
+              "line": 645,
+              "end_line": 654,
+              "kind": "FunctionDef",
+              "ast_sha256": "69acd298430d76d19aae219423a27cb183e24e8f734a5ae09cbee65392bb7da2"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota"
+        }
+      ],
+      "gap": "OMB broad retry/text classifier accepts newer wording. It supplies third-party examples for us, not OUR vendor evidence. Current weekly-row provenance debt predates this audit.",
+      "remaining": [
+        "Qualify each proposed session/week/Opus/credits/429/auth phrase against OUR pin, retain DOC/UNVERIFIED/SYNTHETIC grades.",
+        "No regex broadening or new paid fallback from OMB wording. A selected parser remedy needs an OWN causal control and affected parser/spec/fixture tests."
+      ]
+    },
+    {
+      "id": "OMB-P6-09",
+      "topic": "No-tools lockdown versus permission broker",
+      "source_qualification_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\P6_REFERENCE_QUALIFICATION.json",
+      "current_source": [
+        {
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "same_file_as_retained_qualification": true,
+          "named_nodes_unchanged": {
+            "_on_init": true
+          }
+        },
+        {
+          "path": "src/trader_domain/brain_cli.py",
+          "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+          "same_file_as_retained_qualification": true,
+          "named_nodes_unchanged": {
+            "_on_codex_item": true
+          }
+        },
+        {
+          "path": "src/trader_safebox/attestd/tool_watch.py",
+          "sha256": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+          "same_file_as_retained_qualification": true,
+          "named_nodes_unchanged": {
+            "watch_owned_pipe": true
+          }
+        }
+      ],
+      "upstream_selected_source": [
+        {
+          "path": "server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06"
+        },
+        {
+          "path": "server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06"
+        }
+      ],
+      "controls": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers.py",
+          "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+          "nodes": [
+            {
+              "name": "test_without_the_init_event_a_claude_answer_does_not_count",
+              "line": 408,
+              "end_line": 409,
+              "kind": "FunctionDef",
+              "ast_sha256": "c3a3a15db6aaaa79117bb4c277611542408e00c9ac3fc2965ac02d27fed10da7"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers.py::test_without_the_init_event_a_claude_answer_does_not_count"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_cli_parsers_codex.py",
+          "sha256": "803034d84ecb00d1c74977600445ac7a7e72f08e5ecd71beba58334441315982",
+          "nodes": [
+            {
+              "name": "test_an_unknown_item_type_fails_closed_as_a_tool_action",
+              "line": 125,
+              "end_line": 134,
+              "kind": "FunctionDef",
+              "ast_sha256": "54f1b9639cf8ce7d025efe31976ccd953e6c56a400e912fbacba02020ab07e3f"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_cli_parsers_codex.py::test_an_unknown_item_type_fails_closed_as_a_tool_action"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_live_watch.py",
+          "sha256": "4ae3a4f8b5c62395e5a6ad166ab0c70cd7ee19eb9f0e2862cc60901218925475",
+          "nodes": [
+            {
+              "name": "test_m23_the_captured_lockdown_init_stops_the_drain_at_its_line",
+              "line": 265,
+              "end_line": 275,
+              "kind": "FunctionDef",
+              "ast_sha256": "523a607e6cb79ed2a509e887f2f9369bac83f8c64720ebfe26533d61fc5c78f9"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_live_watch.py::test_m23_the_captured_lockdown_init_stops_the_drain_at_its_line"
+        }
+      ],
+      "gap": "Claude S09 is CAPTURED init-with-Bash breach; Grok S09 is explicitly SYNTHETIC controlled owned-pipe event, not proof of vendor tool reporting. A final clean answer cannot certify absence of unreported tools.",
+      "remaining": [
+        "Reuse existing parser/watch tests and real negative controls.",
+        "Grok/agy actual pin tool visibility and no-effect schema/tool contract still require their own B12/B13 qualified captures; retain UNKNOWN until then.",
+        "No permission-broker or tool whitelist widening."
+      ]
+    },
+    {
+      "id": "OMB-P6-10",
+      "topic": "Bounded call and cancellation/physical cleanup",
+      "source_qualification_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\P6_REFERENCE_QUALIFICATION.json",
+      "current_source": [
+        {
+          "path": "src/trader_safebox/attestd/execution.py",
+          "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+          "same_file_as_retained_qualification": true,
+          "named_nodes_unchanged": {
+            "_collect": true
+          }
+        },
+        {
+          "path": "src/trader_safebox/attestd/execution.py",
+          "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+          "same_file_as_retained_qualification": true,
+          "named_nodes_unchanged": {
+            "execute": true
+          }
+        }
+      ],
+      "upstream_selected_source": [
+        {
+          "path": "server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06"
+        },
+        {
+          "path": "server/drivers/acp/core.ts",
+          "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06"
+        }
+      ],
+      "controls": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_execution.py",
+          "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+          "nodes": [
+            {
+              "name": "test_cancellation_waits_for_helper_cleanup_before_propagating",
+              "line": 277,
+              "end_line": 296,
+              "kind": "FunctionDef",
+              "ast_sha256": "a492edc281f5c0d4585ac6a9f39657f9b0ce72358964525c0aadb23c92190b6a"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_execution.py",
+          "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+          "nodes": [
+            {
+              "name": "test_cleanup_failure_returns_no_output_and_holds_further_calls",
+              "line": 318,
+              "end_line": 333,
+              "kind": "FunctionDef",
+              "ast_sha256": "379a6f51d151ac3ab03e5b1260f3728713d3b66674ed3f4abe9e69272df39259"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_execution.py",
+          "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+          "nodes": [
+            {
+              "name": "test_pipe_eof_is_not_a_terminal_receipt",
+              "line": 299,
+              "end_line": 315,
+              "kind": "FunctionDef",
+              "ast_sha256": "d62c725938ce4b872341240ca71b05e930b87cfb0e9886983bf5d0498eab3d20"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt"
+        }
+      ],
+      "gap": "Existing native/pipes component and current source already cover the reference purpose; no missing cancellation feature inferred from main missing unmerged execution.py. Pending actual IMAGE/UID/Root/ARM/default-composition relations cannot be replaced by OMB session/close.",
+      "remaining": [
+        "Preserve existing clean/failed receipts; Root current PR48/TRAIN7 integration qualifies changed inputs and existing pending native producer scopes.",
+        "No additional copied lifecycle framework or repeated passed fixture suite for this reference audit. Actual Root/UID positive startup, target release and cleanup acceptance remain existing owners OPEN debt."
+      ]
+    },
+    {
+      "id": "OMB-P6-12",
+      "topic": "Outbound network and DNS rebinding cases",
+      "source_qualification_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\P6_REFERENCE_QUALIFICATION.json",
+      "current_source": [],
+      "upstream_selected_source": [
+        {
+          "path": "server/bot-box/egress-gate.ts",
+          "sha256": "eb969ef8a8f1736f69cf25381485fb77895e5460d6860ddac46496e548743d0e"
+        },
+        {
+          "path": "server/bot-box/egress-gate.ts",
+          "sha256": "eb969ef8a8f1736f69cf25381485fb77895e5460d6860ddac46496e548743d0e"
+        },
+        {
+          "path": "server/browser/egress/policy.ts",
+          "sha256": "b555c909110ec249a98b53d47d7a300e2c50d40b2c813caa0afc33493d18513d"
+        },
+        {
+          "path": "electron/egress-addresses.mjs",
+          "sha256": "79221a35ae80d8a02c827351f3ba675488fb3ce6768f59746699b45836887350"
+        }
+      ],
+      "controls": [],
+      "gap": "OMB cloud gate resolves all addresses before decision and pins those addresses for HTTP/CONNECT; address classifier handles IPv4/IPv6, NAT64/6to4, metadata/private/link-local. It permits generic public targets, so it does not establish our Binance host denial, HTTPS-only scope, all-process route coverage, or actual RouterOS enforcement. No upstream runtime/dependency was adopted.",
+      "remaining": [
+        "Use checklist in exact B12 owned native plan: all A/AAAA must pass; mixed public/private DNS, no resolution, resolver/decision error, rebinding/new DNS answer, IPv4-mapped IPv6/NAT64/6to4, redirects/new destinations, metadata/linklocal/private/own addresses, router/LAN/WG/vps/Binance, alternate ports and direct proxy bypass.",
+        "Inventory existing actual RouterOS/container policy and retained receipts under its owner before proposing new code. Parent reference audit does not authorize router changes or a new proxy.",
+        "Measure OUR pinned CLI hostname/DNS/TLS/telemetry/update destinations with authorized redacted network controls and preserve denies before tightening per-vendor rules. No active capture performed here."
+      ]
+    },
+    {
+      "id": "OMB-P6-13",
+      "topic": "Release pins, provenance and runtime activation",
+      "source_qualification_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\P6_REFERENCE_QUALIFICATION.json",
+      "current_source": [
+        {
+          "path": "src/trader_domain/brain_specs.py",
+          "sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+          "same_file_as_retained_qualification": false
+        },
+        {
+          "path": "src/trader_safebox/attestd/data/deciders.toml",
+          "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+          "same_file_as_retained_qualification": true
+        },
+        {
+          "path": "src/trader_safebox/attestd/spawn_profile.py",
+          "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+          "same_file_as_retained_qualification": true,
+          "named_nodes_unchanged": {
+            "require_ready": true
+          }
+        }
+      ],
+      "upstream_selected_source": [
+        {
+          "path": "server/drivers/claude.ts",
+          "sha256": "1395f47c0d71ba7391e879030e18faad01c9e51e5388d769951bfa12e1ab01d4"
+        }
+      ],
+      "controls": [
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/unit/brain/test_runner.py",
+          "sha256": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d",
+          "nodes": [
+            {
+              "name": "test_no_call_without_an_explicit_tree_pin",
+              "line": 83,
+              "end_line": 92,
+              "kind": "FunctionDef",
+              "ast_sha256": "c583289fe594316102ab7d9cffc847babe80478f7501d712e6496cdd854fd3cd"
+            }
+          ],
+          "literal_selector": "tests/unit/brain/test_runner.py::test_no_call_without_an_explicit_tree_pin"
+        },
+        {
+          "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+          "path": "tests/safebox/attestd/test_protocol.py",
+          "sha256": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+          "nodes": [
+            {
+              "name": "test_unknown_release_pins_stay_held_and_models_stay_inside_the_profile",
+              "line": 428,
+              "end_line": 434,
+              "kind": "FunctionDef",
+              "ast_sha256": "d823f1a42165ac60ce62a5b52aa874a7fd193a4d6c55cd86dda203817a1089ed"
+            }
+          ],
+          "literal_selector": "tests/safebox/attestd/test_protocol.py::test_unknown_release_pins_stay_held_and_models_stay_inside_the_profile"
+        }
+      ],
+      "gap": "Upstream feature/version floors including unknown-version behavior cannot supply OUR actual binary tree, native version, UID, output/canary or release-witness provenance. Existing historical offline loader success is bounded; current activation/default producers remain OPEN in HANDOFF.",
+      "remaining": [
+        "Reuse exact retained pins/captures/source receipts. Current PR48/foundation union and IMAGE/native startup owner must provide actual immutable tree/version/UID custody and current signed runtime composition, then existing full/ARM/release acceptance.",
+        "Do not copy upstream feature-support heuristics, invent a digest from version text, enable unsupported providers, or replay already-qualified unchanged evidence."
+      ]
+    },
+    {
+      "id": "OMB-P6-14",
+      "topic": "License and enterprise boundary",
+      "source_qualification_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\P6_REFERENCE_QUALIFICATION.json",
+      "current_source": [],
+      "upstream_selected_source": [
+        {
+          "path": "LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "path": "NOTICE",
+          "sha256": "57fb71dc08142c7c01fb4143d3411ad38f94393fc3f465b267c9246862cd24f4"
+        },
+        {
+          "path": "enterprise/LICENSE",
+          "sha256": "2168215aaa38b7739adbf028da7504ee85aa5822f09339b10a084aeca0808a0b"
+        }
+      ],
+      "controls": [],
+      "gap": "Root Apache-2.0 is not a blanket license for enterprise/. Enterprise license restricts production/redistribution; relevant egress adaptations retain T3 MIT notice. Node built-ins and zod/imported modules are source dependencies, not our installed locked Python runtime.",
+      "remaining": [
+        "NOT_SELECTED: all enterprise code/runtime, unrelated UI/browser stack and general warm tool agent. B9 lifecycle/UI evaluation stays its later existing owner.",
+        "Before any future source copying or dependency integration, qualify exact selected-file/transitive license obligations, NOTICE modifications and native ARM/Python/runtime effects; no transitive implementation readiness asserted by this reference-only freeze."
+      ]
+    }
+  ]
+}

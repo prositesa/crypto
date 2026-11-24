@@ -1,0 +1,16 @@
+[
+  {
+    "mutant": "restore-extra-artifact-hash",
+    "source_sha256": "0848902062221121efd64187f55052e92cbc48c23126bd9f1e82eb734f01e76c",
+    "selector": "tests/unit/deploy/test_brain_cli_install.py::test_intake_job_hashes_approved_artifact_once",
+    "expected_failure": "two artifact hashes instead of one",
+    "runtime": "UNRUN-PENDING-LINUX"
+  },
+  {
+    "mutant": "drop-external-tar-digest",
+    "source_sha256": "07053faa43e00b031700e1e486fcad0a4b9ed6575e64d40357c05f34230cf0d7",
+    "selector": "tests/unit/deploy/test_brain_cli_install.py::test_intake_job_refuses_changed_bundle_before_installation",
+    "expected_failure": "ARTIFACT_DIGEST instead of TAR_DIGEST",
+    "runtime": "UNRUN-PENDING-LINUX"
+  }
+]

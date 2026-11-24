@@ -1,0 +1,186 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_canary_backoff.py::test_genuine_startup_status_resumes_durable_canary_timer_without_a_signin[backoff]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_genuine_startup_status_resumes_durable_canary_timer_without_a_signin[backoff] _
+
+    async def run() -> None:
+        async with startup.startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            check = await value.check()
+            value.runtime.account_current_status(value.session, value.report(check))
+            invocation = value.runtime._invocations
+            assert invocation is not None
+            human = HumanCanaryOwner(value.runtime, value.files, value.contexts, invocation)
+            value.admin.bind_canary(human)
+            human.start()
+            waiter = TimeDataWaiter(value.clock)
+            owner = AutomaticCanaryOwner(human, waiter=waiter)
+            value.admin.bind_canary_event(owner.event)
+            try:
+                source, due = await _seed_startup_canary(value, human, trigger)
+                owner.start()
+                await settled()
+                assert value.channel.sent.empty()
+                waiter.advance(due - value.clock.now_utc_ns() - 1)
+                value.installation.refresh()
+                await settled()
+                assert value.channel.sent.empty()
+                waiter.advance(1)
+                value.installation.refresh()
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+>                   sent = await value.channel.sent.get()
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_canary_backoff.py:787: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7f41340806e0 maxsize=0 tasks=2>
+
+    async def get(self):
+        """Remove and return an item from the queue.
+    
+        If queue is empty, wait until an item is available.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        while self.empty():
+            if self._is_shutdown and self.empty():
+                raise QueueShutDown
+            getter = self._get_loop().create_future()
+            self._getters.append(getter)
+            try:
+>               await getter
+E               asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/queues.py:186: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_genuine_startup_status_re0')
+owned_status_files = PosixPath('/scratch/basetemp/test_genuine_startup_status_re0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4133f6a3f0>
+trigger = 'backoff'
+
+    @pytest.mark.parametrize("trigger", ["backoff", "quota", "idle"])
+    def test_genuine_startup_status_resumes_durable_canary_timer_without_a_signin(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        trigger: str,
+    ) -> None:
+        async def run() -> None:
+            async with startup.startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+                check = await value.check()
+                value.runtime.account_current_status(value.session, value.report(check))
+                invocation = value.runtime._invocations
+                assert invocation is not None
+                human = HumanCanaryOwner(value.runtime, value.files, value.contexts, invocation)
+                value.admin.bind_canary(human)
+                human.start()
+                waiter = TimeDataWaiter(value.clock)
+                owner = AutomaticCanaryOwner(human, waiter=waiter)
+                value.admin.bind_canary_event(owner.event)
+                try:
+                    source, due = await _seed_startup_canary(value, human, trigger)
+                    owner.start()
+                    await settled()
+                    assert value.channel.sent.empty()
+                    waiter.advance(due - value.clock.now_utc_ns() - 1)
+                    value.installation.refresh()
+                    await settled()
+                    assert value.channel.sent.empty()
+                    waiter.advance(1)
+                    value.installation.refresh()
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        sent = await value.channel.sent.get()
+                    assert type(sent.body) is BrainInvocationV1
+                    assert sent.body.request.cycle_id == source.scope_id
+                    assert sent.body.request.account_id == value.account
+                    assert not value.runtime._signins
+                    assert (
+                        sum(type(row.record) is AiDispatchRecord for row in value.journal.replay()) == 2
+                    )
+                    job = owner._calls[data.P].job
+                    text = canonical_bytes({"ok": True, "echo": job.probe_echo}).decode("ascii")
+                    result = original.old.call_result(
+                        request_id=sent.body.request.request_id,
+                        provider_id=data.P,
+                        account_id=value.account,
+                        model=data.MODEL,
+                        model_reported=data.MODEL,
+                        cli_version=value.session.hello.cli_version,
+                        output_json=text,
+                        output_sha256=hashlib.sha256(text.encode("ascii")).hexdigest(),
+                        started_utc_ns=value.clock.now_utc_ns(),
+                        received_utc_ns=value.clock.now_utc_ns(),
+                        latency_ms=0,
+                    )
+                    assert (
+                        value.runtime.receive(value.session, result)
+                        is await owner._calls[data.P].future
+                    )
+                    assert value.runtime.budget.view(data.P).in_flight == 0
+                    assert len(CanaryHistory(value.journal).snapshot()) == 2
+                    assert CanaryScheduleHistory(value.journal).backoff(data.P) is None
+                finally:
+                    owner.begin_close()
+                    waiter.gate.set()
+                    await owner.close()
+                    human.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_canary_backoff.py:823: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_canary_backoff.py:786: in run
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7f41350dbc00>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_canary_backoff.py::test_genuine_startup_status_resumes_durable_canary_timer_without_a_signin[backoff]
+1 failed in 36.93s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T02:45:59.331844+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 190340, "steps": {"snapshot": {"exit": 0, "seconds": 73.7, "tail": "{\"files\": 2555, \"directories\": 207, \"skipped\": 0}", "files": 2555, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 38.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_canary_backoff.py::test_genuine_startup_status_resumes_durable_canary_timer_without_a_signin[backoff]", "kind": "failed", "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_brain_canary_backoff.py::test_genuine_startup_status_resumes_durable_canary_timer_without_a_signin[backoff]
+RED MUT-P6-TIMER0940-B: pytest-B: 3 finding(s)

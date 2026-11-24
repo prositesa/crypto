@@ -1,0 +1,49 @@
+{
+  "origin": "10e4d2f89a342df962dc9592c120db443d112292",
+  "status": "SOURCE_ONLY_RUNTIME_UNRUN",
+  "paths": {
+    "deploy/router/brain_cli_install.py": {
+      "before_sha256": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1",
+      "after_sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "blob": "f2f6284f4e7f55e5564af5dce33ec9b2ae050eeb",
+      "before_lines": 1032,
+      "after_lines": 1013,
+      "changed_functions": [
+        "install_tree"
+      ],
+      "added_functions": [],
+      "removed_functions": [
+        "_issued"
+      ],
+      "unchanged_native_function_count": 0,
+      "patch_sha256": "838112ea9e73e2d35f93ed2b31bb33591a4ddd0e76ae843367dcef4cfd7ba726"
+    },
+    "tests/unit/deploy/test_brain_cli_install.py": {
+      "before_sha256": "ce2576801aa00edce6a0c12a500b8a861683ba9137e646e250312281e2764953",
+      "after_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "blob": "6fafbe772d7b956d3bbe748fed2d4c6fd26b7409",
+      "before_lines": 2491,
+      "after_lines": 2539,
+      "changed_functions": [
+        "test_close_all_refuses_success_after_close_failure",
+        "test_successful_publish_with_failed_retirement_is_not_success",
+        "test_walk_retires_following_when_previous_close_fails"
+      ],
+      "added_functions": [
+        "test_intake_job_hashes_approved_artifact_once",
+        "test_intake_job_refuses_changed_bundle_before_installation"
+      ],
+      "removed_functions": [
+        "test_install_rechecks_the_verified_bundle_before_any_effect"
+      ],
+      "unchanged_native_function_count": 21,
+      "patch_sha256": "97bf950f5d73db25a4da3d23ab03c80f577ca100919e951e8405b6365b67f352"
+    }
+  },
+  "ruff": "PASS logical paths2",
+  "strict_mypy": "PASS no-incremental10 shadowed source/test on original10e4 tree",
+  "artifact_verification_sha256_calls_before": 2,
+  "artifact_verification_sha256_calls_after": 1,
+  "operation_count_status": "source trace; Linux causal control/mutant still required",
+  "note_fix_measured_source": "DIAG-P7-BASE-10E4-B1-20261124 215passed4failed5.45s"
+}

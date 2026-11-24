@@ -1,0 +1,73 @@
+# trader-test sshd configuration (deploy/router-test/sshd_config): TEST-ONLY. It goes into the
+# image trader-test 0.1.3 of the throwaway test container on the router (built by
+# scripts/router_test_image.py) and NEVER into trader-vps, whose image keeps
+# deploy/router/sshd_config (trader only, no root). It is that file with exactly these changes
+# (tests/unit/scaffold/test_router_test_image.py keeps it so): root may log in, by key only, with
+# the one key the entrypoint writes for trader from AUTHORIZED_KEY (the UID broker of the router
+# test runs needs root: user decision of 2026-10-31), and the session environment is set per
+# user, so a root session never has trader's ~/.local/bin on its PATH.
+# Public key only, no forwarding, modern algorithms only. sshd runs in the
+# foreground with -e, so its log goes to stderr (the container log), through the entrypoint's
+# filter that drops the carriage return at the end of each line.
+
+Port 22
+HostKey /etc/ssh/keys/ssh_host_ed25519_key
+HostKeyAlgorithms ssh-ed25519
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+
+# Who and how: trader only, by an ed25519 or ecdsa key. The key file is written by root from
+# AUTHORIZED_KEY on every start and lives outside the home, so trader cannot add keys himself.
+# TEST-ONLY: root too, by a key only ("prohibit-password"); root's key file is trader's (Match
+# User root below), and the test image unlocks root's password field ("*": no password matches)
+# because sshd without PAM refuses every login of a locked account ("!" in /etc/shadow).
+AllowUsers trader root
+PermitRootLogin prohibit-password
+AuthenticationMethods publickey
+PubkeyAuthentication yes
+PubkeyAcceptedAlgorithms ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521
+AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+HostbasedAuthentication no
+GSSAPIAuthentication no
+UsePAM no
+StrictModes yes
+PermitUserEnvironment no
+PermitUserRC no
+
+# No forwarding of any kind (agent, TCP, sockets, X11, tunnels). If the dashboard is later
+# reached through an SSH tunnel, allow local TCP forwarding only (AllowTcpForwarding local).
+DisableForwarding yes
+AllowAgentForwarding no
+AllowTcpForwarding no
+AllowStreamLocalForwarding no
+X11Forwarding no
+PermitTunnel no
+GatewayPorts no
+
+# Limits. The per-source penalties of OpenSSH 10 (PerSourcePenalties) stay at their defaults.
+LoginGraceTime 30
+MaxAuthTries 3
+MaxStartups 10:30:60
+ClientAliveInterval 60
+ClientAliveCountMax 3
+
+LogLevel VERBOSE
+PrintMotd no
+PrintLastLog no
+# The protocol banner names the OpenSSH version only, not the Debian package revision.
+DebianBanner no
+
+Subsystem sftp internal-sftp
+
+# The environment of every session (a login shell also reads /etc/profile.d/trader-vps.sh).
+# TEST-ONLY: per user. sshd keeps the FIRST SetEnv it reads, so there is none outside these blocks.
+Match User trader
+    SetEnv LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 NPM_CONFIG_PREFIX=/home/trader/.local PATH=/home/trader/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+Match User root
+    AuthorizedKeysFile /etc/ssh/authorized_keys/trader
+    SetEnv LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin

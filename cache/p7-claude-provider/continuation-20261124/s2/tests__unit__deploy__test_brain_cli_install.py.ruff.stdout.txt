@@ -1,0 +1,12 @@
+unused-lambda-argument: Unused lambda argument: `original`
+   --> tests\unit\deploy\test_brain_cli_install.py:635:72
+    |
+633 |     monkeypatch.setattr(install, "_lock", lambda _descriptor: None)
+634 |     monkeypatch.setattr(install, "_publish", publish)
+635 |     monkeypatch.setattr(install, "_close_all", lambda _descriptors, *, original: None)
+    |                                                                        ^^^^^^^^
+636 |     report = install.install_from_intake(PROVIDER, VERSION)
+637 |     assert artifact_hashes == [built.content]
+    |
+
+Found 1 error.

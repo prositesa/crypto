@@ -1,0 +1,32 @@
+{
+ "label": "DIAG-PUBLIC-PROVIDERS-00bd",
+ "head": "00bdc56448e4fe6bbabd97bd7aba004225c80d11",
+ "verdict": "RED",
+ "findings": [
+  "step run failed with exit 1"
+ ],
+ "started_utc": "2026-11-24T02:24:40.613842+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 55840,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 76.0,
+   "tail": "{\"files\": 2506, \"directories\": 205, \"skipped\": 0}",
+   "files": 2506,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "run": {
+   "exit": 1,
+   "seconds": 5.1,
+   "tail": ""
+  }
+ }
+}

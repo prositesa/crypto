@@ -1,0 +1,37 @@
+{
+  "label": "DIAG-P7-BASE-10E4-B1-20261124",
+  "diagnostic": {
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "label": "DIAG-P7-BASE-10E4-B1-20261124",
+    "leg": "B",
+    "target": "x86",
+    "router_reason": "",
+    "head": "10e4d2f89a342df962dc9592c120db443d112292",
+    "status_before": [],
+    "exit": 1,
+    "result_lines": [
+      "RED DIAG-P7-BASE-10E4-B1-20261124: pytest-B: 5 finding(s)"
+    ],
+    "status_after": [],
+    "head_after": "10e4d2f89a342df962dc9592c120db443d112292"
+  },
+  "passed": 215,
+  "failed": 4,
+  "pytest_seconds": 5.45,
+  "pytest_step_seconds": 6.9,
+  "snapshot_seconds": 76.5,
+  "cause": "pytest regex match includes exception __notes__; anchored primary-code regex fails on legitimate retirement notes",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-BASE-10E4-B1-20261124.zip",
+  "archive_sha256": "c6ab2c822d081d24ef200d72298ffa1a9711ffa517df6c2ed16ed98c54f216fd",
+  "members": {
+    "workflow/diagnostic.json": "a71b72a33c0a04360d1f0a18a1a1a51b57d890551a7dcce50dd28b4e8bd95e6a",
+    "workflow/diagnostic.process.json": "b9b1229d9c32ca8773351594f5cc508952a9c2d19a183766b9423b8840a96b4a",
+    "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "workflow/diagnostic.stdout.txt": "ea3c86fdc7bd889b9f20e3da88f975e3469eb1be0f825edcf5e4e5350cbc97ba",
+    "linux-gate/run-0001/pytest-B.log": "011a2cf22700b790efbf39f8b5032052605036282cc370397f10156e78da1c00",
+    "linux-gate/run-0001/summary.json": "935a79509bbb491290c84009ecdce8dbbf30f31b46f2d4e90876dc56cae3f8a3"
+  },
+  "cleanup_targets": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-literal-qualification-20261117\\.cache\\linux-gate\\DIAG-P7-BASE-10E4-B1-20261124"
+  ]
+}

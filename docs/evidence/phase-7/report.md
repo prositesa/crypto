@@ -14,9 +14,11 @@ integration route for shared production files. Six exact P7 files are now
 released to P6 for the actual shared runtime; their released bytes are frozen
 in this lane. The editing candidate and
 completed owned frozen/mutant/native run trees are removed after byte-verified
-archives. The failed81dd native component retains its owned freeze/namespace
-because actual retirement is unconfirmed. Needed source, receipts, payloads and
-handoff are preserved; no retry or deletion bypass is made.
+archives. The failed81dd native result remains immutable INFRA/UNQUALIFIED. Its
+namespace is now officially retired through qualified DCD source, fresh Census
+and exact-source Root ACK; the original E0C1 native component is RUNNING at the
+recorded16:34:13UTC dispatch snapshot, without a pytest/pass claim. Needed source,
+receipts, payloads and handoff are preserved; no retry or deletion bypass is made.
 
 | Qualified affected scope | Result | Exact-source qualification |
 |---|---|---|
@@ -57,12 +59,13 @@ cleanup. Archives B707d2f3f/A30dd9982 and exact scopes are bound in canonical
 terminated INFRA/UNQUALIFIED at the intentional-residue error assertion1949:
 pytest also matches exception notes, so the anchored code regex fails. Actual
 source is clean/held; archivee4bf5954 binds the failure. Router cleanup returned
-ROOT_ROLE_CLEANUP_UNCONFIRMED; its namespace and freeze remain reserved for
-official fresh-census/Root-ACKed retirement. The two note-bearing fixture contexts
+ROOT_ROLE_CLEANUP_UNCONFIRMED; its namespace and freeze were reserved for
+official fresh-census/Root-ACKed retirement, now proven in the DCD checkpoint below.
+This does not upgrade the original failure. The two note-bearing fixture contexts
 and direct consumers are now adopted in exacte0c10669109c: official x86 B1598/A133
 PASS, archives1c0e04a8/b8634044, clean unchanged and owned freezes removed. The same
-integrated bounded fixture/pin review4ed8c122 is CLOSED0; actual native replay
-remains UNRUN until the held incident is retired. The
+integrated bounded fixture/pin review4ed8c122 is CLOSED0; after that governed
+retirement, the original E0C1 native replay is RUNNING as recorded below. The
 [shared-runtime record](shared-runtime-integration.md) binds original
 refusals and exact scope. All new P7 native jobs use explicit `--target test2`.
 Current measured capacity is3 concurrent jobs, one per dedicated target; phases
@@ -88,8 +91,9 @@ Its integration architecture failures remain open; no B/native acceptance is cla
 The other measured architecture causes retain their original owner and evidence.
 Actual Root/hash/path/custody checks remain; do not knowingly replay the bad mode.
 
-The original incident disposition refusals remain preserved. Controlled census/retire
-has not run; subsequent read-only SSH authentication probes are recorded below. Exactbf5a53f5 has
+The original incident disposition refusals remain preserved. Before the DCD
+checkpoint below, controlled census/retire had not run; subsequent read-only SSH
+authentication probes are recorded below. Exactbf5a53f5 has
 privileged-purpose review0. The original full pre-gate refused its intentionally
 historical80573 input pin (archivec0f025fe); the reviewed bounded workflow correction
 2e593267/actual controls9 preserves original inputs and all ordinary current pins.
@@ -102,7 +106,8 @@ failures plus two direct host-clock reads in the helper violate the unchanged
 central Clock contract. P6 adopted the one-line official transport repair in
 f2402b80f0; proper read-clock composition and its qualified actual source remain
 required. The complete native program, original historical bindings and all47
-tests remain unchanged. No census, Root ACK, retirement or namespace release occurred.
+tests remain unchanged. No census, Root ACK, retirement or namespace release
+occurred at that earlier checkpoint.
 
 The real approved gzip is now materialized once through the original offline
 Linux build plus verifier on exact4177, without executing the vendor ELF. Its
@@ -124,7 +129,7 @@ without slot STATE, and original Root ownership through setup retirement into
 fresh normal startup. No auto key generation/approval, counterfeit slot truth,
 new Claude authority, device trust or phase acceptance follows from static proof.
 
-Latest exact-source qualification: P6 adopted central Clock composition in
+Earlier central Clock qualification: P6 adopted its composition in
 b9f4383aabb7/basef240. The same privileged review SOURCE_CLOCK2_CLOSED_0/07f076f4
 and finite archived-input tool review11/tool43acd2 are closed. Official affected
 B2705PASS/1existing SI5 native-only skip375.61s is GREEN, archive466f1426, clean
@@ -135,7 +140,8 @@ Two metadata attempts then stopped before invoking the controlled census handler
 Windows SSH authentication failed at the public load observation. Archives27e04f4d
 and26aac9a0 preserve both outcomes; no handler receipt, census or ACK was produced.
 After no-dispatch/source/archive proof, only those two new owned metadata freezes
-were removed via official cleanup. Original81dd namespace/freeze remain untouched.
+were removed via official cleanup. Original81dd namespace/freeze were untouched
+by those attempts; their later disposition is recorded below.
 Read-only target authentication proves trader-test2/UID0 is reachable with the
 existing configured key using approved C314. The same source/client/key/CWD fails
 under project virtualenvs: public debug and native whoami prove Medium versus Low
@@ -198,9 +204,52 @@ The replacement finite-consumer tool patch4bebce98 is also preparation only;
 actual P6 adoption/same privileged review/tool controls/review and new-source
 affected B/requiredA precede another Census. No source lease or ACK is inferred.
 
+### Actual DCD disposition and original E0C1 native component
+
+The measured-parent-only repair was adopted in E367; its local evidence-reader
+refusal is preserved in archive070904928c30a00287ddd70875655e10826ab2c33e2bd93c48db07e8985d67eb.
+Actual successor `dcd66fa6561e22b641e307cc4d10576fff30549a` repairs only that reader's
+cross-API ctime contract: Windows common8, Linux cross9, independent strict9
+before/after checks for each API. Nativeb31, Gate2bf and the Root lock guard remain
+unchanged. Same privileged source reviewbb714720 is ACTUAL_SOURCE_CLOSED0;
+actual tool review869482a6 is TOOL_SOURCE_CLOSED0_ACTUAL13_CONTROLS, with13 actual
+controls5205bea8. These actual approvals supersede the earlier preparation-only
+status for their exact scopes; no native or phase acceptance follows from them.
+
+Official full pre-gates and affected x86 B1540PASS334.44s/A40PASS0.36s are GREEN,
+zero skips/other outcomes, exact source clean unchanged and owned freezes removed.
+Archives B `a9b0f827339ab039b9cc5a61218a7b0286ef7c7cd4491686f6758182776c672b`
+and A `611e70872e00640d6590e03d84c967ec527848614940bc7a7b43e582c0ce1028`
+bind these selected scopes, not whole Phase7 acceptance.
+
+Fresh official Census `0db5ee5016cf8cace9cfd75f0766dfb641d9c8bbff66635187c775f4afe6cbf9`
+is recorded on DCD, archive `08a1110f649500df5468aa2d224fd0a05be8d692e72f997d212e8ce5efe7daac`.
+Root inspected it and issued NEW exact-source ACK
+`3c38e7d7b7ca7a4fb4f5f0eba8a22fcd7bc35483c00647840c70d7856783fd30`.
+The official retirement returned **RETIRED**, `namespace_removed=true`, for the
+original81dd incident on test2/dev27/ino36966953. Archive
+`d10f1041aaa96f73ac3be19913ffc2057f32ce139e551b3bc07135286930aff0`
+and parent inspection `000707e39c314d3dc9eb83a2dfa1f9fe4cc9d80fb5e430d52fdd8bd21617f52c`
+prove actual removal. This closes that incident namespace disposition only;
+original81dd archivee4bf5954 remains **INFRA/UNQUALIFIED**, never upgraded.
+Canonical exact receipts are in continuation-20261124/native55-execution/
+disposition-local-evidence-execution-20261124/DCD6-QUALIFICATION-AND-CENSUS-SUMMARY.json
+and disposition-local-evidence-retire-prepared-20261124/{RETIREMENT_EXECUTION_SUMMARY,
+PARENT_RETIREMENT_INSPECTION}.json. Historical host freezes are not claimed removed.
+
+After retirement, the original immutable
+`e0c10669109c7e1dc6a8dc187b2ff7910f46bac0` native55 component was dispatched as
+`DIAG-P7-NATIVE55-E0C1-TEST2-20261124`, session79941, explicit targettest2.
+The16:34:13UTC source snapshot records **NATIVE_COMPONENT_RUNNING**; no pytest
+result, terminal receipt, native pass or phase acceptance is claimed. Its existing
+x86B1598/A133/review4ed8 evidence is reused at exact scope. The running record is
+native55-execution/e0c1-prepared-20261124/DIAG-P7-NATIVE55-E0C1-TEST2-20261124/source.json.
+Full Phase7, prior full5/6, actual Root/default/security/account/B12, formal exits,
+final train, release and deployment remain OPEN.
+
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
-| Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The old default-only census guard is repaired/reviewed on81dd, affected x86B2658/A1205 GREEN with one existing native-only skip each. The native55 component is terminal unqualified at its error-with-notes assertion; notes3 repair is adopted/qualified x86B1598/A133 and the old namespace/freeze remain held for governed retirement; disposition A has a measured official-interpreter mismatch pending its one-line transport repair. Actual brain CLI-only binder4177 is now source-reviewed and officially qualified x86B3065, A not required. Physical brain-channel/approved-vendor controls remain prepared; mode2 is adopted/reviewed with official A2 GREEN and affected B6FAIL/2846PASS, its architecture causes still open. Original confirmed-slot/SF1/TLS source43 is delivered for contextual adoption and actual acceptance, which remains OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |
+| Shared Root/release/native55/IMAGE producer and default composition | OPEN; original81dd/e4bf native55 remains INFRA/UNQUALIFIED. Exact DCD source/review/tool controls and x86B1540/A40 are GREEN; fresh Census/Root ACK/official retirement prove the old namespace removed. Original immutable E0C1 component is RUNNING at the recorded16:34:13UTC snapshot, with no pytest/native pass claimed. Actual brain CLI-only binder4177 is source-reviewed and qualified x86B3065, A not required. Physical brain-channel/approved-vendor controls remain prepared; mode2 has official A2 GREEN and affected B6FAIL/2846PASS, with architecture causes still open. Original confirmed-slot/SF1/TLS source43 is delivered for contextual adoption and actual acceptance, which remains OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) retains detailed source scope. |
 | Actual approved CLI installation, measured installed-tree pin and activation | OPEN; an offline candidate digest or DATA intake receipt cannot supply Root-installed truth. |
 | B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
 | Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |

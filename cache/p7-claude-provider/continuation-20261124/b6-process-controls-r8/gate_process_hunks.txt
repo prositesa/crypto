@@ -1,0 +1,99 @@
+_B6_PROCESS_IDS: Final = ("CONTROL_GRANDCHILD_SURVIVOR", "CONTROL_STDERR_10MIB")
+_B6_STDERR_CAP: Final = 256 * 1024
+_B6_STDERR_ATTEMPT: Final = 10 * 1024 * 1024
+_B6_STDERR_SHA: Final = hashlib.sha256(b"x" * _B6_STDERR_CAP).hexdigest()
+_B6_TERM_GRACE_NS: Final = 5_000_000_000
+_B6_PROCESS_UID: Final = 1101
+_B6_PIDFD_SIGNALS: Final = (15, 9)
+_B6_OUTPUT_SEALS: Final = 15
+
+
+def _b6_proc_identity_refused(value: object, pid: int, root_pid: int) -> bool:
+    if type(value) is not dict or set(value) != {"pid", "start_ticks", "parent_pid", "pgid", "sid", "uid", "sig_ign", "started_mono_ns", "finished_mono_ns"}:
+        return True
+    return bool(any(type(value[name]) is not int or value[name] <= 0 for name in ("pid", "start_ticks", "parent_pid", "pgid", "sid", "started_mono_ns", "finished_mono_ns")) or value["pid"] != pid or value["pgid"] != pid or value["sid"] != pid or value["parent_pid"] != root_pid or value["uid"] != [_B6_PROCESS_UID] * 4 or type(value["sig_ign"]) is not int or value["sig_ign"] < 0 or value["finished_mono_ns"] < value["started_mono_ns"])
+
+
+def _b6_kernel_process_refused(value: object, case: Mapping[str, Any], root_pid: int) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Actual process, signal, pidfd and original reap/sweep evidence.
+    required = {"cell", "root_pid", "leader", "leader_exit", "group_signals", "observer_pidfds_closed", "leader_pidfd_ready_before_monitor"}
+    grandchild = case["scenario"] == _B6_PROCESS_IDS[0]
+    required |= {"orphan", "reap", "sweep", "orphan_pidfd_ready_before_sweep"} if grandchild else {"term_to_kill_ns", "original_term_grace_ns"}
+    if type(value) is not dict or set(value) != required or value["cell"] != case["scenario"] or value["root_pid"] != root_pid or value["observer_pidfds_closed"] is not True or type(value["leader_pidfd_ready_before_monitor"]) is not bool:
+        return True
+    pid = case["observation"]["pid"]
+    if _b6_proc_identity_refused(value["leader"], pid, root_pid):
+        return True
+    ended = value["leader_exit"]
+    if type(ended) is not dict or set(ended) != {"reason", "wait_status", "pidfd_ready", "read_mono_ns"} or ended["reason"] != case["image_exit"]["reason"] or type(ended["wait_status"]) is not int or ended["wait_status"] != case["image_exit"]["wait_status"] or ended["pidfd_ready"] is not True or type(ended["read_mono_ns"]) is not int or ended["read_mono_ns"] < value["leader"]["finished_mono_ns"]:
+        return True
+    signals = value["group_signals"]
+    if type(signals) is not list or len(signals) != len(_B6_PIDFD_SIGNALS):
+        return True
+    previous = value["leader"]["finished_mono_ns"]
+    for row, expected in zip(signals, _B6_PIDFD_SIGNALS, strict=True):
+        if type(row) is not dict or set(row) != {"signal", "identity", "started_mono_ns", "completed_mono_ns", "original_call_returned"} or type(row["signal"]) is not int or row["signal"] != expected or row["original_call_returned"] is not True or _b6_proc_identity_refused(row["identity"], pid, root_pid):
+            return True
+        if row["identity"]["start_ticks"] != value["leader"]["start_ticks"] or any(type(row[name]) is not int for name in ("started_mono_ns", "completed_mono_ns")) or not previous <= row["started_mono_ns"] <= row["identity"]["started_mono_ns"] <= row["identity"]["finished_mono_ns"] <= row["completed_mono_ns"] <= ended["read_mono_ns"]:
+            return True
+        previous = row["completed_mono_ns"]
+    if not grandchild:
+        elapsed = signals[1]["started_mono_ns"] - signals[0]["completed_mono_ns"]
+        return type(value["term_to_kill_ns"]) is not int or value["term_to_kill_ns"] != elapsed or elapsed < _B6_TERM_GRACE_NS or type(value["original_term_grace_ns"]) is not int or value["original_term_grace_ns"] != _B6_TERM_GRACE_NS or value["leader_pidfd_ready_before_monitor"] is not False or not signals[0]["identity"]["sig_ign"] & (1 << (_B6_PIDFD_SIGNALS[0] - 1)) or ended["wait_status"] != _B6_PIDFD_SIGNALS[1]
+    orphan = value["orphan"]
+    if type(orphan) is not dict or type(orphan.get("pid")) is not int or orphan["pid"] == pid or _b6_proc_identity_refused(orphan, orphan["pid"], root_pid) or value["orphan_pidfd_ready_before_sweep"] is not False or ended["reason"] != "EXITED" or ended["wait_status"] != 0 or orphan["started_mono_ns"] < ended["read_mono_ns"]:
+        return True
+    reap = value["reap"]
+    if type(reap) is not dict or set(reap) != {"producer", "before", "started_mono_ns", "finished_mono_ns", "proc_absence", "pidfd_ready_after", "wait_status", "wait_status_observation"} or reap["producer"] not in {"_reap_uid", "_kill_uid"} or reap["proc_absence"] != "ENOENT_OR_ESRCH" or reap["pidfd_ready_after"] is not True or reap["wait_status"] is not None or reap["wait_status_observation"] != "NOT_RETURNED_BY_ORIGINAL_REAP_API" or _b6_proc_identity_refused(reap["before"], orphan["pid"], root_pid):
+        return True
+    if reap["before"]["start_ticks"] != orphan["start_ticks"] or any(type(reap[name]) is not int for name in ("started_mono_ns", "finished_mono_ns")) or not orphan["finished_mono_ns"] <= reap["started_mono_ns"] <= reap["before"]["started_mono_ns"] <= reap["before"]["finished_mono_ns"] <= reap["finished_mono_ns"]:
+        return True
+    sweep = value["sweep"]
+    return bool(type(sweep) is not dict or set(sweep) != {"started_mono_ns", "finished_mono_ns", "original_sweep_returned", "uid_absence_confirmed", "proc_absence", "pidfd_ready_after"} or sweep["original_sweep_returned"] is not True or sweep["uid_absence_confirmed"] is not True or sweep["pidfd_ready_after"] is not True or sweep["proc_absence"] != "ENOENT_OR_ESRCH" or any(type(sweep[name]) is not int for name in ("started_mono_ns", "finished_mono_ns")) or not ended["read_mono_ns"] <= sweep["started_mono_ns"] <= orphan["started_mono_ns"] <= reap["finished_mono_ns"] <= sweep["finished_mono_ns"])
+
+
+def _b6_sealed_refused(value: object, pid: int, uid: int) -> bool:
+    if type(value) is not dict or set(value) != {"dev", "ino", "bytes", "flags", "seals", "reader_pid", "reader_uid", "started_mono_ns", "finished_mono_ns"}:
+        return True
+    return bool(any(type(item) is not int or item < 0 for item in value.values()) or value["ino"] <= 0 or value["bytes"] != _B6_STDERR_CAP or value["flags"] & 3 != 0 or value["seals"] & _B6_OUTPUT_SEALS != _B6_OUTPUT_SEALS or value["reader_pid"] != pid or value["reader_uid"] != uid or not 0 < value["started_mono_ns"] <= value["finished_mono_ns"])
+
+
+def _b6_stderr_control_refused(value: object, case: Mapping[str, Any]) -> bool:  # noqa: PLR0911 -- Real drain/cap, encoded output, memfd and original receiver facts.
+    if type(value) is not dict or set(value) != {"configured_attempt_bytes", "writer_total_bytes", "writer_completion", "attestd", "runner_sealed_read"} or type(value["configured_attempt_bytes"]) is not int or value["configured_attempt_bytes"] != _B6_STDERR_ATTEMPT or value["writer_total_bytes"] is not None or value["writer_completion"] != "UNOBSERVED_NOT_CLAIMED":
+        return True
+    producer = value["attestd"]
+    if type(producer) is not dict or set(producer) != {"drain", "call_output"}:
+        return True
+    drained = producer["drain"]
+    if type(drained) is not dict or set(drained) != {"actual_stderr_buffer_max", "actual_stdout_buffer_max", "both_pipe_buffers_owned", "output_limit_observed", "callbacks", "started_mono_ns", "finished_mono_ns"} or any(type(drained[name]) is not int for name in ("actual_stderr_buffer_max", "actual_stdout_buffer_max", "callbacks", "started_mono_ns", "finished_mono_ns")) or drained["actual_stderr_buffer_max"] != _B6_STDERR_CAP + 1 or drained["actual_stdout_buffer_max"] != 0 or drained["callbacks"] <= 0 or drained["both_pipe_buffers_owned"] is not True or drained["output_limit_observed"] is not True or not 0 < drained["started_mono_ns"] <= drained["finished_mono_ns"] or drained["finished_mono_ns"] - drained["started_mono_ns"] > _BRAIN_COMPOSED_FUNCTIONAL_WAIT_NS:
+        return True
+    output, received = producer["call_output"], value["runner_sealed_read"]
+    if type(output) is not dict or set(output) != {"result_type", "stop", "stdout_bytes", "stdout_sha256", "stderr_bytes", "stderr_sha256", "exit_code", "signal", "sealed"} or output["result_type"] != "CallOutput" or output["stop"] != "OUTPUT_LIMIT" or type(output["stdout_bytes"]) is not int or output["stdout_bytes"] != 0 or output["stdout_sha256"] != hashlib.sha256(b"").hexdigest() or type(output["stderr_bytes"]) is not int or output["stderr_bytes"] != _B6_STDERR_CAP or output["stderr_sha256"] != _B6_STDERR_SHA or (output["exit_code"],output["signal"]) != (case["runner"]["exit_code"],case["runner"]["signal"]):
+        return True
+    if type(received) is not dict or set(received) != {"stdout_bytes", "stderr_bytes", "stderr_sha256", "sealed", "original_read_sealed_returned"} or received["original_read_sealed_returned"] is not True or any(received[name] != output[name] or type(received[name]) is not type(output[name]) for name in ("stdout_bytes", "stderr_bytes", "stderr_sha256")):
+        return True
+    if _b6_sealed_refused(output["sealed"],case["workers"][0]["pid"],1120) or _b6_sealed_refused(received["sealed"],case["workers"][1]["pid"],1131):
+        return True
+    return any(output["sealed"][name] != received["sealed"][name] for name in ("dev","ino","bytes","flags","seals")) or case["runner"]["stderr_sha256"] != _B6_STDERR_SHA
+
+
+def _b6_process_control_refused(case: object, control_id: str, root_pid: int) -> bool:  # noqa: PLR0911 -- Original pipeline with explicit added control scope and corpus identity.
+    required = {"scenario", "control_id", "fixture_scenario", "runner", "workers", "credential_audit", "security", "image_exit", "observation"}
+    required.add("grandchild_cleanup" if control_id == _B6_PROCESS_IDS[0] else "stderr_flood")
+    if type(case) is not dict or set(case) != required or case["scenario"] != control_id or case["control_id"] != control_id or case["fixture_scenario"] != "S01":
+        return True
+    workers=case["workers"]
+    if type(workers) is not list or len(workers) != len(_B6_PIDFD_SIGNALS) or any(_brain_composed_worker_refused(child,role,uid) for child,(role,uid) in zip(workers,(("attestd",1120),("runner",1131)),strict=True)):
+        return True
+    if _brain_composed_observation_refused(case["observation"]) or _b6_credential_audit_refused(case,root_pid) or _brain_composed_security_refused(case,root_pid):
+        return True
+    runner=case["runner"]
+    if type(runner) is not dict:
+        return True
+    if control_id == _B6_PROCESS_IDS[0]:
+        return _brain_composed_runner_refused(runner,"S01") or _brain_composed_image_exit_refused(case["image_exit"],runner,control_id) or _b6_kernel_process_refused(case["grandchild_cleanup"],case,root_pid)
+    # S21 supplies the independent OUTPUT_LIMIT expectation, not a relabelled capture.
+    if "stderr_sha256" not in runner or _brain_composed_runner_refused({key:item for key,item in runner.items() if key != "stderr_sha256"},"S21") or _brain_composed_image_exit_refused(case["image_exit"],runner,control_id):
+        return True
+    return _b6_stderr_control_refused(case["stderr_flood"],case)
+
+

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-PRELUDE-984f1fa5-B",
+ "label": "DIAG-P5-PRELUDE-984f1fa5-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-PRELUDE-984f1fa5-B",
+  "--",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-24T23:01:38Z",
+  "head": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
+  "tree": "f328c26d8787597203f635079b9f8e270235cc20",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "529031e9294bdedec6991c054b537b925c5f32cf3689987e3ce2a126a817d73c"
+ },
+ "after": {
+  "utc": "2026-11-24T23:06:09Z",
+  "head": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
+  "tree": "f328c26d8787597203f635079b9f8e270235cc20",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "529031e9294bdedec6991c054b537b925c5f32cf3689987e3ce2a126a817d73c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 3,
+ "result_lines": [
+  "RED DIAG-P5-PRELUDE-984f1fa5-B: pytest-B: no result line (exit 137; C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-PRELUDE-984f1fa5-B\\.cache\\linux-gate\\DIAG-P5-PRELUDE-984f1fa5-B\\run-0001\\pytest-B.log)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 486748
+}

@@ -1,0 +1,96 @@
+{
+  "base_commit": "799129f8b49d650c68244ce28a87659042a4c7c2",
+  "facts": [
+    {
+      "path": "C:\\Python314\\Lib\\cProfile.py",
+      "name": "Profile.snapshot_stats",
+      "line": 57,
+      "end_line": 90,
+      "file_sha256": "63a48cb9d5cebca597aa26d604cd42f40450b8c1939651a1e0a6db7abad63a8a",
+      "AST_sha256": "7c4c0502c38ebcb6377ec21cb9020453b1ad7b24f875c40833663feddd54074c"
+    },
+    {
+      "path": "C:\\Python314\\Lib\\inspect.py",
+      "name": "_shadowed_dict",
+      "line": 1712,
+      "end_line": 1722,
+      "file_sha256": "ea847595405975eab0634af5fce5c8d53cbb8c32ed839cc57cf3375b666cc338",
+      "AST_sha256": "e2f538c4ff839a889e4d0c4948178f01b6cbc7e6f3becbbe2f22dfa12bad1400"
+    },
+    {
+      "path": "C:\\Python314\\Lib\\inspect.py",
+      "name": "_check_class",
+      "line": 1686,
+      "end_line": 1690,
+      "file_sha256": "ea847595405975eab0634af5fce5c8d53cbb8c32ed839cc57cf3375b666cc338",
+      "AST_sha256": "082c6803f2014db7c140ff51a50e4e1a0011acfdfd64ecadaae8bbb27d9d1c59"
+    },
+    {
+      "path": "C:\\Python314\\Lib\\inspect.py",
+      "name": "getattr_static",
+      "line": 1725,
+      "end_line": 1772,
+      "file_sha256": "ea847595405975eab0634af5fce5c8d53cbb8c32ed839cc57cf3375b666cc338",
+      "AST_sha256": "acc32c5402cd6b6e8a4d453e0d8d684fe9c578bc60385bb54e494a84d1c8a99e"
+    },
+    {
+      "path": "C:\\Python314\\Lib\\typing.py",
+      "name": "_ProtocolMeta.__instancecheck__",
+      "line": 2027,
+      "end_line": 2058,
+      "file_sha256": "d0413109ef2bb4c80e9ad11127324261c5d3becba8565c067c8b7aa26a51bd77",
+      "AST_sha256": "97e50392df24fb1300ad7b4f41aaf201dff530245916ede40807b37762cf37e8"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-cost-01a20b62\\src\\trader\\agent\\brain\\journal.py",
+      "name": "BrainJournal",
+      "sync_call_lines": [
+        287,
+        370,
+        419,
+        281
+      ],
+      "file_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "meaning": "static alias reachability only; no allocation of observed1874 fsync calls/times"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-cost-01a20b62\\src\\trader\\agent\\brain\\journal.py",
+      "name": "BrainJournal._restore",
+      "sync_call_lines": [
+        287,
+        281
+      ],
+      "file_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "meaning": "static alias reachability only; no allocation of observed1874 fsync calls/times"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-cost-01a20b62\\src\\trader\\agent\\brain\\journal.py",
+      "name": "BrainJournal._day_for",
+      "sync_call_lines": [
+        370
+      ],
+      "file_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "meaning": "static alias reachability only; no allocation of observed1874 fsync calls/times"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-cost-01a20b62\\src\\trader\\agent\\brain\\journal.py",
+      "name": "BrainJournal._append",
+      "sync_call_lines": [
+        419
+      ],
+      "file_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "meaning": "static alias reachability only; no allocation of observed1874 fsync calls/times"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\typeshed\\stdlib\\_lsprof.pyi",
+      "sha256": "e228bcedc48f976ff4dcbe6669be0deb509ab6c4b2b0ffe28f030e713fe23ae8",
+      "members": "profiler_entry.calls; profiler_subentry(code,callcount,reccallcount,totaltime,inlinetime)"
+    }
+  ],
+  "unique_stdlib_reachability": "typing protocol instancecheck obtains inspect.getattr_static; inspect has class/shadowed helpers",
+  "product_caller": "NOT_UNIQUELY_RESOLVED by source read: several runtime protocols and isinstance call sites; static fsync alias reachability is not measured caller timing",
+  "primary_API_reference": "C:/Python314/Lib/cProfile.py snapshot_stats directly associates child.code by id and records child.callcount/reccallcount/inlinetime/totaltime",
+  "nativeID_use": "in-memory snapshot association only; no IDs exported or used as authority",
+  "scope": "CACHE code and static source read only; no additional measurement",
+  "runtime": "UNRUN_NO_GRANT"
+}

@@ -1,0 +1,31 @@
+{
+  "resolutions": [
+    {
+      "path": "scripts/linux_gate.py",
+      "resolved_conflicts": 1,
+      "kept_current31_TTL": true,
+      "kept_R8_only_added_control_behavior": true
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "resolved_conflicts": 4,
+      "kept_current31_TTL": true,
+      "kept_R8_only_added_control_behavior": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "resolved_conflicts": 1,
+      "kept_current31_TTL": true,
+      "kept_R8_only_added_control_behavior": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "resolved_conflicts": 1,
+      "kept_current31_TTL": true,
+      "kept_R8_only_added_control_behavior": true
+    }
+  ],
+  "R8_existing_schema_repair": "Gate exact-key set now includes actual producer final_absence; frozen e700 unchanged",
+  "TTL_process_loop": "empty for TTL-only subject; process fields emitted only for ordinary B6",
+  "TTL_external_grammar": "retains original TTL schema and removes only new ordinary-B6 supplemental fields"
+}

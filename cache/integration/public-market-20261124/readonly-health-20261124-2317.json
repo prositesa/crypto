@@ -1,0 +1,38 @@
+{
+  "owner": "Codex / recorder-health-20261125 / NAJI / d4ff",
+  "purpose": "User requested current recorder and download status; read-only production inspection, no product tests or production writes",
+  "observed_utc": ["2026-11-24T23:15:46Z", "2026-11-24T23:17:01Z"],
+  "riyadh_date": "2026-11-25",
+  "processes": {"tape_recorder": 1, "xv_tops": 5, "legacy_history_loops": 2, "public_workers": ["live", "ratios", "history", "archive", "reconcile", "deribit"]},
+  "disk": {"size_gib_rounded": 916, "available_gib_rounded": 665, "used_percent": 24},
+  "metadata_window_utc": ["2026-11-24T23:16:52.466587Z", "2026-11-24T23:16:59.442033Z"],
+  "dayfile_bytes_before_after": {
+    "xv/binance": [1488949528, 1489051607],
+    "xv/bybit": [1105511083, 1105570627],
+    "xv/okx": [1274155422, 1274236651],
+    "xv/kraken-btc-eth": [232738143, 232749208],
+    "xv/kraken-other": [722106937, 722138408],
+    "depth/um": [35863373, 35867209],
+    "books/um": [34433930, 34433930],
+    "books/cm": [1368542, 1368542]
+  },
+  "notes": ["books unchanged for this ~7-second window; latest writes ~269 seconds old; not evidence of a stall", "legacy depth last completed 812/817 symbols; five non-ASCII symbols hit UnicodeEncodeError at 22:47UTC"],
+  "binance_live_chunk_counts": [35909, 35916],
+  "stream_frontiers_ms": {"binance": 1795562220332, "bybit": 1795562099968},
+  "latest_ratio_cursor_counts": {"bybit_long_short": 834, "okx_taker": 532, "okx_long_short": 532},
+  "latest_ratio_checked_age_s": {"bybit_long_short": 121.8, "okx_taker": 1.1, "okx_long_short": 0.1},
+  "history_ratio_cursors_complete_total": {"bybit_long_short": [9,10], "okx_taker": [564,566], "okx_long_short": [497,566]},
+  "deribit_current_day_chunks": 4169,
+  "deribit_latest_three_chunks": [
+    {"sha_name": "7390ed6bffb2bc66fbe5ea6006477c235d5ed1e476850b718d038b1ba4269449", "age_s": 23.7, "kinds": {"trades": 1}},
+    {"sha_name": "02724287965cefcd6bb48647f8ba41cf9daab3e45a6e5f7f7ba92d45954bd761", "age_s": 25.8, "kinds": {"get_book_summary_by_currency": 1}},
+    {"sha_name": "abc244f212a030616860a898c409b0cf550c9603b17cccdad0548c4fa14199ad", "age_s": 26.9, "kinds": {"get_book_summary_by_currency": 2}}
+  ],
+  "history_status": {"at_ms": 1795562215689, "currency": "BTC", "status": "dvol"},
+  "dvol": {"main_BTC_ETH_complete_at_fixed_target": true, "tails_active": true, "tails_known_missing_ranges": true, "full_coverage_claim": false},
+  "reconciliation": {"at_ms": 1795562189709, "status": "OK", "indexed_files": 35865, "job_counts": {}, "attention": [], "unpartitioned_archives": 2},
+  "legacy_binance_last_stage2": {"at_utc": "2026-11-24T16:00:51Z", "processed": 312941, "skipped": 312059, "downloaded": 882},
+  "legacy_kraken_last_sync_utc": "2026-11-24T21:01:24Z",
+  "limitations": ["Full history/top50 archives not complete; current archive worker observed doing DVOL", "Reconciliation OK with zero jobs does not prove complete day coverage", "Transient API code 50030 and TLS timeouts in ratio logs; fresh durable cursor progress observed afterward", "MONITOR-ALERT-EARLY remains open; no automatic-alert completion claimed"],
+  "sync_start": "LOCK_HELD; existing lock preserved"
+}

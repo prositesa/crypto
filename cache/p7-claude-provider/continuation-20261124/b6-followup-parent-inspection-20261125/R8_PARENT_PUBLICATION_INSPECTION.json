@@ -1,0 +1,29 @@
+{
+  "format": "p7.r8.parent-publication-context-check.v1",
+  "recorded_utc": "2026-11-24T23:39:28.252402+00:00",
+  "manifest_sha256": "e7003587c6819fe0c2a5f959465e23a30666b1b259ed81987c997992bab278fd",
+  "source_files": 6,
+  "artifacts": 15,
+  "static_zero_exit_checks": 13,
+  "ZIP_sha256": "640df3657597f85666fd3a38f278ba8c3187f2c040ec150a46a723bf433e1055",
+  "ZIP_CRC_all26_disk_bytes_verified": true,
+  "read_only_actual31_apply_check": {
+    "head": "24aff872867c54de2dac716a019acb1b28ce0272",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "error: patch failed: scripts/linux_gate.py:11082\nerror: scripts/linux_gate.py: patch does not apply\nerror: patch failed: scripts/linux_si9_root_control.py:5085\nerror: scripts/linux_si9_root_control.py: patch does not apply\nerror: patch failed: tests/unit/deploy/test_brain_spawn_helper.py:3592\nerror: tests/unit/deploy/test_brain_spawn_helper.py: patch does not apply\nerror: patch failed: tests/unit/scaffold/test_linux_gate_brain_composed.py:1371\nerror: tests/unit/scaffold/test_linux_gate_brain_composed.py: patch does not apply\n"
+  },
+  "scope_note_correction": {
+    "manifest_sha256": "e7003587c6819fe0c2a5f959465e23a30666b1b259ed81987c997992bab278fd",
+    "frozen_payload_unchanged": true,
+    "scope_prose_count_correction": {
+      "written": "16 protected function bodies",
+      "actual": 14,
+      "authoritative_artifact": "GUARDS-HELD.json"
+    },
+    "actual_original_API_anchors": 18,
+    "source_delta_paths": 6,
+    "runtime": "UNRUN"
+  },
+  "actual_tracked_source_runtime_or_acceptance": false
+}

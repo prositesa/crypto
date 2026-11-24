@@ -1,0 +1,55 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor _
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x7819c1c312b0>
+
+    def test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor(
+        workers: Workers,
+    ) -> None:
+        workers.install()
+        workers.start()
+        original = workers.ready()
+        archive = next(row for row in original if row["mode"] == "archive")
+        old_worker = os.pidfd_open(archive["pid"])
+        try:
+            ownership: dict[str, Any] = {"supervisor_pid": archive["parent"]}
+            try:
+                launcher = workers.run / "archive.launcher.lock"
+                expected_lock = launcher.stat()
+                ownership["launcher"] = {
+                    "path": str(launcher),
+                    "dev": expected_lock.st_dev,
+                    "ino": expected_lock.st_ino,
+                }
+                process = Path("/proc") / str(archive["parent"])
+                opened_lock = (process / "fd/9").stat()
+                ownership["fd9"] = {"dev": opened_lock.st_dev, "ino": opened_lock.st_ino}
+                ownership["fd9_fdinfo"] = (process / "fdinfo/9").read_text(encoding="utf-8")
+            except OSError as error:
+                ownership["capture_error"] = repr(error)
+            result = workers.restart_archive()
+>           assert result.returncode == 0, {"stderr": result.stderr, "ownership": ownership}
+E           AssertionError: {'stderr': 'public-market archive restart refused: one active archive supervisor is required
+E             ', 'ownership': {'supervisor_pid': 30, 'launcher': {'path': '/scratch/basetemp/test_archive_restart_joins_old0/run/archive.launcher.lock', 'dev': 2096, 'ino': 86226}, 'fd9': {'dev': 2096, 'ino': 86226}, 'fd9_fdinfo': 'pos:\t0
+E             flags:\t0102001
+E             mnt_id:\t509
+E             ino:\t86226
+E             lock:\t1: FLOCK  ADVISORY  WRITE 0 08:30:86226 0 EOF
+E             '}}
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'restart', 'archive'], returncode=1, stdout='', stderr='public-market archive restart refused: one active archive supervisor is required\n').returncode
+
+tests/unit/scaffold/test_public_market_startup.py:603: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor
+1 failed in 0.40s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T23:41:27.703356+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 66220, "steps": {"snapshot": {"exit": 0, "seconds": 73.5, "tail": "{\"files\": 2520, \"directories\": 205, \"skipped\": 0}", "files": 2520, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor", "kind": "failed", "fingerprint": "58a9a8f0503db8f56905e2c866ab45a9781d7bd47be2054263ed893e8fb598b6", "lines": ["E           AssertionError: {'stderr': 'public-market archive restart refused: one active archive supervisor is required", "E             ', 'ownership': {'supervisor_pid': 30, 'launcher': {'path': '<tmp>', 'dev': 2096, 'ino': 86226}, 'fd9': {'dev': 2096, 'ino': 86226}, 'fd9_fdinfo': 'pos:\\t0", "E             flags:\\t0102001", "E             mnt_id:\\t509", "E             ino:\\t86226", "E             lock:\\t1: FLOCK  ADVISORY  WRITE 0 08:30:86226 0 EOF", "E             '}}", "E           assert 1 == 0", "E            +  where 1 = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'restart', 'archive'], returncode=1, stdout='', stderr='public-market archive restart refused: one active archive supervisor is required\\n').returncode"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor
+RED DIAG-HISTORY-FLOCK-OBSERVER-B: pytest-B: 3 finding(s)

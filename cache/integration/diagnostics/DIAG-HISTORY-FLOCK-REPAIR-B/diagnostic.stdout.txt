@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor tests/unit/scaffold/test_public_market_startup.py::test_concurrent_archive_restart_requests_preserve_one_real_worker tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_it tests/unit/scaffold/test_public_market_reconcile.py::test_dynamically_loaded_history_downloads_during_day_without_a_bandwidth_wait
+....                                                                     [100%]
+4 passed in 3.43s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T23:43:30.187500+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75380, "steps": {"snapshot": {"exit": 0, "seconds": 26.6, "tail": "{\"files\": 2520, \"directories\": 205, \"skipped\": 0}", "files": 2520, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 5.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-HISTORY-FLOCK-REPAIR-B: pytest-B

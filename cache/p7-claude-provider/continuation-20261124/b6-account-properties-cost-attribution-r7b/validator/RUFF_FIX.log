@@ -1,0 +1,78 @@
+line-too-long: Line too long (105 > 100)
+  --> scripts\account4_attribution_validation.py:46:101
+   |
+44 |     "excluded": "startup before sessionstart; other threads/processes",
+45 |     "profiling_overhead": "NOT_ISOLATED; no speed credit from profiled wall time",
+46 |     "product_scope": "native cProfile code location under /work/src; labels basename/function/line only",
+   |                                                                                                     ^^^^^
+47 |     "direct_edge_times": "native cProfile subentry measurements; cumulative inclusive and nonadditive",
+48 |     "ancestor_paths": "nearest product-src predecessor paths; reachability only, no timing allocation",
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> scripts\account4_attribution_validation.py:47:101
+   |
+45 |     "profiling_overhead": "NOT_ISOLATED; no speed credit from profiled wall time",
+46 |     "product_scope": "native cProfile code location under /work/src; labels basename/function/line only",
+47 |     "direct_edge_times": "native cProfile subentry measurements; cumulative inclusive and nonadditive",
+   |                                                                                                     ^^^
+48 |     "ancestor_paths": "nearest product-src predecessor paths; reachability only, no timing allocation",
+49 | }
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> scripts\account4_attribution_validation.py:48:101
+   |
+46 |     "product_scope": "native cProfile code location under /work/src; labels basename/function/line only",
+47 |     "direct_edge_times": "native cProfile subentry measurements; cumulative inclusive and nonadditive",
+48 |     "ancestor_paths": "nearest product-src predecessor paths; reachability only, no timing allocation",
+   |                                                                                                     ^^^
+49 | }
+50 | _TOP_KEYS: Final = frozenset(
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> scripts\account4_attribution_validation.py:71:101
+   |
+69 |         "top_cumulative",
+70 |         "product_function_count", "product_top_self", "product_top_cumulative",
+71 |         "native_direct_edge_count", "native_unresolved_subentries", "native_graph_complete", "targets",
+   |                                                                                                     ^^^
+72 |     }
+73 | )
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> scripts\account4_attribution_validation.py:263:43
+    |
+261 |             raise ValueError("path-kind")
+262 |         nodes = path["nodes"]
+263 |         if type(nodes) is not list or not 2 <= len(nodes) <= _DEPTH_LIMIT + 1:
+    |                                           ^
+264 |             raise ValueError("path-depth")
+265 |         labels = [_function_label(node) for node in nodes]
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> scripts\account4_attribution_validation.py:281:101
+    |
+279 |     if observed > unique or incoming > edge_count or states > _STATE_LIMIT:
+280 |         raise ValueError("target-counts")
+281 |     if type(target["direct_edges_truncated"]) is not bool or target["direct_edges_truncated"] != (incoming > _EDGE_LIMIT):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+282 |         raise ValueError("edge-truncation")
+283 |     if type(target["search_truncated"]) is not bool:
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> scripts\account4_attribution_validation.py:320:101
+    |
+318 |     edge_count = _count(window["native_direct_edge_count"], "native-edges")
+319 |     unresolved = _count(window["native_unresolved_subentries"], "native-unresolved")
+320 |     if type(window["native_graph_complete"]) is not bool or window["native_graph_complete"] != (unresolved == 0):
+    |                                                                                                     ^^^^^^^^^^^^^
+321 |         raise ValueError("native-graph")
+322 |     targets = window["targets"]
+    |
+
+Found 8 errors (1 fixed, 7 remaining).

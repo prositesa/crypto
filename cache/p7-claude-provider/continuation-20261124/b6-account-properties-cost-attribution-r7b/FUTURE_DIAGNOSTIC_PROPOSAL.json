@@ -1,0 +1,21 @@
+{
+  "state": "PROPOSAL_ONLY_NO_RUNTIME_GRANT",
+  "original_api": "qualify.receipt.run_receipted(frozen,label,args,diagnostic=True,expected=before)",
+  "args": [
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "DIAG-P7-ACCOUNT4-ATTRIBUTION-R7B-20261125",
+    "--",
+    "-p",
+    "tests.unit.brain.account_property_cost_probe",
+    "tests/unit/brain/test_account_properties.py"
+  ],
+  "source_adoption": "plugin-only contextual proposal; original property64b/fullAST/profile/owners/durability held; separate never-merge diagnostic source only",
+  "validator": "validator/attribution_validation.py::validate_attribution_log",
+  "metadata_invalid": "coordinator3 + preserve first evidence; no rerun/workaround",
+  "valid_partial_graph_or_truncation": "report unknown extent/caller gaps; do not declare resolved cause or allocate times",
+  "source_read_uniqueness": "stdlib relations found, product caller not unique; no additional measurement automatically permitted",
+  "runtime": "UNRUN"
+}

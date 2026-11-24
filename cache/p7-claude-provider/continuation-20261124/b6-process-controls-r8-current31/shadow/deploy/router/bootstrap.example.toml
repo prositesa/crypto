@@ -1,0 +1,23 @@
+# Public router configuration template, independently authored from the parser and image contract.
+# Deployment supplies this read-only file at /etc/trader/bootstrap.toml.
+# These are public paths and local endpoints; credentials belong to the program vault.
+
+[paths]
+data_dir = "/data/state"
+backups_dir = "/data/backups"
+logs_dir = "/data/logs"
+run_dir = "/run/trader-core"
+
+[dashboard]
+host = "172.31.0.2"
+port = 8443
+
+[ipc]
+kind = "unix_socket"
+allowed_peer_uids = [0, 1002, 1003]
+
+[release]
+current = "0.0.0.dev0"
+
+[service]
+shutdown_timeout_s = 20

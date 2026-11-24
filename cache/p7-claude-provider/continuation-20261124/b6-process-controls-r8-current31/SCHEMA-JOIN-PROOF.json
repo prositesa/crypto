@@ -1,0 +1,38 @@
+{
+  "static_only": true,
+  "producer": "RootProcessObservation.report GRANDCHILD",
+  "consumer": "_b6_kernel_process_refused required grandchild keys",
+  "producer_keys": [
+    "cell",
+    "final_absence",
+    "group_signals",
+    "leader",
+    "leader_exit",
+    "leader_pidfd_ready_before_monitor",
+    "observer_pidfds_closed",
+    "orphan",
+    "orphan_pidfd_ready_before_sweep",
+    "orphan_signals",
+    "reap",
+    "root_pid",
+    "sweep"
+  ],
+  "consumer_keys": [
+    "cell",
+    "final_absence",
+    "group_signals",
+    "leader",
+    "leader_exit",
+    "leader_pidfd_ready_before_monitor",
+    "observer_pidfds_closed",
+    "orphan",
+    "orphan_pidfd_ready_before_sweep",
+    "orphan_signals",
+    "reap",
+    "root_pid",
+    "sweep"
+  ],
+  "exact": true,
+  "frozen_R8_missing_key_fixed": "final_absence",
+  "module_import_or_examples_executed": false
+}

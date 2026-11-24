@@ -1,0 +1,21 @@
+{
+  "status": "CACHE_ONLY_UNRUN",
+  "base": "6cb462357fd8ccfd64699b21a01981f53e34b404",
+  "all_original_test_definitions_ast_held": {
+    "test_actual_same_writer_protection_census_preserves_initial_history": true,
+    "test_actual_protection_origin_refuses_missing_primary_fill_without_writes": true,
+    "test_actual_protection_capture_refuses_transaction_reader": true,
+    "test_actual_protection_access_reaches_original_cover_and_financial_source": true,
+    "test_actual_protection_census_expired_physical_budget_is_refusal_not_empty": true,
+    "test_actual_protection_missing_origin_retires_source_without_issued_loan": true,
+    "test_actual_protection_data_iteration_obeys_real_clock_on_production_size_rows": true,
+    "test_actual_protection_census_ordering_checks_both_heap_phases_on_real_clock": true
+  },
+  "candidate_sha256": "8620d377a3bacc6b61609584ff9585e2c851b08798c753383aca57b224499064",
+  "patch_sha256": "e101f9562747a5fa8088af714ae282b6147a831643fa872e59faa99ff277f7d9",
+  "new_node": "tests/unit/service/test_native_paper_protection.py::test_runtime_error_reaps_publisher_before_joining_protection_child",
+  "pass_route": "Same Writer original error reaches actual protection child only after publisher reap; full close/borrow remains held behind actual retire_stage gate; original failure/debt persists after real barrier/loan join; no Task cancellation.",
+  "old_negative": "Functional error_observed wait times out while real writer failure stored, publisher reaped, actual Protection.close entered and actual pending child retained. Failure scalar line records state before cleanup.",
+  "failure_cleanup": "Release all test gates first, cancel only exact producer._owner.pending child after control already failed, bounded-join original caller and external full close; preserve original TimeoutError/test RED and actual close error/debt; no flags/loans cleared by test.",
+  "sequencing": "Source ACK TEST_ONLY first on old product, Root-owned one original bounded RED; product patch only afterwards by separate explicit ACK; no author runtime."
+}

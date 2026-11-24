@@ -1,0 +1,13 @@
+diff --git a/deploy/router/brain_spawn_helper.py b/deploy/router/brain_spawn_helper.py
+index 32a1a320af26ed9c4034adc39dd4413546e9e870..9287bfaa81ce5af2a2ca57083052d8501e12c739 100644
+--- a/deploy/router/brain_spawn_helper.py
++++ b/deploy/router/brain_spawn_helper.py
+@@ -2031,7 +2031,7 @@
+         errors.append(error)
+     try:
+         # Stop/reap every process of this dedicated uid before deleting its writable tree.
+-        _sweep_orphans(uid, clock)
++        _reap_uid(uid)
+     except BaseException as error:  # noqa: BLE001 - preserve sweep failure; still attempt stage cleanup.
+         errors.append(error)
+     try:

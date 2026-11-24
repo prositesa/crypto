@@ -1,0 +1,95 @@
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_native_paper_protection.py:343:12
+    |
+341 |         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+342 |             await asyncio.shield(task)
+343 |     except BaseException as error:
+    |            ^^^^^^^^^^^^^
+344 |         return error
+345 |     return None
+    |
+
+complex-structure: `test_runtime_error_reaps_publisher_before_joining_protection_child` is too complex (16 > 12)
+   --> tests\unit\service\test_native_paper_protection.py:348:5
+    |
+348 | def test_runtime_error_reaps_publisher_before_joining_protection_child(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+349 |     initial_inputs: InitialInputs,
+350 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+too-many-statements: Too many statements (119 > 50)
+   --> tests\unit\service\test_native_paper_protection.py:348:5
+    |
+348 | def test_runtime_error_reaps_publisher_before_joining_protection_child(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+349 |     initial_inputs: InitialInputs,
+350 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+complex-structure: `scenario` is too complex (14 > 12)
+   --> tests\unit\service\test_native_paper_protection.py:365:15
+    |
+363 |     monkeypatch.setattr(rig, "settings", functional_public_settings)
+364 |
+365 |     async def scenario() -> None:
+    |               ^^^^^^^^
+366 |         # This outer functional bound also covers fixture teardown if a real
+367 |         # cleanup regression ignores the release/cancel path below.  Timeout is
+    |
+
+too-many-statements: Too many statements (110 > 50)
+   --> tests\unit\service\test_native_paper_protection.py:365:15
+    |
+363 |     monkeypatch.setattr(rig, "settings", functional_public_settings)
+364 |
+365 |     async def scenario() -> None:
+    |               ^^^^^^^^
+366 |         # This outer functional bound also covers fixture teardown if a real
+367 |         # cleanup regression ignores the release/cancel path below.  Timeout is
+    |
+
+undefined-name: Undefined name `source_module`
+   --> tests\unit\service\test_native_paper_protection.py:454:41
+    |
+452 |                         await case.runtime.close()
+453 |
+454 |                     monkeypatch.setattr(source_module, "read_origin", observed_read_origin)
+    |                                         ^^^^^^^^^^^^^
+455 |                     monkeypatch.setattr(source_module, "retire_stage", held_retire_stage)
+456 |                     deadline = (
+    |
+
+undefined-name: Undefined name `source_module`
+   --> tests\unit\service\test_native_paper_protection.py:455:41
+    |
+454 |                     monkeypatch.setattr(source_module, "read_origin", observed_read_origin)
+455 |                     monkeypatch.setattr(source_module, "retire_stage", held_retire_stage)
+    |                                         ^^^^^^^^^^^^^
+456 |                     deadline = (
+457 |                         case.paper.owner.clock.monotonic_ns()
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_native_paper_protection.py:528:101
+    |
+526 | …                     is original_error,
+527 | …                     "writer_operation_calls": len(actual_writers),
+528 | …                     "publisher_physical_reaped": case.runtime._job.physical_reaped,
+    |                                                                                   ^^^
+529 | …                     "full_protection_close_entered": protection_close_entered.is_set(),
+530 | …                     "original_error_reached_child": error_observed.is_set(),
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\service\test_native_paper_protection.py:529:101
+    |
+527 | …                     "writer_operation_calls": len(actual_writers),
+528 | …                     "publisher_physical_reaped": case.runtime._job.physical_reaped,
+529 | …                     "full_protection_close_entered": protection_close_entered.is_set(),
+    |                                                                                   ^^^^^^^
+530 | …                     "original_error_reached_child": error_observed.is_set(),
+531 | …                     "pending_protection_children": len(owner.pending),
+    |
+
+Found 9 errors.

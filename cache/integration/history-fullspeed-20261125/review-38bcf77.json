@@ -1,0 +1,32 @@
+{
+  "head": "38bcf77add398b124115e286b6df4b25046207ec",
+  "base": "710e30d8ae84b3344b57bfbcf306a82ef7a7225a",
+  "reviewer": "Codex / fullspeed_integrated_review",
+  "status": "OPEN1_SOURCE_REVIEW_ONLY",
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "scope": [
+    "scripts/public_market_history.py",
+    "deploy/router/start-public-market.sh",
+    "tests/unit/scaffold/test_public_market_history.py",
+    "tests/unit/scaffold/test_public_market_startup.py"
+  ],
+  "findings": [
+    {
+      "id": "FS-R1",
+      "priority": "P1",
+      "path": "tests/unit/scaffold/test_public_market_startup.py",
+      "line": 661,
+      "title": "Own the foreign-holder subprocess before pidfd acquisition and close the pidfd even when join fails",
+      "detail": "The new foreign-holder test starts detached Popen and calls os.pidfd_open before entering its try/finally. A pidfd acquisition error leaves the child and captured pipes outside cleanup. In the finally block, communicate(timeout=WAIT_S) precedes os.close(foreign_fd), so a join exception also skips descriptor closure. This repeats the binding resource-acquisition failure class already guarded by the shared fixture.",
+      "required_change": "Establish cleanup from the successful Popen allocation, preserve the original failure if cleanup also fails, and guarantee pipe/process/pidfd cleanup through nested finally or the existing owned fixture. Preserve the negative foreign-owner signal assertion."
+    }
+  ],
+  "checked": [
+    "All-hours change is explicitly user-authorized; removed night gate retains STOP checks",
+    "CLI and Downloader zero-rate defaults remove ZIP pacing while positive rates and negative input refusal remain",
+    "Provider request cadence/backoff, capacity, Range/size/ETag/SHA/CRC and durable checkpoints unchanged",
+    "Restart signals a held worker pidfd after same-UID kernel FLOCK, parent/session/group and live parent pidfd checks; no broad signal or forced kill",
+    "Restart wait60s fits official SSH timeout120s; runtime and throughput verification still belong to root",
+    "No product-source correctness finding identified in reviewed diff; one new test resource lifecycle finding remains"
+  ]
+}

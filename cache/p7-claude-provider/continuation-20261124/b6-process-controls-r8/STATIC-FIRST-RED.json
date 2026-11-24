@@ -1,0 +1,167 @@
+{
+  "format": "p7.b6.r8.static.v1",
+  "base": "5f0516f2bd49c1e775f061e79847f0d28a5b5899",
+  "source": {
+    "scripts/linux_gate.py": {
+      "sha256": "f4292c891aefc5839f51d826bb9c532c6f9e7cac316ab8a360ea00913cc1d5ed",
+      "bytes": 521402,
+      "AST": "PARSED"
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "4cd0b0a18a1d74953a40daf6f69a9fd8c843485dc7d12a174e99524f5b167878",
+      "bytes": 227154,
+      "AST": "PARSED"
+    },
+    "tests/unit/deploy/brain_credential_audit.py": {
+      "sha256": "9a50d7b650e9123c6a3e8e4e360e2c695f58bee53b0396667053ae275575122a",
+      "bytes": 12067,
+      "AST": "PARSED"
+    },
+    "tests/unit/deploy/brain_process_controls.py": {
+      "sha256": "4bd973b67747a2ff979e4ffc17297b31f0f1aed305bbe48d4b9a202da3d3e81d",
+      "bytes": 17708,
+      "AST": "PARSED"
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "sha256": "b84962b0370329e140954b429841275a37895deadd73395c480ee3022b1e2b3b",
+      "bytes": 164807,
+      "AST": "PARSED"
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "sha256": "494f18d07d16a48ad097cdcdbf0c388e2ecca968b544dbf6cd37f11969211f11",
+      "bytes": 63228,
+      "AST": "PARSED"
+    }
+  },
+  "checks": [
+    {
+      "tool": "ruff",
+      "path": "scripts/linux_gate.py",
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"RUF100\",\n    \"end_location\": {\n      \"column\": 127,\n      \"row\": 11134\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\scripts\\\\linux_gate.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"# noqa: PLR0911\",\n          \"end_location\": {\n            \"column\": 127,\n            \"row\": 11134\n          },\n          \"location\": {\n            \"column\": 97,\n            \"row\": 11134\n          }\n        }\n      ],\n      \"message\": \"Remove unused `noqa` directive\"\n    },\n    \"location\": {\n      \"column\": 97,\n      \"row\": 11134\n    },\n    \"message\": \"Unused `noqa` directive (unused: `C901`, `PLR0912`)\",\n    \"name\": \"unused-noqa\",\n    \"noqa_row\": 11134,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unused-noqa\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "tool": "format",
+      "path": "scripts/linux_gate.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff",
+      "path": "scripts/linux_si9_root_control.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "format",
+      "path": "scripts/linux_si9_root_control.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff",
+      "path": "tests/unit/deploy/brain_credential_audit.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "format",
+      "path": "tests/unit/deploy/brain_credential_audit.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff",
+      "path": "tests/unit/deploy/brain_process_controls.py",
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"F401\",\n    \"end_location\": {\n      \"column\": 11,\n      \"row\": 16\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_process_controls.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 17\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 16\n          }\n        }\n      ],\n      \"message\": \"Remove unused import: `sys`\"\n    },\n    \"location\": {\n      \"column\": 8,\n      \"row\": 16\n    },\n    \"message\": \"`sys` imported but unused\",\n    \"name\": \"unused-import\",\n    \"noqa_row\": 16,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unused-import\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 72,\n      \"row\": 188\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_process_controls.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"        assert self.leader is not None\\n        assert self.leader_exit is not None\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 189\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 188\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 9,\n      \"row\": 188\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 188,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 71,\n      \"row\": 207\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_process_controls.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"            assert again is not None\\n            assert again[\\\"start_ticks\\\"] == birth\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 208\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 207\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 13,\n      \"row\": 207\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 207,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 88,\n      \"row\": 279\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_process_controls.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"        assert self.closed and self.leader is not None\\n        assert self.leader_exit is not None\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 280\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 279\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 9,\n      \"row\": 279\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 279,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 14,\n      \"row\": 294\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_process_controls.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"            assert (\\n                self.orphan is not None\\n                and self.sweep_witness is not None\\n            )\\n            assert (\\n                self.reap_witness is not None\\n            )\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 295\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 290\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 13,\n      \"row\": 290\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 290,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 74,\n      \"row\": 376\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_process_controls.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"        assert self.stderr_max == STDERR_CAP + 1\\n        assert self.stdout_max == 0\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 377\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 376\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 9,\n      \"row\": 376\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 376,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 72,\n      \"row\": 377\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_process_controls.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"        assert self.cap_stop and self.both_owned\\n        assert self.callbacks > 0\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 378\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 377\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 9,\n      \"row\": 377\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 377,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 74,\n      \"row\": 392\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_process_controls.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"    assert output.stdout_bytes == 0\\n    assert output.stderr_bytes == STDERR_CAP\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 393\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 392\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 392\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 392,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 66,\n      \"row\": 419\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\brain_process_controls.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"            assert len(stdout) == 0\\n            assert len(stderr) == STDERR_CAP\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 420\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 419\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 13,\n      \"row\": 419\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 419,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "tool": "format",
+      "path": "tests/unit/deploy/brain_process_controls.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PLR0913\",\n    \"end_location\": {\n      \"column\": 17,\n      \"row\": 2841\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_brain_spawn_helper.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 9,\n      \"row\": 2841\n    },\n    \"message\": \"Too many arguments in function definition (8 > 7)\",\n    \"name\": \"too-many-arguments\",\n    \"noqa_row\": 2841,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-arguments\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 75,\n      \"row\": 3020\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_brain_spawn_helper.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"        assert result.output_json is None\\n        assert result.output_sha256 is None\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 3021\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 3020\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 9,\n      \"row\": 3020\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 3020,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "tool": "format",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "format",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "normal-project-strict-mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-process-controls-r8\\mypy-cache",
+        "deploy/router/brain_spawn_helper.py",
+        "scripts/linux_cli_install_control.py",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "src/trader_harness/supervisor/account_control.py",
+        "src/trader_harness/supervisor/attest_output.py",
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader_safebox/attestd/execution.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/reply.py",
+        "tests/unit/brain/fakecli/__init__.py",
+        "tests/unit/brain/fakecli/fake_cli.py",
+        "tests/unit/brain/fakecli/fake_signin.py",
+        "tests/unit/brain/test_account_status_nonzero.py",
+        "tests/unit/brain/test_fakecli.py",
+        "tests/unit/deploy/brain_call_scenarios.py",
+        "tests/unit/deploy/brain_credential_audit.py",
+        "tests/unit/deploy/brain_process_controls.py",
+        "tests/unit/deploy/brain_security_controls.py",
+        "tests/unit/deploy/brain_signin_controls.py",
+        "tests/unit/deploy/brain_special_process.py",
+        "tests/unit/deploy/brain_special_status.py",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "tests/unit/deploy/test_brain_exec_failure_marker.py",
+        "tests/unit/deploy/test_brain_security_controls.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "tests/unit/scaffold/test_linux_cli_install_control.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-process-controls-r8\\shadow",
+      "exit": 1,
+      "stdout": "tests\\unit\\deploy\\brain_process_controls.py:362: error: Module \"trader_safebox.attestd.drain\" does not explicitly export attribute \"OutputStop\"  [attr-defined]\r\ntests\\unit\\deploy\\brain_process_controls.py:364: error: Cannot assign to a method  [method-assign]\r\ntests\\unit\\deploy\\brain_process_controls.py:364: error: Incompatible types in assignment (expression has type \"def ready(pair: _PipePair, descriptor: int) -> None\", variable has type \"def ready(self: _PipePair, descriptor: int) -> None\")  [assignment]\r\ntests\\unit\\deploy\\brain_process_controls.py:373: error: Cannot assign to a method  [method-assign]\r\ntests\\unit\\deploy\\brain_process_controls.py:394: error: Module \"trader_safebox.attestd.drain\" does not explicitly export attribute \"OutputStop\"  [attr-defined]\r\nFound 5 errors in 1 file (checked 29 source files)\r\n",
+      "stderr": ""
+    }
+  ],
+  "verdict": "RED",
+  "product_imports_or_tests_or_runtime_executed": false
+}

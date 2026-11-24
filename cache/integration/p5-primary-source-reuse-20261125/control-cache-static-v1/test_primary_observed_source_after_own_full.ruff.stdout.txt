@@ -1,0 +1,101 @@
+error-suffix-on-exception-name: Exception name `_OwnRollback` should be named with an Error suffix
+  --> tests\unit\store\test_primary_observed_source_after_own_full.py:42:7
+   |
+42 | class _OwnRollback(Exception):
+   |       ^^^^^^^^^^^^
+43 |     """Roll back a real positive cursor-revision change on the owned connection."""
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\store\test_primary_observed_source_after_own_full.py:68:5
+   |
+66 |     before = fingerprint(writer)
+67 |     rows = writer.query("SELECT revision FROM event_cursor WHERE consumer=?", (_CONSUMER,))
+68 |     assert len(rows) == 1 and type(rows[0][0]) is int and rows[0][0] >= 1
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+69 |     assert not writer.transaction_active
+70 |     if kind.startswith("foreign_"):
+   |
+help: Break down assertion into multiple parts
+   |
+67 |     rows = writer.query("SELECT revision FROM event_cursor WHERE consumer=?", (_CONSUMER,))
+   -     assert len(rows) == 1 and type(rows[0][0]) is int and rows[0][0] >= 1
+68 +     assert len(rows) == 1 and type(rows[0][0]) is int
+69 +     assert rows[0][0] >= 1
+70 |     assert not writer.transaction_active
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\store\test_primary_observed_source_after_own_full.py:79:9
+   |
+77 |             )
+78 |         after = fingerprint(writer)
+79 |         assert after[0] == before[0] and after[1] != before[1]
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+80 |         assert writer.query("SELECT revision FROM event_cursor WHERE consumer=?", (_CONSUMER,)) == [
+81 |             (rows[0][0] + 1,)
+   |
+help: Break down assertion into multiple parts
+   |
+78 |         after = fingerprint(writer)
+   -         assert after[0] == before[0] and after[1] != before[1]
+79 +         assert after[0] == before[0]
+80 +         assert after[1] != before[1]
+81 |         assert writer.query("SELECT revision FROM event_cursor WHERE consumer=?", (_CONSUMER,)) == [
+   |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+  --> tests\unit\store\test_primary_observed_source_after_own_full.py:84:9
+   |
+82 |           ]
+83 |       elif kind == "own_rollback":
+84 | /         with pytest.raises(_OwnRollback), writer.transaction():
+85 | |             assert (
+86 | |                 writer.execute(
+87 | |                     "UPDATE event_cursor SET revision=revision+1 WHERE consumer=?", (_CONSUMER,)
+88 | |                 ).rowcount
+89 | |                 == 1
+90 | |             )
+91 | |             raise _OwnRollback
+   | |______________________________^
+92 |           after = fingerprint(writer)
+93 |           assert after[0] > before[0] and after[1] == before[1]
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\store\test_primary_observed_source_after_own_full.py:93:9
+   |
+91 |             raise _OwnRollback
+92 |         after = fingerprint(writer)
+93 |         assert after[0] > before[0] and after[1] == before[1]
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+94 |         assert (
+95 |             writer.query("SELECT revision FROM event_cursor WHERE consumer=?", (_CONSUMER,)) == rows
+   |
+help: Break down assertion into multiple parts
+   |
+92 |         after = fingerprint(writer)
+   -         assert after[0] > before[0] and after[1] == before[1]
+93 +         assert after[0] > before[0]
+94 +         assert after[1] == before[1]
+95 |         assert (
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\store\test_primary_observed_source_after_own_full.py:199:5
+    |
+197 |     patch.setattr(paper, "_native_journal_source", source)
+198 |     yield results
+199 |     assert seeded and changed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+198 |     yield results
+    -     assert seeded and changed
+199 +     assert seeded
+200 +     assert changed
+201 |
+    |
+
+Found 6 errors.
+[*] 4 fixable with the `--fix` option.

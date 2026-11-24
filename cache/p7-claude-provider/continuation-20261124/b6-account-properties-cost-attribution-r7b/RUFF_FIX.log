@@ -1,0 +1,67 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\brain\account_property_cost_probe.py:149:101
+    |
+147 |             "_check_class": "inspect-check-class",
+148 |         }.get(label.function)
+149 |     if label.file in {"typing.py", "typing_extensions.py"} and label.function == "__instancecheck__":
+    |                                                                                                     ^
+150 |         return "typing-instancecheck"
+151 |     return None
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\brain\account_property_cost_probe.py:176:101
+    |
+174 |             paths.append(
+175 |                 ReachabilityPath(
+176 |                     "observed-edge reachability only", tuple(labels[step] for step in reversed(path))
+    |                                                                                                     ^
+177 |                 )
+178 |             )
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\account_property_cost_probe.py:253:101
+    |
+251 |         len(product_rows),
+252 |         tuple(sorted(product_rows, key=lambda row: row.self_seconds, reverse=True)[:ROW_LIMIT]),
+253 |         tuple(sorted(product_rows, key=lambda row: row.cumulative_seconds, reverse=True)[:ROW_LIMIT]),
+    |                                                                                                     ^^
+254 |         edge_count, unresolved, unresolved == 0,
+255 |         tuple(_target_observation(name, labels, product, incoming) for name in TARGET_NAMES),
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\brain\account_property_cost_probe.py:325:101
+    |
+323 |                 "profiling_overhead": "NOT_ISOLATED; no speed credit from profiled wall time",
+324 |                 "row_limit_per_sort_per_window": ROW_LIMIT,
+325 |                 "product_scope": "native cProfile code location under /work/src; labels basename/function/line only",
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+326 |                 "direct_edge_times": "native cProfile subentry measurements; cumulative inclusive and nonadditive",
+327 |                 "ancestor_paths": "nearest product-src predecessor paths; reachability only, no timing allocation",
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\unit\brain\account_property_cost_probe.py:326:101
+    |
+324 |                 "row_limit_per_sort_per_window": ROW_LIMIT,
+325 |                 "product_scope": "native cProfile code location under /work/src; labels basename/function/line only",
+326 |                 "direct_edge_times": "native cProfile subentry measurements; cumulative inclusive and nonadditive",
+    |                                                                                                     ^^^^^^^^^^^^^^^
+327 |                 "ancestor_paths": "nearest product-src predecessor paths; reachability only, no timing allocation",
+328 |                 "product_row_limit_per_sort_per_window": ROW_LIMIT,
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\unit\brain\account_property_cost_probe.py:327:101
+    |
+325 |                 "product_scope": "native cProfile code location under /work/src; labels basename/function/line only",
+326 |                 "direct_edge_times": "native cProfile subentry measurements; cumulative inclusive and nonadditive",
+327 |                 "ancestor_paths": "nearest product-src predecessor paths; reachability only, no timing allocation",
+    |                                                                                                     ^^^^^^^^^^^^^^^
+328 |                 "product_row_limit_per_sort_per_window": ROW_LIMIT,
+329 |                 "direct_edge_limit_per_target_per_window": EDGE_LIMIT,
+    |
+
+Found 7 errors (1 fixed, 6 remaining).

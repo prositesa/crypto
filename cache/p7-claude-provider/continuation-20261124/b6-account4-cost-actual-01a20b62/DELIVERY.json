@@ -1,0 +1,229 @@
+{
+  "format": "p7.account4.cost-actual-delivery.v1",
+  "state": "TERMINAL_VALID_COST_OBSERVATION_NEVER_MERGE",
+  "tested_head": "c4da3ccdc0fe12e478a5fed3f73605987aff2848",
+  "final_clean_pushed_head": "799129f8b49d650c68244ce28a87659042a4c7c2",
+  "branch": "codex/p7-account4-cost-01a20b62",
+  "source_custody": {
+    "format": "p7.account4.cost-source-custody.v1",
+    "claim_commit": "c3f30f3700",
+    "base": "6c332aaca112b0d86027f731c9d2987c1ec568cb",
+    "tested_head": "c4da3ccdc0fe12e478a5fed3f73605987aff2848",
+    "final_clean_pushed_commit": "799129f8b49d650c68244ce28a87659042a4c7c2",
+    "remote_head_verified": "799129f8b49d650c68244ce28a87659042a4c7c2",
+    "branch": "codex/p7-account4-cost-01a20b62",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-cost-01a20b62",
+    "never_merge": true,
+    "changed_paths_since_base": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "tests/unit/brain/account_property_cost_probe.py"
+    ],
+    "changed_paths_after_tested_head": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md"
+    ],
+    "original_property_sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+    "original_property_AST_sha256": "9e632b92644b33d9dbec9ea1194f62d6d431ffa779e150d73aa7991a0be7c6e9",
+    "observer_plugin_sha256": "27939d241a2ea0d30b51b82559059913e1314a6382c8c97d292dc7e0df66d1bc",
+    "observer_patch_sha256": "8cdad2dd9243770cfde5e475e257d5b57dd0e26656b86e12028ef576a9f9ed46",
+    "original_product_tests_Gate_tools_config_byte_held": true,
+    "status_porcelain": [],
+    "original_property_custody": "exclusive Root P7; no P6 grant",
+    "temporary_diagnostic_plugin_custody": "RETURN Root P7 ONLY; NEVER MERGE into final code",
+    "delegated_further_write_or_runtime": false,
+    "source_worktree_retained_clean": true,
+    "full_qualifier_or_phase_acceptance": false
+  },
+  "original_property_custody": "exclusive Root P7; no P6 transfer",
+  "temporary_plugin_custody": "RETURN Root P7 ONLY; NEVER MERGE into final source",
+  "original_test_sha256": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+  "plugin_sha256": "27939d241a2ea0d30b51b82559059913e1314a6382c8c97d292dc7e0df66d1bc",
+  "static": "AST/Ruff/format/normal strict Mypy GREEN; coordinator AST/F821 GREEN",
+  "official_runtime": {
+    "label": "DIAG-P7-ACCOUNT4-COST-C4DA3CC-B-20261125",
+    "target": "x86",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "original_pytest_exit": 0,
+    "passed": 2,
+    "observer_valid": true,
+    "observer_unique_windows": 3,
+    "observer_rows": 72,
+    "observer_errors": [],
+    "observer_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account4-cost-actual-01a20b62\\DIAG-P7-ACCOUNT4-COST-C4DA3CC-B-20261125\\observer.json",
+    "observer_sha256": "3600c1f9797c49c15a013f10b42766be6ecbee1f9c4e74b40f8ab43a19ed33e5",
+    "validator_sha256": "0bc1cf17069b861ca091d6d9c7d4376109b8ef749f48c00d4dc325ed193bcc4e",
+    "pytest_seconds": 115.92,
+    "step_seconds": 118.1,
+    "snapshot_seconds": 96.4,
+    "install_seconds": 2.0,
+    "wall_seconds": 223.7064600000158,
+    "max_rss_kib": 230504,
+    "profile": "same dev100 contract; no override",
+    "profiling_overhead": "NOT_ISOLATED; no speed or regression credit against unprofiled54.10s",
+    "startup_before_sessionstart_and_other_threads": "UNOBSERVED",
+    "cumulative_costs": "inclusive not additive",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-COST-C4DA3CC-B-20261125.json",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-ACCOUNT4-COST-C4DA3CC-B-20261125.zip",
+    "archive_sha256": "d6018199543453b1a6677e5d065f5f6d26ea8a28e4d9bd3f03d484706c98ee99",
+    "archive_CRC_and_bytes": true,
+    "archive_members": 11,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_freeze_removed": true,
+    "owned_labeled_container_absent": true
+  },
+  "measured_windows": [
+    {
+      "phase": "collection",
+      "profiled_inline_seconds_total": 10.91289167,
+      "calls": 21020052,
+      "unique_functions": 11658
+    },
+    {
+      "phase": "account-sequence",
+      "profiled_inline_seconds_total": 104.51848317800001,
+      "calls": 177748152,
+      "unique_functions": 1800
+    },
+    {
+      "phase": "runner-sequence",
+      "profiled_inline_seconds_total": 0.40593544200000004,
+      "calls": 708947,
+      "unique_functions": 1212
+    }
+  ],
+  "dominant_rows_and_limits": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account4-cost-actual-01a20b62\\MEASURED_COST_SUMMARY.json",
+  "caller_attribution": "NOT_OBSERVED; top cumulative12 mostly wrappers; no claim fsync alone explains whole cost",
+  "sync": "normal start/claim/finish all terminal LOCK_HELD exit1, preserved; no bypass/retry",
+  "speed_fix_more_runtime_mutants": false,
+  "whole_phase_or_qualification": false,
+  "delivery_archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account4-cost-actual-01a20b62\\ACCOUNT4_COST_ACTUAL_DELIVERY.zip",
+    "sha256": "922301c6e16de0dca4ecdec61652974a754a8f4c2a8962d1fe0ba1582ae2add7",
+    "CRC": "PASS",
+    "byte_exact_members": 24
+  },
+  "payload": [
+    {
+      "path": "source/tests/unit/brain/account_property_cost_probe.py",
+      "sha256": "27939d241a2ea0d30b51b82559059913e1314a6382c8c97d292dc7e0df66d1bc",
+      "bytes": 5897
+    },
+    {
+      "path": "source/docs/HANDOFF.md",
+      "sha256": "2c86d111f2f0973ab6bcb61486db66c3a4fd2eee2975ef1a62a352ff70718e6a",
+      "bytes": 450527
+    },
+    {
+      "path": "source/docs/spec/lessons.md",
+      "sha256": "d2e0d7d42d7c7d915eec7ded66dfca3615ce5848a2ab67c2c8b03426f107be3c",
+      "bytes": 90094
+    },
+    {
+      "path": "ADOPTED_OBSERVER.patch",
+      "sha256": "8cdad2dd9243770cfde5e475e257d5b57dd0e26656b86e12028ef576a9f9ed46",
+      "bytes": 6372
+    },
+    {
+      "path": "BEFORE_PLUGIN_SOURCE.json",
+      "sha256": "c464c94c09224de2de140ef88a800272726d51acf57b07469dae20de0d16ba9f",
+      "bytes": 330
+    },
+    {
+      "path": "ACTUAL_SOURCE_CONTEXT.json",
+      "sha256": "fdcecafb79d6fe93bb01f23dbde78351affacd23e15eba5eb44cd76b51278f6e",
+      "bytes": 766
+    },
+    {
+      "path": "ACTUAL_RESULT_PROOF.json",
+      "sha256": "d0383eb0f1abf1165b3049247d9c93b3c8bdc554c9d8a3f28032ed8cc3172c56",
+      "bytes": 2984
+    },
+    {
+      "path": "SOURCE_CUSTODY.json",
+      "sha256": "d9d606779b7a41f680564ea9903966f143b7707918881746eb506d714f9e9d75",
+      "bytes": 1544
+    },
+    {
+      "path": "MEASURED_COST_SUMMARY.json",
+      "sha256": "1571690222e5a4146a835c979e264d5128f5f949661c8ef5db5ab3c6fd0177dc",
+      "bytes": 22414
+    },
+    {
+      "path": "MEASURED_COST.md",
+      "sha256": "59e27c53197bc8f46d1e4dc578c9bd2a4b63b321b5eb9294deef85f6464ae0aa",
+      "bytes": 3018
+    },
+    {
+      "path": "STATIC_RUFF.json",
+      "sha256": "4b28ac7cbf00cfb2ad39bfea426dcda899aad49b24abb5e4d741859f65474ba1",
+      "bytes": 362
+    },
+    {
+      "path": "STATIC_FORMAT.json",
+      "sha256": "446152b1bb175a82b7f78e9f018f7331e8b1bbdb6661a5eca3209b971538dfcd",
+      "bytes": 366
+    },
+    {
+      "path": "STATIC_MYPY.json",
+      "sha256": "42cce6b9c67e2ceedb2f3b77f3eb6f8fbb06b401f89378c9d83e6cfb7f66e784",
+      "bytes": 543
+    },
+    {
+      "path": "SYNC_START.json",
+      "sha256": "88a966416c376dfd3a34923fd1b8b40c4619003abfa697999e626eb4c983dd5c",
+      "bytes": 340
+    },
+    {
+      "path": "SYNC_CLAIM.json",
+      "sha256": "88a966416c376dfd3a34923fd1b8b40c4619003abfa697999e626eb4c983dd5c",
+      "bytes": 340
+    },
+    {
+      "path": "SYNC_FINISH.json",
+      "sha256": "88a966416c376dfd3a34923fd1b8b40c4619003abfa697999e626eb4c983dd5c",
+      "bytes": 340
+    },
+    {
+      "path": "validator/observer_validation.py",
+      "sha256": "0bc1cf17069b861ca091d6d9c7d4376109b8ef749f48c00d4dc325ed193bcc4e",
+      "bytes": 8487
+    },
+    {
+      "path": "validator/MANIFEST.json",
+      "sha256": "092f7f83ec40fb0f0eed7cf52169d36d7abb2a51d84437dbbe3d90025d29c872",
+      "bytes": 1050
+    },
+    {
+      "path": "validator/PINS.json",
+      "sha256": "fcbccff0832936629c74684e9641c6583b6a0a3e607213cbbdcf9e18eefc65f5",
+      "bytes": 2162
+    },
+    {
+      "path": "validator/STATIC.json",
+      "sha256": "857054a2549130708ceb20403bd236bf4c83c90280298ccad7a5347334ac1526",
+      "bytes": 2534
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-COST-C4DA3CC-B-20261125/result.json",
+      "sha256": "a615875aa82ff4c67b26cfd4bc810306fe9a3376bba28d08857c89a5ea090a97",
+      "bytes": 6324
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-COST-C4DA3CC-B-20261125/source.json",
+      "sha256": "3aab1b2d640689742fed805311f826f137bb9c3179f8b2829a261c16f50bd9cb",
+      "bytes": 6109
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-COST-C4DA3CC-B-20261125/observer.json",
+      "sha256": "3600c1f9797c49c15a013f10b42766be6ecbee1f9c4e74b40f8ab43a19ed33e5",
+      "bytes": 17886
+    },
+    {
+      "path": "run_cost_diag.py",
+      "sha256": "c5b47b220fd04df1fca52ea606481459f036f674ced3c3898abc37dbe3fd5f4a",
+      "bytes": 10437
+    }
+  ]
+}

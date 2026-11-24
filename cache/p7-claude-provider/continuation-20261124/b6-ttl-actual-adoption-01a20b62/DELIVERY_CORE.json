@@ -1,0 +1,190 @@
+{
+  "format": "p7.b6.ttl8.actual-source31.core.v1",
+  "recorded_utc": "2026-11-24T23:36:24.229454+00:00",
+  "commit": "24aff872867c54de2dac716a019acb1b28ce0272",
+  "tree": "689a6386e4dce51c83752bf9115d2b77a200e1d5",
+  "branch": "codex/p7-b6-ttl-01a20b62",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-b6-ttl-01a20b62",
+  "pushed_remote_exact": "24aff872867c54de2dac716a019acb1b28ce0272",
+  "clean": true,
+  "base_actual5f": "5f0516f2bd49c1e775f061e79847f0d28a5b5899",
+  "claim_commit": "402444eb49b5df38327d83143bf27c118f7e5213",
+  "lease_extension_proof_sha256": "7804b6aa0318461705df0e55b40cb34197072b1a196af5f092d35eccf40c3d6b",
+  "frozen_TTL_manifest_sha256": "b5f10085ad8e81d5502a201e72d41294445f1053e03c3fecb7c0a511c0966eff",
+  "frozen_TTL_patch_sha256": "61a291bbce17ccec6bdf6a108c31345a68f9bce1ce065d3bf224a565b7fa3f61",
+  "parent_input_inspection_sha256": "4775133fef4b8019f7c4ea25df1281882529af563c03e7cf35e87666106c31fa",
+  "parent_source29_delivery_sha256": "94a1a62c62e6745d85acec12c39a29c8cf2f48d13d316878240f47454fa8a007",
+  "source_delta8": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/brain/fakecli/fake_signin.py",
+    "tests/unit/deploy/brain_signin_controls.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "delivered_source31": [
+    "deploy/router/brain_spawn_helper.py",
+    "scripts/linux_cli_install_control.py",
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "src/trader_harness/supervisor/account_control.py",
+    "src/trader_harness/supervisor/attest_output.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/reply.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/brain/fakecli/__init__.py",
+    "tests/unit/brain/fakecli/fake_cli.py",
+    "tests/unit/brain/fakecli/fake_signin.py",
+    "tests/unit/brain/test_account_status_nonzero.py",
+    "tests/unit/brain/test_fakecli.py",
+    "tests/unit/deploy/brain_call_scenarios.py",
+    "tests/unit/deploy/brain_credential_audit.py",
+    "tests/unit/deploy/brain_security_controls.py",
+    "tests/unit/deploy/brain_signin_controls.py",
+    "tests/unit/deploy/brain_special_process.py",
+    "tests/unit/deploy/brain_special_status.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_exec_failure_marker.py",
+    "tests/unit/deploy/test_brain_security_controls.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "other23_unchanged": true,
+  "docs3": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "source31_real_path_static": "AST30/TOML/Ruff/format/normal strict Mypy30 GREEN; all3 exits0; no shadow/waiver",
+  "first_actual_static_failure": null,
+  "source_repairs_after_packet": false,
+  "artifacts": {
+    "LEASE_EXTENSION.json": {
+      "sha256": "7804b6aa0318461705df0e55b40cb34197072b1a196af5f092d35eccf40c3d6b",
+      "bytes": 4351
+    },
+    "FROZEN_TTL_MANIFEST.json": {
+      "sha256": "b5f10085ad8e81d5502a201e72d41294445f1053e03c3fecb7c0a511c0966eff",
+      "bytes": 7015
+    },
+    "BEFORE_REAL_PATHS.json": {
+      "sha256": "6cd5c39327d6632cd2f2c7d53e5d458850b127867c75c7c51e982ba8a566fce5",
+      "bytes": 1513
+    },
+    "CLAIM_SYNC.json": {
+      "sha256": "e1bb71985ed5836926b70afcf3fd107d11d763c785c520ee50c71f3b5a5c4025",
+      "bytes": 378
+    },
+    "CONTEXTUAL_APPLY.json": {
+      "sha256": "b499e0f8598efb99c37c33428984a8c3737111c54068bfdef96f8bab8255c9f5",
+      "bytes": 9795
+    },
+    "STATIC.json": {
+      "sha256": "084c1ce7a5997dd0366252b540c51a88da8052dcf7118ed279bf727f31d2e42b",
+      "bytes": 15701
+    },
+    "actual-static-1.log": {
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "bytes": 20
+    },
+    "actual-static-2.log": {
+      "sha256": "58e3b70cbf19be46c14a406caf8774764ef11e840ccc2e437fa96a2eea15c4de",
+      "bytes": 28
+    },
+    "actual-static-3.log": {
+      "sha256": "4b7124064f2b69451557a66ff55fae2ac1a4087544b8d6d3eb81f78ae7e11f04",
+      "bytes": 45
+    },
+    "OUTSIDE_BEFORE.json": {
+      "sha256": "318e721847af36c36907ae9fe94fd79e6929608f133f59ba30cb247a357eb5d7",
+      "bytes": 475843
+    },
+    "SOURCE_GUARD_BEFORE_DOCS.json": {
+      "sha256": "e49a67a72b6c282f0aa132334eb5eeccbb5814ab263de6b25c7ebd8d1c706ad3",
+      "bytes": 1695
+    },
+    "ACTUAL_CONTEXT_PROOF.json": {
+      "sha256": "cc18e12079d47ff2b5201510efe16b0315766d89d42c1ec82e51130ae8fafe69",
+      "bytes": 8929
+    },
+    "CODE_INDEX.json": {
+      "sha256": "c7cc017180790d0805cebe580f3d2f7bf5c3b35e257cdf6e254cd355fb97f66b",
+      "bytes": 11176
+    },
+    "TTL8.full-index.patch": {
+      "sha256": "472a4856425edb9935f80c0b04a3a743688f6dc63274e077f3a401fe1b1d280a",
+      "bytes": 58240
+    },
+    "TTL11-with-docs.full-index.patch": {
+      "sha256": "440fa821db0fe1a812ec6f1163c36dca0f424a05b7b6adc1539161adfbd5cfcc",
+      "bytes": 69691
+    },
+    "UNION31.full-index.patch": {
+      "sha256": "480f76f206b21c978a288478ab3dfa3cb8548945801f51bc903987041eb26bc3",
+      "bytes": 342176
+    },
+    "README_AR.txt": {
+      "sha256": "35e7c8653ec2829079cbe92c42fc069980239220d89db74bc612f6c4393faebf",
+      "bytes": 1718
+    },
+    "run_actual_static.py": {
+      "sha256": "f96116cfe5b6aa53d3091907840c9e375cfb847e4370d7bf9b478a5608a2c3f4",
+      "bytes": 2470
+    }
+  },
+  "custody": {
+    "eight_lease_RETURNED_TO": "P6",
+    "full31_delivered_to": "P6",
+    "P7_active_writer": false,
+    "same_actual_integrated31_privileged_review_once": "REQUIRED",
+    "new_independent_review_or_runtime_grant": false
+  },
+  "preserved": {
+    "defaultRoot_seconds": 180,
+    "productTTL_ms": 900000,
+    "idle_ms": 600000,
+    "frame_ms": 30000,
+    "cancel_ms": 30000,
+    "TERM_seconds": 5,
+    "relaycleanup_seconds": 15,
+    "MODE22_Source17_Kernel_IMAGE_OS_Task_FD": true,
+    "bootstrap_sole_timer": true,
+    "generic_behaviours_bytes": true
+  },
+  "closed_TTL_case": {
+    "name": "brain-b6-signin-ttl",
+    "target": "test2",
+    "leg": "B",
+    "args": [],
+    "fixed_Root_seconds": 1200,
+    "host_seconds": 1500,
+    "budget_equation": "180 setup +900 actual subject +4*30 original functional; host +300"
+  },
+  "open": [
+    "SAME actual integrated31 privileged source review",
+    "official affected Linux/IMAGE/tool sequence",
+    "actual real900 TTL/idle/descendant and PTY cleanup controls",
+    "T1/T6/T7/signin/full26/B6 whole phase execution and acceptance",
+    "qualification/native as actually selected",
+    "final merge/release/deploy"
+  ],
+  "excluded": [
+    "R6 test_account_properties.py",
+    "R8 CACHE process-controls",
+    "never-merge cost plugin",
+    "eleven protected source paths"
+  ],
+  "no21_55_537_replay": true,
+  "runtime_executed": false,
+  "actual_case_budget_TTL_or_phase_accepted": false,
+  "deletion_performed": false,
+  "finish_sync": "ordinary command session52694; terminal result retained in separate FINISH_SYNC.json sidecar"
+}

@@ -1,0 +1,154 @@
+{
+  "format": "p7.account4.caller-attribution.cache-r7b.v1",
+  "state": "FROZEN_PROPOSAL_UNRUN_NEVER_MERGE",
+  "source_base_never_merge_commit": "799129f8b49d650c68244ce28a87659042a4c7c2",
+  "source": [
+    {
+      "path": "tests/unit/brain/account_property_cost_probe.py",
+      "operation": "MODIFY diagnostic only",
+      "before_sha256": "27939d241a2ea0d30b51b82559059913e1314a6382c8c97d292dc7e0df66d1bc",
+      "after_sha256": "bdfb046b36d478891d6d1ac124d8c2358bbfdc6284f5e8023e078343c850d752",
+      "bytes": 12716
+    }
+  ],
+  "metadata_validator": {
+    "path": "validator/attribution_validation.py",
+    "sha256": "e32eda949bcd2e58de4fdabf1503c14bef4adc24da2412d10876f2fb4e7bbc54",
+    "bytes": 16145
+  },
+  "schema": {
+    "path": "SCHEMA_CONTRACT.json",
+    "sha256": "b870afb63c618c9ece822bf343a17556cec192094d6d7c56ec62a73edbe70d7c",
+    "bytes": 4446
+  },
+  "original_property_byte_held": "64b487e0dbd976c266d4edbaf83a5b2d538fcbc99f5b1bea3f2a3565ae7596fd",
+  "original_profile_AST_semantic_owners_durability_clocks_changed": false,
+  "Gate_shared_product_or_tracked_source_edited": false,
+  "source_read": "stdlib reachability found; product caller not uniquely resolved; no measured caller assignment from old totals",
+  "native_direct_edges": "actual per-snapshot subentry counts/times; function definition line, not statement callsite",
+  "ancestors": "observed-edge reachability only; no timing/count allocation or cumulative summation",
+  "limits": {
+    "windows": 3,
+    "function_rows": 144,
+    "direct_edges": 144,
+    "paths": 72,
+    "path_nodes": 9,
+    "search_states_per_target": 256,
+    "parents_per_state": 16,
+    "file_label": 48,
+    "function_label": 96
+  },
+  "unresolved_native_links": "counted + graph_complete flag; no invented mapping",
+  "static": "producer + validator AST/Ruff/format/normal strict Mypy GREEN; exact schema AST match",
+  "apply": {
+    "path": "APPLY_PROOF.json",
+    "sha256": "c1d9899317dd83c96220de2fa55a76241901c931621db627865d641456c2efaf",
+    "bytes": 723
+  },
+  "patch": {
+    "path": "attribution.patch",
+    "sha256": "97f1b0d6f04c4125cd53746eff35c79285ace82c69a06d29412b59bcfee4335c",
+    "bytes": 12623
+  },
+  "inverse_patch": {
+    "path": "attribution.inverse.patch",
+    "sha256": "b7df3b288172905c7798960465263d9ebd0493f5920e3c686c002f62434b8d72",
+    "bytes": 12623
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-cost-attribution-r7b\\ACCOUNT4_CALLER_ATTRIBUTION_R7B.zip",
+    "sha256": "3e8cd27459581b4103b3eaa1830d4baa038163d82f561765ded98e0ad0a27fd4",
+    "CRC": "PASS",
+    "byte_exact_members": 16
+  },
+  "payload": [
+    {
+      "path": "source/tests/unit/brain/account_property_cost_probe.py",
+      "sha256": "bdfb046b36d478891d6d1ac124d8c2358bbfdc6284f5e8023e078343c850d752",
+      "bytes": 12716
+    },
+    {
+      "path": "validator/attribution_validation.py",
+      "sha256": "e32eda949bcd2e58de4fdabf1503c14bef4adc24da2412d10876f2fb4e7bbc54",
+      "bytes": 16145
+    },
+    {
+      "path": "SCHEMA_CONTRACT.json",
+      "sha256": "b870afb63c618c9ece822bf343a17556cec192094d6d7c56ec62a73edbe70d7c",
+      "bytes": 4446
+    },
+    {
+      "path": "AST_SCHEMA_AND_PRESERVATION.json",
+      "sha256": "920df387e8756d998c3485d2537310f5dd20e0fe1a2365bf0160bbff1a39f7b7",
+      "bytes": 1671
+    },
+    {
+      "path": "APPLY_PROOF.json",
+      "sha256": "c1d9899317dd83c96220de2fa55a76241901c931621db627865d641456c2efaf",
+      "bytes": 723
+    },
+    {
+      "path": "SOURCE_READ_AND_API_PINS.json",
+      "sha256": "a539c471fdcc2db53cdbe381a1a426292e1ea1f70a466c1f4674f49a17b07b9b",
+      "bytes": 4466
+    },
+    {
+      "path": "PROPOSAL.md",
+      "sha256": "505de14acbcac938c5874cf58b5e9fe79d1c2d73bb87d776a3c40b47d9d80054",
+      "bytes": 4880
+    },
+    {
+      "path": "FUTURE_DIAGNOSTIC_PROPOSAL.json",
+      "sha256": "9fafbac4fc9a3042665d63577e68327832de795d5af876a9b5afb55d69e336ed",
+      "bytes": 1016
+    },
+    {
+      "path": "STATIC_RUFF.json",
+      "sha256": "15087496077563a807e5a4ab21f565c3bc6cc3d18cd5d145ac0b6de263c1b13f",
+      "bytes": 381
+    },
+    {
+      "path": "STATIC_FORMAT.json",
+      "sha256": "67c431311253aa72de3e56d35f178f42482d92439a3ec290dda5ebeb51f2b1c6",
+      "bytes": 385
+    },
+    {
+      "path": "STATIC_MYPY.json",
+      "sha256": "1148e6958db160fae2ee3a1a6aa17b53b710f6f375e29c98a108d7914838d4c9",
+      "bytes": 378
+    },
+    {
+      "path": "validator/STATIC_RUFF.json",
+      "sha256": "b3ef0be8e32f65ea297e28d87eb36b5d0f8e1ceb43e4dd3e6568aba8b8ec3683",
+      "bytes": 598
+    },
+    {
+      "path": "validator/STATIC_FORMAT.json",
+      "sha256": "29e736595cdccfb4b5eac8fceb7030e6b5510f46087ece067eb33c24bd47ff43",
+      "bytes": 576
+    },
+    {
+      "path": "validator/STATIC_MYPY.json",
+      "sha256": "b16651248e00850ffcb4f73b6b440dc04e7abdfc1a0b6c476f7480d10a00832b",
+      "bytes": 828
+    },
+    {
+      "path": "attribution.patch",
+      "sha256": "97f1b0d6f04c4125cd53746eff35c79285ace82c69a06d29412b59bcfee4335c",
+      "bytes": 12623
+    },
+    {
+      "path": "attribution.inverse.patch",
+      "sha256": "b7df3b288172905c7798960465263d9ebd0493f5920e3c686c002f62434b8d72",
+      "bytes": 12623
+    }
+  ],
+  "runtime": "UNRUN",
+  "producer_or_validator_imported_or_examples_run": false,
+  "runtime_grant": false,
+  "speed_fix_or_credit": false,
+  "profiling_overhead": "NOT_ISOLATED; random trace differences; original54.10s baseline remains unchanged",
+  "source_custody": "original property exclusive Root P7; no new lease or execution from this packet",
+  "sync_finish_sidecar": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-cost-attribution-r7b\\SYNC_FINISH.json",
+  "phase_or_qualifier_acceptance": false
+}

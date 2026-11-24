@@ -1,0 +1,47 @@
+{
+  "producer_manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-cost-observation-r7\\MANIFEST.json",
+  "producer_manifest_sha256": "b4fcc222e7c999b4832102970e1c0e1866c41b791a8736ec6f21ea543dbe26be",
+  "producer_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-cost-observation-r7\\source\\tests\\unit\\brain\\account_property_cost_probe.py",
+  "producer_sha256": "27939d241a2ea0d30b51b82559059913e1314a6382c8c97d292dc7e0df66d1bc",
+  "actual_source_commit": "c4da3ccdc0fe12e478a5fed3f73605987aff2848",
+  "actual_git_blob_matches_frozen_producer": true,
+  "producer_dataclass_and_frame_keys": {
+    "FunctionCost": [
+      "file",
+      "function",
+      "line",
+      "primitive_calls",
+      "total_calls",
+      "self_seconds",
+      "cumulative_seconds"
+    ],
+    "Observation": [
+      "phase",
+      "unique_functions",
+      "calls",
+      "profiled_inline_seconds_total",
+      "top_self",
+      "top_cumulative"
+    ],
+    "frame": [
+      "format",
+      "observer_complete",
+      "errors",
+      "profile_override",
+      "clock",
+      "window",
+      "excluded",
+      "cumulative_is_inclusive_not_additive",
+      "profiling_overhead",
+      "row_limit_per_sort_per_window",
+      "observations"
+    ]
+  },
+  "original_standard_library_cProfile_py_sha256": "63a48cb9d5cebca597aa26d604cd42f40450b8c1939651a1e0a6db7abad63a8a",
+  "inclusive_time_reference": "https://docs.python.org/3.14/library/profile.html",
+  "policy": "self<=cumulative and displayed-self sum<=all-inline with abs1e-12/rel1e-12 only; descending sorts exact; no values changed",
+  "frame_extraction": "single original JSON object line; preserves escaped keys and duplicate pairs; rejects ambiguous malformed object-looking lines or marker-bearing nonframes; unrelated valid JSON objects ignored",
+  "rows": "exact min(unique_functions,12) each sort; total<=72; observed counts unchanged",
+  "future_log_label": "DIAG-P7-ACCOUNT4-COST-C4DA3CC-B-20261125",
+  "validator_examples_or_product_tests_executed": false
+}

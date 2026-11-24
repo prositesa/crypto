@@ -1,0 +1,289 @@
+{
+  "commit": "24aff872867c54de2dac716a019acb1b28ce0272",
+  "tree": "689a6386e4dce51c83752bf9115d2b77a200e1d5",
+  "remote_exact": "24aff872867c54de2dac716a019acb1b28ce0272",
+  "branch": "codex/p7-b6-ttl-01a20b62",
+  "source_base": "5f0516f2bd49c1e775f061e79847f0d28a5b5899",
+  "claim_commit": "402444eb49b5df38327d83143bf27c118f7e5213",
+  "delivered_source31": 31,
+  "TTL_delta8": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/brain/fakecli/fake_signin.py",
+    "tests/unit/deploy/brain_signin_controls.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "other23_unchanged": [
+    "deploy/router/brain_spawn_helper.py",
+    "scripts/linux_cli_install_control.py",
+    "src/trader_harness/supervisor/account_control.py",
+    "src/trader_harness/supervisor/attest_output.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/reply.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/brain/fakecli/__init__.py",
+    "tests/unit/brain/fakecli/fake_cli.py",
+    "tests/unit/brain/test_account_status_nonzero.py",
+    "tests/unit/brain/test_fakecli.py",
+    "tests/unit/deploy/brain_call_scenarios.py",
+    "tests/unit/deploy/brain_credential_audit.py",
+    "tests/unit/deploy/brain_security_controls.py",
+    "tests/unit/deploy/brain_special_process.py",
+    "tests/unit/deploy/brain_special_status.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_exec_failure_marker.py",
+    "tests/unit/deploy/test_brain_security_controls.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py"
+  ],
+  "docs3": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "files": [
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "kind": "SOURCE",
+      "bytes": 120055,
+      "sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+      "blob": "32a1a320af26ed9c4034adc39dd4413546e9e870"
+    },
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "kind": "SOURCE",
+      "bytes": 34496,
+      "sha256": "0b99c8db1edb07ac43850756a7d222eb547b604e280ac455d393ec5c71395d6b",
+      "blob": "83c9e3892f88aa23b8aa05f62e2a399c8e0c7a52"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "kind": "SOURCE",
+      "bytes": 516082,
+      "sha256": "34bc5c26da71083f1657dcbf2e3811cab2d8900fd16581ff9eed97369a9ea51b",
+      "blob": "f1fd1e7a0dec897ef5261787f73d2b615756b7c2"
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "kind": "SOURCE",
+      "bytes": 227982,
+      "sha256": "a8c5f9ccb5deb6e8ba8b1bfc5392d9314b42f3517e1563cf505b88232bf86909",
+      "blob": "6d1aaa756d71e4d97289b47964a3a2e9257f30e1"
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "kind": "SOURCE",
+      "bytes": 52345,
+      "sha256": "b18adc27a7a17ccffb4c4adcc6b799dc10fa2cea3740483e58d0e704e75ce70b",
+      "blob": "6a30eecdc2ec8d6eb51df426d0fe16395d32ef44"
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_output.py",
+      "kind": "SOURCE",
+      "bytes": 15522,
+      "sha256": "60b8ae89fa5e6a2d1a0ad4d9e63e21423f259c60bcf7eb8afc85cdd83734884f",
+      "blob": "e40aa66112159c3803d7856256e89f5bf23f73fc"
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "kind": "SOURCE",
+      "bytes": 12652,
+      "sha256": "55d8af52b34ba925cc1df7519a953cec0bfda27600089283c26f884ea7206815",
+      "blob": "b05670fd0186a4c397602cf9da35842429daf318"
+    },
+    {
+      "path": "src/trader_safebox/attestd/execution.py",
+      "kind": "SOURCE",
+      "bytes": 13583,
+      "sha256": "2827a08195f2feb86a7d1aca91f1e71c486fd6182a7e193eab755d0e0d05ebee",
+      "blob": "94dad557949a769ccdb374aff8bd67cd8175b702"
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "kind": "SOURCE",
+      "bytes": 75714,
+      "sha256": "783f4452420926bfbc0c0e4aa8db5b34ba2991fe9b1521e46994e00ab5595fa1",
+      "blob": "a6426e5fb4b06df7f69f94ac50a75794ae80c821"
+    },
+    {
+      "path": "src/trader_safebox/attestd/reply.py",
+      "kind": "SOURCE",
+      "bytes": 15289,
+      "sha256": "fd27e45d6ae72adfc6958776aaad7237a9c12a3f6bfd6e293c5b7b546dd5221c",
+      "blob": "66c0e0628d34019d7beeca87678d43ee118a4eb7"
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "kind": "SOURCE",
+      "bytes": 52691,
+      "sha256": "9cc0fec05433f9af04eb3a085bf91b22d34486c02c191cb2acc116903d835bd0",
+      "blob": "c749c3b570a718b0a25098635a75d174d769a78a"
+    },
+    {
+      "path": "tests/unit/brain/fakecli/__init__.py",
+      "kind": "SOURCE",
+      "bytes": 10975,
+      "sha256": "2832706e1af524f7414bfc8c9e155168c1932d0acf0d450421ee7143c3014340",
+      "blob": "66bc9db8d4f445c8601e4be45b93b7891d0e9f71"
+    },
+    {
+      "path": "tests/unit/brain/fakecli/fake_cli.py",
+      "kind": "SOURCE",
+      "bytes": 18595,
+      "sha256": "4e1ab69963fa353eac5a82541bdc27ef642a15f66c8f1e5ae38f31ab04e12d1c",
+      "blob": "8c424d84a44a67d89a3a4bd69a7fccb35ed9affa"
+    },
+    {
+      "path": "tests/unit/brain/fakecli/fake_signin.py",
+      "kind": "SOURCE",
+      "bytes": 5775,
+      "sha256": "1853070f3901c7fd222e2bce52bbef41ddc71549505c7d105ad7f9ce950ab5b4",
+      "blob": "e154aaf5503a9b34524e671e14d07daca5b32971"
+    },
+    {
+      "path": "tests/unit/brain/test_account_status_nonzero.py",
+      "kind": "SOURCE",
+      "bytes": 4126,
+      "sha256": "3c4086c312e30206ffd740f15d69100787185d01a95f6655d1e784b3a10d5140",
+      "blob": "205efac6dfb631e7af7039534a2b13c7a27b6995"
+    },
+    {
+      "path": "tests/unit/brain/test_fakecli.py",
+      "kind": "SOURCE",
+      "bytes": 25967,
+      "sha256": "230b3ac0c99c11d256a5889e20bc1ebdeddf542f87338eedbea5769bcefe73e7",
+      "blob": "075b635f86a1ea0bb0ded28c182dff1cd61b015c"
+    },
+    {
+      "path": "tests/unit/deploy/brain_call_scenarios.py",
+      "kind": "SOURCE",
+      "bytes": 5596,
+      "sha256": "7ecd103b4b0a6c1f7009afb5eb7c0efac8b823dc4d9e049f14b5fd113172db3f",
+      "blob": "b03d2985826fdd48eaed99b0010b8ee13066ccdb"
+    },
+    {
+      "path": "tests/unit/deploy/brain_credential_audit.py",
+      "kind": "SOURCE",
+      "bytes": 11996,
+      "sha256": "75e276d770fb6ff32357c0f8e2a56a48dd7cdcfb87cfc8eb6730e327d6aab9a3",
+      "blob": "2ece96fe0ccbbd2d43d575aa5dddf0b471323082"
+    },
+    {
+      "path": "tests/unit/deploy/brain_security_controls.py",
+      "kind": "SOURCE",
+      "bytes": 9627,
+      "sha256": "01ba2703262869015997fe65f50ec98c2fefb53f03147ba4ca66aca97fd14bbb",
+      "blob": "ff44655a7aae118ff57361c0fa6221ee3b71662e"
+    },
+    {
+      "path": "tests/unit/deploy/brain_signin_controls.py",
+      "kind": "SOURCE",
+      "bytes": 20128,
+      "sha256": "794fbf6841ec887dc2a882a4d979cb6851b4b8183b5748b73b5e3876df80acee",
+      "blob": "57b986b798e03e268a4d36b4cd7a8d1d53eba735"
+    },
+    {
+      "path": "tests/unit/deploy/brain_special_process.py",
+      "kind": "SOURCE",
+      "bytes": 15183,
+      "sha256": "676273ee75d49356749fbe6a6832c72225cff4641fc2519beefabeedecc97736",
+      "blob": "4bb6249b48bff1f369e2dcc5acdd81b923dc2479"
+    },
+    {
+      "path": "tests/unit/deploy/brain_special_status.py",
+      "kind": "SOURCE",
+      "bytes": 14186,
+      "sha256": "7559d33ffdf426f27167832855606ca6cb8b2a16044f2ba00f58fe60796ae012",
+      "blob": "eb7728dc278741ab4b6aef71e60d282a046d3ef9"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "kind": "SOURCE",
+      "bytes": 44271,
+      "sha256": "fe343c5e8c9a45e002147a7f712a1e40c67e3830fbf2a972f267cccd15d1679a",
+      "blob": "09bff2ed4abeaf3f0f0e9c65b15d3f25838534e1"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_exec_failure_marker.py",
+      "kind": "SOURCE",
+      "bytes": 1643,
+      "sha256": "17e9d36d649d0dbea295ea578152d9ba8a97be393026f939a177569155653083",
+      "blob": "d4fdb68c792c570512179354402b9ebcfd38e94c"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_security_controls.py",
+      "kind": "SOURCE",
+      "bytes": 3472,
+      "sha256": "2858e0e56ea36d94da0936d8d7a051116cac718c4ef11e970bb60525a1d6993b",
+      "blob": "ab44617b2c6b0e8c47428b15698883895433689b"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "kind": "SOURCE",
+      "bytes": 160485,
+      "sha256": "e040de0253d1a10b5fd783036b4bf3794daeaab83d07896d252cf41849b19f34",
+      "blob": "9927da53be93634c397358ab12c5518ddcba6eaa"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "kind": "SOURCE",
+      "bytes": 61390,
+      "sha256": "4cab21a0f468a02befce036fa2bc1736eb5c62af198698483088500044d40efe",
+      "blob": "cb87bb90d47c255fbd62683566a268ec995d3f3b"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "kind": "SOURCE",
+      "bytes": 18283,
+      "sha256": "325cb2335d53ed087269de29cc575c0c52403ba38b4dccc5f689e08a91c01afd",
+      "blob": "60f4d2155b3724ca01435218739dbe2232303829"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "kind": "SOURCE",
+      "bytes": 60621,
+      "sha256": "d72282f9663332fb74a2108bde2dfd6605be6522480cea2d2a9ecabd04af41ec",
+      "blob": "b5d200af3372a22b00255d316fce25616482e3c2"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "kind": "SOURCE",
+      "bytes": 108947,
+      "sha256": "e9bb17f88ffd6cd554fb1b86a274819d640b0166763e56b019e3876119174d19",
+      "blob": "8fe97eca82c8767e7ebb3725b255094cfe4d4807"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "kind": "SOURCE",
+      "bytes": 232750,
+      "sha256": "d446f01947ba159ad9034f8024a3f33b67fbe9a1ab3e9b9904ef467fe3c050c4",
+      "blob": "ce591cffc1f9a3dead22d0566934ca96fc9c8629"
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "kind": "COORDINATION",
+      "bytes": 450163,
+      "sha256": "8d5ebf71cde2c12387925aef436c8791802d5c6c884f789a807e72f210530172",
+      "blob": "3ae2eac2d4653701c60326dc91810223c30ab6d6"
+    },
+    {
+      "path": "docs/spec/lessons.md",
+      "kind": "COORDINATION",
+      "bytes": 89692,
+      "sha256": "59fc09c5282f2eaf8fce151fffc46e874d8677ad7fb00b1f4f7311a98f533514",
+      "blob": "0f576ff09e6ef931c3d30448b9f15ae3dc854b4d"
+    },
+    {
+      "path": "docs/spec/mistakes-ledger.md",
+      "kind": "COORDINATION",
+      "bytes": 667901,
+      "sha256": "17ef5435303746f4c284238f4ca714092ffa7a8de50b76a467581e9a80e980d7",
+      "blob": "7aedbb03ab279a58b670c1a07063b12e5ea3bc3c"
+    }
+  ]
+}

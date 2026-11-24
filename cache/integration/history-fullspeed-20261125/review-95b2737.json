@@ -1,0 +1,39 @@
+{
+  "head": "95b273776ba324eaa29b463deab0f9e72b443ac1",
+  "base": "f72e7a3b0a96f4c25308831c65fbf18c075e25e7",
+  "original_base": "710e30d8ae84b3344b57bfbcf306a82ef7a7225a",
+  "reviewer": "Codex / fullspeed_integrated_review",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "runtime": "NOT_RUN_BY_REVIEWER",
+  "findings": [],
+  "prior_review": ".cache/integration/history-fullspeed-20261125/review-38bcf77.json",
+  "closed": [
+    {
+      "id": "FS-R1",
+      "evidence": "First successful Popen allocation is now immediately registered with _setup_resources before pidfd acquisition; pidfd close is independently registered. retire_foreign_holder closes both captures through ExitStack and performs a bounded process.wait in finally after communicate, retaining setup/body and cleanup failures through the existing shared helper.",
+      "controls_reviewed": [
+        "Actual detached child with injected EMFILE on pidfd allocation: asserts reaped child and closed pipes",
+        "Actual child with injected communicate TimeoutExpired: asserts reaped child, closed pipes and EBADF on held pidfd",
+        "Original real foreign FLOCK holder remains alive and unsignalled during restart refusal"
+      ],
+      "controls_runtime_credit": "NONE; root owns official Linux qualification"
+    }
+  ],
+  "source_identity": {
+    "clean_head_observed": true,
+    "product_history_same_as_38bcf77": true,
+    "startup_shell_same_as_38bcf77": true,
+    "history_controls_same_as_38bcf77": true,
+    "delta_from_prior_review": [
+      "tests/unit/scaffold/test_public_market_startup.py",
+      "docs/HANDOFF.md"
+    ],
+    "current_main_merge": "ordinary merge; source diff only the reviewed test repair plus documentation"
+  },
+  "checked": [
+    "All-hours and unlimited ZIP defaults remain explicitly user-authorized",
+    "Provider pacing/backoff, STOP, free-space reserve, checkpoints, immutable publication and CRC/SHA validation remain byte-held",
+    "Actual FLOCK/session/pidfd signal custody, archive-only worker retirement and60s physical join remain byte-held",
+    "No remaining source-review finding; tests, actual native acceptance, merged-source release and deployment verification remain root obligations"
+  ]
+}

@@ -1,0 +1,17 @@
+R7b — اقتراح CACHE مجمد فقط، UNRUN وNEVER MERGE؛ لا runtime grant.
+
+R7a الفعلي محفوظ في DELIVERY8fe0bf41: نافذة الحسابات104.5185s مع177,748,152calls، وtop12 cumulative غلبت عليها wrappers. هذا ليس speed baseline مقابل54.10s غير المرصود بسبب overhead غير المعزول واختلاف مسارات Hypothesis العشوائية. قراءة المصدر تثبت صلات stdlib وjournal._sync alias، لكنها لا تعيّن منتجًا وحيدًا لأعداد inspect/fsync الفعلية؛ لا تخمين mapping ولا نسب أزمنة قديمة إلى caller جديد.
+
+التعديل المقترح الوحيد في payload المصدر هو diagnostic plugin نفسه، قبل27939d24 وبعدbdfb046b، فوق never-merge head799129f8. الأصل `test_account_properties.py` كاملًا byte64b487e0 وAST/profile/semantic owners/durability/clocks كما هي. لا تعديل tracked أو Gate/shared أو منتج، ولا Windows tests/imports للمنتج أو profiler، ولا تشغيل للـvalidator. وحدة validator حُضّرت منفصلة لأداة metadata فقط.
+
+الـplugin يقرأ native Profile.getstats() مرة لكل نافذة بعد disable. يعرض generic top12/self+cumulative السابق، ويضيف top12 product-src لكل ترتيب اعتمادًا على موقع Code الأصلي تحت /work/src؛ تُطبع basename/function/definition-line فقط، ولا fullpath أو id. direct edges تأتي من entry.calls/subentry.callcount/reccallcount/inlinetime/totaltime مباشرة، وربط مراجع code داخل snapshot هو أسلوب stdlib cProfile.snapshot_stats نفسه؛ لا IDs مُصدّرة أو authority مبنية عليها.
+
+لكل واحدة من ست مجموعات الهدف (fsync، getattr_static، _shadowed_dict، _check_class، typing/typing_extensions __instancecheck__، builtin isinstance) يوجد حتى8 incoming direct edges بأعدادها وأزمنتها native، مع العدد الكلي وعلم truncation. هذه قياسات parent-function→callee-function مجمعة عبر call sites، وليست أزمنة statement line؛ line هو بداية تعريف الوظيفة. cumulative شامل ومتداخل وغير قابل للجمع. لا يُوزَّع زمن على أي ancestor.
+
+عند الحاجة للوصول إلى product-src، بحث عكسي bounded في الحواف native يعيد حتى4 أقرب مسارات مصدر لكل target، بعمق8/256state/16parent لكل state. path يحمل kind وnodes labels فقط دون أزمنة أو counts: وصول في الرسم المرصود، لا timed path ولا حصة من cumulative. ترتيب البحث يستعمل أولوية direct-edge cumulative فقط؛ لا تصنيف لمسارات المصدر بحسب كلفة مفترضة. الروابط native التي لا يمكن ربطها تُعدّ وتظهر native_graph_complete=false؛ لا تُخترع. القصور/truncation والغياب في نافذة معينة بيانات صالحة محدودة، ولا يعنيان أن سؤال السبب حُسم.
+
+الحدود الكلية لثلاث نوافذ:144function rows،144direct-edge rows،72paths بحد أقصى9labels لكل path. جميع الأسماء محدودة48/96 والأعداد exact ints والأزمنة finite وغير سالبة. المخطط والـvalidator صريحان؛ يرفضان extra/duplicate keys وNaN/Infinity والأنواع/الحدود/الترتيب المخالف. الـvalidator يعيد JSON الأصلي المقروء فقط. لا raw pstats أو args أو locals أو ملفات profile.
+
+المسار المستقبلي المقترح، إن فوّض Root لاحقًا، هو original receipt.run_receipted diagnostic=True وordinary pytest --leg B مع -p tests.unit.brain.account_property_cost_probe ثم selector الأصلي فقط؛ ليس linux_gate run. هذا الملف لا ينشئ controller/CLI جديدًا ولا يملك إذن التنفيذ. يلزم context adoption على source مناسب وفحص active jobs وfreeze/ident/archive/owned cleanup الأصلية. metadata غير صالح يوجب coordinator3 وحفظ أول دليل؛ metadata جزئي لا يبرر اختلاق إسناد أو إعادة تلقائية. لا speed fix أو مزيد من القياس الآن.
+
+AST/Ruff/format/normal strict Mypy GREEN لكل من producer وvalidator، ومخططهما طابق العقد ساكنًا. full-index patch/apply/inverse-check byte-exact للـplugin فقط؛ proof dirs محفوظة بلا حذف. source/API pins في SOURCE_READ_AND_API_PINS.json؛ sync finish يُحفظ في sidecar مستقل عند الطرفية دون تغيير الحزمة المجمدة.

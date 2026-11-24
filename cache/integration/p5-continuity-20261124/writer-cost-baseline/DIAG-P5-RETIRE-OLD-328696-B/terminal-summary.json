@@ -1,0 +1,56 @@
+{
+  "label": "DIAG-P5-RETIRE-OLD-328696-B",
+  "head": "328696256266a61843d373894e96d5005561dfd3",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/service/test_native_paper_protection.py::test_runtime_error_reaps_publisher_before_joining_protection_child"
+  ],
+  "started_utc": "2026-11-24T23:39:15.651473+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 239104,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 71.2,
+      "tail": "{\"files\": 2699, \"directories\": 205, \"skipped\": 0}",
+      "files": 2699,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.3,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 46.7,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_protection.py::test_runtime_error_reaps_publisher_before_joining_protection_child",
+            "kind": "failed",
+            "fingerprint": "9589f9925000c778e593a2ac87237c038b264f1d0df2c03c8a611c837103c66a",
+            "lines": [
+              "E   AssertionError:",
+              "E   - PAPER runtime protection retirement held",
+              "E   + PAPER runtime protection retirement held (2 sub-exceptions)",
+              "E   ?                                         +++++++++++++++++++"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

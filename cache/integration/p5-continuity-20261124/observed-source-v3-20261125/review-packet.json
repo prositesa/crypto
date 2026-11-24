@@ -1,0 +1,102 @@
+{
+  "status": "CACHE_ONLY_AWAIT_ROOT_SOURCE_ACK",
+  "base": "6cb462357fd8ccfd64699b21a01981f53e34b404",
+  "root_head_at_package": "d9589a886ed72ed608646f548b5ecccdcfbe53ac",
+  "tracked_source_written": false,
+  "runtime_dispatched": false,
+  "all_18_phase_exits": "OPEN",
+  "product_patch_sha256": "06b87eaca9e27c8c802ad7dcbdce3dfa7adc582515472a4d5e81a7130c8a20de",
+  "complete_proposal_patch_sha256": "ca3bf55c67218c1ebfc7c7d0c6fc60412c5b64bf4b19832c902cd268043759c6",
+  "proposed_paths": [
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_risk.py",
+    "tests/unit/service/test_native_paper_system_journal.py",
+    "tests/unit/store/test_primary_observed_source_after_own_full.py"
+  ],
+  "source_preflight": {
+    "cache_only": true,
+    "runtime_dispatched": false,
+    "results": [
+      {
+        "label": "paper:format",
+        "exit": 0
+      },
+      {
+        "label": "paper:ruff",
+        "exit": 0
+      },
+      {
+        "label": "paper_risk:format+ruff-reused-byte-exact",
+        "exit": 0
+      },
+      {
+        "label": "fresh-mypy-shadow-two",
+        "exit": 0
+      }
+    ],
+    "source_before": {
+      "src/trader/store/repos/paper.py": "f1656b383df7df94c1dcf40b6c7af700347d28064d4779ab46e728e4db851bf8",
+      "src/trader/store/repos/paper_risk.py": "af7b07144f028c1e82a2862ade0128dd697f5da2336adbe3b62bb59a9a2e871a"
+    },
+    "source_after": {
+      "src/trader/store/repos/paper.py": "f1656b383df7df94c1dcf40b6c7af700347d28064d4779ab46e728e4db851bf8",
+      "src/trader/store/repos/paper_risk.py": "af7b07144f028c1e82a2862ade0128dd697f5da2336adbe3b62bb59a9a2e871a"
+    },
+    "source_unchanged": true,
+    "formatted_candidates": {
+      "src/trader/store/repos/paper.py": "37e403a2ddda008e281117402b6c9d8f0115cd18e1bbd6416db0ee138ddb1079",
+      "src/trader/store/repos/paper_risk.py": "e1f222703e078552c7ad8d79cf71cbd02be60f24d60096beeec0052a4c833335"
+    }
+  },
+  "control_preflight": {
+    "Ruff_format_two": "GREEN",
+    "actual_new_target_Mypy": "UNRUN: Mypy refused physically absent target; source was not written to bypass ACK",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-primary-source-reuse-20261125\\control-cache-static-v2\\result.json"
+  },
+  "actual_baseline": {
+    "label": "DIAG-P5-PRELUDE-984f1fa5-NB",
+    "archive": "830ecb860a39a9e4c7e4dc3eef11553e97ce6a23eb1601f9a0011e9e8356d448",
+    "raw_sha256": "3f80c6943abb6606e471de525396611f1db93e743ee14e6ed844f6dd79602030",
+    "commit_primary_observed_ns": 4946789858,
+    "read_origin_ns": 1768567396,
+    "these_sequential_spans_ns": 6715357254,
+    "capture_source_calls": 2,
+    "capture_source_total_ns_inclusive": 689636415,
+    "one_capture_max_ns_inclusive": 391707679,
+    "hypothetical_full_max_capture_removed_only_ns": 6323649575,
+    "semantics": "HIERARCHICAL_INCLUSIVE_NONADDITIVE; observer overhead NOT_ISOLATED; pure JSON CPU UNMEASURED"
+  },
+  "exact_eliminated_original_operations_on_hit": [
+    "The second capture_source call's _economic event lookup, actual cut encode/hash and duplicate economic-source constructor/decode/revalidation; original post-FULL verify still runs every _economic/resource/audit/parent check on the newly stored row.",
+    "New helper reuses only the already validated economic_source; it still canonically serializes the actual new graph ledger and constructs NativePaperSourceV2 normally. New ledger canonical validation, PAPER book, reservation-prefix and evaluation-ledger checks all remain.",
+    "The observed Writer's existing encode_financial/encode_transition/decode_financial/PaperRiskGraph.prepare pure functions can now use their already installed exact byte/identity/head keys within _in_job_scope. Their original calls and verification branches remain; scopes clear in finally before this one Writer call returns."
+  ],
+  "no_latency_overclaim": "No after measurement exists. Saving one whole max capture alone would leave6.323649575s before Guard even ignoring retained new-risk work; actual helper savings are smaller/unknown. Added job-scope savings are UNMEASURED. Separate physical read_origin1.765835270s/CPU1.398063487s is untouched. Original5s6s remain, horizon unresolved.",
+  "success_proof": [
+    "Original same-Writer/still-trusted/pre-FULL fingerprint/data_version guard is evaluated ONCE in original order through own_full NamedExpr. Unwrap only that expression and old guard AST is exact.",
+    "Reuse is offered only after original successful FULL and unchanged original post-sync, with own_full TRUE, exact same cut identity and matching stored after fingerprint trust. Publication id, parent, previous source publication, JOURNAL kind, STEP/UNCHANGED, economic id/sequence/cut/policy all match actual verified current/previous publications; source recheck must be None.",
+    "TRADE changes risk revision/ledger via original lifecycle STEP. The helper takes every risk field from the post-sync actual verified graph and invokes the full NativePaperSourceV2 constructor, so it never assumes SYSTEM-style unchanged risk or copies a stale private ledger cache.",
+    "All original FULL/work/current Root/Task/owner/Clock/resource/audit/append-record refusal/checkpoint/receipt/account/error/return/retirement statements are AST exact after the stated inverse. No new external-input admission or code/DATA authority fence."
+  ],
+  "fallback_proof": [
+    "Any original own-FULL guard miss, changed post-sync fingerprint/cut, foreign publication/parent/economic coordinate, missing graph or recheck goes through original capture_source. Resource/transaction/check_complete occur ONCE per hit or miss.",
+    "Foreign valid cursor revision+1 before after-fingerprint makes original own_full FALSE. Post-sync may recover trust/same cut; retained FALSE prevents reuse anyway.",
+    "Foreign cursor revision+1 after after-fingerprint or owned transaction revision+1 rollback changes actual fingerprint observed by original post-sync. Even with original own_full TRUE, post-sync old-after trust misses and full source is reconstructed."
+  ],
+  "controls_proposed_not_executed": {
+    "four_actual_NEW_cases": [
+      "none",
+      "foreign_before_fingerprint",
+      "foreign_before_postsync",
+      "own_rollback"
+    ],
+    "real_fixture": "Reuse existing source_reuse_inputs pytest fixture directly; body AST exact to actual PASS ec2 fixture: audited strict ConfigRow history, only two registered gate READ/WRITE rows at actual version+1, build_settings, original _seed_data via startup_call before Runtime and asyncio. No .__wrapped__, extra Task/thread/Clock or production deadline.",
+    "real_producer": "Existing original _actual_primary_scenario: actual intake/settings/PRIMARY TX1/TX2/NEW receptions/FULL, unconsumed effect debt, order/machine/source/publication and completed work retirement assertions all execute unchanged.",
+    "independent_oracle": "Unwrapped original capture_source canonical full source bytes compared INSIDE these functional NEW Writer jobs; absent from Root original timed TRADE/protection consumer.",
+    "biting_own_full_control": "Foreign-before-fingerprint case additionally requires measured (own_full, regained trust, same cut)==(False,True,True), so a post-sync-trust-only mutant cannot hide behind cut drift. Positive expects one capture; both actual foreign writes/rollback expect two then later own jobs one.",
+    "STEP_coverage_limit": "These NEW controls cover real concurrency and economic reuse, not a TRADE STEP. Actual new-risk/STEP coverage remains the existing model partial/terminal lifecycle tests plus Root original delayed-fill consumer after measurement. No claim of a successful5s horizon follows.",
+    "error_observer_delta": "Exactly TWO variant selectors in _fail_actual_post_full_source add primary_observed to existing _native_journal_source boundary. Existing observation helper already supports that boundary; every other def/class/body byte is held.",
+    "existing_primary_error_cleanup_limit": "Retargeting may reveal the already known retired Runtime admission.close masking in the PRIMARY error fixture. No suppression or cleanup edit proposed here; Root scope/actual result determines any necessary bounded test-only successor."
+  },
+  "root_owned_next": "Concrete source/finite-path ACK, claim+commit+normal sync, actual tracked static/fullPG/importer scope + independent integrated review, Root Linux real controls and same original native before/after with router load. No qualifying or phase GREEN claimed."
+}

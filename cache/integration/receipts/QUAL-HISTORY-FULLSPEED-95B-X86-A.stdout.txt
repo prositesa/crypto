@@ -1,0 +1,83 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_history.py tests/unit/scaffold/test_public_market_startup.py
+........................................................................ [ 64%]
+..................FF..F................                                  [100%]
+=================================== FAILURES ===================================
+_ test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor _
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x79f2c57ce360>
+
+    def test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor(
+        workers: Workers,
+    ) -> None:
+        workers.install()
+        workers.start()
+        original = workers.ready()
+        archive = next(row for row in original if row["mode"] == "archive")
+        old_worker = os.pidfd_open(archive["pid"])
+        try:
+            result = workers.restart_archive()
+>           assert result.returncode == 0, result.stderr
+E           AssertionError: public-market archive restart refused: one active archive supervisor is required
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'restart', 'archive'], returncode=1, stdout='', stderr='public-market archive restart refused: one active archive supervisor is required\n').returncode
+
+tests/unit/scaffold/test_public_market_startup.py:588: AssertionError
+______ test_concurrent_archive_restart_requests_preserve_one_real_worker _______
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x79f2c57cdd00>
+
+    def test_concurrent_archive_restart_requests_preserve_one_real_worker(workers: Workers) -> None:
+        workers.install()
+        workers.foreground("archive")
+        original = workers.ready(frozenset({"archive"}))[0]
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            requests = [executor.submit(workers.restart_archive) for _ in range(2)]
+            results = [request.result(timeout=WAIT_S) for request in requests]
+>       assert all(result.returncode == 0 for result in results), [
+            (result.stdout, result.stderr) for result in results
+        ]
+E       AssertionError: [('', 'public-market archive restart refused: one active archive supervisor is required
+E         '), ('public-market archive restart already requested
+E         ', '')]
+E       assert False
+E        +  where False = all(<generator object test_concurrent_archive_restart_requests_preserve_one_real_worker.<locals>.<genexpr> at 0x79f2c62b2b50>)
+
+tests/unit/scaffold/test_public_market_startup.py:622: AssertionError
+_ test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_it _
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x79f2c5758350>
+
+    def test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_it(
+        workers: Workers,
+    ) -> None:
+        workers.install()
+        lock = workers.data / "archive/manifests/public-history/history.lock"
+        lock.parent.mkdir(parents=True)
+        with foreign_history_holder(lock) as (foreign, foreign_fd):
+            assert foreign.stdout is not None
+            assert select.select([foreign.stdout], [], [], WAIT_S)[0]
+            assert foreign.stdout.readline() == "held\n"
+            workers.foreground("archive")
+            workers.observe(lambda rows: any(row["event"] == "duplicate" for row in rows))
+            result = workers.restart_archive()
+            assert result.returncode == 1
+>           assert "outside the owned supervisor session" in result.stderr
+E           AssertionError: assert 'outside the owned supervisor session' in 'public-market archive restart refused: one active archive supervisor is required\n'
+E            +  where 'public-market archive restart refused: one active archive supervisor is required\n' = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'restart', 'archive'], returncode=1, stdout='', stderr='public-market archive restart refused: one active archive supervisor is required\n').stderr
+
+tests/unit/scaffold/test_public_market_startup.py:740: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_concurrent_archive_restart_requests_preserve_one_real_worker
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_it
+3 failed, 108 passed in 18.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T23:38:30.751744+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 73840, "steps": {"snapshot": {"exit": 0, "seconds": 28.8, "tail": "{\"files\": 2520, \"directories\": 205, \"skipped\": 0}", "files": 2520, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 19.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 108}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor", "kind": "failed", "fingerprint": "c7d29f3f937c1e92f088ac3acff3ae348ae5fa8898b13f68b841ba37eefe3ac4", "lines": ["E           AssertionError: public-market archive restart refused: one active archive supervisor is required", "E", "E           assert 1 == 0", "E            +  where 1 = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'restart', 'archive'], returncode=1, stdout='', stderr='public-market archive restart refused: one active archive supervisor is required\\n').returncode"]}, {"id": "tests/unit/scaffold/test_public_market_startup.py::test_concurrent_archive_restart_requests_preserve_one_real_worker", "kind": "failed", "fingerprint": "421a4c9758329f5714141efb24cffc79c03013b8fa09265d1a09528d31bc94be", "lines": ["E       AssertionError: [('', 'public-market archive restart refused: one active archive supervisor is required", "E         '), ('public-market archive restart already requested", "E         ', '')]", "E       assert False", "E        +  where False = all(<generator object test_concurrent_archive_restart_requests_preserve_one_real_worker.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_it", "kind": "failed", "fingerprint": "46d43e42c9ae477b8f63ee18c94dac367e8f7251f312668c316df56904439156", "lines": ["E           AssertionError: assert 'outside the owned supervisor session' in 'public-market archive restart refused: one active archive supervisor is required\\n'", "E            +  where 'public-market archive restart refused: one active archive supervisor is required\\n' = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'restart', 'archive'], returncode=1, stdout='', stderr='public-market archive restart refused: one active archive supervisor is required\\n').stderr"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervisor
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_concurrent_archive_restart_requests_preserve_one_real_worker
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_it
+RED QUAL-HISTORY-FULLSPEED-95B-X86-A: pytest-A: 4 finding(s)

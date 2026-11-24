@@ -1,0 +1,12 @@
+too-many-statements: Too many statements (52 > 50)
+    --> src\trader\store\repos\paper.py:1858:13
+     |
+1856 |         observed_saved = source_owner.primary_observation_saved(captured.reception)
+1857 |
+1858 |         def publish(writer: WriterConnection) -> PaperObservedCalculation:
+     |             ^^^^^^^
+1859 |             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
+1860 |                 raise RepositoryError("PAPER_JOURNAL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+     |
+
+Found 1 error.

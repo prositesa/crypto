@@ -1,0 +1,35 @@
+{
+  "owner": "Codex / recorder-health-20261125 / NAJI / d4ff",
+  "purpose": "Read-only follow-up: why full history is incomplete and whether futures open interest is current",
+  "observed_utc": "2026-11-24T23:19:53.067712Z",
+  "open_interest": {
+    "root": "/data/tape/futures_data/open_interest",
+    "files": 571,
+    "fresh_market_timestamp_le_1h": 3,
+    "fresh_market_timestamp_le_24h": 3,
+    "BTCUSDT_last_market_utc": "2026-10-23T13:40:00Z",
+    "ETHUSDT_last_market_utc": "2026-10-23T13:45:00Z",
+    "fresh_symbols": ["HYPEUSDC", "PREDICTUSDT", "TRXUSDC"],
+    "source_contract": "openInterestHist period5m; statistics hourly sweep, not instantaneous OI capture",
+    "scope_note": "All existing Binance OI files inspected; includes potentially inactive symbols, not a current-symbol completeness denominator",
+    "verdict": "BTC/ETH OI stale; generic statistics-pass/alive process cannot establish metric freshness; source cause not yet proved or repaired"
+  },
+  "history_observed_utc": "2026-11-24T23:20:58.808181Z",
+  "history": {
+    "plan_files": 3408,
+    "plan_bytes": 306048977828,
+    "existing_size_matched_files": 823,
+    "existing_size_matched_bytes": 52068417869,
+    "pending_or_different_files": 2585,
+    "pending_or_different_bytes": 253980559959,
+    "qualification": "metadata-size presence only; no new checksums read or whole-history completion claimed",
+    "current_stage": "dvol",
+    "night_window_riyadh": "00:00-06:00",
+    "zip_rate_bytes_per_second": 1000000,
+    "scheduler": "Each cycle runs BTC/ETH DVOL up to25pages each, then at most one changed ZIP; DVOL false does not block fetch, DVOL exception can skip fetch and wait600s",
+    "lock_observation": "PID149 has root/.lock open but no FLOCK row in actual fdinfo; no permanent archive lock starvation established"
+  },
+  "no_production_mutations_or_tests": true,
+  "monitor_and_history_and_oi_repair_obligations": "OPEN",
+  "sync": "Both attempted start/finish sync commands returned LOCK_HELD; existing PID434008 lock preserved"
+}

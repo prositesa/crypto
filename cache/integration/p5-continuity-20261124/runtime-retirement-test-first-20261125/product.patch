@@ -1,0 +1,17 @@
+--- a/src/trader/sys/service/paper_runtime.py
++++ b/src/trader/sys/service/paper_runtime.py
+@@ -471,9 +471,11 @@
+             if outcome.error is not None:
+                 self._failure = outcome.error
+                 self._revoke_exposure()
+-                # The callback is already terminal. Reap before propagating an
+-                # original process interrupt on its original observing Task.
+-                await asyncio.shield(self._begin_retirement())
++                # This callback is terminal: join its exact publisher pool before
++                # delivering the original error on its original observing Task.
++                # Full retirement also joins Protection children. A failed child
++                # must first receive this error and return through its own finally.
++                await self._job.reap()
+                 raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+         except BaseException:
+             self._revoke_exposure()

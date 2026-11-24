@@ -165,11 +165,11 @@ def exact_asset(reply: reads.Result, route: str, method: str) -> None:
     "route",
     [
         "/",
-        "/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css",
-        "/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js",
+        "/static/app.b7885fc2d831f1b9bd67822b9e3c6b57f26ba59424461d62cb96ed765d162d86.css",
+        "/static/app.2de22222f19ebd87768b085ce6d86668d52fd85f838c23ae82ac4582c4d71fa1.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json",
+        "/static/PROVENANCE.527d9b97ecef5c1a201aa300788e3e473cab114ebdf9f8929382a3b5bd8f8133.json",
     ],
 )
 @pytest.mark.parametrize("method", ["GET", "HEAD"])
@@ -292,6 +292,50 @@ def test_actual_static_send_primary_preserves_resources_and_releases_operation(
     asyncio.run(run())
 
 
+def test_backpressured_asset_has_its_own_task_while_other_assets_and_health_complete(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            runtime = resource_runtime(value)
+            application = app._framework(runtime)
+            entered, release = asyncio.Event(), asyncio.Event()
+            before, fds = value.observation(), descriptors()
+
+            async def slow(message: Message) -> None:
+                if message["type"] == "http.response.body":
+                    entered.set()
+                    await release.wait()
+
+            task = asyncio.create_task(probe(application, delivery=slow))
+            try:
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await entered.wait()
+                    assert task in runtime._static_operations
+                    assert runtime._operation is None
+                    css = next(
+                        spec.route for spec in assets._SPECS if spec.relative == ("app.css",)
+                    )
+                    reply = await probe(application, Probe(target=css))
+                    exact_asset(reply, css, "GET")
+                    assert (await reads.exchange(application, "/healthz")).status == 200
+                    assert task in runtime._static_operations
+                    assert not task.done()
+                    release.set()
+                    exact_asset(await task, "/", "GET")
+                assert not runtime._static_operations
+                assert runtime._http is not None
+                assert not runtime._http._static_tasks
+                assert (value.observation(), descriptors()) == (before, fds)
+            finally:
+                release.set()
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+                await runtime.close()
+
+    asyncio.run(run())
+
+
 def test_cancelled_actual_static_send_releases_the_same_owned_http_operation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -338,14 +382,17 @@ def test_original_runtime_owns_static_body_wait_and_joins_it_before_actual_custo
 
             async def receive() -> Message:
                 observations.append(
-                    (runtime._operation is asyncio.current_task(), value.custody._closed)
+                    (asyncio.current_task() in runtime._static_operations, value.custody._closed)
                 )
                 entered.set()
                 try:
                     await release.wait()
                 finally:
                     observations.append(
-                        (runtime._operation is asyncio.current_task(), value.custody._closed)
+                        (
+                            asyncio.current_task() in runtime._static_operations,
+                            value.custody._closed,
+                        )
                     )
                 return {"type": "http.request", "body": b"", "more_body": False}
 
@@ -363,6 +410,7 @@ def test_original_runtime_owns_static_body_wait_and_joins_it_before_actual_custo
                     runtime._pair is not None and runtime._pair._closed,
                     value.custody._closed,
                     runtime._cleanup is not None and runtime._cleanup.done(),
+                    not runtime._static_operations,
                 )
             finally:
                 release.set()
@@ -372,7 +420,7 @@ def test_original_runtime_owns_static_body_wait_and_joins_it_before_actual_custo
             assert observations == [(True, False), (True, False)]
             assert len(result) == 1
             assert isinstance(result[0], asyncio.CancelledError)
-            assert observed == (True, None, True, True, True, True, True)
+            assert observed == (True, None, True, True, True, True, True, True)
         assert descriptors() == before
 
     asyncio.run(run())

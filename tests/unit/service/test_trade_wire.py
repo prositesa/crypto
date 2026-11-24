@@ -291,6 +291,28 @@ def test_trade_page_scope_and_capacity_unknowns_remain_explicit() -> None:
     assert result.recent_trades == ()
 
 
+def test_only_correlated_explicit_listing_change_is_restartable() -> None:
+    changed = wire.encode_reply(
+        wire.ErrorReply(v=1, request_id="u", verb="error", code="PAGE_REVISION_CHANGED")
+    )
+    with pytest.raises(wire.TradePageChangedError):
+        wire.trade_universe_state(changed, "u", after="BTCUSDT", revision=7)
+    for request_id, code in (
+        ("other", "PAGE_REVISION_CHANGED"),
+        ("u", "UNAVAILABLE"),
+        ("u", "LIMIT"),
+        ("u", "BAD_REQUEST"),
+    ):
+        frame = wire.encode_reply(
+            wire.ErrorReply.model_validate(
+                {"v": 1, "request_id": request_id, "verb": "error", "code": code}, strict=True
+            )
+        )
+        with pytest.raises(wire.WireError) as caught:
+            wire.trade_universe_state(frame, "u", after="BTCUSDT", revision=7)
+        assert not isinstance(caught.value, wire.TradePageChangedError)
+
+
 @pytest.mark.parametrize("kind", [td.TradeDisplayKind.TICKER24H, td.TradeDisplayKind.UNAVAILABLE])
 def test_actual_source_unavailability_clear_has_no_fabricated_market_row(
     kind: td.TradeDisplayKind,

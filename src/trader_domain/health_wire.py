@@ -61,6 +61,10 @@ class WireError(ValueError):
     """A fixed protocol refusal, never an exception or arbitrary peer text."""
 
 
+class TradePageChangedError(WireError):
+    """The actual listing changed while its ordered pages were being read."""
+
+
 class _Wire(BaseModel):
     model_config = ConfigDict(
         frozen=True, strict=True, extra="forbid", revalidate_instances="always", allow_inf_nan=False
@@ -269,7 +273,7 @@ class ErrorReply(_Wire):
     v: Literal[1]
     request_id: _RequestId | None
     verb: Literal["error"]
-    code: Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT"]
+    code: Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT", "PAGE_REVISION_CHANGED"]
 
 
 _TRADE_SYMBOL: Final = TypeAdapter(SymbolName)
@@ -655,6 +659,12 @@ def trade_universe_state(
     limit: int = MAX_SYMBOLS,
 ) -> td.TradeUniversePage:
     value = decode_reply(frame)
+    if (
+        isinstance(value, ErrorReply)
+        and value.request_id == request_id
+        and value.code == "PAGE_REVISION_CHANGED"
+    ):
+        raise TradePageChangedError("trade listing revision changed")
     if not isinstance(value, TradeUniverseReply) or value.request_id != request_id:
         raise WireError("invalid trade universe reply")
     page = value.page

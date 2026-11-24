@@ -51,6 +51,10 @@ class PortalCoreRefusedError(ValueError):
         super().__init__("PORTAL_CORE_READ_REFUSED")
 
 
+class PortalPageChangedError(PortalCoreRefusedError):
+    """A correlated response confirms an actual listing-revision change."""
+
+
 def _require(*, condition: bool) -> None:
     if not condition:
         raise PortalCoreRefusedError
@@ -452,6 +456,8 @@ class PortalCoreClient:
                 revision=revision,
                 limit=limit,
             )
+        except hw.TradePageChangedError:
+            raise PortalPageChangedError from None
         except (ValueError, TypeError):
             raise PortalCoreRefusedError from None
 

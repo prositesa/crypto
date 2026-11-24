@@ -20,7 +20,7 @@ from urllib.parse import parse_qsl
 from fastapi import FastAPI
 
 from trader_dash.assets import PortalAsset, PortalAssets, PortalAssetsHeldError
-from trader_dash.core import PortalCoreClient, PortalCoreRefusedError
+from trader_dash.core import PortalCoreClient, PortalCoreRefusedError, PortalPageChangedError
 from trader_dash.devices import CustodyHeldError, DeviceCustody, open_portal_devices
 from trader_dash.http_market_stream import PATH as STREAM_PATH
 from trader_dash.http_market_stream import HTTPMarketStream, StreamHeldError, stream_query
@@ -35,6 +35,7 @@ from trader_dash.security import (
     RefusalCode,
 )
 from trader_domain import brain_adminwire as aw
+from trader_domain import health_wire as hw
 from trader_domain import portal_security as policy
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import MAX_INT64, SHA256_PATTERN
@@ -53,14 +54,17 @@ _BODY_TIMEOUT_S: Final = 5
 _STATIC_ROUTES: Final = frozenset(
     {
         "/",
-        "/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css",
-        "/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js",
+        "/static/app.b7885fc2d831f1b9bd67822b9e3c6b57f26ba59424461d62cb96ed765d162d86.css",
+        "/static/app.2de22222f19ebd87768b085ce6d86668d52fd85f838c23ae82ac4582c4d71fa1.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json",
+        "/static/PROVENANCE.527d9b97ecef5c1a201aa300788e3e473cab114ebdf9f8929382a3b5bd8f8133.json",
     }
 )
 _STATIC_OK: Final = 200
+_MARKET_READ_ROUTES: Final = frozenset({"/api/v1/market/symbols", "/api/v1/market/snapshot"})
+MAX_STREAMS: Final = 4
+_MAX_STATIC_REQUESTS: Final = 8
 _INTEGER_CHARS: Final = len(str(MAX_INT64))
 _SETTINGS_SHA: Final = re.compile(SHA256_PATTERN)
 _HEADER_TOKEN: Final = policy._TOKEN  # noqa: SLF001 -- Shared external HTTP header grammar.
@@ -193,6 +197,40 @@ def _query(value: _Input) -> PortalRead:
     return PortalRead.model_validate(fields, strict=True)
 
 
+def _trade_query(value: _Input) -> hw.TradeUniverseRequest | hw.TradeDetailRequest:
+    if len(value.query) > _QUERY_BYTES:
+        raise ValueError("PORTAL_QUERY_LIMIT")
+    allowed = (
+        {"after", "revision", "limit"} if value.path == "/api/v1/market/symbols" else {"symbol"}
+    )
+    fields: dict[str, object] = {}
+    for key, text in parse_qsl(
+        value.query.decode("ascii"),
+        keep_blank_values=True,
+        strict_parsing=True,
+        encoding="utf-8",
+        errors="strict",
+        max_num_fields=3,
+    ):
+        if key not in allowed or key in fields:
+            raise ValueError("PORTAL_QUERY_FIELDS")
+        if key in {"revision", "limit"}:
+            if not text or not text.isascii() or not text.isdecimal() or len(text) > _INTEGER_CHARS:
+                raise ValueError("PORTAL_QUERY_INTEGER")
+            fields[key] = int(text)
+        else:
+            fields[key] = text
+    if value.path == "/api/v1/market/symbols":
+        return hw.TradeUniverseRequest.model_validate(
+            {"v": 1, "request_id": "http", "verb": "trade.universe", **fields},
+            strict=True,
+        )
+    return hw.TradeDetailRequest.model_validate(
+        {"v": 1, "request_id": "http", "verb": "trade.detail", **fields},
+        strict=True,
+    )
+
+
 @dataclass(frozen=True)
 class _Reply:
     body: bytes = field(repr=False)
@@ -208,8 +246,9 @@ class _HTTP:
         self._client = self._original_client = client
         self._assets = PortalAssets()
         self._closed = self._busy = False
-        self._stream_owner: HTTPMarketStream | None = None
-        self._stream_task: asyncio.Task[object] | None = None
+        self._stream_owners: dict[asyncio.Task[object], HTTPMarketStream] = {}
+        self._stream_tasks: set[asyncio.Task[object]] = set()
+        self._static_tasks: set[asyncio.Task[object]] = set()
         self._check()
 
     def _check(self) -> None:
@@ -218,7 +257,6 @@ class _HTTP:
             and not self._closed
             and self._security is self._original_security
             and self._client is self._original_client
-            and type(self._assets) is PortalAssets
         )
         self._security._check()  # noqa: SLF001 -- Same actual custody owner, no callback authentication.
 
@@ -259,7 +297,43 @@ class _HTTP:
         reply = self._security.initial_pair(value.facts, value.path, body)
         return _Reply(canonical_bytes({"csrf": reply.csrf}), pair=reply)
 
+    async def _trade_get(self, value: _Input, receive: Receive) -> _Reply:
+        with self._security.paired_read(value.facts, value.cookie):
+            if (
+                value.headers.get("content-length", "0") != "0"
+                or "transfer-encoding" in value.headers
+            ):
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            await _body(receive, 0)
+            query = _trade_query(value)
+            self._check()
+            if isinstance(query, hw.TradeUniverseRequest):
+                try:
+                    page = await self._client.trade_universe(
+                        after=query.after, revision=query.revision, limit=query.limit
+                    )
+                except PortalPageChangedError:
+                    self._check()
+                    return _Reply(canonical_bytes({"code": "MARKET_PAGE_CHANGED"}), status=409)
+                reply: hw.TradeUniverseReply | hw.TradeDetailReply = hw.TradeUniverseReply(
+                    v=1,
+                    request_id="http",
+                    verb="trade.universe",
+                    page=page,
+                )
+            else:
+                detail = await self._client.trade_detail(query.symbol)
+                reply = hw.TradeDetailReply(
+                    v=1, request_id="http", verb="trade.detail", symbol=query.symbol, detail=detail
+                )
+            self._check()
+            body = canonical_bytes(reply.model_dump(mode="python"))
+            _held(condition=0 < len(body) <= hw.MAX_FRAME_BYTES)
+            return _Reply(body)
+
     async def _request(self, value: _Input, receive: Receive) -> _Reply:
+        if value.path in _MARKET_READ_ROUTES:
+            return await self._trade_get(value, receive)
         if value.path == "/healthz":
             return await self._health(value, receive)
         if value.path == PAIR_PATH:
@@ -479,26 +553,35 @@ class _HTTP:
             symbols = stream_query(value.query)
             await _body(receive, 0)
         self._check()
-        owner = self._stream_owner = HTTPMarketStream(
+        task = asyncio.current_task()
+        _held(condition=task is not None and task in self._stream_tasks)
+        owner = HTTPMarketStream(
             self._security,
             self._client,
             value.facts,
             value.cookie,
             self._check,
+            details=True,
         )
+        self._stream_owners[cast("asyncio.Task[object]", task)] = owner
         try:
             await owner.run(symbols, receive, send)
         finally:
             if owner.retired():
-                self._stream_owner = None
+                self._stream_owners.pop(cast("asyncio.Task[object]", task))
 
     async def close_stream(self) -> None:
-        owner = self._stream_owner
-        if owner is not None:
-            await owner.close()
+        owners = tuple(self._stream_owners.items())
+        results = await asyncio.gather(
+            *(owner.close() for _, owner in owners), return_exceptions=True
+        )
+        for task, owner in owners:
             if owner.retired():
-                self._stream_owner = None
-                self._stream_task = None
+                self._stream_owners.pop(task, None)
+                self._stream_tasks.discard(task)
+        for result in results:
+            if isinstance(result, BaseException):
+                raise result
 
     def _admit(self, scope: Scope) -> _Input:
         value = _Input.of(scope)
@@ -524,11 +607,13 @@ class _HTTP:
         else:
             with self._security.paired_read(value.facts, value.cookie):
                 pass
-        if (
-            (self._stream_task is not None or self._stream_owner is not None)
-            if value.path == STREAM_PATH
-            else self._busy
-        ):
+        if value.path == STREAM_PATH:
+            occupied = len(self._stream_tasks) >= MAX_STREAMS
+        elif value.path in _STATIC_ROUTES:
+            occupied = len(self._static_tasks) >= _MAX_STATIC_REQUESTS
+        else:
+            occupied = self._busy
+        if occupied:
             self._refuse(AdmissionReason.OWNER_HELD)
         return value
 
@@ -560,8 +645,14 @@ class _HTTP:
 
     def _acquire(self, value: _Input) -> bool:
         if value.path == STREAM_PATH:
-            self._stream_task = asyncio.current_task()
-            _held(condition=self._stream_task is not None)
+            task = asyncio.current_task()
+            _held(condition=task is not None)
+            self._stream_tasks.add(cast("asyncio.Task[object]", task))
+            return False
+        if value.path in _STATIC_ROUTES:
+            task = asyncio.current_task()
+            _held(condition=task is not None)
+            self._static_tasks.add(cast("asyncio.Task[object]", task))
             return False
         self._busy = True
         return True
@@ -569,8 +660,11 @@ class _HTTP:
     def _release(self, *, scalar: bool) -> None:
         if scalar:
             self._busy = False
-        if self._stream_task is asyncio.current_task() and self._stream_owner is None:
-            self._stream_task = None
+        task = asyncio.current_task()
+        if task is not None:
+            self._static_tasks.discard(task)
+            if task not in self._stream_owners:
+                self._stream_tasks.discard(task)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -738,7 +832,8 @@ class _Runtime:
         self._original_http: _HTTP | None = None
         self._original_owned: _Owned | None = None
         self._operation: asyncio.Task[object] | None = None
-        self._stream_operation: asyncio.Task[object] | None = None
+        self._stream_operations: set[asyncio.Task[object]] = set()
+        self._static_operations: set[asyncio.Task[object]] = set()
         self._observer: asyncio.Task[None] | None = None
         self._closing = False
         self._failure: BaseException | None = None
@@ -765,8 +860,14 @@ class _Runtime:
             raise PortalHTTPHeldError
         owned = self._binding()
         _HTTP._admit(owned.http, scope)  # noqa: SLF001 -- Concrete same-service resource and request owner.
-        operation = self._stream_operation if scope.get("path") == STREAM_PATH else self._operation
-        if operation is not None:
+        path = scope.get("path")
+        if path == STREAM_PATH:
+            occupied = len(self._stream_operations) >= MAX_STREAMS
+        elif path in _STATIC_ROUTES:
+            occupied = len(self._static_operations) >= _MAX_STATIC_REQUESTS
+        else:
+            occupied = self._operation is not None
+        if occupied:
             owned.security._refuse(AdmissionReason.OWNER_HELD)  # noqa: SLF001 -- Concrete same-service resource and request owner.
             raise PortalHTTPHeldError
         return owned
@@ -790,15 +891,18 @@ class _Runtime:
 
     def _publish(self, scope: Scope, task: asyncio.Task[object]) -> None:
         if scope.get("path") == STREAM_PATH:
-            self._stream_operation = task
+            self._stream_operations.add(task)
+        elif scope.get("path") in _STATIC_ROUTES:
+            self._static_operations.add(task)
         else:
             self._operation = task
 
     def _unpublish(self, task: asyncio.Task[object] | None) -> None:
         if task is not None and self._operation is task:
             self._operation = None
-        if task is not None and self._stream_operation is task:
-            self._stream_operation = None
+        if task is not None:
+            self._stream_operations.discard(task)
+            self._static_operations.discard(task)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         started = False
@@ -864,7 +968,7 @@ class _Runtime:
     async def _retire_request(self) -> bool:
         operations = tuple(
             operation
-            for operation in (self._operation, self._stream_operation)
+            for operation in (self._operation, *self._stream_operations, *self._static_operations)
             if operation is not None
         )
         if asyncio.current_task() in operations:
@@ -919,7 +1023,11 @@ class _Runtime:
 
     async def close(self) -> None:
         self._closing = True
-        if asyncio.current_task() in (self._operation, self._stream_operation):
+        if asyncio.current_task() in (
+            self._operation,
+            *self._stream_operations,
+            *self._static_operations,
+        ):
             raise PortalHTTPHeldError
         if self._cleanup is None:
             self._cleanup = asyncio.create_task(self._finish())

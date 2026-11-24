@@ -45,6 +45,8 @@
 
 - **P6-PORTAL TLS6874 DIAG TERMINAL:** actual Linux x86 direct graph GREEN40 (34.04s pytest, runner36.1s), original verified TLS pairing/private read/wrong Host/plaintext refusal, genuine Hub/Core AF_UNIX paired stream idle+blocked-send revoke, health coexistence, disconnect/native cleanup and existing Runtime controls. Byte archivec48686cbc4e83e381756405e214e8160f2c6805d74dc3a931ed330922ca84314 and owned frozen removal verified, canonical p6-portal-default-01a20b61/DIAG-P6-PORTAL-TLS6874-B-terminal.json. Ordinary test UID leaves remain DATA, no1002/1003/default supervisor/native acceptance. Docker slot RELEASED to Root decoder measurement; no further job launched. Whole graph pending shared-tripwire transfer, genuine Trade24h producer/wire/UI, new integrated review and qualification.
 
+- **P6-PORTAL BOOTSTRAP CONTRACT DELTA:** source inspection of actual BootstrapConfig._socket_context permits a canonical descendant socket below run_dir, not only its direct child. Listener subset now follows that existing contract while retaining absolute/core.sock/no-parent-traversal/sun_path bounds and actual Core FD/peer checks. Changed server test covers nested selected endpoint, foreign-root refusal and paired valid-cookie X-Forwarded-For client spoof denial/restoration. Ruff/format+strictMypy2 GREEN; this changed server-input result is UNRUN, prior6874 GREEN40 remains preserved only for unchanged inputs. No new Docker dispatched.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

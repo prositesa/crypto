@@ -196,7 +196,11 @@ def read_settings(path: Path) -> ServerSettings:
     selected = ipc.get("socket_path")
     _require(condition=selected is None or type(selected) is str)
     core_path = root / "core.sock" if selected is None else Path(str(selected))
-    _require(condition=core_path.parent == root and len(os.fsencode(core_path)) < _SUN_PATH_BYTES)
+    _require(
+        condition=core_path != root
+        and core_path.is_relative_to(root)
+        and len(os.fsencode(core_path)) < _SUN_PATH_BYTES
+    )
     settings = ServerSettings(host, port, core_path)
     # Match the real kernel ephemeral-port exclusion of the existing Core bootstrap reader.
     low, high = map(

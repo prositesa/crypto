@@ -77,6 +77,22 @@ async def request(
         await writer.wait_closed()
 
 
+async def _forwarded_refusal(
+    value: reads.HTTPData, port: int, context: ssl.SSLContext, cookie: str
+) -> None:
+    value.security._policy = PortalRequestPolicy(f"127.0.0.1:{port}", ("192.168.0.100",))
+    status, _, _ = await request(
+        port,
+        context,
+        reads.PATH,
+        headers={"Cookie": cookie, "X-Forwarded-For": "192.168.0.100"},
+    )
+    assert status == 403
+    value.security._policy = PortalRequestPolicy(f"127.0.0.1:{port}", ("127.0.0.1",))
+    status, _, _ = await request(port, context, reads.PATH, headers={"Cookie": cookie})
+    assert status == 200
+
+
 def test_real_verified_tls_pairing_private_read_host_and_plaintext_boundaries(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -136,6 +152,7 @@ def test_real_verified_tls_pairing_private_read_host_and_plaintext_boundaries(
                     )
                     assert status == 200
                     assert json.loads(body)["provider_id"] == P.value
+                    await _forwarded_refusal(value, port, context, cookie)
                     clear_reader, clear_writer = await asyncio.open_connection("127.0.0.1", port)
                     clear_writer.write(b"GET /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
                     await clear_writer.drain()
@@ -212,6 +229,13 @@ def test_actual_public_bootstrap_selects_only_its_configured_local_endpoint(
     selected = server.read_settings(path)
     assert selected.core_path == Path("/run/trader-core/core.sock")
     assert selected.request_policy().host == "172.31.0.2:8443"
+    nested = path.read_text(encoding="utf-8") + 'socket_path="/run/trader-core/child/core.sock"\n'
+    path.write_text(nested, encoding="utf-8")
+    assert server.read_settings(path).core_path == Path("/run/trader-core/child/core.sock")
+    path.write_text(nested.replace("/run/trader-core/child", "/run/foreign"), encoding="utf-8")
+    with pytest.raises(server.PortalServerHeldError):
+        server.read_settings(path)
+    path.write_text(nested, encoding="utf-8")
     path.write_text(
         path.read_text(encoding="utf-8").replace("172.31.0.2", "0.0.0.0"), encoding="utf-8"
     )

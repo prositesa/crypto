@@ -37,3 +37,7 @@ OMB-P6-01 identified a concrete missing regression row: a rejected rate-limit ev
 ## Remaining train and production work
 
 The saved portal/version/tooling carriers and PRs remain preserved. Continue simplification, integrate exact dependencies and fix measured failures before the full qualifying train. P5/data source leases remain with Root01a20925; the actual P5 acceptance path and integration of the canary verdict into its health owner are dependencies, not waived requirements. Production canary/brain provisioning, current source image/UID/Root/SafeBox acceptance, HTTPS/SSE/browser/default composition, mutations, whole Linux/native gates, verified merges/release/deploy and shared memory/sync remain unfinished. Provider sign-ins, account/credential acts, RouterOS and LIVE remain user-only when their actual step is ready.
+
+## Portal and device simplification
+
+The portal projection and device custody slices remove in-process Code/globals/descriptor/callable authentication and their donor-only tests. Direct production consumers preserve real private read consistency and native time/entropy selection, Linux UID/peer/file/FD/lock/durability, cookie/hash-CSRF/revocation, task/deadline and external request validation. Exact inventories are `.cache/integration/p6-portalview-simplify-01a20b61/retired-tests.json` and `.cache/integration/p6-devices-simplify-01a20b61/retired-tests.json`. Full current affected qualification, mutation and review are pending; no source-only receipt grants phase acceptance.

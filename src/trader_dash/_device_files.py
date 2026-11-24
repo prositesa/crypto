@@ -12,7 +12,6 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Self
 
-from trader_dash._device_sources import _Sources
 from trader_dash._device_state import (
     _STATE_BYTES,
     _decode,
@@ -178,7 +177,6 @@ class _DeviceFiles:
         _require(condition=self._uids == (self._uid,) * 3 and self._gids == (self._gid,) * 3)
         _require(condition=type(policy) is DevicePolicy)
         self._policy = _policy(asdict(policy))
-        self._sources = _Sources.capture(clock, random_bytes)
         self._clock, self._random_bytes = clock, random_bytes
         self._last_ms: int | None = None
         self._mutex = threading.Lock()
@@ -216,7 +214,6 @@ class _DeviceFiles:
     def _current(self) -> None:
         if self._closed or self._failed:
             raise CustodyHeldError("CUSTODY_HELD_OR_CLOSED")
-        self._sources.check(self._clock, self._random_bytes)
         _require(condition=os.getresuid() == self._uids and os.getresgid() == self._gids)
         for anchor in self._anchors:
             _require(
@@ -229,16 +226,6 @@ class _DeviceFiles:
             == self._file(os.stat(_LOCK_NAME, dir_fd=self._root, follow_symlinks=False))
             == self._lock_identity
         )
-
-    def _after_source_call(self, sources: _Sources, primary: BaseException | None) -> None:
-        try:
-            _require(condition=self._sources is sources)
-            sources.check(self._clock, self._random_bytes)
-        except ValueError:
-            self._failed = True
-            if primary is None:
-                raise
-            BaseException.add_note(primary, "CUSTODY_SOURCE_POSTCHECK_HOLD")
 
     @contextmanager
     def _guard(self) -> Iterator[None]:

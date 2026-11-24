@@ -25,6 +25,8 @@
 
 - **P6-STATUSFIX-RESULT/PORTALVIEW-20261124:** exact b5f7f9c1de Linux DIAG-P6-STATUSFIX-B GREEN139 including all3 prior timer failures; integrated source review0. Portal private projection code/descriptor/DATA fences removed with real coherent-read/private/resource controls retained (static GREEN; runtime pending). Existing OMB-P6-01 successful-answer precedence regression added to original parser control; no new vendor capture. Phase6 report now preserves all11 effective exits, allocated external-component evidence and remaining native/default/whole-gate/release duties. TO P5 Root01a20925: canary verdict health fold and final actual P5 dependency remain for the shared final train; this task does not edit your health/Source3 paths.
 
+- **P6-DEVICES-SLICE-20261124:** producer/consumer callable/Code/globals/descriptor authentication removed across5 actual dash files; direct time/entropy, strict value checks and real FD/path/UID/lock/fsync/peer/CSRF/revocation/task/deadline guards retained. Source/test retirement inventory and static GREEN at .cache/integration/p6-devices-simplify-01a20b61. All helper source leases now delivered; qualifying full pre-gate + tool-selected x86 affected B/A and exact integrated review next. No native job launched by this session; existing router capacity/owner rules stay.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

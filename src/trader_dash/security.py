@@ -11,13 +11,11 @@ metadata/unique headers and re-enter admission at its real consumption points.
 
 from __future__ import annotations
 
-import inspect
 import json
 from collections import deque
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import StrEnum
-from types import CodeType, FunctionType, MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, NoReturn, cast
 
 from trader_dash.devices import (
@@ -39,10 +37,6 @@ PAIR_PATH: Final = "/api/v1/devices/pair"
 CSRF_PATH: Final = "/api/v1/device/csrf"
 MAX_BODY_BYTES: Final = 1024
 _EVENT_BACKLOG: Final = 128
-_ABSENT: Final = object()
-_CUSTODY: Final = DeviceCustody
-_POLICY: Final = retained.PortalRequestPolicy
-_FACTS: Final = retained.RequestFacts
 
 
 class AdmissionReason(StrEnum):
@@ -100,86 +94,6 @@ class PrivateDeviceReply:
     headers: tuple[tuple[str, str], ...]
 
 
-@dataclass(frozen=True, slots=True)
-class _Definition:
-    owner: object = field(repr=False)
-    name: str
-    function: FunctionType = field(repr=False)
-    code: CodeType = field(repr=False)
-    namespace: dict[str, object] = field(repr=False)
-    bindings: tuple[tuple[str, object], ...] = field(repr=False)
-
-    @classmethod
-    def of(cls, owner: object, name: str) -> _Definition:
-        function: object = inspect.getattr_static(owner, name, _ABSENT)
-        if type(function) is not FunctionType:
-            raise _SourceHeldError
-        fn = function
-        namespace = fn.__globals__
-        return cls(
-            owner,
-            name,
-            fn,
-            fn.__code__,
-            namespace,
-            tuple((key, namespace.get(key, _ABSENT)) for key in fn.__code__.co_names),
-        )
-
-    def check(self) -> None:
-        if (
-            inspect.getattr_static(self.owner, self.name, _ABSENT) is not self.function
-            or self.function.__code__ is not self.code
-            or self.function.__globals__ is not self.namespace
-            or any(self.namespace.get(key, _ABSENT) is not value for key, value in self.bindings)
-        ):
-            raise _SourceHeldError
-
-
-_OPERATIONS: Final = MappingProxyType(
-    {
-        name: _Definition.of(_CUSTODY, name)
-        for name in ("lookup", "check_csrf", "pair", "rotate_csrf", "revoke", "_active")
-    }
-)
-_GRAMMAR: Final = (
-    _Definition.of(_POLICY, "__init__"),
-    _Definition.of(_POLICY, "__post_init__"),
-    _Definition.of(_FACTS, "__init__"),
-    _Definition.of(_FACTS, "__post_init__"),
-    _Definition.of(retained, "check_request"),
-    *(
-        _Definition.of(retained, name)
-        for name in (
-            "_host_with_port",
-            "_clients",
-            "_value_ok",
-            "_fields_well_formed",
-            "_method_allowed",
-            "_origin_matches",
-            "_media_type",
-            "_csrf_refusal",
-            "_write_refusal",
-            "_first_refusal",
-            "_expected_csrf",
-        )
-    ),
-    _Definition.of(retained.RequestDecision, "__init__"),
-    _Definition.of(retained.RequestDecision, "__post_init__"),
-    *(
-        _Definition.of(device_policy, name)
-        for name in (
-            "device_status",
-            "_policy",
-            "_elapsed",
-            "_natural",
-        )
-    ),
-    _Definition.of(retained, "response_headers"),
-    _Definition.of(prelude, "write_prelude"),
-    _Definition.of(prelude, "_native_write_facts"),
-    _Definition.of(device_policy, "device_cookie_from_header"),
-    _Definition.of(device_policy, "set_cookie_header"),
-)
 _EXPECTED_SOURCE: Final = (OSError, CustodyHeldError, _SourceHeldError)
 
 
@@ -215,14 +129,10 @@ class PortalSecurity:
         custody: DeviceCustody,
         policy: retained.PortalRequestPolicy = retained.DEFAULT_REQUEST_POLICY,
     ) -> None:
-        if type(custody) is not _CUSTODY or type(policy) is not retained.PortalRequestPolicy:
-            raise _SourceHeldError
-        for definition in (*_GRAMMAR, *_OPERATIONS.values()):
-            definition.check()
-        if retained.PortalRequestPolicy is not _POLICY or retained.RequestFacts is not _FACTS:
+        if type(custody) is not DeviceCustody or type(policy) is not retained.PortalRequestPolicy:
             raise _SourceHeldError
         try:
-            native_policy = _POLICY(policy.host, policy.allowed_clients)
+            native_policy = retained.PortalRequestPolicy(policy.host, policy.allowed_clients)
         except (ValueError, TypeError):
             raise _SourceHeldError from None
         self._custody = self._original_custody = custody
@@ -235,20 +145,10 @@ class PortalSecurity:
     def _check(self) -> None:
         if (
             type(self) is not PortalSecurity
-            or DeviceCustody is not _CUSTODY
-            or retained.PortalRequestPolicy is not _POLICY
-            or retained.RequestFacts is not _FACTS
             or self._custody is not self._original_custody
-            or type(self._custody) is not _CUSTODY
+            or type(self._custody) is not DeviceCustody
             or self._policy is not self._original_policy
             or (self._policy.host, self._policy.allowed_clients) != self._policy_values
-        ):
-            raise _SourceHeldError
-        for definition in (*_GRAMMAR, *_OPERATIONS.values()):
-            definition.check()
-        if any(
-            inspect.getattr_static(self._custody, name, _ABSENT) is not definition.function
-            for name, definition in _OPERATIONS.items()
         ):
             raise _SourceHeldError
 
@@ -285,25 +185,12 @@ class PortalSecurity:
         except _EXPECTED_SOURCE:
             self._refuse(AdmissionReason.OWNER_HELD)
 
-    def _call(self, name: str, *arguments: object) -> object:
-        self._check()
-        try:
-            result = _OPERATIONS[name].function(self._custody, *arguments)
-        except BaseException as primary:
-            try:
-                self._check()
-            except _EXPECTED_SOURCE:
-                BaseException.add_note(primary, "PORTAL_ADMISSION_POSTCHECK_HELD")
-            raise
-        self._check()
-        return result
-
     def _cookie(self, header: object) -> str:
         try:
             token = device_policy.device_cookie_from_header(header)
         except device_policy.DeviceCookieError:
             self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
-        if self._call("lookup", token) is None:
+        if self._custody.lookup(token) is None:
             self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
         return token
 
@@ -317,9 +204,9 @@ class PortalSecurity:
         if facts.csrf is None:
             self._refuse(retained.RequestRefusal.CSRF_MISSING)
         token = self._cookie(cookie)
-        if self._call("check_csrf", token, facts.csrf) is not True:
+        if self._custody.check_csrf(token, facts.csrf) is not True:
             self._refuse(retained.RequestRefusal.CSRF_MISMATCH)
-        if self._call("lookup", token) is None:
+        if self._custody.lookup(token) is None:
             self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
 
     @contextmanager
@@ -371,9 +258,9 @@ class PortalSecurity:
             self._refuse(retained.RequestRefusal.MALFORMED)
 
     def _private(self, token: str, csrf: str, *, include_cookie: bool) -> PrivateDeviceReply:
-        if self._call("lookup", token) is None:
+        if self._custody.lookup(token) is None:
             self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
-        if self._call("check_csrf", token, csrf) is not True:
+        if self._custody.check_csrf(token, csrf) is not True:
             self._refuse(retained.RequestRefusal.CSRF_MISMATCH)
         self._check()
         reply = PrivateDeviceReply(
@@ -382,9 +269,9 @@ class PortalSecurity:
             retained.response_headers(retained.ResponseKind.API),
         )
         self._check()
-        if self._call("lookup", token) is None:
+        if self._custody.lookup(token) is None:
             self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
-        if self._call("check_csrf", token, csrf) is not True:
+        if self._custody.check_csrf(token, csrf) is not True:
             self._refuse(retained.RequestRefusal.CSRF_MISMATCH)
         return reply
 
@@ -398,7 +285,7 @@ class PortalSecurity:
         values = self._read_body(body, frozenset({"code"}))
         try:
             # Malformed bounded code VALUES reach the original attempt counter.
-            credentials = self._call("pair", values["code"])
+            credentials = self._custody.pair(values["code"])
             if type(credentials) is not DeviceCredentials:
                 raise _SourceHeldError
             return self._private(credentials.token, credentials.csrf, include_cookie=True)
@@ -429,7 +316,7 @@ class PortalSecurity:
             # Completion checks the newly committed hash, not the replaced one.
             self._ordinary(facts, cookie, WriteMethod.POST)
             token = self._cookie(cookie)
-            csrf = self._call("rotate_csrf", token)
+            csrf = self._custody.rotate_csrf(token)
             if type(csrf) is not str:
                 self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
             self._metadata(facts, WriteMethod.POST)
@@ -448,7 +335,7 @@ class PortalSecurity:
         """Ordinary CSRF-protected effect, never reachable through initial pair or rotation."""
         with self.paired_write(facts, cookie, method):
             try:
-                changed = self._call("revoke", digest)
+                changed = self._custody.revoke(digest)
                 if type(changed) is not bool:
                     raise _SourceHeldError
             except _EXPECTED_SOURCE:

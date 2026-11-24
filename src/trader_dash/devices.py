@@ -171,14 +171,7 @@ class DeviceCustody(_DeviceFiles):
             return self
 
     def _now(self) -> int:
-        sources = self._sources
-        sources.check(self._clock, self._random_bytes)
-        try:
-            value = sources.read_clock()
-        except BaseException as error:
-            self._after_source_call(sources, error)
-            raise
-        self._after_source_call(sources, None)
+        value = self._clock.now_utc_ns()
         _require(condition=type(value) is int and value >= 0)
         now = _integer(value // NS_PER_MS)
         _require(condition=self._last_ms is None or now >= self._last_ms)
@@ -186,14 +179,7 @@ class DeviceCustody(_DeviceFiles):
         return now
 
     def _random(self, count: int) -> bytes:
-        sources = self._sources
-        sources.check(self._clock, self._random_bytes)
-        try:
-            raw = sources.read_random(count)
-        except BaseException as error:
-            self._after_source_call(sources, error)
-            raise
-        self._after_source_call(sources, None)
+        raw = self._random_bytes(count)
         _require(condition=type(raw) is bytes and len(raw) == count)
         return raw
 

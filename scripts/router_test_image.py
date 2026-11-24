@@ -399,11 +399,15 @@ def _write_layout(
     base: Base,
     new_blobs: Mapping[str, bytes],
     documents: Mapping[str, bytes],
+    *,
+    fileobj: IO[bytes] | None = None,
 ) -> None:
     """The outer tar: the base's layers (streamed, checked again), the new blobs, the documents."""
     sizes = {layer["digest"]: int(layer["size"]) for layer in base.layers}
     sizes.update({digest: len(data) for digest, data in new_blobs.items()})
-    with tarfile.open(out, mode="w", format=tarfile.USTAR_FORMAT) as tout:
+    with tarfile.open(
+        out if fileobj is None else None, fileobj=fileobj, mode="w", format=tarfile.USTAR_FORMAT
+    ) as tout:
         tout.addfile(_directory_member("blobs"))
         tout.addfile(_directory_member(BLOB_DIRECTORY))
         for digest in sorted(sizes, key=digest_hex):

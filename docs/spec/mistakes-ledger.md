@@ -359,7 +359,6 @@ The 87f preparation correctly rebound invocation/source/qualification guards but
 
 Claude pre-generated .cache/claude-85437152/lanes-20261112/HANDOVER_TO_CODEX.md at 21:11 UTC for its coming 98% handover (HANDOVER-AT-98-20261112), with a header saying Claude had already stopped every workflow, Docker leg and background job. Root read it at 21:24 UTC and claimed the PRIMARY receiver leases while Claude was still working (weekly usage about 66%) and its focused legs PRE-prim-1b8-A/B were still running. Cost: a false ownership signal and a takeover claim built on it. Fix 2026-11-12 21:29 UTC: the generator (_wf/claude-85437152/lanes-20261112/handover_detail.py) writes 'PREPARED, NOT EXECUTED ... until Claude posts HANDOVER EXECUTED in docs/HANDOFF.md' unless it is run with --executed at the actual stop, and Claude corrected HANDOFF at once. Rule: a file prepared ahead of an event states only what is true when it is written; a future stop, handover or result is written as planned, never as done (the same class as the estimated HANDOFF times of 2026-11-12).
 
-
 ### 2026-11-12 21:33 UTC: Root coordination timestamp and premature takeover correction
 
 Root used the prepared handover header as an executed transfer and wrote estimated future times in two integration notes. Claude corrected the header at21:29. The dependency merges remain preserved at1fd953ff5 and4744c446b; measured Git UTCs are21:22:46 and21:25:16. Root withdrew the claim, froze shared physical edits/pushes, preserved the only uncommitted reviewed Source shim db7a9413, and canceled pending native hardening dispatch before execution when Claude reported H had started. No native duplicate occurred. AGENTS now requires measured times, explicit execution markers and a fresh coordination check before reserved dispatch. A first documentation edit stopped on the stale section4 anchor before staging; actual section5 was read and corrected, preserving the already-written HANDOFF correction. Source/phase qualification remains OPEN.
@@ -382,13 +381,11 @@ Root used the prepared handover header as an executed transfer and wrote estimat
 
 2026-11-13 actual23c diagnostic RED2/PASS1/CLEAN result0e0cfa0c: first-error harness passed and remains reusable. GenuineStale then failed because two instance-method negative donors used monkeypatch.setattr; pytest reads inherited bound methods and undo leaves them as own attributes, so the correct original shadow guard rejected the restored Work. Exact test-only b600hunk uses original ownmapping setitem/undo deletion and checks original absence; classdonor/payload/refusal/call0/healthy assertions and other functions unchanged. Candidate2439 Mypy1/Ruff/formatPASS, independent source4bb9 CLOSED1/OPEN0; current correctedruntime UNRUN, no guard waiver. Original receiver this run failed EARLIER at collection: original PaperFundingUnavailable _forecast530 current-pair conjunction; StaleLINE rowsEMPTY is not evidence against priorWriterRED. Root adds only fixed booleans from immutable locals of original forecast Code traceback, no new Clock/source/cache read or exceptionargs; source advisory8f916 confirms all12 clauses/3s bounds. CurrenttestunionA483 staticPASS; new unionPG then failed2-only next. All old failures preserved. Also corrected Root Windows text writer to explicit UTF8/LF after measuring CRLF in tracked HANDOFF despite gitattributesLF and P6 marker refusal; rawtracked originals saved under tracked-text-lf-repair-v1 before correction, no conversation/credential archival.
 
-
 ### 2026-11-17 Phase8: self-derived controls and isolated CLI entrypoint
 
 The preserved Grok candidate reviews found equivalent controls: expected names/envelopes and size boundaries were derived from the same subject. Retained fixes7ec958f3b/577a8a51f/c19b95bf2 plus b5c765bd pin independent literals and add biting GNU/gzip/boundary controls. Root initially proposed an AST guard that missed aliases/collection suppressors; independent reviews retained every counterexample and exact prior candidate. Final helper16650d2e and integrationfe38a841 pass62 static selfchecks and independent reviewf48a9713; adopted into the existing shared pre-gate with before/after source pin. All original checks remain. Evidence: .cache/phase8-kimi-assignment-20261106/continuation-20261117/guard/. Runtime of new product controls remains unrun; static success is not phase acceptance.
 
 The original native offline buildP8-ACTUAL-BUNDLES-A682 failed before inputs at ModuleNotFoundError scripts: imported main tests did not exercise the isolated CLI. Sourceef7f038250 adds own-file import root and a real bounded isolated-process success/refusal control. Original failure and clean source/driver receipt remain in actual-build/FIRST_FAILURE.json; no output was built. The workflow rule now requires the real isolated entrypoint on Linux alongside in-process API tests; no Windows product run.
-
 
 ### 2026-11-17 Phase8 static input-selection false positive
 
@@ -587,6 +584,38 @@ SIMPLIFY-SELF-TAMPER-FENCES-20261119 and the sentence-level supersede table appl
 | 2026-11-09 | Codex/Root | Retained source was fenced only at construction, not each time a fact was read | Not quantified | Fence only in the constructor | AGENTS "Recheck the retained source" rule | 6be3b59b2 |
 | 2026-11-09 | Codex/Root | After a handler was invalidated, an old contract print could still be published, and field tampering was not refused | Not quantified | The full begin and complete transition was not checked | AGENTS native DATA invalidation rule | 9121a3285 |
 
+### Production recorder and history services did not restart with the container (2026-11-23)
+
+The deployed pinned trader-vps0.1.2 entrypoint started only sshd; a container restart left the recorder and history mirrors stopped until a manual start. Claude measured the absence of a start hook and the month-long collection gap; the user assigned permanent container autostart to Codex. The original463-line entrypoint was read from the verified eight-layer OCI image, SHA256c1815f73b675632776d717acc49def1beb8b5741077ed2ad005189a3d52d8df9. The repository entrypoint already contains unrelated later supervisor code and cannot replace that production baseline wholesale.
+
+The source repair derives only the entrypoint file from pinned0.1.2 and inserts both existing startup scripts after SSH starts. The existing setpriv/as_trader drop happens before any writable script or log path is accessed. Root must not redirect to trader-writable boot.log before dropping privileges: a symlink could otherwise make root open another path. Each script starts independently so one failure or wait does not block its sibling or SSH/shutdown. Image/account/mount/SSH configuration and original stop code stay unchanged. OCI/data and real Linux shell tests are prepared; no runtime/native/release acceptance is claimed until those checks run. The user retains the RouterOS production swap.
+
+### Autostart image output had a real publication race (Root/source review,2026-11-23)
+
+Independent source review of f0d2fa8b1e found that exists()+a fixed .partial+replace(out) lets two builders share/truncate the same file and overwrite a final artifact created after the check. A dangling partial symlink also passed exists(). Repair: lexists preserves prior regular/link paths; each build exclusively creates its own temporary file, the shared verified OCI writer writes through that still-open handle, fsync finishes before atomic create-if-absent publication, and cleanup closes then removes only that owned temporary file. Real dangling-link, late-output, synchronized two-builder and serialization-failure controls cover this class. The final filename is never overwritten by this builder.
+
+Official pre-gate preparation also exposed a host-tool environment fault: Ruff and mypy could not create .cache under the app worktree; mypy reported an internal error whose traceback was SqliteMetadataStore/makedirs WinError5. The shared pre-gate now runs no-cache Ruff and a unique fresh canonical mypy cache, with full failure traceback and checked owned cleanup; no check/scope is skipped. Running the same source through the working cache exposed actual fixture/type errors before any Linux run. Root initially read the inherited P5 run_bounded contract instead of this branch's contract; this branch requires cwd/env/timeout_s. Read the function on the actual target tree, including keyword-only arguments and overloads. Its existing static type guard caught the mismatch; all three files now pass strict mypy. Runtime remains unqualified until official Linux legs.
+
+### Historical coordination repeatedly consumed current reading scope (Root,2026-11-23)
+
+SPEEDUP13 explicitly authorizes a12-rule core and current short HANDOFF, with area lessons on demand. AGENTS was45284 bytes and the current board retained historical stopped-owner claims beside newer ownership, including a completed native run still labelled active. The original rules are now byte-identical in docs/spec/agent-working-rules.md, and the complete former HANDOFF is appended verbatim to the existing history archive with its source commit. Current state names only actual open work and evidence; no user decision, real guard, phase exit or external-component obligation is removed. Byte equality, archive suffix equality and recorded SHA256/size proof prevent silent loss during the move.
+
+### AUTOSTART production configuration observation (Root,2026-11-24)
+
+A broad RouterOS container detail request also emitted env-current; existing lesson432 already forbids that observation shape. The production kit now uses only named getters, no-detail state census and explicit user-observed S transitions, with no unsupported status getter. User-only env/mount lists are copied by reference without printing values. Actual independent mountinfo and named executable hashes proved the six CLIs remain on the shared home and required system executables match the image. Preserve old root/layers rather than claiming a complete writable-root equality from that bounded measurement. No credentials are read or stored in evidence.
+
+### Phase6 dependent Git commands continued after a native failure (Root,2026-11-24)
+
+A schema-ledger whitespace check and a separate page-result metadata writer returned nonzero, but PowerShell continued to later Git commands. Original failure outputs and ordinary corrective commits remain preserved; no readiness is inferred. The existing fail-fast lesson already prohibited this class. Canonical _wf/codex-01a20b61/checked_commit.py now checks every dependent Git subprocess, restricts explicit staged ownership and requires same-commit HANDOFF for source changes. Its workflow-only self-test injected failures at unstaged diff, staged diff and commit: all3 barriers GREEN, with no dependent commit/push after validation failure and no push after commit failure. Guard SHA2563f2ab4e7b61448892100469a4721b328758a77caa2642fafcfda38588a24582c. It imports no product code and is not Windows product-test credit. Current source/evidence acceptance limits remain in HANDOFF.
+
+### Fresh frozen checkout lacks ignored input parents (Root,2026-11-24)
+
+The read-only public seed transport diagnostic created its detached clean checkout, then failed before any product run because .cache/seed-transport-inputs.mkdir() assumed the ignored .cache parent existed. Original preparation failure is preserved under .cache/integration/diagnostics/DIAG-PUBLIC-SEED-TRANSPORT-db4-preparation-failure. The helper now explicitly creates input parents; the unrun clean checkout was removed through shared qualify.cleanup before preparing the new diagnostic. Preparation failure supplies no qualification credit.
+
+### A selected detail feed hid changes to the complete Trade universe (Root/P6,2026-11-24)
+
+Independent source review of CACHE Core Trade r2 (server7462879a, review6524af7f) traced actual Hub symbol-scoped UNIVERSE publication to selected-only subscription and the Portal's UNIVERSE-triggered reload. A change to unselected ETH while BTC was selected therefore could not refresh the complete listing without unrelated loss. CACHE r3 f50194f2 moves UNIVERSE onto the same all-symbol second feed beside DISPLAY and excludes it from the selected feed to avoid duplicates; no third queue or wider selected TOP/MARK/VERDICT scope. Strict Mypy2/Ruff/format are GREEN and the same integrated review closes the source finding (e2652be9). Actual causal runtime remains UNRUN pending P5 source release/adoption; planned oracle changes unselected ETH with no loss and requires one correlated notification, with unrelated ETH TOP still filtered. Lesson: a complete-list invalidation is scoped to the complete list, independently of detail selection; preserve resource limits and test the unselected-change path. This cache/source finding is not a passing runtime receipt.
+
 ### PRIMARY PAPER source findings (formal record correction)
 
 The entries below were added in a docs-only successor to source 9f8af898f51acc1bdbb8d0ff0765d6b813e4a5a1. That source commit contained prevention notes in dev-error-protection.md but did not contain this formal ledger. These are source-preflight findings, not measured native failures; all 12 repaired-scope cases remain UNRUN.
@@ -771,7 +800,6 @@ A second concrete read edge: Hub.wait_until_ready checks presence/proofs, not MD
 
 Historical preparation failures are preserved in default-consumer-v1: absent old-HF anchor stopped the initial claim write, several new helper typing/style defects were corrected without rule changes, and a260-character evidence path stopped the proof before commit (shortHUB.json used). Service0012/6905 original34 distinct development passes and genuine Funding-negative RED remain separate. All new default consumer controls are UNRUN at this source checkpoint; no PG/native/default trading/whole-phase acceptance follows from static source. Prevention: qualify concrete default call sites and genuine owner lifetimes, then test exact cold donation, physical pending/cancel, full universe and actual initializer boundaries under unchanged original budgets.
 
-
 ### 2026-11-10: first-consumer capture did not prove the defining Hub/Universe origin
 
 - Actual SOURCE findings: Service9 `17d977` adopted current Session require/completion before first Service import; Session likewise adopted current Universe exports. Same integrated OPEN1 `4fa64baf` is retained. A Store-issued replacement proposal was stopped before edits because AR-D-08-MD forbids marketdata-to-Store dependencies; this was not an architecture waiver.
@@ -779,7 +807,6 @@ Historical preparation failures are preserved in default-consumer-v1: absent old
 - Repair: Root lawful lease `19b571a8d` places exactly TWO fixed defining origins in existing marketdata.__init__, stdlib only. Universe and Hub declare their own completed definitions once; downstream consumers validate fixed original operation/helper Code/globals/closure/defaults BEFORE invoking origin checks. StoreRuntime and its fourth Service bridge remain unchanged. Bootstrap checks module identity before fields; only the accidental cold early import is removed.
 - Prevention: first-import snapshots are not defining-origin proof. Follow the actual permitted dependency direction; stop an illegal proposed repair rather than disguising a backedge. Cold controls must assert absence before the subject import and cover BOTH alias and in-place Code donation at each earlier edge. Preserve actual live-object getter ordering and all original read/currentness checks.
 - Evidence/status: prior `5f6a9b4db`/WIP3, original OPEN1 and prep REDs retained; new before-downstream cold donor0/restoration, module-descriptor, and once-only declaration controls are SOURCE authored, ALL UNRUN pending Root dispatch. No PAPER readiness, money authority, or phase acceptance follows from metadata/static checks.
-
 
 ### 2026-11-10: separate absence markers refused unchanged genuine read definitions
 
@@ -804,7 +831,6 @@ The narrow repair seals original connection name/generation, full native record 
 Author/responsible repair: Codex E11; independent source finding by Recon on frozen6b180. The new full-record seal captured current ContractRecord.model_dump_json at first funding import, then treated its current function/Code census as original. A pre-import ContractRecord-only replacement could therefore be adopted or called. Existing postbinding property refusals did not cover that cold boundary. This was SOURCE OPEN1, not an observed native exploit or a new financial failure; all22 controls were UNRUN.
 
 The narrow successor removes only this NEW executable serializer dependency. A literal20-field body reads actual original BaseModel C dictionary/extra/private storage after exact descriptor type, owner/name, same MRO/current slot and absence of nearer masking checks. It rejects non-string keys before hashing/set conversion and rejects non-native scalars before callbacks; Decimal.as_tuple preserves sign/digits/exponent, including equal-value quantum drift. The raw selected-record guard precedes old snapshot getters and NOW forecasts. Original13 function bodies/forecast12/NOW/4s/Clock/cut0/history chronology remain exact; old Forecast JSON is untouched. New cold ContractRecord-only serializer alias/property donor-zero controls and native scalar/storage negatives preserve all old22 bodies and add15 cases, all37 UNRUN. A BaseModel-wide Code mutation also attacks OLD forecast serialization and is explicitly outside this repair. Evidence: funding-cut-currentness-v1/RECON_FUNDING_SEAL_OPEN1_RAW_PROPOSAL.json, RAW20_SOURCE_CLAIM.json, RAW20_SOURCE_INVERSE_AND_SCOPE.json. Preparation7style/3typing failures and source-proof checker errors (Windows separators, dedent, type-name-vs-call) are retained; no check/native acceptance is inferred from authoring.
-
 
 ### Same funding batch: raw counterpart and nested child retirement
 
@@ -836,7 +862,6 @@ Root DIAG-COHERENT-PAPER93-69F9E1F2-ARM-A returned84PASS9FAIL/CLEAN271.5s, inclu
 
 The genuine Service independently failed at Writer before_full→Funding.validate→_point OWNED_CLOCK_UNAVAILABLE, BEFORE writer.transaction. This differs from earlier C703 after-FULL ClockSnapshot failure. Actual failed clause/clock facts were absent; cause remains UNKNOWN. Reuse the unchanged existing9-Code bounded setup observer around the same await before cleanup, reporting original stored8bool/ages and actual Root-return identity flags, no recapture/time/Clock/policy change. Only current point offsets are qualified; old validate/cut mapper is explicitly unqualified. All product Source/NOW12/4s/Clock guards exact69; no Source fix inferred. Preserve old38 passes; Root next runs only failed2+changed genuine1 diagnostic. An inefficient read-only per-file proof loop was stopped and preserved as nonqualification; a single whole-tree diff plus actual AST inverse replaced it. Evidence: NATIVE93_OWN_RESULT.json, NATIVE93_DICT_SETUP_HOST.json, NATIVE93_TEST_REMEDY_INVERSE.json, NATIVE93_SERVICE_CLOCK_CAUSAL_PREFLIGHT.json in existing funding-cut-currentness-v1.
 
-
 ### 2026-11-10: pytest undo tried deleting the inherited model bases descriptor
 
 Recon owns the precise test-only repair after DIAG-CURRENT22-AEEB7ADA-ARM-A: actual19PASS3FAIL/CLEAN/complete/run removed on aeeb. Funding connection-name passed, but the __dict__ nearer-base control failed during MonkeyPatch undo: __bases__ is supplied by type and absent from vars(ContractRecord), so pytest stored NOTSET and attempted delattr, raising TypeError. The same-batch c2cba18c source review's assumption that the context restored bases is REFUTED; its original bytes and native failure remain retained. The later genuine-Service listing setup failure may have observed that unrestored class, but this causal link is UNPROVEN. The separate reaper-cancel socket warning has UNKNOWN allocation/lifetime owner and is not repaired here.
@@ -848,7 +873,6 @@ Preparation Ruff rejected two constant-setattr calls; raw preparation results re
 
 Same failed-three continuation: Root released reuse of the already-present original _TransportWatch/_transport_diagnostics around ONLY the negative reaper-cancel run_async. Those unchanged helpers observe the two original stdlib Code events with weak links, bounded allocation/deallocator metadata and UNKNOWN on incomplete/overflow/unjoined origin. All18 original test assertions, signature, positive run_async and every product/helper/clock/budget remain exact. The first output form exceeded the existing statement limit and print policy; preserve its preparation RED and use the smaller original stdout-capture seam, without a helper/noqa/filter. A report is exposed by the original strict failure hook only after run_async returns; absent output on a passing or earlier-aborted case is not allocation proof. No extra GC/sleep/close is introduced. Source inverse f0261000/current static0c2e315c precede a fresh official detached qualification and only the previous three failed controls. This is cause observation, not a performance or clock repair.
 
-
 ### 2026-11-10: reviewed MARKET union exposed an unqualified economic-only fixture assumption
 
 Recon ordinary-integrated exact reviewed MARKET d9c6c0ace into the current PAPER cohort. Incoming three product files and new17 test module were byteexact supplier; local Ruff/format/Mypy4 passed. Actual current official full pregate a2aa then checked516 source files and returned RED: seven strict typing errors in the unchanged SYSTEM worker diagnostic. Its issued operation is now correctly typed as _EconomicOperation | _MarketOperation, but this callback is entered only by the original setting-parent Code and then requires the economic operation's setting/member contract. Local changed-file statics did not establish whole dependency compatibility. Original PG stdout fbdc5085/resultadcd9b75 and all Source hashes are retained; no native started on the RED source.
@@ -856,7 +880,6 @@ Recon ordinary-integrated exact reviewed MARKET d9c6c0ace into the current PAPER
 Under Root's exact one-node lease, assert type(operation) is source_module._EconomicOperation immediately after reading the genuine one issued slot and before all old economic-parent calls/setting getters. No cast, ignore, import, product/body move, payload or old assertion changes. Whole module inverse df321605 after removing only this semantic assertion; current Ruff/format/Mypy1 GREEN e9431334. The sole actual caller is test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution, so only that changed native control joins new MARKET17 before FIRST_PRIMARY1; no unrelated SYSTEM file or prior3/19 replay.
 
 Prevention reuses the existing closed-kind/before-getter and dependency-input rules: when an accepted producer broadens a DATA union, a narrower test branch must establish its genuine kind with an executable assertion. Do not hide the dependency error with a cast or treat an old focused static pass as current full qualification. One new current detached PG precedes native; Source-only repair is not operational/performance/phase acceptance. Evidence: coherent-union-v1/first-primary-market-union-v1/type-cofactor-v1 and original a2aa PG artifacts.
-
 
 ### 2026-11-10: current cost observation remained active in a shared readiness failure
 
@@ -867,7 +890,6 @@ The current observer uses local masks for five HTTP and three COST Code objects,
 Under Root's exact three-test-file lease, retain default observe_cost=True and every five-HTTP callback/cap/timer10s/metric/61peer/realClock/deadline/old oracle. Only the original first failed positive passesFalse through existing helper keywords. Omit only the three COST local activations; report cost counts/open/overlap as None and UNMEASURED, never measuredzero. Inside the owned tool, passively prove zero global mask, active HTTP5 and zero COST3 before yielding; unexpected masks HOLD, with no global setter or unowned-tool changes. Original error is preserved on cleanup, with own local/callback/tool/timer retirement retained. This is test DATA, not a product readiness or permission flag.
 
 Prevention reuses existing observer-overhead and source-input rules: distinguish a local activation set from callback registration, retain original failures, and use one matched failed setup before product performance/Clock/TCP tuning. Existing213/245/108 assertions and all unrelated functions/payloads remain. Preparation trailing-comma/signature and composite-new-assertion refusals were preserved and fixed without waiver; current Ruff/format/Mypy3 GREENb979f131/sourceproof59541357. Next one current detached qualification and exactly one original failed positive, no14/4cold/3/19 replay. E11 readonly proposal df255222 is reused; no new broad observer framework.
-
 
 ### 2026-11-10: diagnostic cleanup must retire only successfully installed state
 
@@ -883,7 +905,6 @@ Prevention reuses the existing monitoring/exception/source-input rules: registra
 Matched single terminal update: DIAG-COSTONLY-OFF-748C1B2E-ARM-A actually completed RED1 plus one teardown ERROR observation, zero passes, CLEAN/source748 held/run removed100.3s. The one selected case is not two independent cases. Independent fixed Source closuree076119c/HOST7/currentPG0 held. Actual before/active global0, HTTP5 local5 and COST3 local0 establish COST_ONLY_OFF; cost_observer_enabledFalse, UNMEASURED and null cost fields are recorded, with original HTTP trace still ON/overflowtrue. Do not call this all-observer OFF or assign CPU/performance/TCP causality from the failure.
 
 The original controlled manual history/quality readiness failed at order_records.py1374 after the initial _active_case had yielded and before P4/PRIMARY/MARKET. Coverage0/server pages3/bootcomplete0/bookBUFFER88/snapshot loaded0/TIMEOUT1 and loopP993778ms/BREADTH61bad61 are paired actual facts. Handler invocation is not client/Store acceptance; the whole-task boot-page counter is not per-page receipt. All16 retained HTTP faults are CONNECT/TIMEOUT/deadline_expired, but overflow and absent endpoint/frame join prevent a page-path cause. Strict socket ResourceWarnings remain actual errors without suppression/forced cleanup. Rawd5b3cd6f/resultb8996f87/scalar frontier912b7aaf and all7 byteexact sidecars are archived; exact2564 source names and unchanged gate policy qualify the original2563 pack exclusion without reading the refused file. Next Root-released readonly finite per-page client→Store observation proposal, not product tuning or an unchanged replay. FIRST_PRIMARY remains held and original18/fourcold/3/19 results remain preserved.
-
 
 ### 2026-11-10: distinguish generated history DATA from actual client and Store receipt
 
@@ -956,7 +977,6 @@ FIRSTlocal38 on e5 was29PASS9FAIL, actual2e2cb596 preserved. The nine capture-or
 |---|---|---|---|---|
 | 2026-11-10 | Codex UID | The generic final quality recorder read/hash all2564 tracked physical files, including one protected deploy bootstrap NAME, and claimed all physical credit | Original f167de4d packet and89b4ae56 manifest retained unchanged/historical; actual protected read happened and is NOT relabelled never-read. Its protected physical credit is UNQUALIFIED; successor table derives2563 credited rows from existing evidence metadata only, no protected reopen/rehash/old-hash borrowing | Corrected own UID_QUALITY_RECORD_PHYSICAL.py checks explicit protected NAME before any path/stat/read/hash and emits Git/index metadata only plus UNREAD_UNQUALIFIED; enforces2564index/2563physical. Actual own-recorder pure DATA sentinel+AST guard PASS7f749567, no physical replay, no product/tests/tool policy changes |
 
-
 ### Quality helper fields witness (2026-11-10)
 
 | Date | Who | Actual source finding | Cost / evidence | Correction / prevention |
@@ -964,7 +984,6 @@ FIRSTlocal38 on e5 was29PASS9FAIL, actual2e2cb596 preserved. The nine capture-or
 | 2026-11-10 | Codex UID; independent Recon | NEW _complete_quality_pass_update omitted fields from its captured function roles while original require_class later called module-global fields before carrier/getter | Integrated review b1af9b3f OPEN1 QUALITY-COPY-HELPER-01; d90 RootPG0/207affected retained, all20runtimeUNRUN. Source finding, not a measured financial/native failure | Add only existing fields witness using original role/current guards; old checked2kind/helpers/Store/terminalcodec/CAS held. New2 controls construct actual payload before taint, check alias+sameFunctionCode donor0 at ONLY new metadata boundary, exactrestore and real publisher positive; no clearing hits or old20 oracle change. New22UNRUN |
 | 2026-11-10 | Codex UID | Own recorder used default Git status semantics, which can refresh index during supposedly read-only proof | Source-level read-only gap; no claimed measured index/content mutation. Historical protected read and all original evidence retained | Explicit subprocess environment GIT_OPTIONAL_LOCKS=0 before every Git probe plus no-optional-locks; protected branch unchanged before physical access. Own pure sentinel+AST guard675ac63a PASS, no full physical replay or protected read |
 | 2026-11-10 | Codex UID | New fixture first referred to non-exported imported fields via module public-attribute typing | Mypy2 attr-defined only, no runtime/import/test executed | Read actual raw module binding and prove FunctionType before Code mutation; use actual stdlib fields(class_or_instance) API, no product export or suppression |
-
 
 ### Quality hostile-displacement oracle (2026-11-10)
 
@@ -977,11 +996,9 @@ FIRSTlocal38 on e5 was29PASS9FAIL, actual2e2cb596 preserved. The nine capture-or
 
 The original PAPER target on quality389 stopped with PAGE_ORIGINAL_CODE_UNKNOWN: adding Quality DATA shifted unchanged SourceOperations._complete from762 to772 while its PAGE observer pin remained762. Native22 controls passed separately; no new performance/frontier was inferred from the failed target. Preserved actual4b67 receipt/raw. Fixed exactly one observer literal after proving the whole original function AST and observer inverse; no product/mask/callback/clock/deadline/data relaxation. Added frozen compile-only seven-function PAGE preflight before dispatch, with actual3de positive, unchanged389 expected refusal2 and repaired positive.
 
-
 ### Typed-copy contributor measurement preparation (2026-11-10)
 
 Root actual A80 native call-cost result e593a3a7 retained:6666 typed copies14.865s,5264 publishes15.878s,23 quality passes6.041s are nested inclusive OVERHEAD_UNQUALIFIED, not additive/exclusive/solecause evidence. New test-only contributor mode records finite exact kind/caller labels from existing PY_START frame and bounded count/total/max, no retained value/frame/private body. Unknown/missing/open/overlap/overflow/count mismatch remains UNKNOWN. Prep Mypy rejected three types imported through a module that does not export them; use their actual declaring modules. New setup initially raised existing helper to51 statements; only newly authored setup moved into its new observation method and was chained into existing construction, no old body moved/no waiver. Import sort corrected normally. Current configured Ruff/format/Mypy2 GREEN; ONE appended diagnostic wrapper UNRUN, product4/old22/original default scenario/PAGE7 held.
-
 
 ### Instrument/Schedule raw-pass repair and preparation (2026-11-10)
 
@@ -993,13 +1010,11 @@ Other preserved preparation refusals: new-only factory/helper branch/statement l
 
 Final source preflight: whole Domain/Admin/Risk inverses and old22-test AST/payloads/oracles exact outside declared nodes; original quality current/prepare/copy and6-kind/function tables literal; original require four free-variable cells held. Exactly44 appended literal cases/66current total, ALL UNRUN. New concrete pending-abort/fresh producer recovery plus native InstrumentKey hash/equality Code donor0 controls included. STATIC5/PAGE7 compile GREEN, only pin772-to796. No author product imports/tests/PG/native.
 
-
 ### ROW-SCHEDULE-PREINVOKE-01 (2026-11-10)
 
 Independent integrated source review7813b3ce caught new schedule metadata validation occurring inside prepare_schedule AFTER unchanged _sessions had already invoked Admin imported OwnedSession. Source530PG0/207paths remains preserved but all66runtimeUNRUN; no native/financial exploit claim. Domain constructor alias/Code and separately imported consumer alias needed preinvoke qualification. Added ONLY fixed issued schedule_session_type() returning original captured class after schedule5-kind validation; present Admin schedule+mono checks actual imported alias IS original before unchanged _sessions. All6 holder callback slots and original/new function witnesses include it; old quality6/current/prepare/copy, Risk/parent/PAGE and other-row behavior held.
 
 New controls prime real existing schedule/session data before taint, test Domain alias/constructor alias/sameFnCode/consumer alias refusal, and restore actual producer with no cleared hits. Original ctor Code-entry witness is separate from donorhits: Domain alias alone could previously refuse late without calling that donor. Sixth holder-slot donation control added. New5/whole71runtimeUNRUN. Prep: terminal display needed explicit UTF8 for review arrow; missing sixth factory unpack found by Ruff/Mypy before runtime; private imported Admin type check uses raw module namespace instead of a nonexistent public export. No suppression, product imports/tests/PG/native by author.
-
 
 ### S9-DEFAULT-PRISTINE-DISPATCH-01 (2026-11-12)
 
@@ -1009,13 +1024,11 @@ New source-only controls preserve the original 40 operating controls and startup
 
 R2 new-test preparation also preserved: adding a real pending-quiescence assertion made the new cancellation body57 statements; only new postcondition assertions were factored into a new helper, preserving all old definitions. Strict typing rejected four imports reached through a test module that does not reexport them; use their actual defining modules, not transitive aliases. These are static preparation refusals, not exercised runtime results.
 
-
 ### P5-NATIVE-PROTECTION-PREPARATION-01 (2026-11-12)
 
 Preserved WIP48a and PREP_R1/R3/R4/R5/R7/R9/R10: guessed declaring imports/model members, incomplete future shared ABI, accidental transitive reexports, cold completion ordering, incomplete VenueReads hidden behind a cast, and one guessed market-owner chain were identified during source preparation. R5 type success was diagnostic on changing source, not frozen acceptance. Repairs use actual defining interfaces, original Service inputs.public_source, complete typed delegation to original queries, distinct fixed actor/Source/Store closure witnesses, and proposed-only six-file shadows from exact04e. No product import, native test or router action occurred. Type-narrowing identity checks were reordered without removing predicates; literal parameter list/import-alias spelling/format errors were fixed, not waived. New-module helpers alone were factored; no original product function move/rename/split. Three exact old-function complexity annotations retain the original guard branches plus the additive protection branch; they waive no product predicate or acceptance gate.
 
 Current proposed graph R11 has configured Ruff14 and strict Mypy14 GREEN with unchanged hashes; full original venue inverse AST exact and all six shared leased files physically held. Ten actual controls are authored but UNRUN, including four separate-process import orders. No real filled-positive fixture is fabricated: original available PRIMARY helper returns NEW with zero fills. Genuine Saved fill + PROTECT_FILL + receiver closure, pending-debt bootstrap before S9, partial/ADD and ongoing protection lifetime remain explicit integration/acceptance debt.
-
 
 ### P5-NATIVE-PROTECTION-INTEGRATED-REPAIR-02 (2026-11-12)
 
@@ -1024,7 +1037,6 @@ Frozen74f3 and exact patchf82a remain preserved. Integrated source review a066f7
 This repair uses the existing completed native operation registry and independently retained consumer resolver metadata; exact caller-bound origin transfer/retirement; same-Writer strict readonly SQL/progress/decoder budget with original observer restoration and actual deadline; real native Source field yielded by the original wiring plus original provider holder/member-slot authentication; and lower stop-only original-first-fill TX1/TX2/send cap. The inherited PR165 health producer was ordinarily merged at30de7d666 with both original runtime EOF groups held, then its complete Writer source inverse and the merged Store/runtime inverse proved exact. Original health methods and current failures remain preserved. R12/R13 static failures and the embedded child-string import edit failure remain saved, fixed with no product import or test execution. Dependent orchestration now explicitly checks native exit codes.
 
 R14 strict Mypy19/Ruff19 GREEN on unchanged inputs; source/ownership/inverse proofs GREEN. Protection17 and Writer8 controls are authored but UNRUN; the joint donor now uses the actual native defining namespace, not a false early-rejected tuple. Real-clock SQL/decoder checks use a real100k-row Store fixture; functional writes use the shared30s standard. No fake filled PRIMARY, checkpoint or origin is supplied. The true issued-origin pre-stage/transfer positive still requires Claude's genuine filled producer. Original startup constructor replay needs the actual retained startup deadline, not a new timeout; before-S9 recovery/ACTIVE sequencing, receiver closure, partialADD/polling/changed-boot/emergency/nonflat/midnight/native/full gates remain OPEN. None of these static results close a whole phase.
-
 
 ### P5-NATIVE-PROTECTION-RESIDUAL-03 (2026-11-12)
 
@@ -1072,7 +1084,6 @@ At immutable04e, `_joined_flat_census` refused all positions and all retained fi
 
 Preparation failures are retained in the same evidence directory: an initially ambiguous patch put the new branch before its inputs (repaired before any runtime, guarded by exact qualified-function AST inverse), and MYPY1 found a test variable inferred as empty-tuple-only (explicit row-tuple annotation repaired). MYPY supplier-import debt remains real; no fake stub or ignored import was added. Compile/Ruff/format and 16 new DATA/refusal cases are separate from executed native acceptance.
 
-
 ### P5-Q2-Q7-TERMINAL-DELIVERY-01 (2026-11-13)
 
 During source integration, the first MARKET adapter selected all same-instrument
@@ -1111,7 +1122,6 @@ historical/pending split awaits the coordinated current H1-H5 baseline.
 The preserved, unapplied a6fc Source/Store proposal extended the Store census from three to four fields but missed the existing startup selector's three-field unpack/cast/reader annotation. The same proposal had not yet been statically qualified with its authentic supplier. The corrected successor carries the fourth DATA value in both consumers and passes the actual Source pending.deadline_ns into both committed reads, then captured.deadline_ns into the pre-FULL recheck. No deadline is recaptured or extended. The new Store recheck input is a single checked census/deadline DATA pair, retaining all six original parameters and self; original producer wrappers retain their explicit keyword deadline_ns. Actual class verification precedes census equality. Original recovery.py, prepared-risk file and both operating/nonflat test files remain byte-identical to471.
 
 First v3 preparation incorrectly selected the first awaited assignment for an AST tuple assertion; it failed before Source output/freeze and is preserved with its script. The guard now matches the exact paper.owner.run(read) assignment and requires one match. Ruff then found proposal import ordering/format and too many recheck arguments, plus the scratch copy lacked real package markers. Preserve RUFF1/FORMAT1. The successor copies only authentic04e __init__.py markers, sorts the new imports, formats the proposed hunks and uses the explicit DATA pair without a suppression or fake module. v4 compile/Ruff/format and AST inverse pass; actual supplier bodies remain WIP, integration Mypy/runtime/nonflat positive/reopen are still unqualified. Evidence: nonflat-recovery-v1/claude-integration-v3 and v4; old a6fc untouched.
-
 
 ### S9 exact supplier union: overload census and implicit export (2026-11-12)
 
@@ -1487,9 +1497,6 @@ DIAG-P5-POLICY-03d1-B passed actual bootstrap and reached NativePaperOrderRecord
 ### Plain journal issuer retained its removed four-column export shape (Root,2026-11-23)
 
 DIAG-P5-SETTINGS-4f63-B advanced through actual bootstrap/configuration association and stopped in bind_entry._economic_actor: operations was still a tuple, but this consumer and _primary_key_boot index names. The completed journal issuer already builds the required dictionary before exporting an old (name,function,None,None) tuple. It now exports that ordinary dictionary directly, as the protection issuer does; the real actor/engine/venue checks remain. This removes unused authenticity columns rather than restoring defining-origin checks. The full pre-gate at4f63 separately measured94 type errors in24 files,82 net-new fence tokens in26 files relative to current main, and inherited/new unpinned oracle constants. Preserve those RED findings and repair their actual contracts before final qualification; a light causal diagnostic never qualifies a merge.
-### Historical coordination repeatedly consumed current reading scope (Root,2026-11-23)
-
-SPEEDUP13 explicitly authorizes a12-rule core and current short HANDOFF, with area lessons on demand. AGENTS was45284 bytes and the current board retained historical stopped-owner claims beside newer ownership, including a completed native run still labelled active. The original rules are now byte-identical in docs/spec/agent-working-rules.md, and the complete former HANDOFF is appended verbatim to the existing history archive with its source commit. Current state names only actual open work and evidence; no user decision, real guard, phase exit or external-component obligation is removed. Byte equality, archive suffix equality and recorded SHA256/size proof prevent silent loss during the move.
 
 ### Source still depended on removed metadata rather than actual lifecycle interfaces (Root,2026-11-24)
 

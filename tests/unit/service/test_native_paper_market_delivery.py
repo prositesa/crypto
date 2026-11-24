@@ -26,6 +26,7 @@ from trader.risk.native_paper import _entry_economic_predecessor_holds
 from trader.store.repos.paper import _native_event_cursor_pending
 from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
 from trader.sys.service import paper_financial_source, paper_protection_source
+from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_machine import EffectKind, OrderState
 from trader_domain.risk_ceilings import PaperNativeGuardFacts
 from trader_domain.risk_inputs import NativePaperSourceV2
@@ -43,6 +44,7 @@ if TYPE_CHECKING:
     from trader.store.connection import Row
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.risk_inputs import AccountState, PaperAccountState
+    from trader_domain.risk_verdict import ApprovedOrderIntent
     from trader_domain.venues import InstrumentKey
 
 initial_inputs = market_cases.initial_inputs
@@ -198,6 +200,27 @@ def _assert_recheck_guard(
     assert policy.guard_origin.virtual_account_hash == guard.virtual_account_hash
 
 
+def _assert_setting_context(
+    actual: _ActualSettingChain, approval: ApprovedOrderIntent, cut: PaperFinancialCut
+) -> None:
+    intent = actual.original.intent
+    settings = tuple(
+        context
+        for state in cut.states
+        for context in state.contexts
+        if context.dispatch_key.purpose is DispatchPurpose.SETTING_LEVERAGE
+        and context.dispatch_key.intent_id == intent.intent_id
+    )
+    assert len(settings) == 1
+    setting = settings[0]
+    setting_record = actual.records.record(setting.dispatch_key)
+    assert setting_record is not None
+    assert setting.origin == setting_record.origin.value == intent.origin.value
+    assert setting.reservation_id is None
+    assert setting.verdict_id == approval.verdict_hash
+    assert setting.limit_set_hash == approval.limit_set_hash
+
+
 def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
     """The real SYSTEM selection precedes a durable replacement approval and PRIMARY TX1."""
     owner, intent = actual.original.active.case.owner, actual.original.intent
@@ -262,11 +285,7 @@ def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
     assert original.native_allocation.selected_leverage is None
     assert selected.native_allocation is not None
     assert selected.native_allocation.selected_leverage == new.target_leverage
-    assert any(
-        context.origin == "SYSTEM" and context.dispatch_key.intent_id == intent.intent_id
-        for state in after_cut.states
-        for context in state.contexts
-    )
+    _assert_setting_context(actual, old, after_cut)
     ledger = {item.spec.original.reservation_id: item for item in replacement.ledger_after.items}
     assert ledger[old.reservation_id].phase is ReservationPhase.EXPIRED
     assert ledger[old.reservation_id].retained_units == 0

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
 import traceback
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tests.unit.service import test_native_paper_market_delivery as delivery
+from trader.adapters.paper.venue import PaperVenue
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
@@ -143,6 +145,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     rows: list[dict[str, Any]] = []
     plan = plan_protection
     build = plan_module._build_protection
+    answer = PaperVenue._venue_answer
     place = protection_module.ProtectionDesk._place_stop_once
     run_job = Guard._run
     run_due = Guard.run_due
@@ -177,6 +180,13 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         except (ValueError, TypeError, AttributeError, ArithmeticError) as error:
             append({"kind": "original_build_exception", "original_exception": error})
             raise
+
+    def observed_answer(
+        venue: Any, cause: str, snapshot: Any = None, *, code: int | None = None
+    ) -> Any:
+        if cause == "invalid_request_or_market_state":
+            append({"kind": "original_venue_refusal", "original_exception": sys.exception()})
+        return answer(venue, cause, snapshot, code=code)
 
     async def observed_place(desk: Any, cover: Any) -> None:
         row: dict[str, Any] = {
@@ -271,6 +281,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
 
     monkeypatch.setattr(protection_module, "plan_protection", observed_plan)
     monkeypatch.setattr(plan_module, "_build_protection", observed_build)
+    monkeypatch.setattr(PaperVenue, "_venue_answer", observed_answer)
     monkeypatch.setattr(protection_module.ProtectionDesk, "_place_stop_once", observed_place)
     monkeypatch.setattr(protection_module.ProtectionDesk, "_now", observed_now)
     monkeypatch.setattr(Guard, "_run", observed_job)

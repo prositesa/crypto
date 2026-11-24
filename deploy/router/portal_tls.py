@@ -594,6 +594,9 @@ def _pending_generation(base: kernel_types.SafeDirectory, budget: Budget) -> str
         budget.remaining()
         # Durable intent precedes the directory birth, so either interruption
         # resumes the same owned candidate without adopting an unlisted one.
+        os.mkdir(generation, 0o700, dir_fd=base.fd)
+        os.fsync(base.fd)
+        budget.remaining()
         _publish(base, "pending.json", pointer_bytes(generation), mode=_PRIVATE_MODE, budget=budget)
     else:
         generation = pending

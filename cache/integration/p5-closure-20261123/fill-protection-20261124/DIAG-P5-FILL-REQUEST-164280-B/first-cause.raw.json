@@ -1,0 +1,177 @@
+{
+  "events": [
+    {
+      "actual_first_now_ns": 469668478239,
+      "alarms": [
+        "NTC.MISSING_PROTECTION"
+      ],
+      "attempt": -1,
+      "deadline_ns": 472761770446,
+      "exception": {
+        "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+        "trace": [
+          {
+            "line": 860,
+            "name": "<lambda>",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          },
+          {
+            "line": 2731,
+            "name": "_publish_native_protection_checkpoint",
+            "path": "/work/src/trader/store/repos/paper.py"
+          },
+          {
+            "line": 1200,
+            "name": "publish_checkpoint",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          },
+          {
+            "line": 563,
+            "name": "check_checkpoint",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          },
+          {
+            "line": 390,
+            "name": "_protection_origin_at",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          },
+          {
+            "line": 2358,
+            "name": "_event",
+            "path": "/work/src/trader/store/repos/paper_risk.py"
+          },
+          {
+            "line": 75,
+            "name": "read_events",
+            "path": "/work/src/trader/store/repos/events.py"
+          },
+          {
+            "line": 655,
+            "name": "query",
+            "path": "/work/src/trader/store/connection.py"
+          },
+          {
+            "line": 574,
+            "name": "check_read_budget",
+            "path": "/work/src/trader/store/connection.py"
+          },
+          {
+            "line": 132,
+            "name": "check",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          }
+        ],
+        "type": "RepositoryConflictError"
+      },
+      "first_fill_ns": 467761770446,
+      "incidents": [
+        "PROTECTION_CLOSE_RETRY"
+      ],
+      "kind": "place",
+      "status": "PENDING"
+    },
+    {
+      "first_fill_ns": 467761770446,
+      "kind": "plan",
+      "liquidation_price": "None",
+      "mark_price": "82786.24",
+      "max_position_age_ns": 6000000000,
+      "now_ns": 469683797295,
+      "position_observed_ns": 469683760737,
+      "protection_deadline_ns": 472761770446,
+      "reference_price": "82786.24",
+      "refusal_code": "RISK.CALC_FAILURE",
+      "result_kind": "Refusal",
+      "signed_quantity": "0.001",
+      "stop": "StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None)"
+    },
+    {
+      "caller_matches": true,
+      "deadline_ns": 482410783901,
+      "durable_row_state": "SENT",
+      "economic_failures": 0,
+      "economic_issued": 0,
+      "economic_operations": 0,
+      "kind": "submit",
+      "operating_cuts": 0,
+      "operating_pending": 0,
+      "purpose": "EMERGENCY",
+      "request_matches": false,
+      "stage_deadline_ns": 472761770446,
+      "stage_present": true,
+      "stage_revoked": false,
+      "token_key_matches": true
+    },
+    {
+      "exception": {
+        "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+        "trace": [
+          {
+            "line": 860,
+            "name": "<lambda>",
+            "path": "/work/src/trader/sys/service/paper_protection_source.py"
+          },
+          {
+            "line": 2731,
+            "name": "_publish_native_protection_checkpoint",
+            "path": "/work/src/trader/store/repos/paper.py"
+          },
+          {
+            "line": 1200,
+            "name": "publish_checkpoint",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          },
+          {
+            "line": 563,
+            "name": "check_checkpoint",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          },
+          {
+            "line": 390,
+            "name": "_protection_origin_at",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          },
+          {
+            "line": 2358,
+            "name": "_event",
+            "path": "/work/src/trader/store/repos/paper_risk.py"
+          },
+          {
+            "line": 75,
+            "name": "read_events",
+            "path": "/work/src/trader/store/repos/events.py"
+          },
+          {
+            "line": 655,
+            "name": "query",
+            "path": "/work/src/trader/store/connection.py"
+          },
+          {
+            "line": 574,
+            "name": "check_read_budget",
+            "path": "/work/src/trader/store/connection.py"
+          },
+          {
+            "line": 132,
+            "name": "check",
+            "path": "/work/src/trader/store/repos/paper_protection.py"
+          }
+        ],
+        "type": "RepositoryConflictError"
+      },
+      "kind": "guard_exception"
+    },
+    {
+      "kind": "guard_results",
+      "results": [
+        {
+          "code": null,
+          "error": "GUARD_JOB_FAULT:PROTECT:RepositoryConflictError",
+          "kind": "PROTECT",
+          "status": null
+        }
+      ]
+    }
+  ],
+  "overflow": 0
+}

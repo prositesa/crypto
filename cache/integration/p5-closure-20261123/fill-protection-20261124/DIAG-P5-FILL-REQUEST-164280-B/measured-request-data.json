@@ -1,0 +1,103 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
+  "label": "DIAG-P5-FILL-REQUEST-164280-B",
+  "target": "x86",
+  "verdict": "RED",
+  "pytest_seconds": 30.17,
+  "runner_pytest_seconds": 32.4,
+  "snapshot_seconds": 84.2,
+  "events": 5,
+  "overflow": 0,
+  "remaining_at_plan_ms": 3077.973151,
+  "emergency_handoff": {
+    "dispatch_stage": "OBSERVED",
+    "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.EMERGENCY: 'EMERGENCY'>, attempt=0, slice=0)",
+    "now": 472489415268,
+    "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refused:paper:exchange_time_unavailable', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None)",
+    "stage": "dispatch-result",
+    "state": "SENT"
+  },
+  "emergency_reply_remaining_to_stage_deadline_ms": 272.355178,
+  "request_auth_repair": "Actual EMERGENCY submit proceeded with request pointer different and same Task/key/zero observed busy debt. No TX2_TASK refusal; clone routing and ordinary strict projection no longer authenticate own DTO identity.",
+  "next_returned_failure": "NOT_SENT: write:local_refused:paper:exchange_time_unavailable",
+  "later_exception": {
+    "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+    "trace": [
+      {
+        "line": 860,
+        "name": "<lambda>",
+        "path": "/work/src/trader/sys/service/paper_protection_source.py"
+      },
+      {
+        "line": 2731,
+        "name": "_publish_native_protection_checkpoint",
+        "path": "/work/src/trader/store/repos/paper.py"
+      },
+      {
+        "line": 1200,
+        "name": "publish_checkpoint",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      },
+      {
+        "line": 563,
+        "name": "check_checkpoint",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      },
+      {
+        "line": 390,
+        "name": "_protection_origin_at",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      },
+      {
+        "line": 2358,
+        "name": "_event",
+        "path": "/work/src/trader/store/repos/paper_risk.py"
+      },
+      {
+        "line": 75,
+        "name": "read_events",
+        "path": "/work/src/trader/store/repos/events.py"
+      },
+      {
+        "line": 655,
+        "name": "query",
+        "path": "/work/src/trader/store/connection.py"
+      },
+      {
+        "line": 574,
+        "name": "check_read_budget",
+        "path": "/work/src/trader/store/connection.py"
+      },
+      {
+        "line": 132,
+        "name": "check",
+        "path": "/work/src/trader/store/repos/paper_protection.py"
+      }
+    ],
+    "type": "RepositoryConflictError"
+  },
+  "money_role_runtime_controls": "NOT_REACHED because original full causal consumer failed before post-horizon controls; do not claim them runtime GREEN.",
+  "concrete_read_only_contract_conflict": {
+    "protection_source": "submit prepopulates _EconomicPhase.funding from an early capture before retained Venue Store load",
+    "shared_reader": "setting_operation_clock2508-2526 requires funding/clock empty then captures+validates once at synchronous read after awaited load",
+    "classifier": "NativePaperFinancialUnavailableError extends ValueError; Venue._local_clock797-803 maps it to exchange_time_unavailable",
+    "proposal": "Remove early protection capture and construct _EconomicPhase(resources=resources), reusing unchanged actual shared read-time funding/clock/commit pair and original genuine refresh; Root named approval pending before code."
+  },
+  "unchanged_limits_ms": {
+    "protection": 5000,
+    "system_handoff": 6000
+  },
+  "raw_reports_sha256": "6c7362dd8b828636b447066ad1a733cf484d59a493e976d6f397577cb93d6455",
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-FILL-REQUEST-164280-B.zip",
+    "sha256": "90518df8ab1c8f1d540016236aef6a05646b6734f60c53e0e7bfe8f23c4f624c"
+  },
+  "cleanup": {
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FILL-REQUEST-164280-B",
+    "removed": true,
+    "terminal_exit": 1,
+    "owned_containers_absent": true
+  },
+  "normal_cover_acceptance": "OPEN; conservative unknown/None liquidation refusal kept. Emergency FLAT not yet proven and cannot substitute for normal SL/TP."
+}

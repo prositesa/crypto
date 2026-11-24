@@ -1,0 +1,208 @@
+{
+  "started_utc": "2026-11-24T14:35:49.130191+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 180368,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 109.6,
+      "tail": "{\"files\": 2833, \"directories\": 213, \"skipped\": 0}",
+      "files": 2833,
+      "directories": 213,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.6,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 5.5,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 9,
+          "passed": 10
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_reader_fork_refusal_closes_both_actual_socketpair_descriptors",
+            "kind": "failed",
+            "fingerprint": "2f0fd2bf9eaf77ec7ec3023212bd709dc542974e503d5d344858bb4391dbd413",
+            "lines": [
+              "E   assert {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13} == {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}",
+              "E",
+              "E     Extra items in the left set:",
+              "E     12",
+              "E     13",
+              "E",
+              "E     Full diff:",
+              "E       {",
+              "E           0,",
+              "E           1,",
+              "E           2,",
+              "E           3,",
+              "E           4,",
+              "E           5,",
+              "E           6,",
+              "E           7,",
+              "E           8,",
+              "E           9,",
+              "E           10,",
+              "E           11,",
+              "E     +     12,",
+              "E     +     13,",
+              "E       }"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_launch_acquisition_refusal_retires_all_actual_pipes[second-pipe]",
+            "kind": "failed",
+            "fingerprint": "3a95d626feae0f1e95be5174d8e6bd9ee5fd7958f06979110d2b83487b46e9d2",
+            "lines": [
+              "E   assert {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14} == {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}",
+              "E",
+              "E     Extra items in the left set:",
+              "E     13",
+              "E     14",
+              "E",
+              "E     Full diff:",
+              "E       {",
+              "E           0,",
+              "E           1,",
+              "E           2,",
+              "E           3,",
+              "E           4,",
+              "E           5,",
+              "E           6,",
+              "E           7,",
+              "E           8,",
+              "E           9,",
+              "E           10,",
+              "E           11,",
+              "E           12,",
+              "E     +     13,",
+              "E     +     14,",
+              "E       }"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_launch_acquisition_refusal_retires_all_actual_pipes[fork]",
+            "kind": "failed",
+            "fingerprint": "d428801758b9b8b6f85b8988b0bb3720c8b0f34663954dac6ee088837873b034",
+            "lines": [
+              "E   assert {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16} == {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}",
+              "E",
+              "E     Extra items in the left set:",
+              "E     16",
+              "E     13",
+              "E     14",
+              "E     15",
+              "E",
+              "E     Full diff:",
+              "E       {",
+              "E           0,",
+              "E           1,",
+              "E           2,",
+              "E           3,",
+              "E           4,",
+              "E           5,",
+              "E           6,",
+              "E           7,",
+              "E           8,",
+              "E           9,",
+              "E           10,",
+              "E           11,",
+              "E           12,",
+              "E     +     13,",
+              "E     +     14,",
+              "E     +     15,",
+              "E     +     16,",
+              "E       }"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_second_control_socketpair_refusal_retires_first_actual_pair",
+            "kind": "failed",
+            "fingerprint": "34b885152f200c3ed86bd9143aa53946ef2133a540c503e7b418791ce8a07576",
+            "lines": [
+              "E   assert {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12} == {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}",
+              "E",
+              "E     Extra items in the left set:",
+              "E     11",
+              "E     12",
+              "E",
+              "E     Full diff:",
+              "E       {",
+              "E           0,",
+              "E           1,",
+              "E           2,",
+              "E           3,",
+              "E           4,",
+              "E           5,",
+              "E           6,",
+              "E           7,",
+              "E           8,",
+              "E           9,",
+              "E           10,",
+              "E     +     11,",
+              "E     +     12,",
+              "E       }"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_captured_parent_close_eio_retains_capture_primary_and_actual_fd_closes",
+            "kind": "failed",
+            "fingerprint": "531191b23f7c9fff55950a7ed4e80bcaa882f11ec1588ca951bdbf3221c7e9fb",
+            "lines": [
+              "E   AssertionError: assert OSError(5, 'declared parent close outcome') is ValueError('declared capture failure')",
+              "E    +  where OSError(5, 'declared parent close outcome') = <ExceptionInfo OSError(5, 'declared parent close outcome') tblen=3>.value"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_launch_close_failure_keeps_primary_and_retires_other_actual_descriptors[reader]",
+            "kind": "failed",
+            "fingerprint": "6dade6c757f45a3679e81c3a20d00011a3072edbf12b31dcf04f1ed02cf1c86b",
+            "lines": [
+              "E   AssertionError: assert OSError(5, 'declared close outcome') is ValueError('declared readiness failure')",
+              "E    +  where OSError(5, 'declared close outcome') = <ExceptionInfo OSError(5, 'declared close outcome') tblen=3>.value"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_launch_close_failure_keeps_primary_and_retires_other_actual_descriptors[pidfd]",
+            "kind": "failed",
+            "fingerprint": "6dade6c757f45a3679e81c3a20d00011a3072edbf12b31dcf04f1ed02cf1c86b",
+            "lines": [
+              "E   AssertionError: assert OSError(5, 'declared close outcome') is ValueError('declared readiness failure')",
+              "E    +  where OSError(5, 'declared close outcome') = <ExceptionInfo OSError(5, 'declared close outcome') tblen=3>.value"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_partial_prefix_retirement_preserves_primary_and_restores_actual_owned_directory[0]",
+            "kind": "failed",
+            "fingerprint": "bb437ae8c3c1eb88972f87c4525948b36d4002a5cd55457a3abbfda46740b8a4",
+            "lines": [
+              "E   AssertionError: assert ValueError('zip() argument 2 is longer than argument 1') is ValueError('declared partial acquisition failure')",
+              "E    +  where ValueError('zip() argument 2 is longer than argument 1') = <ExceptionInfo ValueError('zip() argument 2 is longer than argument 1') tblen=3>.value"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_partial_prefix_retirement_preserves_primary_and_restores_actual_owned_directory[1]",
+            "kind": "failed",
+            "fingerprint": "bb437ae8c3c1eb88972f87c4525948b36d4002a5cd55457a3abbfda46740b8a4",
+            "lines": [
+              "E   AssertionError: assert ValueError('zip() argument 2 is longer than argument 1') is ValueError('declared partial acquisition failure')",
+              "E    +  where ValueError('zip() argument 2 is longer than argument 1') = <ExceptionInfo ValueError('zip() argument 2 is longer than argument 1') tblen=3>.value"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "format": "p7.lock-refusal-existing-contract-read.v1",
+  "recorded_at_utc": "2026-11-24T14:40:05.049578+00:00",
+  "runtime_probe": "NONE",
+  "archived_original_head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "archived_gate_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+  "native_failure": "native5053 line467 /data/test-runs stat metadata guard, before lock-file open/flock",
+  "actual_parent_directory_metadata": "NOT_PROVIDED_BY_CURRENT_FAILED_CENSUS; do not infer from producer recipe",
+  "original_RouterLock_source": {
+    "line": 2846,
+    "text": "class RouterLock:\n    \"\"\"One run at a time on the router: a flock on ``ROUTER_LOCK_NAME`` under the runs directory,\n    held for the life of the run (the inner run of each part inherits it), with the holder's\n    record (run name, process id, process group) inside. The kernel drops a flock when its last\n    holder dies; a record found under a free flock is a stale lock (a killed or cut run) only when\n    its process group has no live process left (otherwise the router is still busy); ``stale``\n    names that run.\"\"\"\n\n    fd: int\n    stale: str = \"\"\n\n    @classmethod\n    def acquire(cls, runs: Path, run: str) -> Self:\n        \"\"\"Take the lock for ``run``; raise ``RouterBusyError`` while another run holds it or its\n        processes still run.\"\"\"\n        import fcntl  # noqa: PLC0415 - Linux only, router only\n\n        fd = os.open(runs / ROUTER_LOCK_NAME, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)\n        try:\n            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)\n        except BlockingIOError:\n            holder = _lock_record(fd)\n            os.close(fd)\n            raise RouterBusyError(holder) from None\n        previous = _lock_record(fd)\n        if _root_role_uncertain(previous) or group_alive(previous):\n            os.close(fd)  # drops the flock again\n            raise RouterBusyError(previous)\n        os.ftruncate(fd, 0)\n        record = {\"run\": run, \"pid\": os.getpid(), **owner_record()}\n        os.pwrite(fd, json.dumps(record).encode(\"ascii\"), 0)\n        os.fsync(fd)\n        stale = previous.get(\"run\")\n        return cls(fd, stale if isinstance(stale, str) else \"\")\n\n    def release(self) -> None:\n        \"\"\"Clear the record and drop the flock: a finished run leaves no stale lock.\"\"\"\n        import fcntl  # noqa: PLC0415 - Linux only, router only\n\n        os.ftruncate(self.fd, 0)\n        fcntl.flock(self.fd, fcntl.LOCK_UN)\n        os.close(self.fd)"
+  },
+  "original_mkrun_source": {
+    "line": 5292,
+    "text": "def mkrun_command(label: str) -> str:\n    \"\"\"Create ``ROUTER_RUNS/<label>-<router UTC>`` (private, as uid 1000 without any group:\n    ``AS_TESTER``) and print its name.\"\"\"\n    label = validate_label(label)\n    script = (\n        f\"umask 077 && mkdir -p {ROUTER_RUNS} && stamp=$(date -u +%Y%m%dT%H%M%SZ) && \"\n        f'mkdir {ROUTER_RUNS}/{label}-$stamp && printf \"%s\\\\n\" {label}-$stamp'\n    )\n    return f\"exec {' '.join(AS_TESTER)} sh -c {shlex.quote(script)}\""
+  },
+  "contract_conclusion": "RouterLock.acquire opens/locks the actual lock file and checks previous holder/real groups; it does not impose root UID on parent. mkrun mkdir -p runs as original AS_TESTER uid1000 with umask077. These are producer/consumer source facts, not actual directory stat values.",
+  "old_new_frozen_and_old_namespace": "RETAINED_UNTOUCHED",
+  "retry_ACK_retire": "NOT_RUN"
+}

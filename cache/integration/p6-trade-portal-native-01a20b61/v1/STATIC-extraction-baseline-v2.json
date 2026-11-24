@@ -1,0 +1,40 @@
+{
+  "pins": {
+    "scripts/linux_trade_portal_control.py": "867fe18158e5f3c5b53228c50c0098a6c2184bd66fee95c33408d1fd698712f2",
+    "scripts/linux_trade_portal_data.py": "983152abe2529e55c25e9b8f5175116ec7fb0b6250216dafbd09a375aed6b3aa",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": "f933b99f8240add3ab012577a9d7806ec19aded9b87a7ea66d59849b30e9dd0f"
+  },
+  "stable": true,
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "scripts/linux_trade_portal_control.py",
+        "scripts/linux_trade_portal_data.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--platform",
+        "linux",
+        "--follow-imports=silent",
+        "--explicit-package-bases",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-portal-native-01a20b61\\v1\\mypy-cache",
+        "scripts/linux_trade_portal_control.py",
+        "scripts/linux_trade_portal_data.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ]
+}

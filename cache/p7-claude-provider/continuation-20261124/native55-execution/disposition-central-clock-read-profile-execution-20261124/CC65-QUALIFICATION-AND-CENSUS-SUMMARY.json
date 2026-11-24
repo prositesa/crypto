@@ -1,0 +1,73 @@
+{
+  "format": "p7.cc65-qualification-and-census-terminal.v1",
+  "recorded_at_utc": "2026-11-24T14:38:49.311070+00:00",
+  "head": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+  "base": "b9f4383aabb7d1e8dd11b2e149edb893a3632bf4",
+  "B": {
+    "label": "P7-CLI-DISPOSITION-CC65-B-20261124",
+    "status": "GREEN",
+    "passes": 2705,
+    "skips": 1,
+    "skip": "Original native-only SI5 latency acceptance",
+    "pytest_seconds": 361.36,
+    "pregate": "FULL_GREEN",
+    "result_sha256": "0c2abc0b61500ad227d6c7792735507549060bb4a7353422f437829f570b9f6f",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P7-CLI-DISPOSITION-CC65-B-20261124.zip",
+    "archive_sha256": "443435d15c07750370e6b93c132a06dfb040636b0699603cf2dae91eedeb0a33",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "worktree_removed": true
+  },
+  "A": {
+    "scope": [],
+    "status": "NOT_REQUIRED_BY_FULL_OFFICIAL_PRE_GATE"
+  },
+  "census": {
+    "label": "META-P7-CLI-CENSUS-CC65-20261124",
+    "driver": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-central-clock-read-profile-execution-20261124\\run_census.py",
+    "driver_sha256": "70e28bca4f70335e61b1cc371c9686fb1eb11fb1f5632740cd84b718e18626d8",
+    "delivery_sha256": "6d5b09633b476bd3cee42448c20a0b904acf82165baed12184330923923ffe17",
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\native55-execution\\disposition-central-clock-read-profile-execution-20261124\\CENSUS_RESULT.json",
+    "result_sha256": "f4b010aceea40720f761a9f4bfad587e09f97c3c8d56501410f8b5c1398ef2c1",
+    "status": "PRESERVED_UNCERTAINTY",
+    "receipt_return": 3,
+    "child_exit": 3,
+    "driver_record_exit": 3,
+    "exec_tool_reported_exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "receipt_state": "TERMINAL",
+    "census_json": "ABSENT",
+    "report": {
+      "clock_scope": "OUTSIDE_PRODUCT_HORIZON_REMOTE_READ_METADATA",
+      "error": "REMOTE_REFUSED",
+      "native_case_accepted": false,
+      "phase_accepted": false,
+      "read_ended_utc": "2026-11-24T14:36:53.869675+00:00",
+      "read_started_utc": "2026-11-24T14:36:53.052625+00:00",
+      "verdict": "RETAINED"
+    },
+    "first_actual_failure": "CLI_INCIDENT_REFUSED:LOCK at native5053 line467: /data/test-runs directory must be directory uid:gid0:0 without mode0022; before .runner.lock open/flock, no contention fact",
+    "actual_uid_gid_mode": "UNKNOWN_NOT_INFERRED_NO_EXTRA_SSH",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\META-P7-CLI-CENSUS-CC65-20261124.zip",
+    "archive_sha256": "9a9acded3eae8f05e6db2c576c74e769d1bb172a9df3c4b7f5a659cd5db7c869",
+    "archive_CRC": "PASS",
+    "archive_member_count": 17,
+    "worktree_removed": false,
+    "retained_frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\META-P7-CLI-CENSUS-CC65-20261124"
+  },
+  "public_router_observation": {
+    "scope": "OUTSIDE_PRODUCT_HORIZON_PUBLIC_LOAD_METADATA_NOT_PEAK_OR_PERFORMANCE_ACCEPTANCE",
+    "stage": "before",
+    "target": "test2",
+    "read_started_utc": "2026-11-24T14:36:44.997533+00:00",
+    "read_ended_utc": "2026-11-24T14:36:45.408646+00:00",
+    "exit": 0,
+    "stdout": "2.85 2.27 1.73 2/360 5799\nMemTotal:       16409944 kB\nMemFree:          171900 kB\nMemAvailable:   15001892 kB\nBuffers:         1568996 kB\nCached:         11219428 kB\nSwapCached:            0 kB\nActive:          6939244 kB\nInactive:        6560276 kB\nActive(anon):     712708 kB\nInactive(anon):      308 kB\nActive(file):    6226536 kB\nInactive(file):  6559968 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               584 kB\nWriteback:             0 kB\nAnonPages:        692340 kB\nMapped:            44492 kB\nShmem:              1680 kB\nKReclaimable:    2319808 kB\nSlab:            2629236 kB\nSReclaimable:    2319808 kB\nSUnreclaim:       309428 kB\nKernelStack:        5952 kB\nPageTables:         3652 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    1046380 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17596 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:    380928 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n"
+  },
+  "after_load_observation": "NOT_RUN_AFTER_REFUSAL",
+  "Root_ACK": "UNRUN",
+  "retirement": "UNRUN",
+  "native55": "UNRUN",
+  "old81dd_namespace_and_frozen": "RETAINED_UNTOUCHED",
+  "native_or_phase_acceptance": false,
+  "known_bad_retry": "NOT_RUN"
+}

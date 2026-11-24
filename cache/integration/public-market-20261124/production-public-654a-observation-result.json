@@ -1,5 +1,5 @@
 {
-  "status": "OFFICIALLY_DEPLOYED_EXACT_PAYLOAD_SIX_OWNED_WORKERS_OBSERVED",
+  "status": "OFFICIALLY_DEPLOYED_SIX_OWNED_WORKERS_AND_NEW_DATA_OBSERVED",
   "qualified_head": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "merged_commit": "eeb128686af553cd57e9e501e917c648a0c6364d",
   "official_deploy_queue": "official-deploy-654a-r4-queue.json",
@@ -17,7 +17,13 @@
   "first_observation": "2026-11-24T14:00:04.838080+00:00",
   "second_observation": "2026-11-24T14:03:33.874357+00:00",
   "sampled_files_grown": [],
-  "night_heavy_work": "reconcile explicitly PAUSED outside21:00\u201303:00UTC; archive/night completion unproved",
+  "night_heavy_work": "reconcile explicitly PAUSED outside21:00–03:00UTC; archive/night completion unproved",
   "historical_catchup_complete": false,
-  "phase5_acceptance": false
+  "phase5_acceptance": false,
+  "progress_comparison": "production-public-progress-comparison.json",
+  "new_data_progress_confirmed": true,
+  "progress_first_utc": "2026-11-24T14:19:23.432636+00:00",
+  "progress_second_utc": "2026-11-24T14:23:48.183021+00:00",
+  "sampled_files_growth_interpretation": "Immutable content-addressed chunks; sampled closed files need not grow. Actual stored stream/ratio frontier advance proves new data.",
+  "bybit_semantics": "source stream uses TakerBuckets, onlycompleted5minbucket frontier; not rawtrade freshness policy"
 }

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "reviewer": "Root independent helper p5_financial_review",
-  "head": "9615cbd6b75d95ee028d145960230a5864ae071c",
+  "head": "b20b35a8c53fc351ebf21f6a983f0e07021502e5",
   "base": "51e369e5f6da25544026febd063f760ae6e16540",
   "status": "CLOSED0_SOURCE_REVIEW_ONLY",
   "production_source_findings": [],
@@ -13,7 +13,9 @@
     "src/trader/sys/service/paper_financial_source.py",
     "tests/unit/risk/test_entry_predecessor.py",
     "tests/unit/service/test_native_paper_market_refresh.py",
-    "tests/unit/service/test_native_paper_market_delivery.py"
+    "tests/unit/service/test_native_paper_market_delivery.py",
+    "src/trader/sys/service/paper_protection_source.py",
+    "tests/unit/service/test_native_paper_fill_protection.py"
   ],
   "reviewed_contracts": [
     "memory_store.py: EvaluationRequest/RecheckRequest184, DecisionReceipt313, _Root449, _recheck_key702, _request, _prior_receipt729, _supersession743, _decision_parts1687 and _decision_candidate",
@@ -31,7 +33,17 @@
     "test_engine_recheck.py: the existing monkeypatched _moved failure helper uses *_args and remains compatible; all explicit predecessor callers searched, including the originally broken market_delivery importer F2, now adapted on exact634681 with actual first receipt and one captured owner receipt map",
     "Exact9615 fixture obtains the real current cut through original encode_financial once. paper_financial.py _has_proxy/_codec_typed/_codec_data unwraps MappingProxyType using each declared schema and rejects warnings; encode_financial validates the produced typed JSON. loads_strict plus canonical_bytes retains the original canonical JSON format.",
     "Each negative modifies only its independent real pool amount terms in that canonical document; PaperCashAmount.identity/combine retains original book/unit/dimensions/root/time, and strict NativePaperSource decodes the complete changed cut through original decode_financial/TypeAdapter/canonical-byte and policy checks. No model_construct/model_copy/warning suppression/default/Root/receipt/actor or publisher authority is fabricated.",
-    "venue_core.CoreSnapshot182/_position232-249 requires native_allocation.selected_leverage to equal engine.leverage and bounds leverage by the explicit first profile tier. The negative changes both persisted representations of this one real setting together and asserts the new value remains within the actual bracket, preserving principal/quantity linkage; the changed production predecessor must then reject the changed economics."
+    "venue_core.CoreSnapshot182/_position232-249 requires native_allocation.selected_leverage to equal engine.leverage and bounds leverage by the explicit first profile tier. The negative changes both persisted representations of this one real setting together and asserts the new value remains within the actual bracket, preserving principal/quantity linkage; the changed production predecessor must then reject the changed economics.",
+    "dispatch.py138-159 _bind: the unchanged strict request model_validate rebuilds the DTO before adapter handoff; venue_models._Record uses revalidate_instances=always and detaches keys/envelope. OrderRequest and AlgoRequest retain strict ordinary shape validation.",
+    "paper_protection_records.check_reducing_dispatch184+: original PAPER/SYSTEM/role/scope/instrument/family/trade/intent/dispatch-key checks; stop vs safety-exit vs cancel roles; reduce-only/close-position and original SYSTEM risk-reducing envelope; rebuilt full canonical wire equality and frame/request/gate hashes plus client/side/quantity/reduce-only joins. This function is unchanged.",
+    "paper_protection_records _task/enter_system/_system_request: the original Task/lease, prepared nonempty stage request, full recorded command, actual TX1 entries and original TX2/SENT/send-window/boot association remain. Source prepare_request rejects a second occupied slot; retire_request and retire_stage preserve actual retained-operation/capture/FULL barrier debt before clearing.",
+    "paper_protection_source select_economic/protection_stage/_stage_current/submit_protection/_capture_send_read: actual source/venue/Task/owner/lease/current machine/raw SENT record, token key/one-use binding, admission/venue lock, retained worker resources and original deadlines remain; every changed effect path still calls the unchanged durable reducing join.",
+    "PaperVenue submit_order/submit_algo/cancel_order/cancel_algo and _write: protection_in_task chooses retained resource ownership; require_protection_envelope and strict envelope-stripped request projection still precede the Core write. check_economic_stage rechecks actual retained stage and durable record on loop/Writer paths; check_core_data still joins the actual committed Core request to the ordinary projection.",
+    "New fill-protection test: original delayed ENTRY/peer crossing/FULL/cover-or-flat consumer reused unchanged; bounded16-event wrappers forward original values/exceptions, capture installed DATA only, serialize after the horizon. Its negative checks read the actual captured SENT durable row, pass the genuine cloned request, reject a strict valid monetary mismatch and a genuine PRIMARY row used in the wrong SYSTEM role; no Root/actor/receipt/publication authority is fabricated.",
+    "Read-time pair delta b20: _EconomicPhase defaults funding=None/clock=None. Protection _capture_send_read still refreshes original funding keys; admission, currentness, retained task/lease/resources and venue lock remain. _economic_issued/_economic_operation_current/_run_economic and dispatch before the venue read consume no early funding cut.",
+    "Shared unchanged setting_operation_clock2508+ rejects prepopulated funding/clock, captures and validates one actual funding cut at the synchronous read, and returns PaperOperationClock(cut.utc_ns,cut.mono_ns). PaperVenue _local_plan awaits Store/genesis load before _local_clock, then _write passes that exact clock to capture_economic_clock; its original deadline/once-only checks remain.",
+    "Shared unchanged _prepare_economic_commit uses operation.phase.funding, requires cut.utc_ns == proposed.utc_ns and validates that same cut for freshness before constructing financial inputs with cut.forecasts. It does not capture another funding cut for commit.",
+    "Test delta retains the original Source return or exception unchanged, stores only the actual returned VenueResult in the bounded capture, and inspects it after the subject horizon. The post-consumer assertion requires at least one actual returned ACCEPTED safety result alongside the existing genuine consumer and real SENT durable money/role checks; it fabricates no status, clock, cut, ROOT or authority."
   ],
   "production_review_conclusions": [
     "The new SETTINGS route admits only nonempty confirmed LEVERAGE/OUTCOME history with no PRIMARY orders; legacy FLAT and PRIMARY refusals remain intact and use the same retained original MARKET publisher.",
@@ -42,7 +54,10 @@
     "All original current-publication, exposure, pool, funding-at-read, actual owner/task/runtime/configuration/admission/lock/deadline and durable FULL/cleanup checks remain; the observer does not reserve/revoke, alter approval validity, or emit exchange writes. No own-code/DATA counterfeit fence or donor test is added.",
     "Shared classifier relocation preserves the already reviewed financial shape and exact prior/successor association; optional known requires equality to the actual retained successor without new defining-origin/identity authority. Sys aliases retain the original helper APIs.",
     "Native canonical-equal and strict own-reservation paths remain. Only a strict own-shape failure can use the committed conserving transition, only with current cut ledger equal to actual risk ledger and known equal to that transition successor. The common original engine/context/flow/settlement checks and every pool amount remain required; using empty added-margin ids transfers rather than double-counts the same existing native hold.",
-    "Both engine read-side checks consume receipt DATA from the _Reading Root already captured by _seen; the ENTRY kernel consumes base.receipts and held from its original captured FULL inputs. No additional capture/query/replay, TTL renewal, money mutation, Store/domain change or new witness/class authenticity defense is introduced."
+    "Both engine read-side checks consume receipt DATA from the _Reading Root already captured by _seen; the ENTRY kernel consumes base.receipts and held from its original captured FULL inputs. No additional capture/query/replay, TTL renewal, money mutation, Store/domain change or new witness/class authenticity defense is introduced.",
+    "Protection164280 removes only the approved request object-identity, own request byte-snapshot and projection-self-authentication family. Real nonempty prepared-slot state, source/venue/Task/stage/token/lease/resource ownership, deadline/currentness and original durable full-wire financial/role joins remain. No replacement DTO equality, new encoder/registry/issued witness/donor test or Domain/Dispatcher/financial source change is introduced.",
+    "The ordinary Algo/Order projections still strip only envelope and use normal strict constructors. Their removed redundant reduce-only/self-projection checks do not remove the preceding original check_reducing_dispatch, which already enforces reducing roles and full command content. All four reviewed financial production files are byte-identical to the separately reviewed9615 component.",
+    "b20 removes only the premature protection funding capture and initializes the existing phase with resources alone. The unchanged read-time producer now performs the first capture/validation after the awaited Store load and the unchanged commit consumes that same pair. No refresh, freshness, Task/stage/token/lease/admission/lock, original5s/6s deadline, real durable wire/model/role or FULL/cleanup check is removed or renewed."
   ],
   "evidence_reused_not_rerun": [
     "Root-approved DESIGN-v3-one-committed-recheck.md SHA256 b6f9edd90b8eb760f4998e5f992da22eb0d015ab76a381944f831bb66c5200ba",
@@ -51,13 +66,13 @@
   ],
   "runtime_or_phase_qualification": false,
   "remaining": [
-    "The component source review stays CLOSED0 and F1/F2 remain closed. Its changed-input runtime results and later real consumer/protection failures are owned by the coordinator; this review reran no tests and grants no native/recovery/gate or whole-phase acceptance.",
-    "Integrate this exact source component with current Root/dependencies and qualify the final integrated source while preserving every required phase obligation."
+    "Ordinarily integrate the exact reviewed protection successor with current Root while retaining separately reviewed9615 financial fixture fixes and shared peer aliases; final combined source review/qualification is still required.",
+    "Close actual accepted safety commit and cover-or-flat plus normal SL/TP/recovery, final native/gates/mutations/release/deploy and every whole-phase obligation from real evidence. Reviewer test runs remain0."
   ],
   "reviewer_test_runs": 0,
   "product_edits": 0,
   "sync_start": "LOCK_HELD; original lock preserved",
-  "production_source_head": "073fd085c37f4dde74d0836b60bba77615215c2d",
+  "production_source_head": "b20b35a8c53fc351ebf21f6a983f0e07021502e5",
   "resolved_findings": [
     {
       "id": "F1",
@@ -88,33 +103,72 @@
     }
   ],
   "extension": {
-    "previous_review_sha256": "695b1e551a476c706ccc0b793d483d64e7d30651a0a19caa52d92c1886753ecd",
+    "previous_review_sha256": "dd285e0ae805c5753f09562843afd03b7013866f6756a9ab3b00f4ec238c23e9",
+    "current_component": "fill_protection_read_time_pair",
+    "component_base": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
     "changed_paths": [
       "docs/HANDOFF.md",
       "docs/spec/mistakes-ledger.md",
-      "tests/unit/risk/test_entry_predecessor.py"
+      "src/trader/sys/service/paper_protection_source.py",
+      "tests/unit/service/test_native_paper_fill_protection.py"
     ],
     "immutable_git_objects_only": true,
-    "all_production_bytes_unchanged_from_reviewed_073fd": true,
-    "f2_caller_byte_identical_to_closed_634681": true,
-    "matrix_file_sha256": "488d9c28cc20242116be368021444f5303d2b4fd1301b0fc8115ea80bd1ba5da",
-    "scope": "Only continued fixture transport/config-state correction; previous full production review reused unchanged."
+    "shared_reader_and_all_other_production_files_unchanged": true,
+    "protection_source_sha256": "65f620e047a8257d53578ab8e075205cbaa9a26a3e482ad60c75e81b9f700688",
+    "protection_test_sha256": "ac429352d9c4fc96d0a4aaccd8e8896c25c00da03e5e4da43c7be0d796661b5a",
+    "decision": "PROTECTION-CLOCK-FUNDING-AT-READ-20261124",
+    "original164_diagnostic_archive_sha256": "90518df8ab1c8f1d540016236aef6a05646b6734f60c53e0e7bfe8f23c4f624c"
   },
   "source_extension_base": "2142b2accf02e46081875bbf1fc400ba758ae125",
   "previous_closed_review": {
-    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-a540-b0207ef7.json",
-    "head": "a540a4c58431b026561967f1bc2b042348bbdaab",
-    "sha256": "b0207ef7e3b91952734a72910cfe0754530e94a187703ad6f802057c4dbdbdad"
+    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-164280-dd285e0a.json",
+    "head": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
+    "sha256": "dd285e0ae805c5753f09562843afd03b7013866f6756a9ab3b00f4ec238c23e9"
   },
   "previous_review": {
-    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-634681-695b1e55.json",
-    "head": "634681ee84171f5f25f93b18555f028cfca7c7cd",
-    "sha256": "695b1e551a476c706ccc0b793d483d64e7d30651a0a19caa52d92c1886753ecd"
+    "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-164280-dd285e0a.json",
+    "head": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
+    "sha256": "dd285e0ae805c5753f09562843afd03b7013866f6756a9ab3b00f4ec238c23e9"
   },
   "fixture_transport_resolution": {
     "head": "9615cbd6b75d95ee028d145960230a5864ae071c",
     "prior_head": "634681ee84171f5f25f93b18555f028cfca7c7cd",
     "detail": "The earlier direct model_dump and typed-dict approaches could encounter strict proxy serialization before reaching the intended negative guard. The current fixture uses the existing proxy-aware financial codec to produce a complete canonical document, updates the narrow financial values, and constructs NativePaperSource normally. Existing genuine receipt/map/ledger associations and all negative assertions remain; production and F2 importer are byte-held.",
     "runtime_credit_from_review": false
-  }
+  },
+  "review_scope_kind": "Continued single Phase5 independent review: exact disjoint source components, final combined carrier still pending",
+  "combined_source_review_complete": false,
+  "components": {
+    "financial_recheck": {
+      "head": "9615cbd6b75d95ee028d145960230a5864ae071c",
+      "production_source_head": "073fd085c37f4dde74d0836b60bba77615215c2d",
+      "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+      "review_archive": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-9615-bb30a06c.json",
+      "review_sha256": "bb30a06c796e67a74dc440af9b81635acbbf8227f52a0ef2cb6b8cc6cb9a40e1",
+      "all_four_product_files_byte_identical_in_protection_component": true,
+      "financial_fixture_9615_credit_stays_on_9615": "Protection component starts from634681; no claim its old financial negative fixture equals9615. Root ordinary integration must retain the later fixture fixes."
+    },
+    "fill_protection": {
+      "head": "b20b35a8c53fc351ebf21f6a983f0e07021502e5",
+      "base": "634681ee84171f5f25f93b18555f028cfca7c7cd",
+      "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+      "source": "src/trader/sys/service/paper_protection_source.py",
+      "source_sha256": "65f620e047a8257d53578ab8e075205cbaa9a26a3e482ad60c75e81b9f700688",
+      "test": "tests/unit/service/test_native_paper_fill_protection.py",
+      "test_sha256": "ac429352d9c4fc96d0a4aaccd8e8896c25c00da03e5e4da43c7be0d796661b5a",
+      "previous_head": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
+      "previous_closed_review": {
+        "path": ".cache/p5-closure-20261123/review/p5-financial-8314.closed-164280-dd285e0a.json",
+        "head": "164280c479f91dcb1a5dc9e0a15f2aea96e7bb79",
+        "sha256": "dd285e0ae805c5753f09562843afd03b7013866f6756a9ab3b00f4ec238c23e9"
+      },
+      "read_time_pair_delta_status": "CLOSED0_SOURCE_REVIEW_ONLY"
+    }
+  },
+  "runtime_limitations": [
+    "This is source review only. The first actual normal planning refusal with liquidation_price=None, the emergency request-pointer failure and later physical-read/checkpoint timeout are distinct; no missing liquidation/price/status value or deadline is invented or changed. Normal cover and final cover-or-flat acceptance remain runtime obligations.",
+    "The new durable money/wrong-role assertions run after the genuine delayed-fill consumer returns; if that consumer is RED, those new assertions are not automatically credited as executed. Current owner diagnostic/gates must provide actual execution evidence.",
+    "Root current combined financial/protection/peer-alias/dependency carrier is not the same tree as either isolated component; final combined review/qualification/native/recovery/phase exits remain required.",
+    "The actual prior164 diagnostic returned NOT_SENT exchange_time_unavailable while272.355ms remained to the stage deadline: the prepopulated cut conflicted with the shared read-time producer. This reviewed b20 delta resolves that producer contract statically; its owner-run diagnostic must establish actual execution. No GREEN runtime or normal SL/TP/full-phase acceptance is inferred by the reviewer."
+  ]
 }

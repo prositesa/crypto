@@ -1,0 +1,136 @@
+{
+  "format": "phase6.integrated-independent-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T14:30:16.712267+00:00",
+  "same_integrated_review": true,
+  "status": "ACTUAL_FIRST_SLICE_OPEN_P2_TWO_FINDINGS",
+  "base": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "head": "9ec3d2765c433d997a11d6b82b52c8b648279530",
+  "paths": {
+    "scripts/linux_trade_portal_control.py": {
+      "sha256": "6bbff59e36b4092af813a71b3e414db6f81a032221664582b298c8fa9cf129b2",
+      "git_blob": "0c2dbd790a531d5341d887b9b7fa3e0ae299455a"
+    },
+    "scripts/linux_trade_portal_data.py": {
+      "sha256": "2b876d567736b55734ff93f7f0e6a9ff37b964d8d92f7128e1a73f229f96fbf3",
+      "git_blob": "7493914a6f5bf26c17666f163c274650fbb09786"
+    },
+    "scripts/linux_gate.py": {
+      "sha256": "bbe16700d692cd3d1b94868f64040c7a81c11bc49eaceaa0ece58a78160da37d",
+      "git_blob": "927b01678a923726b00fd45d17175a832aab3326"
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7",
+      "git_blob": "5e7a66947ffd10e532cc39a65cc7e3e431ce5373"
+    },
+    "tests/unit/service/trade_portal_native_controls.py": {
+      "sha256": "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c",
+      "git_blob": "6fa4df9afaa08410275c3dc09bb31c7e1f07fd31"
+    },
+    "tests/unit/service/test_trade_portal_native_controls.py": {
+      "sha256": "a89a0c2e863d75a74c83d70c2042d85489d5acf16878502b6ca6f39ee0e592d3",
+      "git_blob": "8322a91de3d4d662555917393854351e8d89ea74"
+    },
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": {
+      "sha256": "83de3e531d9027cd3dd26cc57d809ba87c3d4d6b984598c8c688a6b6b03bb998",
+      "git_blob": "c7c2c15b58f863fd07f3fe34b2fa96938d5056fd"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "sha256": "4911be8e0983688106e1c910d30d9d2e6d843e0a0c52f4288d7e75610d426d87",
+      "git_blob": "4e8fb2e1786bcb103d15a3add86e74811e622586"
+    }
+  },
+  "input_metadata": {
+    "ADOPTION-v2.json": "3ded7e91425c7f7462a48fd0fd5d3accaac93a086756f9c13a45f7e5ed0926fc",
+    "STATIC-adopted-v2.json": "6cdddcd77052e2db83ac9d6d82f70a4cff006729c2a632d436a3c1d387b9d987",
+    "held-context-proof.json": "4d7b8a4842015973ff1c9b268fe1ca9c46beda1463b9efd720248a1b249b9e91"
+  },
+  "findings": [
+    {
+      "id": "P6-GRAPH-NATIVE-FD-ACQUISITION",
+      "priority": "P2",
+      "status": "OPEN",
+      "paths": [
+        "scripts/linux_trade_portal_data.py",
+        "scripts/linux_trade_portal_control.py"
+      ],
+      "locations": [
+        {
+          "path": "scripts/linux_trade_portal_data.py",
+          "function": "_reader",
+          "line": 202
+        },
+        {
+          "path": "scripts/linux_trade_portal_data.py",
+          "function": "DataWindow.fixed",
+          "line": 324
+        },
+        {
+          "path": "scripts/linux_trade_portal_control.py",
+          "function": "_launch",
+          "line": 833
+        },
+        {
+          "path": "scripts/linux_trade_portal_control.py",
+          "function": "run socketpair acquisition",
+          "line": 1040
+        }
+      ],
+      "cause": "_reader acquires a socketpair and forks before entering its cleanup try; fork failure leaks both sockets, and the bare right.close preceding the try can leak left. _launch similarly acquires two pipes/forks before the cleanup guard; failure of second pipe or fork leaks earlier FDs. Its sequential exception closes can skip the second close and replace the initiating primary; the final pidfd close can mask it as well. run retains the first socketpair only after the second succeeds, so second socketpair failure loses ownership of the first. DataWindow.fixed also uses a bare parent close in finally that can mask a capture primary.",
+      "effect": "Actual native OS resource ownership is incomplete on failure paths, with skipped closes and/or replaced primary errors. Process exit is not an explicit all-owned-resource retirement proof.",
+      "small_fix": "Register each resource immediately under a single acquisition/retirement guard; attempt every actually owned close once and retain the original primary with explicit cleanup debt/cause. Keep child retirement with the original Root owner/timer, without numeric-PID or ambiguous-FD close retries.",
+      "causal_oracle_required": "One Linux cause-before-fix batch using actual owned socket/pipe descriptors with declared fork/second-pipe/second-socketpair and close-EIO faults; assert no leaked retained descriptors, every eligible close attempted, same primary preserved, and a healthy positive. Native/router execution is not required to expose these ownership paths.",
+      "runtime_status": "Author accepted and is preparing one causal batch; reviewer did not run tests."
+    },
+    {
+      "id": "P6-GRAPH-PARTIAL-PREFIX-FINALLY",
+      "priority": "P2",
+      "status": "OPEN",
+      "path": "scripts/linux_trade_portal_control.py",
+      "function": "run finally",
+      "line": 1101,
+      "cause": "The unguarded strict zip in finally assumes all four prefix handles were retained. Any earlier failure with zero/partial prefixes makes finally itself raise ValueError before remaining socket/prefix/report/parent FDs, DataWindow restore/close and signal restoration are attempted.",
+      "effect": "The original validation/resource error is masked; cleanup and potential same-inode restoration after an already activated legacy metadata window are skipped. The original Root fence must remain held as uncertainty; this is not a successful recovery path.",
+      "small_fix": "Retire only actually retained prefix records in finally; keep full-four successful-path validation separately. Ensure every subsequent owner and eligible same-inode restoration/debt step is reached despite earlier cleanup errors.",
+      "causal_oracle_required": "Cause a failure before the first prefix append and after partial retention with an activated actual owned temporary DataWindow. Assert initiating exception identity, all FD close attempts and original same-inode owner/mode restoration or explicit real restore uncertainty.",
+      "runtime_status": "Author accepted; cause-before-fix batch pending, no reviewer runtime."
+    }
+  ],
+  "reviewed_non_findings": [
+    "Only closed B case core-trade-portal on dedicated Phase6 target test is added; no UID/command/target/path override or extra capability API is introduced. Existing original Root bootstrap180s/lock/fence/deadline/census literals are unchanged.",
+    "Real preabsence for UID1000/1001/1002/1003 occurs before the metadata window and is freshly repeated after the metadata reader has genuinely exited. UID1000 child has actual4 UID/GID fields, empty groups, zero5 capability sets, NNP and owned session/birth/pidfd checks.",
+    "SCM_RIGHTS receipt owns received descriptors, checks truncation/count/canonical metadata and actual held-directory identity; seven actual namespace descriptors match the Root namespaces. Directory entries are no-follow metadata only, not payload/key/bootstrap file reads.",
+    "Only declared /data Root0755 or legacy1000:1000/0750 with no xattr names is eligible; restoration holds the same inode, observes ctime change honestly, preserves foreign entries/replacements and reports uncertainty instead of success.",
+    "The three child commands and identities are literal Core1001, Portal1002 and deploy1003, with original bounded Root custody, cap drop/NNP/group/session and pre-effect native witnesses. Scripted market/CA records are declared DATA; actual Hub/Core/Portal/client mechanisms are exercised rather than a fabricated in-process read port.",
+    "The source pack excludes bootstrap*.toml at metadata/OID stage before physical blob access for this case. Existing generic limits and other cases keep their defaults. The case report explicitly refuses production/default/PAPER/phase acceptance.",
+    "Prefix cleanup is restricted to actually born held prefixes, checks real inode/device/kind/UID and preserves unknown/foreign ownership under the fence. The two reported ownership failures must still be fixed."
+  ],
+  "independent_static_evidence": {
+    "eight_actual_Git_blobs_match_ADOPTION_v2": true,
+    "held_Gate_nodes_byte_exact": [
+      "source_clock",
+      "_ROOT_ROLE_START",
+      "_PRECONDITION_CENSUS_SOURCE",
+      "PRECONDITION_CENSUS_SHA256"
+    ],
+    "source_clock_head_reused": "59016bd750c82c31467cf7a4bf73207fda908a67",
+    "method": "stdlib-only Git/AST/SHA256 and actual source/test reads; no project/controller execution"
+  },
+  "explicit_integration_gaps": [
+    "SOURCE16_FIXTURE_SHA256 remains UNBOUND_OWNER_DELIVERY_REVIEW_X86_REQUIRED; validate_source refuses before courier/native effects. No source0 or dependency acceptance is granted by reviewing this incomplete slice.",
+    "Source16 inherited-FD4 native child interpreter/bootstrap binding is still being repaired by its owner; native API must be genuinely bound/invoked in the final broker, not merely pinned or declared.",
+    "The four fixed DataWindow native controls exist but are not yet invoked by this broker. Native4 acceptance remains OPEN.",
+    "Current fixture uses test-owned UID1002 TLS material and verifies an explicitly passed test CA; actual Source16 Root/default TLS/watch/renew tail is absent here and remains OPEN.",
+    "Graph branch is based on590; later reviewed cc65 source_clock profile must be preserved through contextual Root join, not overwritten by this Gate file.",
+    "Whole native case/source8 final closure, all actual x86 failures, final hashes/source closure/wheels/ABI, official qualifying scopes, real Hub/Core/Portal/default/PAPER/recovery, mutations, native/phase/release/deploy acceptance remain OPEN."
+  ],
+  "runtime_evidence_limits": {
+    "baseline": "Author records actual registry RED1 as explicitly unfrozen/non-qualifying; archive515ef176 prefix only, not invented full digest or counts.",
+    "current9ec": "Author owns one running x86 diagnostic; no terminal result was reviewed or claimed here.",
+    "Source16": "Explicit dependency unbound; native0, no whole-case acceptance.",
+    "reviewer_executed_runtime": false
+  },
+  "reviewer_actions": "No tracked source/tool edits, product imports/tests on Windows, Docker/native/router/SSH/key access/ACK/cleanup. Only this CACHE review record written.",
+  "coordination": "Findings sent promptly to Root and accepted by p6_canary_delivery for one causal baseline/repair batch. No second reviewer or repeated unchanged source review.",
+  "sync_start": "Session51498 terminalLOCK_HELD exit1; shared lock preserved."
+}

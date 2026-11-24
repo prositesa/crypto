@@ -1,0 +1,37 @@
+{
+  "format": "p7.central-clock-retirement-preparation-requirements.v1",
+  "status": "PREPARED_ONLY_NO_RUNTIME_DELIVERY_OR_ACK",
+  "head": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+  "base": "b9f4383aabb7d1e8dd11b2e149edb893a3632bf4",
+  "driver_sha256": "311c99c63241233a797d201ea3c7638c9d90030db04713975b650ead519e7edc",
+  "actual_source_review_sha256": "696970d8964b0e4752ab1e864a076038cf6e7b406ad2d8edcc7a73ba0becdff7",
+  "future_delivery_format": "p7.central-clock-retirement-delivery.v1",
+  "future_delivery_rows": {
+    "label": "FRESH P7-CLI-RETIRE-CC65-TEST2- prefix; original label validator <=64 ASCII",
+    "census_delivery": "actual sibling delivery.json path and persisted SHA256",
+    "census_driver": "actual final sibling run_census.py path and persisted SHA256 matching census archive",
+    "census_result": "actual sibling CENSUS_RESULT.json path and persisted SHA256",
+    "root_ack": "actual P6 Root-authored canonical eight-field ACK path and persisted SHA256 delivered through existing owner HANDOFF/message"
+  },
+  "required_before_parent_execution": [
+    "Explicit parent execution authorization after actual source/evidence inspection.",
+    "Official exact cc65 versus b9 full-pre-gate tool-selected affected B GREEN and required A GREEN or tool-selected empty A.",
+    "Clean unchanged exact detached input; reviewed original Gate2bf9/helper72f/native5053 and installed workflow pins held.",
+    "Actual terminal fresh census receipt childexit0/source-proven; actual census/report/log bytes and SHA/CRC archive bound to final driver/delivery.",
+    "P6 Root inspects actual census and original e4bf5954 failure evidence, authors and delivers canonical ACK. Preparation does not author ACK or invent a provenance protocol."
+  ],
+  "held_incident": {
+    "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4",
+    "target": "test2",
+    "namespace": "/scratch/linux-gate-installed-role/DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4",
+    "dev": 27,
+    "ino": 36966953,
+    "original_failure_archive_sha256": "e4bf5954f2a395c992114b6052362ea2595ad565e505f04ff8ed2b07c1587353",
+    "historical_source_or_input_cleanup_by_this_driver": false
+  },
+  "native_case_accepted": false,
+  "phase_accepted": false,
+  "runtime": "UNRUN",
+  "SSH": "UNRUN",
+  "cleanup": "UNRUN"
+}

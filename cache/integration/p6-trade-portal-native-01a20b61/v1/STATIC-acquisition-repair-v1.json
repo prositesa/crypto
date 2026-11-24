@@ -1,0 +1,40 @@
+{
+  "pins": {
+    "scripts/linux_trade_portal_control.py": "2d03cd3e5bb4a1ea907a3564ce65e58c340b62956c57f8aa8e0a285f8498316b",
+    "scripts/linux_trade_portal_data.py": "49d2c38ebb7b2e862eadd37fbe25d4a5e1c08ce41fdf075bcd4b0faf96e292e4",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": "b5c0294fdd3ee861e9b51df485cb88573abb01e765dfe64824b4d0f1938a8eda"
+  },
+  "stable": true,
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "scripts/linux_trade_portal_control.py",
+        "scripts/linux_trade_portal_data.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 1,
+      "stdout": "try-consider-else: Consider moving this statement to an `else` block\n    --> scripts\\linux_trade_portal_control.py:1053:9\n     |\n1051 |         portal, deploy_portal = socket.socketpair()\n1052 |         peers.extend((portal, deploy_portal))\n1053 |         return core, deploy_core, portal, deploy_portal\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1054 |     except BaseException:\n1055 |         _data_module().close_descriptors((), peers=tuple(peers), primary=sys.exception())\n     |\n\nblind-except: Do not catch blind exception: `BaseException`\n   --> scripts\\linux_trade_portal_data.py:328:24\n    |\n326 |                 try:\n327 |                     value.close()\n328 |                 except BaseException as cleanup:\n    |                        ^^^^^^^^^^^^^\n329 |                     primary.add_note(\"DATA_CAPTURE_RETIREMENT_UNCONFIRMED\")\n330 |                     raise primary from BaseExceptionGroup(\"unpublished capture\", [cleanup])\n    |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--platform",
+        "linux",
+        "--follow-imports=silent",
+        "--explicit-package-bases",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-trade-portal-native-01a20b61\\v1\\mypy-cache",
+        "scripts/linux_trade_portal_control.py",
+        "scripts/linux_trade_portal_data.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ]
+}

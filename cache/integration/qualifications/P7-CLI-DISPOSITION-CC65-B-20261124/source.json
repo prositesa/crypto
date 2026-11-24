@@ -1,0 +1,50 @@
+{
+ "label": "P7-CLI-DISPOSITION-CC65-B-20261124",
+ "head": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+ "base": "b9f4383aabb7d1e8dd11b2e149edb893a3632bf4",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-cli-disposition-source-cc65-20261124",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P7-CLI-DISPOSITION-CC65-B-20261124",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 234184,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P7-CLI-DISPOSITION-CC65-B-20261124.json",
+ "before": {
+  "utc": "2026-11-24T14:27:40Z",
+  "head": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+  "tree": "fee3146ab0d492c165e45d6f5cd030caa5c1fdbe",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "fa3bbde25fc7d315965cf5d1833c5372988925915b64936f3068c131dcbb63d4"
+ },
+ "pregate_exit": 0,
+ "required": [
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+  "tests/unit/scaffold/test_linux_cli_install_control.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_precondition.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_retire_program.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-24T14:35:41Z",
+  "head": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+  "tree": "fee3146ab0d492c165e45d6f5cd030caa5c1fdbe",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2612,
+  "tracked_index_sha256": "fa3bbde25fc7d315965cf5d1833c5372988925915b64936f3068c131dcbb63d4"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

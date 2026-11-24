@@ -1,0 +1,128 @@
+{
+  "format": "phase6.integrated-independent-original-contract-audit.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-24T14:45:44.314346+00:00",
+  "same_integrated_review": true,
+  "status": "ORIGINAL_PARENT_CONTRACT_PROVEN_CURRENT_OWNER_MODE_UNOBSERVED",
+  "source_owner": "Root; no source/mode/owner change performed by reviewer",
+  "original_head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+  "original_gate_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+  "current_head": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+  "unchanged_native_program_sha256": "5053bb040b0557e1dd5036fa86471a6a1b1f3ef6938c069f9a3be2fb1164150d",
+  "first_actual_failure": {
+    "label": "META-P7-CLI-CENSUS-CC65-20261124",
+    "native_program_line": 467,
+    "word": "LOCK",
+    "stage": "fstat/type/UID-GID/no022 conjunction on held /data/test-runs directory; before .runner.lock open and before flock",
+    "archive_sha256": "9a9acded3eae8f05e6db2c576c74e769d1bb172a9df3c4b7f5a659cd5db7c869",
+    "archive_crc_all_members_verified": true,
+    "actual_report": {
+      "clock_scope": "OUTSIDE_PRODUCT_HORIZON_REMOTE_READ_METADATA",
+      "error": "REMOTE_REFUSED",
+      "native_case_accepted": false,
+      "phase_accepted": false,
+      "read_ended_utc": "2026-11-24T14:36:53.869675+00:00",
+      "read_started_utc": "2026-11-24T14:36:53.052625+00:00",
+      "verdict": "RETAINED"
+    }
+  },
+  "contract_evidence": [
+    {
+      "path": "scripts/linux_gate.py",
+      "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "line": 448,
+      "fact": "ROUTER_UID=1000; AS_TESTER is literal setpriv --reuid=1000 --regid=1000 --clear-groups; ROUTER_RUNS=/data/test-runs, lock=.runner.lock."
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "line": 5292,
+      "fact": "mkrun_command executes umask077 && mkdir -p /data/test-runs as AS_TESTER; a newly created directory is managed1000:1000/0700 under the ordinary nonsgid parent. Existing directory metadata is not normalized or asserted by mkdir -p."
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "line": 5272,
+      "fact": "Root-role staging uses separate fixed Root _ROOT_ROLE_MKRUN under /scratch/linux-gate-installed-role, not an operation assigning Root ownership to /data/test-runs."
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "line": 2846,
+      "fact": "RouterLock.acquire opens the actual lock file O_RDWR|O_CREAT|O_CLOEXEC/0600, takes LOCK_EX|LOCK_NB, checks old uncertainty and live process group before record rewrite, and retains original holder/death semantics. It imposes no Root-owner/mode predicate on the runs parent."
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+      "function": "router_role_inner_main",
+      "fact": "Original protected Root role directly calls RouterLock.acquire(Path(ROUTER_RUNS),run) after original native source/owner checks; it does not first chown/chmod/adopt the runs parent."
+    }
+  ],
+  "historical_actual_facts": {
+    "archive_sha256": "e4bf5954f2a395c992114b6052362ea2595ad565e505f04ff8ed2b07c1587353",
+    "precondition_data_row": [
+      "d",
+      1000,
+      1000,
+      488,
+      "ABSENT"
+    ],
+    "data_mode_octal": "0750",
+    "data_xattr_ACL_state": "ABSENT in original raw row",
+    "creation": {
+      "dev": 27,
+      "format": "linux-gate.role-staging.v1",
+      "ino": 36966953,
+      "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4"
+    },
+    "original_target": {
+      "name": "test2",
+      "hostname": "trader-test2",
+      "host": "root@172.31.0.4",
+      "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+    },
+    "test_runs_directory_stat": "NOT_RECORDED in inspected original precondition/creation/summary/log members",
+    "lock_parent_UID_from_recipe": "NOT_AN_OBSERVATION"
+  },
+  "current_actual_facts": {
+    "held_directory_open": "The native program reached the conjunction after successful O_DIRECTORY|O_NOFOLLOW open and fstat of fixed test-runs; existence/directory-open is established.",
+    "owner_gid_permission_bits": "UNKNOWN; at least the exact Root0:0 and/or no022 conjunction was false. The failed report emits no actual uid/gid/mode values.",
+    "lock_file_open": "NOT_REACHED",
+    "flock_attempt": "NOT_REACHED; no busy-flock inference",
+    "census_state_RootACK_retirement": "NONE; old namespace and uncertainties preserved"
+  },
+  "finding": {
+    "id": "P6-INCIDENT-LOCK-PARENT-CONTRACT",
+    "priority": "P2",
+    "status": "OPEN_SOURCE_CORRECTION_OR_FACT_BINDING_REQUIRED",
+    "path": "scripts/linux_cli_incident_retire.py",
+    "function": "_NATIVE main test-runs parent guard",
+    "cause": "The controller requires Root-owned0:0 runs parent, while the archived original managed tester producer creates this parent as1000:1000 and original Root lock consumer does not demand Root ownership. This stronger assumption was not proved by the earlier source review or real parent metadata; the first current native attempt exposed it.",
+    "not_a_claim": "This does not prove current test-runs owner1000, mode0700, a safe current lock, or permission to mutate anything."
+  },
+  "minimal_compatible_plan": [
+    "A bounded source correction may admit only the existing0:0 pair plus the original explicit managed1000:1000 pair; retain real directory and no-group/other-write constraints. Do not substitute arbitrary UID, inferred mode, existing-path adoption, ownership change or a generic trust override.",
+    "Record actual held /data and test-runs metadata during the same reviewed fixed-path census and compare named/held identities at capture and fresh recheck. This can avoid a separate manual probe; any foreign pair, unsafe permissions, ACL/write authority or drift still refuses.",
+    "Keep actual flock acquisition, nontruncating original record read, exact original incident/source/archive/nonce/dev/ino, native boot/namespaces, owner PID/pidfd/group/session/death/temporary-absence/layout checks, same2s/20s/5s deadlines, fsync/order/CLEAN, and Root eight-field canonical ACK untouched.",
+    "If the next reviewed code still requires a single exact profile, obtain the missing current owner/GID/mode facts through the official closed read-only metadata seam before choosing it. No manual chmod/chown, alternate SSH command, retry bypass, lock stealing, cleanup or ACK is authorized by this audit.",
+    "Source correction needs actual owner custody, same integrated privileged delta review, exact finite consumer policy/tool controls and official affected B/tool-requiredA before P7-only execution. Current actual parent correspondence and fresh accepted census must be shown by that operation, not inferred from recipes."
+  ],
+  "parent_qualification_report": {
+    "scope": "Parent-reported sole P7 qualification; reviewer did not rerun",
+    "head": "cc65b761f283a0f2f3a05a7db52199abe2ef1ab7",
+    "B": "2705PASS/1existingSI5skip/361.36s",
+    "A": "[] NOT_REQUIRED",
+    "archive_sha256": "443435d15c07750370e6b93c132a06dfb040636b0699603cf2dae91eedeb0a33",
+    "qualification_is_not_current_parent_metadata": true
+  },
+  "coordination_reference": {
+    "P7_contract_read_sha256": "2efdfb6f77098f992a0b6c9db6fe75a7726b4be56ea7d875bbe42003621d4940",
+    "reviewer_independently_checked_original_source_and_two_archives": true
+  },
+  "limits": [
+    "No new Clock work or authority; cc65 source_clock review remains its exact unchanged scope.",
+    "No SSH/network/probe/source/mode/owner/key changes, native execution, ACK, cleanup or product tests were performed by reviewer.",
+    "Current native/default/whole phase acceptance and original test2 reservation remain OPEN/HELD."
+  ],
+  "sync_start": "session90489 pending when recorded; shared lock not touched."
+}

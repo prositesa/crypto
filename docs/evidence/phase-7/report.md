@@ -17,13 +17,17 @@ blanket current reuse claim even where direct test/provider blobs are unchanged.
 |---|---|---|
 | `test_fixture_conformance.py` and `test_prep_claude.py` | 493 passed; zero other outcomes; pytest1.10s | Archive `e12c3b377c0357d3c658c84c77740e407fb3391c2aa8238ffb81b1b27ce3894f`, parent `d94c5f59`. Current corpus/provenance/parser and fabricated prep data only; no vendor/account call or full runner/Root claim. |
 | Original positive Core→runner loopback node, once-consumption/unsolicited drop | 1 passed; zero other outcomes; pytest8.00s | Archive `b43cc2ba14b0632dad827216572cf7d3b73cbfc14216e9d3536085c41593d464`, parent `b46a8d44`. Changed Core/model/admin imports justified this node; it does not cover all S01–S26 or OS boundaries. |
+| Original `test_runner.py`, local FakePort/ManualClock coordinator | 43 passed; zero other outcomes; pytest0.45s | Archive `e54bf99e23545e3390874841c91517a9951a534c43481c34def410eb4de573c6`, parent `12f11671`. Changed imported market/venue inputs justified this file. It does not execute a CLI/backend or establish full composed S01–S26. |
 
-Both use Linux x86_64/Python3.14.8, clean detached exact source, original
+These three separate selections total537 diagnostic passes. All use Linux
+x86_64/Python3.14.8, clean detached exact source, original
 receipted diagnostic APIs, byte-verified archives and official owned cleanup.
 They do not overlap Root's current17-path qualifying B scope, and neither is a
 qualifying pytest leg or a recorded phase exit. No source repair was needed.
-Canonical combined evidence: continuation-20261124/current-provider-conformance/
-MANIFEST.json `3d9b7bef`, CURRENT_PROVIDER_EVIDENCE.json `8152b0e8` and RESULT.md.
+Canonical final combined evidence: continuation-20261124/current-provider-conformance/
+runner-completion-r2/MANIFEST.json `770e5f6d`, CURRENT_PROVIDER_EVIDENCE.json
+`9aa84854` and RESULT.md. Original two-selection R1 manifest3d9b7bef/evidence8152b0e8
+remain immutable.
 Whole current runner/OS/account/native/phase acceptance stays OPEN.
 
 

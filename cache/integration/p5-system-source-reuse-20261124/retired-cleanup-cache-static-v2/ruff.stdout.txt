@@ -1,0 +1,70 @@
+too-many-statements: Too many statements (53 > 50)
+    --> tests\unit\service\test_native_paper_system_journal.py:1554:11
+     |
+1554 | async def _exercise_genuine_system_source_error(
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1555 |     initial_inputs: InitialInputs,
+1556 |     monkeypatch: pytest.MonkeyPatch,
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\service\test_native_paper_system_journal.py:1568:13
+     |
+1566 |         nonlocal expected_cleanup
+1567 |         if admission is actual.original.admission and body_complete:
+1568 |             assert observed is not None and expected_cleanup == 0
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1569 |             case = actual.original.active.case
+1570 |             assert case.close_error is observed.error and case.runtime._failure is observed.error
+     |
+help: Break down assertion into multiple parts
+     |
+1567 |         if admission is actual.original.admission and body_complete:
+     -             assert observed is not None and expected_cleanup == 0
+1568 +             assert observed is not None
+1569 +             assert expected_cleanup == 0
+1570 |             case = actual.original.active.case
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\service\test_native_paper_system_journal.py:1570:13
+     |
+1568 |             assert observed is not None and expected_cleanup == 0
+1569 |             case = actual.original.active.case
+1570 |             assert case.close_error is observed.error and case.runtime._failure is observed.error
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1571 |             with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_LIFETIME_CHANGED$") as refused:
+1572 |                 original_close(admission)
+     |
+help: Break down assertion into multiple parts
+     |
+1569 |             case = actual.original.active.case
+     -             assert case.close_error is observed.error and case.runtime._failure is observed.error
+1570 +             assert case.close_error is observed.error
+1571 +             assert case.runtime._failure is observed.error
+1572 |             with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_LIFETIME_CHANGED$") as refused:
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\service\test_native_paper_system_journal.py:1573:13
+     |
+1571 |               with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_LIFETIME_CHANGED$") as refused:
+1572 |                   original_close(admission)
+1573 | /             assert type(refused.value) is RuntimeError and refused.value.args == (
+1574 | |                 "PAPER_RUNTIME_LIFETIME_CHANGED",
+1575 | |             )
+     | |_____________^
+1576 |               expected_cleanup += 1
+1577 |           else:
+     |
+help: Break down assertion into multiple parts
+     |
+1572 |                 original_close(admission)
+     -             assert type(refused.value) is RuntimeError and refused.value.args == (
+1573 +             assert type(refused.value) is RuntimeError
+1574 +             assert refused.value.args == (
+1575 |                 "PAPER_RUNTIME_LIFETIME_CHANGED",
+     |
+
+Found 4 errors.
+[*] 3 fixable with the `--fix` option.

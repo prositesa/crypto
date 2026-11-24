@@ -1,0 +1,23 @@
+{
+  "head": "ec2d3cea04b76ebaba0b2b26d5803f04dc272741",
+  "context_reference": "7e2838cc6e33be51d3b06f397e8c8be823f7d04d",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse",
+  "test_sha256": "76af610bc06ca5810a8dc1d1e307f83ef8bd163a4fcee8fac17ff27cf0b44fdf",
+  "review_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-8314.json",
+  "review_sha256": "fc2a6b26b24e4d4436f88f79f74161df8ec13b4d27986fca2fb1b743cefaac68",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-system-source-reuse-20261124\\PG-P5-SOURCE-ec2d3c\\result.json",
+  "expected_source_changes": [
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_risk.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_system_journal.py",
+    "tests/unit/store/test_system_incremental_after_own_full.py"
+  ],
+  "label": "DIAG-P5-SOURCE-ec2d3c-CONTROLS",
+  "target": "x86",
+  "nodes": [
+    "tests/unit/store/test_system_incremental_after_own_full.py",
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+  ]
+}

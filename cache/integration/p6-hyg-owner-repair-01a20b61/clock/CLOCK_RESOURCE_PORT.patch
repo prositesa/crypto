@@ -1,0 +1,161 @@
+--- a/src/trader/admin/ctl/paper_clock_binding.py
++++ b/src/trader/admin/ctl/paper_clock_binding.py
+@@ -1,7 +1,7 @@
+-"""Native PAPER clock adapters registered by the service without an admin import cycle."""
++"""Native PAPER clock resource operations without process-wide registration."""
+ 
+ from collections.abc import Callable, Mapping
+-from typing import Any, Protocol, TypeGuard
++from typing import Any, Protocol, TypeGuard, runtime_checkable
+ 
+ from trader.adapters.base.transport import HttpTransport
+ from trader.adapters.binance.budget import WeightBudget
+@@ -17,8 +17,9 @@
+ from trader_domain.market_quality import RestRttWindow
+ 
+ 
++@runtime_checkable
+ class NativePaperMarketBundle(Protocol):
+-    """Read-only composition contract; structural equality grants nothing."""
++    """Ordinary native/legacy routing port; resource operations enforce their lifetime."""
+ 
+     _clock: Clock
+     _raw_client: ReadClient
+@@ -50,33 +51,22 @@
+     @property
+     def metered_rest(self) -> MeteredRest: ...
+ 
++    def native_paper_market_bundle_values(self) -> dict[str, Any]: ...
+ 
+-_clock_kind: type[object] | None = None
+-_clock_values: Callable[[object], dict[str, Any]] | None = None
+-_clock_reader: Callable[[Any], _OwnedExchangeTime] | None = None
+-
+-
+-def register_native_paper_clock(
+-    kind: type[object],
+-    values: Callable[[object], dict[str, Any]],
+-    reader: Callable[[Any], _OwnedExchangeTime],
+-) -> None:
+-    """Publish the service's clock adapters without an admin-to-service import."""
+-    global _clock_kind, _clock_values, _clock_reader
+-    _clock_kind, _clock_values, _clock_reader = kind, values, reader
++    def native_paper_market_owned_reader(self) -> _OwnedExchangeTime: ...
+ 
+ 
+ def is_native_paper_market_bundle(value: object) -> TypeGuard[NativePaperMarketBundle]:
+-    return _clock_kind is not None and isinstance(value, _clock_kind)
++    return isinstance(value, NativePaperMarketBundle)
+ 
+ 
+ def native_paper_market_bundle_values(value: object) -> dict[str, Any]:
+-    if not is_native_paper_market_bundle(value) or _clock_values is None:
++    if not is_native_paper_market_bundle(value):
+         raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+-    return _clock_values(value)
++    return value.native_paper_market_bundle_values()
+ 
+ 
+ def native_paper_market_owned_reader(value: object) -> _OwnedExchangeTime:
+-    if not is_native_paper_market_bundle(value) or _clock_reader is None:
++    if not is_native_paper_market_bundle(value):
+         raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+-    return _clock_reader(value)
++    return value.native_paper_market_owned_reader()
+--- a/src/trader/sys/service/paper_clock.py
++++ b/src/trader/sys/service/paper_clock.py
+@@ -21,7 +21,6 @@
+     _BinanceClockService,
+     _OwnedExchangeTime,
+ )
+-from trader.admin.ctl.paper_clock_binding import register_native_paper_clock
+ from trader.marketdata.restmeter import MeteredRest
+ from trader_domain.clock import NS_PER_MS, ClockOffsetUnavailableError
+ from trader_domain.market_quality import RestRttWindow
+@@ -279,6 +278,22 @@
+         original._paper_bundle = self
+         self._service = _ClockService(self, original)
+ 
++    def native_paper_market_bundle_values(self) -> dict[str, Any]:
++        """The actual owner's fields after its lifetime check."""
++        self._require_open()
++        return {
++            "_runtime": self._runtime,
++            "_repository": self._repository,
++            "_clock": self._clock,
++            "_settings": self._settings,
++            "_budgets": self._budgets,
++        }
++
++    def native_paper_market_owned_reader(self) -> _OwnedExchangeTime:
++        """The same original controller reader, after the actual owner lifetime check."""
++        self._require_open()
++        return self._reader._original
++
+     def _require_open(self) -> None:
+         """Actual lifetime only: closed bundle/runtime/repository or unretired work."""
+         if (
+@@ -476,32 +491,3 @@
+             return True  # Only the successful ORIGINAL physical drain sets it.
+         with self._loan_lock:
+             return self._closed and not self._loans and self._close_failure is None
+-
+-
+-def native_paper_market_bundle_values(value: object) -> dict[str, Any]:
+-    """The actual owner's fields after its lifetime check."""
+-    if type(value) is not NativePaperClockBundle:
+-        raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+-    value._require_open()
+-    return {
+-        "_runtime": value._runtime,
+-        "_repository": value._repository,
+-        "_clock": value._clock,
+-        "_settings": value._settings,
+-        "_budgets": value._budgets,
+-    }
+-
+-
+-def native_paper_market_owned_reader(value: NativePaperClockBundle) -> _OwnedExchangeTime:
+-    """The same original controller reader, after the actual owner lifetime check."""
+-    if type(value) is not NativePaperClockBundle:
+-        raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+-    value._require_open()
+-    return value._reader._original
+-
+-
+-register_native_paper_clock(
+-    NativePaperClockBundle,
+-    native_paper_market_bundle_values,
+-    native_paper_market_owned_reader,
+-)
+--- a/tests/unit/service/test_native_paper_market_clock.py
++++ b/tests/unit/service/test_native_paper_market_clock.py
+@@ -23,7 +23,10 @@
+ )
+ from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
+ from trader.admin.ctl.market_source import BinanceMarketSource
+-from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
++from trader.admin.ctl.paper_clock_binding import (
++    native_paper_market_bundle_values,
++    native_paper_market_owned_reader,
++)
+ from trader.sys.service.paper_clock import NativePaperClockBundle
+ from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+ from trader.sys.service.paper_runtime import NativePaperRuntime
+@@ -53,6 +56,7 @@
+                     assert market.hub._rest is bundle.metered_rest
+                     assert market.hub._clock_service is bundle.service
+                     assert native_paper_market_bundle_values(bundle)["_repository"] is repository
++                    assert native_paper_market_owned_reader(bundle) is bundle._reader._original
+                     assert repository._capture_root().market is not None
+                     assert repository._digest == before
+                     assert not repository.clock_source().capture().snapshot.samples
+@@ -78,6 +82,8 @@
+                 bundle.close()
+                 with pytest.raises(RuntimeError, match="LIFETIME_CLOSED"):
+                     native_paper_market_bundle_values(bundle)
++                with pytest.raises(RuntimeError, match="LIFETIME_CLOSED"):
++                    native_paper_market_owned_reader(bundle)
+                 with pytest.raises(TypeError, match="ORIGINAL_CONSTRUCTION_REQUIRED"):
+                     NativePaperClockBundle.__init__(bundle, parts=native, runtime=owner)
+             finally:

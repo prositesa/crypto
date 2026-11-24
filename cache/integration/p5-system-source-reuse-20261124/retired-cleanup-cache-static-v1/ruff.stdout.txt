@@ -1,0 +1,33 @@
+too-many-statements: Too many statements (60 > 50)
+    --> tests\unit\service\test_native_paper_system_journal.py:1554:11
+     |
+1554 | async def _exercise_genuine_system_source_error(
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1555 |     initial_inputs: InitialInputs,
+1556 |     monkeypatch: pytest.MonkeyPatch,
+     |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+    --> tests\unit\service\test_native_paper_system_journal.py:1578:48
+     |
+1576 |         assert active.case.runtime._job.physical_reaped
+1577 |         assert active.case.owner._closed
+1578 |         with pytest.raises(RuntimeError, match="^PAPER_RUNTIME_LIFETIME_CHANGED$") as refused:
+     |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1579 |             original_close(admission)
+1580 |         assert type(refused.value) is RuntimeError
+     |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (104 > 100)
+    --> tests\unit\service\test_native_paper_system_journal.py:1606:101
+     |
+1604 |                             await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+1605 |                         await _assert_failed_full_retirement(observed, caught.value)
+1606 |                     key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+     |                                                                                                     ^^^^
+1607 |                     machine = active.case.owner.machine_snapshot()
+1608 |                     assert dict(machine.dispatch_states)[key] == "CREATED"
+     |
+
+Found 3 errors.

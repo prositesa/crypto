@@ -1,0 +1,108 @@
+{
+  "Linux_controls_proposed": [
+    "existing actual healthy native paper market lifecycle + same original funding reader identity",
+    "existing closed bundle test with additional owned-reader refusal",
+    "existing clock cancellation/session-close/physical retirement tests unchanged",
+    "existing actual public/durable funding reader and import-contract checks after changed inputs"
+  ],
+  "P5_current_source": "ec2d3cea04b76ebaba0b2b26d5803f04dc272741",
+  "Root_head": "c7c1ca418cb48260afd7052e2ec0f19489d58fee",
+  "actual_caller_inventory_sha256": "4b29403add86e1cc7a97a1c66597e04036ae30dda9ed3a002036619c62d25c90",
+  "all_existing_bundle_method_source_bytes_held": [
+    "__init__",
+    "_require_open",
+    "require_current_metadata",
+    "_check_runtime_methods",
+    "repository",
+    "service",
+    "exchange_time",
+    "market",
+    "metered_rest",
+    "rtt_window",
+    "_invoke",
+    "_observe",
+    "_retire_completed",
+    "close",
+    "_ensure_quiesce",
+    "_drain",
+    "quiesce",
+    "release_ready"
+  ],
+  "all_other_service_module_AST_except_moved_functions_registration_import_call_held": true,
+  "binding_public_helper_signatures_and_return_types_held": true,
+  "contexts": {
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "P5_ec2_sha256": "03e5339bb3a0eb7a2719cbb89557d6163a34499e79e6c2e203695a0d5f1d723d",
+      "Root_sha256": "03e5339bb3a0eb7a2719cbb89557d6163a34499e79e6c2e203695a0d5f1d723d",
+      "same_bytes": true
+    },
+    "src/trader/sys/service/paper_clock.py": {
+      "P5_ec2_sha256": "4ee2d60f995573e3fdb550b5e49af2fdd068f88cc87c1e9d46eb6c8d90a2cec5",
+      "Root_sha256": "4ee2d60f995573e3fdb550b5e49af2fdd068f88cc87c1e9d46eb6c8d90a2cec5",
+      "same_bytes": true
+    },
+    "tests/unit/service/test_native_paper_market_clock.py": {
+      "P5_ec2_sha256": "89a8bcbaca1ee99101fe2e15dbf59312e8f72eb0c26f3d6e3787c14fcd45c634",
+      "Root_sha256": "89a8bcbaca1ee99101fe2e15dbf59312e8f72eb0c26f3d6e3787c14fcd45c634",
+      "same_bytes": true
+    }
+  },
+  "exactRoot_isolated_index_apply_check": "GREEN",
+  "explicit_boundaries": {
+    "ABI": "All three existing public binding helper signatures and caller source stay unchanged; obsolete registration is removed. Two unused Sys module-level adapter bodies move onto existing owner, not a new authority object.",
+    "no_module_census_or_defining_origin_runtime_fence": "Removed exact concrete type checks only from the moved readonly adapters; no real data/resource checks removed.",
+    "performance": "Protocol routing adds finite attribute inspection; no performance improvement is claimed or measured. It must be observed only if real Linux profiling/acceptance reveals material cost.",
+    "routing_not_authorization": "Runtime-checkable existing port only distinguishes native resource API from legacy resources. It adds real value/reader operations, no empty marker. Constructor _require_open and actual Task/session/loan/reader/repository lifetime checks, all unchanged, remain responsible for real resource validity. No shape-auth/counterfeit negative tests are added."
+  },
+  "global_registration_and_import_work_removed": true,
+  "historical_HYG_context_sha256": "2d7f5abf8e9cc54778f4238c3ebf1a090cc96d10aae856bd9a005fe5b45fb742",
+  "meaningful_Linux_controls_proposed": [
+    "tests/unit/service/test_native_paper_market_clock.py::test_original_paper_market_borrows_same_clock_root_and_http_lifetime (same held funding reader identity; extra assertion only)",
+    "tests/unit/service/test_native_paper_market_clock.py::test_closed_original_clock_cannot_reinitialize_its_market_lifetime (same closed value refusal plus closed owned-reader refusal)",
+    "tests/unit/service/test_paper_clock.py::test_retained_reader_and_service_are_revoked_when_bundle_closes",
+    "tests/unit/service/test_paper_clock.py::test_another_real_runtime_cannot_borrow_foreign_parts_clock",
+    "tests/unit/service/test_paper_clock.py::test_calibration_cancellation_waits_for_actual_original_session_close",
+    "tests/unit/service/test_paper_clock.py::test_failed_original_session_close_is_not_reported_as_physical_retirement",
+    "tests/unit/service/test_paper_clock.py::test_cancelled_probe_retains_actual_send_and_cannot_resurrect_invalidated_clock",
+    "tests/unit/service/test_paper_funding.py::test_original_public_owner_binds_once_across_close_and_reinitialization",
+    "tests/unit/service/test_paper_funding.py::test_original_instance_still_requires_the_consumers_exact_source_and_key_census (genuine foreign Source and instrument key; no defining-origin control)",
+    "Actual changed source import contracts/HYG + official affected importer scope after owner adoption; no test or runtime executed for this proposal"
+  ],
+  "new_closed_reader_refusal_context": 1,
+  "new_genuine_reader_identity_assert": 1,
+  "no_new_marker_seal_or_actor_id": "Existing ordinary resource protocol gains actual read operations. Runtime protocol routing chooses native vs public/durable; it grants no resource/financial authority. The owner operations keep actual lifetime checks, and every constructor/task/session/clock/loan/drain guard remains exact.",
+  "no_shape_auth_test_or_marker_added": true,
+  "original_test_assert_ASTs_held": 38,
+  "patch_sha256": "2122e8c806b6e401104b4dddd8805b0d924ee37a7684f38e9c545d05086792dc",
+  "paths": [
+    "src/trader/admin/ctl/paper_clock_binding.py",
+    "src/trader/sys/service/paper_clock.py",
+    "tests/unit/service/test_native_paper_market_clock.py"
+  ],
+  "product_imports_tests_Docker_native_SSH": false,
+  "remaining": [
+    "P5 explicit release/source adoption + SAME actual source review",
+    "Static3 and meaningful Linux controls; runtimeUNRUN",
+    "No wholeHYG/phase/native credit"
+  ],
+  "same5_values_and_same_owned_reader_with_same_require_open": true,
+  "source_files": {
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "after_sha256": "6bcf4be4005a7a676e5f044c9c4cb13b9f61a98c53618918cd4c0ebc5638a606",
+      "before_sha256": "03e5339bb3a0eb7a2719cbb89557d6163a34499e79e6c2e203695a0d5f1d723d"
+    },
+    "src/trader/sys/service/paper_clock.py": {
+      "after_sha256": "fc49dd5f81164000c2ea3cdf83f1c265a3d1d5ea34c8cbd6572e9af87ea3ac57",
+      "before_sha256": "4ee2d60f995573e3fdb550b5e49af2fdd068f88cc87c1e9d46eb6c8d90a2cec5"
+    },
+    "tests/unit/service/test_native_paper_market_clock.py": {
+      "after_sha256": "d6cf5e09bc0b60fcab88a44c8070f0d2bce1c958da32546ca8ba80be64e754f1",
+      "before_sha256": "89a8bcbaca1ee99101fe2e15dbf59312e8f72eb0c26f3d6e3787c14fcd45c634"
+    }
+  },
+  "static_sha256": "ae59f7185e255a2e49aca3d95b2adc5e05f0864fee3680670acca99825b301d7",
+  "status": "CACHE_REVIEWABLE_CLOCK_RESOURCE_PORT_STATIC3_AND_INVERSES_GREEN_RUNTIME_UNRUN",
+  "tracked_source_written": false,
+  "two_operation_bodies_exact_after_dropping_canceled_own_type_auth_and_value_to_self": true,
+  "whole_existing_bundle_class_and_methods_AST_held": true
+}

@@ -1,0 +1,39 @@
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/market_real_wiring.py:62:    native_paper_market_bundle_values,
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/market_real_wiring.py:280:        values = native_paper_market_bundle_values(bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/market_source.py:18:    is_native_paper_market_bundle,
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/market_source.py:19:    native_paper_market_bundle_values,
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/market_source.py:276:        elif is_native_paper_market_bundle(bundle):
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/market_source.py:277:            native_paper_market_bundle_values(bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/market_source.py:1278:    if is_native_paper_market_bundle(bundle):
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/market_source.py:1279:        native_paper_market_bundle_values(bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/market_source.py:2029:    if not is_native_paper_market_bundle(source._bundle):  # noqa: SLF001
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/paper_clock_binding.py:69:def is_native_paper_market_bundle(value: object) -> TypeGuard[NativePaperMarketBundle]:
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/paper_clock_binding.py:73:def native_paper_market_bundle_values(value: object) -> dict[str, Any]:
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/paper_clock_binding.py:74:    if not is_native_paper_market_bundle(value) or _clock_values is None:
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/paper_clock_binding.py:79:def native_paper_market_owned_reader(value: object) -> _OwnedExchangeTime:
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/admin/ctl/paper_clock_binding.py:80:    if not is_native_paper_market_bundle(value) or _clock_reader is None:
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_clock.py:481:def native_paper_market_bundle_values(value: object) -> dict[str, Any]:
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_clock.py:495:def native_paper_market_owned_reader(value: NativePaperClockBundle) -> _OwnedExchangeTime:
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_clock.py:505:    native_paper_market_bundle_values,
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_clock.py:506:    native_paper_market_owned_reader,
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_contract_prices.py:13:from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_contract_prices.py:92:        values = native_paper_market_bundle_values(clock_bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_execution.py:15:from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_execution.py:135:        values = native_paper_market_bundle_values(self._bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_execution.py:198:        values = native_paper_market_bundle_values(bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_funding.py:28:    is_native_paper_market_bundle,
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_funding.py:29:    native_paper_market_owned_reader,
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_funding.py:104:    if is_native_paper_market_bundle(bundle):
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_funding.py:106:            return native_paper_market_owned_reader(bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_funding.py:280:            and not is_native_paper_market_bundle(bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_plans.py:17:from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_plans.py:192:        values = native_paper_market_bundle_values(clock_bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_protection.py:16:from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_protection.py:96:        values = native_paper_market_bundle_values(self._bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_protection_source.py:19:from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:src/trader/sys/service/paper_protection_source.py:169:    values = native_paper_market_bundle_values(clock_bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:tests/unit/service/test_native_paper_market_clock.py:26:from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:tests/unit/service/test_native_paper_market_clock.py:55:                    assert native_paper_market_bundle_values(bundle)["_repository"] is repository
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:tests/unit/service/test_native_paper_market_clock.py:80:                    native_paper_market_bundle_values(bundle)
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:tests/unit/service/test_native_paper_service.py:51:from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+c7c1ca418cb48260afd7052e2ec0f19489d58fee:tests/unit/service/test_native_paper_service.py:361:                        values = native_paper_market_bundle_values(clock)

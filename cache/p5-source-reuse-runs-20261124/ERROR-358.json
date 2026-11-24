@@ -1,0 +1,22 @@
+{
+  "head": "358ce62e87f13cbdf4f9165b9c1783de0f3cdb1a",
+  "context_reference": "7e2838cc6e33be51d3b06f397e8c8be823f7d04d",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse",
+  "test_sha256": "76af610bc06ca5810a8dc1d1e307f83ef8bd163a4fcee8fac17ff27cf0b44fdf",
+  "review_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-error-control-observer-358ce62.json",
+  "review_sha256": "01e03c42fd0e58f9ee694a5744fc8de22a813c0b6436f8fe860871dd61203edb",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-system-source-reuse-20261124\\PG-P5-SOURCE-ERROR-358ce6\\result.json",
+  "expected_source_changes": [
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_risk.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_system_journal.py",
+    "tests/unit/store/test_system_incremental_after_own_full.py"
+  ],
+  "label": "DIAG-P5-SOURCE-358ce6-ERROR",
+  "target": "x86",
+  "nodes": [
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+  ]
+}

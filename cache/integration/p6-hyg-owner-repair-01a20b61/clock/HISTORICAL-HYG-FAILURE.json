@@ -1,0 +1,47 @@
+{
+  "clock_context": {
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "P5_7e_sha256": "03e5339bb3a0eb7a2719cbb89557d6163a34499e79e6c2e203695a0d5f1d723d",
+      "Root_sha256": "03e5339bb3a0eb7a2719cbb89557d6163a34499e79e6c2e203695a0d5f1d723d",
+      "same_bytes": true
+    },
+    "src/trader/sys/service/paper_clock.py": {
+      "P5_7e_sha256": "4ee2d60f995573e3fdb550b5e49af2fdd068f88cc87c1e9d46eb6c8d90a2cec5",
+      "Root_sha256": "4ee2d60f995573e3fdb550b5e49af2fdd068f88cc87c1e9d46eb6c8d90a2cec5",
+      "same_bytes": true
+    }
+  },
+  "context_sha256": "3a3194a7e4c888801101796305723758b2bbf78ca613d4220ce08a06a1184fa6",
+  "matching_failure": [
+    {
+      "fingerprint": "b41b3128f87f3fa3c6d3c23085faa6346778d2cfa54a22c17c35cc85b10d2f76",
+      "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert ['src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global _clock_kind, _clock_values, _clock_reader', 'src/trader/risk/native_paper.py:N [HYG-2] mutable global _SYSTEM_ACTOR_OPERATIONS', 'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level', 'src/trader/risk/paper_protection.py:N [HYG-3] global _ACTOR', 'src/trader/sys/service/paper_clock.py:N [HYG-1] s",
+        "E",
+        "E     Left contains 7 more items, first extra item: 'src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global _clock_kind, _clock_values, _clock_reader'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global '",
+        "E     +     '_clock_kind, _clock_values, _clock_reader',",
+        "E     +     'src/trader/risk/native_paper.py:N [HYG-2] mutable global '",
+        "E     +     '_SYSTEM_ACTOR_OPERATIONS',",
+        "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+        "E     +     'src/trader/risk/paper_protection.py:N [HYG-3] global _ACTOR',",
+        "E     +     'src/trader/sys/service/paper_clock.py:N [HYG-1] statement runs at '",
+        "E     +     'import',",
+        "E     +     'src/trader/sys/service/paper_financial_source.py:N [HYG-2] mutable '",
+        "E     +     'global _FUNDING',",
+        "E     +     'src/trader/sys/service/paper_protection_source.py:N [HYG-2] mutable '",
+        "E     +     'global _RECEIVER_QUERIES',",
+        "E     + ]"
+      ]
+    }
+  ],
+  "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\4c-terminal-inspection-v1\\FAILURES-BY-MODULE.json",
+  "original_sha256": "d62c5eb5236cfe18e968e31338917897fe7187b58267e2db525d8c86ea943109",
+  "status": "HISTORICAL_ACTUAL_4C_FAILURE_AND_UNTOUCHED_CONTEXT_ONLY_NOT_CURRENT_RUNTIME"
+}

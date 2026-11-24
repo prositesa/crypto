@@ -1,0 +1,237 @@
+{
+  "actual_seven_pins": {
+    "scripts/linux_gate.py": {
+      "CRLF": 0,
+      "bytes": 460713,
+      "git_blob": "db8bfc2d2a833f3f73e46bb3f2358bf273e4eca6",
+      "path": "scripts/linux_gate.py",
+      "sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e"
+    },
+    "scripts/linux_si9_root_control.py": {
+      "CRLF": 0,
+      "bytes": 223326,
+      "git_blob": "fca6463f714a6867fe6d86cd0cf86cb7adb837a7",
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "5ce41e13460f5b2ff311919ee85a0d1cceea7c19172eec73a331a14547dcad27"
+    },
+    "tests/unit/brain/cli_fixtures.py": {
+      "CRLF": 0,
+      "bytes": 13951,
+      "git_blob": "1159db10f9a74e6fd15a5dc028d0b69859b6e8ab",
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "sha256": "0a9f88d7abf5c756b220e0da378c651b7e8d3e797133f397aa358841ed3bc795"
+    },
+    "tests/unit/brain/owned_fault_fixture.py": {
+      "CRLF": 0,
+      "bytes": 5514,
+      "git_blob": "1bd17e649f140131477535f270b384ae73529228",
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "sha256": "a717536eb8110b25093508dbcb301d1f4ee2041e6ac12d5a6c20473b9a8aad1c"
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "CRLF": 0,
+      "bytes": 125882,
+      "git_blob": "df1e05dca951e6e7283a1b0042591a773f87fd4d",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "sha256": "a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2"
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "CRLF": 0,
+      "bytes": 9672,
+      "git_blob": "5d56acde2f528250fe1bc5945ba5de0eb30f4e17",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "sha256": "9b1812b21d17d343f07953179d3f907ecd74aeeda5cef59eb3c09a4ce16bf565"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "CRLF": 0,
+      "bytes": 108481,
+      "git_blob": "b954181cf91dcc7433f26a7754a735e36fcd96ca",
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "sha256": "9297b335313d11d3e9d1b7acde72c4eac301f111edcdb14208ca1647a4218041"
+    }
+  },
+  "base": "f6f239c02184088cefeafcc9753ea1f789212484",
+  "branch": "codex/p7-b6-composed-01a20b62",
+  "changed_definitions_verified": {
+    "scripts/linux_gate.py": {
+      "added_definitions": [
+        "_brain_composed_artifacts",
+        "_brain_composed_observation_refused",
+        "_brain_composed_prefix_absence",
+        "_brain_composed_source_closure",
+        "_brain_composed_worker_refused",
+        "brain_composed_native_findings"
+      ],
+      "changed_old_definitions": [
+        "RouterJob",
+        "_InstalledRoleControl",
+        "_RootRoleFence",
+        "_parser",
+        "_release_prepare_courier",
+        "_release_public_pack",
+        "_root_role_case",
+        "router_main",
+        "router_role_inner_main",
+        "router_role_main"
+      ],
+      "old_definitions_held": 297,
+      "removed_old_definitions": []
+    },
+    "scripts/linux_si9_root_control.py": {
+      "added_definitions": [
+        "_b6_export",
+        "_b6_module",
+        "_b6_worker_drop",
+        "run_brain_composed_fixture"
+      ],
+      "changed_old_definitions": [
+        "_release_drop",
+        "_release_native_child",
+        "_release_payload",
+        "_release_recipe"
+      ],
+      "old_definitions_held": 120,
+      "removed_old_definitions": []
+    },
+    "tests/unit/brain/cli_fixtures.py": {
+      "added_definitions": [],
+      "changed_old_definitions": [],
+      "old_definitions_held": 13,
+      "removed_old_definitions": []
+    },
+    "tests/unit/brain/owned_fault_fixture.py": {
+      "added_definitions": [],
+      "changed_old_definitions": [],
+      "old_definitions_held": 4,
+      "removed_old_definitions": []
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "added_definitions": [
+        "CorpusCase",
+        "CorpusPolicy",
+        "FixtureAccounts",
+        "FixtureCharter",
+        "NoAttestation",
+        "_b6_read_one",
+        "_b6_start_worker",
+        "_b6_worker",
+        "attestd_worker",
+        "helper_connection",
+        "native_composed_case",
+        "prepare_case",
+        "runner_worker"
+      ],
+      "changed_old_definitions": [
+        "_root_fixture"
+      ],
+      "old_definitions_held": 89,
+      "removed_old_definitions": []
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "added_definitions": [],
+      "changed_old_definitions": [
+        "test_declarations_are_closed_literals_read_from_the_packed_bytes",
+        "test_every_dispatched_root_case_is_declared_or_refused_before_its_effects",
+        "test_linux_gate_precondition_pins_its_subject_constants"
+      ],
+      "old_definitions_held": 95,
+      "removed_old_definitions": []
+    }
+  },
+  "findings": [],
+  "format": "p6-same-integrated-privileged-source-review-v1",
+  "head": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "input_aware_current_join_impact": {
+    "B6_exported_domain_harness_safebox_and_IMAGE_tools_locks_between_base_and_C7C_byte_held": true,
+    "Root_comparison_head": "c7c1ca418cb48260afd7052e2ec0f19489d58fee",
+    "actual_join_review_still_pending": true,
+    "configuration_move": "B6 worker export selects domain/harness/safebox and finite corpus/IMAGE files; moved trader.config.native_runtime -> trader.admin.native_configuration and changed financial importers are not in that worker import closure. Root source census and canonical recipe still cover full current public pack, so path-set/head/hash/source-file-count envelope changes after adoption and cannot inherit the old exact-head receipt.",
+    "cycle10_source_review_reference": ".../p6-risk-config-cycle-context-01a20b61/tracked-adoption-v1/independent-context-review-a800.json SHA bfe6288a0dab0a04765008a733ece59d6970a16813307da3472ac370224508fd",
+    "legacy537": "Old fixture definitions89 held except _root_fixture optional composed=False branch; default legacy staging path remains original. PROJECT_ROOT fixtures now derive the same source root without tests.conftest. New module imports and changed source hash must be covered by current affected-importer x86 scope. This review neither demands a 55/537 replay solely from an unread B6 table/case addition nor grants current native acceptance.",
+    "no_direct_or_literal_dynamic_trader_config_import_found_in_exported_packages": true,
+    "old55": "cli-installed dispatch remains early and uses its original closed linux_cli_install_control source/wheel payload; B6 adds a separate public-native case. Legacy brain CLI build/observe identities/capabilities are unchanged by the new finite brain-role mappings. Current whole Gate/helper source provenance changes, therefore reuse original mechanism evidence only with current source/courier binding, never relabel original exact-head receipt."
+  },
+  "key_source_lines": {
+    "scripts/linux_gate.py": {
+      "_brain_composed_artifacts": 4819,
+      "_brain_composed_observation_refused": 9922,
+      "_brain_composed_prefix_absence": 3044,
+      "_brain_composed_source_closure": 4813,
+      "_brain_composed_worker_refused": 9902,
+      "brain_composed_native_findings": 9963
+    },
+    "scripts/linux_si9_root_control.py": {
+      "_b6_export": 5144,
+      "_b6_module": 5134,
+      "_b6_worker_drop": 5190,
+      "run_brain_composed_fixture": 5204
+    },
+    "tests/unit/brain/cli_fixtures.py": {},
+    "tests/unit/brain/owned_fault_fixture.py": {},
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "_b6_read_one": 2891,
+      "_b6_start_worker": 2964,
+      "_b6_worker": 2907,
+      "_root_fixture": 353,
+      "attestd_worker": 2705,
+      "helper_connection": 2848,
+      "native_composed_case": 3006,
+      "prepare_case": 2591,
+      "runner_worker": 2752
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {},
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {}
+  },
+  "mechanical_evidence": {
+    "AST_only_no_imports": true,
+    "all_outside7_product_code_held": true,
+    "archive": {
+      "CRC_unique_names_all7_source_member_bytes_verified": true,
+      "members": 17,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-actual-adoption-01a20b62\\ACTUAL_SOURCE_RETURN.zip",
+      "sha256": "4f10921853eae6c0e3686353ee2e218f26e8aa6512d6526292a1d1e501e7745c"
+    },
+    "clean_exact_head": true,
+    "context_proof_sha256": "700057f25c4489f0fa93df51914160450c2dd2ea84f90f185ec56707968cc5bd",
+    "delivery_sha256": "8fa9fcb845bb0da6f7cbe267fa47cfb8bdd0dd277259b3fbf2b2a03744d5f6ec",
+    "exact_source7_non_document_scope": true,
+    "static_actual7_sha256": "7c7e0faf6b1d244e86d33ec187ad9163f41eece32c9d0da753729dac96ed5f29",
+    "static_scope": "Author AST/Ruff/format/normal strict Mypy7 GREEN, current before/after pins held; reused, no reviewer rerun."
+  },
+  "recorded_at_utc": "2026-11-24T21:10:29.205493+00:00",
+  "reviewed_actual_contracts": {
+    "call_chain": "S01/S09 use actual AttestCallClient -> _WorkPort -> BrainRunner -> AF_UNIX/SO_PEERCRED AttestServer -> SlotPool -> HelperExecution -> HelperClient -> original IMAGE serve_connection. relisten refreshes and probes UID1120 listener identity. Account/charter and release tree pins are explicit synthetic fixture data; no sign-in, financial journal, production attestation ACK or vendor approval is represented.",
+    "closed_dispatch": "RouterJob B/no pytest args/test2 only; original Root declaration/S2/S3 target checks, Root START and original 180s operation lifecycle retained. New dispatch invokes only run_brain_composed_fixture; no arbitrary UID/path/argv/shell API.",
+    "held_baseline": "Role library22 and derived required-source AST, single Portal copy in other held file, historical CLEAN and legacy routes, Kernel/Source17/IMAGE/budgets held. No new runtime defining-origin/own-Code/DATA authority fences added.",
+    "lifetime_and_cancellation": "Original job timer3 guards parent waits, acquisition progress and rechecks; fixed per-case functional30s request/cleanup applies only fixture calls. Root SIGTERM/SIGINT stops work and original bounded2s containment retires all descendants before prefix removal; operation timer is not renewed. Worker pdeathsig binds actual parent, group/session and native child identity are observed.",
+    "native_filesystem": "Only pre-absent fixed /run/brain,/data/bin,/home/ai prefixes; held native ancestor FDs and fresh-prefix identities. Original DataWindow captures allowed actual /data state, retains inode and metadata inventory, restores original ownership/mode and proves restored again before marker unlink. Unknown child/FD/namespace/prefix/restoration facts retain refusal; no foreign/global-prefix adoption or deletion authority.",
+    "privacy_and_wire": "No keys, vault content, real account credentials or provider network supplied. CLI observation checks exact FD0/1/2, empty CWD, narrow environment/tool flags, prompt hash and own process group/session; external receipt grammar requires actual S01 OK/S09 lockdown ABSTAIN and two distinct native workers per case, exact source/head and cleanup/window facts. Fixture counts are not whole-phase evidence.",
+    "privilege_chain": "Original protected Root loads original IMAGE synthetic-kernel fixture; fixed attestd1120 and runner1131 drop all capability sets, set NNP, private umask/core guard, fixed group1110, own sessions, parent-death binding re-established after setresuid. Actual native UID/GID/caps/birth/pidfd observed before proceeding.",
+    "resource_ownership": "Pipe and socket acquisitions enter their ownership try before later acquisition/fork; scalar ownership detaches before close, every remaining descriptor/socket retirement is independently attempted, first operation error is preserved. The existing subreaper owns all started descendants including constructor-failure children; unreaped native witnesses precede successful waits; failure never qualifies a COMPLETE receipt or retires the uncertainty marker.",
+    "source_and_artifacts": "Fresh original public-only immutable source pack and canonical recipe bind complete external input metadata/head/source files; fixed13 ARM wheels match original wheel validator table and source locks, 32MiB per wheel/128MiB expanded limits retained, no resolver/download/vendor execution."
+  },
+  "reviewer": "/root/p6_integrated_review; SAME continuing independent integrated Phase6 review",
+  "reviewer_actions": {
+    "CACHE_review_evidence_only": true,
+    "Docker_native_SSH_or_ACK": 0,
+    "product_imports_or_Windows_product_tests": 0,
+    "tracked_source_tool_edits": 0
+  },
+  "runtime_limitations": [
+    "Actual seven-path runtime/qualification/native/SSH UNRUN at source review. Real second-pipe EMFILE regression source was read, not executed by reviewer.",
+    "Root component14/18/123+1/29/56 and current C7C full static/B87/A5 selection are owner-context evidence only, not this new B6 runtime proof.",
+    "Ordinary adoption into current Root must prove contextual source equality/resolve only actual drift, then owner official changed-input Linux and required native reason/scope.",
+    "Only S01/S09 lower chain is covered; full B6/production process heap isolation, vendor/accounts, SF1/default/PAPER/whole-phase/finaltrain/release/deploy remain open."
+  ],
+  "scope": "Actual seven-path finite brain-b6-composed Gate/Root/IMAGE fixture addition, including partial-acquisition repair and real-FD regression source. ONLY S01 and S09, not full B6/vendor/account/SF1/default/phase acceptance.",
+  "source_review_complete": true,
+  "status": "ACTUAL_B6_TWO_CASE_SOURCE_CLOSED0_RUNTIME_PENDING",
+  "sync_continuity": {
+    "finish_or_terminal_result_to_be_recorded_separately": true,
+    "no_lock_break_or_deletion_override": true,
+    "normal_start_sync_session": 16155,
+    "prior23670": "Resumed poll Unknown process ID; no terminal success/refusal inferred.",
+    "status_at_record": "RUNNING_NO_OUTPUT_AFTER_INITIAL_WAIT"
+  },
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-b6-composed-01a20b62"
+}

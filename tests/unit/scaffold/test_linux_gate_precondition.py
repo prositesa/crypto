@@ -36,12 +36,12 @@ KEY = "c" * 64
 TARGET = RouterTarget("root@172.31.0.3", 22, "")
 
 
-def _forged_target(host: object, port: object) -> RouterTarget:
+def _forged_target(host: object, port: object, *, name: str = "test") -> RouterTarget:
     """A target the closed selector's constructor refuses (Root 2026-11-09), built field by field
     so the S2 census's own literal-target check is still exercised on it (defence in depth)."""
     target = object.__new__(RouterTarget)
-    for name, value in (("host", host), ("port", port), ("identity", ""), ("name", "test")):
-        object.__setattr__(target, name, value)
+    for field_name, value in (("host", host), ("port", port), ("identity", ""), ("name", name)):
+        object.__setattr__(target, field_name, value)
     return target
 
 
@@ -433,7 +433,7 @@ def _builtins(linux: FakeLinux, argv: Sequence[str]) -> dict[str, Any]:
     return {**vars(builtins), "__import__": imported}
 
 
-def run_program(linux: FakeLinux, argv: Sequence[str] = ("role",)) -> tuple[str, str]:
+def run_program(linux: FakeLinux, argv: Sequence[str] = ("role", "test")) -> tuple[str, str]:
     """The exact S2 ssh program text; its stdout and the SystemExit word it ended with."""
     code = compile(gate._PRECONDITION_CENSUS_PROGRAM, "<census-program>", "exec")
     out = io.StringIO()
@@ -584,7 +584,7 @@ def test_census_command_is_fixed_and_fits_the_windows_command_line() -> None:
     argv = shlex.split(gate.target_census_command("role"))
     assert argv[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
     assert argv[6] == gate._PRECONDITION_CENSUS_PROGRAM
-    assert argv[7:] == ["role"]
+    assert argv[7:] == ["role", "test"]
     for purpose in ("control", "run", "", "role x"):
         with pytest.raises(gate.UsageError):
             gate.target_census_command(purpose)
@@ -592,6 +592,130 @@ def test_census_command_is_fixed_and_fits_the_windows_command_line() -> None:
     compile(gate._PRECONDITION_CENSUS_PROGRAM, "<census-program>", "exec")
     ssh = gate.ssh_argv(TARGET, "ssh", gate.remote_command(gate.target_census_command("role")))
     assert len(subprocess.list2cmdline(ssh)) < 32000
+
+
+@pytest.mark.parametrize("target", ["test", "test2", "test3"])
+def test_s2_census_binds_the_selected_closed_endpoint_and_native_hostname(
+    tmp_path: Path, target: str
+) -> None:
+    """Read-only census DATA only: selected endpoint and expected native hostname agree."""
+    linux = FakeLinux()
+    linux.nodename = gate.target_hostname(target)
+    calls: list[list[str]] = []
+
+    def runner(
+        argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
+    ) -> tuple[int, str]:
+        del cwd, log
+        assert timeout_s > 0
+        calls.append(list(argv))
+        words = shlex.split(list(argv)[-1].removeprefix(PREFIX))
+        assert words[6] == gate._PRECONDITION_CENSUS_PROGRAM
+        assert words[7:] == ["role", target]
+        output, word = run_program(linux, words[7:])
+        assert word == ""
+        return 0, output
+
+    endpoint = RouterTarget(gate.ROUTER_TEST_TARGETS[target][0], 22, "", target)
+    link = RouterLink(endpoint, "ssh", "scp", runner)
+    record, _digest = gate.remote_precondition_census(
+        link,
+        tmp_path,
+        case="cli-installed",
+        target=target,
+        declare=lambda: gate._precondition_declared_role(
+            "cli-installed", {PACKED[1]: Path(control.__file__).read_bytes()}
+        ),
+        bind=dict,
+        evidence=tmp_path / gate.PRECONDITION_EVIDENCE,
+    )
+    assert len(calls) == 1  # No mkrun, upload, start or cleanup command was sent.
+    assert record["target"] == {"host": endpoint.host, "port": endpoint.port}
+    assert (record["verdict"], record["refusals"]) == ("ADMITTED", [])
+    assert record["census"]["words"]["container"] == "TRADER_TEST"
+    assert record["census"]["raw"]["container"]["nodename"] == endpoint.hostname
+    _closed_once(linux)
+
+
+@pytest.mark.parametrize(
+    ("selected", "host", "port", "named"),
+    [
+        ("test2", "root@172.31.0.3", 22, "test2"),
+        ("test3", "root@172.31.0.4", 22, "test3"),
+        ("test2", "root@172.31.0.4", 22, "test3"),
+        ("test4", "root@172.31.0.4", 22, "test4"),
+        ("test2", "root@172.31.0.2", 22, "test2"),
+        ("test2", "root@172.31.0.9", 22, "test2"),
+        ("test2", "root@trader-test2", 22, "test2"),
+        ("test2", "root@172.31.0.4", True, "test2"),
+        ("test2", "root@172.31.0.4", 2222, "test2"),
+    ],
+)
+def test_s2_mismatched_unknown_or_product_endpoint_refuses_before_remote(
+    tmp_path: Path, selected: str, host: str, port: object, named: str
+) -> None:
+    calls: list[str] = []
+
+    def runner(
+        argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
+    ) -> tuple[int, str]:
+        del argv, cwd, timeout_s, log
+        calls.append("remote")
+        raise AssertionError("mismatched endpoint reached remote")
+
+    link = RouterLink(_forged_target(host, port, name=named), "ssh", "scp", runner)
+    evidence = tmp_path / gate.PRECONDITION_EVIDENCE
+    with pytest.raises(gate.PreconditionRefusedError) as failed:
+        gate.remote_precondition_census(
+            link,
+            tmp_path,
+            case="cli-installed",
+            target=selected,
+            declare=lambda: gate._precondition_declared_role(
+                "cli-installed", {PACKED[1]: Path(control.__file__).read_bytes()}
+            ),
+            bind=dict,
+            evidence=evidence,
+        )
+    assert failed.value.words == ("TARGET",)
+    assert calls == []
+    record = json.loads(evidence.read_text(encoding="utf-8"))
+    assert (record["verdict"], record["refusals"], record["census"]) == (
+        "REFUSED",
+        ["TARGET"],
+        None,
+    )
+
+
+@pytest.mark.parametrize("purpose", ["role", "control"])
+@pytest.mark.parametrize(
+    ("target", "answered", "word"),
+    [
+        ("test", "trader-test", "TRADER_TEST"),
+        ("test2", "trader-test2", "TRADER_TEST"),
+        ("test3", "trader-test3", "TRADER_TEST"),
+        ("test2", "trader-test", "OTHER"),
+        ("test2", "trader-test3", "OTHER"),
+        ("test3", "trader-test2", "OTHER"),
+        ("test2", "trader-vps", "OTHER"),
+    ],
+)
+def test_census_container_word_is_bound_to_one_selected_hostname(
+    purpose: str, target: str, answered: str, word: str
+) -> None:
+    """Exact census text on declared Linux DATA; never a native acceptance claim."""
+    linux = FakeLinux()
+    linux.nodename = answered
+    if purpose == "role":
+        output, refused = run_program(linux, (purpose, target))
+        assert refused == ""
+        raw = output.removeprefix(gate.PRECONDITION_MARKER).strip().encode("ascii")
+        record = gate.precondition_census_problems(purpose, raw)
+    else:
+        record = census_scope(linux)["_precondition_census"](purpose, target)
+    assert record["words"]["container"] == word
+    assert record["raw"]["container"]["nodename"] == answered
+    _closed_once(linux)
 
 
 def _oracle_data_parent_words() -> set[str]:
@@ -821,6 +945,23 @@ def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
     ]
     assert [s3.index(name) for name in order] == sorted(s3.index(name) for name in order)
     assert s3.count("_root_role_precondition_census") == 1
+    for owner, callee in (
+        ("_router_role_run", "remote_precondition_census"),
+        ("router_role_inner_main", "_root_role_precondition_census"),
+    ):
+        [function] = [
+            node
+            for node in ast.parse(source).body
+            if isinstance(node, ast.FunctionDef) and node.name == owner
+        ]
+        [call] = [
+            node
+            for node in ast.walk(function)
+            if isinstance(node, ast.Call) and ast.unparse(node.func) == callee
+        ]
+        assert [ast.unparse(kw.value) for kw in call.keywords if kw.arg == "target"] == [
+            "job.target"
+        ]
 
 
 # --- the program on a fake trader-test ------------------------------------------------------
@@ -1099,7 +1240,15 @@ def test_timer_and_arguments_are_closed_program_words() -> None:
     linux.expired = True
     assert run_program(linux) == ("", "LINUX_GATE_CENSUS_REFUSED:TIMER")
     _closed_once(linux)
-    for argv in ((), ("control",), ("run",), ("role", "x")):
+    for argv in (
+        (),
+        ("role",),
+        ("control", "test"),
+        ("run", "test"),
+        ("role", "x"),
+        ("role", "trader-test2"),
+        ("role", "test2", "extra"),
+    ):
         linux = FakeLinux()
         assert run_program(linux, argv) == ("", "LINUX_GATE_CENSUS_REFUSED:ARGUMENTS")
         assert linux.calls == []
@@ -1246,7 +1395,7 @@ class _Router:
         words = shlex.split(command)
         if words[6] == gate._PRECONDITION_CENSUS_PROGRAM:
             self.kinds.append("census")
-            assert words[7:] == ["role"]
+            assert words[7:] == ["role", "test"]
             if isinstance(self.census, Exception):
                 raise self.census
             return self.census
@@ -1352,14 +1501,30 @@ def _control(module: SimpleNamespace) -> "gate._InstalledRoleControl":
     return cast("gate._InstalledRoleControl", module)
 
 
-def _s3_record(case: str, run: str, linux: FakeLinux | None = None) -> tuple[dict[str, Any], str]:
+def _s3_record(
+    case: str, run: str, linux: FakeLinux | None = None, *, target: str = "test"
+) -> tuple[dict[str, Any], str]:
     """The real S3 producer with the fake census and module; its record and printed line."""
     out = io.StringIO()
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(gate, "_precondition_census_program", _program_seam(linux or FakeLinux()))
         with contextlib.redirect_stdout(out):
-            record = gate._root_role_precondition_census(run, case, _control(_module()))
+            record = gate._root_role_precondition_census(
+                run, case, _control(_module()), target=target
+            )
     return record, out.getvalue()
+
+
+@pytest.mark.parametrize("target", ["test", "test2", "test3"])
+def test_s3_record_census_uses_its_selected_target(target: str) -> None:
+    """The real S3 record producer forwards selection through its census DATA seam."""
+    linux = FakeLinux()
+    linux.nodename = gate.target_hostname(target)
+    record, _line = _s3_record(control.ROLE_CASE, NONCE, linux, target=target)
+    assert record["census"]["words"]["container"] == "TRADER_TEST"
+    assert record["census"]["raw"]["container"]["nodename"] == linux.nodename
+    assert record["recorded_refusals"] == []
+    _closed_once(linux)
 
 
 def _healthy_start(s2: _S2) -> None:
@@ -2327,5 +2492,5 @@ def test_linux_gate_precondition_pins_its_subject_constants() -> None:
     }
     assert (
         gate.PRECONDITION_CENSUS_SHA256
-        == "9a3f02a58549170ca09efbc31aa434b984d52d4dca9f57df60456716a3b632ed"
+        == "dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c"
     )

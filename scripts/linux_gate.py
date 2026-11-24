@@ -7030,7 +7030,7 @@ class CensusUnretired(Exception):
     ValueError, so no errno-folding handler can turn it into an observation word."""
 
 
-def _precondition_census(purpose):
+def _precondition_census(purpose, target="test"):
     """Read-only public metadata of closed literal paths and of this process (AGENTS lesson 75).
 
     lstat, listxattr NAMES of /data and directory names only; the only bytes read are fixed
@@ -7049,8 +7049,10 @@ def _precondition_census(purpose):
                    "credentials", "data_acl", "data_search_capped", "groups", "prefix_metadata",
                    "prefix_parents", "prefixes", "uids_adv12", "uids_role")
     fields = {"role": (*role_fields, "markers"), "control": role_fields}
-    if purpose not in fields:
+    targets = {"test": "trader-test", "test2": "trader-test2", "test3": "trader-test3"}
+    if purpose not in fields or target not in targets:
         raise ValueError("ARGUMENTS")
+    expected_hostname = targets[target]
     # Every component _role_parent walks, in walk order; then the closed role paths.
     walk = ("/", "/usr", "/usr/local", "/usr/local/lib", "/opt", "/run")
     role_runs = "/scratch/linux-gate-installed-role"
@@ -7229,7 +7231,7 @@ def _precondition_census(purpose):
             words["container"] = container["namespaces"]
         elif len(container["boot_id"]) != 36:
             words["container"] = container["boot_id"]
-        elif (container["nodename"], container["machine"]) == ("trader-test", "aarch64"):
+        elif (container["nodename"], container["machine"]) == (expected_hostname, "aarch64"):
             words["container"] = "TRADER_TEST"
         else:
             words["container"] = "OTHER"
@@ -7383,10 +7385,11 @@ _PRECONDITION_CENSUS_PROGRAM: Final = (
     + r"""
 import json, sys
 arguments = sys.argv[1:]
-if len(arguments) != 1 or arguments[0] != "role":
+if (len(arguments) != 2 or arguments[0] != "role"
+        or arguments[1] not in ("test", "test2", "test3")):
     raise SystemExit("LINUX_GATE_CENSUS_REFUSED:ARGUMENTS")
 try:
-    census = _precondition_census(arguments[0])
+    census = _precondition_census(arguments[0], arguments[1])
 except CensusUnretired:
     raise SystemExit("LINUX_GATE_CENSUS_REFUSED:FD_RETIREMENT") from None
 except CensusExpired:
@@ -7412,13 +7415,24 @@ class PreconditionRefusedError(InfraError):
         super().__init__(f"precondition census refused {where}: {', '.join(words)}")
 
 
-def target_census_command(purpose: str) -> str:
+def target_census_command(purpose: str, *, target: str = ROUTER_DEFAULT_TARGET) -> str:
     """The fixed system Python runs the closed read-only census; only the role purpose is sent
-    (control runs in-process, S3; the ordinary run purpose is not part of this lease)."""
+    (control runs in-process, S3; the ordinary run purpose is not part of this lease). The
+    closed selector binds the native expected hostname to this one selected test container."""
     if purpose != "role":
         raise UsageError("invalid precondition census purpose")
     return shlex.join(
-        ("exec", ROUTER_PYTHON, "-I", "-S", "-B", "-c", _PRECONDITION_CENSUS_PROGRAM, purpose)
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            _PRECONDITION_CENSUS_PROGRAM,
+            purpose,
+            validate_target(target),
+        )
     )
 
 
@@ -7612,15 +7626,24 @@ def remote_precondition_census(
     declare: Callable[[], tuple[dict[str, frozenset[str]], str]],
     bind: Callable[[], dict[str, Any]],
     evidence: Path,
+    target: str = ROUTER_DEFAULT_TARGET,
 ) -> tuple[dict[str, Any], str]:
     """S2: the read-only census of the installed-role purpose AFTER the unchanged check_target and
-    the exact pack, BEFORE root_role_mkrun_command. It is sent only to the literal Root .3 on the
-    int port 22 (Root Q3). RECORD_ONLY (Root R2): binding, declaration, transport, grammar,
+    the exact pack, BEFORE root_role_mkrun_command. The selected closed RouterTarget binds
+    its literal Root endpoint on int port22 and the census expected hostname. RECORD_ONLY
+    (Root R2): binding, declaration, transport, grammar,
     program and census-field failures are recorded and admitted. Only TARGET, FD_RETIREMENT
     (Root R1) and a reviewed enforced triple refuse, always after the record is written."""
     purpose = "role"
-    command = target_census_command(purpose)
     host, port = link.target.host, link.target.port
+    selected: RouterTarget | None
+    try:
+        selected = RouterTarget(host=host, port=port, name=target)
+    except UsageError:
+        selected = None
+    if selected is not None and getattr(link.target, "name", None) != selected.name:
+        selected = None
+    command = None if selected is None else target_census_command(purpose, target=selected.name)
     record: dict[str, Any] = {
         "format": PRECONDITION_RECORD_FORMAT,
         "site": "before-mkrun",
@@ -7636,7 +7659,9 @@ def remote_precondition_census(
             "port": port if type(port) is int and 0 < port <= MAX_PORT else "REFUSED",
         },
         "program_sha256": PRECONDITION_CENSUS_SHA256,
-        "command_sha256": hashlib.sha256(command.encode("utf-8")).hexdigest(),
+        "command_sha256": None
+        if command is None
+        else hashlib.sha256(command.encode("utf-8")).hexdigest(),
         "declaration_sha256": None,
         "declared": None,
         "census_sha256": None,
@@ -7658,8 +7683,8 @@ def remote_precondition_census(
         record["declared"] = {name: sorted(value) for name, value in sorted(declared.items())}
     except PreconditionRefusedError:
         recorded.append("DECLARATION")
-    if host != ROUTER_TEST_HOST or type(port) is not int or port != ROUTER_DEFAULT_PORT:
-        refusals.append("TARGET")  # Never sent: S2 asks only the literal Root .3 on int 22.
+    if command is None:
+        refusals.append("TARGET")  # Never send a mismatched/unknown/production endpoint.
     else:
         try:
             try:
@@ -7765,7 +7790,7 @@ def _root_role_native_words(
 
 
 def _precondition_census_program() -> tuple[
-    Callable[[str], dict[str, Any]], type[BaseException], type[BaseException]
+    Callable[[str, str], dict[str, Any]], type[BaseException], type[BaseException]
 ]:
     """The fixed census literal compiled in THIS process: the exact text S2 sends (one
     program_sha256), never a file read. Returns the census, CensusExpired, CensusUnretired."""
@@ -7777,7 +7802,11 @@ def _precondition_census_program() -> tuple[
 
 
 def _root_role_control_census(
-    case: str, declared: Mapping[str, frozenset[str]], record: dict[str, Any]
+    case: str,
+    declared: Mapping[str, frozenset[str]],
+    record: dict[str, Any],
+    *,
+    target: str = ROUTER_DEFAULT_TARGET,
 ) -> tuple[list[str], list[str]]:
     """S3 census-program words of THIS process: recorded only unless a reviewed triple is
     enforced; only an unproven descriptor retirement refuses (Root R1)."""
@@ -7785,7 +7814,7 @@ def _root_role_control_census(
     recorded: list[str] = []
     words: dict[str, Any] | None = None
     try:
-        census = census_function("control")
+        census = census_function("control", target)
     except unretired as error:
         raise PreconditionRefusedError(("FD_RETIREMENT",), "control before the fence") from error
     except expired:
@@ -7830,7 +7859,11 @@ def _precondition_source_sha256(path: Path) -> str:
 
 
 def _root_role_precondition_census(
-    run: str, case: str, module: _InstalledRoleControl
+    run: str,
+    case: str,
+    module: _InstalledRoleControl,
+    *,
+    target: str = ROUTER_DEFAULT_TARGET,
 ) -> dict[str, Any]:
     """S3: governed census of THIS control process after RouterLock and BEFORE _RootRoleFence
     (lesson 75; Root Q1): a refusal leaves no marker, no prefix and no child, and the lock is
@@ -7893,7 +7926,7 @@ def _root_role_precondition_census(
             },
             native,
         )
-        enforced, field_refusals = _root_role_control_census(case, declared, record)
+        enforced, field_refusals = _root_role_control_census(case, declared, record, target=target)
         refusals += enforced
         recorded += field_refusals
     except PreconditionRefusedError as refused:
@@ -8078,7 +8111,7 @@ def _router_role_run(
     before_index = _role_git_bytes("ls-files", "--stage", "-z")
     before_names = tuple(snapshot_files(ROOT))
     run = validate_root_role_run(validate_label(label) + "--role-" + secrets.token_hex(16))
-    # S2 (lesson 75; Root Q2/Q3, R1/R2): the read-only census of the literal Root .3 after the
+    # S2 (lesson75; RootQ2/Q3, R1/R2): census of the selected closed Root target after the
     # unchanged check_target and the exact pack, BEFORE the first router effect. A refusal
     # creates nothing, so no host CLEAN and no source-guard row follow. Its declaration
     # table covers exactly the installed-role cases. A Root case without a reviewed
@@ -8092,6 +8125,7 @@ def _router_role_run(
         declare=lambda: _precondition_declared_role(job.root_control, source),
         bind=lambda: _precondition_binding_role(run, job.root_control, inputs, source),
         evidence=run_dir / PRECONDITION_EVIDENCE,
+        target=job.target,
     )
     creation: dict[str, Any] = {}
     result: dict[str, Any] | None = None
@@ -8388,7 +8422,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- One original na
         if job.root_control not in _ROOT_ROLE_CASES:
             # No reviewed S3 declaration (the release case): refuse before the fence, never skip.
             raise PreconditionRefusedError(("DECLARATION",), "control before the fence")
-        census = _root_role_precondition_census(run, job.root_control, module)
+        census = _root_role_precondition_census(run, job.root_control, module, target=job.target)
         fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
         pins = {
             name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()

@@ -1,0 +1,54 @@
+{
+  "format": "p7.clock-packet-existing-sync-lifecycle.v1",
+  "session_id": 25473,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/sync_state.py",
+    "sync"
+  ],
+  "working_directory": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO",
+  "state": "TERMINAL_EXIT0_WITH_LOCAL_DELETION_REFUSALS_PRESERVED",
+  "terminal_observed": true,
+  "exit_code": 0,
+  "terminal_collected_by": "Original owning agent p7_external_disposition using write_stdin on its own existing exec session",
+  "terminal_followup_recorded_utc": "2026-11-24 12:25:11 UTC",
+  "last_running_observation": {
+    "observed_utc": "2026-11-24 12:22:27 UTC",
+    "common_lock_owner_pid": 595648,
+    "process_started_local_Asia_Riyadh": "2026-11-24 15:12:52",
+    "process_cpu_seconds": 180.15625,
+    "process_responding": true,
+    "fresh_git_child_pid": 253996,
+    "fresh_git_child_started_local_Asia_Riyadh": "2026-11-24 15:22:26"
+  },
+  "actual_summary": {
+    "machine": "win-naji",
+    "main": "e6cc781a",
+    "code_integrated": "nothing",
+    "code_pushed": "nothing",
+    "wip": 4,
+    "backup": 131,
+    "state_up": 5242,
+    "state_down": 0,
+    "state_conflicts": 0,
+    "state_skipped": 51250,
+    "router_observation": "reachable, drift 5 files",
+    "local_deletions_refused": 103784,
+    "deletion_refusal_threshold": "more than 100"
+  },
+  "stdout": "sync win-naji: main at e6cc781a\ncode: integrated nothing; pushed nothing; wip 4; backup 131\nstate: up 5242, down 0, conflicts 0, skipped 51250\nrouter: reachable, drift 5 files\nskipped: 30400 excluded suffix, 9294 possible secret (private key), 7486 possible secret (secret assignment), 2652 FileNotFoundError, 872 excluded directory, 475 secret name, 29 extracted archive copy, 15 unsafe name, 10 too large, 4 ChangedWhileReadingError, 2 possible secret (slack token), 2 possible secret (aws key), 2 case collision, 1 symlink, 1 secret directory, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (openai key), 1 possible secret (wireguard key)\nrefused 103784 local deletions (more than 100); run sync --allow-deletions to propagate them\n",
+  "new_sync_started_by_this_followup": false,
+  "existing_process_interrupted": false,
+  "allow_deletions_used": false,
+  "lock_broken_or_changed_by_observer": false,
+  "router_changes_or_deployment_performed_by_observer": false,
+  "frozen_packet_modified_by_observer": false,
+  "actual_source_or_shared_workflow_modified_by_observer": false,
+  "frozen_packet_recheck": {
+    "manifest_sha256": "0d74eb10e4125dc89ab11b356f803f63d75378b68b0883f530f19a48e6f6a40d",
+    "clock_only_patch_sha256": "ba51020529335c0fd7be9f49c5a6c837b93583635fba4c0da1e506d8a894a02c",
+    "unchanged": true
+  },
+  "phase_or_runtime_acceptance": false
+}

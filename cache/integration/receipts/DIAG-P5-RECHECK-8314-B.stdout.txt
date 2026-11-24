@@ -1,0 +1,391 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/unit/service/test_native_paper_market_refresh.py::test_conserving_presend_recheck_data_needs_the_original_committed_association tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_refuses_another_real_runtime_and_keeps_saved tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+FF.FFFFFFFFFFFFF..F                                                      [100%]
+=================================== FAILURES ===================================
+_ test_conserving_presend_recheck_data_needs_the_original_committed_association _
+tests/unit/service/test_native_paper_market_refresh.py:928: in test_conserving_presend_recheck_data_needs_the_original_committed_association
+    cut, current = _pure_recheck_ledgers("conserving")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[natural-expiry] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-intent] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-scope] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-key] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-asset] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-quantity] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-entry] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-stop] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-margin] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[bound] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[consumed] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[conflict] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[removed-original] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_presend_recheck_financial_boundary_refuses_nonconserving_changes[unrelated-change] _
+tests/unit/service/test_native_paper_market_refresh.py:961: in test_presend_recheck_financial_boundary_refuses_nonconserving_changes
+    cut, current = _pure_recheck_ledgers(case)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:893: in _pure_recheck_ledgers
+    "different-intent": {"intent_id": make_intent(leg=1).intent_id},
+                                      ^^^^^^^^^^^^^^^^^^
+tests/unit/risk/support.py:153: in make_intent
+    return TradeIntent.model_validate(intent_document(**overrides))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/value_error
+_ test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection _
+tests/unit/service/test_native_paper_market_refresh.py:275: in test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:216: in scenario
+    async with _actual_primary(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:134: in _actual_primary
+    report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:670: in submit
+    return await self._submit(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:708: in _submit
+    async with self._admission.admit(intent) as admitted:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_entry.py:126: in admit
+    async with owner.risk.prepare_paper_entry(intent) as prepared:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1065: in prepare_paper_entry
+    async with _prepare_native_paper_entry(self, intent) as prepared:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_prepared.py:353: in _prepare_native_paper_entry
+    root = await engine._retained_entry_root(original, known)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1176: in _retained_entry_root
+    raise InvalidCommit("native retained entry governing inputs changed")
+E   trader.risk.memory_store.InvalidCommit: native retained entry governing inputs changed
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007b68bd7fa6c0 [Thread-149] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b68bdffb6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 323 in call
+  File "/work/src/trader/store/repos/paper.py", line 2470 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2459 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 563 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 547 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 462 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b68bcff96c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b68be7fc6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/risk_replay.py", line 1108 in evaluation_policy
+  File "/work/src/trader/risk/paper_config.py", line 1697 in check_executable
+  File "/work/src/trader/store/repos/paper.py", line 2205 in publish
+  File "/work/src/trader/store/repos/paper.py", line 2468 in publish_job
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b68beffd6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b68bf7fe6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b68bffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b68ccd176c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b68cdd196c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007b68d7865380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_market_refresh.py", line 275 in test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+==================================== PASSES ====================================
+16 failed, 3 passed in 38.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T12:16:51.091717+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 303224, "steps": {"snapshot": {"exit": 0, "seconds": 79.5, "tail": "{\"files\": 2662, \"directories\": 205, \"skipped\": 0}", "files": 2662, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 40.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 16, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_market_refresh.py::test_conserving_presend_recheck_data_needs_the_original_committed_association", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[natural-expiry]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-intent]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-scope]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-key]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-asset]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-quantity]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-entry]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-stop]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-margin]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[bound]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[consumed]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[conflict]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[removed-original]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[unrelated-change]", "kind": "failed", "fingerprint": "cc05b75e232260a20b050904757a26b420f71d11f61b785e01fae5153567412f", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E     Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'PAPER', 'origin...s': 1791619200000000000}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection", "kind": "failed", "fingerprint": "997e3931b8f97241fc16b0f6aed10350aa157155ca0765c6e6899a8f6e045c2b", "lines": ["E   trader.risk.memory_store.InvalidCommit: native retained entry governing inputs changed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_conserving_presend_recheck_data_needs_the_original_committed_association
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[natural-expiry]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-intent]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-scope]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-key]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-asset]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-quantity]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-entry]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-stop]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[different-margin]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[bound]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[consumed]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[conflict]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[removed-original]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_presend_recheck_financial_boundary_refuses_nonconserving_changes[unrelated-change]
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+RED DIAG-P5-RECHECK-8314-B: pytest-B: 17 finding(s)

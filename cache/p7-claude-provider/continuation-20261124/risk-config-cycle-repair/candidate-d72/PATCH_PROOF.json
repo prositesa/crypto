@@ -1,0 +1,96 @@
+{
+  "format": "p7.risk-config.patch-proof.v1",
+  "at_utc": "2026-11-24T12:30:03.584698+00:00",
+  "base_head": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+  "patch_sha256": "b0b8e059e7ac35d62d4d30c44364b327b570dfae884a428f6b4a1e1e693ce9db",
+  "rename": {
+    "from": "src/trader/config/native_runtime.py",
+    "to": "src/trader/admin/native_configuration.py",
+    "byte_exact": true,
+    "sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+    "constructors_all_real_root_store_clock_custody_errors_fullclass_body_preserved": true,
+    "compatibility_reexport_added": false
+  },
+  "inverse": [
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "inverse_exact": true,
+      "before_sha256": "27ec362be27eb4719dfdb4f07c85d14b438e98de82d4e137ddf84265fdbf29d3"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "inverse_exact": true,
+      "before_sha256": "00211968ae10cf23b9b238164f4cd0a35c05ee6f663947a7b42f972be85a181b"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "inverse_exact": true,
+      "before_sha256": "831d98f74ea7c5ab7db8474d29126515edcb3c9d2488a225ccc921b18418dacc"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "inverse_exact": true,
+      "before_sha256": "6aa7a21b1861f5f55f2805bf9d8a07fb1ba6f109a5467a783e1175f439b2c79f"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "inverse_exact": true,
+      "before_sha256": "3e932eb4dd9bea89ad1abbb4a9b0a3d785b6e3facc66c6e3fdc1f18c4d33258b"
+    },
+    {
+      "path": "src/trader/sys/service/runtime_config.py",
+      "inverse_exact": true,
+      "before_sha256": "0c70701e82d209504214c845123211f46affe6ccc2c291d651e3a7863ea0d6e3"
+    },
+    {
+      "path": "tests/unit/service/test_runtime_config.py",
+      "inverse_exact": true,
+      "before_sha256": "601fd3247b979c18a8ac8df264b95e59832c7a0dc326f506aff4e0f35eb79939"
+    }
+  ],
+  "git_apply_check": [
+    {
+      "snapshot": "p5d72",
+      "head": "d72a8f297b1639d0d4831e1684824c49d9ff7349",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "snapshot": "p6join1760",
+      "head": "17602f4fb46584996fac36f7438878afb70c86d4",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "snapshot": "measuredadf",
+      "head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "snapshot": "p6image0deb",
+      "head": "0deb7402e9674979b0cffec2c5c7603ca84ed48b",
+      "exit": 0,
+      "output": ""
+    }
+  ],
+  "unchanged_prepared_bodies": {
+    "_Capture": "63a92cfb221c420636b2a5e52618fca70f77415fe1a3a28e59017dd5e65407f2",
+    "NativePaperPreparedEntry": "8f6c9b344678716df31f02aa554b42395f640f584421ef4c91fd0ae6cd262bf6",
+    "_configuration_association": "b22f278db2f8ac4a0fd3574f295d61df513c410a6a665e5e714068d89e415b11",
+    "_prepared_retained_receipt": "0923c766a3edea653dd5f34e16c97323444e0dce477ff74d25e9cc0c9cf82de5",
+    "_prepared_original_caller": "1f603c64bae8e063c01828df27110c23ae06ce32ca3cd0d0c6a21902be0f1a35",
+    "_prepared_original_task": "74c7fde4908c3447dafc8e8725265bb2b7a858e7d40c5d58084d7791f348a577",
+    "_prepare_native_paper_entry": "bd56ca1d6594ff037771ab2e661248fc876f08cd4f24afe0119e85a56ac27153",
+    "_claim_native_paper_entry": "d92963e6967a9a4c510b2f9f8aaf269c535f461e6edeb318ff7daff5260f39fa",
+    "_check_native_paper_entry": "3bccb779e2b2e99c0497c08334410d33235e6e660d574f1924991a19f4d73e00",
+    "_finish_native_paper_entry": "f63fb0660f58366075bfbab0214fc90ff3cccbdcbfe138813bc24ba432aaa809"
+  },
+  "paper_config": "Every original top-level class/function body exactly preserved except private _NativeConfigurationSource return annotation; new readonly _HistoricalSettings Protocol, actualSettings typewitness MypyGREEN",
+  "paper_runtime": "Every original method except constructor exact; constructor only imports metadata class and stores actual reads[0] alreadyselected/Settings.get-validated Key, publicsignature unchanged",
+  "actual_key": "Original PHASE_5_JOURNAL_KEYS and len(reads)==1 + Settings.get(reads[0]) + positivewait checks unchanged; injected same actualregistryobject, noFakeKey/namecopy/default/secondregistry/issuer/originfence",
+  "existing_metadata_checks": "_RuntimeMetadata.check remains originalno-op; every actual Task/loop/deadline/currentfinancialRoot/Source/StoreWriter/Clock/physicalretirement validation body retained",
+  "dynamic_importer_search": "All actualoldnative_runtime import sites in source/test updated (3market_source +runtime_config+execution_bootstrap+test_runtime_config); no literaloldpath/hashpin consumers found in tracked src/tests/scripts/deploy",
+  "runtime_UNRUN": true,
+  "ASTproof_is_not_SourceGreen_or_acceptance": true
+}

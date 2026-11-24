@@ -30,7 +30,15 @@
   "tracked_files": 2519,
   "tracked_index_sha256": "0e37d3621108db0178e69215601b4266fa4de8f342dd2e2a16c8c98a557999fc"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-24T12:23:19Z",
+  "head": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
+  "tree": "f7e280c623e196cdeadf20df0849f2fcaf81dc3e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2519,
+  "tracked_index_sha256": "0e37d3621108db0178e69215601b4266fa4de8f342dd2e2a16c8c98a557999fc"
+ },
  "scope": {
   "base": "3721587b746134784043e6b46c6fdbcc9dd12ec8",
   "delta": true,
@@ -51,10 +59,12 @@
    "tests/hardening/h3/test_tripwire_mutations.py"
   ]
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-PUBLIC-654A-NATIVE-B: router pytest-B: strict checks passed; pytest-B {'passed': 1668}; .cache/linux-gate/QUAL-PUBLIC-654A-NATIVE-B/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 778168
 }

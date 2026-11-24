@@ -1,0 +1,196 @@
+diff --git a/src/trader/config/native_runtime.py b/src/trader/admin/native_configuration.py
+similarity index 100%
+rename from src/trader/config/native_runtime.py
+rename to src/trader/admin/native_configuration.py
+index 2358917815a28f0c01a904aedae1425b762b7f6f..2358917815a28f0c01a904aedae1425b762b7f6f 100644
+diff --git a/src/trader/admin/ctl/market_source.py b/src/trader/admin/ctl/market_source.py
+index d3c0c0e7466f324616ec8acf81f786de9eb177f6..20f27b753a8637c7698f4e5602e47f02ef52320b 100644
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -142,7 +142,7 @@
+ from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
+ 
+ if TYPE_CHECKING:
+-    from trader.config.native_runtime import NativeConfigurationOwner
++    from trader.admin.native_configuration import NativeConfigurationOwner
+     from trader_domain.market_models import SymbolSnapshot
+ 
+ 
+@@ -293,7 +293,7 @@
+         ] = {}
+ 
+     def bind_configuration(self, owner: "NativeConfigurationOwner") -> None:
+-        from trader.config.native_runtime import NativeConfigurationOwner  # noqa: PLC0415 -- Avoid configured source import cycle.
++        from trader.admin.native_configuration import NativeConfigurationOwner  # noqa: PLC0415 -- Avoid configured source import cycle.
+ 
+         if (
+             type(owner) is not NativeConfigurationOwner
+@@ -1305,7 +1305,7 @@
+     book: RiskBook,
+     live: "NativeConfigurationOwner | None",
+ ) -> tuple[RiskMethod, Settings]:
+-    from trader.config.native_runtime import NativeConfigurationOwner  # noqa: PLC0415 -- Actual optional LIVE owner, never a virtual registration.
++    from trader.admin.native_configuration import NativeConfigurationOwner  # noqa: PLC0415 -- Actual optional LIVE owner, never a virtual registration.
+ 
+     if type(live) is not NativeConfigurationOwner:
+         raise NativeStageAUnavailable("native LIVE configuration is unavailable")
+diff --git a/src/trader/risk/paper_config.py b/src/trader/risk/paper_config.py
+index cd13f5fb478a688d7407d3d00eba1d9ed0871cbe..e68c1cae58baefa01dc1f9006900f4a638b667a6 100644
+--- a/src/trader/risk/paper_config.py
++++ b/src/trader/risk/paper_config.py
+@@ -97,7 +97,6 @@
+     from _typeshed import DataclassInstance
+     from pydantic import BaseModel
+ 
+-    from trader.config.settings import Settings
+     from trader.risk.memory_store import (
+         DecisionReceipt,
+         MemoryRiskRepository,
+@@ -1380,6 +1379,21 @@
+ _NATIVE_CONFIGURATION_INPUTS = 2
+ 
+ 
++class _HistoricalSettings(Protocol):
++    """Read-only configuration port; composition retains the actual registry Key.
++
++    The opaque key parameter belongs to the higher configuration package. Risk
++    neither constructs it nor decides a default, type rule or permission here.
++    """
++
++    @property
++    def values(self) -> Mapping[str, object]: ...
++    @property
++    def versions(self) -> Mapping[str, int]: ...
++    @property
++    def get(self) -> Callable[..., object]: ...
++
++
+ class _NativeConfigurationSource(Protocol):
+     def check_capture(self) -> None: ...
+     def check_generation(self, *, deadline_ns: int) -> None: ...
+@@ -1390,7 +1404,7 @@
+     def check_historical_origin(
+         self, sequence: int, row_hash: str, *, deadline_ns: int
+     ) -> None: ...
+-    def historical_settings(self) -> Settings: ...
++    def historical_settings(self) -> _HistoricalSettings: ...
+ 
+ 
+ def _native_configuration_source(source: object) -> _NativeConfigurationSource:
+diff --git a/src/trader/risk/paper_prepared.py b/src/trader/risk/paper_prepared.py
+index 76d81be3f4038b459a330f0926acb715c5e76cec..a4478b151734b8e78c920f72a2561b4c1cc1d18f 100644
+--- a/src/trader/risk/paper_prepared.py
++++ b/src/trader/risk/paper_prepared.py
+@@ -14,13 +14,11 @@
+ import weakref
+ from contextlib import asynccontextmanager
+ from dataclasses import dataclass, field
+-from functools import cache
+ from threading import get_ident
+ from typing import TYPE_CHECKING, Any, cast
+ 
+ from pydantic import TypeAdapter
+ 
+-from trader.config.keys import PHASE_5_JOURNAL_KEYS
+ from trader.risk.commit_admission import commit_moment, current_restriction, same_financial_root
+ from trader.risk.memory_store import (
+     DecisionReceipt,
+@@ -47,7 +45,6 @@
+     from collections.abc import AsyncIterator, Callable
+     from types import ModuleType
+ 
+-    from trader.config.registry import Key
+     from trader.risk.engine import RiskEngine
+     from trader_domain.clock import Clock
+     from trader_domain.exec_journal import DispatchRecord
+@@ -61,21 +58,10 @@
+ 
+ @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+ class _RuntimeMetadata:
+-    key: Key[Any]
++    key: object
+ 
+     def check(self) -> None:
+         """Compatibility shim; actual lifetime checks live on the runtime."""
+-
+-
+-@cache
+-def _runtime_metadata() -> _RuntimeMetadata:
+-    key = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
+-    return _RuntimeMetadata(key)
+-
+-
+-def _declare_native_paper_preparation_runtime() -> _RuntimeMetadata:
+-    """Plain compatibility getter for an older runtime EOF consumer."""
+-    return _runtime_metadata()
+ 
+ 
+ def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, Any]:
+@@ -271,7 +257,7 @@
+     if repository._closed or type(publisher) is not NativePaperPublisher:
+         raise InvalidCommit("PAPER_PREPARATION_PUBLISHER_REQUIRED")
+     runtime = cast("Any", publisher._source)
+-    metadata = _runtime_metadata()
++    metadata = cast("_RuntimeMetadata", runtime._preparation_metadata)
+     storage = _runtime_storage(metadata, runtime)
+     if storage.get("_loop") is not asyncio.get_running_loop():
+         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_LOOP_REQUIRED")
+diff --git a/src/trader/sys/service/execution_bootstrap.py b/src/trader/sys/service/execution_bootstrap.py
+index d1d276f974cceaa3258f9f1ab94b92aebfea69d8..d3bbfeb2f014695550edf695ff27a6bf8f1b6587 100644
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -42,12 +42,12 @@
+ from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
+ from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
+ from trader.admin.ctl.public_settings import production_read_settings
++from trader.admin.native_configuration import ConfigurationHistoryAbsentError
+ from trader.config.keys import (
+     REGISTERED_KEYS,
+     RUNTIME_DB_BUSY_TIMEOUT_MS,
+     RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES,
+ )
+-from trader.config.native_runtime import ConfigurationHistoryAbsentError
+ from trader.config.settings import Settings
+ from trader.marketdata.session import (
+     HubConfig,
+diff --git a/src/trader/sys/service/paper_runtime.py b/src/trader/sys/service/paper_runtime.py
+index e5f82d787533f1070be8b8cce9ee7421b18aa9a4..a3240b2fe804aea19b32edea919275343e6d12f7 100644
+--- a/src/trader/sys/service/paper_runtime.py
++++ b/src/trader/sys/service/paper_runtime.py
+@@ -123,6 +123,9 @@
+             or report_wait <= 0
+         ):
+             raise ValueError("PAPER_RUNTIME_REGISTERED_WAITS_REQUIRED")
++        from trader.risk.paper_prepared import _RuntimeMetadata  # noqa: PLC0415 -- Compose the actual already-selected Key without a Risk-to-config dependency.
++
++        self._preparation_metadata = _RuntimeMetadata(reads[0])
+         self._settings = settings
+         self._clock_config = clock_config
+         self._read_wait, self._report_wait = read_wait, report_wait
+diff --git a/src/trader/sys/service/runtime_config.py b/src/trader/sys/service/runtime_config.py
+index 330f83122ef7e81cda953ccb94894cc166f21417..e0e73b1b1fb554f0ca92914f0146ff315d675a64 100644
+--- a/src/trader/sys/service/runtime_config.py
++++ b/src/trader/sys/service/runtime_config.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import TYPE_CHECKING
+ 
+-from trader.config.native_runtime import NativeConfigurationOwner
++from trader.admin.native_configuration import NativeConfigurationOwner
+ from trader.store.repos.configuration import ConfigurationUnavailableError
+ from trader.sys.service.risk_wiring import DurableRiskPublication
+ 
+diff --git a/tests/unit/service/test_runtime_config.py b/tests/unit/service/test_runtime_config.py
+index d331478ec7df9ed3afa3642fb58f60974bd031b1..d36d3062f4b02f9a970c6afcada8c38729b09532 100644
+--- a/tests/unit/service/test_runtime_config.py
++++ b/tests/unit/service/test_runtime_config.py
+@@ -10,8 +10,8 @@
+ from tests.unit.execution.test_reservations_handoff import handoff_rig
+ from tests.unit.service.test_app import settings_at
+ from tests.unit.store.test_native_configuration import _seed_data
++from trader.admin.native_configuration import ConfigurationHistoryAbsentError
+ from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS
+-from trader.config.native_runtime import ConfigurationHistoryAbsentError
+ from trader.store.repos.configuration import ConfigurationUnavailableError
+ from trader.sys.service.runtime_config import (
+     NativeRuntimeConfiguration,

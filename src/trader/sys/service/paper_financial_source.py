@@ -3714,11 +3714,6 @@ class NativePaperFinancialSource:
         actual_result = proof.result
         if type(actual_result) is not VenueResult or type(evidence.result) is not VenueResult:
             return None
-        if (
-            evidence.result.outcome is not actual_result.outcome
-            or evidence.result.snapshot is not actual_result.snapshot
-        ):
-            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ORIGINAL_RETURN_CHANGED")
         machine = owner.repository.machine_snapshot()
         if dict(machine.dispatches).get(record.key) != proof.record_json.decode("ascii"):
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_CURRENT_RECORD_CHANGED")

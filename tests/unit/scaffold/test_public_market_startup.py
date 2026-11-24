@@ -584,8 +584,23 @@ def test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervi
     archive = next(row for row in original if row["mode"] == "archive")
     old_worker = os.pidfd_open(archive["pid"])
     try:
+        ownership: dict[str, Any] = {"supervisor_pid": archive["parent"]}
+        try:
+            launcher = workers.run / "archive.launcher.lock"
+            expected_lock = launcher.stat()
+            ownership["launcher"] = {
+                "path": str(launcher),
+                "dev": expected_lock.st_dev,
+                "ino": expected_lock.st_ino,
+            }
+            process = Path("/proc") / str(archive["parent"])
+            opened_lock = (process / "fd/9").stat()
+            ownership["fd9"] = {"dev": opened_lock.st_dev, "ino": opened_lock.st_ino}
+            ownership["fd9_fdinfo"] = (process / "fdinfo/9").read_text(encoding="utf-8")
+        except OSError as error:
+            ownership["capture_error"] = repr(error)
         result = workers.restart_archive()
-        assert result.returncode == 0, result.stderr
+        assert result.returncode == 0, {"stderr": result.stderr, "ownership": ownership}
         assert "worker retired" in result.stdout
         assert select.select([old_worker], [], [], 0)[0]
         rows = workers.observe(

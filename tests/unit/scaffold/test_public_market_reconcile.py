@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import sys
+import threading
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,14 @@ from scripts import public_market_reconcile as reconcile
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.support.owned_subprocess import run_owned
+from tests.unit.scaffold.test_public_market_history import (
+    Peer,
+    _checksum,
+    _ready,
+    _response,
+    _row,
+    _zip_bytes,
+)
 
 DAY = "2024-01-01"
 STAMP = 1_704_067_200_000
@@ -521,6 +530,23 @@ def test_history_barrier_accepts_an_injected_checker_without_changing_history_gl
     assert calls == 1
     assert helper.STOP is stop
     assert path.read_bytes() == b"retained"
+
+
+def test_dynamically_loaded_history_downloads_during_day_without_a_bandwidth_wait(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    helper = reconcile.history_helpers()
+    monkeypatch.setattr(helper, "utc_ms", lambda: STAMP + 12 * 3_600_000)
+    monkeypatch.setattr(helper, "STOP", threading.Event())
+    waits: list[float] = []
+    monkeypatch.setattr(helper, "wait", waits.append)
+    body = _zip_bytes()
+    row = _row(body)
+    peer = Peer(small=[_checksum(body, row)], responses=[_response(body, row)])
+    assert helper.Downloader(peer, tmp_path).fetch(row) == "downloaded"
+    assert helper.destination(tmp_path, row).read_bytes() == body
+    assert waits == []
 
 
 def test_sealed_source_consumer_rejects_physical_same_size_restored_mtime_writes(

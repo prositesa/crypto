@@ -1,5 +1,9 @@
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
+## 2026-11-24 - Observe genuine financial corruption at its actual financial reader
+
+Official4c B progress recorded test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime RED cb87f996: a deliberately corrupted order row left release.schemas ReadReply. SchemaReads correctly reads schema metadata, while StoreAdminReads orders.list joins materialized rows to their verified effect hashes and notifies the same lifetime on AuditIntegrityError. The obsolete observer caused a false metadata failure and could have encouraged an unnecessary financial recensus. The bounded test correction preserves all10 original withdrawal/absent-Safety/schema-close/reap/open-owner assertions, explicitly confirms metadata remains available, then invokes the actual orders.list integrity reader. CACHE raw inverse/all-other-definition AST and Ruff/format/strict-Mypy GREEN establish the finite test-only delta; runtime remains UNRUN pending Root's terminal fullB and one authorized failed subset. No production integrity, schema compatibility, Safety, clock or deadline change.
+
 Graph ownership regression evidence: exactae09 readonly constructor6 GREEN (ZIP818ecd5c) preserves all original allowed/refused paths without Root UID mocks. The never-merge helper-order semantic mutant efdc1de was killed by a real first socketpair side effect (RED1/9dae249f, ZIP2cde3599), not an import/collection/donor authenticity failure; retain the original pass-floor finding as written. All actual terminal freezes were source/lock/nested checked, byte/CRC archived and ordinarily removed. Same-review final disposition and actual joined Source16/Kernel closure/full B+A/native remain required; no count aggregation or component-to-phase promotion.
 
 

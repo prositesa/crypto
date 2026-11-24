@@ -1,0 +1,32 @@
+{
+  "source_branch": "claude/p6-canary",
+  "source_before": "c235c3cbc2",
+  "reason": "SIMPLIFY-ALL-PHASES-BASELINE-20261124",
+  "retired": [
+    {
+      "node": "tests/unit/service/test_brain_portal_view.py::test_replaced_available_property_is_refused_before_substituted_getter_runs",
+      "sha256": "d00e059e30aea51f50c73e2f4480bb318d8166427e1a5ff28a907a09cd2e601b",
+      "reason": "Cancelled in-process function/class/descriptor substitution subject; real projection behavior remains covered separately."
+    },
+    {
+      "node": "tests/unit/service/test_brain_portal_view.py::test_original_field_producing_delegates_are_current_before_consumption",
+      "sha256": "5004535a44e232f4e0e50c89d59f32ae74914c0088c18ddb71a2d2c9c5062c22",
+      "reason": "Cancelled in-process function/class/descriptor substitution subject; real projection behavior remains covered separately."
+    },
+    {
+      "node": "tests/unit/service/test_brain_portal_view.py::test_constructor_refuses_returned_boundmethod_properties_before_getter_call",
+      "sha256": "f8da23e2a30c2482aac7c21b5bcdd200123ca2950c5e27820b9aacf139c40110",
+      "reason": "Cancelled in-process function/class/descriptor substitution subject; real projection behavior remains covered separately."
+    },
+    {
+      "node": "tests/unit/service/test_brain_portal_view.py::test_original_account_book_constructor_is_checked_before_actual_read",
+      "sha256": "17a0e28e09e17f7ef2df85313fa86e0c5dbbc8029285b0d9e3dc858e0b65f194",
+      "reason": "Cancelled in-process function/class/descriptor substitution subject; real projection behavior remains covered separately."
+    },
+    {
+      "node": "tests/unit/service/test_brain_portal_view.py::test_current_original_owner_and_defining_operation_are_rechecked_on_reads[signin_operation]",
+      "sha256_enclosing_original_function": "099481040f5a864ca6ab2283d5330d5ac0bd4b4e3cdfc58179f298b271cc71d1",
+      "reason": "Retired only defining-method replacement subcase; retained genuine runtime Clock-owner change control as test_current_clock_owner_is_rechecked_on_reads."
+    }
+  ]
+}

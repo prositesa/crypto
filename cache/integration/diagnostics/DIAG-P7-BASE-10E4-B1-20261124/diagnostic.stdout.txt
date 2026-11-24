@@ -1,0 +1,184 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_cli_install.py tests/unit/deploy/test_release_tool_cli.py
+..................................................................F...FF [ 32%]
+F....................................................................... [ 65%]
+........................................................................ [ 98%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_close_all_refuses_success_after_close_failure ______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_close_all_refuses_success0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7697e8843f50>
+
+    def test_close_all_refuses_success_after_close_failure(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        descriptor = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+        original = os.close
+    
+        def close(value: int) -> None:
+            original(value)
+            raise OSError(errno.EIO, "synthetic close failure after close")
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "close", close)
+>           with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: 
+E           - INSTALL_IO
+E           ?           -
+E           + INSTALL_IO
+E           - CLI_INSTALL_CLOSE_FAILED
+
+tests/unit/deploy/test_brain_cli_install.py:734: AssertionError
+________ test_successful_publish_with_failed_retirement_is_not_success _________
+
+built = Built(bundle=b'\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff\xed\x95\xcdn\xdb8\x10\xc7\x9d\xdd[\x9fb\xa1\xb3c\xf3S\x1f>5h\x...88d107ed8ef67d', 'installed_tree_measured': False, 'signature_verified': False, 'executed': False, 'installed': False})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7697e88569e0>
+
+    def test_successful_publish_with_failed_retirement_is_not_success(
+        built: Built, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        closed: list[int] = []
+        entry = install._Created(31, VERSION, 1, 2, is_directory=True)
+    
+        def publish(
+            _root: int,
+            _verified: install.VerifiedBundle,
+            _row: install.ApprovedBundle,
+            state: install._Run,
+        ) -> tuple[str, str]:
+            state.created.append(entry)
+            state.held.extend([32, 33])
+            return "CLI_TREE_INSTALLED", _row.installed_tree_sha256
+    
+        def close(descriptor: int) -> None:
+            closed.append(descriptor)
+            if descriptor == 33:
+                raise OSError(errno.EIO, "synthetic close failure")
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(install, "_root", lambda: None)
+            patch.setattr(install, "_directory", lambda _path, *, code: 31 if code else 0)
+            patch.setattr(install, "_lock", lambda _descriptor: None)
+            patch.setattr(install, "_publish", publish)
+            patch.setattr(os, "close", close)
+            verified = install.verify_bundle(built.bundle, PROVIDER, VERSION)
+>           with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: 
+E           - INSTALL_IO
+E           ?           -
+E           + INSTALL_IO
+E           - CLI_INSTALL_CLOSE_FAILED
+E           - CLI_INSTALL_CLEANUP_RESIDUE:["2.1.292"]
+
+tests/unit/deploy/test_brain_cli_install.py:824: AssertionError
+_________ test_walk_retires_following_when_previous_close_fails[False] _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_walk_retires_following_wh0')
+also_fail_following = False
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7697e8856890>
+
+    @pytest.mark.parametrize("also_fail_following", [False, True])
+    def test_walk_retires_following_when_previous_close_fails(
+        tmp_path: Path, also_fail_following: bool, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+        child = tmp_path / "child"
+        child.mkdir()
+        opened: list[int] = []
+        closed: list[int] = []
+        raw_open, raw_close = os.open, os.close
+    
+        def opening(name: str, flags: int, *, dir_fd: int | None = None) -> int:
+            if name == "/":
+                assert dir_fd is None
+                return parent
+            assert name == "child"
+            assert dir_fd == parent
+            descriptor = raw_open(name, flags, dir_fd=dir_fd)
+            opened.append(descriptor)
+            return descriptor
+    
+        def close(descriptor: int) -> None:
+            raw_close(descriptor)
+            closed.append(descriptor)
+            if descriptor == parent or also_fail_following:
+                raise OSError(errno.EIO, "synthetic close after retirement")
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "open", opening)
+            patch.setattr(os, "close", close)
+            patch.setattr(install, "_check_directory", lambda _fd, _modes, *, code: bool(code))
+>           with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$") as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: 
+E           - LIST_PARENT
+E           ?            -
+E           + LIST_PARENT
+E           - CLI_INSTALL_CLOSE_FAILED
+
+tests/unit/deploy/test_brain_cli_install.py:863: AssertionError
+_________ test_walk_retires_following_when_previous_close_fails[True] __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_walk_retires_following_wh1')
+also_fail_following = True
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7697e8857460>
+
+    @pytest.mark.parametrize("also_fail_following", [False, True])
+    def test_walk_retires_following_when_previous_close_fails(
+        tmp_path: Path, also_fail_following: bool, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+        child = tmp_path / "child"
+        child.mkdir()
+        opened: list[int] = []
+        closed: list[int] = []
+        raw_open, raw_close = os.open, os.close
+    
+        def opening(name: str, flags: int, *, dir_fd: int | None = None) -> int:
+            if name == "/":
+                assert dir_fd is None
+                return parent
+            assert name == "child"
+            assert dir_fd == parent
+            descriptor = raw_open(name, flags, dir_fd=dir_fd)
+            opened.append(descriptor)
+            return descriptor
+    
+        def close(descriptor: int) -> None:
+            raw_close(descriptor)
+            closed.append(descriptor)
+            if descriptor == parent or also_fail_following:
+                raise OSError(errno.EIO, "synthetic close after retirement")
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "open", opening)
+            patch.setattr(os, "close", close)
+            patch.setattr(install, "_check_directory", lambda _fd, _modes, *, code: bool(code))
+>           with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$") as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: 
+E           - LIST_PARENT
+E           ?            -
+E           + LIST_PARENT
+E           - CLI_INSTALL_CLOSE_FAILED
+E           - CLI_INSTALL_CLOSE_FAILED
+
+tests/unit/deploy/test_brain_cli_install.py:863: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_cli_install.py::test_close_all_refuses_success_after_close_failure
+FAILED tests/unit/deploy/test_brain_cli_install.py::test_successful_publish_with_failed_retirement_is_not_success
+FAILED tests/unit/deploy/test_brain_cli_install.py::test_walk_retires_following_when_previous_close_fails[False]
+FAILED tests/unit/deploy/test_brain_cli_install.py::test_walk_retires_following_when_previous_close_fails[True]
+4 failed, 215 passed in 5.45s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T02:37:00.369804+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93352, "steps": {"snapshot": {"exit": 0, "seconds": 76.5, "tail": "{\"files\": 2513, \"directories\": 204, \"skipped\": 0}", "files": 2513, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 215}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_cli_install.py::test_close_all_refuses_success_after_close_failure", "kind": "failed", "fingerprint": "50f37e12fb3c8902b98d0285b92362069774f2e17f3dc6e478d2ecd752c51d88", "lines": ["E           AssertionError:", "E           - INSTALL_IO", "E           ?           -", "E           + INSTALL_IO", "E           - CLI_INSTALL_CLOSE_FAILED"]}, {"id": "tests/unit/deploy/test_brain_cli_install.py::test_successful_publish_with_failed_retirement_is_not_success", "kind": "failed", "fingerprint": "90a9805283556346945969f531608c59218837c2a010ba955a35a73d264eb8c9", "lines": ["E           AssertionError:", "E           - INSTALL_IO", "E           ?           -", "E           + INSTALL_IO", "E           - CLI_INSTALL_CLOSE_FAILED", "E           - CLI_INSTALL_CLEANUP_RESIDUE:[\"2.1.292\"]"]}, {"id": "tests/unit/deploy/test_brain_cli_install.py::test_walk_retires_following_when_previous_close_fails[False]", "kind": "failed", "fingerprint": "e80512890ba7621bbf418a90b6ae23abcb2dab4c72b7770ed56050a2abcbc843", "lines": ["E           AssertionError:", "E           - LIST_PARENT", "E           ?            -", "E           + LIST_PARENT", "E           - CLI_INSTALL_CLOSE_FAILED"]}, {"id": "tests/unit/deploy/test_brain_cli_install.py::test_walk_retires_following_when_previous_close_fails[True]", "kind": "failed", "fingerprint": "a882a8622444a84c5f4ef12ced0744acf15294b94f4a3b3b5fb15ba323f4bbec", "lines": ["E           AssertionError:", "E           - LIST_PARENT", "E           ?            -", "E           + LIST_PARENT", "E           - CLI_INSTALL_CLOSE_FAILED", "E           - CLI_INSTALL_CLOSE_FAILED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_brain_cli_install.py::test_close_all_refuses_success_after_close_failure
+  - failed: tests/unit/deploy/test_brain_cli_install.py::test_successful_publish_with_failed_retirement_is_not_success
+  - failed: tests/unit/deploy/test_brain_cli_install.py::test_walk_retires_following_when_previous_close_fails[False]
+  - failed: tests/unit/deploy/test_brain_cli_install.py::test_walk_retires_following_when_previous_close_fails[True]
+RED DIAG-P7-BASE-10E4-B1-20261124: pytest-B: 5 finding(s)

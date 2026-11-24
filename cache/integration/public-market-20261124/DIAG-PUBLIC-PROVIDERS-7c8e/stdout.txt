@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+PROVIDER-CATALOGUE {"bybit_symbols": 834, "bybit_subscription_args_characters": 20065, "bybit_source_limit": 21000, "samples": []}
+PROVIDER-SAMPLES {"bybit_symbols": 834, "bybit_subscription_args_characters": 20065, "bybit_source_limit": 21000, "samples": [{"venue": "bybit", "metric": "long_short", "rows": 500, "earliest": 1795337700000, "latest": 1795487400000}, {"venue": "okx", "metric": "long_short", "rows": 575, "earliest": 1795314900000, "latest": 1795487100000}, {"venue": "okx", "metric": "taker", "rows": 72, "earliest": 1795465800000, "latest": 1795487100000}], "okx_ratio_series_all_periods": 3168}
+Traceback (most recent call last):
+  File "<string>", line 32, in <module>
+    asyncio.run(run())
+    ~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<string>", line 29, in run
+    assert rows,'no actual Bybit public trade observed'
+           ^^^^
+AssertionError: no actual Bybit public trade observed
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T02:30:08.645013+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55656, "steps": {"snapshot": {"exit": 0, "seconds": 29.6, "tail": "{\"files\": 2506, \"directories\": 205, \"skipped\": 0}", "files": 2506, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "run": {"exit": 1, "seconds": 83.4, "tail": ""}}}
+  - step run failed with exit 1
+RED DIAG-PUBLIC-PROVIDERS-7c8e: run: 1 finding(s)

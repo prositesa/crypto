@@ -1,0 +1,23 @@
+{
+  "decision": "SIMPLIFY-ALL-PHASES-BASELINE-20261124",
+  "rows": [
+    {
+      "path": "tests/unit/service/test_brain_human_canary.py",
+      "node": "test_changed_defining_producer_operation_is_refused_before_human_trigger",
+      "sha256": "115718203a0b09164d6246ae7345b80c447f1ce15fec8bc8ce86d6e51687fcd0",
+      "reason": "cancelled in-process code or issued DATA authentication only"
+    },
+    {
+      "path": "tests/unit/service/test_brain_canary_schedule.py",
+      "node": "test_substituted_source_operation_is_refused_before_consumption",
+      "sha256": "09fb16a194ae6761d2532dff028d2ff1c2965d1521654426513e1db8c5ace0b0",
+      "reason": "cancelled in-process code or issued DATA authentication only"
+    },
+    {
+      "path": "tests/unit/service/test_brain_canary_backoff.py",
+      "node": "test_unknown_future_receipt_family_is_data_rejected_before_legacy_sid_access",
+      "sha256": "5996393173e1bb78e4d5b8739cf8e8e37a7b0b11b518fd48bd4956b6f86d5ed8",
+      "reason": "cancelled in-process code or issued DATA authentication only"
+    }
+  ]
+}

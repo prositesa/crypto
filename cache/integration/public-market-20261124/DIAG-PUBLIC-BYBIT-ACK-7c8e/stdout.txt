@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+BYBIT-METADATA {"symbols": 834, "frame_bytes": 20094}
+BYBIT-METADATA {"keys": ["data", "topic", "ts", "type"], "topic": "publicTrade.MYXUSDT", "rows": 1}
+BYBIT-METADATA {"success": true, "ret_msg": "", "op": "subscribe"}
+BYBIT-METADATA {"keys": ["data", "topic", "ts", "type"], "topic": "publicTrade.ALLOUSDT", "rows": 1}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T02:34:21.228197+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55820, "steps": {"snapshot": {"exit": 0, "seconds": 30.6, "tail": "{\"files\": 2506, \"directories\": 205, \"skipped\": 0}", "files": 2506, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "run": {"exit": 0, "seconds": 3.3, "tail": ""}}}
+GREEN DIAG-PUBLIC-BYBIT-ACK-7c8e: run

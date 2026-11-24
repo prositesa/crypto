@@ -1,0 +1,161 @@
+"""Real own-child/FD mechanics; no Root, role or UID acceptance."""
+
+from __future__ import annotations
+
+import errno
+import fcntl
+import os
+import select
+import signal
+import sys
+from contextlib import suppress
+from typing import TYPE_CHECKING
+
+import pytest
+from deploy.router import supervisor as kernel
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def opened_fds(owned: list[int]) -> set[int]:
+    result = set()
+    for fd in owned:
+        try:
+            os.fstat(fd)
+        except OSError as error:
+            if error.errno != errno.EBADF:
+                raise
+        else:
+            result.add(fd)
+    return result
+
+
+@pytest.mark.parametrize("fault", ["healthy", "cleanup", "body-and-cleanup"])
+def test_spawn_transfers_after_cleanup_or_retires_its_actual_child(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    parent = os.getpid()
+    owned: list[int] = []
+    pipes: list[tuple[int, int]] = []
+    pidfds: list[int] = []
+    births: list[int] = []
+    attempts: list[int] = []
+    body = OSError(errno.EIO, "declared nonblocking I/O failure")
+    cleanup = OSError(errno.EIO, "declared temporary close failure")
+    fired = False
+    real_pipe, real_open, real_dup = os.pipe2, os.open, fcntl.fcntl
+    real_pidfd, real_fork = os.pidfd_open, os.fork
+    real_close, real_blocking = os.close, os.set_blocking
+
+    def pipe(flags: int) -> tuple[int, int]:
+        pair = real_pipe(flags)
+        if os.getpid() == parent:
+            pipes.append(pair)
+            owned.extend(pair)
+        return pair
+
+    def opened(path: str, flags: int) -> int:
+        fd = real_open(path, flags)
+        if os.getpid() == parent and path == "/dev/null":
+            owned.append(fd)
+        return fd
+
+    def duplicate(fd: int, command: int, argument: int) -> int:
+        result = real_dup(fd, command, argument)
+        if os.getpid() == parent and command == fcntl.F_DUPFD_CLOEXEC:
+            owned.append(result)
+        return result
+
+    def pidfd(pid: int, flags: int = 0) -> int:
+        fd = real_pidfd(pid, flags)
+        if os.getpid() == parent:
+            owned.append(fd)
+            pidfds.append(fd)
+        return fd
+
+    def fork() -> int:
+        pid = real_fork()
+        if pid > 0:
+            births.append(pid)
+        return pid
+
+    def blocking(fd: int, value: bool) -> None:
+        real_blocking(fd, value)
+        if os.getpid() == parent and fault == "body-and-cleanup":
+            raise body
+
+    def close(fd: int) -> None:
+        nonlocal fired
+        ours = os.getpid() == parent and fd in owned
+        if ours:
+            attempts.append(fd)
+        real_close(fd)
+        target = pipes[0][0 if fault == "body-and-cleanup" else 1]
+        if ours and fault != "healthy" and fd == target and not fired:
+            fired = True
+            raise cleanup
+
+    child: kernel.Child | None = None
+    caught: BaseException | None = None
+    remaining: set[int] = set()
+    unreaped = False
+    ready = b""
+    try:
+        with monkeypatch.context() as patch:
+            for name, operation in (
+                ("pipe2", pipe), ("open", opened), ("pidfd_open", pidfd),
+                ("fork", fork), ("set_blocking", blocking), ("close", close),
+            ):
+                patch.setattr(kernel.os, name, operation)
+            patch.setattr(kernel.fcntl, "fcntl", duplicate)
+            try:
+                child = kernel._fork_exec(
+                    (sys.executable, "-I", "-B", "-c",
+                     "import os,signal; os.write(1,b'READY'); signal.pause()"),
+                    tmp_path, {}, None, track_pidfd=True,
+                )
+            except BaseException as error:
+                caught = error
+            remaining = opened_fds(owned)
+            for pid in births:
+                try:
+                    os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                except ChildProcessError:
+                    pass
+                else:
+                    unreaped = True
+            if fault == "healthy" and pipes[0][0] in remaining:
+                readable, _, _ = select.select(
+                    [pipes[0][0]], [], [], FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
+                if readable:
+                    ready = os.read(pipes[0][0], 5)
+    finally:
+        # Only these recorded direct fork returns and real allocated FDs are ours.
+        for pid in births:
+            with suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+            with suppress(ChildProcessError):
+                os.waitpid(pid, 0)
+        for fd in owned:
+            with suppress(OSError):
+                real_close(fd)
+
+    assert len(births) == 1
+    if fault == "healthy":
+        assert caught is None
+        assert child is not None
+        assert child.pid == births[0]
+        assert child.log_fd == pipes[0][0]
+        assert child.pid_fd == pidfds[0]
+        assert remaining == {pipes[0][0], pidfds[0]}
+        assert set(attempts) == set(owned) - remaining
+        assert ready == b"READY"
+    else:
+        assert caught is (body if fault == "body-and-cleanup" else cleanup)
+        assert not remaining
+        assert not unreaped
+        assert set(attempts) == set(owned)
+        assert len(attempts) == len(owned)

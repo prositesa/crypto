@@ -1527,10 +1527,7 @@ class NativePaperConfigurationOwner:
             canonical_bytes(paper_fee_selection_record(activation.selection)),
             canonical_bytes(native_paper_risk_selection_record(activation.risk_selection)),
         )
-        if (
-            actual != self._inputs
-            or native_paper_configuration_bytes(record.activation) != record.raw
-        ):
+        if actual != self._inputs:
             raise PaperConfigurationUnavailable(
                 "native activation differs from its original loader"
             )

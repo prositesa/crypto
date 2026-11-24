@@ -42,10 +42,34 @@ and its Markdown companion SHA256
 `59ba141638747143a79337b44c48d3b3e5230505a8e86f8f7b3486b0a8bd6d19`
 record this inspection; no duplicate review or new gate is requested.
 
-The official native selector/runner adoption remains the existing P5/P6 dependency:
-tracked `linux_gate.py` and `linux_si9_root_control.py` at2bef do not yet dispatch
-`cli-installed`. P6 owns the new closed helper; the existing two runner files remain
-with Root/P5. Normal uid1000 pytest does not supply privileged native55 evidence.
+At2bef the official native selector/runner was still missing. P6 has now adopted
+the released original courier slice in exact
+`9ada5008ac5024f96bc3654c92333e44ee00a881`, preserving the original role transport,
+preconditions and retirement. Its existing integrated source review is CLOSED0:
+canonical `p6-version-simplify-01a20b61/native55-adoption-20261124/independent-review.json`
+SHA256 `fe720d0a993ce783f6f2dd7d5b3f184dae83e9c8f03d0f8838b7c20f3140d073`.
+The review's old target allocation is superseded by the current mapping below;
+its source inspection is reused without a duplicate review.
+
+P7 is executing the existing publication's planned official prerequisite labels
+`P6-NATIVE55-9ADA-B` and `P6-NATIVE55-9ADA-A` on a separate immutable9ada checkout,
+basea47, without changing P6 source ownership. Full pre-gate is GREEN; B11 affected
+paths is running. A10 paths finished4 FAILED/1167 PASS/1 registered router-only
+skip in40.06s, clean unchanged, byte-verified archive SHA256
+`dd9ebfff3d40f708deacb853e12aa36e819ff75d74a91c0a3a074b83f7e08fe5`, owned frozen
+tree removed. The four failed tests expose the legitimate uncollected autostart
+helper in the skip-marker scan, stale reviewed-dispatch/retirement static pins,
+and a real missing `brain_cli_install.py`0644 row in the IMAGE/courier library table.
+The actual skip allowset and every physical/native protection remain required.
+P7 prepares a bounded exact repair in its cache and requested P6's adoption or
+release of those five paths; no source has been overwritten and no native job
+will launch on this RED input.
+
+The prepared P7 native55 driver composes the existing official frozen-source,
+receipt, archive and cleanup APIs. Only after exact-source x86 B plus required A
+are GREEN will it invoke the original closed `cli-installed` courier on test2.
+This is an unrun native installer component diagnostic; normal uid1000 pytest
+and a prepared driver do not supply privileged native or whole-phase evidence.
 
 The user's later dedicated-target decision assigns new P7 native jobs to
 `--target test2` / `trader-test2`; P5 uses test3 and P6 uses test. Existing global
@@ -90,7 +114,7 @@ no past receipt is relabeled and no active frozen run is moved.
 | Operation/process lifetime | Reuse the actual operation/child owner, cancellation, reaper/EOF/timeout handling and existing supervisor lifecycle (`InstallationOwner`, `_InstallationRun`, `_fork_exec` in the current shared source). Bind actual child ownership and prevent duplicate concurrent execution. P6 determines exact signatures on its coherent current source; old-base fragments are not interfaces. |
 | Installation | The original `install_from_intake` validates external bytes once against IMAGE approval, then the root-owned installer performs the existing no-follow/UID/mode/lock/no-replace/fsync/tree checks. Reconcile physical installed truth after interrupted completion; never promote a partial/unknown tree. Preserve owned cleanup and rollback, without a permanent new terminal latch for the whole service. |
 | Activation | The real Claude consumer pins `/data/bin/claude_cli/2.1.292/bin/claude`; it does not consume an unused `current` link. The currently empty decider tree pin must come from actual approved installed-tree measurement and original release admission. The offline candidate digest does not supply that measurement. |
-| Native55 | Reconcile the official closed Root-control runner, actual source/IMAGE pins, validated payload placement and bounded cleanup. Existing normal `test/test2/test3` pytest routing does not implement the missing P7 Root control. Cached source review or staged wheels are insufficient execution evidence. |
+| Native55 | The original closed courier is adopted at9ada with reviewed source and fixed payload placement. Repair the actual x86 RED, then execute the first native installer component through that courier with actual Root/caps/container/parent facts and bounded cleanup. Normal pytest/source review/staged wheels are insufficient native execution evidence; component success does not accept the actual release channel or whole phase. |
 | Account/canary | Once the actual image/UID/no-tools/portal path is ready, prepare the one official portal sign-in session at P7/P8 acceptance. Preserve credential isolation, budgets, classified status and the actual first canary; no early sign-in or provider request is implied by this handoff. |
 
 Actual default composition, S01–S26/security/mutations, B12 role/container checks,

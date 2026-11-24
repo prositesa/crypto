@@ -34,14 +34,19 @@ Current P6 VERSION2bef18ef11 adopted the six released inputs and acknowledged th
 handoff. Bounded P7-facing source inspection found zero new production defects;
 all11 native helper source pins match. The five exact locked wheels are also
 present at that helper's fixed cache path. These are source/input readiness,
-not native execution. The existing Root/P5 courier adoption remains open; see
-the [shared-runtime record](shared-runtime-integration.md) for exact review and
-placement receipts. Per the user's dedicated-target decision, all new P7 native
-jobs use explicit `--target test2`; previous test2 evidence remains unchanged.
+not native execution. The original courier has subsequently been adopted in
+current VERSION9ada5008ac with existing integrated source review0. P7 is running
+its official x86 prerequisites: full pre-gate GREEN, B11 paths active; A10 paths
+RED4/1167PASS/1 registered router-only skip40.06s, clean unchanged/archived/owned
+frozen removed. P7 prepares the bounded actual IMAGE-table/observer repair while
+P6 retains source ownership. The [shared-runtime record](shared-runtime-integration.md)
+binds exact failures, review and receipts. No native component launched on RED.
+All new P7 native jobs use explicit `--target test2`; previous test2 evidence
+remains unchanged.
 
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
-| Shared Root/release/native55/IMAGE producer and default composition | OPEN; P6 Codex01a20b61 retains the lease. Six exact P7 files were released for its actual joined source; five are unchanged in2bef18ef11 and one direct test is adapted. The [shared-runtime handoff](shared-runtime-integration.md) records exact inputs and qualification limits. |
+| Shared Root/release/native55/IMAGE producer and default composition | OPEN; six P7 files and the original native courier are adopted through9ada. Actual x86 prerequisite A exposed4 failures; bounded repair is prepared without overwriting P6-owned source. Whole/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact inputs and qualification limits. |
 | Actual approved CLI installation, measured installed-tree pin and activation | OPEN; an offline candidate digest or DATA intake receipt cannot supply Root-installed truth. |
 | B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
 | Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |

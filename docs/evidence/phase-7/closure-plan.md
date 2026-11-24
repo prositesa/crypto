@@ -53,8 +53,11 @@ tool-selected delta; an unchanged input does not receive another historical proo
    reviews and unrun pure tests are not native acceptance.
    Current2bef joins the actual owned Root invocation with zero new defects in
    bounded source inspection, and all five fixed-path payloads are staged.
-   Original courier adoption remains the existing P5/P6 dependency. New P7
-   native jobs use the user's dedicated `--target test2`, with max2 globally.
+   Original courier adoption is now integrated in reviewed9ada. Its actual
+   full pre-gate is GREEN; x86B11 is running, requiredA10 is RED4 with exact
+   archive/cleanup. Repair the measured IMAGE-library row/observer integration
+   before the first native55 component. New P7 native jobs use the user's
+   dedicated `--target test2`, with max2 globally.
 4. Qualify the actual install, installed-tree measurement, decider pin, activation,
    restart/recovery and real rollback through the existing release authority.
 5. Integrate the Phase6 runner/attestd/helper chain and relevant B7/B8/B9/paired early

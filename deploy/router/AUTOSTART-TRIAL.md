@@ -1,5 +1,14 @@
 # AUTOSTART: prepared TEST3 cold-boot trial
 
+Executed2026-11-24: actual native firstboot and user stop/start both passed
+through the official test3 runner (5e5ba79902). Boot log is regular uid/gid1000,
+mode0600, and the actual entrypoint SHA matches6a3bc564e2. User subsequently
+enabled currenttest3 start-on-boot and removed the stopped old definition;
+the shared /nvme1/test3/{home,data,sshkeys} mounts were preserved. The commands
+below are the executed trial recipe, not a pending request. trader-vps production
+replacement is still a separate step. Canonical archives contain the two exact
+native observations; this is not whole Phase5 acceptance.
+
 This step is the user's RouterOS action (AGENTS rule12). Production trader-vps
 is untouched. First trial on trader-test3 only; trader-test/test2 stay available.
 

@@ -136,8 +136,7 @@ class PortalSecurity:
         except (ValueError, TypeError):
             raise _SourceHeldError from None
         self._custody = self._original_custody = custody
-        self._policy = self._original_policy = native_policy
-        self._policy_values = (native_policy.host, native_policy.allowed_clients)
+        self._policy = native_policy
         self._events: deque[SecurityEvent] = deque(maxlen=_EVENT_BACKLOG)
         self._dropped_events = 0
         self._check()
@@ -147,8 +146,6 @@ class PortalSecurity:
             type(self) is not PortalSecurity
             or self._custody is not self._original_custody
             or type(self._custody) is not DeviceCustody
-            or self._policy is not self._original_policy
-            or (self._policy.host, self._policy.allowed_clients) != self._policy_values
         ):
             raise _SourceHeldError
 

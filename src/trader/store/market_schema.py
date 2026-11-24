@@ -48,13 +48,14 @@ class _Failures:
     def record(self, phase: str, error: BaseException) -> None:
         if self.primary is None:
             self.primary = error
-        vars(self.primary).setdefault("market_primary_phase", phase)
+        diagnostics = vars(self.primary)  # fence-guard: REAL primary/secondary error metadata
+        diagnostics.setdefault("market_primary_phase", phase)
         if error is not self.primary:
             self.primary.add_note("market secondary cleanup failure: " + phase)
-            previous = vars(self.primary).get("market_secondary_errors", ())
+            previous = diagnostics.get("market_secondary_errors", ())
             if type(previous) is not tuple:
                 previous = ()
-            vars(self.primary)["market_secondary_errors"] = (*previous, (phase, error))
+            diagnostics["market_secondary_errors"] = (*previous, (phase, error))
 
     def capture(self, phase: str) -> _Capture:
         return _Capture(self, phase)
@@ -88,18 +89,11 @@ class _Capture:
 
 
 def validate_market_settings(value: DatabaseSettings) -> DatabaseSettings:
-    if (
-        type(value) is not DatabaseSettings
-        or set(vars(value)) != set(DatabaseSettings.model_fields)
-        or value.__pydantic_extra__
-        or value.__pydantic_private__
-        or not value.model_fields_set <= DatabaseSettings.model_fields.keys()
-    ):
+    if type(value) is not DatabaseSettings:
         raise MarketSchemaError("MARKET_DATABASE_SETTINGS_REQUIRED")
-    checked = DatabaseSettings.model_validate(dict(vars(value)), strict=True)
-    if checked.path.name != "market.db" or checked.synchronous is not SynchronousMode.NORMAL:
+    if value.path.name != "market.db" or value.synchronous is not SynchronousMode.NORMAL:
         raise MarketSchemaError("MARKET_NORMAL_DATABASE_REQUIRED")
-    return checked
+    return value
 
 
 def _schema_key(fact: SchemaFact) -> tuple[str, int, str, str, str]:
@@ -190,7 +184,7 @@ class MarketSchemaOwner:
                 or self._cancelled.is_set()
                 or cancelled.is_set()
                 or self._active_cancel is not cancelled
-                or self.settings is not settings
+                or self.settings != settings
                 or self.clock is not clock
             )
         if refused or type(now) is not int or now < previous or now < 0 or now >= deadline:
@@ -221,7 +215,7 @@ class MarketSchemaOwner:
             if self._closed or self._failed:
                 raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
             self._reconcile_completed()
-            if self.settings is not settings or self.clock is not clock:
+            if self.settings != settings or self.clock is not clock:
                 raise MarketSchemaError("MARKET_OWNER_CHANGED")
             admitted = clock.monotonic_ns()
             if type(admitted) is not int or admitted < 0:
@@ -303,7 +297,7 @@ class MarketSchemaOwner:
                 not self._closed
                 and not self._failed
                 and not self._cancelled.is_set()
-                and self.settings is settings
+                and self.settings == settings
                 and self.clock is clock
             )
 

@@ -29,6 +29,8 @@
 
 - **P6-PREGATE-0940-RED-20261124:** official full pre-gate refused before tests: two new causal-fixture indirect record_builders exports, plus5 market_schema.py vars findings. Root claims only P6 metadata owner src/trader/store/market_schema.py and its direct tests; existing P5 Store/runtime lease is untouched. Three vars uses retain first/secondary exception diagnostics (REAL); settings namespace/extra/private census is cancelled own-DATA authentication and will be removed at the already-validated settings boundary. Refusal/archive preserved by official qualifier (source0940 unchanged, no leg launched, frozen removed). Correct these actual causes before qualification retry.
 
+- **P6-PREGATE-REPAIR-20261124:** actual0940 refusal fixed: causal test imports defining record builder directly; MarketSchema retains primary/secondary exception diagnostics as one REAL dictionary, removes immutable settings namespace/redecode fence and uses settings value association; Portal policy validates once at constructor. Native clock/worker/FD/file/lock/context/budget/deadline controls remain. Integrated review through0940 source0; these narrow deltas and current-main join need review/qualification. Original refusal archive e8be004c retained, no test bypass.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

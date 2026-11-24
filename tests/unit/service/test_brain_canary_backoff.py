@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.brain import record_builders
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.service import canary_status_fixture as data
 from tests.unit.service import test_brain_canary_schedule as original
@@ -725,7 +726,7 @@ async def _seed_startup_canary(
     echo = human._calls[data.P].job.probe_echo if trigger == "idle" else "wrong-echo"
     text = canonical_bytes({"ok": True, "echo": echo}).decode("ascii")
     until = value.clock.now_utc_ns() + 3600 * NS_PER_S
-    answer = original.old.call_result(
+    answer = record_builders.call_result(
         request_id=first.body.request.request_id,
         provider_id=data.P,
         account_id=value.account,
@@ -794,7 +795,7 @@ def test_genuine_startup_status_resumes_durable_canary_timer_without_a_signin(
                 )
                 job = owner._calls[data.P].job
                 text = canonical_bytes({"ok": True, "echo": job.probe_echo}).decode("ascii")
-                result = original.old.call_result(
+                result = record_builders.call_result(
                     request_id=sent.body.request.request_id,
                     provider_id=data.P,
                     account_id=value.account,

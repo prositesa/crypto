@@ -581,7 +581,9 @@ def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
     ledger = {item.spec.original.reservation_id: item for item in replacement.ledger_after.items}
     assert ledger[old.reservation_id].phase is ReservationPhase.EXPIRED
     assert ledger[old.reservation_id].retained_units == 0
+    assert ledger[old.reservation_id].spec.original.trade_ref is None
     assert ledger[new.reservation_id].phase is ReservationPhase.RESERVED
+    assert ledger[new.reservation_id].spec.original.trade_ref is None
     current = owner.read(intent.book)
     assert current is not None
     dispatched = next(

@@ -54,7 +54,7 @@ from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
 from trader_domain.paper_protection import protection_journal_data
 from trader_domain.risk_inputs import InstrumentRiskSpec
-from trader_domain.risk_intent import NEW_TRADE, RiskBook, WorkingType
+from trader_domain.risk_intent import RiskBook, WorkingType
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest, VenueFill
@@ -428,9 +428,11 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
         item.spec.original
         for item in read_items(writer, journal._risk_graph.ledger().items)
         if item.spec.original.intent_id == dispatch.key.intent_id
+        and item.spec.original.reservation_id == approval.reservation_id
     )
-    if len(original_intents) != 1 or original_intents[0].trade_ref != NEW_TRADE:
-        # An ADD needs the original existing trade/checkpoint; never start a new one.
+    if len(original_intents) != 1 or original_intents[0].trade_ref is not None:
+        # ReservationView normalizes raw NEW to None before a trade id exists.
+        # An ADD retains its named trade/checkpoint; never start a new one.
         raise RepositoryConflictError("PAPER_PROTECTION_NEW_TRADE_ORIGINAL_RESERVATION_REQUIRED")
     current_saves = tuple(
         paper._saved_at(writer, chain, bisect_right(chain.sequences, limit) - 1)

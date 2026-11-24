@@ -2907,3 +2907,7 @@ Actual fixed5c80 merge onto isolated e621/claim eb7 produced DOC5 conflicts only
 
 
 Current-main reconciliation provenance (2026-11-25): literal conflict-side union retains both recorded streams; full stage1/2/3 and working copies are archived in canonical .cache/integration/p6-current-main-01a20b61/v1/RAW-DOC-STAGES-WORKING.zip SHAdbd05db14c5a1a418ed6076e8d4787c15737d92211eec378b319c7db6d679e01. Effective targets remain P5test3/P6test/P7test2, max3 native oneperphase; historical target/capacity/ownership notes never override current main authority. No user decision, lesson or recorded failure is waived by this merge.
+
+### 2026-11-25: distinguish repair-delta checks from complete main-base source
+
+Earlier repair-base4c static GREEN covered38changed files/34Python, not the complete current-main-base source. After ordinary main integration7391, the normal-base predicate covers693files/643Python: Mypy643 and fence0 succeed, while shared strict-projection guard88a finds exactly two inherited model_dump Python projections at paper_protection_source.py487/512. Preserve both results with their scopes. The host runner now captures the actual origin/main merge-base and labels NORMAL_MAIN_BASE versus EXPLICIT_REPAIR_DELTA without changing the official tool or granting acceptance. The concrete protected-owner proposal reuses P5 dict(request) assignments, keeping every other current guard; actual adoption/Linux remain pending. No repeated test or runtime authority fence is added.

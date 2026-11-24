@@ -1,8 +1,10 @@
 # Phase 6 evidence and remaining acceptance
 
-Status: OPEN. Owner: Codex01a20b61 / win-naji. Current reviewed source carrier is clean/pushed `262fd99ee312bbc3448419d33d56045c991d8c31`, branch `codex/p6-phase-join-01a20b61`. It retains the exact20-path repair union, reviewed10-path P5 dependency migration and ordinary seven-path B6 composition join; every unrelated product/test byte is held. This documentation update does not change those code bytes. Current whole-phase/native/default/release acceptance is not claimed.
+Status: OPEN. Owner: Codex01a20b61 / win-naji. Current reviewed carrier `7391ad9a64004bd9ccd32001914b911dc517417b` ordinarily incorporates current main5c80 on branch `codex/p6-phase-join-01a20b61`. All817 earlier Root source files are byte-held; eighteen incoming public-data paths equal qualified PR215 source654a, and the shared clock tripwire preserves both parents. SAME main-context review5e21 is CLOSED0 within that integration scope. This documentation update changes no product code. Whole phase/native/default/release acceptance remains OPEN.
 
 ## Current results and actual blockers — 2026-11-24
+
+Current full normal-main-base static on exact7391/base5c80 is RED with exactly two typed-projection findings in `src/trader/sys/service/paper_protection_source.py` at487/512. This run covers693 changed files/643Python: strict Mypy643 succeeds and fence net_new0/shim0 remains GREEN. The old repair-base4c static38/34Py/B96A22 is retained only as its earlier bounded scope; no current whole B/A scope or pass is inferred from it. The concrete two-line patchb08bca43 reuses existing P5 dict(request) projection assignments while preserving every other current guard; protected owner adoption/release remains pending. No runtime/native was launched after this refusal. Static archive 96cedc92a5dc95e7e4786d7ce9f3ebaf624367ce1c4d5150428348adbdd95174 preserves complete outputs and Mypy success.
 
 These current records supersede stale pending-work descriptions below only for the stated inputs. All eleven phase exits and every applicable project obligation remain OPEN pending actual combined acceptance.
 

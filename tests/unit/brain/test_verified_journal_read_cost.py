@@ -16,7 +16,7 @@ from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import CoreInvocationProducer
 from trader_domain.brain_records import AiDispatchRecord
-from trader_domain.clock import ManualClock
+from trader_domain.clock import ManualClock, SystemClock
 
 
 def test_existing_verified_read_path_observation(
@@ -34,6 +34,9 @@ def test_existing_verified_read_path_observation(
         before = journal.tip
         producer = CoreInvocationProducer(journal, clock)
         profile = cProfile.Profile()
+        observation_clock = SystemClock()
+        load_before = Path("/proc/loadavg").read_text(encoding="ascii").split()[:3]
+        utc_before_ns = observation_clock.now_utc_ns()
         started = time.perf_counter_ns()
         profile.enable()
         history = CanaryHistory(journal)
@@ -41,6 +44,8 @@ def test_existing_verified_read_path_observation(
         entries = producer._entries()
         profile.disable()
         elapsed = time.perf_counter_ns() - started
+        utc_after_ns = observation_clock.now_utc_ns()
+        load_after = Path("/proc/loadavg").read_text(encoding="ascii").split()[:3]
         counts = {"line": 0, "read_entry": 0, "verify_chain": 0}
         for observed in profile.getstats():
             code = observed.code
@@ -57,6 +62,10 @@ def test_existing_verified_read_path_observation(
             "rows": rows,
             "records": len(entries),
             "elapsed_ns": elapsed,
+            "utc_before_ns": utc_before_ns,
+            "utc_after_ns": utc_after_ns,
+            "load_before": load_before,
+            "load_after": load_after,
             "codec_calls": counts,
             "clock": "perf_counter_ns; ManualClock only creates deterministic input",
             "financial_effects": False,

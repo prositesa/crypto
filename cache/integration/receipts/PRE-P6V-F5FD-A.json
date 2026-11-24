@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\PRE-P6V-F5FD-A",
+ "label": "PRE-P6V-F5FD-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6V-F5FD-A",
+  "--",
+  "tests/unit/deploy/test_image_release_coupling.py",
+  "tests/unit/deploy/test_release_schema_observation.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T03:56:40Z",
+  "head": "f5fd4f497d90e372d79f5c3c46a83f47783ace1d",
+  "tree": "d87cad0ba1761f436748d28f358d98939bd7b01e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2600,
+  "tracked_index_sha256": "2028f59df7352645d25e2a9f89695d528fdd3a5e951a9527dee6127f7ae2cabc"
+ },
+ "after": {
+  "utc": "2026-11-24T03:57:20Z",
+  "head": "f5fd4f497d90e372d79f5c3c46a83f47783ace1d",
+  "tree": "d87cad0ba1761f436748d28f358d98939bd7b01e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2600,
+  "tracked_index_sha256": "2028f59df7352645d25e2a9f89695d528fdd3a5e951a9527dee6127f7ae2cabc"
+ },
+ "scope": {
+  "base": "069ab6617b6742b789a820b30ff33cb831fc2edc",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_image_release_coupling.py",
+   "tests/unit/deploy/test_release_schema_observation.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6V-F5FD-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 559188
+}

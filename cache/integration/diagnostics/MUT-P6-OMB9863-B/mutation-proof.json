@@ -1,0 +1,41 @@
+{
+  "status": "DIAGNOSTIC_MUTATION_KILLED_NOT_QUALIFYING",
+  "label": "MUT-P6-OMB9863-B",
+  "base": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+  "mutant_head": "ff96806d4d20e321c770f956de665dcbd2a3a9b8",
+  "branch": "codex/mut-p6-omb-01a20b61-never-merge",
+  "remote_verified": true,
+  "changed_paths": [
+    "src/trader_domain/brain_cli.py"
+  ],
+  "patch_sha256": "3f20fc03767a81618ef043bebfd3df7fe8cde9681b594801b30d37131c9b42ff",
+  "stdout_sha256": "f0afdcb272c9204e7f44711c5a02e6c8ecb63239c9dbc1522ce47815d3186bcc",
+  "failure": {
+    "id": "tests/unit/brain/test_cli_parsers.py::test_a_rejected_rate_limit_is_a_quota_until_its_reset",
+    "kind": "failed",
+    "fingerprint": "4d30fda3c6bb124c6a73f2b9e5dbd0b7ab5495dce7689e8bbbb18a0bda6fc975",
+    "lines": [
+      "E       AssertionError: assert Classification(reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, quota_until_utc_ns=1792098000000000000, detail_code='rate_limit:rejected') == (None, None, None)",
+      "E",
+      "E         At index 0 diff: <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> != None",
+      "E",
+      "E         Full diff:",
+      "E         + Classification(reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, quota_until_utc_ns=1792098000000000000, detail_code='rate_limit:rejected')",
+      "E         - (",
+      "E         -     None,",
+      "E         -     None,",
+      "E         -     None,",
+      "E         - )"
+    ]
+  },
+  "observed_boundary": "successful structured answer after rejected rate-limit event; actual quota incorrectly overrides answer at test_cli_parsers.py:557",
+  "terminal_process": {
+    "pid": 97856,
+    "terminal": true,
+    "exit": 1
+  },
+  "clean_detached_before_cleanup": true,
+  "manual_lock_reason": "MUT-P6-OMB9863-B",
+  "no_active_receipt_marks": true,
+  "no_nested_worktree": true
+}

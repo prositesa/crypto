@@ -1,0 +1,486 @@
+{
+  "http": [
+    {
+      "kind": "http",
+      "currency": "BTC",
+      "method": "get_book_summary_by_currency",
+      "status": 200,
+      "bytes": 530386,
+      "rows": 972,
+      "gzip_bytes": 49962
+    },
+    {
+      "kind": "http",
+      "currency": "BTC",
+      "method": "get_instruments",
+      "status": 200,
+      "bytes": 849036,
+      "rows": 972,
+      "gzip_bytes": 13897
+    },
+    {
+      "kind": "http",
+      "currency": "ETH",
+      "method": "get_book_summary_by_currency",
+      "status": 200,
+      "bytes": 434386,
+      "rows": 804,
+      "gzip_bytes": 37873
+    },
+    {
+      "kind": "http",
+      "currency": "ETH",
+      "method": "get_instruments",
+      "status": 200,
+      "bytes": 701368,
+      "rows": 804,
+      "gzip_bytes": 11688
+    }
+  ],
+  "trade_frames": 8,
+  "trade_rows": 9,
+  "sample": [
+    {
+      "kind": "http",
+      "currency": "BTC",
+      "method": "get_book_summary_by_currency",
+      "status": 200,
+      "bytes": 530386,
+      "sample": {
+        "high": null,
+        "low": null,
+        "last": 0.3765,
+        "instrument_name": "BTC-26MAR27-40000-C",
+        "bid_price": 0.364,
+        "ask_price": 0.368,
+        "open_interest": 104.1,
+        "mark_price": 0.36566542,
+        "interest_rate": 0.0,
+        "creation_timestamp": 1795493477815,
+        "estimated_delivery_price": 60483.55,
+        "price_change": null,
+        "volume": 0.0,
+        "mark_iv": 62.47,
+        "underlying_price": 61469.45,
+        "underlying_index": "BTC-26MAR27",
+        "base_currency": "BTC",
+        "quote_currency": "BTC",
+        "volume_delayed": 0.0,
+        "volume_realtime": 0.0,
+        "volume_delayed_usd": 0.0,
+        "volume_realtime_usd": 0.0,
+        "volume_usd": 0.0,
+        "mid_price": 0.366
+      }
+    },
+    {
+      "kind": "http",
+      "currency": "BTC",
+      "method": "get_instruments",
+      "status": 200,
+      "bytes": 849036,
+      "sample": {
+        "state": "open",
+        "price_index": "btc_usd",
+        "kind": "option",
+        "instrument_name": "BTC-24NOV26-47000-C",
+        "maker_commission": 0.0003,
+        "taker_commission": 0.0003,
+        "instrument_type": "reversed",
+        "expiration_timestamp": 1795507200000,
+        "product_group": "BTC",
+        "underlying_type": "crypto",
+        "instrument_id": 737886,
+        "creation_timestamp": 1795238784000,
+        "is_active": true,
+        "contract_size": 1.0,
+        "tick_size": 0.0001,
+        "strike": 47000.0,
+        "counter_currency": "USD",
+        "option_type": "call",
+        "min_trade_amount": 0.1,
+        "block_trade_commission": 0.0003,
+        "block_trade_min_trade_amount": 25,
+        "block_trade_tick_size": 0.0001,
+        "settlement_currency": "BTC",
+        "settlement_period": "day",
+        "base_currency": "BTC",
+        "index_id": 1000033,
+        "quote_currency": "BTC",
+        "tick_size_steps": [
+          {
+            "tick_size": 0.0005,
+            "above_price": 0.005
+          }
+        ],
+        "lot_size": 1,
+        "base_currency_uuid": "5b71fc48-3dd3-540c-809b-f8c94d0e68b5",
+        "quote_currency_uuid": "5b71fc48-3dd3-540c-809b-f8c94d0e68b5"
+      }
+    },
+    {
+      "kind": "http",
+      "currency": "ETH",
+      "method": "get_book_summary_by_currency",
+      "status": 200,
+      "bytes": 434386,
+      "sample": {
+        "high": null,
+        "low": null,
+        "last": 0.1985,
+        "instrument_name": "ETH-25JUN27-1700-C",
+        "bid_price": 0.1905,
+        "ask_price": 0.1925,
+        "open_interest": 2218.0,
+        "mark_price": 0.191472,
+        "interest_rate": 0.0,
+        "creation_timestamp": 1795493479227,
+        "estimated_delivery_price": 1700.24,
+        "price_change": null,
+        "volume": 0.0,
+        "mark_iv": 60.03,
+        "underlying_price": 1741.48,
+        "underlying_index": "ETH-25JUN27",
+        "base_currency": "ETH",
+        "quote_currency": "ETH",
+        "volume_delayed": 0.0,
+        "volume_realtime": 0.0,
+        "volume_delayed_usd": 0.0,
+        "volume_realtime_usd": 0.0,
+        "volume_usd": 0.0,
+        "mid_price": 0.1915
+      }
+    },
+    {
+      "kind": "http",
+      "currency": "ETH",
+      "method": "get_instruments",
+      "status": 200,
+      "bytes": 701368,
+      "sample": {
+        "state": "open",
+        "price_index": "eth_usd",
+        "kind": "option",
+        "instrument_name": "ETH-24NOV26-1300-C",
+        "maker_commission": 0.0003,
+        "taker_commission": 0.0003,
+        "instrument_type": "reversed",
+        "expiration_timestamp": 1795507200000,
+        "product_group": "ETH",
+        "underlying_type": "crypto",
+        "instrument_id": 737901,
+        "creation_timestamp": 1795238985000,
+        "is_active": true,
+        "contract_size": 1.0,
+        "tick_size": 0.0001,
+        "strike": 1300.0,
+        "counter_currency": "USD",
+        "option_type": "call",
+        "min_trade_amount": 1,
+        "block_trade_commission": 0.0003,
+        "block_trade_min_trade_amount": 250,
+        "block_trade_tick_size": 0.0001,
+        "settlement_currency": "ETH",
+        "settlement_period": "day",
+        "base_currency": "ETH",
+        "index_id": 2000033,
+        "quote_currency": "ETH",
+        "tick_size_steps": [
+          {
+            "tick_size": 0.0005,
+            "above_price": 0.005
+          }
+        ],
+        "lot_size": 10,
+        "base_currency_uuid": "d85dce9b-5b73-5c3c-8978-522ce1d1c1b4",
+        "quote_currency_uuid": "d85dce9b-5b73-5c3c-8978-522ce1d1c1b4"
+      }
+    },
+    {
+      "kind": "ws",
+      "bytes": 165,
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": [
+          "trades.option.ETH.100ms",
+          "trades.option.BTC.100ms"
+        ],
+        "usIn": 1795493484856366,
+        "usOut": 1795493484857354,
+        "usDiff": 988,
+        "testnet": false
+      }
+    },
+    {
+      "kind": "ws",
+      "bytes": 115,
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": "ok",
+        "usIn": 1795493484857470,
+        "usOut": 1795493484857520,
+        "usDiff": 50,
+        "testnet": false
+      }
+    },
+    {
+      "kind": "ws",
+      "channel": "trades.option.BTC.100ms",
+      "trade_rows": 1,
+      "sample": {
+        "timestamp": 1795493485710,
+        "iv": 62.95,
+        "price": 0.0022,
+        "direction": "sell",
+        "index_price": 60482.74,
+        "instrument_name": "BTC-24NOV26-60000-P",
+        "trade_seq": 192,
+        "amount": 0.1,
+        "mark_price": 0.00203788,
+        "tick_direction": 2,
+        "starbase_match_id": 250835677049008128,
+        "trade_id": "474342714",
+        "contracts": 0.1,
+        "starbase_timestamp": 1795493485710434923
+      }
+    },
+    {
+      "kind": "ws",
+      "channel": "trades.option.BTC.100ms",
+      "trade_rows": 2,
+      "sample": {
+        "timestamp": 1795493487617,
+        "iv": 105.31,
+        "price": 0.0009,
+        "direction": "sell",
+        "index_price": 60462.76,
+        "instrument_name": "BTC-26NOV26-52000-P",
+        "trade_seq": 25,
+        "amount": 0.9,
+        "mark_price": 0.00100742,
+        "tick_direction": 2,
+        "starbase_match_id": 250835685047545856,
+        "trade_id": "474342805",
+        "contracts": 0.9,
+        "starbase_timestamp": 1795493487617116542
+      }
+    },
+    {
+      "kind": "ws",
+      "channel": "trades.option.BTC.100ms",
+      "trade_rows": 1,
+      "sample": {
+        "timestamp": 1795493488064,
+        "iv": 140.23,
+        "price": 0.0001,
+        "direction": "sell",
+        "index_price": 60462.76,
+        "instrument_name": "BTC-24NOV26-56500-P",
+        "trade_seq": 27,
+        "amount": 2.0,
+        "mark_price": 9.354e-05,
+        "tick_direction": 3,
+        "starbase_match_id": 250835686922399744,
+        "trade_id": "474342807",
+        "contracts": 2.0,
+        "starbase_timestamp": 1795493488064741142
+      }
+    },
+    {
+      "kind": "ws",
+      "channel": "trades.option.BTC.100ms",
+      "trade_rows": 1,
+      "sample": {
+        "timestamp": 1795493491273,
+        "iv": 56.63,
+        "price": 0.025,
+        "direction": "sell",
+        "index_price": 60448.21,
+        "instrument_name": "BTC-27NOV26-60000-C",
+        "trade_seq": 248,
+        "amount": 0.4,
+        "mark_price": 0.02497103,
+        "tick_direction": 1,
+        "starbase_match_id": 250835700381921280,
+        "trade_id": "474342816",
+        "contracts": 0.4,
+        "starbase_timestamp": 1795493491273181257
+      }
+    },
+    {
+      "kind": "ws",
+      "bytes": 71,
+      "body": {
+        "params": {
+          "type": "test_request"
+        },
+        "method": "heartbeat",
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "kind": "ws",
+      "bytes": 131,
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "version": "1.2.26"
+        },
+        "usIn": 1795493495463224,
+        "usOut": 1795493495463274,
+        "usDiff": 50,
+        "testnet": false
+      }
+    },
+    {
+      "kind": "ws",
+      "channel": "trades.option.ETH.100ms",
+      "trade_rows": 1,
+      "sample": {
+        "timestamp": 1795493495410,
+        "iv": 73.81,
+        "price": 0.016,
+        "direction": "sell",
+        "index_price": 1698.35,
+        "instrument_name": "ETH-24SEP27-700-P",
+        "trade_seq": 17,
+        "amount": 1.0,
+        "mark_price": 0.01634,
+        "tick_direction": 1,
+        "starbase_match_id": 250835717733756928,
+        "trade_id": "ETH-320536256",
+        "contracts": 1.0,
+        "starbase_timestamp": 1795493495410891771
+      }
+    },
+    {
+      "kind": "ws",
+      "bytes": 68,
+      "body": {
+        "params": {
+          "type": "heartbeat"
+        },
+        "method": "heartbeat",
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "kind": "ws",
+      "bytes": 71,
+      "body": {
+        "params": {
+          "type": "test_request"
+        },
+        "method": "heartbeat",
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "kind": "ws",
+      "bytes": 131,
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "version": "1.2.26"
+        },
+        "usIn": 1795493506070414,
+        "usOut": 1795493506070465,
+        "usDiff": 51,
+        "testnet": false
+      }
+    },
+    {
+      "kind": "ws",
+      "channel": "trades.option.ETH.100ms",
+      "trade_rows": 1,
+      "sample": {
+        "timestamp": 1795493511137,
+        "iv": 65.3,
+        "price": 0.0105,
+        "direction": "sell",
+        "index_price": 1699.62,
+        "instrument_name": "ETH-26NOV26-1740-C",
+        "trade_seq": 16,
+        "amount": 160.0,
+        "mark_price": 0.010779,
+        "tick_direction": 0,
+        "starbase_match_id": 250835783697575936,
+        "trade_id": "ETH-320536334",
+        "contracts": 160.0,
+        "starbase_timestamp": 1795493511137889939
+      }
+    },
+    {
+      "kind": "ws",
+      "channel": "trades.option.ETH.100ms",
+      "trade_rows": 1,
+      "sample": {
+        "timestamp": 1795493513076,
+        "iv": 73.83,
+        "price": 0.016,
+        "direction": "sell",
+        "index_price": 1698.86,
+        "instrument_name": "ETH-24SEP27-700-P",
+        "trade_seq": 18,
+        "amount": 1.0,
+        "mark_price": 0.016296,
+        "tick_direction": 1,
+        "starbase_match_id": 250835791830331393,
+        "trade_id": "ETH-320536360",
+        "contracts": 1.0,
+        "starbase_timestamp": 1795493513076196231
+      }
+    },
+    {
+      "kind": "ws",
+      "bytes": 71,
+      "body": {
+        "params": {
+          "type": "test_request"
+        },
+        "method": "heartbeat",
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "kind": "ws",
+      "bytes": 131,
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "version": "1.2.26"
+        },
+        "usIn": 1795493516675741,
+        "usOut": 1795493516675815,
+        "usDiff": 74,
+        "testnet": false
+      }
+    },
+    {
+      "kind": "ws",
+      "channel": "trades.option.ETH.100ms",
+      "trade_rows": 1,
+      "sample": {
+        "timestamp": 1795493517308,
+        "iv": 72.66,
+        "price": 0.018,
+        "direction": "sell",
+        "index_price": 1698.32,
+        "instrument_name": "ETH-11DEC26-1500-P",
+        "trade_seq": 79,
+        "amount": 2.0,
+        "mark_price": 0.01832,
+        "tick_direction": 2,
+        "starbase_match_id": 250835809580625920,
+        "trade_id": "ETH-320536365",
+        "contracts": 2.0,
+        "starbase_timestamp": 1795493517308258693
+      }
+    }
+  ]
+}

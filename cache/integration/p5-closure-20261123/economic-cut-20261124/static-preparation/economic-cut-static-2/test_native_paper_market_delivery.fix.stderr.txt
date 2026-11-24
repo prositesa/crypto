@@ -1,0 +1,46 @@
+print: `print` found
+   --> tests\unit\service\test_native_paper_market_delivery.py:122:9
+    |
+121 |     def show(stage: str, exc: BaseException | None) -> None:
+122 |         print(
+    |         ^^^^^
+123 |             "RISK-FAULT-DIAG "
+124 |             + json.dumps(
+    |
+help: Remove `print`
+
+line-too-long: Line too long (124 > 100)
+   --> tests\unit\service\test_native_paper_market_delivery.py:192:101
+    |
+190 |     assert after.recheck.prior_answer == first.answer
+191 |     assert after.recheck.prior_record.record_hash == first.records[-1].record_hash
+192 |     assert after.recheck.evaluation_utc_ns == bound_decision_context(replacement.context).payload.decision.inputs.now_utc_ns
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+193 |     original_ledger = {item.spec.original.reservation_id: item for item in after.reservation_ledger.items}
+194 |     evaluated_ledger = {item.spec.original.reservation_id: item for item in after.evaluation_ledger.items}
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\service\test_native_paper_market_delivery.py:193:101
+    |
+191 |     assert after.recheck.prior_record.record_hash == first.records[-1].record_hash
+192 |     assert after.recheck.evaluation_utc_ns == bound_decision_context(replacement.context).payload.decision.inputs.now_utc_ns
+193 |     original_ledger = {item.spec.original.reservation_id: item for item in after.reservation_ledger.items}
+    |                                                                                                     ^^^^^^
+194 |     evaluated_ledger = {item.spec.original.reservation_id: item for item in after.evaluation_ledger.items}
+195 |     assert original_ledger[old.reservation_id].phase is ReservationPhase.RESERVED
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\service\test_native_paper_market_delivery.py:194:101
+    |
+192 |     assert after.recheck.evaluation_utc_ns == bound_decision_context(replacement.context).payload.decision.inputs.now_utc_ns
+193 |     original_ledger = {item.spec.original.reservation_id: item for item in after.reservation_ledger.items}
+194 |     evaluated_ledger = {item.spec.original.reservation_id: item for item in after.evaluation_ledger.items}
+    |                                                                                                     ^^^^^^
+195 |     assert original_ledger[old.reservation_id].phase is ReservationPhase.RESERVED
+196 |     assert evaluated_ledger[old.reservation_id].phase is ReservationPhase.EXPIRED
+    |
+
+Found 6 errors (2 fixed, 4 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

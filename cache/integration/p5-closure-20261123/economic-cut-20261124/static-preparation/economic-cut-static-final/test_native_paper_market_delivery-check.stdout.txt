@@ -1,0 +1,49 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_native_paper_market_delivery.py:3:1
+   |
+ 1 |   """Actual delayed PRIMARY fills, retained SYSTEM delivery and terminal FULL rollback."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import asyncio
+ 6 | | from contextlib import asynccontextmanager
+ 7 | | from typing import TYPE_CHECKING
+ 8 | |
+ 9 | | import pytest
+10 | |
+11 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+12 | | from tests.unit.service import test_native_paper_market_refresh as market_cases
+13 | | from tests.unit.service import test_native_paper_order_records as actor_cases
+14 | | from tests.unit.service import test_native_paper_system_journal as system_cases
+15 | | from trader.risk.inputs import RiskCollector
+16 | | from trader.risk.native_paper import _entry_economic_predecessor_holds
+17 | | from trader.risk.memory_store import (
+18 | |     EvaluationRequest,
+19 | |     RecheckRequest,
+20 | |     bound_decision_context,
+21 | | )
+22 | | from trader.store.repos.paper import _native_event_cursor_pending
+23 | | from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
+24 | | from trader.sys.service import paper_financial_source, paper_protection_source
+25 | | from trader_domain.exec_machine import EffectKind, OrderState
+26 | | from trader_domain.risk_ceilings import PaperNativeGuardFacts
+27 | | from trader_domain.risk_inputs import NativePaperSourceV2
+28 | | from trader_domain.risk_intent import RiskBook
+29 | | from trader_domain.risk_reservations import ReservationPhase
+   | |____________________________________________________________^
+30 |
+31 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+15 | from trader.risk.inputs import RiskCollector
+   - from trader.risk.native_paper import _entry_economic_predecessor_holds
+16 | from trader.risk.memory_store import (
+--------------------------------------------------------------------------------
+20 | )
+21 + from trader.risk.native_paper import _entry_economic_predecessor_holds
+22 | from trader.store.repos.paper import _native_event_cursor_pending
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

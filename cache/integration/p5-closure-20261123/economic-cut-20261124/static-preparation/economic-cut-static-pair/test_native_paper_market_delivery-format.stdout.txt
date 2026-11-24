@@ -1,0 +1,374 @@
+"""Actual delayed PRIMARY fills, retained SYSTEM delivery and terminal FULL rollback."""
+
+from __future__ import annotations
+
+import asyncio
+from contextlib import asynccontextmanager
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.service import test_native_paper_market_refresh as market_cases
+from tests.unit.service import test_native_paper_order_records as actor_cases
+from tests.unit.service import test_native_paper_system_journal as system_cases
+from trader.risk.inputs import RiskCollector
+from trader.risk.memory_store import (
+    EvaluationRequest,
+    RecheckRequest,
+    bound_decision_context,
+)
+from trader.risk.native_paper import _entry_economic_predecessor_holds
+from trader.store.repos.paper import _native_event_cursor_pending
+from trader.store.repos.paper_protection import PROTECTION_CONSUMPTION_KIND
+from trader.sys.service import paper_financial_source, paper_protection_source
+from trader_domain.exec_machine import EffectKind, OrderState
+from trader_domain.risk_ceilings import PaperNativeGuardFacts
+from trader_domain.risk_inputs import NativePaperSourceV2
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import ReservationPhase
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
+    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from tests.unit.service.test_native_paper_read_data import _Active
+    from tests.unit.service.test_native_paper_system_journal import _ActualSettingChain
+    from trader.risk.inputs import _Read
+    from trader.risk.memory_store import ContextBinding
+    from trader.store.connection import Row
+    from trader_domain.paper_financial import PaperFinancialCut
+    from trader_domain.risk_inputs import AccountState, PaperAccountState
+    from trader_domain.venues import InstrumentKey
+
+initial_inputs = market_cases.initial_inputs
+__all__ = ["initial_inputs"]
+
+
+@pytest.fixture(autouse=True)
+def _current_collection_reads(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use the production per-read refresh with this fixture's actual public clients."""
+    create = system_cases._actual_setting_chain
+
+    @asynccontextmanager
+    async def refreshed_chain(
+        active: _Active,
+        initial: InitialInputs,
+        *,
+        observe_cost: bool = True,
+        observe_pages: bool = False,
+    ) -> AsyncIterator[_ActualSettingChain]:
+        async with create(
+            active, initial, observe_cost=observe_cost, observe_pages=observe_pages
+        ) as actual:
+            collector = actual.original.risk._source
+            assert isinstance(collector, RiskCollector)
+            read = collector._read
+            clock = actual.original.active.case.paper.owner.clock
+            deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+
+            async def current_read(
+                book: RiskBook,
+                keys: tuple[InstrumentKey, ...],
+                accounts: tuple[AccountState | PaperAccountState, ...],
+            ) -> _Read:
+                assert book is RiskBook.PAPER
+                assert keys == (actual.original.intent.instrument_key,)
+                # NativePaperInputs._read awaits ports.refresh before these same reads.
+                # This helper obtains real funding, quote statistics and depth, retaining
+                # each response's actual timestamps; it never restamps cached observations.
+                await actor_cases._refresh_reads_as_production(actual.original, deadline)
+                return await read(book, keys, accounts)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(collector, "_read", current_read)
+                yield actual
+
+    monkeypatch.setattr(system_cases, "_actual_setting_chain", refreshed_chain)
+
+
+def _mount(actual: _ActualSettingChain) -> None:
+    case = actual.original.active.case
+    # The actual fixture mounts once, after the acknowledged PRIMARY order exists.
+    case.runtime.require_native_protection()
+
+
+async def _cursor(actual: _ActualSettingChain) -> tuple[int, int] | None:
+    case = actual.original.active.case
+    scope = actual.original.plans._owned().venue.scope
+    return await case.paper.owner.run(lambda writer: _native_event_cursor_pending(writer, scope))
+
+
+async def _received_rows(actual: _ActualSettingChain) -> list[Row]:
+    case = actual.original.active.case
+    return await case.paper.owner.run(
+        lambda writer: writer.query(
+            "SELECT seq,audit_seq,payload_json FROM event_outbox WHERE kind=? ORDER BY seq",
+            (PROTECTION_CONSUMPTION_KIND,),
+        )
+    )
+
+
+def _assert_recheck_guard(
+    context: ContextBinding, source: NativePaperSourceV2, cut: PaperFinancialCut
+) -> None:
+    policy = bound_decision_context(context).evaluation_policy()
+    guard = policy.guard
+    assert isinstance(guard, PaperNativeGuardFacts)
+    assert guard.source.model_dump() == source.model_dump()
+    assert guard.as_of_ns == cut.inputs.utc_ns
+    assert guard.facts_seq == cut.revision
+    assert policy.guard_origin is not None
+    assert policy.guard_origin.virtual_account_hash == guard.virtual_account_hash
+
+
+def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
+    """The real SYSTEM selection precedes a durable replacement approval and PRIMARY TX1."""
+    owner, intent = actual.original.active.case.owner, actual.original.intent
+    first = owner.lookup(EvaluationRequest(intent))
+    assert first is not None
+    replacement = owner.lookup(RecheckRequest(intent, first.records[-1].record_hash))
+    assert replacement is not None
+    assert replacement.after.revision > replacement.before.revision
+    old, new = first.answer.approval, replacement.answer.approval
+    assert old is not None
+    assert new is not None
+    assert old.reservation_id is not None
+    assert new.reservation_id is not None
+    assert old.reservation_id != new.reservation_id
+    assert first.context is not None
+    assert replacement.context is not None
+    before = bound_decision_context(first.context).payload.decision.inputs.native_paper
+    after = bound_decision_context(replacement.context).payload.decision.inputs.native_paper
+    assert isinstance(before, NativePaperSourceV2)
+    assert isinstance(after, NativePaperSourceV2)
+    # The actual SYSTEM movement still refuses the earlier economic approval.
+    # The new receipt, rather than an ENTRY exception, authorizes the changed state.
+    assert not _entry_economic_predecessor_holds(
+        before.economic_source,
+        after.economic_source,
+        old.reservation_id,
+        after.reservation_ledger,
+    )
+    assert after.recheck is not None
+    assert after.recheck.prior_answer == first.answer
+    assert after.recheck.prior_record.record_hash == first.records[-1].record_hash
+    assert (
+        after.recheck.evaluation_utc_ns
+        == bound_decision_context(replacement.context).payload.decision.inputs.now_utc_ns
+    )
+    original_ledger = {
+        item.spec.original.reservation_id: item for item in after.reservation_ledger.items
+    }
+    evaluated_ledger = {
+        item.spec.original.reservation_id: item for item in after.evaluation_ledger.items
+    }
+    assert original_ledger[old.reservation_id].phase is ReservationPhase.RESERVED
+    assert evaluated_ledger[old.reservation_id].phase is ReservationPhase.EXPIRED
+    before_cut, after_cut = (
+        before.economic_source.validated_originals()[0],
+        after.economic_source.validated_originals()[0],
+    )
+    _assert_recheck_guard(replacement.context, after, after_cut)
+    original = next(
+        row
+        for state in before_cut.states
+        for row in state.engines
+        if row.profile.key == intent.instrument_key
+    )
+    selected = next(
+        row
+        for state in after_cut.states
+        for row in state.engines
+        if row.profile.key == intent.instrument_key
+    )
+    assert original.native_allocation is not None
+    assert original.native_allocation.selected_leverage is None
+    assert selected.native_allocation is not None
+    assert selected.native_allocation.selected_leverage == new.target_leverage
+    assert any(
+        context.origin == "SYSTEM" and context.dispatch_key.intent_id == intent.intent_id
+        for state in after_cut.states
+        for context in state.contexts
+    )
+    ledger = {item.spec.original.reservation_id: item for item in replacement.ledger_after.items}
+    assert ledger[old.reservation_id].phase is ReservationPhase.EXPIRED
+    assert ledger[old.reservation_id].retained_units == 0
+    assert ledger[new.reservation_id].phase is ReservationPhase.RESERVED
+    current = owner.read(intent.book)
+    assert current is not None
+    dispatched = next(
+        item
+        for item in current.ledger.items
+        if item.spec.original.reservation_id == new.reservation_id
+    )
+    assert dispatched.phase is ReservationPhase.DISPATCHED
+
+
+def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with market_cases._actual_primary(
+            initial_inputs, monkeypatch, observe_cost=False
+        ) as actual:
+            _assert_setting_recheck(actual)
+            case = actual.original.active.case
+            primary = actual.original.plans._owned().venue._saved
+            assert primary is not None
+            assert primary.transition.operation == "SUBMIT_ORDER"
+            primary_history = await case.paper.native_flat_history()
+            assert primary_history.financial is not None
+            primary_inputs = primary_history.financial.inputs
+            assert primary_inputs.utc_ns == primary.transition.utc_ns
+            assert primary_inputs.funding
+            assert all(row.utc_ns == primary_inputs.utc_ns for row in primary_inputs.funding)
+            _mount(actual)
+            saved = await case.financial.refresh_market(
+                case.runtime, deadline_ns=market_cases._deadline(actual)
+            )
+            assert saved.transition.operation == "MARKET"
+            assert saved.transition.fills
+            record = next(key for key, _body in case.owner.machine_snapshot().orders)
+            order = actual.records.order(record)
+            assert order is not None
+            assert order.state is OrderState.FILLED
+            assert order.cumulative_quantity > 0
+            debts = await actual.records.pending_primary_effects(
+                deadline_ns=market_cases._deadline(actual)
+            )
+            assert all(
+                effect.kind is not EffectKind.PROTECT_FILL
+                for debt in debts
+                for effect in debt.effects
+            )
+            cursor = await _cursor(actual)
+            assert cursor is not None
+            assert cursor[0] >= saved.sequence
+            protection = case.runtime.require_native_protection()
+            assert protection._owner.desk._covers
+            assert not protection._owner.pending
+            # The next window receives the actual SYSTEM AlgoEvent produced by that protection.
+            await case.financial.refresh_market(
+                case.runtime, deadline_ns=market_cases._deadline(actual)
+            )
+            assert await _received_rows(actual)
+            assert not paper_protection_source.has_pending(case.financial)
+            history = await case.paper.native_flat_history()
+            assert history.financial is not None
+            assert len(history.financial.fill_ids) == len(set(history.financial.fill_ids))
+
+    asyncio.run(run())
+
+
+def test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with market_cases._actual_primary(
+            initial_inputs, monkeypatch, observe_cost=False
+        ) as actual:
+            case = actual.original.active.case
+            _mount(actual)
+            await case.financial.refresh_market(
+                case.runtime, deadline_ns=market_cases._deadline(actual)
+            )
+            before = await _cursor(actual)
+            assert not await _received_rows(actual)
+            # This is a real SQLite transaction failure at the new consumption append.
+            await case.paper.owner.run(
+                lambda writer: writer.execute(
+                    "CREATE TEMP TRIGGER terminal_delivery_rollback "
+                    "BEFORE INSERT ON event_outbox "
+                    "WHEN NEW.kind='PAPER_PROTECTION_DELIVERY_V1' BEGIN "
+                    "SELECT RAISE(ABORT,'terminal delivery rollback'); END"
+                )
+            )
+            try:
+                with pytest.raises(Exception, match="terminal delivery rollback"):
+                    await case.financial.refresh_market(
+                        case.runtime, deadline_ns=market_cases._deadline(actual)
+                    )
+                assert await _cursor(actual) == before
+                assert not await _received_rows(actual)
+                _origin, binding = paper_financial_source._economic_bound(case.financial)
+                assert binding.economic is not None
+                assert binding.economic.issued
+                assert binding.economic.failures
+            finally:
+                await case.paper.owner.run(
+                    lambda writer: writer.execute("DROP TRIGGER terminal_delivery_rollback")
+                )
+
+    async def refused() -> None:
+        with pytest.raises(
+            paper_financial_source.NativePaperFinancialUnavailableError,
+            match="UNRETIRED_OPERATION_DEBT",
+        ):
+            await run()
+
+    asyncio.run(refused())
+
+
+def test_cancelled_market_observer_keeps_loan_until_real_child_finally(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+        original = paper_protection_source._market_origin
+        loans: list[object] = []
+
+        async def held_origin(
+            binding: paper_protection_source._ProtectionBinding, captured: object
+        ) -> object:
+            loans.append(captured)
+            entered.set()
+            await release.wait()
+            return await original(binding, captured)
+
+        async with market_cases._actual_primary(
+            initial_inputs, monkeypatch, observe_cost=False
+        ) as actual:
+            case = actual.original.active.case
+            _mount(actual)
+            await case.financial.refresh_market(
+                case.runtime, deadline_ns=market_cases._deadline(actual)
+            )
+            before = await _cursor(actual)
+            with monkeypatch.context() as held:
+                held.setattr(paper_protection_source, "_market_origin", held_origin)
+                observer = asyncio.create_task(
+                    case.financial.refresh_market(
+                        case.runtime, deadline_ns=market_cases._deadline(actual)
+                    )
+                )
+                try:
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        await entered.wait()
+                    (loan,) = loans
+                    assert case.financial.protection_delivery_lent(loan)
+                    observer.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await observer
+                    assert case.financial.protection_delivery_lent(loan)
+                    assert await _cursor(actual) == before
+                finally:
+                    release.set()
+                    _origin, binding = paper_financial_source._economic_bound(case.financial)
+                    assert binding.economic is not None
+                    await asyncio.gather(
+                        *tuple(binding.economic.market_pending), return_exceptions=True
+                    )
+                    await asyncio.gather(observer, return_exceptions=True)
+            assert not case.financial.protection_delivery_lent(loans[0])
+            assert await _cursor(actual) == before
+            assert not await _received_rows(actual)
+
+    async def refused() -> None:
+        with pytest.raises(
+            paper_financial_source.NativePaperFinancialUnavailableError,
+            match="UNRETIRED_OPERATION_DEBT",
+        ):
+            await run()
+
+    asyncio.run(refused())

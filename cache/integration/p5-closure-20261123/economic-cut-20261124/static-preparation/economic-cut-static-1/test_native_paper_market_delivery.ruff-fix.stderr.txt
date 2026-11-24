@@ -1,0 +1,44 @@
+line-too-long: Line too long (123 > 100)
+  --> tests\unit\service\test_native_paper_market_delivery.py:71:101
+   |
+69 |     assert isinstance(before, NativePaperSourceV2)
+70 |     assert isinstance(after, NativePaperSourceV2)
+71 |     before_cut, after_cut = before.economic_source.validated_originals()[0], after.economic_source.validated_originals()[0]
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+72 |     original = next(row for state in before_cut.states for row in state.engines if row.profile.key == intent.instrument_key)
+73 |     selected = next(row for state in after_cut.states for row in state.engines if row.profile.key == intent.instrument_key)
+   |
+
+line-too-long: Line too long (124 > 100)
+  --> tests\unit\service\test_native_paper_market_delivery.py:72:101
+   |
+70 |     assert isinstance(after, NativePaperSourceV2)
+71 |     before_cut, after_cut = before.economic_source.validated_originals()[0], after.economic_source.validated_originals()[0]
+72 |     original = next(row for state in before_cut.states for row in state.engines if row.profile.key == intent.instrument_key)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+73 |     selected = next(row for state in after_cut.states for row in state.engines if row.profile.key == intent.instrument_key)
+74 |     assert original.native_allocation is not None
+   |
+
+line-too-long: Line too long (123 > 100)
+  --> tests\unit\service\test_native_paper_market_delivery.py:73:101
+   |
+71 |     before_cut, after_cut = before.economic_source.validated_originals()[0], after.economic_source.validated_originals()[0]
+72 |     original = next(row for state in before_cut.states for row in state.engines if row.profile.key == intent.instrument_key)
+73 |     selected = next(row for state in after_cut.states for row in state.engines if row.profile.key == intent.instrument_key)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+74 |     assert original.native_allocation is not None
+75 |     assert original.native_allocation.selected_leverage is None
+   |
+
+line-too-long: Line too long (119 > 100)
+  --> tests\unit\service\test_native_paper_market_delivery.py:86:101
+   |
+84 |     current = owner.read(intent.book)
+85 |     assert current is not None
+86 |     dispatched = next(item for item in current.ledger.items if item.spec.original.reservation_id == new.reservation_id)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+87 |     assert dispatched.phase is ReservationPhase.DISPATCHED
+   |
+
+Found 4 errors.

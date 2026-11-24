@@ -1,0 +1,45 @@
+complex-structure: `_measure_economic_predecessor` is too complex (16 > 12)
+  --> tests\unit\service\test_native_paper_market_delivery.py:81:5
+   |
+81 | def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+82 |     original = native_risk._entry_economic_predecessor_holds
+   |
+
+too-many-statements: Too many statements (54 > 50)
+  --> tests\unit\service\test_native_paper_market_delivery.py:81:5
+   |
+81 | def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+82 |     original = native_risk._entry_economic_predecessor_holds
+   |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `T201`)
+   --> tests\unit\service\test_native_paper_market_delivery.py:224:24
+    |
+222 |                 "LIQUIDITY-INPUT-DIAG "
+223 |                 + json.dumps(
+224 |                     {  # noqa: T201 -- Actual unchanged liquidity refusal operands.
+    |                        ^^^^^^^^^^^^
+225 |                         "now_utc_ns": self.inputs.now_utc_ns,
+226 |                         "source": liquidity.source.value,
+    |
+help: Remove unused `noqa` directive
+    |
+223 |                 + json.dumps(
+    -                     {  # noqa: T201 -- Actual unchanged liquidity refusal operands.
+224 +                     {
+225 |                         "now_utc_ns": self.inputs.now_utc_ns,
+    |
+
+too-many-statements: Too many statements (51 > 50)
+   --> tests\unit\service\test_native_paper_market_delivery.py:272:5
+    |
+272 | def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+273 |     """The real SYSTEM selection precedes a durable replacement approval and PRIMARY TX1."""
+274 |     owner, intent = actual.original.active.case.owner, actual.original.intent
+    |
+
+Found 4 errors.
+[*] 1 fixable with the `--fix` option.

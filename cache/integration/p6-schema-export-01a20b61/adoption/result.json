@@ -1,0 +1,36 @@
+{
+  "status": "RELEASED_SOURCE_ADOPTED_RUNTIME_UNRUN",
+  "base_claim": "c8d1b8dcdb5ed6ec7740e799854ca44fad50eda1",
+  "patches": {
+    "canary-target.patch": "3cdcf20c58a637676073e8cadb5c55bb2c2f18d2641a04e20b39eb9d9810cc5b",
+    "p5-target.patch": "6123553f61b92f0d23dd5278656e6441b8fb3bafb3b574dd11f8ec3372b08e62",
+    "r2-to-r3.patch": "d5adcf7eae1a1e2ce76e7b0b9292b3acff0025ac8725d9ecaeb8b3092e8f1dfd",
+    "causal-tests-for-r1.patch": "b9a75df79b79da5d0d2449e3491fbb9112f0c67b47b9b3368aced58aba8de27a",
+    "causal-tests-for-r2.patch": "bafbafd9a927409ca0063265ea41b175a122f7354464d40b966191045b73ea0e"
+  },
+  "qualified_new_file_source": "98632d9da499b2ce39e69dac3a424396fcd31a38",
+  "new_files": {
+    "src/trader/store/market_schema.py": "ae2926b3c0f51fd844c6c6b278807eadd46ef7c3af38a38845ec73353bedcb2f",
+    "src/trader/store/migrations/0005_market.sql": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9",
+    "tests/unit/store/test_market_schema.py": "e8d3ba3c72dd35df25314c1883536a7565ecfd1ad2a89ec56e63a6a3fbf70320"
+  },
+  "registry": "UNTOUCHED_PENDING_TWO_ADDITIVE_REGISTRATIONS_OWNER_ACK",
+  "diff_stat": " src/trader/store/runtime.py                        | 158 +++++++-\n src/trader/sys/service/admin_composition.py        |  20 +-\n src/trader/sys/service/admin_reads.py              | 187 +++++++++-\n src/trader/sys/service/app.py                      |  19 +-\n src/trader/sys/service/execution_bootstrap.py      |  15 +-\n src/trader_domain/admin_wire.py                    |  68 +++-\n tests/unit/service/test_admin_composition.py       | 231 +++++++++++-\n tests/unit/service/test_admin_reads.py             | 403 ++++++++++++++++++++-\n tests/unit/service/test_admin_wire.py              | 168 ++++++++-\n tests/unit/service/test_app.py                     |   8 +\n .../service/test_production_execution_inputs.py    |   8 +\n tests/unit/service/test_server_admin.py            |  98 +++++\n 12 files changed, 1352 insertions(+), 31 deletions(-)\n",
+  "source_status": [
+    " M src/trader/store/runtime.py",
+    " M src/trader/sys/service/admin_composition.py",
+    " M src/trader/sys/service/admin_reads.py",
+    " M src/trader/sys/service/app.py",
+    " M src/trader/sys/service/execution_bootstrap.py",
+    " M src/trader_domain/admin_wire.py",
+    " M tests/unit/service/test_admin_composition.py",
+    " M tests/unit/service/test_admin_reads.py",
+    " M tests/unit/service/test_admin_wire.py",
+    " M tests/unit/service/test_app.py",
+    " M tests/unit/service/test_production_execution_inputs.py",
+    " M tests/unit/service/test_server_admin.py",
+    "?? src/trader/store/market_schema.py",
+    "?? src/trader/store/migrations/0005_market.sql",
+    "?? tests/unit/store/test_market_schema.py"
+  ]
+}

@@ -1,0 +1,70 @@
+complex-structure: `_measure_economic_predecessor` is too complex (16 > 12)
+  --> tests\unit\service\test_native_paper_market_delivery.py:81:5
+   |
+81 | def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+82 |     original = native_risk._entry_economic_predecessor_holds
+   |
+
+too-many-statements: Too many statements (54 > 50)
+  --> tests\unit\service\test_native_paper_market_delivery.py:81:5
+   |
+81 | def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+82 |     original = native_risk._entry_economic_predecessor_holds
+   |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\unit\service\test_native_paper_market_delivery.py:174:101
+    |
+172 |     def evaluated(*args: Any, **kwargs: Any) -> Any:
+173 |         answer = evaluate(*args, **kwargs)
+174 |         if any(code in answer.verdict.reason_codes for code in (RiskCode.CALC_FAILURE, RiskCode.LIQUIDITY_UNKNOWN)):
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+175 |             inputs, policy = args[1], args[5]
+176 |             guard = None if policy is None else policy.guard
+    |
+
+line-too-long: Line too long (248 > 100)
+   --> tests\unit\service\test_native_paper_market_delivery.py:221:101
+    |
+219 | …
+220 | …
+221 | …e={"symbol", "venue", "quantity_unit", "margin_asset", "contract_size", "contract_value", "tick", "step", "as_of_utc_ns", "onboard_ms", "min_notional"}),
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+222 | …
+223 | …
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\service\test_native_paper_market_delivery.py:225:101
+    |
+223 |                 "top": None if top is None else top.model_dump(mode="json"),
+224 |                 "depth": None if depth is None else depth.model_dump(mode="json"),
+225 |                 "volume_age_ns": None if volume is None else self.inputs.now_utc_ns - volume.as_of_utc_ns,
+    |                                                                                                     ^^^^^^
+226 |                 "top_age_ns": None if top is None else self.inputs.now_utc_ns - top.as_of_utc_ns,
+227 |                 "depth_age_ns": None if depth is None else self.inputs.now_utc_ns - depth.as_of_utc_ns,
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_native_paper_market_delivery.py:227:101
+    |
+225 |                 "volume_age_ns": None if volume is None else self.inputs.now_utc_ns - volume.as_of_utc_ns,
+226 |                 "top_age_ns": None if top is None else self.inputs.now_utc_ns - top.as_of_utc_ns,
+227 |                 "depth_age_ns": None if depth is None else self.inputs.now_utc_ns - depth.as_of_utc_ns,
+    |                                                                                                     ^^^
+228 |                 "price_age_limit_ns": self.policy.book_terms.max_price_age_ns,
+229 |                 "depth_age_limit_ns": self.settings.depth_snapshot_max_age_ns,
+    |
+
+too-many-statements: Too many statements (51 > 50)
+   --> tests\unit\service\test_native_paper_market_delivery.py:239:5
+    |
+239 | def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+240 |     """The real SYSTEM selection precedes a durable replacement approval and PRIMARY TX1."""
+241 |     owner, intent = actual.original.active.case.owner, actual.original.intent
+    |
+
+Found 9 errors (2 fixed, 7 remaining).

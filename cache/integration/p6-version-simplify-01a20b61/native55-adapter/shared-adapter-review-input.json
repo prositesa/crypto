@@ -1,0 +1,52 @@
+{
+  "grade": "CACHE_SHARED_ADAPTER_AST_AND_PATCH_PREPARATION_NOT_ADOPTED",
+  "p5_base": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+  "paths": [
+    {
+      "path": "scripts/linux_gate.py",
+      "current_p5_sha256": "725e8f487f42fd78401865d63da719ec67ddb5a82f58e90091b3304d43663862",
+      "proposed_sha256": "2cbe4430e05a26af10b45ddb98782b6301069636fd29ce170a43cbedcb234e46",
+      "patch_sha256": "ead428a29e87b560f2c0a3b628201cfc649b896dd3315208f3d74e7f011ac069",
+      "changed_existing_functions": [
+        "RouterJob.__post_init__",
+        "RouterJob.step",
+        "_RootRoleFence.retire",
+        "_role_prepare_courier",
+        "_router_role_run",
+        "router_role_inner_main",
+        "router_role_main",
+        "router_main",
+        "_parser"
+      ],
+      "new_functions": [
+        "_InstalledRoleControl.run_cli_install",
+        "_cli_control_module"
+      ]
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "current_p5_sha256": "3bfcd6b1c57f5a716167a9844a6c1fd376ab3cc117015a2db95e39a02815bb19",
+      "proposed_sha256": "82f9640bbb895e311df77830c3295b7a5e15aea5b64cae60e154115b8aabf944",
+      "patch_sha256": "a94cd8f4e53953e7e1cea459e1b84c24c5f9f8127a3c8484f38e2efcf28bde55",
+      "changed_existing_functions": [],
+      "new_functions": [
+        "run_cli_install"
+      ]
+    }
+  ],
+  "actual_custody_symbols_resolved": [
+    "ROLE_MANIFEST_LIMIT",
+    "_RoleChildren",
+    "_RoleSignals",
+    "_ready",
+    "_role_active",
+    "_role_file_bytes",
+    "_role_source_census",
+    "_timer",
+    "_wait"
+  ],
+  "new_module_sha256": "e995dfa54904c407e3bf4b3ce3ce091ea145f46d0fbb0418aea7290cb68ffb2b",
+  "new_test_sha256": "cd615858d3b15627e663fe4303ad771c4194d167e7d331996d31417a6432e289",
+  "static": "Ruff/check-format + strict Mypy2 GREEN after original24 typed defects repaired",
+  "runtime_and_native": "UNRUN source/payload/owner adoption pending; current e45 qualification separate"
+}

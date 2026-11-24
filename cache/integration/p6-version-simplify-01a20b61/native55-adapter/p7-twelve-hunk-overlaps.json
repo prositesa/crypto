@@ -1,0 +1,144 @@
+{
+  "status": "CACHE_ONLY_PROPOSED_SOURCE_NOT_ADOPTED_OR_QUALIFIED",
+  "version_source": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+  "p7_candidate": "5473b3f73be0ce62546a682ea7746266244cd49c",
+  "p7_hunks_carrier": "baa9f4d463a6",
+  "common_base": "d9e4644fa7f29c8724fede2acc3dec10de14e74c",
+  "twelve_hunk_overlaps": [
+    {
+      "path": "deploy/router/.dockerignore",
+      "current_version_sha256": "664ac36242da61996b8dfe25dba12b2dce75c585b7433ac19e974548510482fa",
+      "common_base_sha256": "5c400f29e7734a64d7eac956f40398d04f5baea265c7e749353cdb20f4e7ea44",
+      "current_p7_sha256": "9dc1ad38447577db08b18e4c344e6e3e518766898bc5487e3478b5cb3b13b79e",
+      "proposed_sha256": "224625446a77ab10405c99b5adf45d13702dd0f9d3cdf327b6f7694175b963ba",
+      "merge_exit": 0,
+      "method": "THREE_WAY_CACHE_ONLY",
+      "scope": "VERSION shared release/IMAGE/importer consumer"
+    },
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "current_version_sha256": null,
+      "common_base_sha256": null,
+      "current_p7_sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "proposed_sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "merge_exit": 0,
+      "method": "P7_NEW_PATH",
+      "scope": "P7 current installer/intake direct path; ACK required"
+    },
+    {
+      "path": "deploy/router/Dockerfile",
+      "current_version_sha256": "ba9002d2919462052c38af42559014622053b51682ea2fb4711fd730ea02762f",
+      "common_base_sha256": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+      "current_p7_sha256": "2fd40cd22a5ff925e7bdf66e4fa87e602f38e054adeaacdbb7e3a7f788382bfe",
+      "proposed_sha256": "467e5c4a965eb3f1c120bbfcfe0800301943594a842809b271144c21278e5496",
+      "merge_exit": 0,
+      "method": "THREE_WAY_CACHE_ONLY",
+      "scope": "VERSION shared release/IMAGE/importer consumer"
+    },
+    {
+      "path": "deploy/router/trader_release.py",
+      "current_version_sha256": "3184390fad92c48c3537c415e6c605540329c38439cb9d40ad50327360ea61c2",
+      "common_base_sha256": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "current_p7_sha256": "91e64dcd11db4664537ddde3777cf2140236365cb59f0a52fe38c4a45257e55e",
+      "proposed_sha256": "f2f55777b2c0d975deb4cd909712783f367d6162a9e430723ad30423078ae707",
+      "merge_exit": 2,
+      "method": "THREE_WAY_CACHE_ONLY",
+      "scope": "VERSION shared release/IMAGE/importer consumer"
+    },
+    {
+      "path": "scripts/container_checks.py",
+      "current_version_sha256": "dab19923d3eff4049d569cf2fc3489175f39e5760ae495238ced9f17b89cd2e8",
+      "common_base_sha256": "352d4b0b6e1a7c578f6015f87714fd4e6075e93a71dc27e35a9df24423c4e132",
+      "current_p7_sha256": "0a278a2e1126755a9c22dfbd0fed43baaaa63053f24f57de9b84b418ac4fd759",
+      "proposed_sha256": "3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0",
+      "merge_exit": 0,
+      "method": "THREE_WAY_CACHE_ONLY",
+      "scope": "VERSION shared release/IMAGE/importer consumer"
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "current_version_sha256": "85a6b681bdf6a0567053030c1ed4065b5594a6f4b13c17d937461db91cdd4df9",
+      "common_base_sha256": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+      "current_p7_sha256": "8fd254d0caf2164e062fc7efed2c27f859954ec7833782cf431a9fa0730b4a70",
+      "proposed_sha256": "23f77ab6026b1a63f31762d63d04b73b1e5d89e4c991396ee6628a0b0e4275d5",
+      "merge_exit": 0,
+      "method": "THREE_WAY_CACHE_ONLY",
+      "scope": "VERSION shared release/IMAGE/importer consumer"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+      "current_version_sha256": null,
+      "common_base_sha256": null,
+      "current_p7_sha256": "adeaab72a381785b6681ae48f7f408225b34798e894fc87625d53df61d4111d6",
+      "proposed_sha256": "adeaab72a381785b6681ae48f7f408225b34798e894fc87625d53df61d4111d6",
+      "merge_exit": 0,
+      "method": "P7_NEW_PATH",
+      "scope": "P7 current installer/intake direct path; ACK required"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "current_version_sha256": null,
+      "common_base_sha256": null,
+      "current_p7_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "proposed_sha256": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+      "merge_exit": 0,
+      "method": "P7_NEW_PATH",
+      "scope": "P7 current installer/intake direct path; ACK required"
+    },
+    {
+      "path": "tests/unit/deploy/test_container_checks.py",
+      "current_version_sha256": "d73c7f9c1c3d389af1c186e66a2f8544f917a97c72949f7ee5426888086b8034",
+      "common_base_sha256": "3a317dd4a541b3c10d24f40e045604245efcb84aab1a44ba081e9d780c974769",
+      "current_p7_sha256": "4030569f2f2051a46cdbc969d3106f737ab0e62f2ec03743a280789a61958063",
+      "proposed_sha256": "a4c9df15dbe485bf07fb026dc89257ed599d566e2dbc655cdfb09b4010759aa2",
+      "merge_exit": 1,
+      "method": "THREE_WAY_CACHE_ONLY",
+      "scope": "VERSION shared release/IMAGE/importer consumer"
+    },
+    {
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "current_version_sha256": "a500645384c628bee542605ca5643b5617c0c5573fe63abc372f7ebe7e0a490b",
+      "common_base_sha256": "9dd11090aa141689dd2421312791c7c86725849e11dd2ea5d7d5fd67e5383e0f",
+      "current_p7_sha256": "dcc30d0d697ebacf7c84724f1736d3b561bc741f387a007f31faad5f6dfe2fe9",
+      "proposed_sha256": "134c978ab4d7bc0901f1917638ef3c607dc0c1112d63dc17e252fc8c460c6e99",
+      "merge_exit": 2,
+      "method": "THREE_WAY_CACHE_ONLY",
+      "scope": "VERSION shared release/IMAGE/importer consumer"
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "current_version_sha256": "1c8238b1f750b9eb35245ee22cbcd503c216b2bab4af8adbf2c6717b2cab7c56",
+      "common_base_sha256": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+      "current_p7_sha256": "9725137dd2e4b6abc883cd011f52d8c2fd691ea3dcacf743b06f700b425e6f85",
+      "proposed_sha256": "574bdeacf9c0ce22f9be58551dc999c852e8403602327a774eb4d35b5bbd4892",
+      "merge_exit": 2,
+      "method": "THREE_WAY_CACHE_ONLY",
+      "scope": "VERSION shared release/IMAGE/importer consumer"
+    },
+    {
+      "path": "tests/unit/deploy/test_release_tool_cli.py",
+      "current_version_sha256": null,
+      "common_base_sha256": null,
+      "current_p7_sha256": "9f44b5fa59c4cf46d73b83214183f7a46abd42a31ff3cc596f5026faa3cb0ee1",
+      "proposed_sha256": "9f44b5fa59c4cf46d73b83214183f7a46abd42a31ff3cc596f5026faa3cb0ee1",
+      "merge_exit": 0,
+      "method": "P7_NEW_PATH",
+      "scope": "P7 current installer/intake direct path; ACK required"
+    }
+  ],
+  "additional_missing_imports": [
+    {
+      "path": "scripts/deploy/build_claude_bundle.py",
+      "current_version_sha256": null,
+      "current_p7_sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "required_by": "native55 exact original import closure; absent VERSION source"
+    },
+    {
+      "path": "scripts/deploy/verify_claude_bundle.py",
+      "current_version_sha256": null,
+      "current_p7_sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "required_by": "native55 exact original import closure; absent VERSION source"
+    }
+  ],
+  "remaining": "Resolve cache merge conflicts preserving current VERSION true source/OS/resource controls and current P7 reviewed installer/intake; Root publishes exact overlaps for P7 ACK before tracked adoption; existing gate/rootcontrol remains cache-only until P5 ACK"
+}

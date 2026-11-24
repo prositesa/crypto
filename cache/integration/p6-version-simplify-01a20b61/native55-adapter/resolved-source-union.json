@@ -1,0 +1,51 @@
+{
+  "status": "CACHE_UNION_RESOLVED_AST_PARSE_ONLY_NOT_ADOPTED_OR_QUALIFIED",
+  "version_source": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+  "p7_candidate": "5473b3f73be0ce62546a682ea7746266244cd49c",
+  "changed_current_release_functions": [
+    "command",
+    "main"
+  ],
+  "all_other_current_release_function_ASTs_preserved": true,
+  "resolved": [
+    "union current native observe/broker with original P7 intake CLI branch (no native CLI invocation claimed)",
+    "keep all workshop tests plus current P7 CLI COPY census; union ast+fnmatch imports",
+    "preserve current25 IMAGE router sources and add installer as26; context output35"
+  ],
+  "source_pins": {
+    "tests/unit/deploy/test_brain_cli_install.py": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+    "deploy/router/brain_cli_install.py": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "deploy/router/trader_release.py": "3312a8206d41d69b159658b18c8e0e89fca0c43d89378ac02fc70ef3eb2487f1",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "scripts/deploy/build_claude_bundle.py": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+    "scripts/deploy/verify_claude_bundle.py": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+    "scripts/__init__.py": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67",
+    "scripts/deploy/__init__.py": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85"
+  },
+  "files": {
+    "scripts/container_checks.py": "3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0",
+    "scripts/__init__.py": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67",
+    "tests/unit/deploy/test_brain_cli_bundle_properties.py": "adeaab72a381785b6681ae48f7f408225b34798e894fc87625d53df61d4111d6",
+    "tests/unit/deploy/test_brain_cli_install.py": "7bd0214e41b8e3ad9a8002bdebf060d812e4552b93e64769a3ea2e9f1e30e432",
+    "tests/unit/deploy/test_container_checks.py": "bfa75475fb9e6a1239132cadd746faa4d2e5b46615261864a44ed071158267b4",
+    "tests/unit/deploy/test_entrypoint_static.py": "0f3d529c5b23dcb120f44e7fd3b725f88bde11c6b7f311ba285fe99394cbb6a1",
+    "tests/unit/deploy/test_image_context.py": "7fc4ddb097ff2d03e7e5e18378745af781008e8f3e829081480e0d39091f6fe8",
+    "tests/unit/deploy/test_release_tool_cli.py": "9f44b5fa59c4cf46d73b83214183f7a46abd42a31ff3cc596f5026faa3cb0ee1",
+    "scripts/deploy/build_claude_bundle.py": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+    "scripts/deploy/build_image_context.py": "23f77ab6026b1a63f31762d63d04b73b1e5d89e4c991396ee6628a0b0e4275d5",
+    "scripts/deploy/verify_claude_bundle.py": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+    "scripts/deploy/__init__.py": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+    "deploy/router/.dockerignore": "224625446a77ab10405c99b5adf45d13702dd0f9d3cdf327b6f7694175b963ba",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "deploy/router/brain_cli_install.py": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "deploy/router/Dockerfile": "467e5c4a965eb3f1c120bbfcfe0800301943594a842809b271144c21278e5496",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "deploy/router/trader_release.py": "3312a8206d41d69b159658b18c8e0e89fca0c43d89378ac02fc70ef3eb2487f1"
+  },
+  "adoption_and_source_pin_update": "Only after P7 ACK/current shared source lease and final actual carrier inputs; all current native OS/image/real resource controls remain"
+}

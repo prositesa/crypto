@@ -1,0 +1,13 @@
+print: `print` found
+   --> tests\unit\service\test_native_paper_market_delivery.py:122:9
+    |
+121 |     def show(stage: str, exc: BaseException | None) -> None:
+122 |         print(
+    |         ^^^^^
+123 |             "RISK-FAULT-DIAG "
+124 |             + json.dumps(
+    |
+help: Remove `print`
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

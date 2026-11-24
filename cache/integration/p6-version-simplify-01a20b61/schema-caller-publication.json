@@ -1,0 +1,115 @@
+{
+  "status": "CALLER_DELTA_QUALIFIED_NOT_NATIVE_OR_PHASE_ACCEPTANCE",
+  "source_head": "f5fd4f497d90e372d79f5c3c46a83f47783ace1d",
+  "base": "069ab6617b6742b789a820b30ff33cb831fc2edc",
+  "source_hashes": {
+    "deploy/router/supervisor.py": "aa3d586eac495b022cbd9c6bf0aaf033229d4ae40629045e315c3280feebf812",
+    "deploy/router/supervisor_image.py": "3373b7e3cc7d59476bc68f61365e64482db4285d463aa7a9260601979403ff9c",
+    "deploy/router/trader_release.py": "3184390fad92c48c3537c415e6c605540329c38439cb9d40ad50327360ea61c2",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "49c99a362b727bf053f67b1455cbc3d88e227b9d4c222238750e88a75ba2a1e2",
+    "tests/unit/deploy/test_image_release_coupling.py": "e9589b2a8bf875d9fc931ba25d6c59dfca7cf5a27efbe4d9688b8233efde375a",
+    "tests/unit/deploy/test_release_schema_observation.py": "de635852d437cc5a2ef2aa1901ef388363885fa3591df031505aaab47f74d10b"
+  },
+  "qualifying": {
+    "B": {
+      "label": "PRE-P6V-F5FD-B",
+      "passed": 3124,
+      "paths": [
+        "tests/architecture",
+        "tests/unit/deploy/test_account_operation_policy_projection.py",
+        "tests/unit/deploy/test_adv12_keyowner.py",
+        "tests/unit/deploy/test_adv12_pins.py",
+        "tests/unit/deploy/test_brain_child_census.py",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "tests/unit/deploy/test_brain_clock_observer.py",
+        "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+        "tests/unit/deploy/test_brain_helper_barrier.py",
+        "tests/unit/deploy/test_brain_image.py",
+        "tests/unit/deploy/test_brain_installation_owner.py",
+        "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+        "tests/unit/deploy/test_brain_runner_release_access.py",
+        "tests/unit/deploy/test_brain_runtime_policy.py",
+        "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py",
+        "tests/unit/deploy/test_brain_version_startup.py",
+        "tests/unit/deploy/test_image_channel_profile.py",
+        "tests/unit/deploy/test_image_registry_metadata.py",
+        "tests/unit/deploy/test_image_release_coupling.py",
+        "tests/unit/deploy/test_image_role_kernel_view.py",
+        "tests/unit/deploy/test_image_supervisor.py",
+        "tests/unit/deploy/test_release_schema_observation.py",
+        "tests/unit/deploy/test_release_tool.py",
+        "tests/unit/deploy/test_safebox_init_custody.py",
+        "tests/unit/deploy/test_safebox_init_root.py",
+        "tests/unit/deploy/test_safebox_pair_client.py",
+        "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+        "tests/unit/deploy/test_si9_route_b_controls.py",
+        "tests/unit/deploy/test_supervisor.py"
+      ],
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-P6V-F5FD-B.json",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PRE-P6V-F5FD-B.zip",
+      "archive_sha256": "e299aacc2d50cfa048c509d60cbded004579735a6fa133c23cd9d1ae330ef0d6",
+      "owned_frozen_removed": true
+    },
+    "A": {
+      "label": "PRE-P6V-F5FD-A",
+      "passed": 83,
+      "paths": [
+        "tests/unit/deploy/test_image_release_coupling.py",
+        "tests/unit/deploy/test_release_schema_observation.py"
+      ],
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-P6V-F5FD-A.json",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PRE-P6V-F5FD-A.zip",
+      "archive_sha256": "9652404a401a81ecb8d3f4c7591cf55c6f4d0777794a775bba15fec7d6357d1d",
+      "owned_frozen_removed": true
+    }
+  },
+  "baseline_causal_control": {
+    "label": "DIAG-P6V-SCHEMA069-B",
+    "outcomes": {
+      "failed": 1
+    },
+    "exact_delta": "schemas=None / SCHEMA_EXPORTS_UNAVAILABLE",
+    "archive_sha256": "07bd2c9407ebfe2d83d4ddf75f10571a0268a6825720dd85a70f02748b39927d"
+  },
+  "changed_diagnostic": {
+    "label": "DIAG-P6V-F5FD-B",
+    "head": "f5fd4f497d90e372d79f5c3c46a83f47783ace1d",
+    "grade": "DIAGNOSTIC_NOT_QUALIFYING",
+    "outcomes": {
+      "passed": 486
+    },
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\codex-01a20b61\\DIAG-P6V-F5FD-B.zip",
+    "archive_sha256": "5c3ed6aed99a1d84e97db9ea4f5d8f90c985bf399d824e5833f1edb53527577e",
+    "files": 6,
+    "byte_verified": true,
+    "owned_frozen_removed": true,
+    "later_qualifying_input_uses": [
+      "PRE-P6V-F5FD-B",
+      "PRE-P6V-F5FD-A"
+    ]
+  },
+  "budget_mutant": {
+    "label": "MUT-P6V-BUDGETF5-B",
+    "head": "e5c52634c97ceb8883be69b33cf8aa96cbadea11",
+    "grade": "SEMANTIC_MUTANT_KILLED_NOT_QUALIFYING",
+    "outcomes": {
+      "failed": 1
+    },
+    "assertion": "DID NOT RAISE ImageError",
+    "preserved_branch": "codex/diag-p6-version-budget-01a20b61-never-merge",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\codex-01a20b61\\MUT-P6V-BUDGETF5-B.zip",
+    "archive_sha256": "7d9710f50eb42116516ae67bc030fdd48c37542012acaf3664938402d3c30a02",
+    "files": 7,
+    "byte_verified": true,
+    "owned_frozen_removed": true
+  },
+  "remaining": [
+    "Actual Core exporter/P5 adoption and coherent source join",
+    "Measured4fixturefile repair qualification after original17baseline and circular wait",
+    "Current native55 SOURCE/IMAGE/payload and actual Root CLI install transport",
+    "Whole finaltrain/native/default/E2E/release/deploy/Phase6 exits"
+  ]
+}

@@ -1,0 +1,6 @@
+src\trader\store\runtime.py:21: error: Cannot find implementation or library stub for module named "trader.store.market_schema"  [import-not-found]
+src\trader\store\runtime.py:21: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+src\trader\store\runtime.py:506: error: Returning Any from function declared to return "SchemaFact"  [no-any-return]
+src\trader\store\runtime.py:511: error: Returning Any from function declared to return "SchemaFact"  [no-any-return]
+tests\unit\service\test_admin_reads.py:471: error: "type[SchemaKind]" has no attribute "MARKET"  [attr-defined]
+Found 4 errors in 2 files (checked 12 source files)

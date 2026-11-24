@@ -1,0 +1,12 @@
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\service\test_native_paper_market_delivery.py:69:101
+   |
+67 |         observe_pages: bool = False,
+68 |     ) -> AsyncIterator[_ActualSettingChain]:
+69 |         async with create(active, initial, observe_cost=observe_cost, observe_pages=observe_pages) as actual:
+   |                                                                                                     ^^^^^^^^^
+70 |             collector = actual.original.risk._source
+71 |             assert isinstance(collector, RiskCollector)
+   |
+
+Found 2 errors (1 fixed, 1 remaining).

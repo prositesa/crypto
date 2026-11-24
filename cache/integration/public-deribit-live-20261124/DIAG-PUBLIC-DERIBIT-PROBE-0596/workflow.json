@@ -1,0 +1,48 @@
+{
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-deribit-live-20261124\\frozen\\DIAG-PUBLIC-DERIBIT-PROBE-0596",
+  "label": "DIAG-PUBLIC-DERIBIT-PROBE-0596",
+  "command": [
+   "scripts/linux_gate.py",
+   "run",
+   "--label",
+   "DIAG-PUBLIC-DERIBIT-PROBE-0596",
+   "--",
+   "/opt/venv/bin/python",
+   "-I",
+   "-X",
+   "utf8",
+   "-c",
+   "import asyncio,base64,gzip,json,urllib.parse,urllib.request\nimport websockets\nasync def main():\n    records=[]\n    def get(currency,method):\n        url='https://www.deribit.com/api/v2/public/'+method+'?'+urllib.parse.urlencode({'currency':currency,'kind':'option'})\n        with urllib.request.urlopen(url,timeout=20) as response:\n            body=response.read(8*1024*1024)\n            return {'kind':'http','currency':currency,'method':method,'status':response.status,'bytes':len(body),'body':json.loads(body)}\n    for currency in ('BTC','ETH'):\n        for method in ('get_book_summary_by_currency','get_instruments'):\n            records.append(await asyncio.to_thread(get,currency,method))\n            await asyncio.sleep(1)\n    async with websockets.connect('wss://www.deribit.com/ws/api/v2',open_timeout=15,close_timeout=5,max_size=4*1024*1024) as ws:\n        await ws.send(json.dumps({'jsonrpc':'2.0','id':1,'method':'public/subscribe','params':{'channels':['trades.option.BTC.100ms','trades.option.ETH.100ms']}}))\n        await ws.send(json.dumps({'jsonrpc':'2.0','id':2,'method':'public/set_heartbeat','params':{'interval':10}}))\n        deadline=asyncio.get_running_loop().time()+35\n        while asyncio.get_running_loop().time()<deadline:\n            try: raw=await asyncio.wait_for(ws.recv(),max(.01,deadline-asyncio.get_running_loop().time()))\n            except TimeoutError: break\n            row=json.loads(raw)\n            records.append({'kind':'ws','bytes':len(raw),'body':row})\n            if row.get('method')=='heartbeat' and row.get('params',{}).get('type')=='test_request':\n                await ws.send(json.dumps({'jsonrpc':'2.0','id':3,'method':'public/test','params':{}}))\n    raw=json.dumps(records,separators=(',',':')).encode()\n    print('PUBLIC_DERIBIT_PROBE_GZIP_BASE64 '+base64.b64encode(gzip.compress(raw,mtime=0)).decode(),flush=True)\n    print('PUBLIC_DERIBIT_PROBE_SUMMARY '+json.dumps({'records':len(records),'raw_bytes':len(raw),'gzip_bytes':len(gzip.compress(raw,mtime=0)),'http':[{k:v for k,v in r.items() if k!='body'}|{'rows':len(r['body'].get('result',[]))} for r in records if r['kind']=='http'],'ws':len([r for r in records if r['kind']=='ws'])}),flush=True)\nasyncio.run(main())"
+  ],
+  "before": {
+   "utc": "2026-11-24T04:09:57Z",
+   "head": "059668d0fef98cc20e419f4e5d3ef47a0f5bed9f",
+   "tree": "90ac728ccad3d91ebee8d0371ee8b288d5ed34e3",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2508,
+   "tracked_index_sha256": "ad061bba87d837a29ad9a3119e7b86fda220504ce825304fe9c697df2886233c"
+  },
+  "after": {
+   "utc": "2026-11-24T04:12:00Z",
+   "head": "059668d0fef98cc20e419f4e5d3ef47a0f5bed9f",
+   "tree": "90ac728ccad3d91ebee8d0371ee8b288d5ed34e3",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2508,
+   "tracked_index_sha256": "ad061bba87d837a29ad9a3119e7b86fda220504ce825304fe9c697df2886233c"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-PUBLIC-DERIBIT-PROBE-0596: run"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 76060
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+}

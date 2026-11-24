@@ -1,0 +1,29 @@
+{
+ "scenario": "S17",
+ "provider": "codex_cli",
+ "title": "overloaded",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B5 matrix S17",
+ "derivation": "no codex overloaded signal is captured (no 529 mapping), so CLI_ERROR",
+ "redactions": "nothing to redact",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": 1,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [
+   "{\"type\":\"thread.started\",\"thread_id\":\"<redacted:uuid>\"}",
+   "{\"type\":\"turn.started\"}",
+   "{\"type\":\"turn.failed\",\"error\":{\"message\":\"overloaded\"}}"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.CLI_ERROR",
+  "detail_code": "exit:1",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

@@ -69,9 +69,10 @@ def holds(pid, path):
             info = (descriptor.parent.parent / "fdinfo" / descriptor.name).read_text(encoding="utf-8")
             for line in info.splitlines():
                 fields = line.split()
+                # FLOCK belongs to this open file description. The external flock
+                # helper can leave owner PID 0 after exit, including in PID namespaces.
                 if (len(fields) >= 6 and fields[0] == "lock:"
-                        and fields[2:5] == ["FLOCK", "ADVISORY", "WRITE"]
-                        and fields[5] == str(pid)):
+                        and fields[2:5] == ["FLOCK", "ADVISORY", "WRITE"]):
                     return True
         except (FileNotFoundError, ProcessLookupError):
             continue

@@ -1,0 +1,94 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py
+.........................................F...                            [100%]
+=================================== FAILURES ===================================
+____ test_catalogue_http_refusal_is_bounded_and_does_not_block_other_venue _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_catalogue_http_refusal_is0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x782509eca890>
+
+    def test_catalogue_http_refusal_is_bounded_and_does_not_block_other_venue(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        _room(monkeypatch)
+        peer = CataloguePeer()
+        sleep = asyncio.sleep
+    
+        async def functional_sleep(_seconds: float) -> None:
+            await sleep(0.001)
+    
+        async def scenario() -> None:
+            server = await asyncio.start_server(peer.respond, "127.0.0.1", 0)
+            async with server:
+                peer.port = server.sockets[0].getsockname()[1]
+                monkeypatch.setattr(recorder, "PublicHTTP", lambda: peer)
+                monkeypatch.setattr(asyncio, "sleep", functional_sleep)
+                with pytest.raises(RuntimeError, match="1 public ratio jobs failed"):
+                    await asyncio.wait_for(recorder.ratios(tmp_path, once=True, history=False), WAIT_S)
+    
+>       asyncio.run(scenario())
+
+tests/unit/scaffold/test_public_market_recorder_recovery.py:606: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        server = await asyncio.start_server(peer.respond, "127.0.0.1", 0)
+        async with server:
+            peer.port = server.sockets[0].getsockname()[1]
+            monkeypatch.setattr(recorder, "PublicHTTP", lambda: peer)
+            monkeypatch.setattr(asyncio, "sleep", functional_sleep)
+>           with pytest.raises(RuntimeError, match="1 public ratio jobs failed"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: '1 public ratio jobs failed'
+E             Actual message: '2 public ratio jobs failed'
+
+tests/unit/scaffold/test_public_market_recorder_recovery.py:603: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    public-market:public_market_recorder.py:485 ratio ratios/okx/long_short/BTC/5m failed
+Traceback (most recent call last):
+  File "/work/scripts/public_market_recorder.py", line 482, in venue_loop
+    await _record_ratio(journal, http, spec, history=history)
+  File "/work/scripts/public_market_recorder.py", line 418, in _record_ratio
+    rows = await spec.page(http, before=before)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/scripts/public_market_recorder.py", line 324, in page
+    raise ValueError("OKX ratio row differs from its documented field count")
+ValueError: OKX ratio row differs from its documented field count
+ERROR    public-market:public_market_recorder.py:477 bybit ratio catalogue failed; retained 0 known jobs
+Traceback (most recent call last):
+  File "/work/scripts/public_market_recorder.py", line 474, in venue_loop
+    known = await _catalogue_retry(http, history=history, venue=venue)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/scripts/public_market_recorder.py", line 384, in _catalogue_retry
+    return await ratio_catalogue(http, history=history, venue=venue)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/scripts/public_market_recorder.py", line 369, in ratio_catalogue
+    symbols = await bybit_symbols(http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/scripts/public_market_recorder.py", line 335, in bybit_symbols
+    result = mapping(await http.get("bybit", "/v5/market/instruments-info", params))["result"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/scaffold/test_public_market_recorder_recovery.py", line 578, in get
+    raise OSError(f"actual HTTP catalogue refusal {status}")
+OSError: actual HTTP catalogue refusal 429
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_recorder_recovery.py::test_catalogue_http_refusal_is_bounded_and_does_not_block_other_venue
+1 failed, 44 passed in 7.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T01:41:24.924745+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80684, "steps": {"snapshot": {"exit": 0, "seconds": 46.0, "tail": "{\"files\": 2499, \"directories\": 205, \"skipped\": 0}", "files": 2499, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 44}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_recorder_recovery.py::test_catalogue_http_refusal_is_bounded_and_does_not_block_other_venue", "kind": "failed", "fingerprint": "d04b22b28ff37ce34805201e009421efb561f7f52c5ebec637a4ec6df7613c0b", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: '1 public ratio jobs failed'", "E             Actual message: '2 public ratio jobs failed'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_public_market_recorder_recovery.py::test_catalogue_http_refusal_is_bounded_and_does_not_block_other_venue
+RED DIAG-DATA-RECOVERY-COHERENT-B: pytest-B: 2 finding(s)

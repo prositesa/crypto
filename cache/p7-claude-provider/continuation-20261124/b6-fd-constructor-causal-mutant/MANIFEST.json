@@ -1,0 +1,27 @@
+{
+  "format": "p7.b6.fd-constructor-genuine-causal-mutant.v1",
+  "base": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "source": [
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "before_sha256": "a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2",
+      "after_sha256": "8f54e747f10214ab4020c03ef7ebf3b1bc43db793f83120858cfba84e3ab8992"
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "before_sha256": "5ce41e13460f5b2ff311919ee85a0d1cceea7c19172eec73a331a14547dcad27",
+      "after_sha256": "0a95df2fc43d9ed4f59aeec3f782f7de53cbdab42fc50835bfcdccad02424704"
+    }
+  ],
+  "patch": "FD_CONSTRUCTORS_BEFORE_TRY.full-index.patch",
+  "patch_sha256": "8b5951eea4db11531f1a3a4273844a47c54daf8dd355b64e0ace55f1f089793a",
+  "apply_check": "GREEN READ_ONLY actual returned worktree unchanged",
+  "change": "Move only the two worker pipe acquisitions before try, retaining every other actual ownership/close repair. Update only the corresponding real fixture hash pin.",
+  "selector": "tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair",
+  "expected_actual_result": "Mutant RED: real first pipe remains open after genuine second-pipe EMFILE; regression teardown closes only recorded owned pipe identities. Healthy original should GREEN.",
+  "fork_or_Root_or_provider_needed": false,
+  "runtime": "UNRUN",
+  "source_adoption_or_runtime_grant": false,
+  "mutant_killed_credit": false,
+  "no_deletion_attempted": true
+}

@@ -1,0 +1,576 @@
+diff --git a/src/trader_harness/supervisor/account_control.py b/src/trader_harness/supervisor/account_control.py
+index 9ce6be22fbb91be7783697dd559f2428f17f314e..6a30eecdc2ec8d6eb51df426d0fe16395d32ef44 100644
+--- a/src/trader_harness/supervisor/account_control.py
++++ b/src/trader_harness/supervisor/account_control.py
+@@ -414,7 +414,7 @@ class AccountStatusClient:
+         if (
+             type(terminal) is dict
+             and terminal["reason"] == "EXITED"
+-            and terminal["wait_status"] == 0
++            and os.WIFEXITED(terminal["wait_status"])
+             and row["output_stop"] is None
+         ):
+             data = stderr if self._spec.status_parser is StatusParser.CODEX_LOGIN_STATUS else stdout
+@@ -423,7 +423,13 @@ class AccountStatusClient:
+             except UnicodeError:
+                 pass
+             else:
+-                reason, signed_in, method = auth.reason, auth.signed_in, auth.auth_method
++                # The captured signed-out STATUS exits1. A clean nonzero exit
++                # may preserve a recognized denial, never a signed-in success.
++                if terminal["wait_status"] == 0 or auth.reason in (
++                    BrainReason.NOT_SIGNED_IN,
++                    BrainReason.AUTH_METHOD_REFUSED,
++                ):
++                    reason, signed_in, method = auth.reason, auth.signed_in, auth.auth_method
+         return AccountStatusReportV1(
+             operation_version=1,
+             session_id=check.session_id,
+@@ -530,7 +536,7 @@ class AccountStatusClient:
+         if (
+             type(terminal) is dict
+             and terminal["reason"] == "EXITED"
+-            and terminal["wait_status"] == 0
++            and os.WIFEXITED(terminal["wait_status"])
+             and row["output_stop"] is None
+         ):
+             output = (
+@@ -541,7 +547,13 @@ class AccountStatusClient:
+             except UnicodeError:
+                 pass
+             else:
+-                reason, signed_in, method = auth.reason, auth.signed_in, auth.auth_method
++                # The captured signed-out STATUS exits1. A clean nonzero exit
++                # may preserve a recognized denial, never a signed-in success.
++                if terminal["wait_status"] == 0 or auth.reason in (
++                    BrainReason.NOT_SIGNED_IN,
++                    BrainReason.AUTH_METHOD_REFUSED,
++                ):
++                    reason, signed_in, method = auth.reason, auth.signed_in, auth.auth_method
+         return AccountStatusReportV2(
+             operation_version=2,
+             operation_id=check.operation_id,
+diff --git a/tests/unit/brain/test_account_status_nonzero.py b/tests/unit/brain/test_account_status_nonzero.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..205efac6dfb631e7af7039534a2b13c7a27b6995
+--- /dev/null
++++ b/tests/unit/brain/test_account_status_nonzero.py
+@@ -0,0 +1,124 @@
++"""STATUS projection DATA regression; never native peer, account or execution proof."""
++
++from __future__ import annotations
++
++import hashlib
++from dataclasses import replace
++
++import pytest
++
++from tests.unit.brain.cli_fixtures import load
++from tests.unit.brain.fakecli import fixture_path
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_specs import CLAUDE_SPEC
++from trader_domain.brain_wire import (
++    AccountStatusCheckV1,
++    AccountStatusCheckV2,
++    BrainReason,
++    RunnerHello,
++)
++from trader_domain.clock import ManualClock
++from trader_harness.supervisor.account_control import AccountStatusClient
++
++_ACCOUNT = "acc_" + "0" * 26
++_TREE = hashlib.sha256(b"synthetic STATUS projection DATA").hexdigest()
++
++
++def _project(
++    scenario: str, *, current: bool, wait_status: int, output_stop: str | None = None
++) -> tuple[BrainReason | None, bool | None, str | None]:
++    fixture = load(fixture_path(ProviderId.CLAUDE_CLI, scenario))
++    hello = RunnerHello(
++        provider_id=ProviderId.CLAUDE_CLI,
++        cli_version=CLAUDE_SPEC.version_pin,
++        tree_sha256=_TREE,
++        start_nonce="a" * 32,
++    )
++    client = AccountStatusClient(
++        hello,
++        replace(CLAUDE_SPEC, tree_sha256=_TREE),
++        ManualClock(1_800_000_000_000_000_000),
++        frame_timeout_ms=1000,
++        cancel_timeout_ms=1000,
++    )
++    row: dict[str, object] = {
++        "type": "account.status.output",
++        "terminal": {"reason": "EXITED", "wait_status": wait_status},
++        "output_stop": output_stop,
++    }
++    # A private projection unit consumes declared DATA; only check() can prove
++    # peer/FD/digest/terminal/EOF. No native report is claimed by this helper.
++    if current:
++        current_check = AccountStatusCheckV2(
++            operation_version=2,
++            account_id=_ACCOUNT,
++            operation_id="2" * 64,
++            context_sha256="3" * 64,
++        )
++        current_result = client._current_report(
++            row, fixture.stdout.encode("utf-8"), fixture.stderr.encode("utf-8"), current_check
++        )
++        return current_result.reason, current_result.signed_in, current_result.auth_method
++    check = AccountStatusCheckV1(
++        operation_version=1,
++        account_id=_ACCOUNT,
++        session_id="sgn_" + "1" * 26,
++        operation_id="2" * 64,
++        context_sha256="3" * 64,
++    )
++    result = client._report(
++        row, fixture.stdout.encode("utf-8"), fixture.stderr.encode("utf-8"), check
++    )
++    return result.reason, result.signed_in, result.auth_method
++
++
++@pytest.mark.parametrize("current", [False, True])
++def test_captured_signed_out_status_exit1_retains_its_negative_state(current: bool) -> None:
++    assert _project("S11", current=current, wait_status=1 << 8) == (
++        BrainReason.NOT_SIGNED_IN,
++        False,
++        "none",
++    )
++
++
++@pytest.mark.parametrize("current", [False, True])
++def test_nonzero_status_cannot_promote_signed_in_success(current: bool) -> None:
++    assert _project("K01", current=current, wait_status=1 << 8) == (
++        BrainReason.CLI_ERROR,
++        None,
++        None,
++    )
++
++
++@pytest.mark.parametrize("wait_status", [4, 15, 127])
++@pytest.mark.parametrize("current", [False, True])
++def test_signal_or_stopped_status_output_cannot_be_a_signed_out_observation(
++    wait_status: int,
++    current: bool,
++) -> None:
++    assert _project("S11", current=current, wait_status=wait_status) == (
++        BrainReason.CLI_ERROR,
++        None,
++        None,
++    )
++
++
++@pytest.mark.parametrize("output_stop", ["CANCELLED", "TIMEOUT", "OUTPUT_LIMIT"])
++@pytest.mark.parametrize("current", [False, True])
++def test_stopped_owner_result_does_not_project_account_state(
++    output_stop: str, current: bool
++) -> None:
++    assert _project("S11", current=current, wait_status=1 << 8, output_stop=output_stop) == (
++        BrainReason.CLI_ERROR,
++        None,
++        None,
++    )
++
++
++@pytest.mark.parametrize("current", [False, True])
++def test_api_method_refusal_remains_a_denial(current: bool) -> None:
++    assert _project("S25", current=current, wait_status=0) == (
++        BrainReason.AUTH_METHOD_REFUSED,
++        True,
++        "api_key",
++    )
+diff --git a/tests/unit/deploy/brain_special_status.py b/tests/unit/deploy/brain_special_status.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4d3e4e4702d2fa9feb2828e39594bb96bb7704d
+--- /dev/null
++++ b/tests/unit/deploy/brain_special_status.py
+@@ -0,0 +1,388 @@
++# Existing deploy tests use namespace imports without a test package initializer.
++# ruff: noqa: INP001
++"""Original STATUS/admission consumers for the finite composed B6 fixture.
++
++Binding, HELLO and code-identity inputs are explicit synthetic fixture DATA.
++They prove no Core admission, installed vendor approval, account or sign-in.
++The actual workers still use native UID/peer/FD/sealed-output/cleanup owners.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++from dataclasses import dataclass, replace
++from pathlib import Path
++from typing import TYPE_CHECKING, Final
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.brain.cli_fixtures import expected_reason, load
++from tests.unit.brain.fakecli import fixture_path
++
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_specs import CLAUDE_SPEC
++from trader_domain.brain_wire import (
++    AccountStatusCheckV1,
++    AccountStatusReportV1,
++    BrainReason,
++    RunnerHello,
++)
++from trader_domain.clock import SystemClock
++from trader_harness.supervisor.account_control import AccountStatusClient
++from trader_harness.supervisor.attest_client import AttestCallClient, CallContext
++from trader_harness.supervisor.attest_output import RunKind
++from trader_harness.supervisor.invocation import _WorkPort
++from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
++from trader_safebox.attestd.helper_client import _encode
++from trader_safebox.attestd.status_execution import HelperStatusExecution, StatusCodeIdentity
++from trader_safebox.attestd.status_protocol import (
++    AccountStatusRequestV1,
++    StatusBinding,
++    encode_status_request,
++    validate_status_binding,
++)
++
++if TYPE_CHECKING:
++    from typing import Never
++
++    from tests.unit.brain.cli_fixtures import Fixture
++
++    from trader_domain.brain_wire import BrainCallRequest
++    from trader_safebox import wire
++    from trader_safebox.attestd.helper_client import HelperClient
++    from trader_safebox.attestd.protocol import BoundCall
++    from trader_safebox.attestd.slots import SlotPool
++    from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
++    from trader_safebox.vault.clock import Clock
++
++STATUS_SCENARIOS: Final = ("S11", "S25")
++_NS_PER_MS: Final = 1_000_000
++_SESSION: Final = "sgn_" + "1" * 26
++
++
++def special_fixture(scenario: str) -> Fixture:
++    """Load only the three original cells; never evaluate product output as oracle."""
++    assert scenario in (*STATUS_SCENARIOS, "S16")
++    fixture = load(fixture_path(ProviderId.CLAUDE_CLI, scenario))
++    declared = expected_reason(scenario, ProviderId.CLAUDE_CLI)
++    assert isinstance(declared, BrainReason)
++    assert fixture.expect_reason == declared.value
++    assert fixture.kind == ("model" if scenario == "S16" else "status")
++    assert fixture.stop is None
++    return fixture
++
++
++@dataclass(frozen=True, slots=True)
++class StatusCase:
++    """Declared DATA only; native transport and IMAGE execution remain mandatory."""
++
++    expected: Fixture
++    profiles: ProfileTable
++    home: Path
++    check: AccountStatusCheckV1
++    request: AccountStatusRequestV1
++    binding: StatusBinding
++    hello: RunnerHello
++
++
++def make_status_case(
++    expected: Fixture,
++    profiles: ProfileTable,
++    home: Path,
++    *,
++    clock: Clock,
++    boot_id: str,
++    time_namespace: str,
++) -> StatusCase:
++    """Root supplies the actual fake profile/tree and actual native clock/domain.
++
++    No authority-bearing Root/Core export or account file is fabricated here.
++    These test DATA ports are never registered by production composition.
++    """
++    assert os.getresuid() == (0, 0, 0)
++    assert expected.scenario in STATUS_SCENARIOS
++    assert expected.kind == "status"
++    profile = profiles.for_peer(1131)
++    assert profile.provider == ProviderId.CLAUDE_CLI.value
++    assert profile.tree_sha256 is not None
++    assert profile.status_argv == ("auth", "status")
++    assert home == Path("/home/ai/claude/accounts") / home.parent.name / "home"
++    assert home.lstat().st_uid == profile.cli_uid
++    assert home.lstat().st_mode & 0o777 == 0o700
++    context = hashlib.sha256(
++        b"B6-STATUS-explicit-fixture-DATA-v1\0"
++        + expected.sha256.encode("ascii")
++        + str(home).encode("utf-8")
++    ).hexdigest()
++    operation = hashlib.sha256(
++        b"B6-STATUS-operation-DATA-v1\0" + context.encode("ascii")
++    ).hexdigest()
++    check = AccountStatusCheckV1(
++        operation_version=1,
++        account_id=home.parent.name,
++        session_id=_SESSION,
++        operation_id=operation,
++        context_sha256=context,
++    )
++    request = AccountStatusRequestV1(
++        check.account_id, check.session_id, check.operation_id, check.context_sha256
++    )
++    encode_status_request(request)
++    issued = clock.monotonic_ns()
++    nonce = expected.sha256[:32]
++    binding = StatusBinding(
++        profile.provider,
++        profile.runner_uid,
++        profile.cli_uid,
++        request,
++        issued,
++        issued + FUNCTIONAL_JOURNAL_WAIT_MS * _NS_PER_MS,
++        boot_id,
++        time_namespace,
++        nonce,
++    )
++    validate_status_binding(binding, profile, request)
++    hello = RunnerHello(
++        provider_id=ProviderId.CLAUDE_CLI,
++        cli_version=profile.version,
++        tree_sha256=profile.tree_sha256,
++        start_nonce=nonce,
++    )
++    return StatusCase(expected, profiles, home, check, request, binding, hello)
++
++
++def status_current(case: StatusCase, clock: Clock) -> None:
++    """Only fixed synthetic input lifetime, never a production identity grant."""
++    assert case.binding.issued_mono_ns <= clock.monotonic_ns() < case.binding.expires_mono_ns
++    validate_status_binding(case.binding, case.profiles.for_peer(1131), case.request)
++
++
++class FixtureStatusBindings:
++    """Explicit fixture DATA supplied to the original STATUS account port."""
++
++    def __init__(self, case: StatusCase, clock: Clock) -> None:
++        self.case, self.clock = case, clock
++
++    async def for_status(
++        self,
++        profile: LaunchProfile,
++        account_id: str,
++        core_signin_session_id: str,
++        operation_id: str,
++        context_sha256: str,
++    ) -> StatusBinding:
++        case = self.case
++        status_current(case, self.clock)
++        assert profile == case.profiles.for_peer(1131)
++        assert (account_id, core_signin_session_id, operation_id, context_sha256) == (
++            case.request.account_id,
++            case.request.session_id,
++            case.request.operation_id,
++            case.request.context_sha256,
++        )
++        return case.binding
++
++    async def revalidate_status(
++        self, binding: StatusBinding, profile: LaunchProfile
++    ) -> StatusBinding:
++        status_current(self.case, self.clock)
++        assert binding == self.case.binding
++        assert profile == self.case.profiles.for_peer(1131)
++        return binding
++
++
++class FixtureStatusIdentity:
++    """Synthetic measured-fake identity DATA; no authenticated Core HELLO claim."""
++
++    def __init__(self, case: StatusCase, clock: Clock) -> None:
++        self.case, self.clock = case, clock
++
++    async def current(
++        self, profile: LaunchProfile, request: AccountStatusRequestV1
++    ) -> StatusCodeIdentity:
++        status_current(self.case, self.clock)
++        assert request == self.case.request
++        assert profile == self.case.profiles.for_peer(1131)
++        assert profile.tree_sha256 is not None
++        return StatusCodeIdentity(
++            profile.provider, profile.runner_uid, profile.version, profile.tree_sha256
++        )
++
++    async def revalidate(
++        self, identity: StatusCodeIdentity, profile: LaunchProfile, request: AccountStatusRequestV1
++    ) -> None:
++        status_current(self.case, self.clock)
++        assert request == self.case.request
++        identity.check(profile)
++
++
++class NoLegacyStatusCall:
++    async def execute(self, _call: BoundCall) -> Never:
++        raise AssertionError("correlated STATUS reached the legacy call.run backend")
++
++
++class NoStatusAttestation:
++    async def submit(self, _frame: wire.AttestFrame) -> bool:
++        raise AssertionError("STATUS reached the SafeBox attestation receiver")
++
++
++def status_backend(
++    case: StatusCase, slots: SlotPool, helper: HelperClient, clock: Clock
++) -> HelperStatusExecution:
++    """UID1120 original execution owner; caller supplies its original pool/helper/clock."""
++    assert os.getresuid() == (1120, 1120, 1120)
++    return HelperStatusExecution(
++        case.profiles,
++        slots,
++        helper,
++        clock,
++        accounts=FixtureStatusBindings(case, clock),
++        identity=FixtureStatusIdentity(case, clock),
++    )
++
++
++async def status_runner(case: StatusCase, *, clock_reads: dict[str, int]) -> AccountStatusReportV1:
++    """One original authenticated account.status exchange; never legacy call.run."""
++    assert os.getresuid() == (1131, 1131, 1131)
++    clock = SystemClock()
++    spec = replace(CLAUDE_SPEC, tree_sha256=case.hello.tree_sha256)
++    client = AccountStatusClient(
++        case.hello,
++        spec,
++        clock,
++        frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        cancel_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++    clock_reads["before_run_utc_ns"] = clock.now_utc_ns()
++    report = await client.check(case.check)
++    clock_reads["after_run_utc_ns"] = clock.now_utc_ns()
++    assert (
++        clock_reads["before_run_utc_ns"]
++        <= report.observed_utc_ns
++        <= clock_reads["after_run_utc_ns"]
++    )
++    assert report.reason == case.expected.expect_reason
++    assert (report.signed_in, report.auth_method) == (
++        (False, "none") if case.expected.scenario == "S11" else (True, "api_key")
++    )
++    return report
++
++
++def status_helper_budget(case: StatusCase, raw: bytes, clock: Clock) -> int:
++    """Validate the original start_status wire shape, then fresh remaining fixture time.
++
++    Root retains its own real tree/HOME checks, actual IMAGE helper and STATUS
++    post-run fence. This function supplies neither a Root policy nor authority.
++    """
++    status_current(case, clock)
++    value: object = json.loads(raw)
++    assert type(value) is dict
++    expected = {
++        "helper_mode": "CALL",
++        "provider": "claude_cli",
++        "kind": "STATUS",
++        "system": "",
++        "prompt": "",
++        "schema_id": "",
++        "schema": "",
++        "helper_version": 2,
++        "account_id": case.request.account_id,
++        "context_ref": case.binding.context_ref,
++        "context_sha256": case.request.context_sha256,
++    }
++    duration = value.get("timeout_ms")
++    assert type(duration) is int
++    assert value == {**expected, "timeout_ms": duration}
++    assert raw == _encode({**expected, "timeout_ms": duration})
++    profile = case.profiles.for_peer(1131)
++    assert profile.outer_timeout_ms is not None
++    assert profile.account_operation_timeout_ms is not None
++    assert (
++        0
++        < duration
++        <= min(
++            profile.outer_timeout_ms,
++            profile.account_operation_timeout_ms,
++            FUNCTIONAL_JOURNAL_WAIT_MS,
++        )
++    )
++    return status_remaining_budget(case, clock, duration)
++
++
++def status_remaining_budget(case: StatusCase, clock: Clock, ceiling_ms: int) -> int:
++    """Fresh narrowing for Root's REQUIRED original status_timeout callback."""
++    status_current(case, clock)
++    profile = case.profiles.for_peer(1131)
++    assert profile.outer_timeout_ms is not None
++    assert profile.account_operation_timeout_ms is not None
++    assert (
++        0
++        < ceiling_ms
++        <= min(
++            profile.outer_timeout_ms,
++            profile.account_operation_timeout_ms,
++            FUNCTIONAL_JOURNAL_WAIT_MS,
++        )
++    )
++    remaining = (case.binding.expires_mono_ns - clock.monotonic_ns()) // _NS_PER_MS
++    assert remaining > 0
++    return min(ceiling_ms, remaining)
++
++
++async def run_model_refusal(
++    request: BrainCallRequest,
++    profile: LaunchProfile,
++    home: Path,
++    *,
++    expected: Fixture,
++    clock_reads: dict[str, int],
++    execution_observation: dict[str, bool],
++) -> AdmissionRefusal:
++    """S16 reaches the original local admit gate with a real, unused native client.
++
++    Root must additionally observe its listeners untouched and no CLI/IMAGE
++    observation; this function never invents such kernel/process facts.
++    """
++    assert os.getresuid() == (1131, 1131, 1131)
++    assert expected.scenario == "S16"
++    assert expected.kind == "model"
++    assert request.model_id == expected.model
++    assert profile.provider == ProviderId.CLAUDE_CLI.value
++    assert profile.tree_sha256 is not None
++    clock = SystemClock()
++    context = CallContext(
++        ProviderId.CLAUDE_CLI,
++        profile.runner_uid,
++        "cal_" + "1" * 26,
++        None,
++        RunKind.FORECASTER,
++        request,
++        schema_json='{"type":"object"}',
++    )
++    client = AttestCallClient(
++        context,
++        clock,
++        endpoint=Path("/run/brain/attestd.sock"),
++        frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        cancel_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++    runner = BrainRunner(
++        RunnerScope(
++            replace(CLAUDE_SPEC, tree_sha256=profile.tree_sha256), request.account_id, home
++        ),
++        clock,
++        _WorkPort(client),
++    )
++    clock_reads["before_run_utc_ns"] = clock.now_utc_ns()
++    value = await runner.run(request, run_dir=Path("/run/brain/composed-b6"))
++    clock_reads["after_run_utc_ns"] = clock.now_utc_ns()
++    clock_reads["deadline_utc_ns"] = request.deadline_utc_ns
++    execution_observation["client_execute_started"] = client._used
++    assert not client._used
++    assert not runner._in_flight
++    assert isinstance(value, AdmissionRefusal)
++    assert value.reason is BrainReason.MODEL_REJECTED
++    assert value.reason == expected.expect_reason
++    assert value.detail_code == "model_scope"
++    return value

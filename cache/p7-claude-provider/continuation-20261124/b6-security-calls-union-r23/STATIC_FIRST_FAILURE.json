@@ -1,0 +1,12 @@
+{
+  "scope": "development static only",
+  "actual_Ruff_exit": 1,
+  "actual_Mypy_exit": 1,
+  "Ruff_findings": [
+    "R3 three missing fixed external wait/exit/signal constants",
+    "unused json import"
+  ],
+  "Mypy_findings": "same three missing constants, checked10 files",
+  "repair": "copy exact three finite R3 literals contextually; remove unused import; refresh fixture pin after formatter",
+  "runtime_executed": false
+}

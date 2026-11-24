@@ -1,0 +1,28 @@
+diff --git a/tests/unit/deploy/test_brain_spawn_helper.py b/tests/unit/deploy/test_brain_spawn_helper.py
+index e815bce1298a3842aa2e722fabda11803fe9c545..e6f11ded3a6aa3bb174b4126363574979ae56461 100644
+--- a/tests/unit/deploy/test_brain_spawn_helper.py
++++ b/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -2961,6 +2961,10 @@
+     helper._close_except(retained)
+     custody._b6_worker_drop("runner" if role == "proc-attacker" else role, parent)
+     guard_process()
++    if role == "runner":
++        library = ctypes.CDLL(None, use_errno=True)
++        assert library.prctl(4, 1, 0, 0, 0) == 0
++        assert library.prctl(3, 0, 0, 0, 0) == 1
+     guarded_ns = SystemClock().monotonic_ns()
+     assert _fd_set() == retained
+     if role != "runner":
+diff --git a/scripts/linux_si9_root_control.py b/scripts/linux_si9_root_control.py
+index 372f165be8b0694188752055ac4a5c2be1b6cb38..404ee59ebf4a2558b359cf0d46e2796dea9a5ae4 100644
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -5108,7 +5108,7 @@
+ B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
+ B6_UIDS = frozenset({1000, 1101, 1120, 1131})
+ B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
+-B6_FIXTURE_SHA256 = "ee4b4f992547a11e36957606633aa1301f05efba4cbc135fca985c19cdc2a7df"
++B6_FIXTURE_SHA256 = "f32a6f10324a685fe6848ddc0173429be85d13a2583e4d4a1b6e1f5fda12498f"
+ B6_WHEELS = {
+     "annotated_types-0.8.0-py3-none-any.whl": (
+         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"

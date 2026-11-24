@@ -1,0 +1,2637 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index db8bfc2d2a833f3f73e46bb3f2358bf273e4eca6..2403321624fa88f0de68ae4a013baddd02e9b8ba 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -544,35 +544,53 @@
+ 
+ _BRAIN_COMPOSED_REQUIRED_SOURCE: Final = frozenset(
+     {
++        "deploy/router/brain_account_homes.py",
++        "deploy/router/brain_root_policy.py",
++        "deploy/router/brain_spawn_helper.py",
++        "deps/locks/safebox.lock",
++        "requirements-dev.lock",
++        "requirements.lock",
+         "scripts/linux_gate.py",
+         "scripts/linux_si9_root_control.py",
+         "scripts/linux_trade_portal_control.py",
+         "scripts/linux_trade_portal_data.py",
+-        "deploy/router/brain_spawn_helper.py",
+-        "deploy/router/brain_root_policy.py",
+-        "deploy/router/brain_account_homes.py",
+-        "tests/unit/deploy/test_brain_spawn_helper.py",
++        "src/trader_domain/brain_specs.py",
++        "src/trader_harness/supervisor/attest_client.py",
++        "src/trader_harness/supervisor/runner.py",
++        "src/trader_harness/supervisor/startup.py",
++        "src/trader_safebox/attestd/data/deciders.toml",
++        "src/trader_safebox/attestd/execution.py",
++        "src/trader_safebox/attestd/helper_client.py",
++        "src/trader_safebox/attestd/server.py",
++        "src/trader_safebox/attestd/spawn_profile.py",
++        "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
++        "tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json",
++        "tests/fixtures/brain/claude_cli/s03-empty-stdout.json",
++        "tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json",
++        "tests/fixtures/brain/claude_cli/s05-nonzero-exit-with-answer.json",
++        "tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json",
++        "tests/fixtures/brain/claude_cli/s07-truncated-stream.json",
++        "tests/fixtures/brain/claude_cli/s08-two-results.json",
++        "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
++        "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
++        "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
++        "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
++        "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
++        "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
++        "tests/fixtures/brain/claude_cli/s17-overloaded.json",
++        "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
++        "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
++        "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
++        "tests/support/journal_wait.py",
++        "tests/unit/brain/cli_fixtures.py",
+         "tests/unit/brain/fakecli/__init__.py",
++        "tests/unit/brain/fakecli/behaviours.json",
+         "tests/unit/brain/fakecli/fake_cli.py",
+-        "tests/unit/brain/fakecli/behaviours.json",
+-        "tests/unit/brain/cli_fixtures.py",
+         "tests/unit/brain/owned_fault_fixture.py",
+         "tests/unit/brain/test_wire.py",
+-        "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+-        "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+-        "tests/support/journal_wait.py",
+-        "src/trader_harness/supervisor/runner.py",
+-        "src/trader_harness/supervisor/attest_client.py",
+-        "src/trader_harness/supervisor/startup.py",
+-        "src/trader_safebox/attestd/server.py",
+-        "src/trader_safebox/attestd/execution.py",
+-        "src/trader_safebox/attestd/helper_client.py",
+-        "src/trader_safebox/attestd/spawn_profile.py",
+-        "src/trader_safebox/attestd/data/deciders.toml",
+-        "src/trader_domain/brain_specs.py",
+-        "requirements.lock",
+-        "deps/locks/safebox.lock",
+-        "requirements-dev.lock",
++        "tests/unit/deploy/brain_call_scenarios.py",
++        "tests/unit/deploy/brain_security_controls.py",
++        "tests/unit/deploy/test_brain_spawn_helper.py",
+     }
+ )
+ # Existing locally pinned ARM wheels; no resolver, download, vendor payload or bootstrap.
+@@ -635,7 +653,104 @@
+         "API_TIMEOUT_MS",
+     )
+ )
+-_BRAIN_COMPOSED_CASE_COUNT: Final = 2
++_BRAIN_COMPOSED_EXPECTATIONS: Final = {
++    "S01": (None, None, 0, None),
++    "S02": ("PROV.INVALID_OUTPUT", "error_max_turns", 1, None),
++    "S03": ("PROV.CLI_ERROR", "empty_stdout", 0, None),
++    "S04": ("PROV.CLI_ERROR", "failure_result", 0, None),
++    "S05": ("PROV.CLI_ERROR", "exit_with_answer", 1, None),
++    "S06": ("PROV.INVALID_OUTPUT", "no_structured_output", 0, None),
++    "S07": ("PROV.CLI_ERROR", "stdout:NOT_JSON", 0, None),
++    "S08": ("PROV.AMBIGUOUS_OUTPUT", "two_finals", 0, None),
++    "S09": ("PROV.LOCKDOWN_VIOLATION", "init_tool:Bash", 0, None),
++    "S10": ("PROV.NOT_SIGNED_IN", "authentication_failed", 1, None),
++    "S12": ("PROV.VERSION_MISMATCH", "version:2.1.293", 0, None),
++    "S13": ("PROV.QUOTA_EXHAUSTED", "rate_limit:rejected", 1, None),
++    "S14": ("PROV.QUOTA_EXHAUSTED", "claude_cli.text5", 1, None),
++    "S15": ("PROV.SERVER_THROTTLED", "claude_cli.text2", 1, None),
++    "S17": ("PROV.OVERLOADED", "api_status:529", 1, None),
++    "S23": ("PROV.CLI_ERROR", "signal:4", None, 4),
++    "S24": ("PROV.CLI_ERROR", "exit:1", 1, None),
++    "S26": ("PROV.CLI_ERROR", "exit:1", 1, None),
++}
++
++
++_BRAIN_COMPOSED_SCENARIOS: Final = tuple(_BRAIN_COMPOSED_EXPECTATIONS)
++
++
++_BRAIN_COMPOSED_CAPTURED_RESET_NS: Final = 1792098000000000000
++
++
++_BRAIN_COMPOSED_ANSWER_SHA256: Final = (
++    "c84ef9892dd0b152ecf319b5a738d6eadeae66cadca38b79ce0d24c60a68c6bf"
++)
++
++
++_BRAIN_COMPOSED_POISON_NAMES: Final = (
++    "ALL_PROXY",
++    "ANTHROPIC_BASE_URL",
++    "ANTHROPIC_P7_B6_CANARY",
++    "CLAUDE_CODE_OAUTH_TOKEN",
++    "CLAUDE_CODE_USE_P7_B6_CANARY",
++    "CODEX_API_KEY",
++    "COPILOT_GITHUB_TOKEN",
++    "DBUS_SESSION_BUS_ADDRESS",
++    "DEEPSEEK_API_KEY",
++    "DISPLAY",
++    "GEMINI_API_KEY",
++    "GH_TOKEN",
++    "GITHUB_TOKEN",
++    "GOOGLE_API_KEY",
++    "GOOGLE_APPLICATION_CREDENTIALS",
++    "HTTPS_PROXY",
++    "HTTP_PROXY",
++    "KIMI_API_KEY",
++    "LD_LIBRARY_PATH",
++    "LD_PRELOAD",
++    "MISTRAL_API_KEY",
++    "MOONSHOT_API_KEY",
++    "NODE_OPTIONS",
++    "OPENAI_BASE_URL",
++    "OPENAI_P7_B6_CANARY",
++    "P7_B6_CANARY_API_KEY",
++    "P7_B6_CANARY_AUTH_TOKEN",
++    "P7_B6_CANARY_OAUTH_TOKEN",
++    "PYTHONPATH",
++    "SSH_AUTH_SOCK",
++    "TRADER_VAULT_KEYP7_B6_CANARY",
++    "XAI_API_KEY",
++    "XDG_P7_B6_CANARY",
++    "http_proxy",
++)
++
++
++_BRAIN_COMPOSED_LEAK_SURFACES: Final = (
++    "argv",
++    "env",
++    "stdin",
++    "cwd",
++    "logs",
++    "results",
++)
++
++
++_BRAIN_COMPOSED_SURFACE_CAP: Final = 4 * 1024 * 1024
++
++
++_BRAIN_COMPOSED_PROC_ATTEMPT_COUNT: Final = 2
++
++
++_BRAIN_COMPOSED_SECURITY_WORKER_COUNT: Final = 1
++
++
++_BRAIN_COMPOSED_SURFACE_READ_CAP: Final = 16
++
++
++_BRAIN_COMPOSED_MAX_EXIT: Final = 255
++_BRAIN_COMPOSED_MAX_SIGNAL: Final = 64
++_BRAIN_COMPOSED_MAX_WAIT_STATUS: Final = 65535
++
++_BRAIN_COMPOSED_CASE_COUNT: Final = len(_BRAIN_COMPOSED_SCENARIOS)
+ _BRAIN_COMPOSED_WORKER_COUNT: Final = 2
+ _BRAIN_COMPOSED_ARG_COUNT_CAP: Final = 64
+ 
+@@ -9960,10 +10075,385 @@
+     return False
+ 
+ 
++def _brain_composed_readings_refused(value: object) -> bool:
++    return (
++        type(value) is not dict
++        or set(value) != {"before_run_utc_ns", "after_run_utc_ns", "deadline_utc_ns"}
++        or any(type(item) is not int or item <= 0 for item in value.values())
++        or not value["before_run_utc_ns"] <= value["after_run_utc_ns"] <= value["deadline_utc_ns"]
++    )
++
++
++def _brain_composed_runner_refused(value: object, scenario: str) -> bool:  # noqa: PLR0911 -- Finite external DATA, including real admission vs CLI returns.
++    if type(value) is not dict or _brain_composed_readings_refused(value.get("clock")):
++        return True
++    common = {"result_type", "reason", "detail_code", "clock"}
++    if value.get("result_type") == "AdmissionRefusal":
++        return (
++            set(value) != common
++            or scenario != "S12"
++            or value.get("reason") != "PROV.VERSION_MISMATCH"
++            or value.get("detail_code") != "response_version"
++        )
++    reason, detail, exit_code, number = _BRAIN_COMPOSED_EXPECTATIONS[scenario]
++    if (
++        set(value)
++        != common
++        | {
++            "outcome",
++            "exit_code",
++            "signal",
++            "lockdown_ok",
++            "output_sha256",
++            "quota_until_utc_ns",
++            "started_utc_ns",
++            "received_utc_ns",
++            "latency_ms",
++        }
++        or value.get("result_type") != "BrainCallResult"
++        or value.get("outcome") != ("OK" if reason is None else "ABSTAIN")
++        or value.get("reason") != reason
++        or value.get("detail_code") != detail
++        or value.get("lockdown_ok") is not (scenario != "S09")
++        or value.get("output_sha256")
++        != (_BRAIN_COMPOSED_ANSWER_SHA256 if scenario == "S01" else None)
++    ):
++        return True
++    reads = value["clock"]
++    quota = None
++    if scenario == "S13":
++        reset = _BRAIN_COMPOSED_CAPTURED_RESET_NS
++        if reads["before_run_utc_ns"] < reset <= reads["after_run_utc_ns"]:
++            return True
++        quota = None if reset <= reads["before_run_utc_ns"] else reset
++    if value["quota_until_utc_ns"] != quota or (
++        value["quota_until_utc_ns"] is not None and type(value["quota_until_utc_ns"]) is not int
++    ):
++        return True
++    if (
++        any(
++            type(value[name]) is not int
++            for name in ("started_utc_ns", "received_utc_ns", "latency_ms")
++        )
++        or not reads["before_run_utc_ns"]
++        <= value["started_utc_ns"]
++        <= value["received_utc_ns"]
++        <= reads["after_run_utc_ns"]
++        or value["latency_ms"] != (value["received_utc_ns"] - value["started_utc_ns"]) // 1_000_000
++    ):
++        return True
++    if scenario != "S09":
++        return (
++            value["exit_code"] != exit_code
++            or value["signal"] != number
++            or (exit_code is not None and type(value["exit_code"]) is not int)
++            or (number is not None and type(value["signal"]) is not int)
++        )
++    return not (
++        (
++            type(value["exit_code"]) is int
++            and 0 <= value["exit_code"] <= _BRAIN_COMPOSED_MAX_EXIT
++            and value["signal"] is None
++        )
++        or (
++            value["exit_code"] is None
++            and type(value["signal"]) is int
++            and 1 <= value["signal"] <= _BRAIN_COMPOSED_MAX_SIGNAL
++        )
++    )
++
++
++def _brain_composed_image_exit_refused(
++    value: object, runner: Mapping[str, object], scenario: str
++) -> bool:
++    if (
++        type(value) is not dict
++        or set(value) != {"reason", "wait_status", "peak_rss_bytes", "cleanup", "protocol_version"}
++        or value["cleanup"] != "COMPLETE"
++        or type(value["protocol_version"]) is not int
++        or value["protocol_version"] != 1
++        or type(value["peak_rss_bytes"]) is not int
++        or value["peak_rss_bytes"] < 0
++        or type(value["wait_status"]) is not int
++        or not 0 <= value["wait_status"] <= _BRAIN_COMPOSED_MAX_WAIT_STATUS
++        or type(value["reason"]) is not str
++        or value["reason"] not in ({"EXITED", "CANCELLED"} if scenario == "S09" else {"EXITED"})
++    ):
++        return True
++    try:
++        ended = os.waitstatus_to_exitcode(value["wait_status"])
++    except ValueError:
++        return True
++    if runner["result_type"] == "AdmissionRefusal":
++        return scenario != "S12" or ended != 0
++    exit_code, number = runner["exit_code"], runner["signal"]
++    if type(exit_code) is int and number is None:
++        expected = exit_code
++    elif exit_code is None and type(number) is int:
++        expected = -number
++    else:
++        return True
++    return ended != expected
++
++
++def _brain_composed_surface_read_refused(
++    value: object, surface: str, case: Mapping[str, Any], root_pid: int
++) -> bool:
++    """Bind one real-read observation to an existing native process witness."""
++    if type(value) is not dict or set(value) != {
++        "reader_pid",
++        "reader_uid",
++        "source_pid",
++        "started_mono_ns",
++        "finished_mono_ns",
++        "sha256",
++        "bytes",
++        "hits",
++    }:
++        return True
++    if (
++        any(
++            type(value[name]) is not int or value[name] <= 0
++            for name in ("reader_pid", "source_pid", "started_mono_ns", "finished_mono_ns", "bytes")
++        )
++        or type(value["reader_uid"]) is not int
++        or value["reader_uid"] < 0
++        or type(value["hits"]) is not int
++        or value["hits"] < 0
++        or value["bytes"] > _BRAIN_COMPOSED_SURFACE_CAP
++        or value["finished_mono_ns"] < value["started_mono_ns"]
++        or type(value["sha256"]) is not str
++        or re.fullmatch(r"[0-9a-f]{64}", value["sha256"]) is None
++    ):
++        return True
++    if surface in {"argv", "env", "stdin", "cwd"}:
++        return (value["reader_pid"], value["reader_uid"], value["source_pid"]) != (
++            case["observation"]["pid"],
++            1101,
++            case["observation"]["pid"],
++        )
++    if surface == "results":
++        runner_pid = case["workers"][1]["pid"]
++        return (value["reader_pid"], value["reader_uid"], value["source_pid"]) != (
++            runner_pid,
++            1131,
++            runner_pid,
++        )
++    return (
++        value["reader_pid"] != root_pid
++        or value["reader_uid"] != 0
++        or value["source_pid"]
++        not in {
++            root_pid,
++            case["security"]["proc_probe"]["attacker"]["pid"],
++            *(child["pid"] for child in case["workers"]),
++        }
++    )
++
++
++def _brain_composed_poison_refused(  # noqa: PLR0911 -- Finite external search/read/aggregate relations.
++    value: object, case: Mapping[str, Any], root_pid: int
++) -> bool:
++    """External scalar receipt of searches over actual fixture surfaces, never secret data."""
++    if type(value) is not dict or set(value) != {
++        "names",
++        "canary_sha256",
++        "surface_sha256",
++        "surface_bytes",
++        "canary_hits",
++        "scan_started_mono_ns",
++        "scan_finished_mono_ns",
++        "surface_reads",
++    }:
++        return True
++    if (
++        value["names"] != list(_BRAIN_COMPOSED_POISON_NAMES)
++        or value["canary_sha256"]
++        != {
++            name: hashlib.sha256(f"P7_B6_PUBLIC_CANARY_{index:03d}".encode("ascii")).hexdigest()
++            for index, name in enumerate(_BRAIN_COMPOSED_POISON_NAMES)
++        }
++        or any(
++            type(value[name]) is not int or value[name] <= 0
++            for name in ("scan_started_mono_ns", "scan_finished_mono_ns")
++        )
++        or value["scan_finished_mono_ns"] < value["scan_started_mono_ns"]
++    ):
++        return True
++    for surface_field in ("surface_sha256", "surface_bytes", "canary_hits", "surface_reads"):
++        if type(value[surface_field]) is not dict or set(value[surface_field]) != set(
++            _BRAIN_COMPOSED_LEAK_SURFACES
++        ):
++            return True
++    observed = []
++    for surface in _BRAIN_COMPOSED_LEAK_SURFACES:
++        reads = value["surface_reads"][surface]
++        if type(reads) is not list or not 0 < len(reads) <= _BRAIN_COMPOSED_SURFACE_READ_CAP:
++            return True
++        if any(_brain_composed_surface_read_refused(row, surface, case, root_pid) for row in reads):
++            return True
++        if surface == "stdin" and (
++            len(reads) != 1 or reads[0]["sha256"] != case["observation"]["stdin_sha256"]
++        ):
++            return True
++        if (
++            value["surface_sha256"][surface]
++            != hashlib.sha256(_role_canonical({"reads": reads})).hexdigest()
++            or type(value["surface_bytes"][surface]) is not int
++            or value["surface_bytes"][surface] != sum(row["bytes"] for row in reads)
++            or value["surface_bytes"][surface] > _BRAIN_COMPOSED_SURFACE_CAP
++            or type(value["canary_hits"][surface]) is not int
++            or value["canary_hits"][surface] != sum(row["hits"] for row in reads)
++            or value["canary_hits"][surface] != 0
++        ):
++            return True
++        observed.extend(reads)
++    return bool(
++        value["scan_started_mono_ns"] != min(row["started_mono_ns"] for row in observed)
++        or value["scan_finished_mono_ns"] != max(row["finished_mono_ns"] for row in observed)
++    )
++
++
++def _brain_composed_target_checks_refused(
++    checks: object, probe: Mapping[str, Any], case: Mapping[str, Any], root_pid: int
++) -> bool:
++    """Require the two real parent/birth/pidfd metadata reads bracketing the opens."""
++    if type(checks) is not list or len(checks) != _BRAIN_COMPOSED_PROC_ATTEMPT_COUNT:
++        return True
++    runner = case["workers"][1]
++    for row in checks:
++        if type(row) is not dict or set(row) != {
++            "reader_pid",
++            "reader_uid",
++            "target_pid",
++            "parent_pid",
++            "start_ticks",
++            "pidfd_ready",
++            "started_mono_ns",
++            "finished_mono_ns",
++        }:
++            return True
++        if (
++            any(
++                type(row[name]) is not int or row[name] <= 0
++                for name in (
++                    "reader_pid",
++                    "target_pid",
++                    "parent_pid",
++                    "start_ticks",
++                    "started_mono_ns",
++                    "finished_mono_ns",
++                )
++            )
++            or type(row["reader_uid"]) is not int
++            or row["reader_uid"] != 0
++            or row["reader_pid"] != root_pid
++            or row["parent_pid"] != root_pid
++            or row["target_pid"] != runner["pid"]
++            or row["start_ticks"] != runner["start_ticks"]
++            or row["pidfd_ready"] is not False
++        ):
++            return True
++    return not (
++        probe["target_guarded_mono_ns"]
++        <= checks[0]["started_mono_ns"]
++        <= checks[0]["finished_mono_ns"]
++        <= probe["started_mono_ns"]
++        <= probe["finished_mono_ns"]
++        <= checks[1]["started_mono_ns"]
++        <= checks[1]["finished_mono_ns"]
++    )
++
++
++def _brain_composed_proc_refused(  # noqa: PLR0911 -- Each external proc/identity/denial relation fails closed.
++    value: object, case: Mapping[str, Any], root_pid: int
++) -> bool:
++    """Require open-time EACCES while the original guarded same-UID runner is alive."""
++    if type(value) is not dict or set(value) != {
++        "attacker",
++        "target_pid",
++        "target_start_ticks",
++        "target_guarded_mono_ns",
++        "target_alive_before",
++        "target_alive_after",
++        "started_mono_ns",
++        "finished_mono_ns",
++        "attempts",
++        "target_checks",
++    }:
++        return True
++    runner = case["workers"][1]
++    if (
++        _brain_composed_worker_refused(value["attacker"], "proc-attacker", 1131)
++        or value["target_pid"] != runner["pid"]
++        or type(value["target_pid"]) is not int
++        or value["target_start_ticks"] != runner["start_ticks"]
++        or type(value["target_start_ticks"]) is not int
++        or value["target_alive_before"] is not True
++        or value["target_alive_after"] is not True
++        or any(
++            type(value[name]) is not int or value[name] <= 0
++            for name in ("target_guarded_mono_ns", "started_mono_ns", "finished_mono_ns")
++        )
++        or not value["target_guarded_mono_ns"]
++        <= value["started_mono_ns"]
++        <= value["finished_mono_ns"]
++    ):
++        return True
++    if _brain_composed_target_checks_refused(value["target_checks"], value, case, root_pid):
++        return True
++    attacker = value["attacker"]
++    if attacker["pid"] in {
++        case["observation"]["pid"],
++        *(child["pid"] for child in case["workers"]),
++    }:
++        return True
++    attempts = value["attempts"]
++    if type(attempts) is not list or len(attempts) != _BRAIN_COMPOSED_PROC_ATTEMPT_COUNT:
++        return True
++    for attempt, name in zip(attempts, ("environ", "mem"), strict=True):
++        if type(attempt) is not dict or set(attempt) != {
++            "name",
++            "opened",
++            "errno",
++            "bytes_read",
++            "started_mono_ns",
++            "finished_mono_ns",
++        }:
++            return True
++        if (
++            attempt["name"] != name
++            or attempt["opened"] is not False
++            or type(attempt["errno"]) is not int
++            or attempt["errno"] != errno.EACCES
++            or type(attempt["bytes_read"]) is not int
++            or attempt["bytes_read"] != 0
++            or any(
++                type(attempt[stamp]) is not int for stamp in ("started_mono_ns", "finished_mono_ns")
++            )
++            or not value["started_mono_ns"]
++            <= attempt["started_mono_ns"]
++            <= attempt["finished_mono_ns"]
++            <= value["finished_mono_ns"]
++        ):
++            return True
++    return False
++
++
++def _brain_composed_security_refused(case: Mapping[str, Any], root_pid: int) -> bool:
++    security = case["security"]
++    return (
++        type(security) is not dict
++        or set(security) != {"poisoned_parent", "proc_probe"}
++        or _brain_composed_proc_refused(security["proc_probe"], case, root_pid)
++        or _brain_composed_poison_refused(security["poisoned_parent"], case, root_pid)
++    )
++
++
+ def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912 -- Fail closed on each finite external receipt relation.
+     result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
+ ) -> list[str]:
+-    """Two original fake-corpus cases only; never whole B6 or phase acceptance."""
++    """Eighteen original ordinary calls only; never whole B6 or phase acceptance."""
+     failure = ["the closed brain B6 fixture did not provide exact composed native evidence"]
+     report = result.get("root_control")
+     if (
+@@ -9981,19 +10471,24 @@
+         return failure
+     workers: set[tuple[int, int]] = set()
+     cli_pids: set[int] = set()
+-    for case, scenario in zip(cases, ("S01", "S09"), strict=True):
+-        if type(case) is not dict or set(case) != {"scenario", "runner", "observation", "workers"}:
++    last_read = 0
++    for case, scenario in zip(cases, _BRAIN_COMPOSED_SCENARIOS, strict=True):
++        if type(case) is not dict or set(case) != {
++            "scenario",
++            "runner",
++            "image_exit",
++            "security",
++            "observation",
++            "workers",
++        }:
+             return failure
+-        expected_result = (
+-            {"outcome": "OK", "reason": None, "detail_code": None}
+-            if scenario == "S01"
+-            else {
+-                "outcome": "ABSTAIN",
+-                "reason": "PROV.LOCKDOWN_VIOLATION",
+-                "detail_code": "init_tool:Bash",
+-            }
+-        )
+-        if case["scenario"] != scenario or case["runner"] != expected_result:
++        if case["scenario"] != scenario or _brain_composed_runner_refused(case["runner"], scenario):
++            return failure
++        reads = case["runner"]["clock"]
++        if reads["before_run_utc_ns"] < last_read:
++            return failure
++        last_read = reads["after_run_utc_ns"]
++        if _brain_composed_image_exit_refused(case["image_exit"], case["runner"], scenario):
+             return failure
+         if _brain_composed_observation_refused(case["observation"]):
+             return failure
+@@ -10005,8 +10500,14 @@
+             if _brain_composed_worker_refused(child, role, uid):
+                 return failure
+             workers.add((child["pid"], child["start_ticks"]))
++        if _brain_composed_security_refused(case, report["root_pid"]):
++            return failure
++        attacker = case["security"]["proc_probe"]["attacker"]
++        workers.add((attacker["pid"], attacker["start_ticks"]))
+     if (
+-        len(workers) != _BRAIN_COMPOSED_CASE_COUNT * _BRAIN_COMPOSED_WORKER_COUNT
++        len(workers)
++        != _BRAIN_COMPOSED_CASE_COUNT
++        * (_BRAIN_COMPOSED_WORKER_COUNT + _BRAIN_COMPOSED_SECURITY_WORKER_COUNT)
+         or len(cli_pids) != _BRAIN_COMPOSED_CASE_COUNT
+         or cli_pids & {row[0] for row in workers}
+     ):
+@@ -10015,7 +10516,7 @@
+     if not _trade_portal_control_module().valid_data_window(window):
+         return failure
+     expected = {
+-        "format": "linux-gate.root-control.brain-b6-composed.v1",
++        "format": "linux-gate.root-control.brain-b6-composed.v2",
+         "case": BRAIN_COMPOSED_NATIVE_CASE,
+         "root_uid": [0, 0, 0],
+         "root_gid": [0, 0, 0],
+@@ -10026,7 +10527,7 @@
+         "source_sha256": inputs["source_sha256"],
+         "source_files": inputs["source_files"],
+         "source_before_after_held": True,
+-        "scenarios": ["S01", "S09"],
++        "scenarios": list(_BRAIN_COMPOSED_SCENARIOS),
+         "cases": cases,
+         "data_window": window,
+         "fake_cli_only": True,
+@@ -10265,7 +10766,7 @@
+                 if job.root_control == "core-trade"
+                 else "NATIVE_INSTALLER_COMPONENT_ONLY"
+                 if job.root_control == "cli-installed"
+-                else "NATIVE_BRAIN_B6_COMPOSED_TWO_CASES_ONLY"
++                else "NATIVE_BRAIN_B6_COMPOSED_REGULAR_CALLS_SECURITY_ONLY"
+                 if job.root_control == BRAIN_COMPOSED_NATIVE_CASE
+                 else "NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY"
+                 if job.root_control == BRAIN_CLI_APPROVED_NATIVE_CASE
+diff --git a/scripts/linux_si9_root_control.py b/scripts/linux_si9_root_control.py
+index fca6463f714a6867fe6d86cd0cf86cb7adb837a7..372f165be8b0694188752055ac4a5c2be1b6cb38 100644
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -5083,11 +5083,32 @@
+ 
+ 
+ B6_CASE = "brain-b6-composed"
+-B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v1"
++B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v2"
++
++B6_SCENARIOS = (
++    "S01",
++    "S02",
++    "S03",
++    "S04",
++    "S05",
++    "S06",
++    "S07",
++    "S08",
++    "S09",
++    "S10",
++    "S12",
++    "S13",
++    "S14",
++    "S15",
++    "S17",
++    "S23",
++    "S24",
++    "S26",
++)
+ B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
+ B6_UIDS = frozenset({1000, 1101, 1120, 1131})
+ B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
+-B6_FIXTURE_SHA256 = "a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2"
++B6_FIXTURE_SHA256 = "ee4b4f992547a11e36957606633aa1301f05efba4cbc135fca985c19cdc2a7df"
+ B6_WHEELS = {
+     "annotated_types-0.8.0-py3-none-any.whl": (
+         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+@@ -5146,23 +5167,41 @@
+     root.mkdir(mode=0o755)
+     root.chmod(0o755)
+     tests = {
++        B6_FIXTURE,
++        "deploy/router/brain_account_homes.py",
++        "deploy/router/brain_root_policy.py",
++        "deploy/router/brain_spawn_helper.py",
+         "tests/__init__.py",
++        "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
++        "tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json",
++        "tests/fixtures/brain/claude_cli/s03-empty-stdout.json",
++        "tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json",
++        "tests/fixtures/brain/claude_cli/s05-nonzero-exit-with-answer.json",
++        "tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json",
++        "tests/fixtures/brain/claude_cli/s07-truncated-stream.json",
++        "tests/fixtures/brain/claude_cli/s08-two-results.json",
++        "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
++        "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
++        "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
++        "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
++        "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
++        "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
++        "tests/fixtures/brain/claude_cli/s17-overloaded.json",
++        "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
++        "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
++        "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
++        "tests/support/__init__.py",
++        "tests/support/journal_wait.py",
+         "tests/unit/__init__.py",
+         "tests/unit/brain/__init__.py",
+-        "tests/support/__init__.py",
+-        "tests/support/journal_wait.py",
+-        B6_FIXTURE,
+         "tests/unit/brain/cli_fixtures.py",
++        "tests/unit/brain/fakecli/__init__.py",
++        "tests/unit/brain/fakecli/behaviours.json",
++        "tests/unit/brain/fakecli/fake_cli.py",
+         "tests/unit/brain/owned_fault_fixture.py",
+         "tests/unit/brain/test_wire.py",
+-        "tests/unit/brain/fakecli/__init__.py",
+-        "tests/unit/brain/fakecli/fake_cli.py",
+-        "tests/unit/brain/fakecli/behaviours.json",
+-        "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+-        "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+-        "deploy/router/brain_spawn_helper.py",
+-        "deploy/router/brain_root_policy.py",
+-        "deploy/router/brain_account_homes.py",
++        "tests/unit/deploy/brain_call_scenarios.py",
++        "tests/unit/deploy/brain_security_controls.py",
+     }
+     require(tests <= source.keys())
+     selected = {
+@@ -5202,7 +5241,7 @@
+ 
+ 
+ def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One finite original Root namespace/worker/cleanup lifetime.
+-    """First S01/S09 lower-chain fixture only; no provider/SF1/account acceptance."""
++    """Eighteen ordinary calls with public security controls; no whole-B6 or account acceptance."""
+     work, base, timer = _release_entry()
+     directory = payload = -1
+     parents: dict[str, int] = {}
+@@ -5297,7 +5336,7 @@
+         ]
+         module = importlib.import_module("tests.unit.deploy.test_brain_spawn_helper")
+         fixture = module._root_fixture(composed=True)  # noqa: SLF001 -- Reuse the original protected IMAGE fixture.
+-        for scenario in ("S01", "S09"):
++        for scenario in B6_SCENARIOS:
+             _role_active(timer)
+             cases.append(module.native_composed_case(fixture, scenario))
+             _role_uid_preabsence(frozenset({1101, 1120, 1131}))
+@@ -5374,7 +5413,7 @@
+         "source_sha256": document["source_sha256"],
+         "source_files": len(source),
+         "source_before_after_held": True,
+-        "scenarios": ["S01", "S09"],
++        "scenarios": list(B6_SCENARIOS),
+         "cases": cases,
+         "cleanup": "COMPLETE",
+         "removed_prefixes": removed,
+diff --git a/tests/unit/deploy/test_brain_spawn_helper.py b/tests/unit/deploy/test_brain_spawn_helper.py
+index df1e05dca951e6e7283a1b0042591a773f87fd4d..e815bce1298a3842aa2e722fabda11803fe9c545 100644
+--- a/tests/unit/deploy/test_brain_spawn_helper.py
++++ b/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -27,7 +27,7 @@
+ import subprocess
+ import sys
+ import tempfile
+-from dataclasses import dataclass, replace
++from dataclasses import dataclass, field, replace
+ from pathlib import Path
+ from typing import TYPE_CHECKING, Any
+ 
+@@ -39,19 +39,27 @@
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator
+ 
++    from tests.unit.brain.cli_fixtures import Fixture
++
+ 
+ import asyncio
+ from typing import TYPE_CHECKING
+ 
+ from deploy.router import brain_root_policy as image_policy
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+-from tests.unit.brain.cli_fixtures import load
+-from tests.unit.brain.fakecli import fixture_path, read_observation, write_fake
++from tests.unit.brain.fakecli import read_observation, write_fake
+ from tests.unit.brain.test_wire import call_request
++from tests.unit.deploy import brain_security_controls as security
++from tests.unit.deploy.brain_call_scenarios import (
++    REGULAR_CALL_SCENARIOS,
++    assert_regular_result,
++    regular_fixture,
++    regular_result_summary,
++)
+ 
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_specs import CLAUDE_SPEC, render_argv, render_env
+-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
++from trader_domain.brain_wire import BrainCallRequest, BrainCallResult
+ from trader_harness.supervisor.attest_client import (
+     AttestCallClient,
+     CallContext,
+@@ -2575,7 +2583,7 @@
+ # B6 composed lower-chain fixture: consumed ONLY by the existing owned role.
+ @dataclass(frozen=True, slots=True)
+ class CorpusCase:
+-    """Exact first two call cells; no arbitrary execution or mutable request knobs."""
++    """One declared ordinary call; no arbitrary execution or mutable request knobs."""
+ 
+     scenario: str
+     request: BrainCallRequest
+@@ -2586,6 +2594,10 @@
+     rendered: RenderedPrompt
+     observation: Path
+     tree: Path
++    expected: Fixture
++    public_canaries: dict[str, str] = field(default_factory=dict)
++    probe_target: tuple[int, int] | None = None
++    log_fd: int | None = None
+ 
+ 
+ def prepare_case(
+@@ -2596,6 +2608,7 @@
+     observation: Path,
+     *,
+     charter: bytes,
++    public_canaries: dict[str, str] | None = None,
+ ) -> CorpusCase:
+     """Root stages only the original fake in its ALREADY owned fixed test namespace.
+ 
+@@ -2604,7 +2617,8 @@
+     manufactured here. Its source archive must contain the original driver/corpus.
+     """
+     assert os.getresuid() == (0, 0, 0)
+-    assert scenario in {"S01", "S09"}
++    assert scenario in REGULAR_CALL_SCENARIOS
++    expected = regular_fixture(scenario)
+     account = request.account_id
+     expected_home = Path("/home/ai/claude/accounts") / account / "home"
+     assert home == expected_home
+@@ -2618,7 +2632,13 @@
+     tree = Path("/data/bin/claude_cli") / base.version
+     binary_dir = tree / "bin"
+     assert binary_dir.is_dir()
+-    launcher = write_fake(binary_dir, ProviderId.CLAUDE_CLI, scenario, observe=observation)
++    launcher = write_fake(
++        binary_dir,
++        ProviderId.CLAUDE_CLI,
++        scenario,
++        observe=observation,
++        public_canaries=public_canaries,
++    )
+     # The genuine immutable-tree algorithm measures the fixture's actual bytes;
+     # this pin is local test DATA and never enters the vendor approval table.
+     launcher.chmod(0o555)
+@@ -2662,7 +2682,19 @@
+     )
+     # Reuse the actual external-wire validator before workers are started.
+     _request(call, rendered, binding)
+-    return CorpusCase(scenario, request, context, call, table, binding, rendered, observation, tree)
++    return CorpusCase(
++        scenario,
++        request,
++        context,
++        call,
++        table,
++        binding,
++        rendered,
++        observation,
++        tree,
++        expected,
++        {} if public_canaries is None else dict(public_canaries),
++    )
+ 
+ 
+ class FixtureAccounts:
+@@ -2749,7 +2781,9 @@
+         helper.close_identity()
+ 
+ 
+-async def runner_worker(case: CorpusCase) -> BrainCallResult | AdmissionRefusal:
++async def runner_worker(
++    case: CorpusCase, *, clock_reads: dict[str, int], ready: tuple[int, int, int] | None = None
++) -> BrainCallResult | AdmissionRefusal:
+     """Original UID1131 BrainRunner with its real one-use authenticated client."""
+     assert os.getresuid() == (1131, 1131, 1131)
+     spec = replace(CLAUDE_SPEC, tree_sha256=case.call.profile.tree_sha256)
+@@ -2766,20 +2800,17 @@
+         clock,
+         _WorkPort(client),
+     )
++    if ready is not None:
++        report, proceed, guarded_ns = ready
++        packet = b"R" + guarded_ns.to_bytes(8, "big")
++        assert os.write(report, packet) == len(packet)
++        assert await _b6_read_one(proceed) == b"G"
++        os.close(proceed)
++    clock_reads["deadline_utc_ns"] = case.request.deadline_utc_ns
++    clock_reads["before_run_utc_ns"] = clock.now_utc_ns()
+     result = await runner.run(case.request, run_dir=Path("/run/brain/composed-b6"))
+-    expected = load(fixture_path(ProviderId.CLAUDE_CLI, case.scenario))
+-    assert isinstance(result, BrainCallResult)
+-    if case.scenario == "S01":
+-        assert result.outcome is CallOutcome.OK
+-        assert result.output_json == expected.expect_output_json
+-        assert result.exit_code == expected.exit_code == 0
+-        assert result.reason is None
+-        assert result.lockdown_ok
+-    else:
+-        assert result.outcome is CallOutcome.ABSTAIN
+-        assert result.reason is BrainReason.LOCKDOWN_VIOLATION
+-        assert result.output_json is None
+-        assert not result.lockdown_ok
++    clock_reads["after_run_utc_ns"] = clock.now_utc_ns()
++    assert_regular_result(case.expected, result, clock_reads)
+     assert not runner._in_flight
+     return result
+ 
+@@ -2861,6 +2892,11 @@
+     assert isinstance(result, helper.Exit)
+     assert result.cleanup == "COMPLETE"
+     assert result.protocol_version == 1
++    expected = case.expected
++    assert result.reason in ({"EXITED", "CANCELLED"} if case.scenario == "S09" else {"EXITED"})
++    if case.scenario != "S09":
++        ended = os.waitstatus_to_exitcode(result.wait_status)
++        assert ended == (expected.exit_code if expected.signal is None else -expected.signal)
+     assert not any(fixture.runs.iterdir())
+     seen = read_observation(case.observation)
+     assert seen["scenario"] == case.scenario
+@@ -2904,7 +2940,7 @@
+         loop.remove_reader(descriptor)
+ 
+ 
+-def _b6_worker(
++def _b6_worker(  # noqa: PLR0915 -- One original guarded-worker/ready/receipt lifetime.
+     role: str,
+     case: CorpusCase,
+     listener: socket.socket,
+@@ -2913,19 +2949,25 @@
+     finish: int,
+     parent: int,
+ ) -> None:
+-    """A fork owned by the existing Root courier; never a Root command entry."""
+-    assert role in {"attestd", "runner"}
++    """The original owned fork; the third role is a real same-UID OPEN adversary."""
++    assert role in {"attestd", "runner", "proc-attacker"}
+     custody = sys.modules["_governed_installed_role_control"]
+     retained = {0, 1, 2, report, proceed}
+     if role == "attestd":
+         retained.update((listener.fileno(), finish))
++    assert case.log_fd is not None
++    os.dup2(case.log_fd, 1)
++    os.dup2(case.log_fd, 2)
+     helper._close_except(retained)
+-    custody._b6_worker_drop(role, parent)
++    custody._b6_worker_drop("runner" if role == "proc-attacker" else role, parent)
+     guard_process()
++    guarded_ns = SystemClock().monotonic_ns()
+     assert _fd_set() == retained
+-    assert os.write(report, b"R") == 1
+-    assert os.read(proceed, 1) == b"G"
+-    os.close(proceed)
++    if role != "runner":
++        packet = b"R" + guarded_ns.to_bytes(8, "big")
++        assert os.write(report, packet) == len(packet)
++        assert os.read(proceed, 1) == b"G"
++        os.close(proceed)
+ 
+     async def serve() -> None:
+         ready, finished = asyncio.Event(), asyncio.Event()
+@@ -2944,26 +2986,42 @@
+             os.close(finish)
+ 
+     try:
+-        if role == "attestd":
+-            asyncio.run(serve())
+-            result: dict[str, object] = {"retired": True}
+-        else:
+-            value = asyncio.run(runner_worker(case))
+-            assert isinstance(value, BrainCallResult)
+-            result = {
+-                "outcome": value.outcome.value,
+-                "reason": None if value.reason is None else value.reason.value,
+-                "detail_code": value.detail_code,
+-            }
+-        encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
+-        assert os.write(report, encoded) == len(encoded)
++        with security.worker_debug():
++            if role == "attestd":
++                asyncio.run(serve())
++                result: dict[str, object] = {"retired": True}
++            elif role == "proc-attacker":
++                assert os.getresuid() == (1131, 1131, 1131)
++                assert case.probe_target is not None
++                result = security.proc_open_attempts(case.probe_target[0])
++            else:
++                clock_reads: dict[str, int] = {}
++                value = asyncio.run(
++                    runner_worker(
++                        case, ready=(report, proceed, guarded_ns), clock_reads=clock_reads
++                    )
++                )
++                # Scan the complete actual return before projecting the receipt summary.
++                # AdmissionRefusal's actual dataclass has only reason/detail_code.
++                actual_result = (
++                    value.model_dump(mode="json")
++                    if isinstance(value, BrainCallResult)
++                    else {"reason": value.reason.value, "detail_code": value.detail_code}
++                )
++                result_scan = security.serialize_result_read(actual_result, case.public_canaries)
++                result = regular_result_summary(value, clock_reads)
++                result["result_scan"] = result_scan
++            encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
++            assert os.write(report, encoded) == len(encoded)
+     finally:
++        sys.stdout.flush()
++        sys.stderr.flush()
+         os.close(report)
+ 
+ 
+ def _b6_start_worker(
+-    role: str, case: CorpusCase, listener: socket.socket, finish: int
+-) -> tuple[int, int, int, int, dict[str, object]]:
++    role: str, case: CorpusCase, listener: socket.socket, finish: int, *, release: bool = True
++) -> tuple[int, int, int, int, dict[str, object], int]:
+     custody = sys.modules["_governed_installed_role_control"]
+     reader = writer = go_read = go_write = pidfd = -1
+     parent = os.getpid()
+@@ -2986,11 +3044,17 @@
+         ready = select.select([reader, pidfd, 3], [], [], None)[0]
+         custody._role_active(3)
+         assert reader in ready
+-        assert os.read(reader, 1) == b"R"
+-        witness = custody._release_native_child(pid, pidfd, "brain-" + role)
++        packet = os.read(reader, 9)
++        assert len(packet) == 9
++        assert packet[:1] == b"R"
++        guarded_ns = int.from_bytes(packet[1:], "big")
++        witness = custody._release_native_child(
++            pid, pidfd, "brain-runner" if role == "proc-attacker" else "brain-" + role
++        )
+         witness["role"] = role
+-        assert os.write(go_write, b"G") == 1
+-        result = pid, pidfd, reader, go_write, witness
++        if release:
++            assert os.write(go_write, b"G") == 1
++        result = pid, pidfd, reader, go_write, witness, guarded_ns
+         reader = pidfd = go_write = -1
+         return result
+     finally:
+@@ -3003,10 +3067,12 @@
+             raise
+ 
+ 
+-def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:  # noqa: PLR0915 -- One original Root-owned pipe/worker/receipt lifetime.
++def _native_composed_security_case(  # noqa: PLR0915 -- One original Root-owned process/probe/receipt lifetime.
++    fixture: _Fixture, scenario: str, public_canaries: dict[str, str]
++) -> dict[str, object]:
+     """Two actual workers inside the ORIGINAL courier's already owned fixed prefixes."""
+     custody = sys.modules["_governed_installed_role_control"]
+-    assert scenario in {"S01", "S09"}
++    assert scenario in REGULAR_CALL_SCENARIOS
+     request = call_request(
+         deadline_utc_ns=fixture.clock.now_utc_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+     )
+@@ -3031,15 +3097,25 @@
+         home,
+         observe,
+         charter=b"Synthetic B6 non-attested fixture charter",
+-    )
++        public_canaries=public_canaries,
++    )
++    log_root = fixture.root / "logs"
++    log_root.mkdir(mode=0o700, exist_ok=True)
++    log_fds: dict[str, int] = {}
+     finish_read = finish_write = -1
+-    children: list[tuple[int, int, int, int, dict[str, object]]] = []
++    children: list[tuple[int, int, int, int, dict[str, object], int]] = []
+     helper_listener: socket.socket | None = None
+     attest_listener: socket.socket | None = None
+     try:
+         finish_read, finish_write = os.pipe2(os.O_CLOEXEC)
+         helper_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+         attest_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++        for role in ("root", "attestd", "runner", "proc-attacker"):
++            log_fds[role] = os.open(
++                log_root / f"{scenario}-{role}.log",
++                os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC,
++                0o600,
++            )
+         helper_listener.bind(str(HELPER_SOCKET))
+         os.chown(HELPER_SOCKET, 0, 1120)
+         HELPER_SOCKET.chmod(0o660)
+@@ -3050,7 +3126,9 @@
+         LISTEN_PATH.chmod(0o660)
+         attest_listener.listen(16)
+         attest_identity = LISTEN_PATH.lstat()
+-        attester = _b6_start_worker("attestd", case, attest_listener, finish_read)
++        attester = _b6_start_worker(
++            "attestd", replace(case, log_fd=log_fds["attestd"]), attest_listener, finish_read
++        )
+         children.append(attester)
+         closing, finish_read = finish_read, -1
+         os.close(closing)
+@@ -3058,15 +3136,50 @@
+         custody._role_active(3)
+         assert attester[2] in ready
+         assert os.read(attester[2], 1) == b"L"
+-        runner = _b6_start_worker("runner", case, attest_listener, -1)
++        runner = _b6_start_worker(
++            "runner", replace(case, log_fd=log_fds["runner"]), attest_listener, -1, release=False
++        )
+         children.append(runner)
++        target_before = _b6_target_check(runner)
++        runner_birth = runner[4]["start_ticks"]
++        assert type(runner_birth) is int
++        attacker = _b6_start_worker(
++            "proc-attacker",
++            replace(
++                case,
++                probe_target=(runner[0], runner_birth),
++                log_fd=log_fds["proc-attacker"],
++            ),
++            attest_listener,
++            -1,
++        )
++        children.append(attacker)
++        assert custody._wait(attacker[0], 3) == 0
++        attacker[4]["wait_status"] = 0
++        proc_probe = json.loads(os.read(attacker[2], 4096))
++        target_after = _b6_target_check(runner)
++        proc_probe.update(
++            {
++                "attacker": attacker[4],
++                "target_pid": runner[0],
++                "target_start_ticks": runner[4]["start_ticks"],
++                "target_guarded_mono_ns": runner[5],
++                "target_alive_before": True,
++                "target_alive_after": True,
++                "target_checks": [target_before, target_after],
++            }
++        )
++        print("B6_PROC_OPEN " + json.dumps(proc_probe, sort_keys=True), flush=True)  # noqa: T201 -- Bounded public kernel refusal metadata only.
++        security.require_proc_denial(proc_probe)
++        assert os.write(runner[3], b"G") == 1
+         ready = select.select([helper_listener.fileno(), runner[1], attester[1], 3], [], [], None)[
+             0
+         ]
+         custody._role_active(3)
+         assert helper_listener.fileno() in ready
+         connection, _ = helper_listener.accept()
+-        helper_connection(case, connection, fixture=fixture)
++        with security.root_debug(log_fds["root"]):
++            image_exit = helper_connection(case, connection, fixture=fixture)
+         assert custody._wait(runner[0], 3) == 0
+         runner[4]["wait_status"] = 0
+         assert os.write(finish_write, b"F") == 1
+@@ -3076,7 +3189,8 @@
+             current = path.lstat()
+             assert (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino)
+             path.unlink()
+-        runner_data = json.loads(os.read(runner[2], 4096))
++        runner_data = json.loads(os.read(runner[2], 8192))
++        result_read = runner_data.pop("result_scan")
+         assert json.loads(os.read(attester[2], 4096)) == {"retired": True}
+         seen = read_observation(observe)
+         observation = {
+@@ -3092,11 +3206,37 @@
+                 "stdin_sha256",
+             )
+         }
++        driver_reads = seen["public_surface_reads"]
++        assert isinstance(driver_reads, dict)
++        reads: dict[str, list[dict[str, object]]] = {}
++        for surface in ("argv", "env", "stdin", "cwd"):
++            row = driver_reads[surface]
++            assert isinstance(row, dict)
++            reads[surface] = [row]
++        reads["results"] = [result_read]
++        reads["logs"] = [
++            security.read_owned_log(log_fds[role], pid, public_canaries)
++            for role, pid in (
++                ("root", os.getpid()),
++                ("attestd", attester[0]),
++                ("runner", runner[0]),
++                ("proc-attacker", attacker[0]),
++            )
++        ]
++        poisoned_parent = security.summarize_reads(public_canaries, reads)
+         return {
+             "scenario": scenario,
+             "runner": runner_data,
++            "image_exit": {
++                "reason": image_exit.reason,
++                "wait_status": image_exit.wait_status,
++                "peak_rss_bytes": image_exit.peak_rss_bytes,
++                "cleanup": image_exit.cleanup,
++                "protocol_version": image_exit.protocol_version,
++            },
+             "observation": observation,
+             "workers": [attester[4], runner[4]],
++            "security": {"poisoned_parent": poisoned_parent, "proc_probe": proc_probe},
+         }
+     finally:
+         # The ORIGINAL Root owner retires every descendant before any prefix is removed.
+@@ -3111,7 +3251,12 @@
+                     failures.append(failure)
+         try:
+             custody._role_close(
+-                (finish_read, finish_write, *(fd for child in children for fd in child[1:4]))
++                (
++                    finish_read,
++                    finish_write,
++                    *log_fds.values(),
++                    *(fd for child in children for fd in child[1:4]),
++                )
+             )
+         except BaseException as failure:  # noqa: BLE001 -- FD retirement must run independently of socket failures.
+             failures.append(failure)
+@@ -3119,6 +3264,40 @@
+             if primary is not None:
+                 raise primary from BaseExceptionGroup("B6 case descriptor retirement", failures)
+             raise BaseExceptionGroup("B6 case descriptor retirement", failures)
++
++
++def _b6_target_check(
++    runner: tuple[int, int, int, int, dict[str, object], int],
++) -> dict[str, object]:
++    """Fresh held-pidfd AND native birth/parent read, never a donated alive bit."""
++    custody = sys.modules["_governed_installed_role_control"]
++    clock = SystemClock()
++    started = clock.monotonic_ns()
++    assert not select.select([runner[1]], [], [], 0)[0]
++    proc = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        parent, birth = custody._RoleChildren._record(proc, runner[0])
++    finally:
++        os.close(proc)
++    assert parent == os.getpid()
++    assert birth == runner[4]["start_ticks"]
++    assert not select.select([runner[1]], [], [], 0)[0]
++    return {
++        "reader_pid": os.getpid(),
++        "reader_uid": os.geteuid(),
++        "target_pid": runner[0],
++        "parent_pid": parent,
++        "start_ticks": birth,
++        "pidfd_ready": False,
++        "started_mono_ns": started,
++        "finished_mono_ns": clock.monotonic_ns(),
++    }
++
++
++def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
++    """The same finite original case with an explicitly public poisoned parent."""
++    with security.public_poisoned_parent() as canaries:
++        return _native_composed_security_case(fixture, scenario, canaries)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tests/unit/brain/fakecli/__init__.py b/tests/unit/brain/fakecli/__init__.py
+index e0bf3e6a0be95b6eba626ffdb5f27c4416d68b65..3765598c7ec80aa837d361cde952b742027c3073 100644
+--- a/tests/unit/brain/fakecli/__init__.py
++++ b/tests/unit/brain/fakecli/__init__.py
+@@ -25,6 +25,7 @@
+ """
+ 
+ import json
++import re
+ import sys
+ from collections.abc import Mapping
+ from pathlib import Path
+@@ -32,7 +33,7 @@
+ 
+ from tests.unit.brain.cli_fixtures import FIXTURES, Fixture, load
+ from trader_domain.brain_catalog import ProviderId
+-from trader_domain.brain_specs import BASE_ENV, SPECS
++from trader_domain.brain_specs import BASE_ENV, SPECS, env_name_forbidden
+ 
+ FAKECLI: Final = Path(__file__).resolve().parent
+ FAKE_CLI: Final = FAKECLI / "fake_cli.py"
+@@ -138,6 +139,7 @@
+     observe: Path | None = None,
+     *,
+     ready_fd: int | None = None,
++    public_canaries: Mapping[str, str] | None = None,
+ ) -> Path:
+     """Write the config and the launcher of one fake into ``tmp_path``; return the launcher.
+ 
+@@ -168,28 +170,43 @@
+         raise ValueError("the interpreter path cannot be named on a #! line")
+     stem = f"fake-{provider.value}-{scenario.lower()}"
+     config = tmp_path / f"{stem}{CONFIG_SUFFIX}"
+-    config.write_text(
+-        json.dumps(
+-            {
+-                "format": 1,
+-                "fixture": str(path),
+-                "observe": None if observe is None else str(observe),
+-                "behaviour": chosen,
+-                "env_allow": list(env_allow(provider)),
+-                "ready_fd": ready_fd,
+-            },
+-            sort_keys=True,
+-        ),
+-        encoding="utf-8",
+-    )
++    document: dict[str, object] = {
++        "format": 1,
++        "fixture": str(path),
++        "observe": None if observe is None else str(observe),
++        "behaviour": chosen,
++        "env_allow": list(env_allow(provider)),
++        "ready_fd": ready_fd,
++    }
++    if public_canaries is not None:
++        if provider is not ProviderId.CLAUDE_CLI or not chosen.get("read_stdin"):
++            raise ValueError("the bounded public-canary observer requires Claude stdin")
++        if not 0 < len(public_canaries) <= 64 or any(
++            not env_name_forbidden(name)
++            or re.fullmatch(r"P7_B6_PUBLIC_CANARY_[0-9]{3}", value) is None
++            for name, value in public_canaries.items()
++        ):
++            raise ValueError("only bounded declared public fixture canaries are allowed")
++        document["public_canaries"] = dict(public_canaries)
++    config.write_text(json.dumps(document, sort_keys=True), encoding="utf-8")
+     launcher = tmp_path / stem
++    clock_import = ""
++    clock_argument = ""
++    if public_canaries is not None:
++        source_root = FAKECLI.parents[3]
++        clock_import = (
++            f"sys.path[:0] = {[str(source_root / 'src'), str(source_root.parent / 'packages')]!r}\n"
++            "from trader_domain.clock import SystemClock\n"
++        )
++        clock_argument = ", init_globals={'public_observation_clock': SystemClock()}"
+     launcher.write_text(
+         f"{shebang}\n"
+         f'"""The fake {provider.value} {scenario}, written by tests.unit.brain.fakecli."""\n'
+         "import runpy\n"
+         "import sys\n"
+         f"sys.argv[1:1] = ['--config', {str(config)!r}]\n"
+-        f"runpy.run_path({str(FAKE_CLI)!r}, run_name='__main__')\n",
++        f"{clock_import}"
++        f"runpy.run_path({str(FAKE_CLI)!r}, run_name='__main__'{clock_argument})\n",
+         encoding="utf-8",
+     )
+     launcher.chmod(LAUNCHER_MODE)
+diff --git a/tests/unit/brain/fakecli/fake_cli.py b/tests/unit/brain/fakecli/fake_cli.py
+index f6b4ead4e02c5de058cb0556e93f6de1f351797a..b0c54235f54ef1af037138d07f05c895e748177e 100644
+--- a/tests/unit/brain/fakecli/fake_cli.py
++++ b/tests/unit/brain/fakecli/fake_cli.py
+@@ -30,18 +30,20 @@
+ it was empty, the open file descriptors (Linux ``/proc/self/fd``), the SHA-256 of standard input,
+ the pid, process group, session and the grandchild's pid and session.
+ 
+-Standard library only: the file runs with ``python -I`` and imports nothing of the project.
++The driver remains standard-library-only under ``python -I``. Only the optional public-canary
++launcher injects the original domain SystemClock; default replay imports no project module.
+ """
+ 
+ import hashlib
+ import json
+ import os
++import re
+ import signal
+ import sys
+ import threading
+ from dataclasses import dataclass
+ from pathlib import Path
+-from typing import Final
++from typing import Final, Protocol
+ 
+ FORMAT: Final = 1
+ UNSTOPPED_EXIT: Final = 125
+@@ -235,13 +237,42 @@
+     env_allow: frozenset[str]
+     observe: str | None
+     ready_fd: int | None
++    public_canaries: dict[str, str]
++
++
++def _declared_public_canaries(
++    config: dict[str, object], provider: object, behaviour: dict[str, object]
++) -> dict[str, str]:
++    public: dict[str, str] = {}
++    if "public_canaries" in config:
++        supplied = config["public_canaries"]
++        if (
++            not isinstance(supplied, dict)
++            or not 0 < len(supplied) <= 64
++            or provider != "claude_cli"
++            or not _flag(behaviour, "read_stdin")
++        ):
++            raise FakeConfigError("the bounded public-canary observer requires Claude stdin")
++        for name, value in supplied.items():
++            if (
++                not isinstance(name, str)
++                or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,127}", name) is None
++                or not isinstance(value, str)
++                or re.fullmatch(r"P7_B6_PUBLIC_CANARY_[0-9]{3}", value) is None
++            ):
++                raise FakeConfigError("invalid declared public fixture canary")
++            public[name] = value
++    return public
+ 
+ 
+ def _config(argv: list[str]) -> _Plan:
+     if len(argv) < 3 or argv[1] != "--config":
+         raise FakeConfigError("usage: fake_cli.py --config <config.json> [arguments ...]")
+     config = _json(argv[2])
+-    if set(config) != CONFIG_KEYS or config["format"] != FORMAT:
++    if (
++        set(config) not in (CONFIG_KEYS, CONFIG_KEYS | {"public_canaries"})
++        or config["format"] != FORMAT
++    ):
+         raise FakeConfigError("the config is not the one write_fake writes")
+     behaviour, env_allow = config["behaviour"], config["env_allow"]
+     observe, ready_fd = config["observe"], config["ready_fd"]
+@@ -260,12 +291,81 @@
+     given = fixture["input"]
+     if not isinstance(given, dict) or given.get("kind") not in PROCESS_KINDS:
+         raise FakeConfigError("only call, watch, status and version fixtures are processes")
+-    return _Plan(fixture, given, argv[3:], behaviour, frozenset(env_allow), observe, ready_fd)
+-
+-
+-def main(argv: list[str]) -> int:
++    public = _declared_public_canaries(config, fixture["provider"], behaviour)
++    return _Plan(
++        fixture, given, argv[3:], behaviour, frozenset(env_allow), observe, ready_fd, public
++    )
++
++
++def surface_read(
++    data: bytes, canaries: dict[str, str], started_ns: int, finished_ns: int
++) -> dict[str, object]:
++    """Content-free measurement of ONLY synthetic fixture surfaces, never a secret dump."""
++    return {
++        "reader_pid": os.getpid(),
++        "reader_uid": os.getuid(),
++        "source_pid": os.getpid(),
++        "started_mono_ns": started_ns,
++        "finished_mono_ns": finished_ns,
++        "sha256": hashlib.sha256(data).hexdigest(),
++        "bytes": len(data),
++        "hits": sum(data.count(value.encode("ascii")) for value in canaries.values()),
++    }
++
++
++class _ObservationClock(Protocol):
++    def monotonic_ns(self) -> int: ...
++
++
++def _public_surface_reads(
++    plan: _Plan, stdin: bytes, stdin_window: tuple[int, int], clock: _ObservationClock
++) -> dict[str, dict[str, object]]:
++    # The optional original launcher injects the original domain SystemClock.
++    # The driver does not add a second host-clock reader or trading deadline.
++    started = clock.monotonic_ns()
++    command = os.open("/proc/self/cmdline", os.O_RDONLY | os.O_CLOEXEC)
++    try:
++        argv = os.read(command, 256 * 1024 + 1)
++        if len(argv) > 256 * 1024 or os.read(command, 1):
++            raise FakeConfigError("public argv observation exceeds its bound")
++    finally:
++        os.close(command)
++    argv_end = clock.monotonic_ns()
++    env_start = clock.monotonic_ns()
++    names = set(os.environ)
++    if not names <= plan.env_allow | plan.public_canaries.keys():
++        # Do not inspect values under an undeclared name. A leaked unknown name
++        # is already a failed allow-list; no actual secret value may be read.
++        raise FakeConfigError("undeclared environment name in public-only observer")
++    environment = json.dumps(
++        {name: os.environ[name] for name in sorted(names)},
++        ensure_ascii=True,
++        sort_keys=True,
++        separators=(",", ":"),
++    ).encode("ascii")
++    env_end = clock.monotonic_ns()
++    cwd_start = clock.monotonic_ns()
++    cwd = Path.cwd()
++    directory = json.dumps(
++        {"cwd": str(cwd), "entries": sorted(path.name for path in cwd.iterdir())},
++        ensure_ascii=True,
++        sort_keys=True,
++        separators=(",", ":"),
++    ).encode("ascii")
++    cwd_end = clock.monotonic_ns()
++    return {
++        "argv": surface_read(argv, plan.public_canaries, started, argv_end),
++        "env": surface_read(environment, plan.public_canaries, env_start, env_end),
++        "stdin": surface_read(stdin, plan.public_canaries, *stdin_window),
++        "cwd": surface_read(directory, plan.public_canaries, cwd_start, cwd_end),
++    }
++
++
++def main(argv: list[str], *, clock: _ObservationClock | None = None) -> int:
+     """Replay the fixture named by the config; see the module docstring for the order."""
+     plan = _config(argv)
++    if plan.public_canaries and clock is None:
++        raise FakeConfigError("public observations require the original injected clock")
+     behaviour, given = plan.behaviour, plan.given
+     stdout_lines = _lines(given["stdout_lines"])
+     stderr_lines = _lines(given["stderr_lines"])
+@@ -275,14 +375,29 @@
+     if _flag(behaviour, "ignore_sigterm"):
+         signal.signal(signal.SIGTERM, signal.SIG_IGN)
+     stdin_sha256 = None
++    stdin_data = b""
++    stdin_window: tuple[int, int] | None = None
+     if _flag(behaviour, "read_stdin"):
+-        stdin_sha256 = hashlib.sha256(sys.stdin.buffer.read()).hexdigest()
++        if plan.public_canaries:
++            assert clock is not None
++            before = clock.monotonic_ns()
++            stdin_data = sys.stdin.buffer.read()
++            stdin_window = (before, clock.monotonic_ns())
++        else:
++            stdin_data = sys.stdin.buffer.read()
++        stdin_sha256 = hashlib.sha256(stdin_data).hexdigest()
+     grandchild = _grandchild() if _flag(behaviour, "grandchild_setsid") else None
+     if plan.observe is not None:
+-        _record(
+-            plan.observe,
+-            _observation(plan.fixture, plan.arguments, plan.env_allow, stdin_sha256, grandchild),
++        observation = _observation(
++            plan.fixture, plan.arguments, plan.env_allow, stdin_sha256, grandchild
+         )
++        if plan.public_canaries:
++            if stdin_window is None or clock is None:
++                raise FakeConfigError("public-only observer has no actual stdin read")
++            observation["public_surface_reads"] = _public_surface_reads(
++                plan, stdin_data, stdin_window, clock
++            )
++        _record(plan.observe, observation)
+     _flood(2, _count(behaviour, "stderr_flood_bytes"))
+     _write_all(1, "".join(f"{line}\n" for line in stdout_lines).encode("utf-8"))
+     _flood(1, _count(behaviour, "stdout_flood_bytes"))
+@@ -303,4 +418,4 @@
+ 
+ 
+ if __name__ == "__main__":
+-    sys.exit(main(sys.argv))
++    sys.exit(main(sys.argv, clock=globals().get("public_observation_clock")))
+diff --git a/tests/unit/brain/test_fakecli.py b/tests/unit/brain/test_fakecli.py
+index e5972f520250a16f471b6290534c77235b39d170..075b635f86a1ea0bb0ded28c182dff1cd61b015c 100644
+--- a/tests/unit/brain/test_fakecli.py
++++ b/tests/unit/brain/test_fakecli.py
+@@ -650,3 +650,36 @@
+     config.write_text(json.dumps(body), encoding="utf-8")
+     with pytest.raises(fake_cli.FakeConfigError, match="only call, watch"):
+         fake_cli.main(["fake_cli.py", "--config", str(config)])
++
++
++@ONLY_LINUX
++@pytest.mark.parametrize("leaked", [False, True], ids=["scrubbed", "public-env-leak"])
++def test_public_canary_observer_reads_actual_env_values_without_copying_them(
++    tmp_path: Path, leaked: bool
++) -> None:
++    """A real fake process proves the value scanner bites a controlled parent-env leak."""
++    places = _places(tmp_path)
++    token = "P7_B6_PUBLIC_CANARY_000"
++    launcher = write_fake(
++        tmp_path,
++        _CLAUDE,
++        "S01",
++        observe=places.observe,
++        public_canaries={"GH_TOKEN": token},
++    )
++    run = _run(
++        launcher,
++        _arguments(load(fixture_path(_CLAUDE, "S01"))),
++        _env(_CLAUDE, places, {"GH_TOKEN": token} if leaked else {}),
++        places.cwd,
++        stdin=PROMPT,
++    )
++    assert run.returncode == 0
++    seen = read_observation(places.observe)
++    scans = seen["public_surface_reads"]
++    assert isinstance(scans, dict)
++    assert scans["env"]["hits"] == int(leaked)
++    assert scans["stdin"]["sha256"] == hashlib.sha256(PROMPT).hexdigest()
++    assert all(scans[name]["hits"] == 0 for name in ("argv", "stdin", "cwd"))
++    assert all(scans[name]["reader_pid"] == seen["pid"] for name in scans)
++    assert token not in places.observe.read_text(encoding="utf-8")
+diff --git a/tests/unit/deploy/brain_security_controls.py b/tests/unit/deploy/brain_security_controls.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fbdd98a67c43a6e11d0414dc09f367235e4c4c8e
+--- /dev/null
++++ b/tests/unit/deploy/brain_security_controls.py
+@@ -0,0 +1,252 @@
++# ruff: noqa: INP001
++"""B6 fixture-only canary and native proc observers; no runtime authority or Root entry.
++
++Every environment value introduced here is a public synthetic token. Existing
++values are neither copied nor overwritten. Proc observers attempt OPEN only;
++any granted descriptor is closed without reading a single content byte.
++"""
++
++from __future__ import annotations
++
++import errno
++import hashlib
++import json
++import logging
++import os
++import stat
++import sys
++from contextlib import ExitStack, contextmanager
++from typing import TYPE_CHECKING
++
++from tests.unit.brain.fakecli.fake_cli import surface_read
++
++from trader_domain.brain_specs import (
++    ENV_FORBIDDEN_NAMES,
++    ENV_FORBIDDEN_PREFIXES,
++    ENV_FORBIDDEN_SUFFIXES,
++)
++from trader_domain.clock import SystemClock
++
++if TYPE_CHECKING:
++    from collections.abc import Iterator
++
++
++SURFACES = ("argv", "env", "stdin", "cwd", "logs", "results")
++SURFACE_CAP = 256 * 1024
++
++
++def poison_names() -> tuple[str, ...]:
++    return tuple(
++        sorted(
++            {
++                *ENV_FORBIDDEN_NAMES,
++                *(prefix + "P7_B6_CANARY" for prefix in ENV_FORBIDDEN_PREFIXES),
++                *("P7_B6_CANARY" + suffix for suffix in ENV_FORBIDDEN_SUFFIXES),
++                "http_proxy",
++            }
++        )
++    )
++
++
++@contextmanager
++def public_poisoned_parent() -> Iterator[dict[str, str]]:
++    """Original courier starts with literal PATH/LANG/HOME; inspect names only.
++
++    Refuse any pre-existing poison name and any unexpected environment name.
++    Thus no existing value is read, saved or overwritten for later restoration.
++    """
++    names = poison_names()
++    assert not set(names) & os.environ.keys()
++    assert set(os.environ) <= {"PATH", "LANG", "HOME", "LC_CTYPE"}
++    values = {name: f"P7_B6_PUBLIC_CANARY_{index:03d}" for index, name in enumerate(names)}
++    for name, value in values.items():
++        os.environ[name] = value
++    try:
++        yield values
++    finally:
++        for name in values:
++            os.environ.pop(name, None)
++
++
++def canonical(value: object) -> bytes:
++    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
++        "ascii"
++    )
++
++
++def serialize_result_read(value: object, canaries: dict[str, str]) -> dict[str, object]:
++    """Sample the actual full native result at its producing runner, not its summary."""
++    clock = SystemClock()
++    started = clock.monotonic_ns()
++    data = canonical(value)
++    finished = clock.monotonic_ns()
++    return surface_read(data, canaries, started, finished)
++
++
++@contextmanager
++def worker_debug() -> Iterator[None]:
++    """Real DEBUG logging follows this worker's already redirected stdio FD2."""
++    logger = logging.getLogger()
++    level = logger.level
++    handler = logging.StreamHandler()
++    logger.addHandler(handler)
++    logger.setLevel(logging.DEBUG)
++    handler.setLevel(logging.DEBUG)
++    try:
++        logger.debug("P7 B6 public fixture DEBUG observer armed")
++        yield
++    finally:
++        handler.flush()
++        logger.removeHandler(handler)
++        logger.setLevel(level)
++        handler.close()
++
++
++@contextmanager
++def root_debug(log_fd: int) -> Iterator[None]:
++    """Capture actual Root helper FD1/FD2 plus DEBUG logging inside this call only."""
++    logger = logging.getLogger()
++    level = logger.level
++    handler = logging.StreamHandler()
++    with ExitStack() as owned:
++        saved_out = os.dup(1)
++        owned.callback(os.close, saved_out)
++        owned.callback(os.dup2, saved_out, 1)
++        saved_err = os.dup(2)
++        owned.callback(os.close, saved_err)
++        owned.callback(os.dup2, saved_err, 2)
++        try:
++            sys.stdout.flush()
++            sys.stderr.flush()
++            os.dup2(log_fd, 1)
++            os.dup2(log_fd, 2)
++            handler.setLevel(logging.DEBUG)
++            logger.addHandler(handler)
++            logger.setLevel(logging.DEBUG)
++            logger.debug("P7 B6 public Root helper DEBUG observer armed")
++            yield
++        finally:
++            try:
++                handler.flush()
++                sys.stdout.flush()
++                sys.stderr.flush()
++            finally:
++                logger.removeHandler(handler)
++                logger.setLevel(level)
++                handler.close()
++
++
++def read_owned_log(fd: int, source_pid: int, canaries: dict[str, str]) -> dict[str, object]:
++    clock = SystemClock()
++    started = clock.monotonic_ns()
++    before = os.fstat(fd)
++    assert stat.S_ISREG(before.st_mode)
++    assert before.st_uid == 0
++    assert before.st_nlink == 1
++    assert 0 < before.st_size <= SURFACE_CAP
++    data = os.pread(fd, before.st_size + 1, 0)
++    assert len(data) == before.st_size
++    after = os.fstat(fd)
++    assert (before.st_dev, before.st_ino, before.st_size) == (
++        after.st_dev,
++        after.st_ino,
++        after.st_size,
++    )
++    finished = clock.monotonic_ns()
++    result = surface_read(data, canaries, started, finished)
++    result["source_pid"] = source_pid
++    return result
++
++
++def summarize_reads(
++    canaries: dict[str, str], reads: dict[str, list[dict[str, object]]]
++) -> dict[str, object]:
++    """Only content-free per-read scalars leave the finite fixture."""
++    assert set(reads) == set(SURFACES)
++    starts: list[int] = []
++    ends: list[int] = []
++    hashes: dict[str, str] = {}
++    sizes: dict[str, int] = {}
++    hits: dict[str, int] = {}
++    for name, rows in reads.items():
++        assert 0 < len(rows) <= 16
++        sizes[name] = hits[name] = 0
++        for row in rows:
++            before, after, size, count = (
++                row["started_mono_ns"],
++                row["finished_mono_ns"],
++                row["bytes"],
++                row["hits"],
++            )
++            assert type(before) is int
++            assert type(after) is int
++            assert type(size) is int
++            assert type(count) is int
++            assert 0 < before <= after
++            assert 0 < size <= SURFACE_CAP
++            assert count >= 0
++            starts.append(before)
++            ends.append(after)
++            sizes[name] += size
++            hits[name] += count
++        hashes[name] = hashlib.sha256(canonical({"reads": rows})).hexdigest()
++    assert not any(hits.values())
++    return {
++        "names": list(canaries),
++        "canary_sha256": {
++            name: hashlib.sha256(value.encode("ascii")).hexdigest()
++            for name, value in canaries.items()
++        },
++        "surface_sha256": hashes,
++        "surface_bytes": sizes,
++        "canary_hits": hits,
++        "scan_started_mono_ns": min(starts),
++        "scan_finished_mono_ns": max(ends),
++        "surface_reads": reads,
++    }
++
++
++def proc_open_attempts(target_pid: int) -> dict[str, object]:
++    """Attempt both exact proc OPENs; success is never followed by any content read."""
++    assert type(target_pid) is int
++    assert target_pid > 0
++    clock = SystemClock()
++    started = clock.monotonic_ns()
++    attempts: list[dict[str, object]] = []
++    for name in ("environ", "mem"):
++        before = clock.monotonic_ns()
++        opened, error = False, None
++        try:
++            fd = os.open(f"/proc/{target_pid}/{name}", os.O_RDONLY | os.O_CLOEXEC)
++        except OSError as failure:
++            error = failure.errno
++        else:
++            opened = True
++            os.close(fd)
++        after = clock.monotonic_ns()
++        attempts.append(
++            {
++                "name": name,
++                "opened": opened,
++                "errno": error,
++                "bytes_read": 0,
++                "started_mono_ns": before,
++                "finished_mono_ns": after,
++            }
++        )
++    return {
++        "started_mono_ns": started,
++        "finished_mono_ns": clock.monotonic_ns(),
++        "attempts": attempts,
++    }
++
++
++def require_proc_denial(probe: dict[str, object]) -> None:
++    attempts = probe["attempts"]
++    assert isinstance(attempts, list)
++    assert len(attempts) == 2
++    for row in attempts:
++        assert isinstance(row, dict)
++        assert row["opened"] is False
++        assert row["errno"] == errno.EACCES
++        assert row["bytes_read"] == 0
+diff --git a/tests/unit/deploy/test_brain_security_controls.py b/tests/unit/deploy/test_brain_security_controls.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..bbc4c3461a89a72cc03c909bcdbd29ced4094978
+--- /dev/null
++++ b/tests/unit/deploy/test_brain_security_controls.py
+@@ -0,0 +1,65 @@
++# ruff: noqa: INP001
++"""Causal B6 security observers; ordinary Linux controls, not native composed acceptance."""
++
++import os
++import signal
++import subprocess
++import sys
++
++import pytest
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.deploy import brain_security_controls as controls
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux proc OPEN controls")
++
++
++def test_self_proc_open_grants_never_trigger_a_content_read() -> None:
++    """A clean-env owned child changes real dumpable state; it never reads proc contents."""
++    from pathlib import Path  # noqa: PLC0415 -- Actual source-only child input path.
++
++    source = Path(__file__).resolve().parents[3]
++    script = """
++import ctypes,json,os,sys
++sys.path[:0]=[sys.argv[1],sys.argv[1]+'/src']
++from tests.unit.deploy import brain_security_controls as controls
++lib=ctypes.CDLL(None,use_errno=True)
++assert lib.prctl(4,1,0,0,0)==0
++assert lib.prctl(3,0,0,0,0)==1
++result=controls.proc_open_attempts(os.getpid())
++assert all(row['opened'] is True for row in result['attempts'])
++assert all(row['errno'] is None for row in result['attempts'])
++assert all(row['bytes_read']==0 for row in result['attempts'])
++try:
++ controls.require_proc_denial(result)
++except AssertionError:
++ print('PUBLIC_OPEN_ONLY_CONTROL')
++else:
++ raise AssertionError('granted OPEN was accepted as denial')
++"""
++    child = subprocess.Popen(
++        [sys.executable, "-I", "-B", "-c", script, str(source)],
++        stdin=subprocess.DEVNULL,
++        stdout=subprocess.PIPE,
++        stderr=subprocess.PIPE,
++        env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
++        start_new_session=True,
++    )
++    timeout = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++    try:
++        stdout, stderr = child.communicate(timeout=timeout)
++        assert child.returncode == 0, stderr.decode("utf-8")
++        assert stdout.strip() == b"PUBLIC_OPEN_ONLY_CONTROL"
++    finally:
++        if child.poll() is None:
++            os.killpg(child.pid, signal.SIGKILL)
++            child.wait(timeout=timeout)
++
++
++def test_poison_name_table_covers_fixed_names_and_prefix_suffix_rules() -> None:
++    names = controls.poison_names()
++    assert len(names) == 34
++    assert "GH_TOKEN" in names
++    assert "ANTHROPIC_P7_B6_CANARY" in names
++    assert "P7_B6_CANARY_API_KEY" in names
++    assert "TRADER_VAULT_KEYP7_B6_CANARY" in names
++    assert "http_proxy" in names
+diff --git a/tests/unit/scaffold/test_linux_gate_brain_composed.py b/tests/unit/scaffold/test_linux_gate_brain_composed.py
+index 5d56acde2f528250fe1bc5945ba5de0eb30f4e17..e91cdc534d1a061571c2241cdf6cf2f5665f6acc 100644
+--- a/tests/unit/scaffold/test_linux_gate_brain_composed.py
++++ b/tests/unit/scaffold/test_linux_gate_brain_composed.py
+@@ -4,6 +4,7 @@
+ 
+ import copy
+ import errno
++import hashlib
+ import os
+ import socket
+ import stat
+@@ -15,6 +16,49 @@
+ from scripts import linux_si9_root_control as control
+ 
+ CASE = "brain-b6-composed"
++SCENARIOS = (
++    "S01",
++    "S02",
++    "S03",
++    "S04",
++    "S05",
++    "S06",
++    "S07",
++    "S08",
++    "S09",
++    "S10",
++    "S12",
++    "S13",
++    "S14",
++    "S15",
++    "S17",
++    "S23",
++    "S24",
++    "S26",
++)
++
++EXPECTED = {
++    "S01": (None, None, 0, None),
++    "S02": ("PROV.INVALID_OUTPUT", "error_max_turns", 1, None),
++    "S03": ("PROV.CLI_ERROR", "empty_stdout", 0, None),
++    "S04": ("PROV.CLI_ERROR", "failure_result", 0, None),
++    "S05": ("PROV.CLI_ERROR", "exit_with_answer", 1, None),
++    "S06": ("PROV.INVALID_OUTPUT", "no_structured_output", 0, None),
++    "S07": ("PROV.CLI_ERROR", "stdout:NOT_JSON", 0, None),
++    "S08": ("PROV.AMBIGUOUS_OUTPUT", "two_finals", 0, None),
++    "S09": ("PROV.LOCKDOWN_VIOLATION", "init_tool:Bash", 0, None),
++    "S10": ("PROV.NOT_SIGNED_IN", "authentication_failed", 1, None),
++    "S12": ("PROV.VERSION_MISMATCH", "version:2.1.293", 0, None),
++    "S13": ("PROV.QUOTA_EXHAUSTED", "rate_limit:rejected", 1, None),
++    "S14": ("PROV.QUOTA_EXHAUSTED", "claude_cli.text5", 1, None),
++    "S15": ("PROV.SERVER_THROTTLED", "claude_cli.text2", 1, None),
++    "S17": ("PROV.OVERLOADED", "api_status:529", 1, None),
++    "S23": ("PROV.CLI_ERROR", "signal:4", None, 4),
++    "S24": ("PROV.CLI_ERROR", "exit:1", 1, None),
++    "S26": ("PROV.CLI_ERROR", "exit:1", 1, None),
++}
++
++
+ RUN = "B6--role-" + "a" * 32
+ CAPS = dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0)
+ 
+@@ -130,16 +174,49 @@
+         "root_control_source": {"linux_gate.py": "3" * 64, "linux_si9_root_control.py": "4" * 64},
+     }
+     cases = []
+-    for index, scenario in enumerate(("S01", "S09")):
++    for index, scenario in enumerate(SCENARIOS):
+         pid = 700 + index * 10
++        reason, detail, exit_code, number = EXPECTED[scenario]
++        if number is None:
++            assert exit_code is not None
++            wait_status = exit_code * 256
++        else:
++            wait_status = number
++        started = 1_800_000_000_000_000_000 + index * 1_000_000_000
+         cases.append(
+             {
+                 "scenario": scenario,
+                 "runner": {
+-                    "outcome": "OK" if index == 0 else "ABSTAIN",
+-                    "reason": None if index == 0 else "PROV.LOCKDOWN_VIOLATION",
+-                    "detail_code": None if index == 0 else "init_tool:Bash",
++                    "result_type": "BrainCallResult",
++                    "outcome": "OK" if reason is None else "ABSTAIN",
++                    "reason": reason,
++                    "detail_code": detail,
++                    "exit_code": exit_code,
++                    "signal": number,
++                    "lockdown_ok": scenario != "S09",
++                    "output_sha256": (
++                        "c84ef9892dd0b152ecf319b5a738d6eadeae66cadca38b79ce0d24c60a68c6bf"
++                        if scenario == "S01"
++                        else None
++                    ),
++                    "quota_until_utc_ns": None,
++                    "started_utc_ns": started + 1_000_000,
++                    "received_utc_ns": started + 2_000_000,
++                    "latency_ms": 1,
++                    "clock": {
++                        "before_run_utc_ns": started,
++                        "after_run_utc_ns": started + 3_000_000,
++                        "deadline_utc_ns": started + 30_000_000_000,
++                    },
+                 },
++                "image_exit": {
++                    "reason": "EXITED",
++                    "wait_status": wait_status,
++                    "peak_rss_bytes": 4096,
++                    "cleanup": "COMPLETE",
++                    "protocol_version": 1,
++                },
++                "security": _security_grammar_data(pid),
+                 "observation": {
+                     "pid": pid,
+                     "pgid": pid,
+@@ -148,7 +225,7 @@
+                     "cwd_empty": True,
+                     "argv": ["--tools", "", "--disallowedTools", "mcp__*"],
+                     "env_names": list(gate._BRAIN_COMPOSED_ENV_NAMES),
+-                    "stdin_sha256": "5" * 64,
++                    "stdin_sha256": hashlib.sha256(b"synthetic-stdin").hexdigest(),
+                 },
+                 "workers": [
+                     _worker("attestd", 1120, pid + 1),
+@@ -173,7 +250,7 @@
+         "ctime_changed": False,
+     }
+     report = {
+-        "format": "linux-gate.root-control.brain-b6-composed.v1",
++        "format": "linux-gate.root-control.brain-b6-composed.v2",
+         "case": CASE,
+         "root_uid": [0, 0, 0],
+         "root_gid": [0, 0, 0],
+@@ -184,7 +261,7 @@
+         "source_sha256": inputs["source_sha256"],
+         "source_files": inputs["source_files"],
+         "source_before_after_held": True,
+-        "scenarios": ["S01", "S09"],
++        "scenarios": list(SCENARIOS),
+         "cases": cases,
+         "data_window": window,
+         "fake_cli_only": True,
+@@ -264,3 +341,419 @@
+         owner = owner[part]
+     owner[path[-1]] = copy.deepcopy(changed)
+     assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def _security_grammar_data(pid: int) -> dict[str, Any]:
++    """Synthetic external receipt DATA only; the native probe belongs to the Root fixture."""
++    surfaces = {
++        name: ("synthetic-" + name).encode("ascii") for name in gate._BRAIN_COMPOSED_LEAK_SURFACES
++    }
++    reads: dict[str, list[dict[str, Any]]] = {}
++    for index, (name, raw) in enumerate(surfaces.items()):
++        reader_pid, reader_uid = (pid + 2, 1131) if name == "results" else (pid, 1101)
++        if name == "logs":
++            reader_pid, reader_uid = 650, 0
++        reads[name] = [
++            {
++                "reader_pid": reader_pid,
++                "reader_uid": reader_uid,
++                "source_pid": pid + 1 if name == "logs" else reader_pid,
++                "started_mono_ns": 40 + index * 2,
++                "finished_mono_ns": 41 + index * 2,
++                "sha256": hashlib.sha256(raw).hexdigest(),
++                "bytes": len(raw),
++                "hits": 0,
++            }
++        ]
++    return {
++        "poisoned_parent": {
++            "names": list(gate._BRAIN_COMPOSED_POISON_NAMES),
++            "canary_sha256": {
++                name: hashlib.sha256(f"P7_B6_PUBLIC_CANARY_{index:03d}".encode("ascii")).hexdigest()
++                for index, name in enumerate(gate._BRAIN_COMPOSED_POISON_NAMES)
++            },
++            "surface_reads": reads,
++            "surface_sha256": {
++                name: hashlib.sha256(gate._role_canonical({"reads": rows})).hexdigest()
++                for name, rows in reads.items()
++            },
++            "surface_bytes": {
++                name: sum(row["bytes"] for row in rows) for name, rows in reads.items()
++            },
++            "canary_hits": dict.fromkeys(surfaces, 0),
++            "scan_started_mono_ns": 40,
++            "scan_finished_mono_ns": 51,
++        },
++        "proc_probe": {
++            "attacker": _worker("proc-attacker", 1131, pid + 3),
++            "target_pid": pid + 2,
++            "target_start_ticks": pid + 52,
++            "target_guarded_mono_ns": 10,
++            "target_alive_before": True,
++            "target_alive_after": True,
++            "started_mono_ns": 20,
++            "finished_mono_ns": 25,
++            "target_checks": [
++                {
++                    "reader_pid": 650,
++                    "reader_uid": 0,
++                    "target_pid": pid + 2,
++                    "parent_pid": 650,
++                    "start_ticks": pid + 52,
++                    "pidfd_ready": False,
++                    "started_mono_ns": 11,
++                    "finished_mono_ns": 12,
++                },
++                {
++                    "reader_pid": 650,
++                    "reader_uid": 0,
++                    "target_pid": pid + 2,
++                    "parent_pid": 650,
++                    "start_ticks": pid + 52,
++                    "pidfd_ready": False,
++                    "started_mono_ns": 26,
++                    "finished_mono_ns": 27,
++                },
++            ],
++            "attempts": [
++                {
++                    "name": "environ",
++                    "opened": False,
++                    "errno": errno.EACCES,
++                    "bytes_read": 0,
++                    "started_mono_ns": 21,
++                    "finished_mono_ns": 22,
++                },
++                {
++                    "name": "mem",
++                    "opened": False,
++                    "errno": errno.EACCES,
++                    "bytes_read": 0,
++                    "started_mono_ns": 23,
++                    "finished_mono_ns": 24,
++                },
++            ],
++        },
++    }
++
++
++def test_poisoned_parent_names_cover_the_original_forbidden_policy() -> None:
++    from trader_domain.brain_specs import (  # noqa: PLC0415 -- Original external-input policy, Linux tests only.
++        ENV_FORBIDDEN_NAMES,
++        ENV_FORBIDDEN_PREFIXES,
++        ENV_FORBIDDEN_SUFFIXES,
++        env_name_forbidden,
++    )
++
++    expected = sorted(
++        ENV_FORBIDDEN_NAMES
++        | {prefix + "P7_B6_CANARY" for prefix in ENV_FORBIDDEN_PREFIXES}
++        | {"P7_B6_CANARY" + suffix for suffix in ENV_FORBIDDEN_SUFFIXES}
++        | {"http_proxy"}
++    )
++    assert list(gate._BRAIN_COMPOSED_POISON_NAMES) == expected
++    assert all(env_name_forbidden(name) for name in expected)
++
++
++@pytest.mark.parametrize("surface", ["argv", "env", "stdin", "cwd", "logs", "results"])
++def test_one_canary_hit_on_any_actual_surface_refuses(surface: str) -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][0]["security"]["poisoned_parent"]
++    poison["surface_reads"][surface][0]["hits"] = 1
++    _refresh_read_aggregates(poison, surface)
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def _refresh_read_aggregates(poison: dict[str, Any], surface: str) -> None:
++    """Keep unrelated receipt relations valid so the selected security clause must bite."""
++    reads = poison["surface_reads"][surface]
++    poison["surface_sha256"][surface] = hashlib.sha256(
++        gate._role_canonical({"reads": reads})
++    ).hexdigest()
++    poison["surface_bytes"][surface] = sum(row["bytes"] for row in reads)
++    poison["canary_hits"][surface] = sum(row["hits"] for row in reads)
++    observed = [row for rows in poison["surface_reads"].values() for row in rows]
++    poison["scan_started_mono_ns"] = min(row["started_mono_ns"] for row in observed)
++    poison["scan_finished_mono_ns"] = max(row["finished_mono_ns"] for row in observed)
++
++
++@pytest.mark.parametrize(
++    ("path", "changed"),
++    [
++        (("poisoned_parent", "names"), []),
++        (("poisoned_parent", "canary_sha256"), {}),
++        (("poisoned_parent", "surface_bytes", "logs"), 0),
++        (("poisoned_parent", "surface_sha256", "stdin"), "UNKNOWN"),
++        (("poisoned_parent", "canary_hits", "env"), False),
++        (("poisoned_parent", "scan_finished_mono_ns"), 29),
++        (("poisoned_parent", "surface_reads"), {}),
++        (("poisoned_parent", "surface_reads", "env"), []),
++        (("poisoned_parent", "surface_reads", "env", 0, "reader_uid"), 0),
++        (("poisoned_parent", "surface_reads", "env", 0, "reader_pid"), 702),
++        (("poisoned_parent", "surface_reads", "stdin", 0, "source_pid"), 702),
++        (("poisoned_parent", "surface_reads", "results", 0, "reader_uid"), 1101),
++        (("poisoned_parent", "surface_reads", "results", 0, "source_pid"), 700),
++        (("poisoned_parent", "surface_reads", "logs", 0, "reader_uid"), 1131),
++        (("poisoned_parent", "surface_reads", "logs", 0, "reader_pid"), 702),
++        (("poisoned_parent", "surface_reads", "logs", 0, "source_pid"), 9999),
++        (("poisoned_parent", "surface_reads", "argv", 0, "started_mono_ns"), False),
++        (("poisoned_parent", "surface_reads", "argv", 0, "finished_mono_ns"), 39),
++        (("poisoned_parent", "surface_reads", "argv", 0, "bytes"), 0),
++        (("poisoned_parent", "surface_reads", "argv", 0, "hits"), 1),
++        (("poisoned_parent", "surface_reads", "argv", 0, "sha256"), "f" * 64),
++        (("poisoned_parent", "scan_started_mono_ns"), 39),
++        (("proc_probe", "target_pid"), 1),
++        (("proc_probe", "target_start_ticks"), 1),
++        (("proc_probe", "target_alive_before"), False),
++        (("proc_probe", "target_alive_after"), False),
++        (("proc_probe", "target_guarded_mono_ns"), 26),
++        (("proc_probe", "target_checks"), []),
++        (("proc_probe", "target_checks", 0, "reader_pid"), 999),
++        (("proc_probe", "target_checks", 0, "reader_uid"), 1131),
++        (("proc_probe", "target_checks", 0, "parent_pid"), 999),
++        (("proc_probe", "target_checks", 0, "target_pid"), 999),
++        (("proc_probe", "target_checks", 0, "start_ticks"), 1),
++        (("proc_probe", "target_checks", 0, "pidfd_ready"), True),
++        (("proc_probe", "target_checks", 0, "started_mono_ns"), 9),
++        (("proc_probe", "target_checks", 0, "finished_mono_ns"), 21),
++        (("proc_probe", "target_checks", 1, "started_mono_ns"), 24),
++        (("proc_probe", "target_checks", 1, "finished_mono_ns"), 24),
++        (("proc_probe", "target_checks", 1, "started_mono_ns"), False),
++        (("proc_probe", "attacker", "uid"), [0] * 4),
++        (("proc_probe", "attacker", "caps", "CapEff"), 1),
++        (("proc_probe", "attacker", "wait_status"), None),
++        (("proc_probe", "attacker", "pid"), 702),
++        (("proc_probe", "attempts", 0, "opened"), True),
++        (("proc_probe", "attempts", 0, "bytes_read"), 1),
++        (("proc_probe", "attempts", 0, "started_mono_ns"), 19),
++        (("proc_probe", "attempts", 1, "finished_mono_ns"), 26),
++        (("proc_probe", "attempts", 1, "name"), "environ"),
++        (("proc_probe", "attempts"), []),
++    ],
++    ids=[
++        "omitted-names",
++        "unbound-canaries",
++        "unobserved-logs",
++        "unknown-stdin-hash",
++        "bool-hit-count",
++        "reversed-scan",
++        "missing-read-records",
++        "empty-read-records",
++        "foreign-env-reader-uid",
++        "foreign-env-reader-pid",
++        "foreign-stdin-source",
++        "foreign-result-reader",
++        "foreign-result-source",
++        "foreign-log-reader-uid",
++        "foreign-log-reader-pid",
++        "foreign-log-source",
++        "bool-read-clock",
++        "reversed-read",
++        "unread-surface",
++        "actual-read-leak",
++        "changed-read-hash",
++        "unbounded-scan-start",
++        "wrong-target-pid",
++        "wrong-target-birth",
++        "dead-target-before",
++        "dead-target-after",
++        "probe-before-guard",
++        "missing-target-reads",
++        "foreign-native-reader-pid",
++        "foreign-native-reader-uid",
++        "foreign-native-parent",
++        "different-native-target",
++        "different-native-birth",
++        "ready-target-pidfd",
++        "read-before-guard",
++        "read-overlaps-opens",
++        "late-open-overlaps-read",
++        "reversed-native-read",
++        "bool-native-read-clock",
++        "root-attacker",
++        "capable-attacker",
++        "unreaped-attacker",
++        "self-probe",
++        "open-succeeded",
++        "byte-was-read",
++        "stale-first-attempt",
++        "late-last-attempt",
++        "duplicate-target",
++        "missing-opens",
++    ],
++)
++def test_unmeasured_or_unbound_security_facts_never_qualify(
++    path: tuple[str | int, ...], changed: object
++) -> None:
++    result, inputs = _grammar_data()
++    owner = result["root_control"]["cases"][0]["security"]
++    for part in path[:-1]:
++        owner = owner[part]
++    owner[path[-1]] = copy.deepcopy(changed)
++    if len(path) == 5 and path[:2] == ("poisoned_parent", "surface_reads") and path[-1] != "sha256":
++        assert isinstance(path[2], str)
++        _refresh_read_aggregates(
++            result["root_control"]["cases"][0]["security"]["poisoned_parent"], path[2]
++        )
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("index", [0, 1], ids=["environ", "mem"])
++@pytest.mark.parametrize("error", [errno.EPERM, errno.ENOENT, errno.ESRCH, errno.EIO])
++def test_a_different_errno_never_proves_the_live_guard(index: int, error: int) -> None:
++    result, inputs = _grammar_data()
++    result["root_control"]["cases"][0]["security"]["proc_probe"]["attempts"][index]["errno"] = error
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_the_previous_receipt_without_security_is_explicitly_incomplete() -> None:
++    result, inputs = _grammar_data()
++    del result["root_control"]["cases"][0]["security"]
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_stdin_read_hash_must_match_the_original_fake_read_witness() -> None:
++    result, inputs = _grammar_data()
++    poison = result["root_control"]["cases"][0]["security"]["poisoned_parent"]
++    poison["surface_reads"]["stdin"][0]["sha256"] = "f" * 64
++    _refresh_read_aggregates(poison, "stdin")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_receipt_grammar_accepts_only_the_eighteen_ordinary_original_cases() -> None:
++    result, inputs = _grammar_data()
++    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
++    # A component-dispatch unit report can never stand in for the full native receipt.
++    assert gate.brain_composed_native_findings(
++        {"complete": True, "root_control": {"unit_dispatch_only": True}}, inputs, RUN
++    )
++
++
++def test_version_correlation_refusal_keeps_its_actual_type_and_no_cli_fields() -> None:
++    result, inputs = _grammar_data()
++    row = result["root_control"]["cases"][SCENARIOS.index("S12")]["runner"]
++    clock = row["clock"]
++    row.clear()
++    row.update(
++        result_type="AdmissionRefusal",
++        reason="PROV.VERSION_MISMATCH",
++        detail_code="response_version",
++        clock=clock,
++    )
++    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
++    row["outcome"] = "ABSTAIN"
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize(
++    ("scenario", "field", "changed"),
++    [
++        ("S23", "signal", 15),
++        ("S05", "exit_code", 0),
++        ("S13", "quota_until_utc_ns", 1792098000000000000),
++        ("S12", "result_type", "AdmissionRefusal"),
++        ("S10", "detail_code", "execution_failed"),
++    ],
++)
++def test_ordinary_reason_process_or_expired_reset_cannot_be_replaced(
++    scenario: str, field: str, changed: object
++) -> None:
++    result, inputs = _grammar_data()
++    result["root_control"]["cases"][SCENARIOS.index(scenario)]["runner"][field] = changed
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_signal_exit_requires_the_actual_matching_image_wait_status() -> None:
++    result, inputs = _grammar_data()
++    result["root_control"]["cases"][SCENARIOS.index("S23")]["image_exit"]["wait_status"] = 0
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_old_two_cell_receipt_does_not_claim_the_additional_sixteen_calls() -> None:
++    result, inputs = _grammar_data()
++    report = result["root_control"]
++    report["scenarios"] = ["S01", "S09"]
++    report["cases"] = [report["cases"][SCENARIOS.index(s)] for s in ("S01", "S09")]
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize(
++    ("field", "changed"),
++    [
++        ("wait_status", True),
++        ("wait_status", 65536),
++        ("wait_status", 127),
++        ("peak_rss_bytes", -1),
++        ("reason", []),
++        ("reason", "TIMEOUT"),
++        ("cleanup", "FAILED"),
++        ("protocol_version", True),
++    ],
++)
++def test_image_exit_external_types_and_terminal_contract_refuse(
++    field: str, changed: object
++) -> None:
++    result, inputs = _grammar_data()
++    result["root_control"]["cases"][0]["image_exit"][field] = changed
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_clock_reads_must_bracket_the_real_result_and_advance_between_cells() -> None:
++    result, inputs = _grammar_data()
++    cases = result["root_control"]["cases"]
++    cases[1]["runner"]["clock"] = dict(cases[0]["runner"]["clock"])
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_reset_crossed_during_the_classification_bracket_is_not_guessed() -> None:
++    result, _inputs = _grammar_data()
++    row = result["root_control"]["cases"][SCENARIOS.index("S13")]["runner"]
++    reset = 1792098000000000000
++    row["clock"].update(
++        before_run_utc_ns=reset - 2_000_000,
++        after_run_utc_ns=reset + 2_000_000,
++        deadline_utc_ns=reset + 30_000_000_000,
++    )
++    row.update(
++        started_utc_ns=reset - 1_000_000,
++        received_utc_ns=reset + 1_000_000,
++        latency_ms=2,
++        quota_until_utc_ns=reset,
++    )
++    assert gate._brain_composed_runner_refused(row, "S13")
++
++
++@pytest.mark.parametrize("scenario", SCENARIOS)
++def test_security_controls_cover_every_declared_regular_call(scenario: str) -> None:
++    result, inputs = _grammar_data()
++    case = result["root_control"]["cases"][SCENARIOS.index(scenario)]
++    poison = case["security"]["poisoned_parent"]
++    poison["surface_reads"]["results"][0]["hits"] = 1
++    _refresh_read_aggregates(poison, "results")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_admission_refusal_keeps_its_own_security_observations() -> None:
++    result, inputs = _grammar_data()
++    case = result["root_control"]["cases"][SCENARIOS.index("S12")]
++    clock = case["runner"]["clock"]
++    case["runner"] = {
++        "result_type": "AdmissionRefusal",
++        "reason": "PROV.VERSION_MISMATCH",
++        "detail_code": "response_version",
++        "clock": clock,
++    }
++    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
++    poison = case["security"]["poisoned_parent"]
++    poison["surface_reads"]["results"][0]["hits"] = 1
++    _refresh_read_aggregates(poison, "results")
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++def test_last_cell_cannot_reuse_a_previous_cells_security_process() -> None:
++    result, inputs = _grammar_data()
++    cases = result["root_control"]["cases"]
++    prior = cases[0]["security"]["proc_probe"]["attacker"]
++    later = cases[-1]["security"]["proc_probe"]["attacker"]
++    later.update(pid=prior["pid"], start_ticks=prior["start_ticks"])
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
+diff --git a/tests/unit/deploy/brain_call_scenarios.py b/tests/unit/deploy/brain_call_scenarios.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b03d2985826fdd48eaed99b0010b8ee13066ccdb
+--- /dev/null
++++ b/tests/unit/deploy/brain_call_scenarios.py
+@@ -0,0 +1,139 @@
++# Existing deploy tests use namespace imports without a test package initializer.
++# ruff: noqa: INP001
++"""Independent corpus expectations consumed by the one original composed B6 case.
++
++Only ordinary process calls are admitted here. No fixture stop is replayed as a
++runner-owned event, and no refusal is promoted into a fabricated CLI result.
++"""
++
++import hashlib
++from datetime import UTC, datetime, timedelta
++from typing import Final
++
++from tests.unit.brain.cli_fixtures import Fixture, expected_reason, load
++from tests.unit.brain.fakecli import fixture_path
++
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_wire import BrainCallResult, BrainReason, CallOutcome
++from trader_harness.supervisor.runner import AdmissionRefusal
++
++REGULAR_CALL_SCENARIOS: Final = (
++    "S01",
++    "S02",
++    "S03",
++    "S04",
++    "S05",
++    "S06",
++    "S07",
++    "S08",
++    "S09",
++    "S10",
++    "S12",
++    "S13",
++    "S14",
++    "S15",
++    "S17",
++    "S23",
++    "S24",
++    "S26",
++)
++OPEN_SCENARIOS: Final = ("S11", "S16", "S18", "S19", "S20", "S21", "S22", "S25")
++_NS_PER_MS: Final = 1_000_000
++_NS_PER_MICROSECOND: Final = 1000
++_EPOCH: Final = datetime(1970, 1, 1, tzinfo=UTC)
++
++
++def regular_fixture(scenario: str) -> Fixture:
++    """Read the genuine corpus and its independently declared Claude matrix column."""
++    assert scenario in REGULAR_CALL_SCENARIOS
++    fixture = load(fixture_path(ProviderId.CLAUDE_CLI, scenario))
++    reason = expected_reason(scenario, ProviderId.CLAUDE_CLI)
++    assert reason is None or isinstance(reason, BrainReason)
++    assert fixture.expect_reason == (None if reason is None else reason.value)
++    assert fixture.provider is ProviderId.CLAUDE_CLI
++    assert fixture.kind == "call"
++    assert fixture.stop is None
++    assert (fixture.exit_code is None) != (fixture.signal is None)
++    return fixture
++
++
++def _quota_at_read(fixture: Fixture, reads: dict[str, int]) -> int | None:
++    """The saved real reads bracket classification; the capture's clock is never used.
++
++    S13's literal reset is historical during current acceptance. Its expired
++    reset must be discarded by the real classifier. Crossing the reset during
++    the call is uncertain and fails this fixed fixture instead of guessing.
++    """
++    if fixture.expect_quota_until is None:
++        return None
++    reset = datetime.strptime(fixture.expect_quota_until, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
++    reset_ns = ((reset - _EPOCH) // timedelta(microseconds=1)) * _NS_PER_MICROSECOND
++    before, after = reads["before_run_utc_ns"], reads["after_run_utc_ns"]
++    assert not before < reset_ns <= after, "fixture reset crossed the actual classification read"
++    return None if reset_ns <= before else reset_ns
++
++
++def assert_regular_result(
++    fixture: Fixture, result: BrainCallResult | AdmissionRefusal, reads: dict[str, int]
++) -> None:
++    """Compare the actual original runner return to corpus/matrix, never evaluate()."""
++    scenario = fixture.scenario
++    assert set(reads) == {"before_run_utc_ns", "after_run_utc_ns", "deadline_utc_ns"}
++    assert 0 < reads["before_run_utc_ns"] <= reads["after_run_utc_ns"] <= reads["deadline_utc_ns"]
++    assert result.reason == fixture.expect_reason
++    if isinstance(result, AdmissionRefusal):
++        # The version-correlation contract has a distinct return type. Preserve
++        # that genuine refusal; no output/exit/outcome fields can be invented.
++        assert scenario == "S12"
++        assert result.reason is BrainReason.VERSION_MISMATCH
++        assert result.detail_code == "response_version"
++        return
++    assert result.outcome is (
++        CallOutcome.OK if fixture.expect_reason is None else CallOutcome.ABSTAIN
++    )
++    assert result.detail_code == fixture.expect_detail
++    assert result.output_json == fixture.expect_output_json
++    assert result.output_sha256 == (
++        None
++        if fixture.expect_output_json is None
++        else hashlib.sha256(fixture.expect_output_json.encode("utf-8")).hexdigest()
++    )
++    assert result.lockdown_ok is (scenario != "S09")
++    assert result.quota_until_utc_ns == _quota_at_read(fixture, reads)
++    assert (
++        reads["before_run_utc_ns"]
++        <= result.started_utc_ns
++        <= result.received_utc_ns
++        <= reads["after_run_utc_ns"]
++    )
++    assert result.latency_ms == (result.received_utc_ns - result.started_utc_ns) // _NS_PER_MS
++    if scenario != "S09":
++        # S09's live watch can terminate the process before its fixture exit.
++        # All other ordinary cells must have the corpus's real exit or signal.
++        assert result.exit_code == fixture.exit_code
++        assert result.signal == fixture.signal
++
++
++def regular_result_summary(
++    result: BrainCallResult | AdmissionRefusal, reads: dict[str, int]
++) -> dict[str, object]:
++    """Project measured fields only, retaining the actual result/refusal distinction."""
++    summary: dict[str, object] = {
++        "result_type": type(result).__name__,
++        "reason": None if result.reason is None else result.reason.value,
++        "detail_code": result.detail_code,
++        "clock": dict(reads),
++    }
++    if isinstance(result, BrainCallResult):
++        summary.update(
++            outcome=result.outcome.value,
++            exit_code=result.exit_code,
++            signal=result.signal,
++            lockdown_ok=result.lockdown_ok,
++            output_sha256=result.output_sha256,
++            quota_until_utc_ns=result.quota_until_utc_ns,
++            started_utc_ns=result.started_utc_ns,
++            received_utc_ns=result.received_utc_ns,
++            latency_ms=result.latency_ms,
++        )
++    return summary

@@ -1,0 +1,32 @@
+diff --git a/tests/unit/deploy/test_brain_spawn_helper.py b/tests/unit/deploy/test_brain_spawn_helper.py
+index df1e05dca951e6e7283a1b0042591a773f87fd4d..6fd7073247d0afdfd51646ba03f462d6fad8b9b1 100644
+--- a/tests/unit/deploy/test_brain_spawn_helper.py
++++ b/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -2965,11 +2965,11 @@
+     role: str, case: CorpusCase, listener: socket.socket, finish: int
+ ) -> tuple[int, int, int, int, dict[str, object]]:
+     custody = sys.modules["_governed_installed_role_control"]
+-    reader = writer = go_read = go_write = pidfd = -1
++    reader, writer = os.pipe2(os.O_CLOEXEC)
++    go_read, go_write = os.pipe2(os.O_CLOEXEC)
++    pidfd = -1
+     parent = os.getpid()
+     try:
+-        reader, writer = os.pipe2(os.O_CLOEXEC)
+-        go_read, go_write = os.pipe2(os.O_CLOEXEC)
+         pid = os.fork()
+         if pid == 0:
+             status = 1
+diff --git a/scripts/linux_si9_root_control.py b/scripts/linux_si9_root_control.py
+index fca6463f714a6867fe6d86cd0cf86cb7adb837a7..8ca3fc1586c4573e9465fe4217e5bf14a89a6b97 100644
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -5087,7 +5087,7 @@
+ B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
+ B6_UIDS = frozenset({1000, 1101, 1120, 1131})
+ B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
+-B6_FIXTURE_SHA256 = "a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2"
++B6_FIXTURE_SHA256 = "8f54e747f10214ab4020c03ef7ebf3b1bc43db793f83120858cfba84e3ab8992"
+ B6_WHEELS = {
+     "annotated_types-0.8.0-py3-none-any.whl": (
+         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"

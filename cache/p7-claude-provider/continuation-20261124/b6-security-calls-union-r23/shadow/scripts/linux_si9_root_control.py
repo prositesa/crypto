@@ -5083,11 +5083,32 @@ def run_brain_cli_approved_install() -> dict[str, Any]:
 
 
 B6_CASE = "brain-b6-composed"
-B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v1"
+B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v2"
+
+B6_SCENARIOS = (
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S17",
+    "S23",
+    "S24",
+    "S26",
+)
 B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
 B6_UIDS = frozenset({1000, 1101, 1120, 1131})
 B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
-B6_FIXTURE_SHA256 = "a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2"
+B6_FIXTURE_SHA256 = "ee4b4f992547a11e36957606633aa1301f05efba4cbc135fca985c19cdc2a7df"
 B6_WHEELS = {
     "annotated_types-0.8.0-py3-none-any.whl": (
         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
@@ -5146,23 +5167,41 @@ def _b6_export(source: dict[str, bytes], packages: dict[str, bytes], timer: int)
     root.mkdir(mode=0o755)
     root.chmod(0o755)
     tests = {
+        B6_FIXTURE,
+        "deploy/router/brain_account_homes.py",
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_spawn_helper.py",
         "tests/__init__.py",
-        "tests/unit/__init__.py",
-        "tests/unit/brain/__init__.py",
+        "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+        "tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json",
+        "tests/fixtures/brain/claude_cli/s03-empty-stdout.json",
+        "tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json",
+        "tests/fixtures/brain/claude_cli/s05-nonzero-exit-with-answer.json",
+        "tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json",
+        "tests/fixtures/brain/claude_cli/s07-truncated-stream.json",
+        "tests/fixtures/brain/claude_cli/s08-two-results.json",
+        "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+        "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
+        "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
+        "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
+        "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
+        "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
+        "tests/fixtures/brain/claude_cli/s17-overloaded.json",
+        "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
+        "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
+        "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
         "tests/support/__init__.py",
         "tests/support/journal_wait.py",
-        B6_FIXTURE,
+        "tests/unit/__init__.py",
+        "tests/unit/brain/__init__.py",
         "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/fakecli/__init__.py",
+        "tests/unit/brain/fakecli/behaviours.json",
+        "tests/unit/brain/fakecli/fake_cli.py",
         "tests/unit/brain/owned_fault_fixture.py",
         "tests/unit/brain/test_wire.py",
-        "tests/unit/brain/fakecli/__init__.py",
-        "tests/unit/brain/fakecli/fake_cli.py",
-        "tests/unit/brain/fakecli/behaviours.json",
-        "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
-        "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
-        "deploy/router/brain_spawn_helper.py",
-        "deploy/router/brain_root_policy.py",
-        "deploy/router/brain_account_homes.py",
+        "tests/unit/deploy/brain_call_scenarios.py",
+        "tests/unit/deploy/brain_security_controls.py",
     }
     require(tests <= source.keys())
     selected = {
@@ -5202,7 +5241,7 @@ def _b6_worker_drop(role: str, parent: int) -> None:
 
 
 def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One finite original Root namespace/worker/cleanup lifetime.
-    """First S01/S09 lower-chain fixture only; no provider/SF1/account acceptance."""
+    """Eighteen ordinary calls with public security controls; no whole-B6 or account acceptance."""
     work, base, timer = _release_entry()
     directory = payload = -1
     parents: dict[str, int] = {}
@@ -5297,7 +5336,7 @@ def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
         ]
         module = importlib.import_module("tests.unit.deploy.test_brain_spawn_helper")
         fixture = module._root_fixture(composed=True)  # noqa: SLF001 -- Reuse the original protected IMAGE fixture.
-        for scenario in ("S01", "S09"):
+        for scenario in B6_SCENARIOS:
             _role_active(timer)
             cases.append(module.native_composed_case(fixture, scenario))
             _role_uid_preabsence(frozenset({1101, 1120, 1131}))
@@ -5374,7 +5413,7 @@ def run_brain_composed_fixture() -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
         "source_sha256": document["source_sha256"],
         "source_files": len(source),
         "source_before_after_held": True,
-        "scenarios": ["S01", "S09"],
+        "scenarios": list(B6_SCENARIOS),
         "cases": cases,
         "cleanup": "COMPLETE",
         "removed_prefixes": removed,

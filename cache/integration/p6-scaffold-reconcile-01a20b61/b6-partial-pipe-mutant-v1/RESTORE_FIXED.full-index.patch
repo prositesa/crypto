@@ -1,0 +1,49 @@
+diff --git a/tests/unit/deploy/test_brain_spawn_helper.py b/tests/unit/deploy/test_brain_spawn_helper.py
+index 0c3b2e5259249e694b03297ecc195aed81b3dd85..df1e05dca951e6e7283a1b0042591a773f87fd4d 100644
+--- a/tests/unit/deploy/test_brain_spawn_helper.py
++++ b/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -2965,11 +2965,11 @@
+     role: str, case: CorpusCase, listener: socket.socket, finish: int
+ ) -> tuple[int, int, int, int, dict[str, object]]:
+     custody = sys.modules["_governed_installed_role_control"]
+-    reader, writer = os.pipe2(os.O_CLOEXEC)
+-    go_read, go_write = os.pipe2(os.O_CLOEXEC)
+-    pidfd = -1
++    reader = writer = go_read = go_write = pidfd = -1
+     parent = os.getpid()
+     try:
++        reader, writer = os.pipe2(os.O_CLOEXEC)
++        go_read, go_write = os.pipe2(os.O_CLOEXEC)
+         pid = os.fork()
+         if pid == 0:
+             status = 1
+@@ -2978,10 +2978,10 @@
+                 status = 0
+             finally:
+                 os._exit(status)
+-        os.close(writer)
+-        writer = -1
+-        os.close(go_read)
+-        go_read = -1
++        closing, writer = writer, -1
++        os.close(closing)
++        closing, go_read = go_read, -1
++        os.close(closing)
+         pidfd = os.pidfd_open(pid, 0)
+         ready = select.select([reader, pidfd, 3], [], [], None)[0]
+         custody._role_active(3)
+@@ -2994,7 +2994,13 @@
+         reader = pidfd = go_write = -1
+         return result
+     finally:
+-        custody._role_close((reader, writer, go_read, go_write, pidfd))
++        primary = sys.exception()
++        try:
++            custody._role_close((reader, writer, go_read, go_write, pidfd))
++        except BaseException as failure:
++            if primary is not None:
++                raise primary from failure
++            raise
+ 
+ 
+ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:  # noqa: PLR0915 -- One original Root-owned pipe/worker/receipt lifetime.

@@ -25,6 +25,7 @@ observation path baked in") and AMENDMENT 6; the P78-2 design note, task T1.
 """
 
 import json
+import re
 import sys
 from collections.abc import Mapping
 from pathlib import Path
@@ -32,7 +33,7 @@ from typing import Final
 
 from tests.unit.brain.cli_fixtures import FIXTURES, Fixture, load
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_specs import BASE_ENV, SPECS
+from trader_domain.brain_specs import BASE_ENV, SPECS, env_name_forbidden
 
 FAKECLI: Final = Path(__file__).resolve().parent
 FAKE_CLI: Final = FAKECLI / "fake_cli.py"
@@ -138,6 +139,7 @@ def write_fake(
     observe: Path | None = None,
     *,
     ready_fd: int | None = None,
+    public_canaries: Mapping[str, str] | None = None,
 ) -> Path:
     """Write the config and the launcher of one fake into ``tmp_path``; return the launcher.
 
@@ -168,28 +170,43 @@ def write_fake(
         raise ValueError("the interpreter path cannot be named on a #! line")
     stem = f"fake-{provider.value}-{scenario.lower()}"
     config = tmp_path / f"{stem}{CONFIG_SUFFIX}"
-    config.write_text(
-        json.dumps(
-            {
-                "format": 1,
-                "fixture": str(path),
-                "observe": None if observe is None else str(observe),
-                "behaviour": chosen,
-                "env_allow": list(env_allow(provider)),
-                "ready_fd": ready_fd,
-            },
-            sort_keys=True,
-        ),
-        encoding="utf-8",
-    )
+    document: dict[str, object] = {
+        "format": 1,
+        "fixture": str(path),
+        "observe": None if observe is None else str(observe),
+        "behaviour": chosen,
+        "env_allow": list(env_allow(provider)),
+        "ready_fd": ready_fd,
+    }
+    if public_canaries is not None:
+        if provider is not ProviderId.CLAUDE_CLI or not chosen.get("read_stdin"):
+            raise ValueError("the bounded public-canary observer requires Claude stdin")
+        if not 0 < len(public_canaries) <= 64 or any(
+            not env_name_forbidden(name)
+            or re.fullmatch(r"P7_B6_PUBLIC_CANARY_[0-9]{3}", value) is None
+            for name, value in public_canaries.items()
+        ):
+            raise ValueError("only bounded declared public fixture canaries are allowed")
+        document["public_canaries"] = dict(public_canaries)
+    config.write_text(json.dumps(document, sort_keys=True), encoding="utf-8")
     launcher = tmp_path / stem
+    clock_import = ""
+    clock_argument = ""
+    if public_canaries is not None:
+        source_root = FAKECLI.parents[3]
+        clock_import = (
+            f"sys.path[:0] = {[str(source_root / 'src'), str(source_root.parent / 'packages')]!r}\n"
+            "from trader_domain.clock import SystemClock\n"
+        )
+        clock_argument = ", init_globals={'public_observation_clock': SystemClock()}"
     launcher.write_text(
         f"{shebang}\n"
         f'"""The fake {provider.value} {scenario}, written by tests.unit.brain.fakecli."""\n'
         "import runpy\n"
         "import sys\n"
         f"sys.argv[1:1] = ['--config', {str(config)!r}]\n"
-        f"runpy.run_path({str(FAKE_CLI)!r}, run_name='__main__')\n",
+        f"{clock_import}"
+        f"runpy.run_path({str(FAKE_CLI)!r}, run_name='__main__'{clock_argument})\n",
         encoding="utf-8",
     )
     launcher.chmod(LAUNCHER_MODE)

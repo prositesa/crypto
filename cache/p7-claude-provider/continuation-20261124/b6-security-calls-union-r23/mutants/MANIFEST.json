@@ -1,0 +1,40 @@
+{
+  "format": "p7.b6.r23.prepared-genuine-mutations.v1",
+  "original_source": "source/ exact unified candidate",
+  "mutants": [
+    {
+      "name": "S7_REAL_DUMPABLE_ONE",
+      "patch": "mutants/S7_REAL_DUMPABLE_ONE.full-index.patch",
+      "sha256": "a943119c1caf9b3ea44aaa4f356a96884c04c27b7636428fe5aa041b36a8debe",
+      "exact_mutated_fixture_sha256": "f32a6f10324a685fe6848ddc0173429be85d13a2583e4d4a1b6e1f5fda12498f",
+      "Root_pin_recomputed": true,
+      "source_paths": [
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "scripts/linux_si9_root_control.py"
+      ],
+      "check_exit": 0,
+      "expected_real_boundary": "Original guard executes; real runner dumpable state then changes to1. Distinct actual sameUID attacker should obtain at least environ OPEN; granted FD immediately closes with zero bytes. Original producer refuses rather than inventing EACCES. Other genuine kernel policy may still deny mem; no assumed success.",
+      "runtime_executed": false,
+      "mutation_credit_claimed": false
+    },
+    {
+      "name": "S1_REAL_WORKER_LOG_CANARY",
+      "patch": "mutants/S1_REAL_WORKER_LOG_CANARY.full-index.patch",
+      "sha256": "c490fa695b5f41866e39c364cabfeb1ca44ed0b522ef544ba7f1394885dc98cf",
+      "exact_mutated_fixture_sha256": "127f480c7715ed718c544c7502885b4a4215e88c16ddffc517f45df22287c6cd",
+      "Root_pin_recomputed": true,
+      "source_paths": [
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "scripts/linux_si9_root_control.py"
+      ],
+      "check_exit": 0,
+      "expected_real_boundary": "An actual guarded runner writes one declared public canary to actual owned FD2 inside DEBUG logging lifetime. Original Root log read must observe a positive hit and refuse, with actual PID/UID/read clock metadata. No actual environment/credential value is read.",
+      "runtime_executed": false,
+      "mutation_credit_claimed": false
+    }
+  ],
+  "source_not_adopted": true,
+  "runtime_executed": false,
+  "no_function_replacement_donor_or_manufactured_receipt": true,
+  "no_deletion": true
+}

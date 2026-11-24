@@ -1,0 +1,59 @@
+{
+  "active_P5_performance_product": "0959cfdaa4",
+  "cleanup": "_ReceiverQuery captures actual map at synchronous enter; finally retires same map without new source/current checks, then releases its map reference. Original primary-preserving _query_scope_closed unchanged.",
+  "current_manifest": "MANIFEST.json",
+  "new_authority_or_permission_marker": false,
+  "one_loan_one_lifecycle": "Unchanged _require_primary_read_loan joins key.loan is loan, loan.key()==key and loan.source()==source; unchanged currentness joins loan.lifecycle()==key.lifecycle",
+  "owner": "existing _PrimaryLifecycle.read_queries dict, keyed by same immutable issued loan",
+  "owner_retention": "Nonempty read_queries added to existing8 quiescence/reopen/ready/S9/close predicates. A stranded active query cannot disappear on lifecycle replacement or close.",
+  "p5_current": {
+    "files": {
+      "src/trader/sys/service/paper_financial_source.py": {
+        "after_sha256": "80ad55410f72221173c4bcda378cdbfe8226c9b0aa10db2667627c7d488b1d34",
+        "before_sha256": "e36b143140c2b467b2744f0d874eaca27996682a1d4592c005d22567e8ea38b9",
+        "blob": "010bddd799d93e0bb8a2f5874f04f8c01ecc0d90"
+      },
+      "src/trader/sys/service/paper_protection_source.py": {
+        "after_sha256": "0b7b96937904aee8f802be0d16b2ab2ea2623e56df1a07abadef194db3578480",
+        "before_sha256": "00679fb86e4d7a7d85101075528799f9f20c875c65afc9452b0dc9e23271aac5",
+        "blob": "ad14fc54862ebed797af680abfed9771c349b335"
+      },
+      "tests/unit/service/test_native_paper_receiver_reads.py": {
+        "after_sha256": "965bde09e626917b0530a986fb8ee4c307bef4e0c65b688a718af43793899e0d",
+        "before_sha256": "70bed626d336aeeb1c8e8a39b37ded2c32f94c36363122c010192594943c4ab4",
+        "blob": "6df338aeb2036d8c4538cfbd333447013f7b5d66"
+      }
+    },
+    "head": "ec2d3cea04b76ebaba0b2b26d5803f04dc272741",
+    "patch_sha256": "9262bfe844a1c5abe52f54d7b4be71b47a90b76c96d52bd66dded9274ac481e1"
+  },
+  "pending": [
+    "P5 owner release and contextual adoption; no source lease assumed",
+    "AST inverse/consumer/lifecycle proof and static candidate checks",
+    "SAME actual review and official genuine Linux controls after adoption; no runtime or acceptance claimed"
+  ],
+  "root": {
+    "files": {
+      "src/trader/sys/service/paper_financial_source.py": {
+        "after_sha256": "1f816f7ba0c80947d592ebc9e587f30018961eb8b9339d7af9f40ca57be3ba33",
+        "before_sha256": "d0d3d18bbe3e77e0eabb5414dc02618cef7a43be831d070eec503183398c4ae3",
+        "blob": "be1fc853e3e3e2c9b93e5bbde9dc21ed8b2ec851"
+      },
+      "src/trader/sys/service/paper_protection_source.py": {
+        "after_sha256": "5a7d2f64ff5e6da71a79068f5ee7b2e629e40f80668c17800d89d8a9324d2257",
+        "before_sha256": "2dbe182847af1ab5b6b31261a94b0a07bf1ea85daad244224cfec3688ecfe334",
+        "blob": "3b8036479adcf3b9ec6c23de185ab35a026034f8"
+      },
+      "tests/unit/service/test_native_paper_receiver_reads.py": {
+        "after_sha256": "965bde09e626917b0530a986fb8ee4c307bef4e0c65b688a718af43793899e0d",
+        "before_sha256": "70bed626d336aeeb1c8e8a39b37ded2c32f94c36363122c010192594943c4ab4",
+        "blob": "6df338aeb2036d8c4538cfbd333447013f7b5d66"
+      }
+    },
+    "head": "c7c1ca418cb48260afd7052e2ec0f19489d58fee",
+    "patch_sha256": "3a9709f0e0d5b07b5c499fdc5f0f2bd52edec240c73260d1828d9d301b45a4d7"
+  },
+  "status": "SUPERSEDED_BY_MANIFEST_REVIEWABLE_STATIC_AND_INVERSE_GREEN",
+  "test_observer_change": "Existing direct module-global census is replaced with actual lifecycle empty assertions and active scope map observation. One foreign-source module inventory assertion retires; original foreign-source refusal and real loan/Writer/deadline/FULL/resource assertions remain.",
+  "tracked_source_writes": false
+}

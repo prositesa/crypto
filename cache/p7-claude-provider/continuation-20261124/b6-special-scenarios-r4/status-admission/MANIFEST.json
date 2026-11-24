@@ -1,0 +1,106 @@
+{
+  "format": "p7.r4.status-admission.cache-proposal.v1",
+  "base_commit": "f6f239c02184088cefeafcc9753ea1f789212484",
+  "scope": [
+    "S11",
+    "S16",
+    "S25"
+  ],
+  "owner_scope": "disjoint CACHE child module/product hunk only; parent owns original finite-case integration",
+  "source_paths": [
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "new_file": false,
+      "before_sha256": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+      "before_blob": "9ce6be22fbb91be7783697dd559f2428f17f314e",
+      "after_sha256": "b18adc27a7a17ccffb4c4adcc6b799dc10fa2cea3740483e58d0e704e75ce70b",
+      "after_blob": "6a30eecdc2ec8d6eb51df426d0fe16395d32ef44",
+      "bytes": 52345
+    },
+    {
+      "path": "tests/unit/deploy/brain_special_status.py",
+      "new_file": true,
+      "before_sha256": null,
+      "before_blob": "0000000000000000000000000000000000000000",
+      "after_sha256": "ce5451ce25e752d39fe331b50f438b8b160bb6e381a993685ca77c1ec54f596a",
+      "after_blob": "b4d3e4e4702d2fa9feb2828e39594bb96bb7704d",
+      "bytes": 13793
+    },
+    {
+      "path": "tests/unit/brain/test_account_status_nonzero.py",
+      "new_file": true,
+      "before_sha256": null,
+      "before_blob": "0000000000000000000000000000000000000000",
+      "after_sha256": "3c4086c312e30206ffd740f15d69100787185d01a95f6655d1e784b3a10d5140",
+      "after_blob": "205efac6dfb631e7af7039534a2b13c7a27b6995",
+      "bytes": 4126
+    }
+  ],
+  "static": {
+    "sources": 3,
+    "checks": 7,
+    "AST_Ruff_format_normal_strict_Mypy": "GREEN",
+    "runtime_tests_executed": false
+  },
+  "product_hunk": "Only AccountStatusClient._report/_current_report natural nonzero known-denial projection; all v2/context/peer/FD/clock/cleanup retained",
+  "complete_callable_MODULE_wiring": true,
+  "parent_original_Root_Gate_dispatch_integration_required": true,
+  "source_adopted": false,
+  "runtime": "UNRUN",
+  "independent_source_review_granted": false,
+  "qualifying": false,
+  "whole26_B6_or_phase_accepted": false,
+  "no_product_imports_tests_native_SSH_provider_signin_paid_RouterOS_tracked_writes_or_deletion": true,
+  "patch": {
+    "path": "STATUS_ADMISSION.full-index.patch",
+    "sha256": "8ecf502af369838d8004d5a9fc4e48799d8881e76536daf3c1db1844799d0ee6",
+    "apply_bytes": "3/3",
+    "inverse_AST": "GREEN"
+  },
+  "artifacts": {
+    "STATIC.json": {
+      "sha256": "dc12f95cf06c97d332f1d98e1880ae60016f4e4d9b8f5b1e78f87f0614bdb405",
+      "bytes": 2552
+    },
+    "AST_PROOF.json": {
+      "sha256": "ba8d63f71ce8eed70247d9e950e4718c3c356ebbd4cf60517a7da2094a038034",
+      "bytes": 600
+    },
+    "CONSUMER_PIN.json": {
+      "sha256": "b72973123dae0202cf61519a4412a659454b2bfcfc46e5e11a015a1ff9dd10ed",
+      "bytes": 20202
+    },
+    "PATCH_PROOF.json": {
+      "sha256": "14f31899ca7c6a4971f73c5f42394729082ac9a66e5ec573ebd26fba8e162dc2",
+      "bytes": 322
+    },
+    "STATUS_ADMISSION.full-index.patch": {
+      "sha256": "8ecf502af369838d8004d5a9fc4e48799d8881e76536daf3c1db1844799d0ee6",
+      "bytes": 21628
+    },
+    "ADOPTION.md": {
+      "sha256": "93ef761e7ed16e0f13ace4fcc91d233a49c9b3bd34e3d66534b822435600870a",
+      "bytes": 3261
+    },
+    "INTERFACE.md": {
+      "sha256": "8e602664d6eaebc9a1652f0a1e7da8da3152517411d9f4d9f67eb2f263787bc8",
+      "bytes": 3104
+    },
+    "before/src/trader_harness/supervisor/account_control.py": {
+      "sha256": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+      "bytes": 51631
+    },
+    "source/src/trader_harness/supervisor/account_control.py": {
+      "sha256": "b18adc27a7a17ccffb4c4adcc6b799dc10fa2cea3740483e58d0e704e75ce70b",
+      "bytes": 52345
+    },
+    "source/tests/unit/deploy/brain_special_status.py": {
+      "sha256": "ce5451ce25e752d39fe331b50f438b8b160bb6e381a993685ca77c1ec54f596a",
+      "bytes": 13793
+    },
+    "source/tests/unit/brain/test_account_status_nonzero.py": {
+      "sha256": "3c4086c312e30206ffd740f15d69100787185d01a95f6655d1e784b3a10d5140",
+      "bytes": 4126
+    }
+  }
+}

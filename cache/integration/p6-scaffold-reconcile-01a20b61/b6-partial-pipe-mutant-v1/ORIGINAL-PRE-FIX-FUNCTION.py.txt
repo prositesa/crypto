@@ -1,0 +1,34 @@
+def _b6_start_worker(
+    role: str, case: CorpusCase, listener: socket.socket, finish: int
+) -> tuple[int, int, int, int, dict[str, object]]:
+    custody = sys.modules["_governed_installed_role_control"]
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    go_read, go_write = os.pipe2(os.O_CLOEXEC)
+    pidfd = -1
+    parent = os.getpid()
+    try:
+        pid = os.fork()
+        if pid == 0:
+            status = 1
+            try:
+                _b6_worker(role, case, listener, writer, go_read, finish, parent)
+                status = 0
+            finally:
+                os._exit(status)
+        os.close(writer)
+        writer = -1
+        os.close(go_read)
+        go_read = -1
+        pidfd = os.pidfd_open(pid, 0)
+        ready = select.select([reader, pidfd, 3], [], [], None)[0]
+        custody._role_active(3)
+        assert reader in ready
+        assert os.read(reader, 1) == b"R"
+        witness = custody._release_native_child(pid, pidfd, "brain-" + role)
+        witness["role"] = role
+        assert os.write(go_write, b"G") == 1
+        result = pid, pidfd, reader, go_write, witness
+        reader = pidfd = go_write = -1
+        return result
+    finally:
+        custody._role_close((reader, writer, go_read, go_write, pidfd))

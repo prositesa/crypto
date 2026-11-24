@@ -1,0 +1,238 @@
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -212,7 +212,11 @@
+     from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage
+     from trader.sys.service.paper_plans import _Owners
+     from trader.sys.service.paper_protection import NativePaperProtection
+-    from trader.sys.service.paper_protection_source import _ProtectionPlanOwners, _ProtectionStage
++    from trader.sys.service.paper_protection_source import (
++        _ProtectionPlanOwners,
++        _ProtectionStage,
++        _ReceiverQuery,
++    )
+     from trader.sys.service.retained_job import RetainedJob
+     from trader_domain.market_models import HubQuoteStatistics24hRead
+     from trader_domain.paper_financial import PaperNativeProjection
+@@ -408,6 +412,7 @@
+     deadline_ns: int
+     state: Literal["OPENING", "OPEN", "READY", "HELD", "FAULTED"] = "OPENING"
+     keys: dict[DispatchKey, _PrimaryKey] = field(default_factory=dict)
++    read_queries: dict[object, _ReceiverQuery] = field(default_factory=dict)
+     tasks: set[asyncio.Task[object]] = field(default_factory=set)
+     errors: list[BaseException] = field(default_factory=list)
+     terminal: PaperPrimaryStageTerminal | None = None
+@@ -1254,6 +1259,7 @@
+                     and old.terminal is not None
+                     and old.terminal.protection_only
+                     and not old.tasks
++                    and not old.read_queries
+                     and not old.errors
+                     and all(key.loan is None and key.capture is None for key in old.keys.values())
+                     and all(
+@@ -1359,7 +1365,7 @@
+         self, receiver: NativePaperPrimaryReceiver, dispatch_key: DispatchKey
+     ) -> None:
+         life = self._primary_lifecycle(receiver, caller=True)
+-        if life.state != "OPEN" or life.tasks or life.errors or life.revoked:
++        if life.state != "OPEN" or life.tasks or life.read_queries or life.errors or life.revoked:
+             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_STAGE_ORIGINAL_OPEN_REQUIRED")
+         key = life.keys.get(dispatch_key)
+         if type(key) is not _PrimaryKey or key.state != "NEW":
+@@ -1835,7 +1841,7 @@
+         self, receiver: NativePaperPrimaryReceiver
+     ) -> PaperPrimaryStageTerminal:
+         life = self._primary_lifecycle(receiver, caller=True)
+-        if life.tasks or life.errors or life.revoked or life.state != "OPEN":
++        if life.tasks or life.read_queries or life.errors or life.revoked or life.state != "OPEN":
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT"
+             )
+@@ -1885,6 +1891,7 @@
+         return life is not None and (
+             life.state in {"OPENING", "OPEN"}
+             or bool(life.tasks)
++            or bool(life.read_queries)
+             or any(key.loan is not None for key in life.keys.values())
+             or any(
+                 key.capture is not None or (key.resources_started and not key.resources_closed)
+@@ -1899,6 +1906,7 @@
+             life is None
+             or life.state != "HELD"
+             or life.tasks
++            or life.read_queries
+             or life.errors
+             or life.revoked
+             or binding.s9_started is not None
+@@ -1918,6 +1926,7 @@
+         if (
+             life.state != "READY"
+             or life.tasks
++            or life.read_queries
+             or life.errors
+             or life.revoked
+             or any(key.loan is not None or key.capture is not None for key in life.keys.values())
+@@ -1950,11 +1959,15 @@
+             await asyncio.gather(
+                 *(asyncio.shield(task) for task in tuple(life.tasks)), return_exceptions=True
+             )
+-        if life.tasks or any(
+-            key.loan is not None
+-            or key.capture is not None
+-            or (key.resources_started and not key.resources_closed)
+-            for key in life.keys.values()
++        if (
++            life.tasks
++            or life.read_queries
++            or any(
++                key.loan is not None
++                or key.capture is not None
++                or (key.resources_started and not key.resources_closed)
++                for key in life.keys.values()
++            )
+         ):
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT"
+@@ -5676,6 +5689,7 @@
+                         key.revoked = True
+                 retained = retained or bool(
+                     life.tasks
++                    or life.read_queries
+                     or any(
+                         key.loan is not None
+                         or key.capture is not None
+--- a/src/trader/sys/service/paper_protection_source.py
++++ b/src/trader/sys/service/paper_protection_source.py
+@@ -1279,11 +1279,11 @@
+     loan: object
+     reads: int = 0
+     used: bool = False
+-
+-
+-# Operational read scope only: Source's issued immutable loan remains the authority.
+-# Entries exist only across the ONE actual VenueReads invocation and its finally.
+-_RECEIVER_QUERIES: dict[object, _ReceiverQuery] = {}
++    queries: dict[object, _ReceiverQuery] | None = field(default=None, init=False, repr=False)
++
++
++# The actual primary lifecycle owns active loans. The scope retains its chosen map only
++# across the one VenueReads invocation, so finally can retire it after revocation.
+ 
+ 
+ def _receiver_loan(scope: _ReceiverQuery) -> _PrimaryReadLoan:
+@@ -1351,9 +1351,11 @@
+ 
+ 
+ def _query_scope_retire(scope: _ReceiverQuery) -> None:
+-    if _RECEIVER_QUERIES.get(scope.loan) is not scope or scope.reads != 1:
++    queries = scope.queries
++    if queries is None or queries.get(scope.loan) is not scope or scope.reads != 1:
+         raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")
+-    del _RECEIVER_QUERIES[scope.loan]
++    del queries[scope.loan]
++    scope.queries = None
+     scope.reads -= 1
+ 
+ 
+@@ -1371,11 +1373,16 @@
+         scope.reads += 1
+         return
+     loan = _receiver_current(scope)
+-    if scope.used or scope.reads or loan in _RECEIVER_QUERIES:
++    life = loan.lifecycle()
++    if life is None:
++        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
++    queries = life.read_queries
++    if scope.used or scope.reads or loan in queries:
+         raise InvalidCommit("PAPER_PRIMARY_QUERY_ONE_ACTIVE_READ_REQUIRED")
+     scope.used = True
+     scope.reads += 1
+-    _RECEIVER_QUERIES[loan] = scope
++    scope.queries = queries
++    queries[loan] = scope
+ 
+ 
+ def _query_exit(scope: _ProtectionStage | _ReceiverQuery, error: BaseException | None) -> None:
+@@ -1578,7 +1585,10 @@
+     source_module._CHECK_SOURCE(source)
+     loan = source_module.NativePaperFinancialSource.primary_read_loan(source, venue)
+     if loan is not None:
+-        scope = _RECEIVER_QUERIES.get(loan)
++        life = loan.lifecycle()
++        if life is None:
++            raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
++        scope = life.read_queries.get(loan)
+         if scope is not None:
+             if type(scope) is not _ReceiverQuery or scope.reads != 1:
+                 raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")
+--- a/tests/unit/service/test_native_paper_receiver_reads.py
++++ b/tests/unit/service/test_native_paper_receiver_reads.py
+@@ -55,14 +55,15 @@
+         match=r"^PAPER_FINANCIAL_ORIGINAL_CONSTRUCTOR_REQUIRED$",
+     ):
+         defining_reads.receiver_reads(source, object())
+-    assert not defining_reads._RECEIVER_QUERIES
++    # No process-global inventory remains; the genuine receiver controls below inspect
++    # the actual lifecycle map before, during and after its issued read.
+ 
+ 
+ @dataclass
+ class _ReceiverObservation:
+     source: NativePaperFinancialSource
+     loans: list[object] = field(default_factory=list)
+-    scopes: list[object] = field(default_factory=list)
++    scopes: list[defining_reads._ReceiverQuery] = field(default_factory=list)
+     budgets: list[bool] = field(default_factory=list)
+     results: list[object] = field(default_factory=list)
+     captures: list[object] = field(default_factory=list)
+@@ -101,6 +102,19 @@
+         assert scope.reads == 1
+         assert loan.venue is venue
+         assert loan.method == "order_by_client_id"
++        queries = _key.lifecycle.read_queries
++        assert loan.lifecycle() is _key.lifecycle
++        assert scope.queries is queries
++        assert queries.get(loan) is scope
++        duplicate = defining_reads.receiver_reads(self.source, loan)._binding
++        assert type(duplicate) is defining_reads._ReceiverQuery
++        with pytest.raises(InvalidCommit, match=r"^PAPER_PRIMARY_QUERY_ONE_ACTIVE_READ_REQUIRED$"):
++            defining_reads._query_enter(duplicate)
++        assert queries.get(loan) is scope
++        assert scope.reads == 1
++        assert duplicate.reads == 0
++        assert not duplicate.used
++        assert duplicate.queries is None
+         self.loans.append(loan)
+         self.scopes.append(scope)
+ 
+@@ -108,7 +122,8 @@
+         assert code is PaperRepository.latest.__code__
+         if not self.loans:
+             return
+-        scope = defining_reads._RECEIVER_QUERIES.get(self.loans[-1])
++        queries = self.scopes[-1].queries
++        scope = None if queries is None else queries.get(self.loans[-1])
+         if scope is None:
+             return
+         loan, _key = source_module.NativePaperFinancialSource._require_primary_read_loan(
+@@ -323,7 +338,10 @@
+             receiver = source_module.NativePaperPrimaryReceiver(active.case.runtime)
+             keys = await receiver.open(deadline_ns=deadline)
+             assert key in keys
+-            assert not defining_reads._RECEIVER_QUERIES
++            _origin, bound = source_module._bound(source)
++            life = bound.primary
++            assert life is not None
++            assert not life.read_queries
+             with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE$"):
+                 defining_reads._require_receiver_idle(source)
+             with _observe_receiver_read(source) as seen:
+@@ -332,7 +350,8 @@
+             assert seen.budgets
+             assert all(seen.budgets)
+             assert len(seen.captures) == len(seen.dispositions) == 1
+-            assert not defining_reads._RECEIVER_QUERIES
++            assert not life.read_queries
++            assert all(scope.queries is None for scope in seen.scopes)
+             assert not active.case.owner._works
+             assert not active.case.paper._native_journal_sources
+             await _assert_actual_query_publication(

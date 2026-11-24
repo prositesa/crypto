@@ -1,0 +1,19 @@
+{
+  "CRC": "GREEN",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-B6-E191-20261125.zip",
+  "archive_sha256": "a5ae227256483dae52c245a52b38da890903a9d4cbf647e17abf5565d26dad8f",
+  "before_after_source_clean": true,
+  "command_line": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_linux_gate_brain_composed.py tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_s3_preconditions_sit_before_their_effects tests/unit/scaffold/test_linux_gate_precondition.py::test_linux_gate_precondition_pins_its_subject_constants",
+  "head": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "machine": "x86_64",
+  "members": 6,
+  "outcomes": {
+    "passed": 21
+  },
+  "pytest_process_seconds": 3.9,
+  "python": "3.14.8",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING; existing evidence reused, no replay",
+  "selected_module_containing_exact_oracle": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+  "selected_module_entirely_collected_no_deselection": true,
+  "target": "x86"
+}

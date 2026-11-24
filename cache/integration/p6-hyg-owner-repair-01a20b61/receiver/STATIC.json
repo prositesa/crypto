@@ -1,0 +1,176 @@
+{
+  "p5": {
+    "checks": [
+      {
+        "exit": 0,
+        "log": "ruff-src__trader__sys__service__paper_financial_source.py.txt",
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "tool": "ruff"
+      },
+      {
+        "exit": 0,
+        "log": "format-src__trader__sys__service__paper_financial_source.py.txt",
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tool": "format"
+      },
+      {
+        "exit": 0,
+        "log": "ruff-src__trader__sys__service__paper_protection_source.py.txt",
+        "path": "src/trader/sys/service/paper_protection_source.py",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "tool": "ruff"
+      },
+      {
+        "exit": 0,
+        "log": "format-src__trader__sys__service__paper_protection_source.py.txt",
+        "path": "src/trader/sys/service/paper_protection_source.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tool": "format"
+      },
+      {
+        "exit": 0,
+        "log": "ruff-tests__unit__service__test_native_paper_receiver_reads.py.txt",
+        "path": "tests/unit/service/test_native_paper_receiver_reads.py",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "tool": "ruff"
+      },
+      {
+        "exit": 0,
+        "log": "format-tests__unit__service__test_native_paper_receiver_reads.py.txt",
+        "path": "tests/unit/service/test_native_paper_receiver_reads.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tool": "format"
+      }
+    ],
+    "mypy": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\receiver\\p5\\mypy-cache",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\receiver\\p5\\source\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse\\src\\trader\\sys\\service\\paper_protection_source.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\receiver\\p5\\source\\src\\trader\\sys\\service\\paper_protection_source.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse\\tests\\unit\\service\\test_native_paper_receiver_reads.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\receiver\\p5\\source\\tests\\unit\\service\\test_native_paper_receiver_reads.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse\\src\\trader\\sys\\service\\paper_protection_source.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse\\tests\\unit\\service\\test_native_paper_receiver_reads.py"
+      ],
+      "exit": 0,
+      "log": "mypy.txt",
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    "patch_sha256": "9262bfe844a1c5abe52f54d7b4be71b47a90b76c96d52bd66dded9274ac481e1",
+    "paths": {
+      "src/trader/sys/service/paper_financial_source.py": {
+        "after_sha256": "80ad55410f72221173c4bcda378cdbfe8226c9b0aa10db2667627c7d488b1d34",
+        "before_sha256": "e36b143140c2b467b2744f0d874eaca27996682a1d4592c005d22567e8ea38b9",
+        "blob": "010bddd799d93e0bb8a2f5874f04f8c01ecc0d90"
+      },
+      "src/trader/sys/service/paper_protection_source.py": {
+        "after_sha256": "0b7b96937904aee8f802be0d16b2ab2ea2623e56df1a07abadef194db3578480",
+        "before_sha256": "00679fb86e4d7a7d85101075528799f9f20c875c65afc9452b0dc9e23271aac5",
+        "blob": "ad14fc54862ebed797af680abfed9771c349b335"
+      },
+      "tests/unit/service/test_native_paper_receiver_reads.py": {
+        "after_sha256": "965bde09e626917b0530a986fb8ee4c307bef4e0c65b688a718af43793899e0d",
+        "before_sha256": "70bed626d336aeeb1c8e8a39b37ded2c32f94c36363122c010192594943c4ab4",
+        "blob": "6df338aeb2036d8c4538cfbd333447013f7b5d66"
+      }
+    },
+    "worktree_static_context": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse"
+  },
+  "root": {
+    "checks": [
+      {
+        "exit": 0,
+        "log": "ruff-src__trader__sys__service__paper_financial_source.py.txt",
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "tool": "ruff"
+      },
+      {
+        "exit": 0,
+        "log": "format-src__trader__sys__service__paper_financial_source.py.txt",
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tool": "format"
+      },
+      {
+        "exit": 0,
+        "log": "ruff-src__trader__sys__service__paper_protection_source.py.txt",
+        "path": "src/trader/sys/service/paper_protection_source.py",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "tool": "ruff"
+      },
+      {
+        "exit": 0,
+        "log": "format-src__trader__sys__service__paper_protection_source.py.txt",
+        "path": "src/trader/sys/service/paper_protection_source.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tool": "format"
+      },
+      {
+        "exit": 0,
+        "log": "ruff-tests__unit__service__test_native_paper_receiver_reads.py.txt",
+        "path": "tests/unit/service/test_native_paper_receiver_reads.py",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "tool": "ruff"
+      },
+      {
+        "exit": 0,
+        "log": "format-tests__unit__service__test_native_paper_receiver_reads.py.txt",
+        "path": "tests/unit/service/test_native_paper_receiver_reads.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tool": "format"
+      }
+    ],
+    "mypy": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\receiver\\root\\mypy-cache",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\receiver\\root\\source\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_protection_source.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\receiver\\root\\source\\src\\trader\\sys\\service\\paper_protection_source.py",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\tests\\unit\\service\\test_native_paper_receiver_reads.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\receiver\\root\\source\\tests\\unit\\service\\test_native_paper_receiver_reads.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\src\\trader\\sys\\service\\paper_protection_source.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\tests\\unit\\service\\test_native_paper_receiver_reads.py"
+      ],
+      "exit": 0,
+      "log": "mypy.txt",
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    "patch_sha256": "3a9709f0e0d5b07b5c499fdc5f0f2bd52edec240c73260d1828d9d301b45a4d7",
+    "paths": {
+      "src/trader/sys/service/paper_financial_source.py": {
+        "after_sha256": "1f816f7ba0c80947d592ebc9e587f30018961eb8b9339d7af9f40ca57be3ba33",
+        "before_sha256": "d0d3d18bbe3e77e0eabb5414dc02618cef7a43be831d070eec503183398c4ae3",
+        "blob": "be1fc853e3e3e2c9b93e5bbde9dc21ed8b2ec851"
+      },
+      "src/trader/sys/service/paper_protection_source.py": {
+        "after_sha256": "5a7d2f64ff5e6da71a79068f5ee7b2e629e40f80668c17800d89d8a9324d2257",
+        "before_sha256": "2dbe182847af1ab5b6b31261a94b0a07bf1ea85daad244224cfec3688ecfe334",
+        "blob": "3b8036479adcf3b9ec6c23de185ab35a026034f8"
+      },
+      "tests/unit/service/test_native_paper_receiver_reads.py": {
+        "after_sha256": "965bde09e626917b0530a986fb8ee4c307bef4e0c65b688a718af43793899e0d",
+        "before_sha256": "70bed626d336aeeb1c8e8a39b37ded2c32f94c36363122c010192594943c4ab4",
+        "blob": "6df338aeb2036d8c4538cfbd333447013f7b5d66"
+      }
+    },
+    "worktree_static_context": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61"
+  }
+}

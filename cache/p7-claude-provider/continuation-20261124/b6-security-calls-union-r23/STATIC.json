@@ -1,0 +1,140 @@
+{
+  "format": "p7.b6.r23.static.v1",
+  "verdict": "GREEN",
+  "source": {
+    "scripts/linux_gate.py": {
+      "sha256": "14b68e9f97751079bde8accc27ce47fa3964797492fb29eeb46957fb0ed470a7",
+      "bytes": 479150,
+      "AST": "PARSED",
+      "top_level_nodes": 612
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "4164bd849520eaa35c0a444a955abe4db917ed9653b09a5ffe94c025c75b0349",
+      "bytes": 224759,
+      "AST": "PARSED",
+      "top_level_nodes": 281
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "sha256": "ee4b4f992547a11e36957606633aa1301f05efba4cbc135fca985c19cdc2a7df",
+      "bytes": 133063,
+      "AST": "PARSED",
+      "top_level_nodes": 161
+    },
+    "tests/unit/brain/fakecli/__init__.py": {
+      "sha256": "258c6aa5f6fa31060aaa2d9bf0b17cd6e7900d6f0fab0d8ab30c448848cd29a3",
+      "bytes": 10346,
+      "AST": "PARSED",
+      "top_level_nodes": 35
+    },
+    "tests/unit/brain/fakecli/fake_cli.py": {
+      "sha256": "98950eb0e143506b9b5b190132c4ef50064cd108854b0ff1c025c2a67bee62d7",
+      "bytes": 16919,
+      "AST": "PARSED",
+      "top_level_nodes": 47
+    },
+    "tests/unit/brain/test_fakecli.py": {
+      "sha256": "230b3ac0c99c11d256a5889e20bc1ebdeddf542f87338eedbea5769bcefe73e7",
+      "bytes": 25967,
+      "AST": "PARSED",
+      "top_level_nodes": 74
+    },
+    "tests/unit/deploy/brain_security_controls.py": {
+      "sha256": "a344ff7c4119a58a398ac715f226648eecbac466af8a92bf4bab91addd050479",
+      "bytes": 8047,
+      "AST": "PARSED",
+      "top_level_nodes": 27
+    },
+    "tests/unit/deploy/test_brain_security_controls.py": {
+      "sha256": "21b51d63e7e82fe5565b37e55b8357193fff2efdaa7348bf541aab0bf5aa7862",
+      "bytes": 2387,
+      "AST": "PARSED",
+      "top_level_nodes": 11
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "sha256": "cd6de80b63f94075e9d06bac6bd57357b17f00fab6f7468cf2a95e0693dfa332",
+      "bytes": 29658,
+      "AST": "PARSED",
+      "top_level_nodes": 46
+    },
+    "tests/unit/deploy/brain_call_scenarios.py": {
+      "sha256": "7ecd103b4b0a6c1f7009afb5eb7c0efac8b823dc4d9e049f14b5fd113172db3f",
+      "bytes": 5596,
+      "AST": "PARSED",
+      "top_level_nodes": 18
+    }
+  },
+  "checks": [
+    {
+      "tool": "ruff-check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/brain/fakecli/__init__.py",
+        "tests/unit/brain/fakecli/fake_cli.py",
+        "tests/unit/brain/test_fakecli.py",
+        "tests/unit/deploy/brain_security_controls.py",
+        "tests/unit/deploy/test_brain_security_controls.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "tests/unit/deploy/brain_call_scenarios.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-calls-union-r23\\shadow",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/brain/fakecli/__init__.py",
+        "tests/unit/brain/fakecli/fake_cli.py",
+        "tests/unit/brain/test_fakecli.py",
+        "tests/unit/deploy/brain_security_controls.py",
+        "tests/unit/deploy/test_brain_security_controls.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "tests/unit/deploy/brain_call_scenarios.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-calls-union-r23\\shadow",
+      "exit": 0,
+      "stdout": "10 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "tool": "normal-strict-mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "../mypy-cache",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/brain/fakecli/__init__.py",
+        "tests/unit/brain/fakecli/fake_cli.py",
+        "tests/unit/brain/test_fakecli.py",
+        "tests/unit/deploy/brain_security_controls.py",
+        "tests/unit/deploy/test_brain_security_controls.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "tests/unit/deploy/brain_call_scenarios.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-security-calls-union-r23\\shadow",
+      "exit": 0,
+      "stdout": "Success: no issues found in 10 source files\n",
+      "stderr": ""
+    }
+  ],
+  "source_before_after_held": true,
+  "normal_project_strict_mypy": true,
+  "product_imports_or_tests_executed": false,
+  "runtime_executed": false,
+  "independent_review_granted": false
+}

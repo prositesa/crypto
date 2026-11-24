@@ -7,7 +7,7 @@ from pathlib import Path
 C = Path("C:/Users/NSDAA/CRYPTO")
 I = C / ".cache/integration"
 parser = argparse.ArgumentParser()
-parser.add_argument("kind", choices=("scaffold", "architecture", "service", "cycle"))
+parser.add_argument("kind", choices=("scaffold", "architecture", "service", "cycle", "b6"))
 parser.add_argument("--prior", required=True)
 args = parser.parse_args()
 
@@ -49,7 +49,7 @@ elif args.kind == "service":
     pins[correction["path"]] = correction["source_sha256"]
     incoming = correction["head"]
     evidence = "SAME selfcheck-only actualsource a607/2e9 holds OS/bootstrap/key/content guards; test-onlyd48 realnamespace correction keepsproduct/app/schema/pendingbytes. All5finitechangedpathsRETURN; real runtime and whole gates remain pending separately. Original product deadlines unchanged; only declared functional test observers changed."
-else:
+elif args.kind == "cycle":
     review = read("p6-risk-config-cycle-context-01a20b61/tracked-adoption-v1/independent-context-review-a800.json",
                   "bfe6288a0dab0a04765008a733ece59d6970a16813307da3472ac370224508fd")
     delivery = read("p6-risk-config-cycle-context-01a20b61/tracked-adoption-v1/SOURCE-DELIVERY.json",
@@ -60,6 +60,20 @@ else:
     pins = {name: row["after_sha256"] for name, row in delivery["exact10_paths"].items()}
     assert len(pins) == 10 and sum(pin is None for pin in pins.values()) == 1
     evidence = "ActualP5released97a/726/current7e+C0607f contextuallyadopted a800; SAMEactualRootcontextbfe628C0, classR100107a2f4/siximports/actualselectedKey/get/waits and inherited_match_record raw/activationjoin exact. Actual9realpathstaticGREEN/sourceguard091/all10RETURN. RootactualLinux changedsubset running separately; P5own32contract/A23 receipts never relabeled Root. UnchangedHYG7/performance/PAPER/fullscope/native/default/whole remainowner-bound OPEN."
+else:
+    area = C / ".cache/p7-claude-provider/continuation-20261124/b6-actual-adoption-01a20b62"
+    review_raw = (area / "independent-integrated-review-e191.json").read_bytes()
+    assert hashlib.sha256(review_raw).hexdigest() == "cbaa0a8e15f9ca12f3ba1f20aadfea7ec779e2078582cf1795cc7aa0a668ebb5"
+    review = json.loads(review_raw)
+    assert review["status"] == "ACTUAL_B6_TWO_CASE_SOURCE_CLOSED0_RUNTIME_PENDING" and not review["findings"]
+    delivery_raw = (area / "SOURCE_DELIVERY.json").read_bytes()
+    assert hashlib.sha256(delivery_raw).hexdigest() == "8fa9fcb845bb0da6f7cbe267fa47cfb8bdd0dd277259b3fbf2b2a03744d5f6ec"
+    delivery = json.loads(delivery_raw)
+    assert delivery["all_seven_custody"] == "RETURNED_EXCLUSIVELY_TO_P6"
+    pins = {row["path"]: row["sha256"] for row in delivery["source"]}
+    assert len(pins) == 7
+    base, incoming = delivery["base"], delivery["head"]
+    evidence = "P7actualall7RETURN e191, SAMEprivileged/tool-inputreviewcbaa0C0/actual7staticGREEN; finiteS01S09 originalRootcase only. RootUID1120/1131/IMAGE/FD/peer/descendant/DataWindow/fence/180s held, partialFDacquiretry/retireprimaryrepair+realownedpipeEMFILEregression explicit. Mode22/singlePortal/snapshotretirement/old55/Kernel/Source17 retained. CurrentC7cycle10 exportedsubjectpackages unchanged; fullpublicenvelope/head changes and actualjoinedcourierpins mustrefresh, no e191 receipt relabel/automatic55or537replay. Rootsolex86DIAGE19142360 running; runtime/fullB6/vendor/account/native/phase OPEN."
 plan = {"kind": args.kind, "prior": args.prior, "incoming": incoming, "base": base,
         "source_pins": pins, "same_source_review_closed": True,
         "review_scope": "EXACT_COMPONENT_PRODUCTION_DELTA_ONLY; no whole current cohort or runtime approval",

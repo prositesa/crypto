@@ -1,0 +1,204 @@
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -1220,7 +1220,13 @@
+     return PaperSystemCalculation
+ 
+ 
+-_SYSTEM_ACTOR_OPERATIONS: dict[str, FunctionType] = {}
++def _journal_actor_operations() -> Mapping[str, FunctionType]:
++    """Read the ordinary immutable table already owned by the completed Sys actor."""
++    module = sys.modules.get("trader.sys.service.paper_order_records")
++    issuer: _NativePaperJournalIssuer | None = (
++        getattr(module, "_NATIVE_PAPER_JOURNAL_ISSUER", None) if module is not None else None
++    )
++    return MappingProxyType({}) if issuer is None else issuer.operations
+ 
+ 
+ def _system_actor_operation(name: str, captured: object = None) -> FunctionType:
+@@ -1233,7 +1239,7 @@
+         if selected is not None:
+             return selected
+     try:
+-        return _SYSTEM_ACTOR_OPERATIONS[name]
++        return _journal_actor_operations()[name]
+     except KeyError as error:
+         raise InvalidCommit("PAPER_SYSTEM_ACTOR_OPERATION_UNAVAILABLE") from error
+ 
+@@ -4354,7 +4360,7 @@
+ @dataclass(frozen=True, slots=True)
+ class _NativePaperJournalIssuer:
+     actor: type[object]
+-    operations: dict[str, FunctionType]
++    operations: Mapping[str, FunctionType]
+ 
+     def check(self) -> None:
+         """Compatibility shim for the actor's former origin validation."""
+@@ -4396,10 +4402,9 @@
+         "_finish_system_capture",
+     )
+     operations = {name: getattr(module, name) for name in names}
+-    _SYSTEM_ACTOR_OPERATIONS.update(operations)
+     return _NativePaperJournalIssuer(
+         module.NativePaperOrderRecords,
+-        operations,
++        MappingProxyType(operations),
+     )
+ 
+ 
+@@ -4791,7 +4796,7 @@
+ def _issue_native_paper_journal(
+     actor: object, record: DispatchRecord, action: LocalAction, deadline_ns: int | None
+ ) -> _NativePaperJournalLoan:
+-    captured = _SYSTEM_ACTOR_OPERATIONS["_journal_request"](actor, record, action, deadline_ns)
++    captured = _journal_actor_operations()["_journal_request"](actor, record, action, deadline_ns)
+     if type(captured) is not _NativePaperJournalInput:
+         raise InvalidCommit("PAPER_JOURNAL_CAPTURE_REQUIRED")
+     loan = _NativePaperJournalLoan(captured)
+@@ -4814,7 +4819,7 @@
+     if caller and asyncio.current_task() is not captured.task():
+         raise InvalidCommit("PAPER_JOURNAL_TASK_CHANGED")
+     if current:
+-        _SYSTEM_ACTOR_OPERATIONS["_journal_capture_current"](captured, caller=caller)
++        _journal_actor_operations()["_journal_capture_current"](captured, caller=caller)
+     return captured
+ 
+ 
+@@ -4917,4 +4922,3 @@
+     _system_execution_originals,
+     _require_native_paper_system_execution,
+ ) = _make_system_execution_originals()
+-del _make_system_execution_originals
+--- a/src/trader/risk/paper_protection.py
++++ b/src/trader/risk/paper_protection.py
+@@ -7,6 +7,7 @@
+ 
+ import sys
+ from dataclasses import dataclass
++from types import MappingProxyType
+ from typing import TYPE_CHECKING
+ 
+ from trader.risk.memory_store import InvalidCommit
+@@ -15,6 +16,7 @@
+ from trader_domain.paper_protection import protection_journal_data
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Mapping
+     from types import FunctionType
+ 
+     from trader.risk.native_paper import (
+@@ -27,17 +29,22 @@
+ @dataclass(frozen=True, slots=True)
+ class _ProtectionIssuer:
+     actor: type[object]
+-    operations: dict[str, FunctionType]
++    operations: Mapping[str, FunctionType]
+ 
+     def check(self) -> None:
+         """Compatibility shim until later slices remove remaining consumers."""
+ 
+ 
+-_ACTOR: _ProtectionIssuer | None = None
++def _protection_actor_issuer() -> _ProtectionIssuer | None:
++    """The existing completed actor owns its immutable operation table."""
++    module = sys.modules.get("trader.sys.service.paper_protection_records")
++    issuer: _ProtectionIssuer | None = (
++        getattr(module, "_NATIVE_PAPER_PROTECTION_ISSUER", None) if module is not None else None
++    )
++    return issuer
+ 
+ 
+ def complete_protection_actor() -> _ProtectionIssuer:
+-    global _ACTOR  # noqa: PLW0603 -- Ordinary import-completion registration.
+     module = sys.modules["trader.sys.service.paper_protection_records"]
+     names = (
+         "_owned",
+@@ -60,18 +67,18 @@
+         "decode_cover",
+         "check_reducing_dispatch",
+     )
+-    _ACTOR = _ProtectionIssuer(
++    return _ProtectionIssuer(
+         module.NativePaperProtectionRecords,
+-        {name: getattr(module, name) for name in names},
++        MappingProxyType({name: getattr(module, name) for name in names}),
+     )
+-    return _ACTOR
+ 
+ 
+ def protection_actor_operation(captured: _NativePaperSystemInput, name: str) -> FunctionType | None:
+-    if _ACTOR is None or not isinstance(captured.actor(), _ACTOR.actor):
++    issuer = _protection_actor_issuer()
++    if issuer is None or not isinstance(captured.actor(), issuer.actor):
+         return None
+     try:
+-        return _ACTOR.operations[name]
++        return issuer.operations[name]
+     except KeyError as error:
+         raise InvalidCommit("PAPER_PROTECTION_OPERATION_UNAVAILABLE") from error
+ 
+@@ -79,9 +86,10 @@
+ def protection_data_operation(name: str) -> FunctionType:
+     if name not in {"protection_cover_type", "cover_bytes", "decode_cover"}:
+         raise InvalidCommit("PAPER_PROTECTION_DATA_OPERATION_ONLY")
+-    if _ACTOR is None:
++    issuer = _protection_actor_issuer()
++    if issuer is None:
+         raise InvalidCommit("PAPER_PROTECTION_ACTOR_UNAVAILABLE")
+-    return _ACTOR.operations[name]
++    return issuer.operations[name]
+ 
+ 
+ def prepare_protection_system(
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -188,7 +188,7 @@
+ from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Awaitable, Callable
++    from collections.abc import Awaitable, Callable, Mapping
+ 
+     from trader.execution.engine import ExecEngine
+     from trader.execution.intake import IntakeResult
+@@ -244,7 +244,7 @@
+ 
+ 
+ # SHIM-UNTIL-S13/S14: paper_inputs and paper_service read this name-to-function table.
+-_FUNDING = dict(_OWNER_METHODS)
++_FUNDING = _OWNER_METHODS
+ _UNIT_SOURCE = "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
+ _FINANCIAL_ROOT_PARTS = ("books", "receipts", "contexts", "records")
+ _NATIVE_QUOTE_OWNER_FIELDS = 4
+@@ -6047,11 +6047,11 @@
+     *,
+     source: NativePaperFinancialSource,
+     worker: bool = False,
+-) -> tuple[_ActorOwner, ExecEngine, dict[str, FunctionType]]:
++) -> tuple[_ActorOwner, ExecEngine, Mapping[str, FunctionType]]:
+     _economic_venue_binding(source, binding.venue)
+     protection = _protection_operation("actor_operations")(binding)
+     if protection is not None:
+-        return cast("tuple[_ActorOwner, ExecEngine, dict[str, FunctionType]]", protection)
++        return cast("tuple[_ActorOwner, ExecEngine, Mapping[str, FunctionType]]", protection)
+     from trader.sys.service.paper_order_records import (  # noqa: PLC0415 -- The records module imports this module; resolved after both exist.
+         _NATIVE_PAPER_JOURNAL_ISSUER,
+     )
+--- a/src/trader/sys/service/paper_protection_source.py
++++ b/src/trader/sys/service/paper_protection_source.py
+@@ -43,6 +43,7 @@
+ from trader_domain.venue_write_binding import WriteOperation
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Mapping
+     from contextlib import AbstractContextManager
+     from types import FunctionType
+ 
+@@ -355,7 +356,7 @@
+ 
+ def actor_operations(
+     binding: _EconomicBinding,
+-) -> tuple[object, ExecEngine, dict[str, FunctionType]] | None:
++) -> tuple[object, ExecEngine, Mapping[str, FunctionType]] | None:
+     """Fixed original protection actor path; never a settings/ENTRY role alias."""
+     issuer = records_module._NATIVE_PAPER_PROTECTION_ISSUER
+     if type(binding.records) is not issuer.actor:

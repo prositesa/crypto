@@ -1,0 +1,608 @@
+--- a/src/trader/admin/ctl/paper_clock_binding.py
++++ b/src/trader/admin/ctl/paper_clock_binding.py
+@@ -1,7 +1,7 @@
+-"""Native PAPER clock adapters registered by the service without an admin import cycle."""
++"""Native PAPER clock resource operations without process-wide registration."""
+ 
+ from collections.abc import Callable, Mapping
+-from typing import Any, Protocol, TypeGuard
++from typing import Any, Protocol, TypeGuard, runtime_checkable
+ 
+ from trader.adapters.base.transport import HttpTransport
+ from trader.adapters.binance.budget import WeightBudget
+@@ -17,8 +17,9 @@
+ from trader_domain.market_quality import RestRttWindow
+ 
+ 
++@runtime_checkable
+ class NativePaperMarketBundle(Protocol):
+-    """Read-only composition contract; structural equality grants nothing."""
++    """Ordinary native/legacy routing port; resource operations enforce their lifetime."""
+ 
+     _clock: Clock
+     _raw_client: ReadClient
+@@ -50,33 +51,22 @@
+     @property
+     def metered_rest(self) -> MeteredRest: ...
+ 
++    def native_paper_market_bundle_values(self) -> dict[str, Any]: ...
+ 
+-_clock_kind: type[object] | None = None
+-_clock_values: Callable[[object], dict[str, Any]] | None = None
+-_clock_reader: Callable[[Any], _OwnedExchangeTime] | None = None
+-
+-
+-def register_native_paper_clock(
+-    kind: type[object],
+-    values: Callable[[object], dict[str, Any]],
+-    reader: Callable[[Any], _OwnedExchangeTime],
+-) -> None:
+-    """Publish the service's clock adapters without an admin-to-service import."""
+-    global _clock_kind, _clock_values, _clock_reader
+-    _clock_kind, _clock_values, _clock_reader = kind, values, reader
++    def native_paper_market_owned_reader(self) -> _OwnedExchangeTime: ...
+ 
+ 
+ def is_native_paper_market_bundle(value: object) -> TypeGuard[NativePaperMarketBundle]:
+-    return _clock_kind is not None and isinstance(value, _clock_kind)
++    return isinstance(value, NativePaperMarketBundle)
+ 
+ 
+ def native_paper_market_bundle_values(value: object) -> dict[str, Any]:
+-    if not is_native_paper_market_bundle(value) or _clock_values is None:
++    if not is_native_paper_market_bundle(value):
+         raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+-    return _clock_values(value)
++    return value.native_paper_market_bundle_values()
+ 
+ 
+ def native_paper_market_owned_reader(value: object) -> _OwnedExchangeTime:
+-    if not is_native_paper_market_bundle(value) or _clock_reader is None:
++    if not is_native_paper_market_bundle(value):
+         raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+-    return _clock_reader(value)
++    return value.native_paper_market_owned_reader()
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -147,7 +147,7 @@
+ from trader_domain.venues import InstrumentKey
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Awaitable, Callable
++    from collections.abc import Awaitable, Callable, Mapping
+     from contextlib import AbstractAsyncContextManager
+     from weakref import ReferenceType
+ 
+@@ -1206,7 +1206,13 @@
+     return PaperSystemCalculation
+ 
+ 
+-_SYSTEM_ACTOR_OPERATIONS: dict[str, FunctionType] = {}
++def _journal_actor_operations() -> Mapping[str, FunctionType]:
++    """Read the ordinary immutable table already owned by the completed Sys actor."""
++    module = sys.modules.get("trader.sys.service.paper_order_records")
++    issuer: _NativePaperJournalIssuer | None = (
++        getattr(module, "_NATIVE_PAPER_JOURNAL_ISSUER", None) if module is not None else None
++    )
++    return MappingProxyType({}) if issuer is None else issuer.operations
+ 
+ 
+ def _system_actor_operation(name: str, captured: object = None) -> FunctionType:
+@@ -1219,7 +1225,7 @@
+         if selected is not None:
+             return selected
+     try:
+-        return _SYSTEM_ACTOR_OPERATIONS[name]
++        return _journal_actor_operations()[name]
+     except KeyError as error:
+         raise InvalidCommit("PAPER_SYSTEM_ACTOR_OPERATION_UNAVAILABLE") from error
+ 
+@@ -4338,7 +4344,7 @@
+ @dataclass(frozen=True, slots=True)
+ class _NativePaperJournalIssuer:
+     actor: type[object]
+-    operations: dict[str, FunctionType]
++    operations: Mapping[str, FunctionType]
+ 
+     def check(self) -> None:
+         """Compatibility shim for the actor's former origin validation."""
+@@ -4380,10 +4386,9 @@
+         "_finish_system_capture",
+     )
+     operations = {name: getattr(module, name) for name in names}
+-    _SYSTEM_ACTOR_OPERATIONS.update(operations)
+     return _NativePaperJournalIssuer(
+         module.NativePaperOrderRecords,
+-        operations,
++        MappingProxyType(operations),
+     )
+ 
+ 
+@@ -4711,7 +4716,7 @@
+ def _issue_native_paper_journal(
+     actor: object, record: DispatchRecord, action: LocalAction, deadline_ns: int | None
+ ) -> _NativePaperJournalLoan:
+-    captured = _SYSTEM_ACTOR_OPERATIONS["_journal_request"](actor, record, action, deadline_ns)
++    captured = _journal_actor_operations()["_journal_request"](actor, record, action, deadline_ns)
+     if type(captured) is not _NativePaperJournalInput:
+         raise InvalidCommit("PAPER_JOURNAL_CAPTURE_REQUIRED")
+     loan = _NativePaperJournalLoan(captured)
+@@ -4734,7 +4739,7 @@
+     if caller and asyncio.current_task() is not captured.task():
+         raise InvalidCommit("PAPER_JOURNAL_TASK_CHANGED")
+     if current:
+-        _SYSTEM_ACTOR_OPERATIONS["_journal_capture_current"](captured, caller=caller)
++        _journal_actor_operations()["_journal_capture_current"](captured, caller=caller)
+     return captured
+ 
+ 
+@@ -4837,4 +4842,3 @@
+     _system_execution_originals,
+     _require_native_paper_system_execution,
+ ) = _make_system_execution_originals()
+-del _make_system_execution_originals
+--- a/src/trader/risk/paper_protection.py
++++ b/src/trader/risk/paper_protection.py
+@@ -7,6 +7,7 @@
+ 
+ import sys
+ from dataclasses import dataclass
++from types import MappingProxyType
+ from typing import TYPE_CHECKING
+ 
+ from trader.risk.memory_store import InvalidCommit
+@@ -15,6 +16,7 @@
+ from trader_domain.paper_protection import protection_journal_data
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Mapping
+     from types import FunctionType
+ 
+     from trader.risk.native_paper import (
+@@ -27,17 +29,22 @@
+ @dataclass(frozen=True, slots=True)
+ class _ProtectionIssuer:
+     actor: type[object]
+-    operations: dict[str, FunctionType]
++    operations: Mapping[str, FunctionType]
+ 
+     def check(self) -> None:
+         """Compatibility shim until later slices remove remaining consumers."""
+ 
+ 
+-_ACTOR: _ProtectionIssuer | None = None
++def _protection_actor_issuer() -> _ProtectionIssuer | None:
++    """The existing completed actor owns its immutable operation table."""
++    module = sys.modules.get("trader.sys.service.paper_protection_records")
++    issuer: _ProtectionIssuer | None = (
++        getattr(module, "_NATIVE_PAPER_PROTECTION_ISSUER", None) if module is not None else None
++    )
++    return issuer
+ 
+ 
+ def complete_protection_actor() -> _ProtectionIssuer:
+-    global _ACTOR  # noqa: PLW0603 -- Ordinary import-completion registration.
+     module = sys.modules["trader.sys.service.paper_protection_records"]
+     names = (
+         "_owned",
+@@ -60,18 +67,18 @@
+         "decode_cover",
+         "check_reducing_dispatch",
+     )
+-    _ACTOR = _ProtectionIssuer(
++    return _ProtectionIssuer(
+         module.NativePaperProtectionRecords,
+-        {name: getattr(module, name) for name in names},
++        MappingProxyType({name: getattr(module, name) for name in names}),
+     )
+-    return _ACTOR
+ 
+ 
+ def protection_actor_operation(captured: _NativePaperSystemInput, name: str) -> FunctionType | None:
+-    if _ACTOR is None or not isinstance(captured.actor(), _ACTOR.actor):
++    issuer = _protection_actor_issuer()
++    if issuer is None or not isinstance(captured.actor(), issuer.actor):
+         return None
+     try:
+-        return _ACTOR.operations[name]
++        return issuer.operations[name]
+     except KeyError as error:
+         raise InvalidCommit("PAPER_PROTECTION_OPERATION_UNAVAILABLE") from error
+ 
+@@ -79,9 +86,10 @@
+ def protection_data_operation(name: str) -> FunctionType:
+     if name not in {"protection_cover_type", "cover_bytes", "decode_cover"}:
+         raise InvalidCommit("PAPER_PROTECTION_DATA_OPERATION_ONLY")
+-    if _ACTOR is None:
++    issuer = _protection_actor_issuer()
++    if issuer is None:
+         raise InvalidCommit("PAPER_PROTECTION_ACTOR_UNAVAILABLE")
+-    return _ACTOR.operations[name]
++    return issuer.operations[name]
+ 
+ 
+ def prepare_protection_system(
+--- a/src/trader/sys/service/paper_clock.py
++++ b/src/trader/sys/service/paper_clock.py
+@@ -21,7 +21,6 @@
+     _BinanceClockService,
+     _OwnedExchangeTime,
+ )
+-from trader.admin.ctl.paper_clock_binding import register_native_paper_clock
+ from trader.marketdata.restmeter import MeteredRest
+ from trader_domain.clock import NS_PER_MS, ClockOffsetUnavailableError
+ from trader_domain.market_quality import RestRttWindow
+@@ -279,6 +278,22 @@
+         original._paper_bundle = self
+         self._service = _ClockService(self, original)
+ 
++    def native_paper_market_bundle_values(self) -> dict[str, Any]:
++        """The actual owner's fields after its lifetime check."""
++        self._require_open()
++        return {
++            "_runtime": self._runtime,
++            "_repository": self._repository,
++            "_clock": self._clock,
++            "_settings": self._settings,
++            "_budgets": self._budgets,
++        }
++
++    def native_paper_market_owned_reader(self) -> _OwnedExchangeTime:
++        """The same original controller reader, after the actual owner lifetime check."""
++        self._require_open()
++        return self._reader._original
++
+     def _require_open(self) -> None:
+         """Actual lifetime only: closed bundle/runtime/repository or unretired work."""
+         if (
+@@ -476,32 +491,3 @@
+             return True  # Only the successful ORIGINAL physical drain sets it.
+         with self._loan_lock:
+             return self._closed and not self._loans and self._close_failure is None
+-
+-
+-def native_paper_market_bundle_values(value: object) -> dict[str, Any]:
+-    """The actual owner's fields after its lifetime check."""
+-    if type(value) is not NativePaperClockBundle:
+-        raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+-    value._require_open()
+-    return {
+-        "_runtime": value._runtime,
+-        "_repository": value._repository,
+-        "_clock": value._clock,
+-        "_settings": value._settings,
+-        "_budgets": value._budgets,
+-    }
+-
+-
+-def native_paper_market_owned_reader(value: NativePaperClockBundle) -> _OwnedExchangeTime:
+-    """The same original controller reader, after the actual owner lifetime check."""
+-    if type(value) is not NativePaperClockBundle:
+-        raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+-    value._require_open()
+-    return value._reader._original
+-
+-
+-register_native_paper_clock(
+-    NativePaperClockBundle,
+-    native_paper_market_bundle_values,
+-    native_paper_market_owned_reader,
+-)
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -183,7 +183,7 @@
+ from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Awaitable, Callable
++    from collections.abc import Awaitable, Callable, Mapping
+ 
+     from trader.execution.engine import ExecEngine
+     from trader.execution.intake import IntakeResult
+@@ -207,7 +207,11 @@
+     from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage
+     from trader.sys.service.paper_plans import _Owners
+     from trader.sys.service.paper_protection import NativePaperProtection
+-    from trader.sys.service.paper_protection_source import _ProtectionPlanOwners, _ProtectionStage
++    from trader.sys.service.paper_protection_source import (
++        _ProtectionPlanOwners,
++        _ProtectionStage,
++        _ReceiverQuery,
++    )
+     from trader.sys.service.retained_job import RetainedJob
+     from trader_domain.market_models import HubQuoteStatistics24hRead
+     from trader_domain.risk_inputs import NativePaperSourceV2
+@@ -237,7 +241,7 @@
+ 
+ 
+ # SHIM-UNTIL-S13/S14: paper_inputs and paper_service read this name-to-function table.
+-_FUNDING = dict(_OWNER_METHODS)
++_FUNDING = _OWNER_METHODS
+ _UNIT_SOURCE = "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
+ _FINANCIAL_ROOT_PARTS = ("books", "receipts", "contexts", "records")
+ _NATIVE_QUOTE_OWNER_FIELDS = 4
+@@ -401,6 +405,7 @@
+     deadline_ns: int
+     state: Literal["OPENING", "OPEN", "READY", "HELD", "FAULTED"] = "OPENING"
+     keys: dict[DispatchKey, _PrimaryKey] = field(default_factory=dict)
++    read_queries: dict[object, _ReceiverQuery] = field(default_factory=dict)
+     tasks: set[asyncio.Task[object]] = field(default_factory=set)
+     errors: list[BaseException] = field(default_factory=list)
+     terminal: PaperPrimaryStageTerminal | None = None
+@@ -1241,6 +1246,7 @@
+                     and old.terminal is not None
+                     and old.terminal.protection_only
+                     and not old.tasks
++                    and not old.read_queries
+                     and not old.errors
+                     and all(key.loan is None and key.capture is None for key in old.keys.values())
+                     and all(
+@@ -1346,7 +1352,7 @@
+         self, receiver: NativePaperPrimaryReceiver, dispatch_key: DispatchKey
+     ) -> None:
+         life = self._primary_lifecycle(receiver, caller=True)
+-        if life.state != "OPEN" or life.tasks or life.errors or life.revoked:
++        if life.state != "OPEN" or life.tasks or life.read_queries or life.errors or life.revoked:
+             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_STAGE_ORIGINAL_OPEN_REQUIRED")
+         key = life.keys.get(dispatch_key)
+         if type(key) is not _PrimaryKey or key.state != "NEW":
+@@ -1822,7 +1828,7 @@
+         self, receiver: NativePaperPrimaryReceiver
+     ) -> PaperPrimaryStageTerminal:
+         life = self._primary_lifecycle(receiver, caller=True)
+-        if life.tasks or life.errors or life.revoked or life.state != "OPEN":
++        if life.tasks or life.read_queries or life.errors or life.revoked or life.state != "OPEN":
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT"
+             )
+@@ -1872,6 +1878,7 @@
+         return life is not None and (
+             life.state in {"OPENING", "OPEN"}
+             or bool(life.tasks)
++            or bool(life.read_queries)
+             or any(key.loan is not None for key in life.keys.values())
+             or any(
+                 key.capture is not None or (key.resources_started and not key.resources_closed)
+@@ -1886,6 +1893,7 @@
+             life is None
+             or life.state != "HELD"
+             or life.tasks
++            or life.read_queries
+             or life.errors
+             or life.revoked
+             or binding.s9_started is not None
+@@ -1905,6 +1913,7 @@
+         if (
+             life.state != "READY"
+             or life.tasks
++            or life.read_queries
+             or life.errors
+             or life.revoked
+             or any(key.loan is not None or key.capture is not None for key in life.keys.values())
+@@ -1937,11 +1946,15 @@
+             await asyncio.gather(
+                 *(asyncio.shield(task) for task in tuple(life.tasks)), return_exceptions=True
+             )
+-        if life.tasks or any(
+-            key.loan is not None
+-            or key.capture is not None
+-            or (key.resources_started and not key.resources_closed)
+-            for key in life.keys.values()
++        if (
++            life.tasks
++            or life.read_queries
++            or any(
++                key.loan is not None
++                or key.capture is not None
++                or (key.resources_started and not key.resources_closed)
++                for key in life.keys.values()
++            )
+         ):
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT"
+@@ -5624,6 +5637,7 @@
+                         key.revoked = True
+                 retained = retained or bool(
+                     life.tasks
++                    or life.read_queries
+                     or any(
+                         key.loan is not None
+                         or key.capture is not None
+@@ -5995,11 +6009,11 @@
+     *,
+     source: NativePaperFinancialSource,
+     worker: bool = False,
+-) -> tuple[_ActorOwner, ExecEngine, dict[str, FunctionType]]:
++) -> tuple[_ActorOwner, ExecEngine, Mapping[str, FunctionType]]:
+     _economic_venue_binding(source, binding.venue)
+     protection = _protection_operation("actor_operations")(binding)
+     if protection is not None:
+-        return cast("tuple[_ActorOwner, ExecEngine, dict[str, FunctionType]]", protection)
++        return cast("tuple[_ActorOwner, ExecEngine, Mapping[str, FunctionType]]", protection)
+     from trader.sys.service.paper_order_records import (  # noqa: PLC0415 -- The records module imports this module; resolved after both exist.
+         _NATIVE_PAPER_JOURNAL_ISSUER,
+     )
+--- a/src/trader/sys/service/paper_protection_source.py
++++ b/src/trader/sys/service/paper_protection_source.py
+@@ -43,6 +43,7 @@
+ from trader_domain.venue_write_binding import WriteOperation
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Mapping
+     from contextlib import AbstractContextManager
+     from types import FunctionType
+ 
+@@ -355,7 +356,7 @@
+ 
+ def actor_operations(
+     binding: _EconomicBinding,
+-) -> tuple[object, ExecEngine, dict[str, FunctionType]] | None:
++) -> tuple[object, ExecEngine, Mapping[str, FunctionType]] | None:
+     """Fixed original protection actor path; never a settings/ENTRY role alias."""
+     issuer = records_module._NATIVE_PAPER_PROTECTION_ISSUER
+     if type(binding.records) is not issuer.actor:
+@@ -1308,11 +1309,11 @@
+     loan: object
+     reads: int = 0
+     used: bool = False
+-
+-
+-# Operational read scope only: Source's issued immutable loan remains the authority.
+-# Entries exist only across the ONE actual VenueReads invocation and its finally.
+-_RECEIVER_QUERIES: dict[object, _ReceiverQuery] = {}
++    queries: dict[object, _ReceiverQuery] | None = field(default=None, init=False, repr=False)
++
++
++# The actual primary lifecycle owns active loans. The scope retains its chosen map only
++# across the one VenueReads invocation, so finally can retire it after revocation.
+ 
+ 
+ def _receiver_loan(scope: _ReceiverQuery) -> _PrimaryReadLoan:
+@@ -1380,9 +1381,11 @@
+ 
+ 
+ def _query_scope_retire(scope: _ReceiverQuery) -> None:
+-    if _RECEIVER_QUERIES.get(scope.loan) is not scope or scope.reads != 1:
++    queries = scope.queries
++    if queries is None or queries.get(scope.loan) is not scope or scope.reads != 1:
+         raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")
+-    del _RECEIVER_QUERIES[scope.loan]
++    del queries[scope.loan]
++    scope.queries = None
+     scope.reads -= 1
+ 
+ 
+@@ -1400,11 +1403,16 @@
+         scope.reads += 1
+         return
+     loan = _receiver_current(scope)
+-    if scope.used or scope.reads or loan in _RECEIVER_QUERIES:
++    life = loan.lifecycle()
++    if life is None:
++        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
++    queries = life.read_queries
++    if scope.used or scope.reads or loan in queries:
+         raise InvalidCommit("PAPER_PRIMARY_QUERY_ONE_ACTIVE_READ_REQUIRED")
+     scope.used = True
+     scope.reads += 1
+-    _RECEIVER_QUERIES[loan] = scope
++    scope.queries = queries
++    queries[loan] = scope
+ 
+ 
+ def _query_exit(scope: _ProtectionStage | _ReceiverQuery, error: BaseException | None) -> None:
+@@ -1607,7 +1615,10 @@
+     source_module._CHECK_SOURCE(source)
+     loan = source_module.NativePaperFinancialSource.primary_read_loan(source, venue)
+     if loan is not None:
+-        scope = _RECEIVER_QUERIES.get(loan)
++        life = loan.lifecycle()
++        if life is None:
++            raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
++        scope = life.read_queries.get(loan)
+         if scope is not None:
+             if type(scope) is not _ReceiverQuery or scope.reads != 1:
+                 raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")
+--- a/tests/unit/service/test_native_paper_market_clock.py
++++ b/tests/unit/service/test_native_paper_market_clock.py
+@@ -23,7 +23,10 @@
+ )
+ from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
+ from trader.admin.ctl.market_source import BinanceMarketSource
+-from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
++from trader.admin.ctl.paper_clock_binding import (
++    native_paper_market_bundle_values,
++    native_paper_market_owned_reader,
++)
+ from trader.sys.service.paper_clock import NativePaperClockBundle
+ from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+ from trader.sys.service.paper_runtime import NativePaperRuntime
+@@ -53,6 +56,7 @@
+                     assert market.hub._rest is bundle.metered_rest
+                     assert market.hub._clock_service is bundle.service
+                     assert native_paper_market_bundle_values(bundle)["_repository"] is repository
++                    assert native_paper_market_owned_reader(bundle) is bundle._reader._original
+                     assert repository._capture_root().market is not None
+                     assert repository._digest == before
+                     assert not repository.clock_source().capture().snapshot.samples
+@@ -78,6 +82,8 @@
+                 bundle.close()
+                 with pytest.raises(RuntimeError, match="LIFETIME_CLOSED"):
+                     native_paper_market_bundle_values(bundle)
++                with pytest.raises(RuntimeError, match="LIFETIME_CLOSED"):
++                    native_paper_market_owned_reader(bundle)
+                 with pytest.raises(TypeError, match="ORIGINAL_CONSTRUCTION_REQUIRED"):
+                     NativePaperClockBundle.__init__(bundle, parts=native, runtime=owner)
+             finally:
+--- a/tests/unit/service/test_native_paper_receiver_reads.py
++++ b/tests/unit/service/test_native_paper_receiver_reads.py
+@@ -55,14 +55,15 @@
+         match=r"^PAPER_FINANCIAL_ORIGINAL_CONSTRUCTOR_REQUIRED$",
+     ):
+         defining_reads.receiver_reads(source, object())
+-    assert not defining_reads._RECEIVER_QUERIES
++    # No process-global inventory remains; the genuine receiver controls below inspect
++    # the actual lifecycle map before, during and after its issued read.
+ 
+ 
+ @dataclass
+ class _ReceiverObservation:
+     source: NativePaperFinancialSource
+     loans: list[object] = field(default_factory=list)
+-    scopes: list[object] = field(default_factory=list)
++    scopes: list[defining_reads._ReceiverQuery] = field(default_factory=list)
+     budgets: list[bool] = field(default_factory=list)
+     results: list[object] = field(default_factory=list)
+     captures: list[object] = field(default_factory=list)
+@@ -101,6 +102,19 @@
+         assert scope.reads == 1
+         assert loan.venue is venue
+         assert loan.method == "order_by_client_id"
++        queries = _key.lifecycle.read_queries
++        assert loan.lifecycle() is _key.lifecycle
++        assert scope.queries is queries
++        assert queries.get(loan) is scope
++        duplicate = defining_reads.receiver_reads(self.source, loan)._binding
++        assert type(duplicate) is defining_reads._ReceiverQuery
++        with pytest.raises(InvalidCommit, match=r"^PAPER_PRIMARY_QUERY_ONE_ACTIVE_READ_REQUIRED$"):
++            defining_reads._query_enter(duplicate)
++        assert queries.get(loan) is scope
++        assert scope.reads == 1
++        assert duplicate.reads == 0
++        assert not duplicate.used
++        assert duplicate.queries is None
+         self.loans.append(loan)
+         self.scopes.append(scope)
+ 
+@@ -108,7 +122,8 @@
+         assert code is PaperRepository.latest.__code__
+         if not self.loans:
+             return
+-        scope = defining_reads._RECEIVER_QUERIES.get(self.loans[-1])
++        queries = self.scopes[-1].queries
++        scope = None if queries is None else queries.get(self.loans[-1])
+         if scope is None:
+             return
+         loan, _key = source_module.NativePaperFinancialSource._require_primary_read_loan(
+@@ -323,7 +338,10 @@
+             receiver = source_module.NativePaperPrimaryReceiver(active.case.runtime)
+             keys = await receiver.open(deadline_ns=deadline)
+             assert key in keys
+-            assert not defining_reads._RECEIVER_QUERIES
++            _origin, bound = source_module._bound(source)
++            life = bound.primary
++            assert life is not None
++            assert not life.read_queries
+             with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE$"):
+                 defining_reads._require_receiver_idle(source)
+             with _observe_receiver_read(source) as seen:
+@@ -332,7 +350,8 @@
+             assert seen.budgets
+             assert all(seen.budgets)
+             assert len(seen.captures) == len(seen.dispositions) == 1
+-            assert not defining_reads._RECEIVER_QUERIES
++            assert not life.read_queries
++            assert all(scope.queries is None for scope in seen.scopes)
+             assert not active.case.owner._works
+             assert not active.case.paper._native_journal_sources
+             await _assert_actual_query_publication(

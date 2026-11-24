@@ -1,0 +1,58 @@
+{
+  "actual_committed_mutant_head": null,
+  "all_other_code_paths": "Byte-identical to e191, including actual RootMode22/default/Kernel/55/router/Gate and entire oracle file",
+  "cleanup": "Existing oracle finally owns only measured first pipe FD births and listener context. Official workflow receipt/archive byte+CRC then owned qualifier cleanup; no global process/FD cleanup and no manual production/native path effects.",
+  "code_delta_only": "tests/unit/deploy/test_brain_spawn_helper.py::_b6_start_worker body",
+  "command_argv_template": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+    "{ROOT_GRANTED_ISOLATED_MUTANT_WORKTREE}",
+    "DIAG-P6-B6-PARTIAL-PIPE-MUTANT-B-20261125",
+    "--leg",
+    "B",
+    "--target",
+    "x86",
+    "--base",
+    "e191dd12a31089c465ce56c54016e378a58c9b56",
+    "--diagnostic",
+    "--",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair"
+  ],
+  "expected_freeze_and_receipt_head": "Bind to actual clean pushed mutant HEAD after Root claim+normal sync+GO; never substitute fixed e191 head for mutated bytes",
+  "expected_source_path_sha256": {
+    "tests/unit/deploy/test_brain_spawn_helper.py": "96f1e554126d0e386b236665d32e16872a1cfba900aa6a98332be03d9be365e2",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": "9b1812b21d17d343f07953179d3f907ecd74aeeda5cef59eb3c09a4ce16bf565"
+  },
+  "expected_terminal_report": {
+    "failure_expression": "assert _descriptor_identity(descriptor) != identity",
+    "failure_location": "tests/unit/scaffold/test_linux_gate_brain_composed.py:64",
+    "failure_nodeid": "tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair",
+    "first_cause": "First actual own-UID pipe succeeds, second constructor raises EMFILE before pre-fix try; original first two FD identities remain live. Outer test catches expected EMFILE, then detects leaked identity. Its existing finally closes only the same measured own-FD births; listener context owns its socket.",
+    "outcomes": {
+      "failed": 1
+    },
+    "passed": 0,
+    "skips": 0
+  },
+  "invalid_mutation_kills": "collection/import/source-pin refusal/Root UID or cap rejection/fork/native gate/deadline failure",
+  "literal_selectors": [
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py::test_partial_worker_pipe_acquisition_retires_the_first_owned_pair"
+  ],
+  "native_eligible": false,
+  "native_fixture_pin": "Remain a3e4e3c91d3b8215c5f0a1ac91ded90f35477cece1f39fb8068663e55142ada2; do NOT rebind to authorize mutant",
+  "qualifier_sha256_at_preparation": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+  "qualifier_source_AST_options": "Existing diagnostic closed-selector CLI inspected; no tool execution/import",
+  "root_granted_worktree": null,
+  "scope": "ONE original x86 Linux DIAG case, explicitly non-qualifying; no repeated21, no native, no new independent source review",
+  "source_base": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "start_sync": {
+    "exit": 1,
+    "result": "LOCK_HELD_PRESERVED",
+    "session": 85791
+  },
+  "status": "PLAN_ONLY_UNBOUND_HEAD_NOT_EXECUTABLE_UNTIL_ROOT_CLAIM_AND_GO",
+  "suggested_isolated_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-b6-partial-pipe-mutant-01a20b61",
+  "suggested_never_merge_branch": "codex/p6-b6-partial-pipe-mutant-01a20b61",
+  "tracked_source_or_worktree_or_runtime_writes_in_preparation": false
+}

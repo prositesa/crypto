@@ -27,7 +27,7 @@ import struct
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -39,19 +39,27 @@ from trader_domain.clock import SystemClock
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
+    from tests.unit.brain.cli_fixtures import Fixture
+
 
 import asyncio
 from typing import TYPE_CHECKING
 
 from deploy.router import brain_root_policy as image_policy
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.brain.cli_fixtures import load
-from tests.unit.brain.fakecli import fixture_path, read_observation, write_fake
+from tests.unit.brain.fakecli import read_observation, write_fake
 from tests.unit.brain.test_wire import call_request
+from tests.unit.deploy import brain_security_controls as security
+from tests.unit.deploy.brain_call_scenarios import (
+    REGULAR_CALL_SCENARIOS,
+    assert_regular_result,
+    regular_fixture,
+    regular_result_summary,
+)
 
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_specs import CLAUDE_SPEC, render_argv, render_env
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
+from trader_domain.brain_wire import BrainCallRequest, BrainCallResult
 from trader_harness.supervisor.attest_client import (
     AttestCallClient,
     CallContext,
@@ -2575,7 +2583,7 @@ def _native_protocol_main() -> None:
 # B6 composed lower-chain fixture: consumed ONLY by the existing owned role.
 @dataclass(frozen=True, slots=True)
 class CorpusCase:
-    """Exact first two call cells; no arbitrary execution or mutable request knobs."""
+    """One declared ordinary call; no arbitrary execution or mutable request knobs."""
 
     scenario: str
     request: BrainCallRequest
@@ -2586,6 +2594,10 @@ class CorpusCase:
     rendered: RenderedPrompt
     observation: Path
     tree: Path
+    expected: Fixture
+    public_canaries: dict[str, str] = field(default_factory=dict)
+    probe_target: tuple[int, int] | None = None
+    log_fd: int | None = None
 
 
 def prepare_case(
@@ -2596,6 +2608,7 @@ def prepare_case(
     observation: Path,
     *,
     charter: bytes,
+    public_canaries: dict[str, str] | None = None,
 ) -> CorpusCase:
     """Root stages only the original fake in its ALREADY owned fixed test namespace.
 
@@ -2604,7 +2617,8 @@ def prepare_case(
     manufactured here. Its source archive must contain the original driver/corpus.
     """
     assert os.getresuid() == (0, 0, 0)
-    assert scenario in {"S01", "S09"}
+    assert scenario in REGULAR_CALL_SCENARIOS
+    expected = regular_fixture(scenario)
     account = request.account_id
     expected_home = Path("/home/ai/claude/accounts") / account / "home"
     assert home == expected_home
@@ -2618,7 +2632,13 @@ def prepare_case(
     tree = Path("/data/bin/claude_cli") / base.version
     binary_dir = tree / "bin"
     assert binary_dir.is_dir()
-    launcher = write_fake(binary_dir, ProviderId.CLAUDE_CLI, scenario, observe=observation)
+    launcher = write_fake(
+        binary_dir,
+        ProviderId.CLAUDE_CLI,
+        scenario,
+        observe=observation,
+        public_canaries=public_canaries,
+    )
     # The genuine immutable-tree algorithm measures the fixture's actual bytes;
     # this pin is local test DATA and never enters the vendor approval table.
     launcher.chmod(0o555)
@@ -2662,7 +2682,19 @@ def prepare_case(
     )
     # Reuse the actual external-wire validator before workers are started.
     _request(call, rendered, binding)
-    return CorpusCase(scenario, request, context, call, table, binding, rendered, observation, tree)
+    return CorpusCase(
+        scenario,
+        request,
+        context,
+        call,
+        table,
+        binding,
+        rendered,
+        observation,
+        tree,
+        expected,
+        {} if public_canaries is None else dict(public_canaries),
+    )
 
 
 class FixtureAccounts:
@@ -2749,7 +2781,9 @@ async def attestd_worker(
         helper.close_identity()
 
 
-async def runner_worker(case: CorpusCase) -> BrainCallResult | AdmissionRefusal:
+async def runner_worker(
+    case: CorpusCase, *, clock_reads: dict[str, int], ready: tuple[int, int, int] | None = None
+) -> BrainCallResult | AdmissionRefusal:
     """Original UID1131 BrainRunner with its real one-use authenticated client."""
     assert os.getresuid() == (1131, 1131, 1131)
     spec = replace(CLAUDE_SPEC, tree_sha256=case.call.profile.tree_sha256)
@@ -2766,20 +2800,17 @@ async def runner_worker(case: CorpusCase) -> BrainCallResult | AdmissionRefusal:
         clock,
         _WorkPort(client),
     )
+    if ready is not None:
+        report, proceed, guarded_ns = ready
+        packet = b"R" + guarded_ns.to_bytes(8, "big")
+        assert os.write(report, packet) == len(packet)
+        assert await _b6_read_one(proceed) == b"G"
+        os.close(proceed)
+    clock_reads["deadline_utc_ns"] = case.request.deadline_utc_ns
+    clock_reads["before_run_utc_ns"] = clock.now_utc_ns()
     result = await runner.run(case.request, run_dir=Path("/run/brain/composed-b6"))
-    expected = load(fixture_path(ProviderId.CLAUDE_CLI, case.scenario))
-    assert isinstance(result, BrainCallResult)
-    if case.scenario == "S01":
-        assert result.outcome is CallOutcome.OK
-        assert result.output_json == expected.expect_output_json
-        assert result.exit_code == expected.exit_code == 0
-        assert result.reason is None
-        assert result.lockdown_ok
-    else:
-        assert result.outcome is CallOutcome.ABSTAIN
-        assert result.reason is BrainReason.LOCKDOWN_VIOLATION
-        assert result.output_json is None
-        assert not result.lockdown_ok
+    clock_reads["after_run_utc_ns"] = clock.now_utc_ns()
+    assert_regular_result(case.expected, result, clock_reads)
     assert not runner._in_flight
     return result
 
@@ -2861,6 +2892,11 @@ def helper_connection(
     assert isinstance(result, helper.Exit)
     assert result.cleanup == "COMPLETE"
     assert result.protocol_version == 1
+    expected = case.expected
+    assert result.reason in ({"EXITED", "CANCELLED"} if case.scenario == "S09" else {"EXITED"})
+    if case.scenario != "S09":
+        ended = os.waitstatus_to_exitcode(result.wait_status)
+        assert ended == (expected.exit_code if expected.signal is None else -expected.signal)
     assert not any(fixture.runs.iterdir())
     seen = read_observation(case.observation)
     assert seen["scenario"] == case.scenario
@@ -2904,7 +2940,7 @@ async def _b6_read_one(descriptor: int) -> bytes:
         loop.remove_reader(descriptor)
 
 
-def _b6_worker(
+def _b6_worker(  # noqa: PLR0915 -- One original guarded-worker/ready/receipt lifetime.
     role: str,
     case: CorpusCase,
     listener: socket.socket,
@@ -2913,19 +2949,25 @@ def _b6_worker(
     finish: int,
     parent: int,
 ) -> None:
-    """A fork owned by the existing Root courier; never a Root command entry."""
-    assert role in {"attestd", "runner"}
+    """The original owned fork; the third role is a real same-UID OPEN adversary."""
+    assert role in {"attestd", "runner", "proc-attacker"}
     custody = sys.modules["_governed_installed_role_control"]
     retained = {0, 1, 2, report, proceed}
     if role == "attestd":
         retained.update((listener.fileno(), finish))
+    assert case.log_fd is not None
+    os.dup2(case.log_fd, 1)
+    os.dup2(case.log_fd, 2)
     helper._close_except(retained)
-    custody._b6_worker_drop(role, parent)
+    custody._b6_worker_drop("runner" if role == "proc-attacker" else role, parent)
     guard_process()
+    guarded_ns = SystemClock().monotonic_ns()
     assert _fd_set() == retained
-    assert os.write(report, b"R") == 1
-    assert os.read(proceed, 1) == b"G"
-    os.close(proceed)
+    if role != "runner":
+        packet = b"R" + guarded_ns.to_bytes(8, "big")
+        assert os.write(report, packet) == len(packet)
+        assert os.read(proceed, 1) == b"G"
+        os.close(proceed)
 
     async def serve() -> None:
         ready, finished = asyncio.Event(), asyncio.Event()
@@ -2944,26 +2986,42 @@ def _b6_worker(
             os.close(finish)
 
     try:
-        if role == "attestd":
-            asyncio.run(serve())
-            result: dict[str, object] = {"retired": True}
-        else:
-            value = asyncio.run(runner_worker(case))
-            assert isinstance(value, BrainCallResult)
-            result = {
-                "outcome": value.outcome.value,
-                "reason": None if value.reason is None else value.reason.value,
-                "detail_code": value.detail_code,
-            }
-        encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
-        assert os.write(report, encoded) == len(encoded)
+        with security.worker_debug():
+            if role == "attestd":
+                asyncio.run(serve())
+                result: dict[str, object] = {"retired": True}
+            elif role == "proc-attacker":
+                assert os.getresuid() == (1131, 1131, 1131)
+                assert case.probe_target is not None
+                result = security.proc_open_attempts(case.probe_target[0])
+            else:
+                clock_reads: dict[str, int] = {}
+                value = asyncio.run(
+                    runner_worker(
+                        case, ready=(report, proceed, guarded_ns), clock_reads=clock_reads
+                    )
+                )
+                # Scan the complete actual return before projecting the receipt summary.
+                # AdmissionRefusal's actual dataclass has only reason/detail_code.
+                actual_result = (
+                    value.model_dump(mode="json")
+                    if isinstance(value, BrainCallResult)
+                    else {"reason": value.reason.value, "detail_code": value.detail_code}
+                )
+                result_scan = security.serialize_result_read(actual_result, case.public_canaries)
+                result = regular_result_summary(value, clock_reads)
+                result["result_scan"] = result_scan
+            encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
+            assert os.write(report, encoded) == len(encoded)
     finally:
+        sys.stdout.flush()
+        sys.stderr.flush()
         os.close(report)
 
 
 def _b6_start_worker(
-    role: str, case: CorpusCase, listener: socket.socket, finish: int
-) -> tuple[int, int, int, int, dict[str, object]]:
+    role: str, case: CorpusCase, listener: socket.socket, finish: int, *, release: bool = True
+) -> tuple[int, int, int, int, dict[str, object], int]:
     custody = sys.modules["_governed_installed_role_control"]
     reader = writer = go_read = go_write = pidfd = -1
     parent = os.getpid()
@@ -2986,11 +3044,17 @@ def _b6_start_worker(
         ready = select.select([reader, pidfd, 3], [], [], None)[0]
         custody._role_active(3)
         assert reader in ready
-        assert os.read(reader, 1) == b"R"
-        witness = custody._release_native_child(pid, pidfd, "brain-" + role)
+        packet = os.read(reader, 9)
+        assert len(packet) == 9
+        assert packet[:1] == b"R"
+        guarded_ns = int.from_bytes(packet[1:], "big")
+        witness = custody._release_native_child(
+            pid, pidfd, "brain-runner" if role == "proc-attacker" else "brain-" + role
+        )
         witness["role"] = role
-        assert os.write(go_write, b"G") == 1
-        result = pid, pidfd, reader, go_write, witness
+        if release:
+            assert os.write(go_write, b"G") == 1
+        result = pid, pidfd, reader, go_write, witness, guarded_ns
         reader = pidfd = go_write = -1
         return result
     finally:
@@ -3003,10 +3067,12 @@ def _b6_start_worker(
             raise
 
 
-def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:  # noqa: PLR0915 -- One original Root-owned pipe/worker/receipt lifetime.
+def _native_composed_security_case(  # noqa: PLR0915 -- One original Root-owned process/probe/receipt lifetime.
+    fixture: _Fixture, scenario: str, public_canaries: dict[str, str]
+) -> dict[str, object]:
     """Two actual workers inside the ORIGINAL courier's already owned fixed prefixes."""
     custody = sys.modules["_governed_installed_role_control"]
-    assert scenario in {"S01", "S09"}
+    assert scenario in REGULAR_CALL_SCENARIOS
     request = call_request(
         deadline_utc_ns=fixture.clock.now_utc_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
     )
@@ -3031,15 +3097,25 @@ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
         home,
         observe,
         charter=b"Synthetic B6 non-attested fixture charter",
+        public_canaries=public_canaries,
     )
+    log_root = fixture.root / "logs"
+    log_root.mkdir(mode=0o700, exist_ok=True)
+    log_fds: dict[str, int] = {}
     finish_read = finish_write = -1
-    children: list[tuple[int, int, int, int, dict[str, object]]] = []
+    children: list[tuple[int, int, int, int, dict[str, object], int]] = []
     helper_listener: socket.socket | None = None
     attest_listener: socket.socket | None = None
     try:
         finish_read, finish_write = os.pipe2(os.O_CLOEXEC)
         helper_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         attest_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        for role in ("root", "attestd", "runner", "proc-attacker"):
+            log_fds[role] = os.open(
+                log_root / f"{scenario}-{role}.log",
+                os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC,
+                0o600,
+            )
         helper_listener.bind(str(HELPER_SOCKET))
         os.chown(HELPER_SOCKET, 0, 1120)
         HELPER_SOCKET.chmod(0o660)
@@ -3050,7 +3126,9 @@ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
         LISTEN_PATH.chmod(0o660)
         attest_listener.listen(16)
         attest_identity = LISTEN_PATH.lstat()
-        attester = _b6_start_worker("attestd", case, attest_listener, finish_read)
+        attester = _b6_start_worker(
+            "attestd", replace(case, log_fd=log_fds["attestd"]), attest_listener, finish_read
+        )
         children.append(attester)
         closing, finish_read = finish_read, -1
         os.close(closing)
@@ -3058,15 +3136,50 @@ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
         custody._role_active(3)
         assert attester[2] in ready
         assert os.read(attester[2], 1) == b"L"
-        runner = _b6_start_worker("runner", case, attest_listener, -1)
+        runner = _b6_start_worker(
+            "runner", replace(case, log_fd=log_fds["runner"]), attest_listener, -1, release=False
+        )
         children.append(runner)
+        target_before = _b6_target_check(runner)
+        runner_birth = runner[4]["start_ticks"]
+        assert type(runner_birth) is int
+        attacker = _b6_start_worker(
+            "proc-attacker",
+            replace(
+                case,
+                probe_target=(runner[0], runner_birth),
+                log_fd=log_fds["proc-attacker"],
+            ),
+            attest_listener,
+            -1,
+        )
+        children.append(attacker)
+        assert custody._wait(attacker[0], 3) == 0
+        attacker[4]["wait_status"] = 0
+        proc_probe = json.loads(os.read(attacker[2], 4096))
+        target_after = _b6_target_check(runner)
+        proc_probe.update(
+            {
+                "attacker": attacker[4],
+                "target_pid": runner[0],
+                "target_start_ticks": runner[4]["start_ticks"],
+                "target_guarded_mono_ns": runner[5],
+                "target_alive_before": True,
+                "target_alive_after": True,
+                "target_checks": [target_before, target_after],
+            }
+        )
+        print("B6_PROC_OPEN " + json.dumps(proc_probe, sort_keys=True), flush=True)  # noqa: T201 -- Bounded public kernel refusal metadata only.
+        security.require_proc_denial(proc_probe)
+        assert os.write(runner[3], b"G") == 1
         ready = select.select([helper_listener.fileno(), runner[1], attester[1], 3], [], [], None)[
             0
         ]
         custody._role_active(3)
         assert helper_listener.fileno() in ready
         connection, _ = helper_listener.accept()
-        helper_connection(case, connection, fixture=fixture)
+        with security.root_debug(log_fds["root"]):
+            image_exit = helper_connection(case, connection, fixture=fixture)
         assert custody._wait(runner[0], 3) == 0
         runner[4]["wait_status"] = 0
         assert os.write(finish_write, b"F") == 1
@@ -3076,7 +3189,8 @@ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
             current = path.lstat()
             assert (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino)
             path.unlink()
-        runner_data = json.loads(os.read(runner[2], 4096))
+        runner_data = json.loads(os.read(runner[2], 8192))
+        result_read = runner_data.pop("result_scan")
         assert json.loads(os.read(attester[2], 4096)) == {"retired": True}
         seen = read_observation(observe)
         observation = {
@@ -3092,11 +3206,37 @@ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
                 "stdin_sha256",
             )
         }
+        driver_reads = seen["public_surface_reads"]
+        assert isinstance(driver_reads, dict)
+        reads: dict[str, list[dict[str, object]]] = {}
+        for surface in ("argv", "env", "stdin", "cwd"):
+            row = driver_reads[surface]
+            assert isinstance(row, dict)
+            reads[surface] = [row]
+        reads["results"] = [result_read]
+        reads["logs"] = [
+            security.read_owned_log(log_fds[role], pid, public_canaries)
+            for role, pid in (
+                ("root", os.getpid()),
+                ("attestd", attester[0]),
+                ("runner", runner[0]),
+                ("proc-attacker", attacker[0]),
+            )
+        ]
+        poisoned_parent = security.summarize_reads(public_canaries, reads)
         return {
             "scenario": scenario,
             "runner": runner_data,
+            "image_exit": {
+                "reason": image_exit.reason,
+                "wait_status": image_exit.wait_status,
+                "peak_rss_bytes": image_exit.peak_rss_bytes,
+                "cleanup": image_exit.cleanup,
+                "protocol_version": image_exit.protocol_version,
+            },
             "observation": observation,
             "workers": [attester[4], runner[4]],
+            "security": {"poisoned_parent": poisoned_parent, "proc_probe": proc_probe},
         }
     finally:
         # The ORIGINAL Root owner retires every descendant before any prefix is removed.
@@ -3111,7 +3251,12 @@ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
                     failures.append(failure)
         try:
             custody._role_close(
-                (finish_read, finish_write, *(fd for child in children for fd in child[1:4]))
+                (
+                    finish_read,
+                    finish_write,
+                    *log_fds.values(),
+                    *(fd for child in children for fd in child[1:4]),
+                )
             )
         except BaseException as failure:  # noqa: BLE001 -- FD retirement must run independently of socket failures.
             failures.append(failure)
@@ -3119,6 +3264,40 @@ def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
             if primary is not None:
                 raise primary from BaseExceptionGroup("B6 case descriptor retirement", failures)
             raise BaseExceptionGroup("B6 case descriptor retirement", failures)
+
+
+def _b6_target_check(
+    runner: tuple[int, int, int, int, dict[str, object], int],
+) -> dict[str, object]:
+    """Fresh held-pidfd AND native birth/parent read, never a donated alive bit."""
+    custody = sys.modules["_governed_installed_role_control"]
+    clock = SystemClock()
+    started = clock.monotonic_ns()
+    assert not select.select([runner[1]], [], [], 0)[0]
+    proc = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        parent, birth = custody._RoleChildren._record(proc, runner[0])
+    finally:
+        os.close(proc)
+    assert parent == os.getpid()
+    assert birth == runner[4]["start_ticks"]
+    assert not select.select([runner[1]], [], [], 0)[0]
+    return {
+        "reader_pid": os.getpid(),
+        "reader_uid": os.geteuid(),
+        "target_pid": runner[0],
+        "parent_pid": parent,
+        "start_ticks": birth,
+        "pidfd_ready": False,
+        "started_mono_ns": started,
+        "finished_mono_ns": clock.monotonic_ns(),
+    }
+
+
+def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:
+    """The same finite original case with an explicitly public poisoned parent."""
+    with security.public_poisoned_parent() as canaries:
+        return _native_composed_security_case(fixture, scenario, canaries)
 
 
 if __name__ == "__main__":

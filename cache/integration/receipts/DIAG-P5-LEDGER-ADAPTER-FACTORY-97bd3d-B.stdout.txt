@@ -1,0 +1,6 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+ADAPTER-FACTORY-MEASUREMENT {"class": "trader_domain.risk_reservations.ReservationLedger", "scope": "CONSTRUCTOR_ONLY_AFTER_IMPORT_NO_DATA_OR_PRODUCT_CALLS", "samples": [{"sample": 0, "thread_cpu_ns": 3445324, "wall_ns": 4087108}, {"sample": 1, "thread_cpu_ns": 2373339, "wall_ns": 2375468}, {"sample": 2, "thread_cpu_ns": 2051241, "wall_ns": 2052528}, {"sample": 3, "thread_cpu_ns": 2001289, "wall_ns": 2002535}, {"sample": 4, "thread_cpu_ns": 2676807, "wall_ns": 2678842}]}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T19:47:14.232941+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55540, "steps": {"snapshot": {"exit": 0, "seconds": 81.1, "tail": "{\"files\": 2699, \"directories\": 205, \"skipped\": 0}", "files": 2699, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "run": {"exit": 0, "seconds": 0.6, "tail": ""}}}
+GREEN DIAG-P5-LEDGER-ADAPTER-FACTORY-97bd3d-B: run

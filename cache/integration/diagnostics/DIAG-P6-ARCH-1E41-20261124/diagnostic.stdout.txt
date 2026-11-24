@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture/test_exec_static.py::test_only_the_safe_box_signs_or_builds_secret_headers tests/architecture/test_exec_static.py::test_scrubbing_header_names_does_not_construct_a_header tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions tests/unit/boundary/test_encoding_rule.py tests/unit/boundary/test_type_checking_stub_rule.py
+................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]", "kind": "failed", "fingerprint": "4529d8f48d48caeb3ff68848142e1458376d51222036283d051f95dd86a06780", "lines": ["E   Failed: DID NOT RAISE any of (AssertionError, StopIteration)"]}
+....................................... [ 58%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+___ test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup] ____
+tests/architecture/test_tripwires.py:6779: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    with pytest.raises((AssertionError, StopIteration)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (AssertionError, StopIteration)
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]
+1 failed, 123 passed in 73.86s (0:01:13)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T19:39:57.674488+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 145680, "steps": {"snapshot": {"exit": 0, "seconds": 88.1, "tail": "{\"files\": 2847, \"directories\": 213, \"skipped\": 0}", "files": 2847, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 75.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 123}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]", "kind": "failed", "fingerprint": "4529d8f48d48caeb3ff68848142e1458376d51222036283d051f95dd86a06780", "lines": ["E   Failed: DID NOT RAISE any of (AssertionError, StopIteration)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]
+RED DIAG-P6-ARCH-1E41-20261124: pytest-B: 2 finding(s)

@@ -1,0 +1,203 @@
+{
+  "Root_postclaim_sync": {
+    "exit": 1,
+    "lock_preserved": true,
+    "result": "TERMINAL_LOCK_HELD",
+    "session": 51383
+  },
+  "actual_app_static": {
+    "candidate_sha256": "803d781ba3c541b3fe9c638fa0c66582ff0bf72aa7015c19069d312abfc6c153",
+    "checks": [
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+          "check",
+          "--no-cache",
+          "tests/unit/service/test_app.py"
+        ],
+        "exit": 0,
+        "name": "ruff",
+        "stderr": "",
+        "stdout": "All checks passed!\n"
+      },
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+          "format",
+          "--check",
+          "tests/unit/service/test_app.py"
+        ],
+        "exit": 0,
+        "name": "format",
+        "stderr": "",
+        "stdout": "1 file already formatted\n"
+      },
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+          "--strict",
+          "--cache-dir",
+          "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\actual-app-static\\mypy",
+          "tests/unit/service/test_app.py"
+        ],
+        "exit": 0,
+        "name": "mypy",
+        "stderr": "",
+        "stdout": "Success: no issues found in 1 source file\r\n"
+      }
+    ],
+    "runtime": "UNRUN",
+    "status": "GREEN"
+  },
+  "actual_residual_static": {
+    "actual_paths_and_sha256": {
+      "src/trader/sys/service/selfcheck.py": "2e9a6874d66cb74ac46f587d12b3a7a2e8bb416ded5423468cdfa68e4ef29ee8",
+      "tests/unit/service/test_operating_reader.py": "7a59477c03e7f1662f4b18e043ddb64fa16255458dfdfe96d82c0e37fe3ec03a",
+      "tests/unit/service/test_production_execution_inputs.py": "bc2ed7b53d6701b96351f1dae0a3ab04c47c83afaa0cd89f85d3381f59ef3bc7"
+    },
+    "checks": [
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+          "check",
+          "--no-cache",
+          "src/trader/sys/service/selfcheck.py",
+          "tests/unit/service/test_production_execution_inputs.py",
+          "tests/unit/service/test_operating_reader.py"
+        ],
+        "exit": 0,
+        "name": "ruff",
+        "stderr": "",
+        "stdout": "All checks passed!\n"
+      },
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+          "format",
+          "--check",
+          "src/trader/sys/service/selfcheck.py",
+          "tests/unit/service/test_production_execution_inputs.py",
+          "tests/unit/service/test_operating_reader.py"
+        ],
+        "exit": 0,
+        "name": "format",
+        "stderr": "",
+        "stdout": "3 files already formatted\n"
+      },
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+          "--strict",
+          "--cache-dir",
+          "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\actual-residual-static\\mypy",
+          "src/trader/sys/service/selfcheck.py",
+          "tests/unit/service/test_production_execution_inputs.py",
+          "tests/unit/service/test_operating_reader.py"
+        ],
+        "exit": 0,
+        "name": "mypy",
+        "stderr": "",
+        "stdout": "Success: no issues found in 3 source files\r\n"
+      }
+    ],
+    "direct_selfcheck_tests_byteheld": true,
+    "runtime": "UNRUN",
+    "status": "GREEN"
+  },
+  "all_other_production_paths_byteheld": true,
+  "app_terminal_confirmation_sha256": "e8a756fa174f274edb2eb21711ac8b4be31e86dddba16c635394c8ec8cf21d0a",
+  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "branch": "codex/p6-service-observers-01a20b61",
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/sys/service/selfcheck.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_operating_reader.py",
+    "tests/unit/service/test_production_execution_inputs.py"
+  ],
+  "claim_new_scope": "79c68e499df7544cfed30ac926866133571be6b5",
+  "claim_original": "f8935b4e31c7f287ea80596f20fb4297e336de7c",
+  "custody": "RETURN_TO_ROOT_ALL_FINITE_HELPER_PATHS; no helper source writer remains; branch/worktree retained clean for Root consumption",
+  "direct_selfcheck_test_byteheld_sha256": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+  "head": "b32b1b1b0d0ae5f1913a39957b56b9dd80690d98",
+  "own_extra_sync": {
+    "conflicts": 0,
+    "down": 0,
+    "exit": 0,
+    "local_deletion_refusals": 127205,
+    "no_complete_mirror_claim": true,
+    "refusals_preserved": true,
+    "router_drift": 5,
+    "session": 57206,
+    "up": 3990
+  },
+  "phase_release_deploy": "OPEN_NOT_ACCEPTED",
+  "predecessor": "4414f5bd957408c2dc318419b9b8a657ae5a423d",
+  "residual_raw_inverse_AST_scope_proof": {
+    "Root_claim": "79c68e499df7544cfed30ac926866133571be6b5",
+    "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+    "paths": [
+      {
+        "after_sha256": "2e9a6874d66cb74ac46f587d12b3a7a2e8bb416ded5423468cdfa68e4ef29ee8",
+        "before_sha256": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3",
+        "patch": "selfcheck.patch",
+        "patch_sha256": "7925c67a804a5430b47060791cc8f58a43ad5e4dcf6bb2a04cb47e52ac077967",
+        "path": "src/trader/sys/service/selfcheck.py"
+      },
+      {
+        "after_sha256": "bc2ed7b53d6701b96351f1dae0a3ab04c47c83afaa0cd89f85d3381f59ef3bc7",
+        "before_sha256": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858",
+        "patch": "test_production_execution_inputs.patch",
+        "patch_sha256": "99fe75e4abe5a31c152429ec4575c68216c757b81dd7e02e105f93e47af36bcc",
+        "path": "tests/unit/service/test_production_execution_inputs.py"
+      },
+      {
+        "after_sha256": "7a59477c03e7f1662f4b18e043ddb64fa16255458dfdfe96d82c0e37fe3ec03a",
+        "before_sha256": "bac7c23d0e237abdc284bc084652c2fee11ccc67d42d09de5cda724610a363ea",
+        "patch": "test_operating_reader.patch",
+        "patch_sha256": "bc830361e2aa5f28f1940c277c8cb5dc278461b08e9e621fd04faea344f3c765",
+        "path": "tests/unit/service/test_operating_reader.py"
+      }
+    ],
+    "runtime": "UNRUN; Source selfcheck needs same integrated review and Root-owned actual failed subset",
+    "source_proof": {
+      "all_whole_module_raw_inverses_exact": true,
+      "operating_import_extraction_AST_and_all_behavior_tests_held": true,
+      "operating_only_one_obsolete_inventory_test_changed": true,
+      "pending_only_observed_wait_changed": true,
+      "pending_original_hub_factory_and_nosocket_claims_held": true,
+      "pending_whole_module_inverse_exact_and_all_asserts_in_order": true,
+      "selfcheck_bootstrap_socket_if_and_vault_call_AST_exact": true,
+      "selfcheck_direct_tests_byteheld": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+      "selfcheck_only_two_runtime_owncensus_ifs_and_import_removed": true,
+      "selfcheck_other_definitions_AST_exact": true
+    },
+    "status": "CACHE_RESIDUAL_CANDIDATES_RUNTIME_UNRUN"
+  },
+  "review": {
+    "production_scope": [
+      "src/trader/sys/service/selfcheck.py"
+    ],
+    "required": "SAME_ROOT_INTEGRATED_REVIEW",
+    "status": "PENDING",
+    "test_only_no_new_reviewer": true
+  },
+  "runtime": "UNRUN; Root prescribes one actual failed subset only after source review; no helper Docker/DIAG/native/SSH/product import",
+  "selectors_renamed": {
+    "tests/unit/service/test_admin_composition.py::test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime": "tests/unit/service/test_admin_composition.py::test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read",
+    "tests/unit/service/test_operating_reader.py::test_the_module_reaches_no_store_brain_vault_or_socket": "tests/unit/service/test_operating_reader.py::test_operating_reader_reaches_no_brain_vault_or_socket"
+  },
+  "source_sha256": {
+    "src/trader/sys/service/selfcheck.py": "2e9a6874d66cb74ac46f587d12b3a7a2e8bb416ded5423468cdfa68e4ef29ee8",
+    "tests/unit/service/test_admin_composition.py": "b909e2f2aadbbc3726a22118e0fb0a809bf7dcb346ad0e386c21efc874703607",
+    "tests/unit/service/test_app.py": "803d781ba3c541b3fe9c638fa0c66582ff0bf72aa7015c19069d312abfc6c153",
+    "tests/unit/service/test_operating_reader.py": "7a59477c03e7f1662f4b18e043ddb64fa16255458dfdfe96d82c0e37fe3ec03a",
+    "tests/unit/service/test_production_execution_inputs.py": "bc2ed7b53d6701b96351f1dae0a3ab04c47c83afaa0cd89f85d3381f59ef3bc7"
+  },
+  "status": "ACTUAL_CLEAN_PUSHED_FINITE_SOURCE_READY_FOR_SAME_REVIEW_RUNTIME_UNRUN",
+  "terminal_evidence_sha256": "da7b2d02db61d77b891cbb0b49b350137754e0dd4068b4575784bee130c921d7",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-service-observers-01a20b61"
+}

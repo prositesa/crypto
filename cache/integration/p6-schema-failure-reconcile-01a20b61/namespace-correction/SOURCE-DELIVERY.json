@@ -1,0 +1,145 @@
+{
+  "actual_path_static3": {
+    "checks": [
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+          "check",
+          "--no-cache",
+          "tests/unit/service/test_operating_reader.py"
+        ],
+        "exit": 0,
+        "name": "ruff",
+        "stderr": "",
+        "stdout": "All checks passed!\n"
+      },
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+          "format",
+          "--check",
+          "tests/unit/service/test_operating_reader.py"
+        ],
+        "exit": 0,
+        "name": "format",
+        "stderr": "",
+        "stdout": "1 file already formatted\n"
+      },
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+          "--strict",
+          "--cache-dir",
+          "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\namespace-correction\\mypy",
+          "tests/unit/service/test_operating_reader.py"
+        ],
+        "exit": 0,
+        "name": "mypy",
+        "stderr": "",
+        "stdout": "Success: no issues found in 1 source file\r\n"
+      }
+    ],
+    "runtime": "UNRUN",
+    "status": "GREEN"
+  },
+  "all_production_and_other_test_paths_byteheld_vs_b32": true,
+  "base": "b32b1b1b0d0ae5f1913a39957b56b9dd80690d98",
+  "branch": "codex/p6-service-observers-01a20b61",
+  "custody": "RETURN_TO_ROOT_ALL_FINITE_PATHS; no helper source writer remains",
+  "explicit_held_sha256": {
+    "src/trader/sys/service/selfcheck.py": "2e9a6874d66cb74ac46f587d12b3a7a2e8bb416ded5423468cdfa68e4ef29ee8",
+    "tests/unit/service/test_admin_composition.py": "b909e2f2aadbbc3726a22118e0fb0a809bf7dcb346ad0e386c21efc874703607",
+    "tests/unit/service/test_app.py": "803d781ba3c541b3fe9c638fa0c66582ff0bf72aa7015c19069d312abfc6c153",
+    "tests/unit/service/test_production_execution_inputs.py": "bc2ed7b53d6701b96351f1dae0a3ab04c47c83afaa0cd89f85d3381f59ef3bc7"
+  },
+  "head": "d48a620244ff9755e6dbd91a0a8dac4fbc0df7b1",
+  "original_base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "path": "tests/unit/service/test_operating_reader.py",
+  "phase_release_deploy": "OPEN_NOT_ACCEPTED",
+  "runtime": "UNRUN; no helper Docker/DIAG/Linux module/full/native/SSH/product tests/imports",
+  "selfcheck_review": "SAME b32 production source bytes apply exactly; no new production source review for this test-only delta",
+  "source_inverse_AST_namespaces": {
+    "Root_release": "ONLY operating reader test, under same claim79; selfcheck review remains exact-byte applicable",
+    "actual_package_paths": {
+      "trader.admin.vault": "src/trader/admin/vault/__init__.py",
+      "trader.agent.brain": "src/trader/agent/brain/__init__.py",
+      "trader.sys.service.brain": "src/trader/sys/service/brain.py"
+    },
+    "actual_service_brain_family": [
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/sys/service/brain_account_operation.py",
+      "src/trader/sys/service/brain_admin.py",
+      "src/trader/sys/service/brain_canary.py",
+      "src/trader/sys/service/brain_canary_schedule.py",
+      "src/trader/sys/service/brain_current_status.py",
+      "src/trader/sys/service/brain_cycle.py",
+      "src/trader/sys/service/brain_installation.py",
+      "src/trader/sys/service/brain_installation_history.py",
+      "src/trader/sys/service/brain_market.py",
+      "src/trader/sys/service/brain_packs.py",
+      "src/trader/sys/service/brain_portal_view.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_status_framing.py",
+      "src/trader/sys/service/brain_status_listener.py",
+      "src/trader/sys/service/brain_status_query.py",
+      "src/trader/sys/service/brain_status_rpc.py"
+    ],
+    "after_sha256": "d1301ae3d142e56c42f61a52a7112160505de6e67095328ba3539277b6a2e522",
+    "all_other_definitions_behavior_AST_held": true,
+    "all_production_source_held": true,
+    "base": "b32b1b1b0d0ae5f1913a39957b56b9dd80690d98",
+    "before_sha256": "7a59477c03e7f1662f4b18e043ddb64fa16255458dfdfe96d82c0e37fe3ec03a",
+    "forbidden_namespace_literals": [
+      "socket",
+      "trader.admin.vault",
+      "trader.agent.brain",
+      "trader.sys.service.brain"
+    ],
+    "import_extraction_AST_held": true,
+    "path": "tests/unit/service/test_operating_reader.py",
+    "prior_finish_sync": {
+      "exit": 1,
+      "preserved": true,
+      "result": "LOCK_HELD",
+      "session": 35646
+    },
+    "pure_L0_brain_DATA_paths_not_forbidden": [
+      "src/trader_domain/brain_adminwire.py",
+      "src/trader_domain/brain_calibration.py",
+      "src/trader_domain/brain_calibration_cohort.py",
+      "src/trader_domain/brain_calibration_eval.py",
+      "src/trader_domain/brain_canary.py",
+      "src/trader_domain/brain_canary_schedule.py",
+      "src/trader_domain/brain_catalog.py",
+      "src/trader_domain/brain_cli.py",
+      "src/trader_domain/brain_context.py",
+      "src/trader_domain/brain_ensemble.py",
+      "src/trader_domain/brain_grounding.py",
+      "src/trader_domain/brain_identity.py",
+      "src/trader_domain/brain_ids.py",
+      "src/trader_domain/brain_invocation.py",
+      "src/trader_domain/brain_outputs.py",
+      "src/trader_domain/brain_pack.py",
+      "src/trader_domain/brain_paired_eval.py",
+      "src/trader_domain/brain_portal_view.py",
+      "src/trader_domain/brain_records.py",
+      "src/trader_domain/brain_scoring.py",
+      "src/trader_domain/brain_specs.py",
+      "src/trader_domain/brain_status.py",
+      "src/trader_domain/brain_targets.py",
+      "src/trader_domain/brain_weights.py",
+      "src/trader_domain/brain_wire.py",
+      "src/trader_domain/brain_work.py"
+    ],
+    "raw_whole_module_inverse_exact": true,
+    "service_family_prefix": "trader.sys.service.brain_",
+    "status": "ACTUAL_TEST_ONLY_NAMESPACE_CORRECTION_RUNTIME_UNRUN"
+  },
+  "source_sha256": "d1301ae3d142e56c42f61a52a7112160505de6e67095328ba3539277b6a2e522",
+  "status": "ACTUAL_CLEAN_PUSHED_REAL_NAMESPACE_SUCCESSOR_RUNTIME_UNRUN",
+  "supersedes_for_boundary_only": {
+    "delivery_sha256": "7d5b72cd54e981f4fffb80296295f4ae3e7fdd23000dd706877179737854efd8",
+    "head": "b32b1b1b0d0ae5f1913a39957b56b9dd80690d98",
+    "status": "BOUNDARY_OPEN_WRONG_NAMES_PRESERVED"
+  }
+}

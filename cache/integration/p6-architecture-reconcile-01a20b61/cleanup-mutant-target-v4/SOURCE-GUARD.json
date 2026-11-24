@@ -1,0 +1,57 @@
+{
+  "actual_inherited_close_line": 298,
+  "actual_original_failure_archive_sha256": "45db97180d3c47eb5571ee5f060b0f2e002a965214d317fa86801231693a2ceb",
+  "actual_parent_DIAG": "123PASS_1FAIL75.5s_SOURCE_CLEAN_NONQUALIFYING",
+  "after_sha256": "d075c3fbb744c0dde1283d4ab5554e04ae0064b80eb458a6d96d194f6e582995",
+  "all_other_production_function_mutant_ASTs_held": true,
+  "all_outside_test_function_bytes_held": true,
+  "base_head": "1e41a9695b45b78554747f8a31b103f5590adfc2",
+  "before_sha256": "6e2f147961a0b097d130b0307aa67c7f94489c429bfd53c43f36bedca70355db",
+  "mutant_is_DATA_only_never_installed": true,
+  "normal_start_sync": {
+    "session": 43608,
+    "state": "started; Root existing claim/postclaim65384 and Root51383 terminal explicitly covers writer"
+  },
+  "old_first_global_close_line": 66,
+  "original_decorator_replacements_map_assertions_and_guard_ASTs_held": true,
+  "other_five_mutation_inputs_held": true,
+  "path": "tests/architecture/test_tripwires.py",
+  "production_and_rule_AST_and_source_bytes_held": true,
+  "runtime": "UNRUN; only Root exact failed cleanup node rerun authorized later; no whole124 replay",
+  "same_source_review_a728_context_held": true,
+  "scoped_mutant_actual_inherited_close_count": 0,
+  "static": {
+    "format": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    "mypy": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-architecture-reconcile-01a20b61\\cleanup-mutant-target-v4\\mypy-cache",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    },
+    "ruff": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  },
+  "status": "TEST_ONLY_ONE_MUTANT_TARGET_REPAIR_STATIC_GREEN_RUNTIME_UNRUN",
+  "test_function": "test_listener_grant_refuses_inherited_tls_boundary_corruptions",
+  "whole_module_inverse_AST_exact_after_restoring_one_changed_assignment": true
+}

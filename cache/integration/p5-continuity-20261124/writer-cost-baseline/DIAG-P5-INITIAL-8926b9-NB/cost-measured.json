@@ -1,0 +1,228 @@
+{
+  "label": "DIAG-P5-INITIAL-8926b9-NB",
+  "events": [
+    {
+      "kind": "initial_settings",
+      "diagnostic_role": "INITIAL_SETTINGS",
+      "deadline_ns": 283077266645203,
+      "first_fill_ns": null,
+      "phase_deadlines_ns": {
+        "TX1": 283077266645203,
+        "TX2": 283077266645203
+      },
+      "original_exception_type": "TimeoutError",
+      "budget_job_overflow": 0,
+      "exception": "",
+      "jobs": [
+        {
+          "kind": "SYSTEM",
+          "phase": "TX1",
+          "dispatch": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+          "calls": {
+            "collect": {
+              "deadline_ns": 283077266645203,
+              "remaining_s": 5.921020245
+            },
+            "start": {
+              "deadline_ns": 283077266645203,
+              "remaining_s": 5.928921836
+            },
+            "worker": {
+              "deadline_ns": 283077266645203,
+              "remaining_s": 5.925175132
+            }
+          },
+          "spans": {
+            "journal_capture_source": {
+              "completed": 2,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 345992165,
+              "started": 2,
+              "thread_cpu_ns_inclusive": 505208308,
+              "wall_ns_inclusive": 625747140
+            },
+            "journal_publish_pending": {
+              "completed": 1,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 544791907,
+              "started": 1,
+              "thread_cpu_ns_inclusive": 414579396,
+              "wall_ns_inclusive": 544791907
+            },
+            "prepare_native_paper_system": {
+              "completed": 1,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 34026088,
+              "started": 1,
+              "thread_cpu_ns_inclusive": 32579277,
+              "wall_ns_inclusive": 34026088
+            },
+            "repository_consume": {
+              "completed": 2,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 1088954900,
+              "started": 2,
+              "thread_cpu_ns_inclusive": 973425529,
+              "wall_ns_inclusive": 1187791802
+            },
+            "repository_sync": {
+              "completed": 2,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 1100047958,
+              "started": 2,
+              "thread_cpu_ns_inclusive": 985434141,
+              "wall_ns_inclusive": 1199935373
+            },
+            "repository_sync.read_events": {
+              "completed": 3,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 15569022,
+              "started": 3,
+              "thread_cpu_ns_inclusive": 7722065,
+              "wall_ns_inclusive": 25020106
+            },
+            "retained_worker": {
+              "completed": 1,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 2947452416,
+              "started": 1,
+              "thread_cpu_ns_inclusive": 163026621,
+              "wall_ns_inclusive": 2947452416
+            },
+            "writer_admission_queue_prelude": {
+              "completed": 5,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 27565060,
+              "started": 5,
+              "thread_cpu_ns_inclusive": null,
+              "wall_ns_inclusive": 30489116
+            },
+            "writer_call": {
+              "completed": 5,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 2743932871,
+              "started": 5,
+              "thread_cpu_ns_inclusive": 531145,
+              "wall_ns_inclusive": 2776918700
+            },
+            "writer_operation": {
+              "completed": 5,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 2740243367,
+              "started": 5,
+              "thread_cpu_ns_inclusive": 2245256905,
+              "wall_ns_inclusive": 2742275298
+            }
+          }
+        },
+        {
+          "kind": "SYSTEM",
+          "phase": "TX2",
+          "dispatch": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+          "calls": {
+            "collect": {
+              "deadline_ns": 283077266645203,
+              "remaining_s": 2.893059007
+            },
+            "start": {
+              "deadline_ns": 283077266645203,
+              "remaining_s": 2.901204555
+            },
+            "worker": {
+              "deadline_ns": 283077266645203,
+              "remaining_s": 2.898222899
+            }
+          },
+          "spans": {
+            "journal_capture_source": {
+              "completed": 2,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 322671765,
+              "started": 2,
+              "thread_cpu_ns_inclusive": 504801583,
+              "wall_ns_inclusive": 623963287
+            },
+            "journal_publish_pending": {
+              "completed": 1,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 542246048,
+              "started": 1,
+              "thread_cpu_ns_inclusive": 439966577,
+              "wall_ns_inclusive": 542246048
+            },
+            "prepare_native_paper_system": {
+              "completed": 1,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 37331341,
+              "started": 1,
+              "thread_cpu_ns_inclusive": 36448853,
+              "wall_ns_inclusive": 37331341
+            },
+            "repository_consume": {
+              "completed": 2,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 1007755270,
+              "started": 2,
+              "thread_cpu_ns_inclusive": 947373252,
+              "wall_ns_inclusive": 1179679174
+            },
+            "repository_sync": {
+              "completed": 2,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 1020104051,
+              "started": 2,
+              "thread_cpu_ns_inclusive": 958386586,
+              "wall_ns_inclusive": 1193584890
+            },
+            "repository_sync.read_events": {
+              "completed": 3,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 7610606,
+              "started": 3,
+              "thread_cpu_ns_inclusive": 7610840,
+              "wall_ns_inclusive": 9105313
+            },
+            "retained_worker": {
+              "completed": 1,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 2966873447,
+              "started": 1,
+              "thread_cpu_ns_inclusive": 169577413,
+              "wall_ns_inclusive": 2966873447
+            },
+            "writer_admission_queue_prelude": {
+              "completed": 4,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 1720973,
+              "started": 4,
+              "thread_cpu_ns_inclusive": null,
+              "wall_ns_inclusive": 4480004
+            },
+            "writer_call": {
+              "completed": 4,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 2770374886,
+              "started": 4,
+              "thread_cpu_ns_inclusive": 459079,
+              "wall_ns_inclusive": 2776275159
+            },
+            "writer_operation": {
+              "completed": 4,
+              "exceptions": 0,
+              "max_wall_ns_inclusive": 2769060190,
+              "started": 4,
+              "thread_cpu_ns_inclusive": 2285508931,
+              "wall_ns_inclusive": 2770801069
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "overflow": 0,
+  "top_level": {
+    "overflow": 0,
+    "total_job_overflow": 0,
+    "total_job_slots_used": 2
+  }
+}

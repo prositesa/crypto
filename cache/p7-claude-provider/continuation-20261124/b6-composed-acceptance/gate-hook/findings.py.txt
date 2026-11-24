@@ -1,0 +1,124 @@
+
+
+def _brain_composed_worker_refused(child: object, role: str, uid: int) -> bool:
+    if type(child) is not dict or any(
+        type(child.get(key)) is not int or child[key] <= 0 for key in ("pid", "start_ticks")
+    ):
+        return True
+    return _role_canonical(child) != _role_canonical(
+        {
+            "role": role,
+            "pid": child["pid"],
+            "start_ticks": child["start_ticks"],
+            "uid": [uid] * 4,
+            "gid": [uid] * 4,
+            "groups": [1110],
+            "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
+            "no_new_privs": True,
+            "wait_status": 0,
+        }
+    )
+
+
+def _brain_composed_observation_refused(value: object) -> bool:
+    if type(value) is not dict or set(value) != {
+        "pid", "pgid", "sid", "fds", "cwd_empty", "argv", "env_names", "stdin_sha256"
+    }:
+        return True
+    pid = value["pid"]
+    argv = value["argv"]
+    if (
+        type(pid) is not int or pid <= 0
+        or any(type(value[name]) is not int or value[name] != pid for name in ("pgid", "sid"))
+        or value["fds"] != [0, 1, 2]
+        or any(type(fd) is not int for fd in value["fds"])
+        or value["cwd_empty"] is not True
+        or value["env_names"] != _BRAIN_COMPOSED_ENV_NAMES
+        or type(value["stdin_sha256"]) is not str
+        or re.fullmatch(r"[0-9a-f]{64}", value["stdin_sha256"]) is None
+        or type(argv) is not list or not argv or len(argv) > _BRAIN_COMPOSED_ARG_COUNT_CAP
+        or any(type(item) is not str or len(item) > 512 * 1024 for item in argv)
+    ):
+        return True
+    forbidden = {"--bare", "--yolo", "--dangerously-skip-permissions", "setup-token"}
+    if forbidden.intersection(argv):
+        return True
+    for option, expected in (("--tools", ""), ("--disallowedTools", "mcp__*")):
+        if argv.count(option) != 1 or argv[-1] == option:
+            return True
+        if argv[argv.index(option) + 1] != expected:
+            return True
+    return False
+
+
+def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912 -- Fail closed on each finite external receipt relation.
+    result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
+) -> list[str]:
+    """Two original fake-corpus cases only; never whole B6 or phase acceptance."""
+    failure = ["the closed brain B6 fixture did not provide exact composed native evidence"]
+    report = result.get("root_control")
+    if (
+        type(report) is not dict or result.get("complete") is not True
+        or _release_inputs_refused(inputs)
+        or result.get("machine") != ROUTER_MACHINE
+        or result.get("root_control_source") != inputs.get("root_control_source")
+        or type(report.get("root_pid")) is not int or report["root_pid"] <= 0
+    ):
+        return failure
+    cases = report.get("cases")
+    if type(cases) is not list or len(cases) != _BRAIN_COMPOSED_CASE_COUNT:
+        return failure
+    workers: set[tuple[int, int]] = set()
+    cli_pids: set[int] = set()
+    for case, scenario in zip(cases, ("S01", "S09"), strict=True):
+        if type(case) is not dict or set(case) != {"scenario", "runner", "observation", "workers"}:
+            return failure
+        expected_result = (
+            {"outcome": "OK", "reason": None, "detail_code": None}
+            if scenario == "S01"
+            else {"outcome": "ABSTAIN", "reason": "PROV.LOCKDOWN_VIOLATION", "detail_code": "init_tool:Bash"}
+        )
+        if case["scenario"] != scenario or case["runner"] != expected_result:
+            return failure
+        if _brain_composed_observation_refused(case["observation"]):
+            return failure
+        cli_pids.add(case["observation"]["pid"])
+        children = case["workers"]
+        if type(children) is not list or len(children) != _BRAIN_COMPOSED_WORKER_COUNT:
+            return failure
+        for child, role, uid in zip(children, ("attestd", "runner"), (1120, 1131), strict=True):
+            if _brain_composed_worker_refused(child, role, uid):
+                return failure
+            workers.add((child["pid"], child["start_ticks"]))
+    if (
+        len(workers) != _BRAIN_COMPOSED_CASE_COUNT * _BRAIN_COMPOSED_WORKER_COUNT
+        or len(cli_pids) != _BRAIN_COMPOSED_CASE_COUNT
+        or cli_pids & {row[0] for row in workers}
+    ):
+        return failure
+    window = report.get("data_window")
+    if not _trade_portal_control_module().valid_data_window(window):
+        return failure
+    expected = {
+        "format": "linux-gate.root-control.brain-b6-composed.v1",
+        "case": BRAIN_COMPOSED_NATIVE_CASE,
+        "root_uid": [0, 0, 0], "root_gid": [0, 0, 0], "root_pid": report["root_pid"],
+        "machine": "aarch64", "python_version": "3.14.8",
+        "source_head": inputs["head"], "source_sha256": inputs["source_sha256"],
+        "source_files": inputs["source_files"], "source_before_after_held": True,
+        "scenarios": ["S01", "S09"], "cases": cases, "data_window": window,
+        "fake_cli_only": True, "vendor_executed": False, "attestation_submissions": 0,
+        "cleanup": "COMPLETE", "removed_prefixes": ["/home/ai", "/data/bin", "/run/brain"],
+        "phase_accepted": False,
+    }
+    if "resource_observations" in report:
+        expected["resource_observations"] = report["resource_observations"]
+    steps = {
+        name: {"exit": 0, **({"files": inputs["source_files"]} if name != "root-control" else {})}
+        for name in ("snapshot", "root-control", "snapshot-after")
+    }
+    validate_root_role_run(run)
+    if _role_canonical(report) != _role_canonical(expected) or result.get("steps") != steps:
+        return failure
+    return []
+

@@ -1,0 +1,78 @@
+{
+  "actual_test": "tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation",
+  "archive_sha256": "a7d711a687e0c3972baac3bd4501970ad434ef4b0ac96d96a460850546dea8b1",
+  "head": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "measured_source_performance_repair": false,
+  "metrics": {
+    "EJ_construction_ns": 277919003,
+    "after_prefix": {
+      "capacity": 16777216,
+      "device": 2096,
+      "end": 563348,
+      "format": "control.fallback.prefix.v1",
+      "head": "4cd96add1d6de2b8882a778660887bb22f18436a089da142d6ca7d3b478968d3",
+      "inode": 104480,
+      "seq": 2049
+    },
+    "before_prefix": {
+      "capacity": 16777216,
+      "device": 2096,
+      "end": 563031,
+      "format": "control.fallback.prefix.v1",
+      "head": "3b0b2a70b3e7be4d1c4c9c527b91f21ebdeda075c34ad3a37abaaf1876e5a355",
+      "inode": 104480,
+      "seq": 2048
+    },
+    "capacity_bytes": 16777216,
+    "captured_product_timeout_ms": 500,
+    "clock": "SystemClock",
+    "contended_snapshot_ns": 186121761,
+    "declared_historical_rows": 2048,
+    "fallback_construction_ns": 104826980,
+    "fixture_prefix_bytes": 563031,
+    "fixture_prefix_sha256": "b6464f51cd8af65ad048a865f79db4f74f4e0f0a8573c0ce0c63eb333fe4da5c",
+    "format": "p5.control-prefix.read-observation.v1",
+    "guard_entry_ns": 168301610,
+    "history_loading": "PUBLIC DATA original codec batch, not per-note producer proof",
+    "machine": "x86_64",
+    "owner_uid": 1000,
+    "phase_accepted": false,
+    "prefix_read_deadline_ns": null,
+    "python": "3.14.8",
+    "setup_wait_ms": 30000,
+    "snapshot_ns": 163376520,
+    "software_approval": false,
+    "spare_files": 1,
+    "stop_durable_note_returned": true,
+    "stop_mutex_wait_ns": 186039313,
+    "stop_original_note_io_ns": 129429945,
+    "stop_total_ns": 315469258,
+    "structural_observation_complete": true,
+    "suffix_ns": 225298975,
+    "timeout_purpose": "original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"
+  },
+  "old_debt_relabelled": false,
+  "old_debt_source": "3d04e3490d5e6571aa0096d1f9fdfd6f2b8f38ac",
+  "old_failure_unique_cause": "UNKNOWN; no causal source fix claimed",
+  "path_identities": {
+    "src/trader/sys/service/control_fallback.py": {
+      "current_sha256": "d688ff8b2c30cb5399388abb3d475d2395ce95c8dacb32a79a091416146880ed",
+      "old_sha256": "d688ff8b2c30cb5399388abb3d475d2395ce95c8dacb32a79a091416146880ed",
+      "same_bytes": true
+    },
+    "src/trader/sys/service/control_fallback_files.py": {
+      "current_sha256": "8f72dfb33f2d101845de64bdbb704c31df7c07726d7ec26d05fe86fad84f9cae",
+      "old_sha256": "8f72dfb33f2d101845de64bdbb704c31df7c07726d7ec26d05fe86fad84f9cae",
+      "same_bytes": true
+    },
+    "tests/unit/service/test_control_runtime.py": {
+      "current_sha256": "3079c54477cf5d442658ed221f05c418c217f6577ec699973108077df04329f1",
+      "old_sha256": "20d723e2d4723d810349d49cf0d57659d350b28353c45efd8f5271162eb01321",
+      "same_bytes": false
+    }
+  },
+  "phase_acceptance": false,
+  "reuse": "Do not rerun this unchanged passed control merely because its historical report was RED.",
+  "status": "CURRENT_ORIGINAL_CONTROL_OBSERVATION_POSITIVE_HISTORICAL_REFUSAL_PRESERVED",
+  "whole_B": "RED90_PASSED5455_SKIP1"
+}

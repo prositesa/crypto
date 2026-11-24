@@ -1,0 +1,55 @@
+{
+  "actual_paths_and_sha256": {
+    "src/trader/sys/service/selfcheck.py": "2e9a6874d66cb74ac46f587d12b3a7a2e8bb416ded5423468cdfa68e4ef29ee8",
+    "tests/unit/service/test_operating_reader.py": "7a59477c03e7f1662f4b18e043ddb64fa16255458dfdfe96d82c0e37fe3ec03a",
+    "tests/unit/service/test_production_execution_inputs.py": "bc2ed7b53d6701b96351f1dae0a3ab04c47c83afaa0cd89f85d3381f59ef3bc7"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/selfcheck.py",
+        "tests/unit/service/test_production_execution_inputs.py",
+        "tests/unit/service/test_operating_reader.py"
+      ],
+      "exit": 0,
+      "name": "ruff",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/selfcheck.py",
+        "tests/unit/service/test_production_execution_inputs.py",
+        "tests/unit/service/test_operating_reader.py"
+      ],
+      "exit": 0,
+      "name": "format",
+      "stderr": "",
+      "stdout": "3 files already formatted\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\actual-residual-static\\mypy",
+        "src/trader/sys/service/selfcheck.py",
+        "tests/unit/service/test_production_execution_inputs.py",
+        "tests/unit/service/test_operating_reader.py"
+      ],
+      "exit": 0,
+      "name": "mypy",
+      "stderr": "",
+      "stdout": "Success: no issues found in 3 source files\r\n"
+    }
+  ],
+  "direct_selfcheck_tests_byteheld": true,
+  "runtime": "UNRUN",
+  "status": "GREEN"
+}

@@ -1,0 +1,13 @@
+{
+  "CRC_verified": true,
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-ARCH-1E41-20261124.zip",
+  "archive_sha256": "45db97180d3c47eb5571ee5f060b0f2e002a965214d317fa86801231693a2ceb",
+  "matching_actual_failure": {
+    "fingerprint": "4529d8f48d48caeb3ff68848142e1458376d51222036283d051f95dd86a06780",
+    "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]",
+    "kind": "failed",
+    "lines": [
+      "E   Failed: DID NOT RAISE any of (AssertionError, StopIteration)"
+    ]
+  }
+}

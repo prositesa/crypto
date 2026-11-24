@@ -1,0 +1,42 @@
+
+
+def _brain_composed_source_closure(names: set[str]) -> None:
+    """Finite original-path inputs; all public immutable source still travels in the pack."""
+    if not _BRAIN_COMPOSED_REQUIRED_SOURCE.issubset(names):
+        raise InfraError("brain B6 required public source closure unavailable")
+
+
+def _brain_composed_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str, bytes]:
+    """Reuse the original wheel validator over thirteen local locked dependencies only."""
+    _brain_composed_source_closure(set(source))
+    validator = _trade_portal_control_module()
+    if any(validator.WHEELS.get(name) != pin for name, pin in _BRAIN_COMPOSED_WHEELS.items()):
+        raise InfraError("brain B6 dependency differs from the original pinned wheel table")
+    directories = (
+        cache / "integration/p6-core-trade-native-01a20b61/wheels",
+        cache
+        / (
+            "continuation-20261024/p6-supervisor-runtime/image-integration-v1/"
+            "l10-bundle-v1/locked-arm64-wheelhouse/wheels"
+        ),
+    )
+    locks = b"\n".join(source[name] for name in (
+        "requirements.lock", "deps/locks/safebox.lock", "requirements-dev.lock"
+    ))
+    artifacts: dict[str, bytes] = {}
+    for name, digest in _BRAIN_COMPOSED_WHEELS.items():
+        if digest.encode("ascii") not in locks:
+            raise InfraError("brain B6 dependency is absent from the original source locks")
+        candidates = [directory / name for directory in directories if (directory / name).is_file()]
+        if not candidates:
+            raise InfraError("brain B6 local pinned dependency unavailable")
+        try:
+            data = _role_host_artifact(candidates[0], 32 * 1024 * 1024)
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise InfraError("brain B6 local dependency bytes changed")
+            validator.wheel_files(name, data)
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
+            raise InfraError("brain B6 closed dependency payload refused") from error
+        artifacts[name] = data
+    return artifacts
+

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-LEDGER-ADAPTER-FACTORY-97bd3d-B",
+ "label": "DIAG-P5-LEDGER-ADAPTER-FACTORY-97bd3d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "run",
+  "--label",
+  "DIAG-P5-LEDGER-ADAPTER-FACTORY-97bd3d-B",
+  "--",
+  "/opt/venv/bin/python",
+  "-c",
+  "import sys,json,time\nsys.path.insert(0,\"/work/src\")\nfrom pydantic import TypeAdapter\nfrom trader_domain.risk_reservations import ReservationLedger\nrows=[]\nfor index in range(5):\n wall=time.perf_counter_ns();cpu=time.thread_time_ns()\n adapter=TypeAdapter(ReservationLedger)\n rows.append({\"sample\":index,\"thread_cpu_ns\":time.thread_time_ns()-cpu,\"wall_ns\":time.perf_counter_ns()-wall})\nprint(\"ADAPTER-FACTORY-MEASUREMENT \"+json.dumps({\"class\":\"trader_domain.risk_reservations.ReservationLedger\",\"scope\":\"CONSTRUCTOR_ONLY_AFTER_IMPORT_NO_DATA_OR_PRODUCT_CALLS\",\"samples\":rows}))\n"
+ ],
+ "before": {
+  "utc": "2026-11-24T19:47:09Z",
+  "head": "97bd3d752ffd97a68c971750e651315f61df9ece",
+  "tree": "37f65a482edd18cc9632c4c1f750d9f1ac26c1a0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "124687718226d3f1c8db2d47902670e7f149c2e509110901fc3aade995b39331"
+ },
+ "after": {
+  "utc": "2026-11-24T19:48:38Z",
+  "head": "97bd3d752ffd97a68c971750e651315f61df9ece",
+  "tree": "37f65a482edd18cc9632c4c1f750d9f1ac26c1a0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2698,
+  "tracked_index_sha256": "124687718226d3f1c8db2d47902670e7f149c2e509110901fc3aade995b39331"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-LEDGER-ADAPTER-FACTORY-97bd3d-B: run"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 391900
+}

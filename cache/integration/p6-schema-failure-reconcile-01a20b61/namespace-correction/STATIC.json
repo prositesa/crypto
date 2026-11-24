@@ -1,0 +1,43 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/service/test_operating_reader.py"
+      ],
+      "exit": 0,
+      "name": "ruff",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/service/test_operating_reader.py"
+      ],
+      "exit": 0,
+      "name": "format",
+      "stderr": "",
+      "stdout": "1 file already formatted\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\namespace-correction\\mypy",
+        "tests/unit/service/test_operating_reader.py"
+      ],
+      "exit": 0,
+      "name": "mypy",
+      "stderr": "",
+      "stdout": "Success: no issues found in 1 source file\r\n"
+    }
+  ],
+  "runtime": "UNRUN",
+  "status": "GREEN"
+}

@@ -741,13 +741,12 @@ def parse_usdm_quote_statistics_24h(body: object, *, symbol: str) -> UsdMQuoteSt
         raise ParseFailure(where, "invalid_statistics") from None
 
 
-def _trade_ticker24h(venue: ContractVenue, raw: object) -> TradeTicker24h:
+def _trade_ticker24h(venue: ContractVenue, raw: object, *, coin_m: bool) -> TradeTicker24h:
     where = "trade_tickers_24h"
     row = as_object(raw, where)
     opened, closed = _field_integer(row, "openTime", where), _field_integer(row, "closeTime", where)
     if closed < opened:
         raise ParseFailure(where, "reversed_window")
-    coin_m = venue is ContractVenue.COIN_M
     return TradeTicker24h(
         symbol=_field_text(row, "symbol", where),
         venue=venue,
@@ -778,12 +777,13 @@ def parse_trade_tickers_24h(
 ) -> Parsed[tuple[TradeTicker24h, ...]]:
     """Actual all-symbol response; count unusable/duplicate rows without inventing replacements."""
     require_binance_segment(venue)
+    coin_m = venue is ContractVenue.COIN_M
     ticks: list[TradeTicker24h] = []
     seen: set[str] = set()
     rejections = _Rejections()
     for index, raw in enumerate(as_array(body, "trade_tickers_24h")):
         try:
-            tick = _trade_ticker24h(venue, raw)
+            tick = _trade_ticker24h(venue, raw, coin_m=coin_m)
         except ParseFailure as failure:
             rejections.note(_row_name(raw, index), failure)
             continue

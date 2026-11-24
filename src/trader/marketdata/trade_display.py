@@ -3,6 +3,9 @@
 The Hub owns selection and public transports. This store receives the SAME original
 frame receipt. The supervisor must call it only for the serving connection, and call
 adopt_connection at actual handover before allowing the new generation to publish.
+
+Owner document: docs/spec/master-prompt.md and docs/spec/readme-answers.md (Phase 6 Trade).
+Filled in: Phase 6, read side only.
 """
 
 from collections import deque
@@ -35,6 +38,7 @@ from trader_domain.trade_display import (
     TradeUniverseRow,
     TradeVolumeUnit,
 )
+from trader_domain.venues import require_binance_segment
 
 RECENT_TRADES = 50
 UNIVERSE_PAGE_ROWS = 64
@@ -50,6 +54,7 @@ class TradeDisplayStore:
     """Latest listed tickers, selected-only prints and selected-only open interest."""
 
     def __init__(self, record: RecordLookup, notify: DisplayNotifier) -> None:
+        """Retain display data against the owner listing lookup and change callback."""
         self._record = record
         self._notify = notify
         self._tickers: dict[str, ObservedTicker24h] = {}
@@ -59,6 +64,7 @@ class TradeDisplayStore:
         self._selected: frozenset[str] = frozenset()
 
     def ticker(self, symbol: str) -> ObservedTicker24h | None:
+        """Return the latest retained 24h observation, or None while unavailable."""
         return self._tickers.get(symbol)
 
     def trades(self, symbol: str) -> tuple[ObservedAggregateTrade, ...]:
@@ -66,6 +72,7 @@ class TradeDisplayStore:
         return tuple(self._trades.get(symbol, ()))
 
     def open_interest(self, symbol: str) -> ObservedOpenInterest | None:
+        """Return the latest selected-symbol interest observation, or None."""
         return self._interest.get(symbol)
 
     def set_selected(self, symbols: Collection[str]) -> None:
@@ -90,10 +97,12 @@ class TradeDisplayStore:
             del self._serving[connection]
 
     def connection_stopped(self, connection: str, at_mono_ns: int) -> None:
+        """Withdraw every observation from a stopped connection."""
         self._clear_connection(connection, at_mono_ns)
         self._serving.pop(connection, None)
 
     def display_failed(self, connection: str, generation: int, at_mono_ns: int) -> None:
+        """Withdraw data only for the failed current serving generation."""
         if self._serving.get(connection) == generation:
             self._clear_connection(connection, at_mono_ns)
 
@@ -134,9 +143,7 @@ class TradeDisplayStore:
             **payload,
             venue=record.venue,
             volume_unit=(
-                TradeVolumeUnit.BASE_QUOTE
-                if record.venue is ContractVenue.USD_M
-                else TradeVolumeUnit.CONTRACT_BASE
+                TradeVolumeUnit.CONTRACT_BASE if record.is_inverse else TradeVolumeUnit.BASE_QUOTE
             ),
         )
         self._tickers[tick.symbol] = ObservedTicker24h(
@@ -169,6 +176,7 @@ class TradeDisplayStore:
     def apply_trade(
         self, trade: AggregateTrade, *, received_mono_ns: int, connection: str, generation: int
     ) -> bool:
+        """Retain an ordered selected-symbol print from the current serving generation."""
         if trade.symbol not in self._selected or self._serving.get(connection) != generation:
             return False
         record = self._listed(trade.symbol, trade.venue_tag)
@@ -190,6 +198,7 @@ class TradeDisplayStore:
         return True
 
     def apply_open_interest(self, reading: OpenInterestRead) -> bool:
+        """Retain a symbol-correlated interest read for a selected current listing."""
         interest = reading.interest
         record = self._listed(interest.symbol, None)
         if (
@@ -207,6 +216,7 @@ class TradeDisplayStore:
         return True
 
     def open_interest_failed(self, symbol: str, at_mono_ns: int) -> None:
+        """Withdraw selected interest availability and report its actual loss."""
         if self._interest.pop(symbol, None) is not None:
             self._changed(symbol, TradeDisplayKind.UNAVAILABLE, at_mono_ns)
 
@@ -215,6 +225,7 @@ class TradeDisplayStore:
         self._changed(symbol, kind, at_mono_ns)
 
     def forget(self, symbols: Collection[str], at_mono_ns: int) -> None:
+        """Withdraw retained display values for removed or released listings."""
         for symbol in symbols:
             removed = self._tickers.pop(symbol, None)
             prints = self._trades.pop(symbol, None)
@@ -225,6 +236,7 @@ class TradeDisplayStore:
                 self._changed(symbol, TradeDisplayKind.UNAVAILABLE, at_mono_ns)
 
     def invalidate(self, at_mono_ns: int) -> None:
+        """Withdraw all held observations after the original Hub invalidation."""
         symbols = self._tickers.keys() | self._trades.keys() | self._interest.keys()
         self.forget(tuple(symbols), at_mono_ns)
 
@@ -232,7 +244,11 @@ class TradeDisplayStore:
         record = self._record(symbol)
         if record is None or not record.is_trading:
             return None
-        tag = 1 if record.venue is ContractVenue.USD_M else 2
+        try:
+            require_binance_segment(record.venue)
+        except ValueError:
+            return None  # A foreign listing is unavailable to this Binance display path.
+        tag = 2 if record.is_inverse else 1
         if venue_tag is not None and venue_tag != tag:
             return None
         return record
@@ -274,6 +290,7 @@ class TradeDisplayProjection:
         listing_revision: Callable[[], int],
         selection_state: Callable[[str], TradeSelectionState],
     ) -> None:
+        """Read actual retained market and display data under the injected capture clock."""
         self._clock = clock
         self._view = view
         self._display = display
@@ -378,10 +395,12 @@ class TradeDetailBorrow:
     """One actual subscriber's interest in a detail symbol; close releases that interest."""
 
     def __init__(self, owner: "TradeDisplaySelections", symbol: str) -> None:
+        """Own the release callback of one admitted detail borrower."""
         self._owner = owner
         self.symbol = symbol
 
     def close(self) -> None:
+        """Release this actual detail borrow once."""
         self._owner.release(self)
 
 
@@ -397,6 +416,7 @@ class TradeDisplaySelections:
         display: TradeDisplayStore,
         on_change: Callable[[], None],
     ) -> None:
+        """Track bounded display borrowers beside the existing financial watches."""
         self._clock = clock
         self._record = record
         self._financial_watches = financial_watches
@@ -410,6 +430,7 @@ class TradeDisplaySelections:
 
     @property
     def selected(self) -> tuple[str, ...]:
+        """Symbols with currently admitted detail borrowers."""
         return self._selected
 
     def epoch(self, symbol: str) -> int | None:
@@ -417,6 +438,7 @@ class TradeDisplaySelections:
         return self._epochs.get(symbol) if symbol in self._selected else None
 
     def state(self, symbol: str) -> TradeSelectionState:
+        """The current admission status for a listed symbol."""
         if symbol in self._selected:
             return TradeSelectionState.SELECTED
         if symbol in self._wanted:

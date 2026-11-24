@@ -552,6 +552,9 @@ def test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
         # .cache/p5-design/PLAN.md E15 and "Allowed edits to Phase 1-4 files": ONE additive public
         # read, fetch_mark_price_klines (GET markPriceKlines, fapi and dapi), for the gap catch-up
         "fetch_mark_price_klines",
+        # Phase 6 Trade display: two unsigned reads, no write or financial authority.
+        "fetch_trade_tickers_24h",
+        "fetch_trade_open_interest",
         "diagnostics",
     }
     assert not write_names(public_surface(BinanceMarketClient))

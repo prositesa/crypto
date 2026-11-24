@@ -85,6 +85,11 @@ MARKET_PATHS = frozenset(
         # public read fetch_mark_price_klines (GET /fapi/v1/markPriceKlines and the dapi twin)
         "/fapi/v1/markPriceKlines",
         "/dapi/v1/markPriceKlines",
+        # Phase 6 Trade display: exact unsigned GET routes; writes remain refused.
+        "/fapi/v1/ticker/24hr",
+        "/dapi/v1/ticker/24hr",
+        "/fapi/v1/openInterest",
+        "/dapi/v1/openInterest",
     }
 )
 ALLOWED_PATHS = PHASE_2_PATHS | MARKET_PATHS
@@ -353,6 +358,10 @@ def test_the_market_table_is_exactly_the_documented_market_list() -> None:
         "/fapi/v1/tradingSchedule",
         "/fapi/v1/markPriceKlines",  # P5 PLAN E15: the one additive read
         "/dapi/v1/markPriceKlines",
+        "/fapi/v1/ticker/24hr",  # Phase 6 Trade display, exact public GETs
+        "/dapi/v1/ticker/24hr",
+        "/fapi/v1/openInterest",
+        "/dapi/v1/openInterest",
     }
 
 

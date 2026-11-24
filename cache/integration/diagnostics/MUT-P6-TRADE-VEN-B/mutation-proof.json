@@ -1,0 +1,62 @@
+{
+  "head": "09487d085e5b3bc2c72df6661e7f0991e8a0d890",
+  "branch": "codex/mut-p6-trade-ven-01a20b61-never-merge",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-trade-ven-mutant-01a20b61",
+  "healthy_head": "6672757409e8e3decb6745b8793ea08d5b88b41d",
+  "patch_sha256": "113fa26d6440255970291f08a82177cc98b0741adf44260e89834cce7b5bbd68",
+  "causal_test_sha256": "a0b268574e8fafb1520fb275a4211db9c20bcb1f711b1816580457b35f67eec9",
+  "semantic_mutation": "return record instead of None only inside the documented foreign-venue ValueError refusal arm",
+  "label": "MUT-P6-TRADE-VEN-B",
+  "status": "MUTANT_KILLED_RED1_PASS2_NOT_QUALIFYING",
+  "result": {
+    "started_utc": "2026-11-24T10:59:35.765571+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 88860,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 75.6,
+        "tail": "{\"files\": 2671, \"directories\": 205, \"skipped\": 0}",
+        "files": 2671,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.0,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/marketdata/test_trade_display.py::test_foreign_listing_cannot_be_classified_as_a_coin_m_ticker",
+              "kind": "failed",
+              "fingerprint": "e8119b82d3b39a750ac2a0fc0d7c1f632df64426f68e57e55969f48db1dabf9e",
+              "lines": [
+                "E   AssertionError: assert True is False",
+                "E    +  where True = _apply(<trader.marketdata.trade_display.TradeDisplayStore object at 0x?>, Ticker24hTick(symbol='FOREIGNUSDT', event_ms=1790000000100, price_change=Decimal('100.5'), price_change_percent=Decimal('0.5'), weighted_average_price=Decimal('19950.25'), last_price=Decimal('20100.5'), last_quantity=Decimal('2'), open_price=Decimal('20000'), high_price=Decimal('20200'), low_price=Decima",
+                "E    +    where Ticker24hTick(symbol='FOREIGNUSDT', event_ms=1790000000100, price_change=Decimal('100.5'), price_change_percent=Decimal('0.5'), weighted_average_price=Decimal('19950.25'), last_price=Decimal('20100.5'), last_quantity=Decimal('2'), open_price=Decimal('20000'), high_price=Decimal('20200'), low_price=Decimal('19800'), volume=Decimal('1000'), counter_volume=Decimal('50'), open_time_ms=",
+                "E    +      where 'FOREIGNUSDT' = ContractRecord(symbol='FOREIGNUSDT', pair='FOREIGNUSDT', venue=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, contract_type_raw='PERPETUAL', status_raw='TRADING', underlying_raw='COIN', base_asset='BTC', quote_asset='USDT', margin_asset='USDT', tick_size=Decimal('0.10'), step_size=Decimal('0.001'), min_price=Decimal('556.80'), max_price=Decimal('4529764'), contract"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "raw_stdout_sha256": "46fecd1daca9a0ef1b373ce505dc33c4fe4e2a10404c30c009fbce43bf4e3baf",
+  "healthy_953_pass_5_p5_failure_archive": "1923937e98d75363298e95f718a82516be9035eed1accc9b940e8a44b2d5e60b"
+}

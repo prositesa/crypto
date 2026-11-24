@@ -1,0 +1,43 @@
+{
+  "delivery_head": "f17831aaba0d21537faa3a92d49fcafc75e367a4",
+  "source_head": "6772b71adbefb7c0c43f487340677492666ae0da",
+  "branch": "codex/public-native-child-census-20261124",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-native-child-census-20261124",
+  "status": "SOURCE_X86_READY_NATIVE_PENDING_USER_RESET_NOT_QUALIFIED",
+  "clean_and_pushed": true,
+  "scope": "TEST_HELPER_ONLY_FOCUSED_DIAGNOSTIC",
+  "source_proof": [
+    {
+      "path": "tests/support/owned_subprocess.py",
+      "sha256": "e9b48695cde702ad8e7371c6012ec9dd32d63d7f0dc1c7e1907c950f8b8c66c0",
+      "tested_and_current_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_owned_subprocess.py",
+      "sha256": "f45c86420fd61de2e22e04f59e7b9270462af7db185c3d279413211d348dee95",
+      "tested_and_current_bytes_equal": true
+    }
+  ],
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/support/owned_subprocess.py",
+    "tests/unit/scaffold/test_owned_subprocess.py"
+  ],
+  "x86_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-native-child-census-20261124\\DIAG-PUBLIC-CENSUS-6772-B\\result.json",
+  "x86_passed": 11,
+  "x86_seconds": 61.32,
+  "archive_sha256": "99ca019a121be32b47d893c1f939f4680920f96f4c9ae40969036b2361cf18a3",
+  "static": "Ruff/stdin-format/strictMypy2 GREEN; originalRED retained",
+  "pregate": "Actual shared cheapPG GREEN/fence0, B4/A1",
+  "native": "NOT_LAUNCHED; Root requires actual clean user RouterOS stop/start test3 observation after11 live PPID1 processes",
+  "next_native_preparation": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-native-child-census-20261124\\.cache\\run_native_census.py",
+  "next_native_target": "test3",
+  "no_business_or_production_changes": true,
+  "kernel_docs": [
+    "https://man7.org/linux/man-pages/man5/proc_tid_children.5.html",
+    "https://man7.org/linux/man-pages/man2/waitpid.2.html"
+  ],
+  "source_leases": "RELEASED_TO_ROOT",
+  "remaining": "Native focused proof after actual user-only clean restart, then Root integrated exact-source qualification"
+}

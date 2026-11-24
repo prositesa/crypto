@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-preprimary-market-20261124\\frozen\\DIAG-P5-PREPRIMARY-cc0d-B",
+ "label": "DIAG-P5-PREPRIMARY-cc0d-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-PREPRIMARY-cc0d-B",
+  "--",
+  "-rP",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispatched_approval",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_refuses_another_real_runtime_and_keeps_saved",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection"
+ ],
+ "before": {
+  "utc": "2026-11-24T11:17:40Z",
+  "head": "cc0d78d3ce6f71fe734554f5c0ea4721bb35b692",
+  "tree": "8190fdf2c473001c8e0b013061617b81a4dfbbc5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2661,
+  "tracked_index_sha256": "f2af8938f26d978b686bf9519912903f7181b2cc8eabead03cae701134c3f2f0"
+ },
+ "after": {
+  "utc": "2026-11-24T11:21:06Z",
+  "head": "cc0d78d3ce6f71fe734554f5c0ea4721bb35b692",
+  "tree": "8190fdf2c473001c8e0b013061617b81a4dfbbc5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2661,
+  "tracked_index_sha256": "f2af8938f26d978b686bf9519912903f7181b2cc8eabead03cae701134c3f2f0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-PREPRIMARY-cc0d-B: pytest-B: 4 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 612936
+}

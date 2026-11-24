@@ -164,7 +164,7 @@ RootDescriptorOwner = Callable[
 ]
 
 
-def serve_root_owned(
+def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite native-FD routes in one admission table.
     handlers: Mapping[str, RootHandler],
     clock: Clock,
     *,
@@ -180,17 +180,22 @@ def serve_root_owned(
     plain = root_handlers(handlers)
     native = MappingProxyType(dict(native_handlers))
     owners = MappingProxyType(dict(descriptor_handlers))
-    if set(native) != {"release.health", "approval.initialize"} or set(owners) != {"release.export"}:
+    if set(native) != {"release.health", "approval.initialize"} or set(owners) != {
+        "release.export"
+    }:
         raise ServerError("native Root production table refused")
     if (set(native) | set(owners)) & set(plain) or not (set(native) | set(owners)) <= root_verbs():
         raise ServerError("native Root verb unavailable")
 
-    def handle(lease: AcceptedConnection) -> None:
+    def handle(lease: AcceptedConnection) -> None:  # noqa: PLR0912 -- Each branch preserves one actual received-FD owner/cleanup boundary.
         while True:
             owned: tuple[int, ...] = ()
             primary: BaseException | None = None
+            answer: Mapping[str, object] | None
             try:
-                request, owned = read_import_request(lease, clock=clock, descriptor_verbs=frozenset(owners))
+                request, owned = read_import_request(
+                    lease, clock=clock, descriptor_verbs=frozenset(owners)
+                )
                 if request.verb in owners:
                     answer = owners[request.verb](lease, request.payload, owned)
                 elif request.verb in native:

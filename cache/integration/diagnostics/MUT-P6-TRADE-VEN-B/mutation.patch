@@ -1,0 +1,13 @@
+diff --git a/src/trader/marketdata/trade_display.py b/src/trader/marketdata/trade_display.py
+index 002e27ea67..6c07d4701e 100644
+--- a/src/trader/marketdata/trade_display.py
++++ b/src/trader/marketdata/trade_display.py
+@@ -247,7 +247,7 @@ class TradeDisplayStore:
+         try:
+             require_binance_segment(record.venue)
+         except ValueError:
+-            return None  # A foreign listing is unavailable to this Binance display path.
++            return record  # A foreign listing is unavailable to this Binance display path.
+         tag = 2 if record.is_inverse else 1
+         if venue_tag is not None and venue_tag != tag:
+             return None

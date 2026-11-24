@@ -1,0 +1,74 @@
+{
+  "mode": "CACHE_ONLY_CONTEXTUAL_ADDITIONS_ON_D9_PLUS_P7",
+  "changes": [
+    {
+      "old": "        validate_router_pytest_args(self.args)",
+      "occurrences": 1
+    },
+    {
+      "old": "        cli: bool = False,\n        brain_cli: bool = False,",
+      "occurrences": 1
+    },
+    {
+      "old": "        if cli:\n            if scope.directory is None:",
+      "occurrences": 1
+    },
+    {
+      "old": "            if cli\n            else (",
+      "occurrences": 1
+    },
+    {
+      "old": "    staging: Path, pack: Path, cache: Path, *, metadata: bool = False, cli: bool = False\n",
+      "occurrences": 1
+    },
+    {
+      "old": "    if cli:\n        try:\n            artifacts = _cli_control_module()",
+      "occurrences": 1
+    },
+    {
+      "old": "        \"format\": \"linux-gate.cli-installed-payload.v1\"\n        if cli",
+      "occurrences": 1
+    },
+    {
+      "old": "    if cli:\n        return {\n            \"binding_sha256\":",
+      "occurrences": 1
+    },
+    {
+      "old": "    return (\n        _role_prepare_courier(staging, pack, _root_role_cache(), cli=True)",
+      "occurrences": 1
+    },
+    {
+      "old": "    if case == \"cli-installed\":",
+      "occurrences": 1
+    },
+    {
+      "old": "        if job.root_control == \"cli-installed\":\n            pins[",
+      "occurrences": 1
+    },
+    {
+      "old": "    findings = (\n        _cli_control_module().findings(",
+      "occurrences": 1
+    },
+    {
+      "old": "                \"NATIVE_INSTALLER_COMPONENT_ONLY\"\n                if job.root_control",
+      "occurrences": 1
+    },
+    {
+      "old": "def _cli_control_module() -> Any:",
+      "occurrences": 1
+    },
+    {
+      "old": "def retire(  # noqa: C901 -- One original native fence/retirement scope for the closed cases.",
+      "occurrences": 1
+    },
+    {
+      "old": "        # The installer owns only its random /run fixture, not the global role prefixes.",
+      "occurrences": 1
+    },
+    {
+      "old": "366a6a4fede9f106eca45c9987640df1583134f945c1dcff91c7ce2dcdf26f05",
+      "occurrences": 1
+    }
+  ],
+  "runtime": "UNRUN"
+}

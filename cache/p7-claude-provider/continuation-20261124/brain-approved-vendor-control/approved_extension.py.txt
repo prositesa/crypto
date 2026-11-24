@@ -1,0 +1,94 @@
+
+
+def _brain_cli_approved_fixture(
+    source: dict[str, bytes], trees: _ReleaseTrees, payload: int, head: str, timer: int
+) -> tuple[bytes, dict[str, Any]]:
+    """Actual approved vendor bytes; the original production approval table is never changed."""
+    _role_active(timer)
+    bundle = _role_file_bytes(payload, BRAIN_APPROVED_BUNDLE_NAME, BRAIN_APPROVED_BUNDLE_BYTES)
+    require(len(bundle) == BRAIN_APPROVED_BUNDLE_BYTES)
+    require(hashlib.sha256(bundle).hexdigest() == BRAIN_APPROVED_BUNDLE_SHA256)
+    _role_active(timer)
+    files = {name: source["deploy/router/" + name] for name in BRAIN_CLI_LIBRARY_MODES}
+    context = {
+        "format": "trader.image-context.v1",
+        "image": {"version": "0.2.1"},
+        "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
+        "source": {"head": head, "files": len(files)},
+        "lock_sha256": hashlib.sha256(source["deps/locks/safebox.lock"]).hexdigest(),
+        "files": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in files.items()
+        },
+    }
+    files["context-manifest.json"] = json.dumps(context, sort_keys=True, separators=(",", ":")).encode("ascii")
+    _release_install_context(trees, source, files, timer)
+    library = trees.prefixes["/usr/local/lib/trader-vps"]
+    for name, mode in BRAIN_CLI_LIBRARY_MODES.items():
+        if name not in RELEASE_LIBRARY:
+            _role_write(library.fd, name, files[name], mode, timer)
+    digest = hashlib.sha256(files["brain_cli_install.py"]).hexdigest()
+    return bundle, {
+        "artifact_sha256": BRAIN_APPROVED_ARTIFACT_SHA256,
+        "artifact_bytes": BRAIN_APPROVED_ARTIFACT_BYTES,
+        "original_installer_sha256": digest,
+        "installed_installer_sha256": digest,
+        "tar_sha256": BRAIN_APPROVED_TAR_SHA256,
+        "installed_tree_sha256": BRAIN_APPROVED_TREE_SHA256,
+        "context_sha256": hashlib.sha256(files["context-manifest.json"]).hexdigest(),
+    }
+
+
+def _brain_cli_approved_binary_hash(path: Path, timer: int) -> str:
+    """Stream the one actual approved large ELF with the original custody/race/timer checks."""
+    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        before = os.fstat(descriptor)
+        require(stat.S_ISREG(before.st_mode) and (before.st_uid, before.st_gid) == (0, 0))
+        require(before.st_nlink == 1 and stat.S_IMODE(before.st_mode) == 0o555)
+        require(before.st_size == BRAIN_APPROVED_ARTIFACT_BYTES)
+        checksum = hashlib.sha256()
+        size = 0
+        while block := os.read(descriptor, 65536):
+            _role_active(timer)
+            size += len(block)
+            require(size <= BRAIN_APPROVED_ARTIFACT_BYTES)
+            checksum.update(block)
+        require(size == BRAIN_APPROVED_ARTIFACT_BYTES)
+        require(_OwnedPrefix.identity_of(before) == _OwnedPrefix.identity_of(os.fstat(descriptor)))
+        require(_OwnedPrefix.identity_of(before) == _OwnedPrefix.identity_of(path.lstat()))
+        return checksum.hexdigest()
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(descriptor)
+        except BaseException as failure:
+            if primary is not None:
+                raise primary from failure
+            raise
+
+
+def _brain_cli_approved_proof(fixture: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "actual_approved_vendor": True,
+        "approval_data_overridden": False,
+        "namespace_test_only": True,
+        "original_installer_sha256": fixture["original_installer_sha256"],
+        "installed_installer_sha256": fixture["installed_installer_sha256"],
+        "bundle_bytes": BRAIN_APPROVED_BUNDLE_BYTES,
+        "bundle_sha256": BRAIN_APPROVED_BUNDLE_SHA256,
+        "tar_bytes": BRAIN_APPROVED_TAR_BYTES,
+        "tar_sha256": BRAIN_APPROVED_TAR_SHA256,
+        "artifact_bytes": BRAIN_APPROVED_ARTIFACT_BYTES,
+        "context_sha256": fixture["context_sha256"],
+    }
+
+
+def run_brain_cli_install() -> dict[str, Any]:
+    """The original synthetic channel component retains its own explicit scope."""
+    return _run_brain_cli(BRAIN_CLI_CASE)
+
+
+def run_brain_cli_approved_install() -> dict[str, Any]:
+    """Actual original-approved vendor install/reconcile only; never provider execution."""
+    return _run_brain_cli(BRAIN_APPROVED_CASE)

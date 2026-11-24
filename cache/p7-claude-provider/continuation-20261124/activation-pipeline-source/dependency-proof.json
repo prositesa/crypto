@@ -1,0 +1,96 @@
+{
+  "frozen_packet_sha256": "18288959e31740cddbf40f19646223c9272f4b41c54b88d2bf36e89ed55dd1ad",
+  "patch_sha256": "b5b4ae10c17aecb339d4e4177c8f0b62993f81f26f790c52edc59e4218e0945a",
+  "gate_adapter_sha256": "a32ad111d5a702796549203ee6daa6fec20cfc9deb1011c945d0b340e6af4b2c",
+  "paths": [
+    {
+      "path": "scripts/deploy/build_sbox_bootstrap.py",
+      "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "sha256": "2bb46b1ad375704bdab84f8cebbd402ebee2d53dee8afbd694e915fde937850f"
+    },
+    {
+      "path": "deploy/router/Dockerfile",
+      "sha256": "1972dbdd4eae7e23be4ca03dc5abce4c583dd03a416f087dd4bf7b1bd9574a5f"
+    },
+    {
+      "path": "deploy/router/.dockerignore",
+      "sha256": "fe65a87b1f6507d9babed03405fd1f8b5f113d3c8cf6d450f5e68f43f9ebb994"
+    },
+    {
+      "path": "tests/unit/deploy/test_safebox_bootstrap_context.py",
+      "sha256": "9abcb002d9df570e3a3849e937518f61a176dccc402b98dfe2951999c1d45586"
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "sha256": "8bca9ef10aeaf527adbb2b3ee3fab12b71ce244833fb36a241d6adc74bc0fb53"
+    },
+    {
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "sha256": "530625f1da364a7ef190bd0d0b0479470b99e9ddf65d3da527d8069151fcaa55"
+    },
+    {
+      "path": "scripts/container_checks.py",
+      "sha256": "a9272d67227b8ab91fa20a17f143fedbf4c24e12bc47fc0ce464bf26e67279dc"
+    },
+    {
+      "path": "tests/unit/deploy/test_container_checks.py",
+      "sha256": "4d4d64d22981345d6ef29f6de5eddc3b8ffd7eab7cea3ae549743f9c77033921"
+    },
+    {
+      "path": "tests/unit/deploy/test_image_registry_metadata.py",
+      "sha256": "cff9ad46dcd643140154bedc1f63e320aca9ac054590e0aed3a86d0eef249271"
+    },
+    {
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "sha256": "f4196efd963cb3743a4028af14503f632b6a28e86ea8cc2a637b80f8e230e5cc"
+    },
+    {
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "sha256": "46aa4d72386a51da8519fb903243c505ab6766778a3bde33f37b79630192b272"
+    },
+    {
+      "path": "deploy/router/safebox_web.py",
+      "sha256": "db991f48395561f3938e65d42fbd442af58e9278ecbfcd5fd2aa2ad3c7f4de14"
+    },
+    {
+      "path": "tests/unit/deploy/test_safebox_web.py",
+      "sha256": "544bd5c3539ff1a90b73586bcfcf05780869a522bacf945cc3b13aa2fcb0e7bd"
+    }
+  ],
+  "integration_delta": [
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "frozen_dependency_sha256": "2bb46b1ad375704bdab84f8cebbd402ebee2d53dee8afbd694e915fde937850f",
+      "joined_sha256": "cc62524451a28372d134b9e59165ef9fc5d534b24d59356138afa21ccecf4833"
+    },
+    {
+      "path": "deploy/router/Dockerfile",
+      "frozen_dependency_sha256": "1972dbdd4eae7e23be4ca03dc5abce4c583dd03a416f087dd4bf7b1bd9574a5f",
+      "joined_sha256": "fdb0405e1a8b9f16344cbd3de4ec592e48bc34ecd8f9f81438b04e5c39d61f45"
+    },
+    {
+      "path": "deploy/router/.dockerignore",
+      "frozen_dependency_sha256": "fe65a87b1f6507d9babed03405fd1f8b5f113d3c8cf6d450f5e68f43f9ebb994",
+      "joined_sha256": "01f332137cdd7987be833608a0933b51716f19f7b852eea2edc122eb7e42293e"
+    },
+    {
+      "path": "scripts/container_checks.py",
+      "frozen_dependency_sha256": "a9272d67227b8ab91fa20a17f143fedbf4c24e12bc47fc0ce464bf26e67279dc",
+      "joined_sha256": "3e73062d294ba9fbc8fa9f1ae14ac3cf7b8aff84eadc2623bb1c32477a9f5913"
+    },
+    {
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "frozen_dependency_sha256": "530625f1da364a7ef190bd0d0b0479470b99e9ddf65d3da527d8069151fcaa55",
+      "joined_sha256": "529309105cb46fd9936e5bf3db601929f51534e8823f0d362e714c1c23d961b8"
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "frozen_dependency_sha256": "8bca9ef10aeaf527adbb2b3ee3fab12b71ce244833fb36a241d6adc74bc0fb53",
+      "joined_sha256": "3ae8805f68a5b303427671f859a1ee74e528d9b8037cbea118790080e33d2a30"
+    }
+  ],
+  "status": "STATIC_BYTES_ONLY_NO_RUNTIME"
+}

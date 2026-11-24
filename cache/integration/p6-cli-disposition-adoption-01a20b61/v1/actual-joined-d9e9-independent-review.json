@@ -1,0 +1,165 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24T11:15:52Z",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0_ACTUAL_JOINED_DISPOSITION_DELTA",
+  "findings": [],
+  "scope": {
+    "head": "d9e9a9a04cc279dba4cfe2236d7296b07044f8e4",
+    "first_parent": "1b840f3e65ce0aea406ccbe8e527936cc9a8e796",
+    "incoming": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+    "incoming_base": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+    "actual_merge_parents": [
+      "1b840f3e65ce0aea406ccbe8e527936cc9a8e796",
+      "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d"
+    ],
+    "branch": "codex/p6-phase-join-01a20b61",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-phase-join-01a20b61",
+    "clean_observed": true,
+    "limit": "Only actual disposition adoption into the current joined gate; reuse the existing privileged bf5 review and the unchanged native implementation, no repeated component review or runtime approval."
+  },
+  "prior_review": {
+    "path": "independent-review.json",
+    "sha256": "20675b9897b8a635c8916f0b966ff0fc5590b99eb63d1f8e0b5d9fadfc19913a",
+    "head": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+    "status": "SOURCE_CLOSED_0_PRIVILEGED_PURPOSE_ONLY"
+  },
+  "independent_proof": {
+    "gate": {
+      "base_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+      "first_parent_sha256": "dcb55285f8c88b9ab52eee2e8546b38bc2e7cc43e707d60d30743fbcf1c988b0",
+      "incoming_sha256": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c",
+      "joined_sha256": "45546cf9d12b9622b1c1be7c278afc85ba70569d5ecaf487f044c4a116b9c646",
+      "joined_blob": "19d1a01773bcbd7896712a6010394ac1a6c11d8f",
+      "same_text_add_delete_lines_as_reviewed_disposition": true,
+      "changed_existing_functions_vs_first_parent": [
+        "_parser"
+      ],
+      "added_functions_vs_first_parent": [
+        "router_cli_incident_retire_main"
+      ],
+      "held_existing_count": 295,
+      "differing_functions_vs_incoming": [
+        "leg_command",
+        "_root_role_initial_owner"
+      ],
+      "extra_existing_parent_function": [
+        "_root_role_boot_id"
+      ],
+      "changed_data_vs_first_parent": [
+        "_LAPTOP_UNLABELLED"
+      ],
+      "changed_data_vs_incoming": [],
+      "extra_existing_parent_data": [
+        "SHORT_TRACEBACK"
+      ],
+      "new_parser_and_registry_exact_incoming": true,
+      "prior_parser_and_registry_base_exact": true
+    },
+    "other_disposition3": [
+      {
+        "path": "scripts/linux_cli_incident_retire.py",
+        "sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+        "blob": "a0338bb8c583f8b597a162ae6e76a10473e2e6bf",
+        "exact_reviewed_incoming": true
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+        "sha256": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20",
+        "blob": "ce7c29071b9ff7e1250efe21e7ad6db33bcaed1a",
+        "exact_reviewed_incoming": true
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+        "sha256": "a3321264d98dc2d65a144b9074462942b683b4d09f4e1672d22c241650d3f75e",
+        "blob": "2f2184f352e24ca0bd58a30be90d454d0a0b3679",
+        "exact_reviewed_incoming": true
+      }
+    ],
+    "prior_lineage": [
+      {
+        "head": "0f36878027db997d82665d230a54842cfb56ee59",
+        "subject": "tool: every linux_gate pytest leg prints a short traceback (--tb=short)",
+        "is_ancestor_first_parent": true,
+        "functions": [
+          {
+            "name": "leg_command",
+            "body_byte_held_at_first_parent_and_join": true
+          }
+        ],
+        "literals": [
+          {
+            "name": "SHORT_TRACEBACK",
+            "body_byte_held_at_first_parent_and_join": true
+          }
+        ]
+      },
+      {
+        "head": "c56deb8ef1ffc7319fc0f66c19aea1402c83e099",
+        "subject": "Use UTF-8 proc readers while preserving ASCII control grammar",
+        "is_ancestor_first_parent": true,
+        "functions": [
+          {
+            "name": "_root_role_boot_id",
+            "body_byte_held_at_first_parent_and_join": true
+          },
+          {
+            "name": "_root_role_initial_owner",
+            "body_byte_held_at_first_parent_and_join": true
+          }
+        ],
+        "literals": []
+      }
+    ]
+  },
+  "first_actual_refusal": {
+    "parent_reported": "A source assertion required the entire joined linux_gate file to equal incoming bf5, overlooking two preexisting main-line changes. Its Python refusal was not used to stop a following commit in the outer shell. Root quarantined d9 pending actual source proof.",
+    "review_result": "Whole-file equality to the incoming branch is not the correct merge-preservation predicate. Independent actual-object comparison proves exact disposition addition atop the first parent's preexisting tool/ASCII-reader behavior; no source repair is required for this integration delta. The original process/refusal evidence is not relabeled GREEN and no qualifying execution is inferred."
+  },
+  "review_evidence": [
+    {
+      "area": "Exact reviewed disposition addition, no dropped first-parent guards",
+      "result": "CLOSED0",
+      "detail": "The added/deleted lines of actual1b840→d9 linux_gate are identical to e0c→bf5 after excluding diff headers/hunk offsets. Only the existing parser changes, the new router_cli_incident_retire_main appears, and only _LAPTOP_UNLABELLED changes among module data. All295 other first-parent functions/classes are byte-held. The joined parser and registry equal incoming bf5; their prior first-parent versions equal e0c. The remaining three disposition files are byte-identical to the reviewed incoming objects, including the native literal,47DATA protocol controls and additive legacy registry assertion."
+    },
+    {
+      "area": "SHORT_TRACEBACK is preserved first-parent behavior",
+      "result": "CLOSED0",
+      "origin": "0f36878027db997d82665d230a54842cfb56ee59",
+      "detail": "The origin commit is an actual ancestor of the first parent. SHORT_TRACEBACK and the complete leg_command body byte-match origin→first parent→d9. --tb=short is retained alongside the original plugin, report, basetemp, collection-error behavior, full assertion differences and caller extras. It adds no disposition authority and is not a dropped guard or an unreviewed merge rewrite."
+    },
+    {
+      "area": "Boot reader preserves original ASCII grammar and native binding",
+      "result": "CLOSED0",
+      "origin": "c56deb8ef1ffc7319fc0f66c19aea1402c83e099",
+      "detail": "The origin commit is an actual ancestor of the first parent. _root_role_boot_id and the complete _root_role_initial_owner bodies byte-match origin→first parent→d9. The prior helper rejects non-ASCII before stripping and the UTF8 read feeds that helper, retaining the original accepted ASCII/strip native boot grammar. Initial owner canonical bytes, actual process/group/session/start, native namespace and current directory binding remain unchanged from first parent. These historical main changes account for the bounded incoming→joined difference; the new disposition native literal still uses its reviewed archived81dd code and is unchanged."
+    },
+    {
+      "area": "Current privileged review limits remain attached to actual head",
+      "result": "CLOSED0 source only",
+      "detail": "The existing bf5 privileged-source review of fixedtest2/run/dev27/ino36966953, external archived artifact binding, actual ancestor/lock/owner/layout/temp checks, canonical eight-field Root ACK, independent fresh rechecks and census-fsync-before-marker/unchangedCLEAN applies unchanged to the actual adoption. The recovery source HEAD binding will correctly be the exact source used by the future qualified operation; no ACK bytes or current native facts have been authored from source proof."
+    }
+  ],
+  "acceptance_limits": {
+    "current_source_review_only": true,
+    "official_changed_input_Linux_B_required_A": "OPEN until actual exact-head evidence",
+    "current_native_census": "UNKNOWN/NOT_PERFORMED_BY_REVIEWER",
+    "Root_ACK": "NOT_AUTHORED; later only after inspecting actual fresh census and satisfying required gates",
+    "SSH_effects_cleanup_native_jobs": 0,
+    "old_test2_namespace_frozen_reservation": "MUST_PRESERVE until original governed terminal retirement",
+    "native55_default_activation_phase_release_deployment_acceptance": false
+  },
+  "operations": {
+    "source_edits": false,
+    "test_edits": false,
+    "product_imports_or_tests": false,
+    "Docker_or_native": false,
+    "SSH": false,
+    "Root_ACK": false,
+    "cleanup": false,
+    "artifact_only": true,
+    "start_sync": "91396 exit1 shared LOCK_HELD preserved without bypass",
+    "finish_sync": "Attempt and terminal reported separately"
+  }
+}

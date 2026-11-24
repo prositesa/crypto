@@ -1,0 +1,262 @@
+{
+  "format": "p7.tls-vault-abi-audit.v1",
+  "status": "READ_ONLY_SOURCE_AND_TYPED_PROPOSAL_RUNTIME_UNRUN",
+  "base": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "observed_source_head": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+  "audited_files": [
+    {
+      "path": "src/trader_safebox/vault/init_owner.py",
+      "sha256": "b85ae0db6662090384706b3260f6b7094a312c67e732c56adea888874aa0e0e0",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/vault/keys.py",
+      "sha256": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/vault/filevault.py",
+      "sha256": "92021f7a6a331d35c2fb3b743682549e26f48ab091b23b60caa21cc967e87c01",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/vault/filekeys.py",
+      "sha256": "4511c89259be5d3c5bf60957a4b17f10ee88683e0e2b1a77e3bbdce6f956ae7d",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/vault/secret.py",
+      "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/vault/subkeys.py",
+      "sha256": "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/bootstrap.py",
+      "sha256": "207f02e8d980f92c378689964e902b5c1deed6455e6bd4ca7214087560c49cb2",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/gate/portal.py",
+      "sha256": "a16112056f6442991b7bf683a74411e3b74d62bd6f1ed224c0e52d432a051edf",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/gate/rootsock.py",
+      "sha256": "29e4821c4cd25c38c767d50bada987457fac3f59d0363d1290b0b1ab6e18162c",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/gate/admission.py",
+      "sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/gate/conn.py",
+      "sha256": "870860d920ab9fb6727fdf93aeeba1907c7b20aa40653bce3a693a506112f137",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/data/peers.toml",
+      "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "deploy/router/safebox_state.py",
+      "sha256": "f558e661c3585fb6635c33949d5f3bdfa7cbade4cb8860b237e726b949f3d9ea",
+      "same_at_observed_head": true
+    },
+    {
+      "path": "src/trader_safebox/approve/web.py",
+      "sha256": "fa628060034e2e08fe218d7a11223680841cbc8f8ef431cfc15d59603ea41b57",
+      "same_at_observed_head": true
+    }
+  ],
+  "web_packet": {
+    "patch_sha256": "b5b4ae10c17aecb339d4e4177c8f0b62993f81f26f790c52edc59e4218e0945a",
+    "module_sha256": "db991f48395561f3938e65d42fbd442af58e9278ecbfcd5fd2aa2ad3c7f4de14",
+    "fixed_paths": [
+      "/data/sb/trust/sbweb-tls/cert.pem",
+      "/data/sb/trust/sbweb-tls/key.pem",
+      "/data/sb/trust/sbweb-tls/ca.pem"
+    ],
+    "held_mode_abi": {
+      "owners": [
+        0,
+        1010
+      ],
+      "regular": true,
+      "single_link": true,
+      "max_bytes": 65536,
+      "private_forbidden_bits": "0077",
+      "public_forbidden_bits": "0022",
+      "ancestry_owners": [
+        0,
+        1010
+      ],
+      "ancestry_forbidden_bits": "0022",
+      "safe_exact_proposal": "1010:1010 0400 files; target directory1010:1010 0700; trust remainsRoot0700"
+    },
+    "load_timing": "Root child loads cert/key under protected descriptors, closes descriptors, then drops1012; no direct1012 pathname-read permission is needed"
+  },
+  "existing_callable_apis": [
+    {
+      "at": "src/trader_safebox/vault/init_owner.py:279",
+      "api": "initialize(held:HeldInit,keys:FileKeys,*,state:Path,uid:int,clock:Clock)->InitResult",
+      "contract": "Existing imported FileVault.check every entry; state binding read beforeledger; same state/genesis only; CASbinding; doesnotproduceTLS"
+    },
+    {
+      "at": "src/trader_safebox/vault/init_owner.py:325",
+      "api": "verify_bound_state(descriptors:tuple[int,...],keys:FileKeys,*,state,uid,clock,owner=(0,0),paths=HELD_PATHS)->BoundState",
+      "contract": "Three Root0400 readonlyfixedmetadataFDs; vault AEAD +existingfullledger +stateid/pins/genesis; no creation"
+    },
+    {
+      "at": "src/trader_safebox/vault/init_owner.py:366",
+      "api": "InitOwner(intake:KeyIntake,clock:Clock).handle(lease,payload,descriptors)",
+      "contract": "AdmittedactualRootuid0/pid>0, native1010zeroCaps; initverb; exclusivejobs; deriveintakelocal; ownsgenesisbindingonly; no TLS API"
+    },
+    {
+      "at": "src/trader_safebox/vault/filevault.py:2065",
+      "api": "FileVault.open(directory,keys,*,expected_uid,namespace,clock)",
+      "contract": "Existing authenticatedvault only; do not create/reinitialize forTLS"
+    },
+    {
+      "at": "src/trader_safebox/vault/filevault.py:2109",
+      "api": "FileVault.batch(expected_generation,*,stores:tuple[tuple[str,Secret],...],deletes:tuple[str,...])->CommitReceipt",
+      "contract": "AuthenticatedgenerationCAS +allstorewritesonepublication; callerSecretbuffersremaincallerowned; uncertaincommitisnotcompensatingdelete/retry"
+    },
+    {
+      "at": "src/trader_safebox/vault/filevault.py:2155",
+      "api": "fetch(name)->Secret; exists(name)->bool; names(prefix=\"\")->tuple[str,...]; generation()->int; check()->VaultCheck",
+      "contract": "Use fixedinternalTLSrecordnames; no publicsecretreturn or listingcontents"
+    },
+    {
+      "at": "src/trader_safebox/vault/secret.py:70",
+      "api": "Secret.view() contextmanager; Secret.wipe(); __repr__/__str__/__format__=***",
+      "contract": "Best-effortownedmutablebuffers only; crypto/Pythonimmutablecopiescannotbepromisedwiped; no Secret.reveal forlogs/JSON"
+    },
+    {
+      "at": "src/trader_safebox/vault/keys.py:393",
+      "api": "KeyManager.generate(label,algorithm=ED25519,*,staged=False)->GeneratedKey; signer(label)->SigningKey",
+      "contract": "OnlyED25519/RSA2048; not P256 and noX509builderoperation. Approvalfixedlabel=approval; do not extend/reuse/bridgeapprovalkey for TLS"
+    },
+    {
+      "at": "src/trader_safebox/gate/portal.py:48",
+      "api": "PortalCa(key:ec.EllipticCurvePrivateKey,certificate:x509.Certificate); build_leaf(csr_pem,ca,now_ns)->Leaf",
+      "contract": "ExistingrawECseam, no producer/custody; do notreturnthisobjectoutsideinternal1010 TLSmodule. ExistingPortalLeafguardchecksCSRsignature/P256, fixedserverAuthprofile, rate/ledger"
+    },
+    {
+      "at": "deploy/router/safebox_state.py:1408",
+      "api": "run_init(arguments,*,clock,live_role,basis)->int",
+      "contract": "ExplicitRootsame-mount/session/daemonbirthbefore+after, heldmetadatalockdurablecompletion; originalinit3FDframingmustremainexact"
+    }
+  ],
+  "measured_source_gaps": [
+    {
+      "at": "src/trader_safebox/vault/keys.py:52",
+      "gap": "NoP256inKeyAlgorithm /_new_private; noopaqueX509CAproducer"
+    },
+    {
+      "at": "src/trader_safebox/bootstrap.py:145",
+      "gap": "OnlyImportOwner+InitOwnerwired; TLSownerabsent"
+    },
+    {
+      "at": "src/trader_safebox/gate/rootsock.py:167",
+      "gap": "Maintenanceclosedtablehasinit/importonly; existingrootmatrixvaultiscurrentlyunimplemented"
+    },
+    {
+      "at": "src/trader_safebox/gate/admission.py:45",
+      "gap": "Actualrecvmsgancillarycap3; proposed4FDrequestrequiresexplicitboundedcap4extension, whileinit/importexact3unchanged"
+    },
+    {
+      "at": "src/trader_safebox/gate/conn.py:372",
+      "gap": "Descriptorverbsinit/importonly; noTLSdirectoryFDroute"
+    },
+    {
+      "at": "deploy/router/safebox_state.py:1348",
+      "gap": "trustRoot0700; native1010cannotpublishfixedTLSbypath. NeedexplicitRootpreparedfixedtargetdirectoryFD, neverchmod/adoptexistingtrust"
+    },
+    {
+      "at": "src/trader_safebox/approve/web.py:1480",
+      "gap": "Consumerloadsprovidedcert/key; no CA generation or mTLSclientauth"
+    },
+    {
+      "at": "activation-build-web-source/candidate/deploy/router/safebox_web.py:301",
+      "gap": "validate_setupisreadonlyandmustprecedeSTATE/start; intentionallyheldwhenfilesabsent; explicitsetupmustoccurbeforeordinaryactivation"
+    }
+  ],
+  "bounded_typed_proposal": {
+    "not_implemented_or_authorized_runtime": true,
+    "entry": "ExplicitoriginalRootcommand trader-safebox init-tls (one-time SI9 bootstrap adjunct), neverautomaticnormalstartup",
+    "transport": "SAME root.sock /admittedRootuid0pidinnamespace/singleframeandexistingdeadline; useexistingrootmatrixverb vault withclosedoperation tls.init; no listener/socket/portadded",
+    "request_data": {
+      "format": "trader.sbox-tls-init-request.v1",
+      "operation": "tls.init",
+      "state_id": "existingINIT_INTENTstate_id",
+      "intent_sha256": "RootheldINIT_INTEТexactbytesSHA256"
+    },
+    "received_fds_in_order": [
+      "Root0400 O_RDONLY INIT_INTENT",
+      "Root0400 O_RDONLY pins.json",
+      "Root0400 O_RDONLY INIT_BASIS",
+      "O_RDONLY|O_DIRECTORY|O_NOFOLLOW fixed /data/sb/trust/sbweb-tls directory,1010:1010 0700"
+    ],
+    "native_boundary": "TlsInitOwner(intake,clock) admissionmatchesRootlease; derive_intake; verify_bound_state first3existingmetadata; native1010zeroCaps; fixedFDdirectoryactualpath/inode/dev/uid/gid/mode+Rootretainedidentityrecheck. FourthFDdirectorytypeistheonlynewtype; files/metadataFDsneverbecomearbitraryoutputs.",
+    "bootstrap_dependency": "OwneravailableunderexplicitmaintenanceRootwithoutweb/STATE. ExistingInitOwnergenesistransactionunchanged. Completeoriginalinitbindingfirst, thenTLSsetup; defaultwebremainshelduntilsetupvalidated.",
+    "suggested_private_module": "trader_safebox.approve.tls (originalplannedplacement); opaqueTlsVaultOwner/FileVault basedinternalCAcrypto. Nonrepr/noncopyprivateholder, no rawCA key in DTO/signing return.",
+    "vault_records_proposed": [
+      "tls_ca_private",
+      "tls_ca_certificate",
+      "tls_sbweb_private",
+      "tls_sbweb_certificate",
+      "tls_init_metadata"
+    ],
+    "create_transaction": "Allfiveabsent => createplannedP256CA andP256sbwebleafinside1010, publishallfivewithoneauthenticatedFileVault.batchCAS beforeanyTLSfilepublication. Metadataonlystateid/intent/publiccertDERhashes+plannedpublicdates. UseSecretbuffers, fixederrors, backendprivateobjectsstrictlylocal.",
+    "recover_transaction": "Anyprivate/metadatarecordpartial=>refuse, nevergenerateorrepairvaultpartial. Allfivepresent=>authenticateall,exactstateid/intent/certprofile/private-publicpairs, reuseexactstoredbytes. No generationbumpforread-onlymatchingresume. CASuncertainty=>readbackactualsame-statefacts only, nocompensatingdelete/forcedoverwrite.",
+    "publish_transaction": "Rootcreatesfixedmissingtargetdir1010/0700underRoottrust0700withoutoverwrite/adoption andholdsit. Native1010writesonlyca.pem/cert.pem/key.pem bydirfd, exact0400singlelinkregularboundedfiles, writes+filefsync+no-replacepublication+directoryfsync. PrivatekeyfromopaquevaultSecretonlytothisfixedprivatefile,neverJSON/env/stdout/stderr. Existingmatchingfilesareverified/reused; missingfilesrecoveredfromsamecommittedvaultbytes; different/symlink/hardlink/foreign/partialunknowninputrefused unchanged.",
+    "reply_public_only": [
+      "format",
+      "result=INITIALIZED|SAME_STATE",
+      "state_id",
+      "intent_sha256",
+      "ca_sha256",
+      "certificate_sha256",
+      "not_after_ns",
+      "vault_generation"
+    ],
+    "root_completion": "CloseallreceivedFDsbeforeanswer; Rootindependentlyrechecksactualmount/session/daemonbirth/retainedtargetdirandfiles thenreadonlyvalidate_setup(TlsFiles()); onlydurablepubliccompletionafterallofthose. SetupreceiptneverREADY/slotapproval. Onuncertainfilefsync/close/Rootcompletionpreserveartifactsandexplicitsame-statephysicalrecheck.",
+    "root_framing_owner_changes_required": [
+      "admission.recvmsgfinitecap4",
+      "connfixedvault-tls4FDcase/init-importexact3",
+      "rootsockcloseddispatch",
+      "bootstrapmaintenanceownercomposition",
+      "originalRootsetupcaller andprotectedtargetdirpublication",
+      "tests+IMAGEsource/MANIFEST updates together byactualsourceowners"
+    ],
+    "no_mtls_enrollment": "Existingwebserver_contextdoesnotrequestclientcert; SI8humantrustispublicCAinstallation+pairing. No clientCSR/clientcertbootstrap added; PA3peerTLS is separateconditionalarchitecture."
+  },
+  "source_plan_policy_refs": [
+    {
+      "at": ".cache/si-design/PLAN.md:818",
+      "policy": "NewCAgeneratedinsboxSI9; criticalNameConstraintspermittedIP172.31.0.0/16+10.77.0.0/24; noDNSunlessQ25yes; CA20years; sbwebleafSANonlyIP172.31.2.2, fixedserverAuth365days; no inventedmTLS"
+    },
+    {
+      "at": "src/trader_safebox/gate/portal.py:1",
+      "policy": "Q25unanswered:nonameadded; portalP256CSRproof/fixedprofile/now-5minutes365days"
+    }
+  ],
+  "runtime_and_side_effects": {
+    "product_imports": false,
+    "tests": false,
+    "keys_generated_or_read": false,
+    "ssh": false,
+    "jobs": false,
+    "actual_source_edits": false,
+    "commits": false,
+    "routeros": false
+  },
+  "owner_handoff": "Proposalonly: parentownsTLSimplementationcache; p7_external_disposition ownsactualnormalRootframing/pipeline integration viaRoot. P6/SI9actualsourcelease retained; no MANIFESTblindoverwrite."
+}

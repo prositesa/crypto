@@ -1,0 +1,140 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_execution.py",
+      "-"
+    ],
+    "exit": 0,
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "392d50dd92ea9ad9fd034e03875a8225691cb7d159eee8f7ccdc165ee5dae991"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_execution.py",
+      "-"
+    ],
+    "exit": 0,
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "392d50dd92ea9ad9fd034e03875a8225691cb7d159eee8f7ccdc165ee5dae991"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_financial_source.py",
+      "-"
+    ],
+    "exit": 1,
+    "path": "src/trader/sys/service/paper_financial_source.py",
+    "sha256": "e376adac9a5aebe076751bac1145f23f171634cd84b162bcf951462434ef0d6b"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_financial_source.py",
+      "-"
+    ],
+    "exit": 0,
+    "path": "src/trader/sys/service/paper_financial_source.py",
+    "sha256": "e376adac9a5aebe076751bac1145f23f171634cd84b162bcf951462434ef0d6b"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_order_records.py",
+      "-"
+    ],
+    "exit": 0,
+    "path": "tests/unit/service/test_native_paper_order_records.py",
+    "sha256": "f6db1c7d83a90a197bcf474c2efc4bcf4cc31d9395d80c0c7daac56312c95ca2"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_order_records.py",
+      "-"
+    ],
+    "exit": 0,
+    "path": "tests/unit/service/test_native_paper_order_records.py",
+    "sha256": "f6db1c7d83a90a197bcf474c2efc4bcf4cc31d9395d80c0c7daac56312c95ca2"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "-"
+    ],
+    "exit": 1,
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "cbe6546bf24189d0a0421bb17817fc2ac56b3e41fc61d0c8ce65d9ba812023d0"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "-"
+    ],
+    "exit": 1,
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "cbe6546bf24189d0a0421bb17817fc2ac56b3e41fc61d0c8ce65d9ba812023d0"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\p5-preprimary-market-first",
+      "src/trader/sys/service/paper_execution.py",
+      "src/trader/sys/service/paper_financial_source.py",
+      "tests/unit/service/test_native_paper_order_records.py",
+      "tests/unit/service/test_native_paper_market_refresh.py"
+    ],
+    "exit": 1
+  }
+]

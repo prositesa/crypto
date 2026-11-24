@@ -1,6 +1,7 @@
 """Exact-base static type projection only; never executes product modules/tests."""
 
 import io
+import hashlib
 import json
 import subprocess
 import tarfile
@@ -25,6 +26,14 @@ with tarfile.open(fileobj=io.BytesIO(archive)) as opened:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data.read())
 selected = []
+for path in sorted((OUT / "dependency-source").rglob("*")):
+    if path.is_file():
+        relative = path.relative_to(OUT / "dependency-source")
+        destination = PROJECT / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(path.read_bytes())
+        if path.suffix == ".py":
+            selected.append(relative.as_posix())
 for path in sorted((OUT / "source").rglob("*")):
     if path.is_file():
         relative = path.relative_to(OUT / "source")
@@ -33,8 +42,10 @@ for path in sorted((OUT / "source").rglob("*")):
         destination.write_bytes(path.read_bytes())
         if path.suffix == ".py":
             selected.append(relative.as_posix())
-command = [str(ROOT / ".venv/Scripts/mypy.exe"), "--cache-dir", str(OUT / "mypy-cache"), *selected]
+command = [str(ROOT / ".venv/Scripts/mypy.exe"), "--cache-dir", str(OUT / "mypy-cache"), *sorted(set(selected))]
+input_hashes = {name: hashlib.sha256((PROJECT / name).read_bytes()).hexdigest() for name in sorted(set(selected))}
 result = subprocess.run(command, cwd=PROJECT, capture_output=True)
-record = {"base": BASE, "command": command, "exit": result.returncode, "stdout": result.stdout.decode(), "stderr": result.stderr.decode(), "scope": "Static type analysis only. No product import/test/runtime."}
+assert input_hashes == {name: hashlib.sha256((PROJECT / name).read_bytes()).hexdigest() for name in sorted(set(selected))}
+record = {"base": BASE, "command": command, "input_sha256": input_hashes, "exit": result.returncode, "stdout": result.stdout.decode(), "stderr": result.stderr.decode(), "scope": "Static type analysis only. No product import/test/runtime."}
 (OUT / "typing-result.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 print(json.dumps({"exit": result.returncode, "stdout": record["stdout"], "stderr": record["stderr"]}, indent=2))

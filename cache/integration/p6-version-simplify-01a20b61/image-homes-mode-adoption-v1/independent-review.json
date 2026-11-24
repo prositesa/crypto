@@ -1,0 +1,85 @@
+{
+  "format": "phase6.independent-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24T11:09:14Z",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0_IMAGE_SINGLE_MODE_DELTA",
+  "findings": [],
+  "scope": {
+    "base_claim": "7d1c5a55c670b3092b1f8d0a6ffc86f82388e922",
+    "reviewed_head": "adf1d79d57c4456325b4d75fc44669e63951fe5f",
+    "source": {
+      "path": "deploy/router/supervisor_image.py",
+      "before_sha256": "63a143a8ee5d7c827fe2429e5217aecea219e81adc3f60f5b70ebf80cadbd901",
+      "after_sha256": "8fbdad2767244dd2535148411a4ed939eeef94ce975d5ea0c1a718b5d34d485b",
+      "blob": "e6b328a631b1d31a53a14a2f9cfe5d1395224bf1",
+      "packet_exact": true,
+      "inverse_exact": true
+    },
+    "direct_test": {
+      "path": "tests/unit/deploy/test_cli_image_file_modes.py",
+      "sha256": "ed480fd3e6f56b88b51589334f9a3080373b777559a20039af6b63674cb9e63e",
+      "blob": "fe3b671307f98c305953fa52361a8e8cecadafa0",
+      "packet_exact": true
+    },
+    "limit": "Only the actual IMAGE homes-mode read and its two metadata DATA cases. Reuse unchanged4177 composition/original Root and native55 component evidence; no second review of those source bodies."
+  },
+  "provenance": {
+    "P7_packet": {
+      "manifest_sha256": "ae8c950e94ad1927a41a563bfaaf6142046bea0d2dca2d68e876bdda45ddb0e6",
+      "patch_sha256": "e381e7e1f8c312b101b38a90f52a54743f87029f6aae2a7f46d79de550c72697"
+    },
+    "adoption_result_sha256": "654b4c9eeea2734dcbc4dbc54cbdcf2c91f5236d8c1a1d0efe28fe3abc5a147f",
+    "actual_source_and_test_match_P7_bytes": true,
+    "whole_IMAGE_inverse_byte_exact": true
+  },
+  "first_actual_failure": {
+    "source": "807cc90d73cf9f841a021ae7ff36c1f5258f0059",
+    "original_archive_sha256": "a2687dc2bd3d302f2c1cf11c4b998ae11ebc20a00608f82c5b4543ce5eaf8947",
+    "parent_reported": "Both causal DATA cases failed: actual fixed0555 homes file refused, wrong0644 homes file admitted. This does not itself prove native filesystem or Root."
+  },
+  "review_evidence": [
+    {
+      "area": "Actual producer mode and one exact consumer correction",
+      "result": "CLOSED0",
+      "references": [
+        "deploy/router/Dockerfile:106",
+        "deploy/router/supervisor_image.py:1239",
+        "deploy/router/supervisor_image.py:4249"
+      ],
+      "detail": "The actual Dockerfile copies brain_account_homes.py as Root0555, and existing BrainInstallationOwner already requires0555 for the same file. _release_image_identity now selects0555 only for that exact fixed name; every other regular source remains0644, release context remains0444 and isolated namespace copies remain0644. Replacing the added mode assignment/read argument with its old read line byte-restores the entire previous IMAGE source. No broad mode acceptance, source pin, expected size/hash, target/native Root, interpreter path, no-follow ancestor, single-link/type/owner/write-change or FD-retirement check is removed."
+    },
+    {
+      "area": "Causal metadata controls and execution boundary",
+      "result": "CLOSED0 source assessment",
+      "path": "tests/unit/deploy/test_cli_image_file_modes.py",
+      "detail": "The two cases execute the original IMAGE identity consumer with actual current source bytes/pin records and declared target/file-reader DATA. They require correct0555 acceptance, wrong0644 refusal and all other requested source modes0644/context0444. The fixtures explicitly supply no actual Root, aarch64, installed tree or native filesystem-custody proof; no emulation/provider or activation path is introduced."
+    }
+  ],
+  "runtime_evidence_limits": {
+    "reviewer_product_tests": 0,
+    "owner_reported_new_diagnostic": "Exact adf1 causal2GREEN/0.10s, archive SHA b07fb31bace94755b223671d5b8a3784b5859ff024ad7d440facd2706a8fae12; parent reports six-file byte/CRC verification, clean unchanged source and owned frozen removal. Reviewer did not rerun or recertify execution.",
+    "static": "Owner actual source2 Ruff/format/strict Mypy GREEN; reviewer did not rerun.",
+    "original_native55_inputs": "Unchanged by this IMAGE reader delta; no component55 replay/acceptance inferred.",
+    "official_changed_input_B_required_A": "OPEN",
+    "physical_original_brain_channel_Root_installed_restart_default_activation_phase_release": "OPEN"
+  },
+  "operations": {
+    "source_edits": false,
+    "test_edits": false,
+    "product_imports_or_tests": false,
+    "Docker_or_native": false,
+    "artifact_only": true
+  },
+  "acceptance_limits": {
+    "native_phase_default_activation_release_acceptance": false,
+    "mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "capacity": 3,
+    "one_per_dedicated_target": true,
+    "real_deadlines_and_router_load_required": true
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "status": "READONLY_CANONICAL_WORKFLOW_IDENT_BEFORE_AFTER_UNCHANGED_CLEAN_NAMED_SOURCE",
+  "source_before": {
+    "utc": "2026-11-24T10:58:56Z",
+    "head": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+    "tree": "b49e1bcafecb68c98ba9e3133bc3fec696bb53e2",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2612,
+    "tracked_index_sha256": "5a04b9590ee4a34ad28caa330c3d03cb49c328eb6c49bd75a204f4b861462c6d"
+  },
+  "source_after": {
+    "utc": "2026-11-24T10:58:57Z",
+    "head": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+    "tree": "b49e1bcafecb68c98ba9e3133bc3fec696bb53e2",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2612,
+    "tracked_index_sha256": "5a04b9590ee4a34ad28caa330c3d03cb49c328eb6c49bd75a204f4b861462c6d"
+  },
+  "unchanged": true,
+  "qualification_frozen_source_claim": false,
+  "actual_current_before_after_source4": [
+    {
+      "path": "scripts/linux_gate.py",
+      "before_current_e0c_blob": "66efcfc23f37bcbd3e4f97271a8a59b1a5b436cd",
+      "before_packet_base_blob": "66efcfc23f37bcbd3e4f97271a8a59b1a5b436cd",
+      "after_blob": "a9a01011caa685821ee15d7b33755fbe770a1c97",
+      "after_sha256": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c",
+      "exact_candidate": true
+    },
+    {
+      "path": "scripts/linux_cli_incident_retire.py",
+      "before_current_e0c_blob": null,
+      "before_packet_base_blob": "0000000000000000000000000000000000000000",
+      "after_blob": "a0338bb8c583f8b597a162ae6e76a10473e2e6bf",
+      "after_sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+      "exact_candidate": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+      "before_current_e0c_blob": "01023339f44cbdf810c6f701ec32594f90244dec",
+      "before_packet_base_blob": "01023339f44cbdf810c6f701ec32594f90244dec",
+      "after_blob": "2f2184f352e24ca0bd58a30be90d454d0a0b3679",
+      "after_sha256": "a3321264d98dc2d65a144b9074462942b683b4d09f4e1672d22c241650d3f75e",
+      "exact_candidate": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+      "before_current_e0c_blob": null,
+      "before_packet_base_blob": "0000000000000000000000000000000000000000",
+      "after_blob": "ce7c29071b9ff7e1250efe21e7ad6db33bcaed1a",
+      "after_sha256": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20",
+      "exact_candidate": true
+    }
+  ],
+  "held_current_cli_helper_sha256": "794a403cae8f1c20b0d2c1b7de3aa6cbc1f5961f9f94beeb8172ce9d3d0c6fef",
+  "archived_original_bindings": {
+    "scripts/linux_gate.py": {
+      "archived81dd_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+      "archived_bytes": 420467,
+      "current_e0c_sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f"
+    },
+    "scripts/linux_cli_install_control.py": {
+      "archived81dd_sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+      "archived_bytes": 34496,
+      "current_e0c_sha256": "794a403cae8f1c20b0d2c1b7de3aa6cbc1f5961f9f94beeb8172ce9d3d0c6fef"
+    }
+  },
+  "legacy_guard_proof": "actual-adoption-proof.json:294 existing functions/classes and all nonregistry module literals byteheld; parser/hostregistry addition only",
+  "limits": {
+    "metadata_operations": "Git identity/hash/AST/static only",
+    "SSH": 0,
+    "census": 0,
+    "root_ack_authored": 0,
+    "disposition": 0,
+    "cleanup": 0,
+    "native": 0,
+    "Docker": 0,
+    "fresh_native_credentials_boot_namespaces_marker_pid_temp_layout_facts": "UNKNOWN; never derived from historical packet",
+    "test2_reservation_released": false,
+    "P7_execution": "Only after same exact-head privileged-source review and official affectedLinux qualification; actualRootACK only after freshcensus"
+  }
+}

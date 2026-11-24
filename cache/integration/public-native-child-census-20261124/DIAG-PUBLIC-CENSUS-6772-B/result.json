@@ -1,0 +1,95 @@
+{
+  "head": "6772b71adbefb7c0c43f487340677492666ae0da",
+  "label": "DIAG-PUBLIC-CENSUS-6772-B",
+  "exit": 0,
+  "receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-native-child-census-20261124\\frozen\\DIAG-PUBLIC-CENSUS-6772-B",
+    "label": "DIAG-PUBLIC-CENSUS-6772-B",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-PUBLIC-CENSUS-6772-B",
+      "--",
+      "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_reaps_multiple_detached_roots_and_preserves_foreign_session",
+      "tests/unit/scaffold/test_owned_subprocess.py::test_root_exit_during_discovery_rescans_its_new_actual_adopted_child",
+      "tests/unit/scaffold/test_owned_subprocess.py::test_direct_child_discovery_permission_refusal_is_not_empty_ownership",
+      "tests/unit/scaffold/test_owned_subprocess.py::test_partial_direct_child_native_binding_refusal_closes_acquired_handles",
+      "tests/unit/scaffold/test_owned_subprocess.py::test_private_owner_preserves_real_command_capture_utf8_and_explicit_unreaped_root",
+      "tests/unit/scaffold/test_public_market_startup.py::test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs"
+    ],
+    "before": {
+      "utc": "2026-11-24T10:58:40Z",
+      "head": "6772b71adbefb7c0c43f487340677492666ae0da",
+      "tree": "213093a670d51f2234e8a7913089fa0273aaf19b",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2519,
+      "tracked_index_sha256": "6acb6a01b6a323decf1ce3fdd3bfef32a03c90bdbc283188a90692f9168f3c4f"
+    },
+    "after": {
+      "utc": "2026-11-24T11:00:58Z",
+      "head": "6772b71adbefb7c0c43f487340677492666ae0da",
+      "tree": "213093a670d51f2234e8a7913089fa0273aaf19b",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2519,
+      "tracked_index_sha256": "6acb6a01b6a323decf1ce3fdd3bfef32a03c90bdbc283188a90692f9168f3c4f"
+    },
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "result_lines": [
+      "GREEN DIAG-PUBLIC-CENSUS-6772-B: pytest-B"
+    ],
+    "worktree_lock": "locked",
+    "child_pid": 729224
+  },
+  "summary": {
+    "label": "DIAG-PUBLIC-CENSUS-6772-B",
+    "head": "6772b71adbefb7c0c43f487340677492666ae0da",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-24T10:58:45.870099+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 65396,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 67.9,
+        "tail": "{\"files\": 2520, \"directories\": 205, \"skipped\": 0}",
+        "files": 2520,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 62.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 11
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-CENSUS-6772-B.zip",
+  "archive_sha256": "99ca019a121be32b47d893c1f939f4680920f96f4c9ae40969036b2361cf18a3",
+  "frozen_removed": true,
+  "scope": "FOCUSED_DIAGNOSTIC_NOT_QUALIFYING"
+}

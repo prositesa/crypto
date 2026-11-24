@@ -1,0 +1,2425 @@
+{
+  "observed_utc": "2026-11-24T11:14:50.542262+00:00",
+  "fresh_fetch_exit": 0,
+  "rows": [
+    {
+      "ref": "origin/claude/p5-ai-health",
+      "sha": "fa912131507df45ecd61266f461445fc2681f606",
+      "committed": "2026-11-20T18:47:36+03:00",
+      "subject": "AI-health tests: type the mixed wait set for mypy strict"
+    },
+    {
+      "ref": "origin/claude/p5-arch-fix",
+      "sha": "87efef1de825870912635469dbce464d1ba0734d",
+      "committed": "2026-11-22T20:01:23+03:00",
+      "subject": "fix(ctl, store): without a native PAPER service in the process no engine has a native collection"
+    },
+    {
+      "ref": "origin/claude/p5-bybit-b2",
+      "sha": "6263db4a34527fc9ce8ae8575c239a4365c890b0",
+      "committed": "2026-11-06T17:45:49+03:00",
+      "subject": "merge: main into the B2 continuation (HANDOFF taken from main)"
+    },
+    {
+      "ref": "origin/claude/p5-bybit-b3",
+      "sha": "9060a84328738ff8321d7bd8799ecb75c7ec0d74",
+      "committed": "2026-11-06T17:47:49+03:00",
+      "subject": "fix(bybit): the read trailing stop carries no activation price (B3)"
+    },
+    {
+      "ref": "origin/claude/p5-bybit-no-expiry",
+      "sha": "63cdd0eaff90fcc282d63ebe87a58dc61e00df54",
+      "committed": "2026-11-04T16:34:25+03:00",
+      "subject": "Merge origin/main into claude/p5-bybit-no-expiry"
+    },
+    {
+      "ref": "origin/claude/p5-bybit-recon-doc",
+      "sha": "4930cabc08cd26694e7a8e2f62c8d6fd658f3115",
+      "committed": "2026-11-09T12:00:47+03:00",
+      "subject": "Bybit recon_reads docstring: limit 'never read' to position/list and the private position topic (B2/B3 review text)"
+    },
+    {
+      "ref": "origin/claude/p5-clock-owner",
+      "sha": "4d38c06a2e1e23febc1fbce94fdf861901113f96",
+      "committed": "2026-11-19T10:14:34+03:00",
+      "subject": "test(p5): keep the inherited-child session wrapper state outside its frozen closure cells"
+    },
+    {
+      "ref": "origin/claude/p5-cost-repair",
+      "sha": "71df17530972209c2d7a3b6c53dffa389cc2622c",
+      "committed": "2026-11-19T10:47:43+03:00",
+      "subject": "test(p5): replace the diagnostic measurement with literal per-event cost pins"
+    },
+    {
+      "ref": "origin/claude/p5-cost-repair-3",
+      "sha": "c65fec65b876313f8271f94bc2b7c8270d1745c3",
+      "committed": "2026-11-19T15:46:03+03:00",
+      "subject": "test(p5): pin the series bar structure and the exact per-bar growth, not a session-dependent total"
+    },
+    {
+      "ref": "origin/claude/p5-cost-repair-4",
+      "sha": "f5f7b207b05e456f2373b6faced8044a061056bd",
+      "committed": "2026-11-19T20:21:55+03:00",
+      "subject": "test(p5): pin the subject enum members the new repair-4 oracle rows use"
+    },
+    {
+      "ref": "origin/claude/p5-delta-storage-audit",
+      "sha": "4bb6e00a262f1ce563fe9786a157b11056a730b6",
+      "committed": "2026-11-07T14:03:33+03:00",
+      "subject": "test(paper): pin every audit_log statement of the measured commit"
+    },
+    {
+      "ref": "origin/claude/p5-diag-capcur2",
+      "sha": "b108224b95acb7a8bf40bf8cbc8455d2f14748e4",
+      "committed": "2026-11-23T15:56:37+03:00",
+      "subject": "perf(store): a SYSTEM FULL extends the verified prefix like the JOURNAL and native work publishes, no whole-history replay (INCREMENTAL-AFTER-OWN-FULL-20261122)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-composite-bd82",
+      "sha": "166cdc1455d90d8c9425dbf1eb67103bc79c2399",
+      "committed": "2026-11-17T14:55:21+03:00",
+      "subject": "diag: composite readiness observer bd82 for one native PAPER readiness measurement (never merge)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-cost3-router",
+      "sha": "46542103d594eed005fd2da1a1c77192334df92f",
+      "committed": "2026-11-19T17:50:29+03:00",
+      "subject": "diag: port the loop timing and stack-sampling probe of 3ba2041341 onto the P5 carrier c0025ed99b (never merge)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-cost4-profile",
+      "sha": "2ecb2a0dea745148dcdce5188ad90d294ffd675e",
+      "committed": "2026-11-19T18:20:36+03:00",
+      "subject": "diag: DIAG4 loop-thread profile of the start_execution window (never merge)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-cost4-t3",
+      "sha": "b64422c981c3205cdc13422f66c5544c7f1e887a",
+      "committed": "2026-11-19T20:25:25+03:00",
+      "subject": "diag: port the S0 unprofiled attribution probe (90b14dc4df) onto repair-4 head f5f7b207b0 (never merge)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-cost5-attr",
+      "sha": "90b14dc4dfa06252d1d09c0ebd2034304feb5ad0",
+      "committed": "2026-11-19T19:12:55+03:00",
+      "subject": "diag: S0 unprofiled attribution of the start_execution window (never merge)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-leak-census-never-merge",
+      "sha": "5c05391308b1cc9a0678bf2c00790d34a7a91c75",
+      "committed": "2026-11-22T20:41:21+03:00",
+      "subject": "DIAG (temporary, never merged): owner chains of asyncio socket transports when the default-service reopen start returns None (on f757898ec5)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-listing-timing",
+      "sha": "c49ad2534f625cc03c800d58d0ea1bacb7bc1684",
+      "committed": "2026-11-17T15:13:18+03:00",
+      "subject": "diag: time the native listing reads around start_execution (never merge)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-loop-stacks",
+      "sha": "4c8ac057a9fb2bcc0736114f4bcac1ce91c70f4b",
+      "committed": "2026-11-17T15:20:59+03:00",
+      "subject": "diag: sample all thread stacks every 2 s during start_execution (never merge)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-native-path",
+      "sha": "0f959af99dd6c60cf47116b00fa694f7d586ddd5",
+      "committed": "2026-11-21T08:54:36+03:00",
+      "subject": "DIAG (temporary, to be reverted): guard selection reason and age at collection; observation refresh sub-steps"
+    },
+    {
+      "ref": "origin/claude/p5-diag-repair-b",
+      "sha": "3ba204134194cbe6d4a420c5060d2d032efb915c",
+      "committed": "2026-11-19T09:27:40+03:00",
+      "subject": "diag: repair B plus the loop timing and stack-sampling diagnostic (never merge)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-simplify-router",
+      "sha": "1b89ce62ab1a8b8cceaa3817a003417efc271b1b",
+      "committed": "2026-11-20T09:43:35+03:00",
+      "subject": "diag: port the loop timing and stack-sampling probe of 3ba2041341 onto the P5 carrier c0025ed99b (never merge)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-superseded-install-clock-8418",
+      "sha": "84186c2529b99256b89b67d2248bbe9cfee5d068",
+      "committed": "2026-11-12T22:55:10+03:00",
+      "subject": "fix: keep the genesis no-clock install when no economic binding exists (union 5477 reconciliation)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-union-fix-cc99",
+      "sha": "cc999861b553101b15cd0ff5d0ffd59161441017",
+      "committed": "2026-11-13T15:35:57+03:00",
+      "subject": "diag: Root install-clock patch 385aff29 on the union-only composition a1c0e86f5 (no stage 1; attribution only, never merge)"
+    },
+    {
+      "ref": "origin/claude/p5-diag-union-only-a1c0",
+      "sha": "a1c0e86f5ff9b99aa2bddb626e09c077de9cc673",
+      "committed": "2026-11-12T22:49:01+03:00",
+      "subject": "diag: union 5477beb7 on 04e+bee85+471 without stage 1 (localization only, not for push)"
+    },
+    {
+      "ref": "origin/claude/p5-e11-engine",
+      "sha": "6f0ba85c74acf3089a1c2083b43a0285370ac81f",
+      "committed": "2026-10-30T19:01:42+03:00",
+      "subject": "tests(scope law): the E8 face grant shrinks to asyncio.timeout after PR #52"
+    },
+    {
+      "ref": "origin/claude/p5-e12-protection",
+      "sha": "b39564b91e494be2e7e73d2d166ee0432f1797ec",
+      "committed": "2026-10-31T11:09:50+03:00",
+      "subject": "fix(e12): count the Guard grant in the paper rule's Phase 5 total"
+    },
+    {
+      "ref": "origin/claude/p5-e13-recon",
+      "sha": "477f9fe0fa33c45376a420044cb37229fed74fb1",
+      "committed": "2026-10-30T23:58:28+03:00",
+      "subject": "P5 E13: no segment branch for the COIN-M algo poll (the Guard owns it by algo_push); no withdraw-named definition"
+    },
+    {
+      "ref": "origin/claude/p5-e14-tools",
+      "sha": "401e2272474ec012c7e4bfc8d22ddd4d108815d2",
+      "committed": "2026-10-31T07:59:31+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into w-60"
+    },
+    {
+      "ref": "origin/claude/p5-e16-control",
+      "sha": "bb4b906232b7637bd5e19e7737232fac4c2c08fd",
+      "committed": "2026-10-31T08:25:03+03:00",
+      "subject": "fix(e16): emergency tie-break order from SEGMENTS_OF, not ContractVenue"
+    },
+    {
+      "ref": "origin/claude/p5-e17-admin",
+      "sha": "ee93aac7a8cd68958017d4e34db5b3cbf954ed2c",
+      "committed": "2026-10-31T17:21:17+03:00",
+      "subject": "P5 E17: core.sock routes admin frames to the AdminApi with the kernel uid"
+    },
+    {
+      "ref": "origin/claude/p5-e17-compose",
+      "sha": "a96422579b145bcd13329975f3ec7eb83adef229",
+      "committed": "2026-10-31T23:09:35+03:00",
+      "subject": "Merge main and qualify the completed audit-only acceptance"
+    },
+    {
+      "ref": "origin/claude/p5-e17-ctl",
+      "sha": "ded9b5805013799bfa514dded90bf6ff5401b958",
+      "committed": "2026-10-31T19:29:12+03:00",
+      "subject": "Merge origin/main into claude/p5-e17-ctl (docs only since the qualified tree)"
+    },
+    {
+      "ref": "origin/claude/p5-e17-producers",
+      "sha": "0957a7ae5d71803b80798ad12d191be2e4527437",
+      "committed": "2026-11-07T12:33:55+03:00",
+      "subject": "test(p5-e17): paired-loan, finance-gated observation and desk authority controls"
+    },
+    {
+      "ref": "origin/claude/p5-e9-streams",
+      "sha": "f355d15a3098b36a422a47afe1116d7f8ae8f6ad",
+      "committed": "2026-10-31T11:10:10+03:00",
+      "subject": "fix(e9): the KR exemption test counts E9's /private/ws/ gate row"
+    },
+    {
+      "ref": "origin/claude/p5-ejournal-tail",
+      "sha": "9b40645a93988c7ba6e68b430b9913b66311e1ce",
+      "committed": "2026-11-07T23:40:26+03:00",
+      "subject": "test(h2): M09 removes the whole torn-tail refusal after H2-D1"
+    },
+    {
+      "ref": "origin/claude/p5-exit-names",
+      "sha": "2d98bc910850e9bd17d4897113881a5db6e1f422",
+      "committed": "2026-10-31T08:36:07+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into w-62"
+    },
+    {
+      "ref": "origin/claude/p5-fix-clock-real-client",
+      "sha": "a9334ef8575eb4b16b51b5c40d87e5d6ef8543b8",
+      "committed": "2026-11-19T15:25:48+03:00",
+      "subject": "test(p5): a USD-M replay case keeps one listed COIN-M symbol (the exchange never lists none)"
+    },
+    {
+      "ref": "origin/claude/p5-fix-cold-ctl",
+      "sha": "05580d3feb8f6b5925218440a96ac95c8ea27377",
+      "committed": "2026-11-19T16:01:55+03:00",
+      "subject": "Revert the cold paper_service diagnostic after its run (DIAG-COLDCTL-74c9-A)"
+    },
+    {
+      "ref": "origin/claude/p5-fix-ctl-bridge",
+      "sha": "1b52091229c7df86ac222dc265c4808c2f2e7e20",
+      "committed": "2026-11-19T18:05:30+03:00",
+      "subject": "Pin the binding bridge originals at the binding's own EOF, not at the Service import"
+    },
+    {
+      "ref": "origin/claude/p5-fix-decision-volatile",
+      "sha": "1e04e1246f672e59de1cb3898b6682b571e65f66",
+      "committed": "2026-11-19T19:36:57+03:00",
+      "subject": "Revert the guard selection diagnostic (c07c65bf24)"
+    },
+    {
+      "ref": "origin/claude/p5-fix-market-24h",
+      "sha": "4cc2026ba4b098aac12d5a3c1abe37f35b3f4606",
+      "committed": "2026-11-19T16:58:02+03:00",
+      "subject": "Revert the six top-gate DIAG commits (27b835b18b 4d4518cd9a aaf18dd469 a324ab7517 a3197d2026 37cac96837)"
+    },
+    {
+      "ref": "origin/claude/p5-fix-order-records",
+      "sha": "ad63612361321204be5648717ac837fe41fccb90",
+      "committed": "2026-11-19T16:10:44+03:00",
+      "subject": "test(p5): the production brain component test declares the STATUS listener role DATA"
+    },
+    {
+      "ref": "origin/claude/p5-fix-settings-cluster",
+      "sha": "5c9ac54d91f43f460e0276d9f76c42c4e9ebd869",
+      "committed": "2026-11-23T04:07:21+03:00",
+      "subject": "Revert \"DIAG (temporary, to be reverted): which current-capture condition refuses PAPER_SYSTEM_CURRENT_CAPTURE_CHANGED\""
+    },
+    {
+      "ref": "origin/claude/p5-fix-setup-marker-hook",
+      "sha": "4653f9548d8c9f2eec0ebeb024b04089c37626c5",
+      "committed": "2026-11-19T12:43:45+03:00",
+      "subject": "test(p5): observe the clock setup boundary through a local PY_START monitor"
+    },
+    {
+      "ref": "origin/claude/p5-fix-singles",
+      "sha": "d3e43317691d35cc59882da2fde786c979d9bd05",
+      "committed": "2026-11-19T13:20:52+03:00",
+      "subject": "Revert \"test(p5): DIAGNOSTIC runtime lifetime clauses around the manual intake answer and submit (removed before qualification)\""
+    },
+    {
+      "ref": "origin/claude/p5-fix-test-hygiene",
+      "sha": "c5aa1b78bf54c30590d2f0572c93dbbaa64db750",
+      "committed": "2026-11-23T02:45:18+03:00",
+      "subject": "test(order-records observer): locate page functions by Code and anchor-checked offsets"
+    },
+    {
+      "ref": "origin/claude/p5-fix-view-origin",
+      "sha": "d4fb9590dd0d8b699d53cc3b9f128c712fd6200d",
+      "committed": "2026-11-19T18:06:08+03:00",
+      "subject": "fix(p5): authenticate the original Hub View symbol/verdict before native quote dispatch"
+    },
+    {
+      "ref": "origin/claude/p5-fix-warmup-timeouts",
+      "sha": "738663ba6b60185db3cd42b05b82d3ddb39ce7c8",
+      "committed": "2026-11-19T12:46:32+03:00",
+      "subject": "test(p5): gate the warm-up cancellation test through the transport's own hooks, not a shadowed send"
+    },
+    {
+      "ref": "origin/claude/p5-h1-duplicates",
+      "sha": "77bd3b3bf142c90ec1c7fc6dbc2d1d20d2335ff0",
+      "committed": "2026-11-05T21:47:09+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into claude/p5-h1-duplicates"
+    },
+    {
+      "ref": "origin/claude/p5-h2-recovery",
+      "sha": "0f7cf532f7d677ec1ab859a8dd0f83e50e37dd0c",
+      "committed": "2026-11-05T21:47:10+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into claude/p5-h2-recovery"
+    },
+    {
+      "ref": "origin/claude/p5-h3-containment",
+      "sha": "a75d8a75ab85c87db8bffc4a8b82e7fb9854ead8",
+      "committed": "2026-11-06T05:59:35+03:00",
+      "subject": "P5 H3: an over-the-cap frame closed by the gate mid-send is the close under test"
+    },
+    {
+      "ref": "origin/claude/p5-h4-drift",
+      "sha": "d83020876f16a8a07aab995eeb0f60b27f15b9d9",
+      "committed": "2026-11-05T19:29:30+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into claude/p5-h4-drift"
+    },
+    {
+      "ref": "origin/claude/p5-h5-mutation-round",
+      "sha": "c6c0fd478e4e9d43d51085ad9d6e4ea66c392c56",
+      "committed": "2026-11-06T19:00:41+03:00",
+      "subject": "test(h5): kill five writer-wait rows with their original, now patient, tests"
+    },
+    {
+      "ref": "origin/claude/p5-h5-mutation-round-exec",
+      "sha": "4d0b2f5d7c17de02c07dc627d90c819de71041df",
+      "committed": "2026-11-06T11:15:17+03:00",
+      "subject": "test(h5): exec area rows and killing tests (E1/E2 NEW ids, E4, E8, E10, E11, E14, E15, E14 review survivors)"
+    },
+    {
+      "ref": "origin/claude/p5-h5-mutation-round-gate",
+      "sha": "aee20a806819a646a024632790da6656b4fa3d13",
+      "committed": "2026-11-06T11:12:31+03:00",
+      "subject": "test(h5): kill GATE-SI5-13 on an abstract socket address"
+    },
+    {
+      "ref": "origin/claude/p5-h5-mutation-round-hsuites",
+      "sha": "152b692d95d8d758e7947aa3d5c1845b18160bba",
+      "committed": "2026-11-06T11:02:09+03:00",
+      "subject": "test(h5): H3-M08-COMPUTED survived its designated tests; killed by the H5 run-time test"
+    },
+    {
+      "ref": "origin/claude/p5-h5-mutation-round-protect",
+      "sha": "5e7b52bb126e35a07fbdcd63fb585aa17895bb95",
+      "committed": "2026-11-06T11:31:46+03:00",
+      "subject": "test(h5): protect area rows (E12/E16/E17, E12/E16 review survivors, F-01..F-07, OTHER) and kill tests"
+    },
+    {
+      "ref": "origin/claude/p5-h5-mutation-round-recon",
+      "sha": "d3f24415fe949b332b0de9439ba4f876a3463c99",
+      "committed": "2026-11-06T11:17:30+03:00",
+      "subject": "test(h5): recon area rows (E3/E13 recon, E8/E9 adapter and stream, E9R, MV17R) with kill tests"
+    },
+    {
+      "ref": "origin/claude/p5-integration",
+      "sha": "c0025ed99b06384deaf5658d26d92537566daf8c",
+      "committed": "2026-11-19T17:44:51+03:00",
+      "subject": "Merge claude/p5-cost-repair-3 (series pass copy + packed observation image; series bar 5.4x faster at full capacity) into the P5 integration carrier"
+    },
+    {
+      "ref": "origin/claude/p5-mv11-fakes",
+      "sha": "7f549f5eb821dd33bd12c5602a9cf4b3091295c4",
+      "committed": "2026-11-04T16:58:15+03:00",
+      "subject": "Merge origin/main into claude/p5-mv11-fakes (the Bybit no-expiry fix)"
+    },
+    {
+      "ref": "origin/claude/p5-mv16-fakes",
+      "sha": "747bc9f7af24c414a22b7c93f638d0271ea22449",
+      "committed": "2026-11-04T21:01:53+03:00",
+      "subject": "Merge origin/main into claude/p5-mv16-fakes"
+    },
+    {
+      "ref": "origin/claude/p5-mv17-trade",
+      "sha": "ad9682a7074d76fc38afd5d454433aefa4319bc3",
+      "committed": "2026-10-31T11:23:16+03:00",
+      "subject": "fix(mv17): read the face's GateWriter from its namespace (mypy --strict)"
+    },
+    {
+      "ref": "origin/claude/p5-mv19-streams",
+      "sha": "fbcf0a2a451608e6a807c5a9441699709659df01",
+      "committed": "2026-10-30T21:21:28+03:00",
+      "subject": "MV19 review: one fill mapping per venue, awaited subscribe answers, a gap when live again"
+    },
+    {
+      "ref": "origin/claude/p5-mv21-registry",
+      "sha": "a55bbaed740d2c3468ca123af4591c9533d69f50",
+      "committed": "2026-11-07T00:21:16+03:00",
+      "subject": "MV21 review fixes: per-venue clock and stream in each lane, K1 before any login"
+    },
+    {
+      "ref": "origin/claude/p5-mv21-seed-store",
+      "sha": "2cb6df9c7e750c3ca23a3bb1ecd5ed944c7fdf7c",
+      "committed": "2026-11-07T04:53:31+03:00",
+      "subject": "MV21 seed review fixes: format version, golden V1 fixture, one load deadline"
+    },
+    {
+      "ref": "origin/claude/p5-mv21-staged",
+      "sha": "5267b46ee7c42fa9c2c074c786e69e1be9c60790",
+      "committed": "2026-11-07T11:00:49+03:00",
+      "subject": "docs(mv21): finalize docstring: which refusals restore STAGED"
+    },
+    {
+      "ref": "origin/claude/p5-mv23-two-leg",
+      "sha": "eee9ab24a3987c9eb2d0c07c77610621617e260e",
+      "committed": "2026-11-07T00:19:50+03:00",
+      "subject": "MV23: apply the independent review of 519f37da (UNKNOWN exposure, N3/N4 retries, hold, cleanup)"
+    },
+    {
+      "ref": "origin/claude/p5-native-operating-reader",
+      "sha": "02604c24b806c2d2805347d3bcadebb738043b1e",
+      "committed": "2026-11-09T01:56:18+03:00",
+      "subject": "Add NativeOperatingReader: the hub's truthful global verdict, unknown operating facts"
+    },
+    {
+      "ref": "origin/claude/p5-paper-delta",
+      "sha": "da3ddf61cd0dca8bfc3bce5b3e3bc1078488afb0",
+      "committed": "2026-10-31T08:07:13+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into w-63"
+    },
+    {
+      "ref": "origin/claude/p5-path-merge",
+      "sha": "61f7674f17d0d6925c5bd3f273431f48fcaaad7d",
+      "committed": "2026-11-24T13:55:00+03:00",
+      "subject": "Merge genuine submit facade parity and retain measured pre-primary product refusal"
+    },
+    {
+      "ref": "origin/claude/p5-patient-journal-wait",
+      "sha": "7c8a909cbbb5ad3aa74c317193b631148f168287",
+      "committed": "2026-11-06T18:33:43+03:00",
+      "subject": "test: the E4 SIGKILL child waits patiently for its TX1 COMMIT"
+    },
+    {
+      "ref": "origin/claude/p5-pr98-resolve",
+      "sha": "b4e0f3217d093e6e061c2a60a6c1d4c5216c6a99",
+      "committed": "2026-11-07T00:44:55+03:00",
+      "subject": "merge: PR98 gate timeout keys onto train 5 (PR95 controls), keeping both key sets"
+    },
+    {
+      "ref": "origin/claude/p5-pre-s9-r22",
+      "sha": "7890b73b94586915c66b95fce1e780235edcebe3",
+      "committed": "2026-11-19T13:27:00+03:00",
+      "subject": "test(p5): literal pins for the R22 test file's subject constants"
+    },
+    {
+      "ref": "origin/claude/p5-primary-receiver",
+      "sha": "6815825e96b6868303a8658d72b82f4cac2f6d48",
+      "committed": "2026-11-17T14:31:21+03:00",
+      "subject": "test: retain original pending startup before requiring ready owner"
+    },
+    {
+      "ref": "origin/claude/p5-read-surface",
+      "sha": "241a77403c8777277ac971efc5a16f993c9ca564",
+      "committed": "2026-11-07T07:17:50+03:00",
+      "subject": "test(p5): the held-lock read test's loop ticks on a timer; its sleep(0) spin starved the reader of the GIL"
+    },
+    {
+      "ref": "origin/claude/p5-recon-h4-fixes",
+      "sha": "85e7777038480a4b34f5868c7c0fbe593ea72040",
+      "committed": "2026-11-06T16:55:43+03:00",
+      "subject": "merge: main into the Recon branch, taking main's HANDOFF (docs only conflict)"
+    },
+    {
+      "ref": "origin/claude/p5-retire-donors",
+      "sha": "a4d59d98581f5674e3e90b9d80d895c129c22b68",
+      "committed": "2026-11-22T23:55:22+03:00",
+      "subject": "test(paper): retire the joint accessor donor control whose fence b3687a650f removed"
+    },
+    {
+      "ref": "origin/claude/p5-risk-delta",
+      "sha": "93cc5653599e530b72f358540b10915d67bcc328",
+      "committed": "2026-10-31T09:09:14+03:00",
+      "subject": "fix(risk-delta): a stored receipt keeps the receipt's own cash union"
+    },
+    {
+      "ref": "origin/claude/p5-seeded-run-nohang",
+      "sha": "6abc1f5f01ddad1126f91f0841449abce8b5fb36",
+      "committed": "2026-11-07T04:07:42+03:00",
+      "subject": "test(scaffold): a seeded nested run past its bound kills its whole session instead of hanging"
+    },
+    {
+      "ref": "origin/claude/p5-si5-gate",
+      "sha": "4ea23a2e70018593062d6d65f6a890a0f1613463",
+      "committed": "2026-10-31T07:45:24+03:00",
+      "subject": "gate(si5): SafeBox latency acceptance runs on the router only"
+    },
+    {
+      "ref": "origin/claude/p5-si5-gate-h1",
+      "sha": "f99a79d03aad612ee589ffa5d4ae308a353797b7",
+      "committed": "2026-11-06T06:57:22+03:00",
+      "subject": "fix(safebox): the gate proves the pinned two-stops refusal and admits the re-placement once"
+    },
+    {
+      "ref": "origin/claude/p5-si6",
+      "sha": "2908f17c9db8cb4dfa04c1bdd6b96aa3f11b870e",
+      "committed": "2026-10-31T11:13:46+03:00",
+      "subject": "fix(si6): name the Bybit key read by its READ row; pin the s_star opener"
+    },
+    {
+      "ref": "origin/claude/p5-si7",
+      "sha": "0b78cac3db5e034cf3de7ceb76cfdeefd1aca434",
+      "committed": "2026-10-30T22:07:40+03:00",
+      "subject": "SI7 review: venue switch in the guard, G2 for GO LIVE/START, release constants, one act lock, swap last, root verbs"
+    },
+    {
+      "ref": "origin/claude/p5-si8-compose",
+      "sha": "04698bf31c817c80e2531242bbd6dc37c65f8f2d",
+      "committed": "2026-11-10T10:19:27+03:00",
+      "subject": "Keep current ARM pairing evidence and remaining acceptance visible"
+    },
+    {
+      "ref": "origin/claude/p5-si8-page",
+      "sha": "a545077a51c20d13f1b2603b9e28c98e9a7f235e",
+      "committed": "2026-11-06T06:48:58+03:00",
+      "subject": "P5 SI8: the load test's web.sock stand-in ends its accept thread on close"
+    },
+    {
+      "ref": "origin/claude/p5-simplify",
+      "sha": "f7d610dc6fd886c92832b0b115152aa85b04cea7",
+      "committed": "2026-11-20T10:04:58+03:00",
+      "subject": "test: controlled native peer serves every watched key, not BTCUSDT alone"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-fixture-peer",
+      "sha": "f7d610dc6fd886c92832b0b115152aa85b04cea7",
+      "committed": "2026-11-20T10:04:58+03:00",
+      "subject": "test: controlled native peer serves every watched key, not BTCUSDT alone"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-p0-no-new-fence-guard",
+      "sha": "2c39b63dee33b5932647a235a48daa95aa7c23df",
+      "committed": "2026-11-20T00:56:04+03:00",
+      "subject": "docs(spec): correct the fence census figure (5416 src tokens + 140 donor tests) in the supersede table"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-path-next",
+      "sha": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+      "committed": "2026-11-22T22:36:50+03:00",
+      "subject": "fix(transport): a cancelled httpx2 request never drops a socket inside its connect or TLS handshake"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-w1-s01-md-domain-copy",
+      "sha": "0d3b7ceaddba0671edc132f971883ecc67d9187c",
+      "committed": "2026-11-20T02:48:30+03:00",
+      "subject": "docs(ledger): W1-S01 review follow-up, kept guards without a mutant-killing control"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-w1-s01b-validate-once",
+      "sha": "0cc2fd7cb7a20f5685088d0f603bbab10f249771",
+      "committed": "2026-11-20T05:38:21+03:00",
+      "subject": "docs(W1-S01b): review repair - board row and ledger entry"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-w1-s02-store-health",
+      "sha": "a912d501035fab54f98df5f0a09e8bbe9cc874f6",
+      "committed": "2026-11-20T02:10:58+03:00",
+      "subject": "test(store): W1-S02 review fixes - a real control for the SQLITE_CORRUPT/NOTADB latch"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-w1-s03-exec-metadata",
+      "sha": "ab12f5fa7d4312247d21c8071ae32f61a0ab1cbe",
+      "committed": "2026-11-20T02:42:07+03:00",
+      "subject": "fix(paper-execution): restore plain checks lost with the W1-S03 fence removal; add REAL controls"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-w1-s04-md-candle-hub",
+      "sha": "3dbc105902f12b12a1072760b59469b9009894a0",
+      "committed": "2026-11-20T06:27:49+03:00",
+      "subject": "test(W1-S04): note where the client's one-getter rule is covered; ledger: stage-A 2161 is a real-clock fixture defect"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-w1-s05-md-quality-stagea",
+      "sha": "1d934976940627804618833dc5584cd9c8e47364",
+      "committed": "2026-11-20T09:35:14+03:00",
+      "subject": "docs(W1-S05): board row - review repair, measured counts, inherited receiver failures, mutant kills, coverage debt and notes for S01/S17/PAGE pins"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-w1-s05b-owned-clock",
+      "sha": "b1eb76b42b35a56511a539ddfe9dc295987692bf",
+      "committed": "2026-11-20T03:10:43+03:00",
+      "subject": "repair(W1-S05b): direct owned-clock publication controls; calibrate_adapter keeps its own in-flight error"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-w2-s06-decision-commit",
+      "sha": "fa20f99f52a64e6e9306e0df4c2b38ed22e49a97",
+      "committed": "2026-11-20T03:36:56+03:00",
+      "subject": "test(risk): W2-S06 pin the new commit-admission subject constants with independent literals"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-w2-s07-svc-source-hot",
+      "sha": "3ac78f750c63d0c66dd8f623e4a8a123e46f42cb",
+      "committed": "2026-11-20T04:19:18+03:00",
+      "subject": "fix(paper_financial_source): the TX2 restriction never judges a non-increasing answer; genuine clock publication in the pending control"
+    },
+    {
+      "ref": "origin/claude/p5-simplify-w3-s15-venues-segment",
+      "sha": "b98c073dc1fd20c31743aad02b3ed2be56361c34",
+      "committed": "2026-11-20T02:57:29+03:00",
+      "subject": "docs(handoff): W3-S15 board row with the base measurement and coverage debt"
+    },
+    {
+      "ref": "origin/claude/p5-stop-decode-once",
+      "sha": "432b63dfec696abed258b0fd975fc09132eecc74",
+      "committed": "2026-11-08T17:58:57+03:00",
+      "subject": "Pin each decode-once row guard alone and the non-canonical self-hashed rows (review)"
+    },
+    {
+      "ref": "origin/claude/p5-train5-harness-repair",
+      "sha": "90f1b3b448fa52d7f32b2afecdc00e7cce01e073",
+      "committed": "2026-11-06T20:36:56+03:00",
+      "subject": "test(p5): train 5 H5 rows, re-derived anchors and the two K3 cap kills"
+    },
+    {
+      "ref": "origin/claude/p5-venue-write-codes",
+      "sha": "3aa2e3c556b98380ee5211b1094335294e9ccc2e",
+      "committed": "2026-11-04T23:59:21+03:00",
+      "subject": "Merge origin/main into claude/p5-venue-write-codes"
+    },
+    {
+      "ref": "origin/claude/p5-web-pins-hold",
+      "sha": "9cc1c52fe1791c0254a911be33931b46802feda8",
+      "committed": "2026-11-07T17:18:50+03:00",
+      "subject": "safebox MANIFEST: test_web_pins_leaf.py row follows its run-queue-wait change (TW1)"
+    },
+    {
+      "ref": "origin/claude/p56-sync-privacy",
+      "sha": "7cc6d9f5715cdae2dc9cfe978a0f22f2971a7b09",
+      "committed": "2026-11-19T16:13:54+03:00",
+      "subject": "test: check diff-tree options after the subcommand in the merge-history control"
+    },
+    {
+      "ref": "origin/claude/stack-p5",
+      "sha": "eeb0918dec6f031b926ebf2cf4cbd7caf33bf4fe",
+      "committed": "2026-10-31T14:30:02+03:00",
+      "subject": "Merge origin/main into claude/stack-p5 (HANDOFF only since the router-tested tree)"
+    },
+    {
+      "ref": "origin/claude/stack-p5b",
+      "sha": "89e23c6950bf3a9eeb68234fda348c604ea4b92f",
+      "committed": "2026-10-31T16:46:03+03:00",
+      "subject": "Merge origin/main into claude/stack-p5b (docs only since the tested tree)"
+    },
+    {
+      "ref": "origin/codex/p5-actual-engine-causal",
+      "sha": "4e774f1f09df3e2fc91a1b7e45bceb6b578ca8b6",
+      "committed": "2026-11-05T06:26:07+03:00",
+      "subject": "docs: pin measured final entry integration size"
+    },
+    {
+      "ref": "origin/codex/p5-admin-audit-snapshot",
+      "sha": "3b4e2213b8ada2f046c6a2dad0cf97ca29a4031b",
+      "committed": "2026-11-06T22:17:43+03:00",
+      "subject": "Align Arabic admin review status with source disposition"
+    },
+    {
+      "ref": "origin/codex/p5-admin-native-verification",
+      "sha": "1468100941046dfab7e67ba897ab45bb81a4b9c2",
+      "committed": "2026-11-07T08:44:44+03:00",
+      "subject": "docs: deliver reviewed actual Admin and Safety binding after first15 pass"
+    },
+    {
+      "ref": "origin/codex/p5-admin-read-isolation",
+      "sha": "4c201973bb284def6eee61851c418a4ae2e44157",
+      "committed": "2026-11-05T22:35:41+03:00",
+      "subject": "docs: preserve terminal admin full-gate RED without attributing cause"
+    },
+    {
+      "ref": "origin/codex/p5-admin-unavailable-effects",
+      "sha": "5e5595c8726ac072d6434484d4a7b127d9c0bce0",
+      "committed": "2026-11-01T06:52:37+03:00",
+      "subject": "docs(p5): close API integrated review on canonical coordination"
+    },
+    {
+      "ref": "origin/codex/p5-anyio-native-transport-controls",
+      "sha": "b486a15874582efa9d90c234fafa80e57eda2eaf",
+      "committed": "2026-11-13T11:29:14+03:00",
+      "subject": "Record verified ten-input native deployment and yield resolver prerequisite to P5"
+    },
+    {
+      "ref": "origin/codex/p5-arm-risk-diagnostic",
+      "sha": "4273d6bf0427470a8fc9a109285ccfdfec9218af",
+      "committed": "2026-11-01T00:43:44+03:00",
+      "subject": "test(p5): emit typed probe facts within the allowed router command"
+    },
+    {
+      "ref": "origin/codex/p5-arm-risk-http",
+      "sha": "0fb53a202807b1fe15d45ab1333a8bde964cb04b",
+      "committed": "2026-11-01T01:40:27+03:00",
+      "subject": "test(p5): locate native risk HTTP scheduling delay"
+    },
+    {
+      "ref": "origin/codex/p5-arm-risk-upstream",
+      "sha": "c82820edc91597b12d0a26e7a30a652c87dac624",
+      "committed": "2026-11-01T01:28:27+03:00",
+      "subject": "test(p5): observe actual resume invalidation and loop timing"
+    },
+    {
+      "ref": "origin/codex/p5-audit-cooperative-abort",
+      "sha": "26af9660810b152638ee912667ece65af8559c3d",
+      "committed": "2026-11-05T10:54:06+03:00",
+      "subject": "docs: record actual native reader worker and current audit architecture results"
+    },
+    {
+      "ref": "origin/codex/p5-authority-lifetime",
+      "sha": "4b752cd2849df424549c7f05ae7579363296147a",
+      "committed": "2026-11-04T15:20:06+03:00",
+      "subject": "feat: permanently retire the process AuthorityState without voiding consent"
+    },
+    {
+      "ref": "origin/codex/p5-bybit-margin-facts",
+      "sha": "fd9b53b00a61c113c75a93901838e2b722a0b8cd",
+      "committed": "2026-11-05T07:01:51+03:00",
+      "subject": "docs: record current Bybit native architecture acceptance and remaining runtime debt"
+    },
+    {
+      "ref": "origin/codex/p5-checked-market-copy",
+      "sha": "cacb77ff495b8a15095a317db8fb0e429a8dc3b4",
+      "committed": "2026-11-10T04:44:50+03:00",
+      "subject": "fix(domain): guard original virtual annotations before checked copies"
+    },
+    {
+      "ref": "origin/codex/p5-control-fallback",
+      "sha": "9cb7b6741e615205d6d821f89cc0ccd9abd043ab",
+      "committed": "2026-11-04T14:37:08+03:00",
+      "subject": "Merge actual poison custody dependency before native repair proof"
+    },
+    {
+      "ref": "origin/codex/p5-control-fallback-codec",
+      "sha": "94a3be69749e0ae7f64433031f49971f7149d1ea",
+      "committed": "2026-11-05T09:44:46+03:00",
+      "subject": "docs: record PR85 actual focused x86 completion"
+    },
+    {
+      "ref": "origin/codex/p5-control-fallback-files",
+      "sha": "4b5463d1c189d8608c3d783c914ad1856cf46ddb",
+      "committed": "2026-11-04T14:36:59+03:00",
+      "subject": "fix: poison held control anchor before temporary allocation"
+    },
+    {
+      "ref": "origin/codex/p5-control-prefix-integration",
+      "sha": "516f62fc7873427bea16d9debe44ef4670993679",
+      "committed": "2026-11-07T12:11:21+03:00",
+      "subject": "Record strict failed hardening remedy23 and preserved original baseline"
+    },
+    {
+      "ref": "origin/codex/p5-control-runtime",
+      "sha": "9ad2020e0a28669bc68027397e67ec2342edd46a",
+      "committed": "2026-11-04T16:14:30+03:00",
+      "subject": "test: distinguish denied audit writes from unavailable control history"
+    },
+    {
+      "ref": "origin/codex/p5-core-shutdown-owner",
+      "sha": "21eeb93f10169d6374adb1caef9ccd8638e8e973",
+      "committed": "2026-11-04T19:06:51+03:00",
+      "subject": "fix(service): retain early shutdown callback failures exactly once"
+    },
+    {
+      "ref": "origin/codex/p5-default-paper-bootstrap",
+      "sha": "6b470cc30de3e3944e4d811463c15f6ab46b1eb7",
+      "committed": "2026-11-10T02:06:54+03:00",
+      "subject": "Authenticate native Hub reads at lawful defining origins"
+    },
+    {
+      "ref": "origin/codex/p5-diag-setting-age-20261123",
+      "sha": "6e99d5569be74fd41c9999b710759dbe169cfe44",
+      "committed": "2026-11-23T22:00:38+03:00",
+      "subject": "DIAGNOSTIC NEVER MERGE: recapture SYSTEM clock at actual synchronous market read"
+    },
+    {
+      "ref": "origin/codex/p5-dispatch-runtime",
+      "sha": "70946cc708fde24c9c201ccc1ae743bcf5edba47",
+      "committed": "2026-10-28T22:05:09+03:00",
+      "subject": "Record qualified exclusive dispatcher handoff and exact integration evidence"
+    },
+    {
+      "ref": "origin/codex/p5-durable-metadata-frame",
+      "sha": "bed6376ec267f2cc831cf261633d8231775fab0b",
+      "committed": "2026-11-07T15:07:33+03:00",
+      "subject": "test: honor detached clock snapshot DATA in metadata control"
+    },
+    {
+      "ref": "origin/codex/p5-e0-guardrails",
+      "sha": "528abcecbd07c7f202ac5f0e2998539a33e4cf9d",
+      "committed": "2026-10-25T20:25:48+03:00",
+      "subject": "Accept full E0 gate and merge current project decisions"
+    },
+    {
+      "ref": "origin/codex/p5-e1-vocabulary",
+      "sha": "8984f862515a9c1861620b210aa0e92d5980480b",
+      "committed": "2026-10-26T00:49:49+03:00",
+      "subject": "Accept verified E1 gate and reconcile all current user decisions"
+    },
+    {
+      "ref": "origin/codex/p5-e10-venue-core",
+      "sha": "b4190b5d78131a8468bec4e5e7398bb17eda4c58",
+      "committed": "2026-10-28T22:50:47+03:00",
+      "subject": "Record actual E10 four strict mutation kills and exact restored raw qualification"
+    },
+    {
+      "ref": "origin/codex/p5-e15-paper-venue",
+      "sha": "117639e28cd4dbd411181a0253f872c1fa98e201",
+      "committed": "2026-10-30T12:00:52+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into c85-pr41"
+    },
+    {
+      "ref": "origin/codex/p5-e17-admin-reads",
+      "sha": "f194f8482d89cb8d73decdb79ad91308a474a35e",
+      "committed": "2026-10-31T23:43:38+03:00",
+      "subject": "docs(p5): record actual native admin peer roundtrip and remaining SIZE debt"
+    },
+    {
+      "ref": "origin/codex/p5-e17-deferred-factory",
+      "sha": "54ef97d0167e8bcfe7ccf186db2ad5f01bfb7204",
+      "committed": "2026-11-04T10:06:49+03:00",
+      "subject": "merge: record closed final factory review without source changes"
+    },
+    {
+      "ref": "origin/codex/p5-e17-fills-read",
+      "sha": "65ba3bf691371ab9bcf95f1f264bc6fc437c6f51",
+      "committed": "2026-11-04T12:11:58+03:00",
+      "subject": "Merge current review record coordination into fills candidate"
+    },
+    {
+      "ref": "origin/codex/p5-e17-journal-read-runtime",
+      "sha": "3e2231ebe79d44ef9097a0266329cbe17a5a9f88",
+      "committed": "2026-11-04T14:23:53+03:00",
+      "subject": "Merge identical current journal review record coordination"
+    },
+    {
+      "ref": "origin/codex/p5-e17-live-authority-read",
+      "sha": "cba0d47a45c69c9ee6c73ae7dc1d04db8f8baa2d",
+      "committed": "2026-11-04T18:37:41+03:00",
+      "subject": "docs: record full authority pass and current source gate debt"
+    },
+    {
+      "ref": "origin/codex/p5-e17-orders-read",
+      "sha": "81d6de7a64d61bda050598ca9f9b4b9b4aa82b0c",
+      "committed": "2026-11-01T03:33:56+03:00",
+      "subject": "docs(p5): close orders integrated review before merge"
+    },
+    {
+      "ref": "origin/codex/p5-e17-risk-state-read",
+      "sha": "d2e1409bd88adb1d0aa58f9c7bb6a816568df6f0",
+      "committed": "2026-11-04T12:38:34+03:00",
+      "subject": "docs: qualify current risk x86 and router 755 each"
+    },
+    {
+      "ref": "origin/codex/p5-e17-runtime-reads-integrated",
+      "sha": "b09d3c7dc72342132c714a75b47e4ce7a399377b",
+      "committed": "2026-11-01T02:53:22+03:00",
+      "subject": "docs(p5): qualify router combined admin reads and lifecycle"
+    },
+    {
+      "ref": "origin/codex/p5-e2-cold-fixtures",
+      "sha": "11a37cfdcd495049505d1b163c9871a958bbcaa4",
+      "committed": "2026-10-28T18:43:14+03:00",
+      "subject": "Qualify scalar dispatch repair and required OP2 proof"
+    },
+    {
+      "ref": "origin/codex/p5-e2-order-state",
+      "sha": "937d309f7bdb429c9248b32ba71ed9200d8becd8",
+      "committed": "2026-10-30T08:32:52+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into c85-pr20"
+    },
+    {
+      "ref": "origin/codex/p5-economic-cut-20261124",
+      "sha": "bad2e8c042dda4d12256462b649c0e1522725446",
+      "committed": "2026-11-24T14:01:43+03:00",
+      "subject": "docs(p5): record unprofiled x86 protection refusal"
+    },
+    {
+      "ref": "origin/codex/p5-engine-async-composition",
+      "sha": "c20b0053de2330c00c3c17d6b870d33850fac953",
+      "committed": "2026-11-06T18:23:15+03:00",
+      "subject": "Record first six native cleanup and hygiene controls passing"
+    },
+    {
+      "ref": "origin/codex/p5-entry-cost-frontier",
+      "sha": "58c5deca11205da60e4884e024f9d93a8923dd2b",
+      "committed": "2026-11-09T02:56:44+03:00",
+      "subject": "docs: preserve nonselected comparator after measured cost evidence"
+    },
+    {
+      "ref": "origin/codex/p5-execution-timing",
+      "sha": "dae78d57207b5393c4c399166fd5562acdd37f2d",
+      "committed": "2026-11-10T00:05:25+03:00",
+      "subject": "Record finite native history architecture diagnostic 24 passes"
+    },
+    {
+      "ref": "origin/codex/p5-financial-load-diagnostic",
+      "sha": "649999f2b54726b4d9eca0fcc6e77591884e2459",
+      "committed": "2026-11-05T03:00:43+03:00",
+      "subject": "test(diagnostic): profile exact original ARM snapshot cost without acceptance credit"
+    },
+    {
+      "ref": "origin/codex/p5-financial-owner-facade",
+      "sha": "7b1620f4a8977ecd02f40e65e33504976fa9cc60",
+      "committed": "2026-11-06T14:59:08+03:00",
+      "subject": "docs: preserve actual pre-unwind nonreproduction without upgrading whole gate"
+    },
+    {
+      "ref": "origin/codex/p5-financial-read-drift-baseline",
+      "sha": "9c33209f15e66754040f41697e4bd08354105c55",
+      "committed": "2026-11-04T20:25:49+03:00",
+      "subject": "test(execution): preserve incomplete read wait for drift controls"
+    },
+    {
+      "ref": "origin/codex/p5-financial-read-wait",
+      "sha": "93ae7638e44b3add61d33088043989c485dc6eb9",
+      "committed": "2026-11-05T04:19:48+03:00",
+      "subject": "docs: preserve architecture selector preflight and exact uncollected scope"
+    },
+    {
+      "ref": "origin/codex/p5-financial-read-wait-baseline",
+      "sha": "73a04a3cdead77487e6607b354ca16a1871df574",
+      "committed": "2026-11-04T19:54:14+03:00",
+      "subject": "test(execution): capture blocked native OMS prepare wait"
+    },
+    {
+      "ref": "origin/codex/p5-fixture-production-20261124",
+      "sha": "a51a44b99e5859160a6cef1272fcd07147926d6b",
+      "committed": "2026-11-24T13:04:59+03:00",
+      "subject": "docs: release production-equivalent PAPER fixture refresh"
+    },
+    {
+      "ref": "origin/codex/p5-fresh-replay-validation",
+      "sha": "5c22b1f02538622287d45e6fad84b0c80fedda9f",
+      "committed": "2026-11-05T09:01:15+03:00",
+      "subject": "merge: qualify pure replay producer after verified UID prerequisite"
+    },
+    {
+      "ref": "origin/codex/p5-functional-guard-repair",
+      "sha": "1e0bd8640dfbafd5b96d9af608a5703710b36400",
+      "committed": "2026-11-09T19:55:45+03:00",
+      "subject": "docs: record complete current guard preflight result"
+    },
+    {
+      "ref": "origin/codex/p5-funding-cut-currentness",
+      "sha": "581e1e6e19cbffe3fad0ba6d94c63bb347082894",
+      "committed": "2026-11-10T05:01:28+03:00",
+      "subject": "Repair two native funding fixtures and observe original service clock refusal"
+    },
+    {
+      "ref": "origin/codex/p5-funding-transport-provenance",
+      "sha": "5567bb1274cf55ed434bd1b06a8a67f0718917ea",
+      "committed": "2026-11-09T22:38:07+03:00",
+      "subject": "Keep PAPER funding transport provenance inside its defining boundary"
+    },
+    {
+      "ref": "origin/codex/p5-gate-timeout-producer",
+      "sha": "0fa1a0376010f239d6c3ad34ea00f36fc51ffe84",
+      "committed": "2026-11-05T09:45:34+03:00",
+      "subject": "docs: retain PR98 passive nonreproduction and unresolved whole gate RED"
+    },
+    {
+      "ref": "origin/codex/p5-guard-target-integration",
+      "sha": "a5a64e271a0fd833340df92674c6616b480a1dba",
+      "committed": "2026-11-09T20:28:37+03:00",
+      "subject": "Record explicit guard diagnostic target composition"
+    },
+    {
+      "ref": "origin/codex/p5-h3-control-gaps",
+      "sha": "35c607cf35f1ef7824e91241b054acfae8206a6c",
+      "committed": "2026-11-05T13:22:20+03:00",
+      "subject": "docs: record bounded H3 ARM22 and Claude coordination"
+    },
+    {
+      "ref": "origin/codex/p5-http-anyio-review",
+      "sha": "8119dbe877d38fed758b2d083db196b6a8bbb43e",
+      "committed": "2026-11-13T18:02:45+03:00",
+      "subject": "docs(p5): record current reviewed HTTP pull request status"
+    },
+    {
+      "ref": "origin/codex/p5-http-cleanup-676",
+      "sha": "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+      "committed": "2026-11-13T14:01:44+03:00",
+      "subject": "Pin approved AnyIO release from actual dual-architecture resolutions"
+    },
+    {
+      "ref": "origin/codex/p5-initial-clock-writer-probe",
+      "sha": "d2118146071bcc9fe83ffc0622d39e40b6064487",
+      "committed": "2026-11-10T01:51:47+03:00",
+      "subject": "Observe original clock writer and failed snapshot without changing funding guards"
+    },
+    {
+      "ref": "origin/codex/p5-live-decode-key-trace",
+      "sha": "36d00e01bc77370e07bbbc9f1884fc002d8815c1",
+      "committed": "2026-11-09T14:34:02+03:00",
+      "subject": "Bound original decode-key diagnostics and batch unchanged-source qualification"
+    },
+    {
+      "ref": "origin/codex/p5-live-runtime-inputs",
+      "sha": "b6d936ca1a0e0df0522c9c27cf280b6715684252",
+      "committed": "2026-11-08T07:11:26+03:00",
+      "subject": "docs: close bounded SYSTEM controls and release the exclusive train8 gate"
+    },
+    {
+      "ref": "origin/codex/p5-native-async-publication",
+      "sha": "fb29ff70b1ffe2a29028356a4c97b7813d0734ec",
+      "committed": "2026-11-07T14:31:36+03:00",
+      "subject": "docs: deliver reviewed async publication and coherent clock controls"
+    },
+    {
+      "ref": "origin/codex/p5-native-channel-scope",
+      "sha": "cfe26a55e8f962c6b2e4b4368de4604162e17666",
+      "committed": "2026-11-07T03:27:25+03:00",
+      "subject": "docs: record native scope pass and closed peer review before integration handback"
+    },
+    {
+      "ref": "origin/codex/p5-native-contract-price",
+      "sha": "fcb8ab0b12a0b46f9966d09a3de8231162202b6a",
+      "committed": "2026-11-09T17:26:57+03:00",
+      "subject": "Measure bounded original loop callback cost during book setup"
+    },
+    {
+      "ref": "origin/codex/p5-native-ej-existing",
+      "sha": "0fa25c96d818982bda1e3ca759a4fda2e2621636",
+      "committed": "2026-11-04T17:34:50+03:00",
+      "subject": "feat(execution): open native emergency state without creating files"
+    },
+    {
+      "ref": "origin/codex/p5-native-entry-admission",
+      "sha": "d9fc8891bd12afa33770f3064dc04b7898f9f210",
+      "committed": "2026-11-05T07:26:14+03:00",
+      "subject": "docs: record exact native bridge result and adopted row witness status"
+    },
+    {
+      "ref": "origin/codex/p5-native-gate-write-profile",
+      "sha": "086f7b2ba030a20c16810be53172d7921ed76694",
+      "committed": "2026-11-07T08:06:55+03:00",
+      "subject": "docs: deliver reviewed write profile after failed-cases-only qualification"
+    },
+    {
+      "ref": "origin/codex/p5-native-guard-group",
+      "sha": "3554f177450cd70cc421cc772c5896f3395ecfcd",
+      "committed": "2026-11-07T13:33:14+03:00",
+      "subject": "Record qualified Guard observer and owner-boundary seven-case result"
+    },
+    {
+      "ref": "origin/codex/p5-native-kernel-boot",
+      "sha": "29b4734e5d91f045979284836481c21622a1f90a",
+      "committed": "2026-11-04T17:54:06+03:00",
+      "subject": "Merge branch 'main' into codex/p5-native-kernel-boot"
+    },
+    {
+      "ref": "origin/codex/p5-native-market-publication-cost",
+      "sha": "b4101bb52273e92abc51e66faafc83e4959d264a",
+      "committed": "2026-11-09T12:11:11+03:00",
+      "subject": "docs: freeze corrected market profile extraction gate"
+    },
+    {
+      "ref": "origin/codex/p5-native-order-machine",
+      "sha": "2d885e7b26f00bdec9fe667d4b68e439b168e456",
+      "committed": "2026-11-08T17:01:15+03:00",
+      "subject": "docs: freeze final SYSTEM oracle static result for Root dispatch"
+    },
+    {
+      "ref": "origin/codex/p5-native-paper-actor",
+      "sha": "580ab888ba88e8db6ed0a882062d2b2dbe1e97e6",
+      "committed": "2026-11-09T02:07:14+03:00",
+      "subject": "Record actual bounded PAPER READ and admission 44 pass"
+    },
+    {
+      "ref": "origin/codex/p5-native-paper-clock",
+      "sha": "1f21d4c807f6fdd2e19abe251db4ad1a7bd2e7d0",
+      "committed": "2026-11-08T19:30:29+03:00",
+      "subject": "docs: record all42 distinct native clock controls and remaining closure work"
+    },
+    {
+      "ref": "origin/codex/p5-native-paper-funding",
+      "sha": "fa9fd22875b1273428c3936a1fed2041d6e37085",
+      "committed": "2026-11-08T16:39:43+03:00",
+      "subject": "fix: reject changed original Source fields before funding access"
+    },
+    {
+      "ref": "origin/codex/p5-native-paper-genuine-entry",
+      "sha": "c6af5ee04bd6ea11d09fff7e6131db3b5a79fb31",
+      "committed": "2026-11-09T00:37:26+03:00",
+      "subject": "merge: preserve current PAPER startup with reviewed ENTRY admission producers"
+    },
+    {
+      "ref": "origin/codex/p5-native-paper-issuer",
+      "sha": "ec7b56bb20bdd065eff3459d72c622d9dd430cbc",
+      "committed": "2026-11-09T02:56:39+03:00",
+      "subject": "docs: qualify READ data and current configuration authority contract"
+    },
+    {
+      "ref": "origin/codex/p5-native-paper-issuer-diag201",
+      "sha": "e64756acb5656709423de5a945ecf2537a87a310",
+      "committed": "2026-11-09T00:09:23+03:00",
+      "subject": "docs: retain hardening scope failure and qualify gap restore controls"
+    },
+    {
+      "ref": "origin/codex/p5-native-paper-plans",
+      "sha": "521f60f050021f09a110c6a888a2fa011572e607",
+      "committed": "2026-11-09T00:38:10+03:00",
+      "subject": "docs: retain interrupted ENTRY run and require accepted codec dependency"
+    },
+    {
+      "ref": "origin/codex/p5-native-paper-protection",
+      "sha": "49adb1e5ba89aaffc9e6b2fc0dc9151a8952e3a9",
+      "committed": "2026-11-13T01:22:06+03:00",
+      "subject": "Use positive yields in MARKET cancellation controls"
+    },
+    {
+      "ref": "origin/codex/p5-native-paper-system-settings",
+      "sha": "ea02e2a9414913741493fdeba2d2c4482b80d91d",
+      "committed": "2026-11-09T18:57:45+03:00",
+      "subject": "Make current path summary explicit about pregate guard refusal"
+    },
+    {
+      "ref": "origin/codex/p5-native-position-facts",
+      "sha": "15ff8fbf25ba36f747dd5142bfd9e3e3ba70e86c",
+      "committed": "2026-11-07T04:42:47+03:00",
+      "subject": "docs: deliver exact position facts after failed-only fixture controls pass"
+    },
+    {
+      "ref": "origin/codex/p5-native-protection-adjustment-lineage",
+      "sha": "f35c2174dd6db4fc9d63b26d88323b618688e4e4",
+      "committed": "2026-11-07T09:58:22+03:00",
+      "subject": "docs: deliver qualified original adjustment lineage controls"
+    },
+    {
+      "ref": "origin/codex/p5-native-query-publication",
+      "sha": "b9cfb0daf71cbaf79aa003b784ef7d8c08eef429",
+      "committed": "2026-11-07T21:09:50+03:00",
+      "subject": "docs: record clean measured-owner remedy pregate and remaining native turn"
+    },
+    {
+      "ref": "origin/codex/p5-native-reconciliation-runtime",
+      "sha": "1d6f858586ee7d45701c259a8efd1c615a2877e9",
+      "committed": "2026-11-09T18:50:14+03:00",
+      "subject": "Record normal sync result while preserving mass deletion refusal"
+    },
+    {
+      "ref": "origin/codex/p5-native-reported-positions",
+      "sha": "9689076a14f69e57e8ad6d29f17c41a1939ae59a",
+      "committed": "2026-11-07T18:26:39+03:00",
+      "subject": "fix: preserve native corrected position UTC without host epoch comparison"
+    },
+    {
+      "ref": "origin/codex/p5-native-risk-reads",
+      "sha": "9397474c91b3b95b9ce6547ce2c2c3f9c2eaadb5",
+      "committed": "2026-11-04T15:04:43+03:00",
+      "subject": "test: preserve real publication lock read timeout causal baseline"
+    },
+    {
+      "ref": "origin/codex/p5-native-risk-reads-nonblocking",
+      "sha": "b94d39c12119533c6322a6996bd8ffd53fc53572",
+      "committed": "2026-11-05T02:41:25+03:00",
+      "subject": "Merge current main into preserved nonblocking native risk read repair"
+    },
+    {
+      "ref": "origin/codex/p5-operating-consumer",
+      "sha": "0d6b66a5c39aee231b3f3df851f42fee72a95a8c",
+      "committed": "2026-11-09T03:44:16+03:00",
+      "subject": "Record operating lifetime native qualification and READ packet"
+    },
+    {
+      "ref": "origin/codex/p5-owned-safety-runtime",
+      "sha": "0ccb573671f7af29cb149d9ad32d53a6c00e3d56",
+      "committed": "2026-11-05T07:23:45+03:00",
+      "subject": "docs: pin current safety integration inputs and remaining selectors"
+    },
+    {
+      "ref": "origin/codex/p5-paper-current-integration",
+      "sha": "3deba0214e92b2cba11dc0805018d035a3f847c5",
+      "committed": "2026-11-10T10:57:49+03:00",
+      "subject": "Freeze bounded page receipt projections and owned monitor scopes"
+    },
+    {
+      "ref": "origin/codex/p5-paper-economic-operation",
+      "sha": "cb3f1dc4910e93f86be757af9b2c5baaff064aee",
+      "committed": "2026-11-09T11:26:37+03:00",
+      "subject": "Record bounded independent unissued price-owner source review"
+    },
+    {
+      "ref": "origin/codex/p5-paper-journal-controlled",
+      "sha": "9b3658c7b31bf219724ec5ccc206d62bf0d78283",
+      "committed": "2026-11-09T11:14:04+03:00",
+      "subject": "Match actual retirement refusal without weakening donor controls"
+    },
+    {
+      "ref": "origin/codex/p5-paper-machine-custody",
+      "sha": "79ea08fbd020260eade70e3864c4a2ef95970897",
+      "committed": "2026-11-09T05:54:26+03:00",
+      "subject": "Bind native PAPER recovery census to actual installed machine custody"
+    },
+    {
+      "ref": "origin/codex/p5-paper-market-quantity",
+      "sha": "b73d05f2732f0ad8b6d1bb27b562547d3e7eae32",
+      "committed": "2026-11-08T10:20:46+03:00",
+      "subject": "Record native MARKET quantity controls and release Docker for Train7"
+    },
+    {
+      "ref": "origin/codex/p5-paper-model-keys",
+      "sha": "98ae4a814773e0c0a92b809bef9556e97c1910a4",
+      "committed": "2026-11-07T06:31:16+03:00",
+      "subject": "docs: deliver E15 defaults after first whole-scope pass and independent review"
+    },
+    {
+      "ref": "origin/codex/p5-paper-nonflat-recovery",
+      "sha": "4fbafcb9549eb321c2798347b0df46bb47a644af",
+      "committed": "2026-11-13T00:18:48+03:00",
+      "subject": "docs: record first native Q3 recovery controls pass"
+    },
+    {
+      "ref": "origin/codex/p5-paper-operating-recovery",
+      "sha": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+      "committed": "2026-11-12T13:55:50+03:00",
+      "subject": "fix: select native PAPER startup recovery from original store census"
+    },
+    {
+      "ref": "origin/codex/p5-paper-peer-cadence",
+      "sha": "eb4605f3ddc86b61afabf722dcfcd20aa6fa632a",
+      "committed": "2026-11-09T23:05:19+03:00",
+      "subject": "test: preserve full peer universe at original topic cadences"
+    },
+    {
+      "ref": "origin/codex/p5-paper-primary-journal",
+      "sha": "5ff97c9ce1a6f62f26d1c0ea99b4866894c4bcdf",
+      "committed": "2026-11-09T08:11:05+03:00",
+      "subject": "Reuse immutable original P4 model data across journal controls"
+    },
+    {
+      "ref": "origin/codex/p5-paper-read-data",
+      "sha": "1b4c8513af2957236f4b11b1d31113ac2a0a6881",
+      "committed": "2026-11-09T03:53:45+03:00",
+      "subject": "Record native committed PAPER read pass and operating review closure"
+    },
+    {
+      "ref": "origin/codex/p5-paper-read-horizon",
+      "sha": "4c704f78f79d247c77ea166ed1f4b863e73ffe2a",
+      "committed": "2026-11-09T01:10:29+03:00",
+      "subject": "Record existing sync lock without override"
+    },
+    {
+      "ref": "origin/codex/p5-paper-scalar-guard-union",
+      "sha": "5b3389133dedcf3ad8aad7d08eedd6470a876520",
+      "committed": "2026-11-09T21:57:01+03:00",
+      "subject": "merge: retain exact economic identity and typed Core DATA repairs"
+    },
+    {
+      "ref": "origin/codex/p5-paper-service",
+      "sha": "17d977309ecaf232b3f663d772f20e4d73a81830",
+      "committed": "2026-11-10T01:26:50+03:00",
+      "subject": "style: retain checked PAPER bridge declaration formatting"
+    },
+    {
+      "ref": "origin/codex/p5-paper-system-journal",
+      "sha": "d9c6c0ace349cb946e5328788923a0d3a790cc68",
+      "committed": "2026-11-09T23:39:39+03:00",
+      "subject": "test: bound MARKET cold interpreters with existing session runner"
+    },
+    {
+      "ref": "origin/codex/p5-plan-liquidation-none",
+      "sha": "973a3d0016244ef74befdd0215e42113987c0bdc",
+      "committed": "2026-11-07T05:28:17+03:00",
+      "subject": "docs: deliver known-no-root planning model after whole module passes"
+    },
+    {
+      "ref": "origin/codex/p5-preprimary-market-20261124",
+      "sha": "d2626c9e253c928ff9598dfefb6980263db2efe1",
+      "committed": "2026-11-24T14:09:50+03:00",
+      "subject": "fix(paper): observe confirmed leverage before first primary"
+    },
+    {
+      "ref": "origin/codex/p5-price-target-integration",
+      "sha": "6ec005064bf1388c579b337208975ae72b5b6136",
+      "committed": "2026-11-09T20:44:54+03:00",
+      "subject": "Measure native price path without test transport observer"
+    },
+    {
+      "ref": "origin/codex/p5-primary-facade-20261124",
+      "sha": "51e369e5f6da25544026febd063f760ae6e16540",
+      "committed": "2026-11-24T13:41:04+03:00",
+      "subject": "docs: preserve real pre-PRIMARY market contract refusal"
+    },
+    {
+      "ref": "origin/codex/p5-primary-observer-off",
+      "sha": "c83aa54d6e5aafdc1c7b772d2a558946f0f032f7",
+      "committed": "2026-11-10T00:10:01+03:00",
+      "subject": "Add matched first PRIMARY control with HTTP profiler off"
+    },
+    {
+      "ref": "origin/codex/p5-primary-typed-kind",
+      "sha": "c703634508100bdc561b731f61eb8008d4e42030",
+      "committed": "2026-11-10T00:39:39+03:00",
+      "subject": "Classify original typed market-copy windows without value inspection"
+    },
+    {
+      "ref": "origin/codex/p5-quality-copy-baseline",
+      "sha": "ee476df3dccf1de40f54be79b3706c92d424965c",
+      "committed": "2026-11-12T14:43:43+03:00",
+      "subject": "fix: retain and observe owned candle shutdown outcomes"
+    },
+    {
+      "ref": "origin/codex/p5-reader-abort-snapshot",
+      "sha": "0de330b93002711c3a5df0e41363f0a1fee9df76",
+      "committed": "2026-11-05T10:09:51+03:00",
+      "subject": "merge: integrate accepted UID and pure prerequisites into reader snapshot producer"
+    },
+    {
+      "ref": "origin/codex/p5-report-wait-key",
+      "sha": "f858211e1cf17da2c456a489852e814e909d43f6",
+      "committed": "2026-11-06T14:59:00+03:00",
+      "subject": "docs: preserve actual pre-unwind nonreproduction without upgrading whole gate"
+    },
+    {
+      "ref": "origin/codex/p5-retained-native-job",
+      "sha": "86e9487688acef9a0971248eebff12d4d32c67a7",
+      "committed": "2026-11-06T01:02:52+03:00",
+      "subject": "docs: record exact current retained-job ARM acceptance scope"
+    },
+    {
+      "ref": "origin/codex/p5-risk-history-checkpoint",
+      "sha": "16f4015c5dc10982301a58122773939609d49aed",
+      "committed": "2026-11-01T06:39:36+03:00",
+      "subject": "docs(p5): close integrated history review before verified merge"
+    },
+    {
+      "ref": "origin/codex/p5-risk-status-service",
+      "sha": "b8d3827ad503f953f129b3a42e1ff7b34f690a8e",
+      "committed": "2026-11-05T03:45:25+03:00",
+      "subject": "docs: retain native focused results and remaining acceptance debt"
+    },
+    {
+      "ref": "origin/codex/p5-safety-admin-binding",
+      "sha": "0bb384c253e3d357424236f26a291bc8af3dbadb",
+      "committed": "2026-11-04T17:13:19+03:00",
+      "subject": "wip: preserve actual admin binding and shutdown deadline control"
+    },
+    {
+      "ref": "origin/codex/p5-safety-admin-current",
+      "sha": "733450c2e6f7bd325ae1fa90551aac3aa71caa5f",
+      "committed": "2026-11-04T19:08:27+03:00",
+      "subject": "feat(service): bind actual safety lifetime to production admin server"
+    },
+    {
+      "ref": "origin/codex/p5-safety-existing-race-baseline",
+      "sha": "994528e134e817cc444b169717671894b8060d47",
+      "committed": "2026-11-04T17:24:57+03:00",
+      "subject": "test: preserve real current journal disappearance baseline"
+    },
+    {
+      "ref": "origin/codex/p5-snapshot-replay-scope",
+      "sha": "a097d0b1908c81581cbaa7d1a9d1de5cdf2d301c",
+      "committed": "2026-11-05T19:45:36+03:00",
+      "subject": "docs: record both snapshot diagnostic legs without upgrading original RED"
+    },
+    {
+      "ref": "origin/codex/p5-stagea-native-account",
+      "sha": "cb858f7a91cfde263c14a4f244bd903b4c133a47",
+      "committed": "2026-11-09T05:23:56+03:00",
+      "subject": "Pin native account accessor and recursive financial projection before use"
+    },
+    {
+      "ref": "origin/codex/p5-startup-readiness-observer",
+      "sha": "6d40ccd186413e6744002ca1bde59da0c3d54069",
+      "committed": "2026-11-12T16:18:19+03:00",
+      "subject": "test: retain original startup failure facts across Writer delivery"
+    },
+    {
+      "ref": "origin/codex/p5-static-core-20261124",
+      "sha": "bbae83bd5acb98d0607281b487e366265af080c7",
+      "committed": "2026-11-24T00:31:29+03:00",
+      "subject": "refactor(core): remove remaining source fences and type resource contracts"
+    },
+    {
+      "ref": "origin/codex/p5-static-inputs-20261124",
+      "sha": "1e4eca2cc501fe289331f4f9f4af0195421197a4",
+      "committed": "2026-11-24T00:29:20+03:00",
+      "subject": "Remove remaining service definition fences and align owned contracts"
+    },
+    {
+      "ref": "origin/codex/p5-static-store-20261124",
+      "sha": "b86d1cd2989fd1ad0da746456a2640144f042faa",
+      "committed": "2026-11-24T00:33:43+03:00",
+      "subject": "fix(phase5): repair Store static contracts and independent test oracles"
+    },
+    {
+      "ref": "origin/codex/p5-status-native-verification",
+      "sha": "026e8c3766bc2a637358a811ef6b345420f2ff7f",
+      "committed": "2026-11-07T07:42:45+03:00",
+      "subject": "docs: deliver reviewed native status after failed-case-only repair"
+    },
+    {
+      "ref": "origin/codex/p5-store-health",
+      "sha": "13884aa109eb6c4c7a7218b44980507086ef7119",
+      "committed": "2026-11-09T07:35:17+03:00",
+      "subject": "Record native qualification of all distinct Store health controls"
+    },
+    {
+      "ref": "origin/codex/p5-store-health-original-control",
+      "sha": "2f7332aa94098655b9d6a2e1e2dfa016298124c9",
+      "committed": "2026-11-09T04:30:00+03:00",
+      "subject": "Witness original S1 accepting an integrity failure before the fix"
+    },
+    {
+      "ref": "origin/codex/p5-stream-delivery-lifetime",
+      "sha": "c7684779f9ff075118847577c02f2283797588f3",
+      "committed": "2026-11-05T09:44:42+03:00",
+      "subject": "docs: record PR103 actual focused x86 completion"
+    },
+    {
+      "ref": "origin/codex/p5-system-startup-recovery",
+      "sha": "0d2ba8fdb1a79283925ce0dcfa0e47ea32318142",
+      "committed": "2026-11-08T03:04:40+03:00",
+      "subject": "docs: record SYSTEM seven native and hardening 1332 passes"
+    },
+    {
+      "ref": "origin/codex/p5-system-target-integration",
+      "sha": "eb70670651985b9da3091f2c2ba2191a89330421",
+      "committed": "2026-11-09T19:27:44+03:00",
+      "subject": "Record explicit native diagnostic composition and retained guard RED"
+    },
+    {
+      "ref": "origin/codex/p5-waveb-core-20261123",
+      "sha": "88a033cad05b87574b30c20e64cdeac1176c330b",
+      "committed": "2026-11-23T23:00:57+03:00",
+      "subject": "refactor(paper): remove configuration source authenticators"
+    },
+    {
+      "ref": "origin/codex/p5-waveb-inputs-20261123",
+      "sha": "8f4343d4ad9681b19d1effe0d109a5db9df7b350",
+      "committed": "2026-11-23T23:15:47+03:00",
+      "subject": "Connect retained MARKET delivery to native PAPER protection FULL"
+    },
+    {
+      "ref": "origin/codex/p5-waveb-store-20261123",
+      "sha": "0fe616f1e3780359d152d714bd9241b41b2b3e56",
+      "committed": "2026-11-23T22:44:08+03:00",
+      "subject": "refactor(p5): simplify configuration composition and owned fee dispatch"
+    },
+    {
+      "ref": "origin/codex/p5-writer-read-worker",
+      "sha": "ee7fc9b949f2b9e062997fa334c3b904ae7c5ba1",
+      "committed": "2026-11-05T10:54:13+03:00",
+      "subject": "docs: record actual native reader worker and current audit architecture results"
+    },
+    {
+      "ref": "origin/codex/p56-final-integration",
+      "sha": "ea90c971733ac2ef1bbdb072aabb7d82b180c3c4",
+      "committed": "2026-11-12T13:31:48+03:00",
+      "subject": "docs: hand foundation PR173 to Root for final integration"
+    },
+    {
+      "ref": "origin/codex/p56-gate-failure-progress",
+      "sha": "1f80a9c59e9681b1e46a6c6a4fa615c9d8bed065",
+      "committed": "2026-11-12T19:51:12+03:00",
+      "subject": "docs: hand failure progress PR177 to Root"
+    },
+    {
+      "ref": "origin/codex/p56-local-snapshot-filter",
+      "sha": "2e7f96937bb7b7a531101912c71a582917eceb63",
+      "committed": "2026-11-10T22:41:22+03:00",
+      "subject": "Record actual current affected leg and schedule bounded native controls"
+    },
+    {
+      "ref": "origin/codex/p56-sync-prestatus-fence",
+      "sha": "58a437ce4a35e1c26cf7763f75e1d9cc489a939a",
+      "committed": "2026-11-17T15:22:03+03:00",
+      "subject": "test: pin the sync deadline and exit code the PR207 oracles compare with"
+    },
+    {
+      "ref": "origin/main",
+      "sha": "3721587b746134784043e6b46c6fdbcc9dd12ec8",
+      "committed": "2026-11-24T14:01:03+03:00",
+      "subject": "docs: deliver governed disposition source and measured IMAGE mode pass"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/agent-p5-next",
+      "sha": "0c736c8d8c9b00201f55f7c302ecde7e816bb241",
+      "committed": "2026-11-21T12:56:27+03:00",
+      "subject": "perf(risk): the judge's approval verifier and its record are separate stages with one tick between"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/c85-p5stack",
+      "sha": "eeb0918dec6f031b926ebf2cf4cbd7caf33bf4fe",
+      "committed": "2026-10-31T14:30:02+03:00",
+      "subject": "Merge origin/main into claude/stack-p5 (HANDOFF only since the router-tested tree)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-ai-health",
+      "sha": "f1963558e5996e50bd4eb6c5790fd2ef5d33f897",
+      "committed": "2026-11-20T18:32:02+03:00",
+      "subject": "AI-health producer: always fold new entries, also on the first read"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-bybit-recon-doc",
+      "sha": "4930cabc08cd26694e7a8e2f62c8d6fd658f3115",
+      "committed": "2026-11-09T12:00:47+03:00",
+      "subject": "Bybit recon_reads docstring: limit 'never read' to position/list and the private position topic (B2/B3 review text)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-cost-repair-4",
+      "sha": "c0025ed99b06384deaf5658d26d92537566daf8c",
+      "committed": "2026-11-19T17:44:51+03:00",
+      "subject": "Merge claude/p5-cost-repair-3 (series pass copy + packed observation image; series bar 5.4x faster at full capacity) into the P5 integration carrier"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-e11-engine",
+      "sha": "90ab478209b0559a85ea232ca94fd788448139fa",
+      "committed": "2026-10-30T01:35:19+03:00",
+      "subject": "e8/e11: keep trade_endpoints the pure endpoint list; rate weights live in trade_rates"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-e12-protection",
+      "sha": "08123bba069b539d1c9250dff45aaf38181a9bb4",
+      "committed": "2026-10-30T06:44:49+03:00",
+      "subject": "e11: resume by instance, intake answer required, P-file 2 over the real face"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-e13-recon",
+      "sha": "2ff94ce4c3ab046e1097fc2926fb2a2d681a3f69",
+      "committed": "2026-10-30T20:53:14+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into claude/p5-e13-recon"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-e14-tools",
+      "sha": "47af2fec8e185f0b7509bf10ef4e8c00c5d8482f",
+      "committed": "2026-10-30T13:31:27+03:00",
+      "subject": "Merge origin/main into claude/p5-e14-tools (main's config test rows for the P5 keys)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-e16-control",
+      "sha": "117639e28cd4dbd411181a0253f872c1fa98e201",
+      "committed": "2026-10-30T12:00:52+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into c85-pr41"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-e17-compose",
+      "sha": "31fa553152b7e1f0c87f8f3c1be3bc7bc0f0d57b",
+      "committed": "2026-10-31T19:30:05+03:00",
+      "subject": "HANDOFF: E17 slices 1-4 verified merged via PR74; readme-answers: E17 before SI9"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-e17-ctl",
+      "sha": "ee93aac7a8cd68958017d4e34db5b3cbf954ed2c",
+      "committed": "2026-10-31T17:21:17+03:00",
+      "subject": "P5 E17: core.sock routes admin frames to the AdminApi with the kernel uid"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-e9-streams",
+      "sha": "eb1d8705584a73f074539bcc48a79291649f0e9b",
+      "committed": "2026-10-30T12:46:31+03:00",
+      "subject": "P5 E8/E9: keyless gate.read client, BinanceReconReads (PLAN 4.5), BinanceUserStream over stream.attach, E9 stream keys"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-ejournal-tail",
+      "sha": "912084e4a3489df804e45c9191296424963c04e8",
+      "committed": "2026-11-05T22:48:51+03:00",
+      "subject": "docs: Claude claims the Recon H4-D1..D7 and e-journal H2-D1 fixes (user: fix, do not only record)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-exit-names",
+      "sha": "d90f09c8d84e754d17ea6ece3df73b47bb1d3911",
+      "committed": "2026-10-30T14:29:03+03:00",
+      "subject": "docs(p6): preserve exact parallel handoff and prerequisite results"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-fix-clock-real-client",
+      "sha": "3b9c5eaf960948f5dd8c684f81390eca06efc839",
+      "committed": "2026-11-19T12:37:13+03:00",
+      "subject": "Merge origin/claude/p5-clock-owner (4d38c06a2e owned Clock supplier callbacks fix) into claude/p5-fix-clock-real-client"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-fix-ctl-bridge-diag",
+      "sha": "7a144c3ee18ab43edf5cce869e163e7a8fe8778b",
+      "committed": "2026-11-19T18:07:01+03:00",
+      "subject": "DIAG (never merged): capture the bridge exception in the cold ctl risk check on base 70778d3bf8"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-fix-ctl-bridge-mutant",
+      "sha": "3f832a6368195b4033d7eb830c03f69045609462",
+      "committed": "2026-11-19T18:07:36+03:00",
+      "subject": "MUTANT (never merged): disable the Store caller-frame check and the binding EOF-originals check"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-fix-decision-volatile",
+      "sha": "f7372a63ba67b1572ae570226b21ae8b5acb3ab6",
+      "committed": "2026-11-19T18:31:50+03:00",
+      "subject": "Native PAPER volatile refusals carry a bounded reason/detail note (diagnostic only)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-fix-settings-cluster",
+      "sha": "3614648d77259ea5d1f1612fe9f18f97ef02414a",
+      "committed": "2026-11-22T23:49:06+03:00",
+      "subject": "DIAG (temporary, to be reverted): settings parent held/active capture conditions and the prepare_settings evaluate result"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-fix-setup-marker-hook",
+      "sha": "c7bf1f2091f83ede6b694f6376c2fa3f4a85800b",
+      "committed": "2026-11-19T12:36:41+03:00",
+      "subject": "Merge remote-tracking branch 'origin/claude/p5-clock-owner' into claude/p5-fix-setup-marker-hook"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-fix-singles",
+      "sha": "159a09a3a05e5c5dbb7ca8c52feed4ccec454b90",
+      "committed": "2026-11-19T12:37:01+03:00",
+      "subject": "Merge remote-tracking branch 'origin/claude/p5-clock-owner' into claude/p5-fix-singles"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-fix-warmup-timeouts",
+      "sha": "4c3c3c01f9c43f9cf76a3b3f4746cc34a5b61b09",
+      "committed": "2026-11-19T12:37:12+03:00",
+      "subject": "Merge remote-tracking branch 'origin/claude/p5-clock-owner' into claude/p5-fix-warmup-timeouts"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-mut-syscap",
+      "sha": "42a03d3efe015fc01405a710883628273468b744",
+      "committed": "2026-11-23T14:34:29+03:00",
+      "subject": "MUTANT (temporary, never merged): the SYSTEM capture compares the Root pointer again (control must go RED)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-mv16-fakes",
+      "sha": "0539be680e1bf93727a0bf5a9a9744540c52bb07",
+      "committed": "2026-11-04T17:01:45+03:00",
+      "subject": "HANDOFF: MV11 verified merged (PR88) and the Bybit no-expiry fix (PR86); next MV16"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-mv17-trade",
+      "sha": "0f838281766b32b99974f070104f738e432e321c",
+      "committed": "2026-10-30T12:40:59+03:00",
+      "subject": "MV17/MV18: Bybit and OKX trade faces behind VenueLicence, sending through the SafeBox"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-mv21-seed-store",
+      "sha": "9de64d57a0a7cf23da426bce8a091430cc413e80",
+      "committed": "2026-11-07T01:29:42+03:00",
+      "subject": "MV21 seed tests: the in-process checks open core.db under the test's tmp_path (a local disk)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-paper-delta",
+      "sha": "117639e28cd4dbd411181a0253f872c1fa98e201",
+      "committed": "2026-10-30T12:00:52+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into c85-pr41"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-read-surface",
+      "sha": "02e152be06215efb326e60e3727ad419a8b8c448",
+      "committed": "2026-11-07T01:54:34+03:00",
+      "subject": "test(p5): patient functional waits in the train 6 admin/reader rigs"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-recon-h4-fixes",
+      "sha": "912084e4a3489df804e45c9191296424963c04e8",
+      "committed": "2026-11-05T22:48:51+03:00",
+      "subject": "docs: Claude claims the Recon H4-D1..D7 and e-journal H2-D1 fixes (user: fix, do not only record)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-risk-delta",
+      "sha": "087f942df1593f617e4ae008ca323a4c5a3c32e2",
+      "committed": "2026-10-30T15:22:23+03:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into claude/p5-risk-delta"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-si6",
+      "sha": "4a9b1781ffaf63b3397e55f452f0cb53238aff3a",
+      "committed": "2026-10-30T12:36:50+03:00",
+      "subject": "SI6: guard view, market, leverage, funding, backstops, canary, facts and G2 permissions"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-si7",
+      "sha": "d9fb0a4cc28e0e5abc31a6357e9b5679678d0083",
+      "committed": "2026-10-30T20:07:09+03:00",
+      "subject": "SI7: close the ledger on a refused start in the test book; no host-like SQL; RECEIPT_KEY field key_act; MANIFEST rows"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-simplify-fixture-peer",
+      "sha": "2f3edb007a319a6f176e27bbe76346ffb641639d",
+      "committed": "2026-11-20T09:37:37+03:00",
+      "subject": "Merge claude/p5-simplify-w1-s05-md-quality-stagea. Pushed as a fast-forward a8722b0a13..1d93497694. The local branch in this worktree is w1-s05-repair. (W1-S05-MD-QUALITY-STAGEA) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-simplify-path-next",
+      "sha": "617acb0002affeb9ac6856517436152a851736b5",
+      "committed": "2026-11-20T10:43:05+03:00",
+      "subject": "DIAG (temporary, to be reverted): ages of mark, top and contract price at the PaperMarket staleness refusal"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-simplify-w1-s01b-validate-once",
+      "sha": "2739dc8f8a463b08b328a53020346ae1166451e4",
+      "committed": "2026-11-20T04:22:59+03:00",
+      "subject": "test(W1-S01b): re-pin the measured per-event costs; move two REAL CAS hooks to the terminal row"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-simplify-w1-s04-md-candle-hub",
+      "sha": "4a7eef9259b341a4051b8daca5292b0fa9f0c2ae",
+      "committed": "2026-11-20T05:19:25+03:00",
+      "subject": "test(W1-S04): contract price controls stage the next bar with an event after its open"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-simplify-w1-s05-md-quality-stagea",
+      "sha": "695af2e127e670527f752a486c208bb87edf3303",
+      "committed": "2026-11-20T06:59:41+03:00",
+      "subject": "Merge claude/p5-simplify-w1-s04-md-candle-hub. I pushed a fast-forward from cb74054301 to 3dbc105902. The local branch in my worktree is w1-s04-repair-35. Worktree wf_223dc7c7-6fa-28 still has the branch checked out at cb74054301; I did not touch it. (W1-S04-MD-CANDLE-HUB) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-simplify-w2-s06-decision-commit",
+      "sha": "c0025ed99b06384deaf5658d26d92537566daf8c",
+      "committed": "2026-11-19T17:44:51+03:00",
+      "subject": "Merge claude/p5-cost-repair-3 (series pass copy + packed observation image; series bar 5.4x faster at full capacity) into the P5 integration carrier"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-simplify-w2-s07-svc-source-hot",
+      "sha": "c0025ed99b06384deaf5658d26d92537566daf8c",
+      "committed": "2026-11-19T17:44:51+03:00",
+      "subject": "Merge claude/p5-cost-repair-3 (series pass copy + packed observation image; series bar 5.4x faster at full capacity) into the P5 integration carrier"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-simplify-w3-s15-venues-segment",
+      "sha": "c0025ed99b06384deaf5658d26d92537566daf8c",
+      "committed": "2026-11-19T17:44:51+03:00",
+      "subject": "Merge claude/p5-cost-repair-3 (series pass copy + packed observation image; series bar 5.4x faster at full capacity) into the P5 integration carrier"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-timing-target",
+      "sha": "70778d3bf8038f019ec94984c83760493fc2a7e2",
+      "committed": "2026-11-19T17:19:55+03:00",
+      "subject": "Merge claude/p5-fix-cold-ctl (P5 fix wave 2, test-only) into the P5 integration carrier"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p5-web-pins-hold",
+      "sha": "f2f1ef691afaff3a5d67992d377454009d872d8a",
+      "committed": "2026-11-07T13:48:24+03:00",
+      "subject": "docs: close bounded Guard review and retain actual full train failures"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/p56-sync-privacy",
+      "sha": "5933dfca99ba1b391d320a047d625b1778602e99",
+      "committed": "2026-11-19T15:33:03+03:00",
+      "subject": "Merge PR207 (sync pre-status privacy fence) into the train56 tooling carrier"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/claude/stack-p5",
+      "sha": "87aa0fa2dad5a47796001b62f576d475b38e8c21",
+      "committed": "2026-10-31T08:42:50+03:00",
+      "subject": "Merge remote-tracking branch 'origin/claude/p5-exit-names' into claude/stack-p5"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-control-fallback",
+      "sha": "c6ae6ec766cc5b59e97f25e30557f38b743ec842",
+      "committed": "2026-11-04T13:49:41+03:00",
+      "subject": "feat: hold fixed native control journal companion custody"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-control-fallback-files",
+      "sha": "c6ae6ec766cc5b59e97f25e30557f38b743ec842",
+      "committed": "2026-11-04T13:49:41+03:00",
+      "subject": "feat: hold fixed native control journal companion custody"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-control-runtime",
+      "sha": "03bc2e2602b6a318d6d22b95c2d528fa83b7c738",
+      "committed": "2026-11-04T15:35:07+03:00",
+      "subject": "feat: compose the actual native control authority lifetime"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-e0-guardrails",
+      "sha": "15ee2dd3832ade29e1a182801d98aa760d1b0dbf",
+      "committed": "2026-10-24T10:21:32+03:00",
+      "subject": "docs: claim continuing phase gates and independent P5 guardrail preparation"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-e17-orders-read",
+      "sha": "fe286b288a79dd1bbbc78fd8881f5fd349215fe1",
+      "committed": "2026-10-31T23:47:41+03:00",
+      "subject": "docs(p5,p6): record parallel gates and replace superseded task statuses"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-economic-cut-20261124",
+      "sha": "90646e3119e8e184e53c320379f841dddb7e692a",
+      "committed": "2026-11-24T05:39:09+03:00",
+      "subject": "diag(paper): expose actual economic recheck refusal stage"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-native-contract-price",
+      "sha": "773b8c329743dedbcea861eb483c9149f09c4fe3",
+      "committed": "2026-11-09T06:05:35+03:00",
+      "subject": "merge: integrate qualified installed machine origin supplier"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-safety-admin-binding",
+      "sha": "0bb384c253e3d357424236f26a291bc8af3dbadb",
+      "committed": "2026-11-04T17:13:19+03:00",
+      "subject": "wip: preserve actual admin binding and shutdown deadline control"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-safety-existing-race-baseline",
+      "sha": "994528e134e817cc444b169717671894b8060d47",
+      "committed": "2026-11-04T17:24:57+03:00",
+      "subject": "test: preserve real current journal disappearance baseline"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-static-core-20261124",
+      "sha": "15c31b752847ef580daa744490cfcd13feb2a6b3",
+      "committed": "2026-11-24T00:06:38+03:00",
+      "subject": "merge: integrate approved eight speed items and compact shared rules without losing ledger entries"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-static-inputs-20261124",
+      "sha": "15c31b752847ef580daa744490cfcd13feb2a6b3",
+      "committed": "2026-11-24T00:06:38+03:00",
+      "subject": "merge: integrate approved eight speed items and compact shared rules without losing ledger entries"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-static-store-20261124",
+      "sha": "15c31b752847ef580daa744490cfcd13feb2a6b3",
+      "committed": "2026-11-24T00:06:38+03:00",
+      "subject": "merge: integrate approved eight speed items and compact shared rules without losing ledger entries"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-waveb-core-20261123",
+      "sha": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+      "committed": "2026-11-23T15:55:48+03:00",
+      "subject": "perf(store): a SYSTEM FULL extends the verified prefix like the JOURNAL and native work publishes, no whole-history replay (INCREMENTAL-AFTER-OWN-FULL-20261122)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/codex/p5-waveb-inputs-20261123",
+      "sha": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+      "committed": "2026-11-23T15:55:48+03:00",
+      "subject": "perf(store): a SYSTEM FULL extends the verified prefix like the JOURNAL and native work publishes, no whole-history replay (INCREMENTAL-AFTER-OWN-FULL-20261122)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/fix/p5-primary-receiver-r1",
+      "sha": "068af6d7f2bf95856a541e90602cf1da5a7828f7",
+      "committed": "2026-11-12T17:38:47+03:00",
+      "subject": "fix(p5): one shared replay check for PRIMARY effect completions, hostile-row controls"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/fix2/p5-primary-receiver",
+      "sha": "d838e68d2d20deb3f8c6f948b30187b76b93663c",
+      "committed": "2026-11-12T19:32:14+03:00",
+      "subject": "test: correct PRIMARY completion hostile oracles and add discharge-guard controls"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/merge-w1-s01-into-p5-simplify",
+      "sha": "4b8b52f1ea0aa43923340f2613fa889b31f99747",
+      "committed": "2026-11-20T03:09:57+03:00",
+      "subject": "Merge claude/p5-simplify-w1-s01-md-domain-copy (W1-S01-MD-DOMAIN-COPY) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/merge-w1-s04-into-p5-simplify",
+      "sha": "695af2e127e670527f752a486c208bb87edf3303",
+      "committed": "2026-11-20T06:59:41+03:00",
+      "subject": "Merge claude/p5-simplify-w1-s04-md-candle-hub. I pushed a fast-forward from cb74054301 to 3dbc105902. The local branch in my worktree is w1-s04-repair-35. Worktree wf_223dc7c7-6fa-28 still has the branch checked out at cb74054301; I did not touch it. (W1-S04-MD-CANDLE-HUB) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/merge-w1-s05-into-p5-simplify",
+      "sha": "2f3edb007a319a6f176e27bbe76346ffb641639d",
+      "committed": "2026-11-20T09:37:37+03:00",
+      "subject": "Merge claude/p5-simplify-w1-s05-md-quality-stagea. Pushed as a fast-forward a8722b0a13..1d93497694. The local branch in this worktree is w1-s05-repair. (W1-S05-MD-QUALITY-STAGEA) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/merge-w3-s15-p5s",
+      "sha": "667f845a51417939e700df507cc5338c9631f3fc",
+      "committed": "2026-11-20T03:04:16+03:00",
+      "subject": "Merge claude/p5-simplify-w3-s15-venues-segment (W3-S15-VENUES-SEGMENT) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-exit-names-fix6",
+      "sha": "80d28c4a19a15b9ac796db027b8b22f534693f10",
+      "committed": "2026-10-30T15:50:28+03:00",
+      "subject": "docs(p5): cite AMENDMENT 5 scope for hardening H1-H5 and verifier V exit checks"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-leak-fix",
+      "sha": "4b5cf921a2c3b4e22e9d50dd9358299949cbdfe6",
+      "committed": "2026-11-22T22:36:50+03:00",
+      "subject": "fix(transport): a cancelled httpx2 request never drops a socket inside its connect or TLS handshake"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-mv17-fix-16",
+      "sha": "28a4bf2fe2dd1fdcd5735dba227045b55945a914",
+      "committed": "2026-10-30T15:17:05+03:00",
+      "subject": "MV17/MV18 review: the E8 tripwire admits the shared face records and pins them data-only"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-path-next-w2",
+      "sha": "36d4a5d8497fba1b118b4628a880c6d5d468b62c",
+      "committed": "2026-11-21T14:46:48+03:00",
+      "subject": "Revert \"DIAG (temporary, to be reverted): label every None return of the TX1 plan inputs with its values\""
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-path-next-work",
+      "sha": "a9ab052d124f0a901c2f5534474da71c3fd7f931",
+      "committed": "2026-11-21T08:42:15+03:00",
+      "subject": "Merge origin/claude/p5-ai-health (fa912131, AI-HEALTH-PRODUCER-20261121, quorum one) into the P5 path line"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-r5-fix",
+      "sha": "bd1b44d6ca272b94e18d00c77abb5c1691cd7bd8",
+      "committed": "2026-10-30T05:52:53+03:00",
+      "subject": "p5 r5: close the PR20-foundation-d41d1cf77 RED (scope law, exec keys, layout, mypy)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-review-fix",
+      "sha": "f2ed7f20fa9f2aa29ad07373390a802060c0950e",
+      "committed": "2026-11-22T21:56:39+03:00",
+      "subject": "Revert \"MUTANT (temporary, to be reverted): the loan reuses its settings identity without the values-identity conjunct (SETTINGS-IDENTITY-ONCE)\""
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-risk-delta-fix9",
+      "sha": "d4532048f9202a361766394e4cdf104f87900f5d",
+      "committed": "2026-10-30T17:06:29+03:00",
+      "subject": "wip: bounded H1 step checks"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-risk-delta-fix9-334ea663",
+      "sha": "334ea663483c4d795ebdad2deca368b1f03c4f74",
+      "committed": "2026-10-30T17:20:15+03:00",
+      "subject": "docs(p5-risk): state exactly what the step id index assumes"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-simplify-merge-s05b",
+      "sha": "818b151f1db1f1bf3bbddce275d43f406d184d81",
+      "committed": "2026-11-20T09:29:02+03:00",
+      "subject": "Merge claude/p5-simplify-w1-s05b-owned-clock (pushed to origin as a fast-forward, a73422f628..b1eb76b42b; built from carrier c0025ed99b). Local working branch s05b-repair in worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-22, because the branch name is checked out in the earlier agent's worktree wf_223dc7c7-6fa-10. (W1-S05b-OWNED-CLOCK) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-simplify-merge-s07",
+      "sha": "83b9e0ee747b12dca46678bee93b9afbb70cdb03",
+      "committed": "2026-11-20T04:31:11+03:00",
+      "subject": "Merge claude/p5-simplify-w2-s07-svc-source-hot (fast-forward pushed 0d9fd8cd82..3ac78f750c). It now contains W2-S06 583728bab0 through an ordinary merge, so it must merge into claude/p5-simplify after W2-S06. (W2-S07-SVC-SOURCE-HOT) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-simplify-merge-w1-s01b",
+      "sha": "84aaf3a018953cac05a70636a6ae6be80029bed1",
+      "committed": "2026-11-20T05:42:39+03:00",
+      "subject": "Merge claude/p5-simplify-w1-s01b-validate-once (fast-forward pushed 444a2c9a5a..0cc2fd7cb7; built in my own worktree wf_223dc7c7-6fa-32 because the branch name is checked out in the earlier agent's worktree wf_223dc7c7-6fa-26, which I did not touch) (W1-S01b-VALIDATE-ONCE) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-simplify-merge-w1-s03",
+      "sha": "a7dc13c9eb649fcd994bc02f8802bf6864c2f7ce",
+      "committed": "2026-11-20T03:35:02+03:00",
+      "subject": "Merge claude/p5-simplify-w1-s03-exec-metadata (W1-S03-EXEC-METADATA) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-simplify-merge-w2s06",
+      "sha": "0e049cf12abec3ae471498ecc83354575b86d701",
+      "committed": "2026-11-20T04:20:32+03:00",
+      "subject": "Merge claude/p5-simplify-w2-s06-decision-commit (W2-S06-DECISION-COMMIT) into claude/p5-simplify"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5-simplify-path-next-w",
+      "sha": "f757898ec550da7433d58147302f666e6bd08cc5",
+      "committed": "2026-11-22T19:38:26+03:00",
+      "subject": "Revert \"MUTANT (temporary, to be reverted): the restored runtime's final join runs outside the publish-job replay scope\""
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/p5si5fix",
+      "sha": "0871843dec31c93cf07a05e9d94ebcdf30fd9a9f",
+      "committed": "2026-10-30T22:58:06+03:00",
+      "subject": "fix(si5): gate RED of PR49-si5-159b8a737 at its causes (single writer, KR oracle, perf tail)"
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/work-p5-path-next",
+      "sha": "a232366117a6cc2357674f08b0ede9ef48c28215",
+      "committed": "2026-11-22T18:48:51+03:00",
+      "subject": "Revert \"DIAG (temporary, to be reverted): runtime reopen start steps, whole-history syncs and distinct context replays\""
+    },
+    {
+      "ref": "origin/sync-backup/win-naji/work-p5e2e3",
+      "sha": "6e750d2a424f62236687d85dcea9434d0f1f3405",
+      "committed": "2026-10-29T19:18:17+03:00",
+      "subject": "fix(E3): attribute partly reduced trades, escalate RC-P02, add D5 and N12 decisions"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-cost-repair-3",
+      "sha": "4baf9f57b2ebbcd6eeec73cb604dd8d21a8af6b8",
+      "committed": "2026-11-19T13:23:03+03:00",
+      "subject": "sync-wip: win-naji claude/p5-cost-repair-3"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-cost-repair-4",
+      "sha": "fd0efed7fa32fbfaec31bee576e781cb2b9bd7cf",
+      "committed": "2026-11-19T20:07:35+03:00",
+      "subject": "sync-wip: win-naji claude/p5-cost-repair-4"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-e11-engine",
+      "sha": "90524a5ca8af59de9d23b0dcbb20ba6ae32674a3",
+      "committed": "2026-10-30T02:01:14+03:00",
+      "subject": "sync-wip: win-naji claude/p5-e11-engine"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-e12-protection",
+      "sha": "bd6a1d0c82ff84ae67b6b4ecb9e378d3c0f2ffb1",
+      "committed": "2026-10-30T12:56:47+03:00",
+      "subject": "sync-wip: win-naji claude/p5-e12-protection"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-e13-recon",
+      "sha": "de7cf989bb0f68303bdf1dab521e1527f75e117e",
+      "committed": "2026-10-30T20:37:25+03:00",
+      "subject": "sync-wip: win-naji claude/p5-e13-recon"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-e14-tools",
+      "sha": "30f36a76e606afd046b1d2525302e8e6fa2db150",
+      "committed": "2026-10-30T14:01:41+03:00",
+      "subject": "sync-wip: win-naji claude/p5-e14-tools"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-e16-control",
+      "sha": "6f3590da662eca788b7fd331f2b6eb962240560a",
+      "committed": "2026-10-30T12:20:59+03:00",
+      "subject": "sync-wip: win-naji claude/p5-e16-control"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-e17-admin",
+      "sha": "fe326b803028902a1b38d972cbf7494b4e3b7481",
+      "committed": "2026-10-31T17:07:36+03:00",
+      "subject": "sync-wip: win-naji claude/p5-e17-admin"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-e17-compose",
+      "sha": "0c2752f3fcecb7a1680c093b2aa70003f7e232a5",
+      "committed": "2026-10-31T19:37:28+03:00",
+      "subject": "sync-wip: win-naji claude/p5-e17-compose"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-e9-streams",
+      "sha": "76ef21f11fd2c214c5e97430f5067d66c89a2548",
+      "committed": "2026-10-30T13:30:41+03:00",
+      "subject": "sync-wip: win-naji claude/p5-e9-streams"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-h3-containment",
+      "sha": "abf32a1cddc6246c57893e192252b995630f21c3",
+      "committed": "2026-11-05T20:46:56+03:00",
+      "subject": "sync-wip: win-naji claude/p5-h3-containment"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-mv11-fakes",
+      "sha": "8bfb1b07ecc082a72c5d9ce3723c7d3a7a3cf446",
+      "committed": "2026-11-04T13:05:37+03:00",
+      "subject": "sync-wip: win-naji claude/p5-mv11-fakes"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-mv16-fakes",
+      "sha": "1d50cdec30a24fdfa6eb2467822d60f24af87488",
+      "committed": "2026-11-04T17:31:30+03:00",
+      "subject": "sync-wip: win-naji claude/p5-mv16-fakes"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-mv17-trade",
+      "sha": "6a30c7d5cebff6770b957cb099a6e0a28e55ea81",
+      "committed": "2026-10-30T14:01:57+03:00",
+      "subject": "sync-wip: win-naji claude/p5-mv17-trade"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-mv19-streams",
+      "sha": "efe1ed99e4e80bbad88e77b3a6aff6d4f3818dbc",
+      "committed": "2026-10-30T19:38:34+03:00",
+      "subject": "sync-wip: win-naji claude/p5-mv19-streams"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-path-merge",
+      "sha": "66ef28d08bd8aa5c02511c23d8977e9665a8c27f",
+      "committed": "2026-11-24T13:14:23+03:00",
+      "subject": "sync-wip: win-naji claude/p5-path-merge"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-primary-receiver",
+      "sha": "261450b8d995d6071d0cb24b72abd518be335dfe",
+      "committed": "2026-11-13T10:54:26+03:00",
+      "subject": "sync-wip: win-naji claude/p5-primary-receiver"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-si6",
+      "sha": "90ab1c731774a38a4dc4a695ebce84824cfd725b",
+      "committed": "2026-10-30T12:57:41+03:00",
+      "subject": "sync-wip: win-naji claude/p5-si6"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-si7",
+      "sha": "7037628eb003191be0aa35884824206912908293",
+      "committed": "2026-10-30T19:57:23+03:00",
+      "subject": "sync-wip: win-naji claude/p5-si7"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-simplify-path-next",
+      "sha": "3dbcda571813aceb5f7a0b546e51da3fa213c382",
+      "committed": "2026-11-20T16:47:51+03:00",
+      "subject": "sync-wip: win-naji claude/p5-simplify-path-next"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-simplify-w1-s01b-validate-once",
+      "sha": "2485068faacb624317039fc7d50618082a44b047",
+      "committed": "2026-11-20T03:53:11+03:00",
+      "subject": "sync-wip: win-naji claude/p5-simplify-w1-s01b-validate-once"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-simplify-w1-s05-md-quality-stagea",
+      "sha": "61b03d47b12c79bb4c633307a7cdedeb72ec1376",
+      "committed": "2026-11-20T07:39:03+03:00",
+      "subject": "sync-wip: win-naji claude/p5-simplify-w1-s05-md-quality-stagea"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-simplify-w2-s06-decision-commit",
+      "sha": "fc2cd8ab197b34c68a92ad2620dc2ae3ac88f09c",
+      "committed": "2026-11-20T01:31:07+03:00",
+      "subject": "sync-wip: win-naji claude/p5-simplify-w2-s06-decision-commit"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/p5-web-pins-hold",
+      "sha": "1211ba9322657775e61a41e5d04f63f0c0bdf87d",
+      "committed": "2026-11-07T13:53:01+03:00",
+      "subject": "sync-wip: win-naji claude/p5-web-pins-hold"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/stack-p5",
+      "sha": "05eb010c66b639845623a988905ac61a28ed17fe",
+      "committed": "2026-10-31T08:50:28+03:00",
+      "subject": "sync-wip: win-naji claude/stack-p5"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/claude/stack-p5b",
+      "sha": "c145c1d866e85534564dbb854fa80a6ae692e589",
+      "committed": "2026-10-31T15:29:50+03:00",
+      "subject": "sync-wip: win-naji claude/stack-p5b"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-admin-audit-snapshot",
+      "sha": "c015be9ce951b8de43d512e5e84da4cbe08bdbd9",
+      "committed": "2026-11-06T21:22:13+03:00",
+      "subject": "sync-wip: win-naji codex/p5-admin-audit-snapshot"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-anyio-native-transport-controls",
+      "sha": "82efb3d41f5dec6c29b92176bd6b854399d41020",
+      "committed": "2026-11-13T09:24:28+03:00",
+      "subject": "sync-wip: win-naji codex/p5-anyio-native-transport-controls"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-default-paper-bootstrap",
+      "sha": "20a87e7e7666a69bddc13f72694577721c1db489",
+      "committed": "2026-11-10T01:22:17+03:00",
+      "subject": "sync-wip: win-naji codex/p5-default-paper-bootstrap"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-dispatch-runtime",
+      "sha": "dd2459d1e7d9bab4e40a268fac347614921e2a46",
+      "committed": "2026-10-28T21:52:07+03:00",
+      "subject": "sync-wip: win-naji codex/p5-dispatch-runtime"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-e0-guardrails",
+      "sha": "a644d695d699bb04446b26d0511ec32393cad622",
+      "committed": "2026-10-25T18:38:38+03:00",
+      "subject": "sync-wip: win-naji codex/p5-e0-guardrails"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-e1-vocabulary",
+      "sha": "67adaad4d2b3791c718cec755bcf8d2d721a750b",
+      "committed": "2026-10-26T00:48:40+03:00",
+      "subject": "sync-wip: win-naji codex/p5-e1-vocabulary"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-e10-venue-core",
+      "sha": "b94604884ba3606717d31e269de5938a2675336a",
+      "committed": "2026-10-28T22:30:17+03:00",
+      "subject": "sync-wip: win-naji codex/p5-e10-venue-core"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-e15-paper-venue",
+      "sha": "29016d3931150f1d667ca2b5115e66421e8b6431",
+      "committed": "2026-10-29T16:19:04+03:00",
+      "subject": "sync-wip: win-naji codex/p5-e15-paper-venue"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-e2-cold-fixtures",
+      "sha": "dcc805570e6c5e939bb93de9ecace30e3c91b519",
+      "committed": "2026-10-28T16:52:02+03:00",
+      "subject": "sync-wip: win-naji codex/p5-e2-cold-fixtures"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-e2-order-state",
+      "sha": "5a4b8f957d4d6862183dc731de5ed6c8cf0ac171",
+      "committed": "2026-10-29T15:26:00+03:00",
+      "subject": "sync-wip: win-naji codex/p5-e2-order-state"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-economic-cut-20261124",
+      "sha": "4b18b0988ac734faaf7fad1647c3af2dca97b85e",
+      "committed": "2026-11-24T11:12:34+03:00",
+      "subject": "sync-wip: win-naji codex/p5-economic-cut-20261124"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-engine-async-composition",
+      "sha": "22d34650ddd5dff7e8440a83d69ec91836655fb0",
+      "committed": "2026-11-06T10:33:19+03:00",
+      "subject": "sync-wip: win-naji codex/p5-engine-async-composition"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-entry-cost-frontier",
+      "sha": "123c88b72b5ab1a0a3e1900de4a21be515a38a4d",
+      "committed": "2026-11-09T01:19:33+03:00",
+      "subject": "sync-wip: win-naji codex/p5-entry-cost-frontier"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-live-runtime-inputs",
+      "sha": "ff4921d79f8e4a151038583038f1476f5ba965b2",
+      "committed": "2026-11-07T07:18:59+03:00",
+      "subject": "sync-wip: win-naji codex/p5-live-runtime-inputs"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-async-publication",
+      "sha": "b19fbbc25bcfa62394c203037fe174d98f4ae389",
+      "committed": "2026-11-07T13:52:10+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-async-publication"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-contract-price",
+      "sha": "f8116395dd95e1464524d69b33109a97386502b1",
+      "committed": "2026-11-09T09:00:48+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-contract-price"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-order-machine",
+      "sha": "d826a93fb275548618fe88797b8c6a68455d9614",
+      "committed": "2026-11-08T12:05:51+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-order-machine"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-paper-clock",
+      "sha": "914891b039eac7184a75cd5d9110d0a3392aaff7",
+      "committed": "2026-11-08T16:14:47+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-paper-clock"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-paper-funding",
+      "sha": "b85d252230c2586f89d12610c5a0215bfb3990b4",
+      "committed": "2026-11-08T10:34:09+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-paper-funding"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-paper-issuer",
+      "sha": "20a6d6237e7d294effbabdab995e38394674c599",
+      "committed": "2026-11-08T11:42:38+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-paper-issuer"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-paper-issuer-diag201",
+      "sha": "1a4dad81091f3c273ffef4367865441f1fc051b2",
+      "committed": "2026-11-08T21:15:14+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-paper-issuer-diag201"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-paper-plans",
+      "sha": "36bdbd9365e4608f14cc5a9a9f0c9c8bd1aa856a",
+      "committed": "2026-11-08T23:22:29+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-paper-plans"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-paper-protection",
+      "sha": "fb547db3c2e02107007d3de03aaf79ddf3597f41",
+      "committed": "2026-11-12T23:32:09+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-paper-protection"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-paper-system-settings",
+      "sha": "60fde760b47d99385778afe24175e512d26be4dd",
+      "committed": "2026-11-09T18:36:13+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-paper-system-settings"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-position-facts",
+      "sha": "71c2f0a62800dae517995be597af52a19df4d5b0",
+      "committed": "2026-11-07T04:07:43+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-position-facts"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-query-publication",
+      "sha": "106ccd1b84ea4e25c7ac653ae0e4e44f97a048b9",
+      "committed": "2026-11-07T17:04:26+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-query-publication"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-reconciliation-runtime",
+      "sha": "b0e78853e3ba408fecf6f4324fd43cd329c782dc",
+      "committed": "2026-11-09T13:10:33+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-reconciliation-runtime"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-native-reported-positions",
+      "sha": "7a1154f995dd6f4e5bd5098e0f71591571259842",
+      "committed": "2026-11-07T18:15:28+03:00",
+      "subject": "sync-wip: win-naji codex/p5-native-reported-positions"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-paper-current-integration",
+      "sha": "f90bd1f3fc6f2e0166c48a529ec8b893d482d585",
+      "committed": "2026-11-10T09:22:52+03:00",
+      "subject": "sync-wip: win-naji codex/p5-paper-current-integration"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-paper-economic-operation",
+      "sha": "55f5acc119f7eeab605c89cbd056da8619daf251",
+      "committed": "2026-11-09T10:33:28+03:00",
+      "subject": "sync-wip: win-naji codex/p5-paper-economic-operation"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-paper-journal-controlled",
+      "sha": "34df4e92100a6aeb0fecd82467e5538664f2291a",
+      "committed": "2026-11-09T09:01:28+03:00",
+      "subject": "sync-wip: win-naji codex/p5-paper-journal-controlled"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-paper-operating-recovery",
+      "sha": "28ae61acda7f310b3766cd3cb6bb06dbad68e730",
+      "committed": "2026-11-10T17:26:22+03:00",
+      "subject": "sync-wip: win-naji codex/p5-paper-operating-recovery"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-paper-primary-journal",
+      "sha": "33340d8ea1c82ad0886ba546955ad61a104ef744",
+      "committed": "2026-11-09T03:02:29+03:00",
+      "subject": "sync-wip: win-naji codex/p5-paper-primary-journal"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-paper-service",
+      "sha": "373c38b0cee180dbfd0ffbf2bfb9f8e53b386820",
+      "committed": "2026-11-10T01:22:37+03:00",
+      "subject": "sync-wip: win-naji codex/p5-paper-service"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-paper-system-journal",
+      "sha": "8ee94d4614bcee831f902a1799f317db87a3d24c",
+      "committed": "2026-11-09T21:46:23+03:00",
+      "subject": "sync-wip: win-naji codex/p5-paper-system-journal"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-quality-copy-baseline",
+      "sha": "8cb0ee25346e8c7f92b46947d261c447a958c4c4",
+      "committed": "2026-11-10T23:50:29+03:00",
+      "subject": "sync-wip: win-naji codex/p5-quality-copy-baseline"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-report-wait-key",
+      "sha": "2ebda24da4bf68741041fd65e3756b25c54b8d07",
+      "committed": "2026-11-04T22:58:21+03:00",
+      "subject": "sync-wip: win-naji codex/p5-report-wait-key"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-static-core-20261124",
+      "sha": "ffb2c80236997a30c70b0315162e06030811e985",
+      "committed": "2026-11-24T00:17:00+03:00",
+      "subject": "sync-wip: win-naji codex/p5-static-core-20261124"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-static-inputs-20261124",
+      "sha": "6222d36e78e248ffb0689add8b958e67041d9384",
+      "committed": "2026-11-24T00:17:03+03:00",
+      "subject": "sync-wip: win-naji codex/p5-static-inputs-20261124"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-static-store-20261124",
+      "sha": "30ff5cccf7a8e1c4a760c35fb4642064849f0a30",
+      "committed": "2026-11-24T00:32:39+03:00",
+      "subject": "sync-wip: win-naji codex/p5-static-store-20261124"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-waveb-core-20261123",
+      "sha": "bca50f5af5c097e44fcb4e7124f07b24f570d8e9",
+      "committed": "2026-11-23T22:44:59+03:00",
+      "subject": "sync-wip: win-naji codex/p5-waveb-core-20261123"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-waveb-inputs-20261123",
+      "sha": "7ce5cb66e72f0cd81085d8b2374a72d77fc51a04",
+      "committed": "2026-11-23T23:13:55+03:00",
+      "subject": "sync-wip: win-naji codex/p5-waveb-inputs-20261123"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/codex/p5-waveb-store-20261123",
+      "sha": "b66c928469444094425ed64a1ce96afbde694b44",
+      "committed": "2026-11-23T22:31:30+03:00",
+      "subject": "sync-wip: win-naji codex/p5-waveb-store-20261123"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/p5-r5-fix",
+      "sha": "143a6391e01570156985aafcea1667e8ed408234",
+      "committed": "2026-10-30T05:51:52+03:00",
+      "subject": "sync-wip: win-naji p5-r5-fix"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/p5-stdlib3148-typing-input-b2",
+      "sha": "646775974c58904bea9d9722b65cdbb315d7998d",
+      "committed": "2026-11-17T03:50:35+03:00",
+      "subject": "sync-wip: win-naji p5-stdlib3148-typing-input-b2"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/p5si5fix",
+      "sha": "44a85ad7e8865e055873e0116ce97a56efad2f8f",
+      "committed": "2026-10-30T22:31:52+03:00",
+      "subject": "sync-wip: win-naji p5si5fix"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/work-p5-path-next",
+      "sha": "c4fad27adfa764c15d1f5b13519b2930f6a9a4aa",
+      "committed": "2026-11-21T23:05:37+03:00",
+      "subject": "sync-wip: win-naji work-p5-path-next"
+    },
+    {
+      "ref": "origin/sync-wip/win-naji/work-p5e2e3",
+      "sha": "16bbb265314ed328eb0f18e33e48690731cca993",
+      "committed": "2026-10-29T19:49:14+03:00",
+      "subject": "sync-wip: win-naji work-p5e2e3"
+    }
+  ],
+  "adddf_resolved": "adddf797be1b2bf61068be92aa4ebbc73fc69c63"
+}

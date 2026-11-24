@@ -1,0 +1,57 @@
+--- tests/unit/service/test_native_paper_market_refresh.py
++++ tests/unit/service/test_native_paper_market_refresh.py
+@@ -727,7 +727,9 @@
+     async def scenario() -> None:
+         async with (
+             read_cases._active_case(initial_inputs, monkeypatch) as active,
+-            system_cases._actual_setting_chain(active, initial_inputs, observe_cost=False) as actual,
++            system_cases._actual_setting_chain(
++                active, initial_inputs, observe_cost=False
++            ) as actual,
+             system_cases._live_setting_peer(actual),
+         ):
+             original, case = actual.original, active.case
+@@ -787,11 +789,17 @@
+             assert saved.transition.operation == "MARKET"
+             assert saved.revision == saved_before.revision + 1
+             assert saved.transition.state.contexts == contexts
+-            assert saved.transition.state.wire_counter == saved_before.transition.state.wire_counter + 1
+-            assert tuple(
+-                (row.profile.key, row.leverage, row.native_allocation)
+-                for row in saved.transition.state.engines
+-            ) == configuration
++            assert (
++                saved.transition.state.wire_counter
++                == saved_before.transition.state.wire_counter + 1
++            )
++            assert (
++                tuple(
++                    (row.profile.key, row.leverage, row.native_allocation)
++                    for row in saved.transition.state.engines
++                )
++                == configuration
++            )
+             assert not saved.transition.orders
+             assert not saved.transition.fills
+             installed = case.owner.machine_snapshot()
+@@ -819,11 +827,14 @@
+             facts = native_paper_guard_facts(current.risk, None)
+             assert facts.as_of_ns == saved.transition.utc_ns
+             unchanged_settings = tuple(row for row in events if row[1].operation == "JOURNAL")
+-            assert tuple(
+-                row
+-                for row in await actor_cases._actual_paper_risk_events(active)
+-                if row[1].operation == "JOURNAL"
+-            ) == unchanged_settings
++            assert (
++                tuple(
++                    row
++                    for row in await actor_cases._actual_paper_risk_events(active)
++                    if row[1].operation == "JOURNAL"
++                )
++                == unchanged_settings
++            )
+             assert not case.owner._works
+             assert not venue._lock.locked()
+             _origin, binding = defining_source._economic_bound(case.financial)
+

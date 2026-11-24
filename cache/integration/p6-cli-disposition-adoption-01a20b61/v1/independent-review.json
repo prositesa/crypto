@@ -1,0 +1,210 @@
+{
+  "format": "phase6.independent-privileged-source-review.v1",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_at_utc": "2026-11-24T11:04:29Z",
+  "same_integrated_review": true,
+  "status": "SOURCE_CLOSED_0_PRIVILEGED_PURPOSE_ONLY",
+  "findings": [],
+  "scope": {
+    "base": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+    "head": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+    "branch": "claude/p6-version",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-version-01a20b61",
+    "paths": [
+      {
+        "path": "scripts/linux_gate.py",
+        "before_blob": "66efcfc23f37bcbd3e4f97271a8a59b1a5b436cd",
+        "after_blob": "a9a01011caa685821ee15d7b33755fbe770a1c97",
+        "sha256": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c",
+        "exact_P7_candidate": true,
+        "manifest_matches": true
+      },
+      {
+        "path": "scripts/linux_cli_incident_retire.py",
+        "before_blob": null,
+        "after_blob": "a0338bb8c583f8b597a162ae6e76a10473e2e6bf",
+        "sha256": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+        "exact_P7_candidate": true,
+        "manifest_matches": true
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_retire.py",
+        "before_blob": "01023339f44cbdf810c6f701ec32594f90244dec",
+        "after_blob": "2f2184f352e24ca0bd58a30be90d454d0a0b3679",
+        "sha256": "a3321264d98dc2d65a144b9074462942b683b4d09f4e1672d22c241650d3f75e",
+        "exact_P7_candidate": true,
+        "manifest_matches": true
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_cli_incident_retire.py",
+        "before_blob": null,
+        "after_blob": "ce7c29071b9ff7e1250efe21e7ad6db33bcaed1a",
+        "sha256": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20",
+        "exact_P7_candidate": true,
+        "manifest_matches": true
+      }
+    ],
+    "clean_source_observed": true,
+    "limit": "New closed router-cli-incident-retire purpose only, including actual native literal, host command/ACK/census boundary and direct DATA controls. No second review of e0c notes,4177 or earlier components. This artifact is not Root ACK and does not authorize execution before required workflow gates."
+  },
+  "provenance": {
+    "source_delivery_sha256": "7c3111777604ce1fe4dcaa05e5b510a78aed85e8b4b6e5f0c4dd226f8fa4724b",
+    "source_guard_sha256": "95db331771a54315bb15158f9d9067987a9a2c07ca2e833d9b99834386607dac",
+    "source_adoption_zip_sha256": "804ba2612cacd82de574ae73b6e6933af39553694007d299de2f4067dfeff11a",
+    "P7_manifest_sha256": "3adb3defef442c6abde2f42dde83833a7618fa8cf51e81865509c0851c091a94",
+    "P7_patch_sha256": "d384bb98b549ff0dae6f0d14026c970373f488609539388ab1994a8009b5f265",
+    "exact_four_actual_paths_match_P7": true,
+    "independent_gate_preservation": {
+      "existing_named_count": 295,
+      "changed_existing": [
+        "_parser"
+      ],
+      "unchanged_existing_count": 294,
+      "added": [
+        "router_cli_incident_retire_main"
+      ],
+      "changed_existing_data": [
+        "_LAPTOP_UNLABELLED"
+      ],
+      "same_names_existing_data": true
+    },
+    "native_program_sha256": "5053bb040b0557e1dd5036fa86471a6a1b1f3ef6938c069f9a3be2fb1164150d",
+    "native_program_bytes": 21192,
+    "historical_original_code": [
+      {
+        "path": "scripts/linux_gate.py",
+        "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+        "sha256": "80573aaa89a60cacfce724b81ab51e5bfd2367a131a0a85aaadfe106753aae8f",
+        "bytes": 420467
+      },
+      {
+        "path": "scripts/linux_cli_install_control.py",
+        "head": "81dd5fdb01092ad4d593bc51253680e5f6a1044a",
+        "sha256": "8bcc23e84254dc8ec82252cec7c1c57bc3116045b241ef791e6382f8aa07c94a",
+        "bytes": 34496
+      }
+    ],
+    "current_e0c_CLI_helper_byte_held": true,
+    "external_archived_incident": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-NATIVE55-81DD-TEST2-20261124.zip",
+      "sha256": "e4bf5954f2a395c992114b6052362ea2595ad565e505f04ff8ed2b07c1587353",
+      "binding_member": "linux-gate/run-0001/courier/binding.json",
+      "binding_sha256": "bff815900604e1080339e076ee323160f849edfc1f2e4b01f03bb97b0945e151",
+      "pack_sha256": "dbb3137fc870fa16d554c902e9b1a1448fd4192151e2c66c8414d31905cae8c0",
+      "payload_sha256": "580821cada5fe84f5db1ab892c8738fc6257ef8e78908e084c7d0d451a970063",
+      "role_manifest_sha256": "dd23ad3b66663792e10ca28cf99777705ba75fce39f299b21112ea1c1c28301a",
+      "creation": {
+        "dev": 27,
+        "format": "linux-gate.role-staging.v1",
+        "ino": 36966953,
+        "run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4"
+      }
+    },
+    "artifact_verification_limit": "Archive digest, original binding bytes/member fields and creation record were independently read and checked. These are immutable historical inputs; no current router fact, cleanup result, native acceptance or fresh owner state is inferred from them."
+  },
+  "review_evidence": [
+    {
+      "area": "Closed official purpose and untouched legacy behavior",
+      "result": "CLOSED0",
+      "references": [
+        "scripts/linux_gate.py:6937",
+        "scripts/linux_gate.py:9557",
+        "scripts/linux_cli_incident_retire.py:876"
+      ],
+      "detail": "The new host entry admits census/retire, evidence and optional Root ACK only. It accepts no caller host, run, PID, path-to-delete or target override. Actual RouterTarget(host,int22,test2) plus matching link.target.name must pass before check_target or remote contact; native code again requires Root resuid/resgid0, trader-test2, aarch64, Python3.14.8 and exact known run/dev27/ino36966953. There is no kill/signal/live-owner cleanup. Original295 existing named gate functions/classes have only _parser changed; all294 others including d856 retirement, Scope, Fence and CLEAN are byte-held. One new dispatcher and one additive host-registry row do not widen legacy d856 or other router commands; the old registry test adds only that expected name."
+    },
+    {
+      "area": "Original external archive/source/payload binding",
+      "result": "CLOSED0",
+      "references": [
+        "scripts/linux_cli_incident_retire.py:340",
+        "scripts/linux_cli_incident_retire.py:514",
+        "scripts/linux_cli_incident_retire.py:660"
+      ],
+      "detail": "Actual archived failure ZIP SHAe4bf5954 was independently verified. Its original courier binding raw SHA bff815900604e1080339e076ee323160f849edfc1f2e4b01f03bb97b0945e151 and pack/payload/manifest digests match every closed native constant. Archived creation equals the exact fixed nonce/dev27/ino36966953. Native loading uses held Root/no-follow original gate80573/420467 bytes and CLI8bcc/34496 bytes; those pins match actual81dd Git objects. It separately rereads/hashes all original archive/binding/source/payload files and checks exact source/payload row contents. Current e0c helper794a remains held and is intentionally not substituted for the incident's archived8bcc."
+    },
+    {
+      "area": "Native ancestor, lock and complete known layout custody",
+      "result": "CLOSED0",
+      "references": [
+        "scripts/linux_cli_incident_retire.py:319",
+        "scripts/linux_cli_incident_retire.py:369",
+        "scripts/linux_cli_incident_retire.py:533",
+        "scripts/linux_cli_incident_retire.py:664"
+      ],
+      "detail": "Root ancestry uses held no-follow directory FDs and repeated named/held mode/UID/GID/dev/ino checks through unchanged Scope. The existing /data UID1000 -> Root test-runs -> .runner.lock edges and nine-field file identity are checked; opening the lock is nontruncating/noncreating, LOCK_EX|LOCK_NB remains held throughout and the old record is read only. Its bytes/identity must equal the original owner record. The namespace is reconciled against fixed metadata names plus exact pinned source/payload records: complete set equality, Root UID/GID/same device, no links, exact private directories, single-link files, modes/sizes/content hashes, stable capture and original root birth. A foreign captured entry cannot become deletion authority just because it is Root-owned. No production/global-prefix cleanup/reuse is permitted; required prefixes must actually be absent."
+    },
+    {
+      "area": "Actual owner death, current namespaces and temporary absence",
+      "result": "CLOSED0",
+      "references": [
+        "scripts/linux_cli_incident_retire.py:403",
+        "scripts/linux_cli_incident_retire.py:449",
+        "scripts/linux_cli_incident_retire.py:491"
+      ],
+      "detail": "Actual canonical Root0444/single-link bootstrap-owner and owner records must match run/birth/PID/start/group/session; the initial PID=PGID=session is not the current probe. Fresh boot and native namespaces must match the original bootstrap. pidfd absence or terminal readiness is followed by a bounded active /proc group/session scan; any live/unknown group member refuses and no process is signalled. The original CLI prove_removed rereads both original intent/created journals with native FD/name custody and requires actual named /run temporary absence now. Intended fixture finally-cleanup and historical metadata are never substituted for current absence."
+    },
+    {
+      "area": "Root ACK binds a fresh native state and current recovery program",
+      "result": "CLOSED0",
+      "references": [
+        "scripts/linux_cli_incident_retire.py:138",
+        "scripts/linux_cli_incident_retire.py:164",
+        "scripts/linux_cli_incident_retire.py:699",
+        "scripts/linux_cli_incident_retire.py:902"
+      ],
+      "detail": "The external ACK has exactly eight canonical sorted compact ASCII fields and binds fixed run/test2/dev/ino, SHA of the complete actual census bytes, current native program SHA and current reviewed recovery HEAD. Wrong/missing/extra/duplicate/noncanonical fields or hashes refuse before remote work. The tool does not write ACK. Retire independently captures the current full native state, compares its encoded hash to the ACKed census, then captures again before any effect. Native field verification supplies authority; the shallow host census parser itself is not advertised as native authentication. Host read UTC metadata is kept outside stable identity, with no fabricated TTL or clock allowance."
+    },
+    {
+      "area": "Write/fsync before marker, unchanged CLEAN and retained uncertainty",
+      "result": "CLOSED0",
+      "references": [
+        "scripts/linux_cli_incident_retire.py:715",
+        "scripts/linux_cli_incident_retire.py:732",
+        "scripts/linux_cli_incident_retire.py:751",
+        "scripts/linux_cli_incident_retire.py:760",
+        "scripts/linux_cli_incident_retire.py:821"
+      ],
+      "detail": "While the original flock remains held, the program exclusively writes the original namespace-census schema omitting only the verified marker row, completes finite writes, fsyncs file and directory, then uses unchanged conditional marker removal with exact native FD/name identity and canonical raw bytes. Unchanged CLEAN receives exact run/dev/ino/census SHA in its own session, original native2s budget and host5s timeout, with inherited lock FD. CLEAN itself rechecks birth/retired owner/census/namespace before bottom-up conditional deletion. Terminal success additionally requires original removal output, actual namespace absence and unchanged lock content/identity/edges; cleanup uncertainty/nonzero/output mismatch/FD retirement failure is not success. Progress reports partial effects without claiming case/phase acceptance. All known FDs are attempted once; no uncertain numeric FD close is retried."
+    },
+    {
+      "area": "Prepared direct controls and execution prerequisites",
+      "result": "Source inspected; runtime UNRUN",
+      "references": [
+        "tests/unit/scaffold/test_linux_cli_incident_retire.py"
+      ],
+      "detail": "The47 prepared cases cover exact ACK/current binding, other incident/target/type/shape/duplicate/noncanonical bytes, census required state, closed command arguments, invalid phase/ACK combination before contact, wrong endpoints before even read-only target probing, and unchanged d856 refusal/no --target override. Their nested records and transport seams are explicitly DATA; they do not prove actual Root, current inode, namespace, death, absence, race-free cleanup, performance or native acceptance. Static source inspection covers the native effect path beyond those parser cases, while actual official changed-input Linux B/required A and current native census still remain required."
+    }
+  ],
+  "acceptance_limits": {
+    "static_only": "Actual four-file Ruff/format/strict Mypy reported GREEN; reviewer did not rerun.",
+    "official_changed_input_Linux_B_and_required_A": "OPEN; P7 execution owner",
+    "current_router_credentials_boot_namespaces_marker_owner_death_temp_layout": "UNKNOWN",
+    "read_only_native_census": "NOT PERFORMED",
+    "Root_ACK": "NOT AUTHORED; Root may inspect actual fresh census only after reviewed exact source and official Linux gates are GREEN",
+    "privileged_retire_or_cleanup": "NOT PERFORMED; execute only through the new official closed entry after that actual Root ACK, same qualified source/program and independent fresh recheck",
+    "old_test2_namespace_frozen_and_reservation": "MUST_PRESERVE until actual terminal governed retirement and FD-retirement evidence; unknown/partial state is not release",
+    "original_native55_status": "INFRA/UNQUALIFIED unchanged; disposition is not native55 or phase acceptance",
+    "phase_default_activation_release_deploy_acceptance": false,
+    "mapping": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "capacity": 3,
+    "one_per_dedicated_target": true,
+    "real_deadlines_and_router_load_required": true
+  },
+  "operations": {
+    "source_edits": false,
+    "test_edits": false,
+    "product_imports_or_tests": false,
+    "Docker_or_native": false,
+    "SSH": false,
+    "census": false,
+    "Root_ACK_authored": false,
+    "cleanup": false,
+    "artifact_only": true,
+    "sync": "New current start attempt24176 terminal exit1 shared LOCK_HELD; preserved. Earlier94090 was no longer available and no terminal result was invented. Finish result reported separately."
+  }
+}

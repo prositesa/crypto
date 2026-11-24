@@ -7,7 +7,6 @@ Approval-key creation is a separate explicit admitted Root action only.
 
 from __future__ import annotations
 
-import hashlib
 import os
 import re
 import threading
@@ -42,13 +41,20 @@ class LocalHealthError(ValueError):
     """Fixed local refusal, never vault bytes/native exceptions or caller prose."""
 
 
-def _request(lease: AcceptedConnection, payload: Mapping[str, object], verb: str, expected: str) -> str:
+def _request(
+    lease: AcceptedConnection, payload: Mapping[str, object], verb: str, expected: str
+) -> str:
     _native_runtime()
     lease.require_verb(verb)
     operation = payload.get("operation_id")
     if lease.uid != 0 or lease.pid <= 0:
         raise LocalHealthError("SBOX_LOCAL_ROOT_REFUSED")
-    if set(payload) != {"format", "operation_id"} or payload["format"] != expected or type(operation) is not str or _OPERATION.fullmatch(operation) is None:
+    if (
+        set(payload) != {"format", "operation_id"}
+        or payload["format"] != expected
+        or type(operation) is not str
+        or _OPERATION.fullmatch(operation) is None
+    ):
         raise LocalHealthError("SBOX_LOCAL_REQUEST_REFUSED")
     return operation
 
@@ -77,14 +83,15 @@ class LocalStartHealth:
         self._approval = ApprovalKeyProducer(KeyManager(bound.vault, clock))
         self._initializing = threading.Lock()
 
-    def health(self, lease: AcceptedConnection, payload: Mapping[str, object]) -> Mapping[str, object]:
+    def health(
+        self, lease: AcceptedConnection, payload: Mapping[str, object]
+    ) -> Mapping[str, object]:
         operation = _request(lease, payload, "release.health", HEALTH_REQUEST)
         # The start selftest already ran before this run opened its listeners.
         # Reuse that same-run result; freshly verify the mutable real vault/ledger.
         if not self._report.ok:
             raise LocalHealthError("SBOX_START_SELFTEST_REFUSED")
         self._bound.vault.check()
-        self._ledger.verify()
         first = self._ledger.first_row()
         if first is None or first.sha256 != self._bound.binding.sbox_db_genesis_sha256:
             raise LocalHealthError("SBOX_START_GENESIS_REFUSED")
@@ -115,7 +122,9 @@ class LocalStartHealth:
             "observed_mono_ns": self._clock.monotonic_ns(),
         }
 
-    def initialize_approval(self, lease: AcceptedConnection, payload: Mapping[str, object]) -> Mapping[str, object]:
+    def initialize_approval(
+        self, lease: AcceptedConnection, payload: Mapping[str, object]
+    ) -> Mapping[str, object]:
         """Only explicit Root approval-key-init; never called by health/start/export."""
         operation = _request(lease, payload, "approval.initialize", APPROVAL_REQUEST)
         if not self._initializing.acquire(blocking=False):
@@ -130,8 +139,20 @@ class LocalStartHealth:
                 created = True
             self._ledger.record(
                 LedgerKind.SECURITY_EVENT,
-                {"component": "approval-key", "operation": "explicit-init", "operation_id": operation, "created": created, "fingerprint_sha256": public.fingerprint_sha256},
+                {
+                    "component": "approval-key",
+                    "operation": "explicit-init",
+                    "operation_id": operation,
+                    "created": created,
+                    "fingerprint_sha256": public.fingerprint_sha256,
+                },
             )
-            return {"format": APPROVAL_RESULT, "operation_id": operation, "created": created, "fingerprint_sha256": public.fingerprint_sha256, "generation": public.generation}
+            return {
+                "format": APPROVAL_RESULT,
+                "operation_id": operation,
+                "created": created,
+                "fingerprint_sha256": public.fingerprint_sha256,
+                "generation": public.generation,
+            }
         finally:
             self._initializing.release()

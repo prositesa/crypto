@@ -1,0 +1,254 @@
+{
+  "format": "p7.activation-build-web-static.v1",
+  "checks": [
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "scripts/deploy/build_sbox_bootstrap.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "scripts/deploy/build_image_context.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "tests/unit/deploy/test_safebox_bootstrap_context.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "tests/unit/deploy/test_image_context.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "scripts/container_checks.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "tests/unit/deploy/test_container_checks.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "tests/unit/deploy/test_image_registry_metadata.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "deploy/router/safebox_web.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "AST-logical-Ruff",
+      "path": "tests/unit/deploy/test_safebox_web.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "strict-mypy-exact-base-applied-cache-projection",
+      "base_archive_sha256": "776ff096c7d23738836f4989e6e0568864098d6bbf406a050ee14adf6e0f1797",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\activation-build-web-source\\combined-mypy-cache",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "scripts/deploy/build_image_context.py",
+        "tests/unit/deploy/test_safebox_bootstrap_context.py",
+        "tests/unit/deploy/test_image_context.py",
+        "tests/unit/deploy/test_entrypoint_static.py",
+        "scripts/container_checks.py",
+        "tests/unit/deploy/test_container_checks.py",
+        "tests/unit/deploy/test_image_registry_metadata.py",
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py",
+        "deploy/router/safebox_web.py",
+        "tests/unit/deploy/test_safebox_web.py",
+        "scripts/linux_gate.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 13 source files\r\n",
+      "stderr": ""
+    },
+    {
+      "kind": "gate-adapter-logical-Ruff",
+      "path": "scripts/linux_gate.py",
+      "exit": 0
+    },
+    {
+      "kind": "exact-base-isolated-index-apply-check",
+      "packet": "fourteen-path-main-packet",
+      "exit": 0
+    },
+    {
+      "kind": "exact-base-isolated-index-apply-check",
+      "packet": "separate-original-gate-import-adapter",
+      "exit": 0
+    },
+    {
+      "kind": "final-artifact-byte-binding",
+      "all_fourteen_candidate_and_checked_projection_hashes_match": true,
+      "checked_gate_adapter_hash_matches": true,
+      "runtime_reexecution": false
+    }
+  ],
+  "patch_sha256": "b5b4ae10c17aecb339d4e4177c8f0b62993f81f26f790c52edc59e4218e0945a",
+  "gate_adapter_sha256": "a32ad111d5a702796549203ee6daa6fec20cfc9deb1011c945d0b340e6af4b2c",
+  "source_projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\activation-build-web-source\\static-source-4177-setup-final",
+  "source_rows": [
+    {
+      "path": "scripts/deploy/build_sbox_bootstrap.py",
+      "new_file": false,
+      "base_blob": "aa92ac14af91000e36b1213a2322285eb85cb5ca",
+      "target_blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+      "base_sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+      "target_sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "new_file": false,
+      "base_blob": "51f060cce7e8e19dee7a422e12d853ac7a3719cc",
+      "target_blob": "c4268634259575c5a181429eb5f79e9feb9399cf",
+      "base_sha256": "23f77ab6026b1a63f31762d63d04b73b1e5d89e4c991396ee6628a0b0e4275d5",
+      "target_sha256": "2bb46b1ad375704bdab84f8cebbd402ebee2d53dee8afbd694e915fde937850f"
+    },
+    {
+      "path": "deploy/router/Dockerfile",
+      "new_file": false,
+      "base_blob": "21bd38c3c095df7fd2faa9ef410bd7d8bcf34669",
+      "target_blob": "5265aacc62c41acdc875dcd295db7a8eb19807e0",
+      "base_sha256": "467e5c4a965eb3f1c120bbfcfe0800301943594a842809b271144c21278e5496",
+      "target_sha256": "1972dbdd4eae7e23be4ca03dc5abce4c583dd03a416f087dd4bf7b1bd9574a5f"
+    },
+    {
+      "path": "deploy/router/.dockerignore",
+      "new_file": false,
+      "base_blob": "0f353b466d584b26ab913b8d23291d39d2a86f19",
+      "target_blob": "420296f05fefdd850669af4cab5bb2d5643db404",
+      "base_sha256": "224625446a77ab10405c99b5adf45d13702dd0f9d3cdf327b6f7694175b963ba",
+      "target_sha256": "fe65a87b1f6507d9babed03405fd1f8b5f113d3c8cf6d450f5e68f43f9ebb994"
+    },
+    {
+      "path": "tests/unit/deploy/test_safebox_bootstrap_context.py",
+      "new_file": false,
+      "base_blob": "f0a2f2dbc7ffe2170464afd9a47cd9d1018ad81c",
+      "target_blob": "7c4c65cd58fe3ab3bbaee961b586d1a76df45520",
+      "base_sha256": "280a15cc58d21ec70dbd164f9a9a5733f00b774d5eb8f3b3309910e9d72b6623",
+      "target_sha256": "9abcb002d9df570e3a3849e937518f61a176dccc402b98dfe2951999c1d45586"
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "new_file": false,
+      "base_blob": "68377815ac03d6850df0eb66e59eb940811a6c2a",
+      "target_blob": "931bda4e9192198666ae35e413f96f72d457c950",
+      "base_sha256": "7fc4ddb097ff2d03e7e5e18378745af781008e8f3e829081480e0d39091f6fe8",
+      "target_sha256": "8bca9ef10aeaf527adbb2b3ee3fab12b71ce244833fb36a241d6adc74bc0fb53"
+    },
+    {
+      "path": "tests/unit/deploy/test_entrypoint_static.py",
+      "new_file": false,
+      "base_blob": "42317d4a8fcdba9d43dd717b9ca6766915bea038",
+      "target_blob": "56a328af7b8b429dece1c755270a8af880622ea6",
+      "base_sha256": "1030067a67fe7f1fd4860600dc7341c2ce3f693e4e980be586537272b30f791c",
+      "target_sha256": "530625f1da364a7ef190bd0d0b0479470b99e9ddf65d3da527d8069151fcaa55"
+    },
+    {
+      "path": "scripts/container_checks.py",
+      "new_file": false,
+      "base_blob": "ca7aafe87a50c91d43f6a18ae5b56938d9e49c54",
+      "target_blob": "b3f67bc4867b88ecc675588caf80950783e01180",
+      "base_sha256": "3999bdecefc6da56f2d6ff90b69f54677975201388e14fc2a19d895f001ccbf0",
+      "target_sha256": "a9272d67227b8ab91fa20a17f143fedbf4c24e12bc47fc0ce464bf26e67279dc"
+    },
+    {
+      "path": "tests/unit/deploy/test_container_checks.py",
+      "new_file": false,
+      "base_blob": "005e99c0897cd99bc212155e832680d84fe3f3c5",
+      "target_blob": "45aa915e0801c8e83d2fc347b0f2844b9a155f68",
+      "base_sha256": "bfa75475fb9e6a1239132cadd746faa4d2e5b46615261864a44ed071158267b4",
+      "target_sha256": "4d4d64d22981345d6ef29f6de5eddc3b8ffd7eab7cea3ae549743f9c77033921"
+    },
+    {
+      "path": "tests/unit/deploy/test_image_registry_metadata.py",
+      "new_file": false,
+      "base_blob": "03560c1fb68ef0118d8261675e62db4937139829",
+      "target_blob": "286be0e7de91a852424128f2687fae5fb1e8d262",
+      "base_sha256": "9433d0f9ac4515a199c0a555b9655be028bd6207db206bd4d141a7f3e5f75666",
+      "target_sha256": "cff9ad46dcd643140154bedc1f63e320aca9ac054590e0aed3a86d0eef249271"
+    },
+    {
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "new_file": false,
+      "base_blob": "eb9ae5638131c563b5f118051b38637d010f5f85",
+      "target_blob": "6780d7009d7054d8b5cf62267e1c80c597324420",
+      "base_sha256": "afc331ca9c2160cbfcabff339b57cbaa832472149524471bf03ff837b9ea1283",
+      "target_sha256": "f4196efd963cb3743a4028af14503f632b6a28e86ea8cc2a637b80f8e230e5cc"
+    },
+    {
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "new_file": false,
+      "base_blob": "b6a65f5f1c7abc65ad3684854bd39a229384863e",
+      "target_blob": "3c8d26cedc7aa01e6b6e3a622746e91b34e5a5a2",
+      "base_sha256": "0d9efc426a68cde68745c8559c7d8d2b5cc5bcae4cfd1cbf68938972a3e4560b",
+      "target_sha256": "46aa4d72386a51da8519fb903243c505ab6766778a3bde33f37b79630192b272"
+    },
+    {
+      "path": "deploy/router/safebox_web.py",
+      "new_file": true,
+      "base_blob": "0000000000000000000000000000000000000000",
+      "target_blob": "43c08cb15c6ebafbc6323e1743e186f736e15f1a",
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target_sha256": "db991f48395561f3938e65d42fbd442af58e9278ecbfcd5fd2aa2ad3c7f4de14"
+    },
+    {
+      "path": "tests/unit/deploy/test_safebox_web.py",
+      "new_file": true,
+      "base_blob": "0000000000000000000000000000000000000000",
+      "target_blob": "4deb9293bb5ab8f60bd3d854190092fea8884268",
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target_sha256": "544bd5c3539ff1a90b73586bcfcf05780869a522bacf945cc3b13aa2fcb0e7bd"
+    }
+  ]
+}

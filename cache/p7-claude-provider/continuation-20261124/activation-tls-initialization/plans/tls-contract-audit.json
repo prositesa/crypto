@@ -1,0 +1,402 @@
+{
+  "format": "p7.activation-tls-initialization.contract-audit.v1",
+  "prepared_at_utc": "2026-11-24T11:09:54.435167+00:00",
+  "status": "CACHE_READ_ONLY_SOURCE_AUDIT_RUNTIME_UNRUN",
+  "base_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "web_packet_patch_sha256": "b5b4ae10c17aecb339d4e4177c8f0b62993f81f26f790c52edc59e4218e0945a",
+  "web_packet_note": "b5b4ae10 is the patch SHA prefix, not a Git revision. The authoritative final helper is static-source-4177-setup-final with db991f...; the earlier candidate-final helper differs and is not the packet identity.",
+  "sources": [
+    {
+      "path": "src/trader_safebox/approve/web.py",
+      "git_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+      "sha256": "fa628060034e2e08fe218d7a11223680841cbc8f8ef431cfc15d59603ea41b57"
+    },
+    {
+      "path": "src/trader_safebox/gate/portal.py",
+      "git_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+      "sha256": "a16112056f6442991b7bf683a74411e3b74d62bd6f1ed224c0e52d432a051edf"
+    },
+    {
+      "path": "src/trader_safebox/vault/init_owner.py",
+      "git_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+      "sha256": "b85ae0db6662090384706b3260f6b7094a312c67e732c56adea888874aa0e0e0"
+    },
+    {
+      "path": "src/trader_safebox/approve/keys.py",
+      "git_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+      "sha256": "c825ac907a9d1d259169dddbbee285e06f3d7b85130e995ec50341fd6777a0e4"
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "git_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+      "sha256": "9912924d7104abcf5b865ad8d665d1ac080e425055a610117b6e44b272e3ee5b"
+    },
+    {
+      "path": "src/trader_safebox/data/peers.toml",
+      "git_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+      "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2"
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "0543425e41e3c2da8f4c227ea850f2fffec762aa4a02fbbf643d428f9a891c3c"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "9cb4eddf6ec34f08a154b584663ab52f2c5c0ce9e5e9d56f77183e2247e2a265"
+    },
+    {
+      "path": ".cache/p7-claude-provider/continuation-20261124/activation-build-web-source/static-source-4177-setup-final/deploy/router/safebox_web.py",
+      "sha256": "db991f48395561f3938e65d42fbd442af58e9278ecbfcd5fd2aa2ad3c7f4de14"
+    },
+    {
+      "path": ".cache/p7-claude-provider/continuation-20261124/activation-build-web-source/ACTIVATION_BUILD_WEB.full-index.patch",
+      "sha256": "b5b4ae10c17aecb339d4e4177c8f0b62993f81f26f790c52edc59e4218e0945a"
+    }
+  ],
+  "mtls": {
+    "required_for_sbweb": false,
+    "prepare_client_csr_enrollment": false,
+    "evidence": [
+      {
+        "statement": "sbweb server_context loads server chain, minimum TLS1.2, http/1.1 ALPN; it does not request a client certificate or load client trust.",
+        "path": "src/trader_safebox/approve/web.py",
+        "lines": [
+          1480,
+          1486
+        ],
+        "kind": "SOURCE_CONTRACT"
+      },
+      {
+        "statement": "Human authentication is paired device cookie checked by sbox plus source, Host, Origin, CSRF, JSON POST checks; first pairing is approved by the user at the router shell.",
+        "path": ".cache/si-design/PLAN.md",
+        "lines": [
+          823,
+          846
+        ],
+        "kind": "SOURCE_CONTRACT"
+      },
+      {
+        "statement": "PA-3 TLS with pinned client keys is a separate cross-container socket fallback; PA-1 is selected by actual P0 E24, not an sbweb browser mTLS requirement.",
+        "path": ".cache/si-design/PLAN.md",
+        "lines": [
+          118,
+          118,
+          479,
+          490
+        ],
+        "kind": "SOURCE_CONTRACT"
+      }
+    ]
+  },
+  "certificate_profiles": {
+    "root_ca": {
+      "generation": "New inside SafeBox at SI9; do not move the old CA from trader-vps",
+      "validity": "20 years",
+      "critical_name_constraints": true,
+      "permitted_ip_networks": [
+        "172.31.0.0/16",
+        "10.77.0.0/24"
+      ],
+      "dns_names": [],
+      "policy_sources": [
+        {
+          "statement": "New CA profile and one-time device trust installation",
+          "path": ".cache/si-design/PLAN.md",
+          "lines": [
+            818,
+            818
+          ],
+          "kind": "SOURCE_CONTRACT"
+        },
+        {
+          "statement": "Q25 default remains IP address plus anti-phishing phrase",
+          "path": "docs/spec/readme-answers.md",
+          "lines": [
+            1569,
+            1577
+          ],
+          "kind": "SOURCE_CONTRACT"
+        }
+      ],
+      "not_prescribed_by_plan": [
+        "CA common-name literal",
+        "CA exact key curve beyond existing PortalCa EC type",
+        "20-year leap-day conversion",
+        "CA publication transaction filesystem format"
+      ]
+    },
+    "sbweb_leaf": {
+      "san_ip_addresses": [
+        "172.31.2.2"
+      ],
+      "san_dns_names": [],
+      "key": "EC P-256 (same fixed leaf profile)",
+      "basic_constraints": {
+        "ca": false,
+        "critical": true
+      },
+      "key_usage": {
+        "digital_signature": true,
+        "all_other_flags": false,
+        "critical": true
+      },
+      "extended_key_usage": [
+        "serverAuth"
+      ],
+      "not_before_offset_seconds": -300,
+      "validity_seconds_from_not_before": 31536000,
+      "renew_when_days_left": 30,
+      "urgent_if_not_renewed_days_before_not_after": 21,
+      "profile_sources": [
+        {
+          "statement": "sbweb SAN exactly IP172.31.2.2 with same fixed profile,365d and renewal/alarm",
+          "path": ".cache/si-design/PLAN.md",
+          "lines": [
+            818,
+            818
+          ],
+          "kind": "SOURCE_CONTRACT"
+        },
+        {
+          "statement": "Fixed portal profile inherited by same-profile sbweb: P256, critical CAfalse/KU, serverAuth, backdate5m,365d",
+          "path": ".cache/si-design/PLAN.md",
+          "lines": [
+            512,
+            512
+          ],
+          "kind": "SOURCE_CONTRACT"
+        }
+      ],
+      "not_prescribed_by_plan": [
+        "sbweb common-name literal (SAN is fixed; CN choice must not add name authority)"
+      ]
+    },
+    "portal_leaf": {
+      "scope": "Existing separate public-CSR server-leaf API, not browser-client enrollment",
+      "cn": "trader-portal",
+      "san_ip_addresses": [
+        "172.31.0.2"
+      ],
+      "caller": "root via original peers matrix",
+      "csr_signature_required": true,
+      "csr_key": "EC P-256 only",
+      "csr_subject_extensions": "ignored",
+      "maximum_csr_bytes": 4096,
+      "maximum_issuance": "1 per24h",
+      "output": "public leafPEM + DER SHA256 only",
+      "source": {
+        "statement": "Existing exact profile and issuance/rate/ledger/alarm",
+        "path": "src/trader_safebox/gate/portal.py",
+        "lines": [
+          33,
+          127,
+          133,
+          188
+        ],
+        "kind": "SOURCE_CONTRACT"
+      }
+    }
+  },
+  "producer_gap": [
+    {
+      "statement": "approve/tls.py and CertAuthority are planned SI4 interfaces, but approve/tls.py is absent from exact4177 Git tree.",
+      "path": ".cache/si-design/PLAN.md",
+      "lines": [
+        1854,
+        1877
+      ],
+      "kind": "PLAN_VS_SOURCE_GAP"
+    },
+    {
+      "statement": "production_seams/default_seams leave portal_ca unset, and tls.portal_leaf registers only if ca is supplied. This is not a production privateCA producer.",
+      "path": "src/trader_safebox/sbx.py",
+      "lines": [
+        229,
+        229,
+        277,
+        295,
+        386,
+        387
+      ],
+      "kind": "SOURCE_CONTRACT"
+    },
+    {
+      "statement": "Existing PortalCa holds a raw native EC private-key object. It is a legacy seam, not a safe opaque vault ABI; do not expose/reuse this object outside vault in the new production initializer.",
+      "path": "src/trader_safebox/gate/portal.py",
+      "lines": [
+        48,
+        53
+      ],
+      "kind": "SOURCE_CONTRACT"
+    },
+    {
+      "statement": "SI4 explicitly forbids a plaintext secret outside vault and tests no private-key object outside vault.",
+      "path": ".cache/si-design/PLAN.md",
+      "lines": [
+        1866,
+        1877
+      ],
+      "kind": "SOURCE_CONTRACT"
+    }
+  ],
+  "fixed_tls_custody": {
+    "paths": {
+      "cert": "/data/sb/trust/sbweb-tls/cert.pem",
+      "key": "/data/sb/trust/sbweb-tls/key.pem",
+      "ca": "/data/sb/trust/sbweb-tls/ca.pem"
+    },
+    "held_contract": [
+      {
+        "statement": "Every ancestry component opened/retained via O_DIRECTORY|O_NOFOLLOW; owner0/1010; no group/other write; identity rechecked while held.",
+        "path": ".cache/p7-claude-provider/continuation-20261124/activation-build-web-source/static-source-4177-setup-final/deploy/router/safebox_web.py",
+        "lines": [
+          143,
+          194
+        ],
+        "kind": "SOURCE_CONTRACT"
+      },
+      {
+        "statement": "Final single-link regular file owner0/1010,0<size<=65536,O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC; key rejects any group/other mode bits; public cert/CA reject group/other write; nine stable identity fields exclude atime.",
+        "path": ".cache/p7-claude-provider/continuation-20261124/activation-build-web-source/static-source-4177-setup-final/deploy/router/safebox_web.py",
+        "lines": [
+          113,
+          125,
+          165,
+          176
+        ],
+        "kind": "SOURCE_CONTRACT"
+      },
+      {
+        "statement": "Root child consumes key through /proc/self/fd held descriptor into server_context, checks identity, closes cert/key descriptors, then drops to1012.",
+        "path": ".cache/p7-claude-provider/continuation-20261124/activation-build-web-source/static-source-4177-setup-final/deploy/router/safebox_web.py",
+        "lines": [
+          704,
+          729
+        ],
+        "kind": "SOURCE_CONTRACT"
+      }
+    ],
+    "compatibility_note": "The existing consumer does not require a 1012-readable private-key path: Root loads the SSLContext before credential drop. Preserve opaque vault CAkey and this protected heldFD server-key custody; no private key in JSON/environment/log/source.",
+    "normal_start": [
+      {
+        "statement": "validate_setup explicitly creates no file/key/listener/lease and checks actualRoot/Linux/fixedTlsFiles,address,privileged844policy and actual memoryBIO handshake beforeSTATE/slot tries/build.",
+        "path": ".cache/p7-claude-provider/continuation-20261124/activation-build-web-source/static-source-4177-setup-final/deploy/router/safebox_web.py",
+        "lines": [
+          301,
+          332
+        ],
+        "kind": "SOURCE_CONTRACT"
+      }
+    ]
+  },
+  "initialization_and_recovery": {
+    "existing_original_init": [
+      {
+        "statement": "sbox never creates vault/db/pins/STATE on start; first/only explicit init. Missing/foreign/binding mismatch staysSTUCK.",
+        "path": ".cache/si-design/PLAN.md",
+        "lines": [
+          369,
+          374
+        ],
+        "kind": "SOURCE_CONTRACT"
+      },
+      {
+        "statement": "InitOwner admitted nativeRoot lease, native1010, exact three retainedRoot0400 descriptors; requestJSON only correlates.",
+        "path": "src/trader_safebox/vault/init_owner.py",
+        "lines": [
+          1,
+          23,
+          416,
+          436
+        ],
+        "kind": "SOURCE_CONTRACT"
+      },
+      {
+        "statement": "Existing imported authenticatedvault required; binding read beforeDB; only same intent/genesis may resume; no reinitialization/overwrite.",
+        "path": "src/trader_safebox/vault/init_owner.py",
+        "lines": [
+          277,
+          316
+        ],
+        "kind": "SOURCE_CONTRACT"
+      }
+    ],
+    "TLS_recovery_status": "No production TLS initializer or TLS-specific transaction/recovery format exists at4177. Missing/existing/partial states cannot be claimed already implemented. Parent must implement explicit one-time setup and same-state crash recovery without broadening normal-start behavior.",
+    "bounded_implementation_requirements_derived_from_existing_contract": [
+      "Initial setup is an explicit original admitted nativeRoot operation, not automatic startup.",
+      "Use distinct fixed TLS identity, never the approval signing key.",
+      "Generate CA key inside1010 vault; return only publicCA/leaf metadata and protected server-keyFD according to typedABI.",
+      "A complete already-existing matching state is read/verified, not rotated/overwritten.",
+      "A partial state is resumed only from authenticated identical intent/state metadata; foreign/changed/unknown remains refused.",
+      "Preserve original existing importedVault authentication,CAS,durable readback/FD retirement/deadlines."
+    ],
+    "not_claimed": "These derived requirements are a source proposal basis, not Linux/native proof or a new accepted trust/recovery format."
+  },
+  "user_only_inputs_and_actions": [
+    {
+      "action": "Install the public new CA root on phone/laptop; remove old root; on iOS enable full trust in Certificate Trust Settings.",
+      "source": {
+        "statement": "One-time trust installation + SI8 phone verification",
+        "path": ".cache/si-design/PLAN.md",
+        "lines": [
+          818,
+          818,
+          3688,
+          3688
+        ],
+        "kind": "SOURCE_CONTRACT"
+      },
+      "secret_input": "none; publicCA only"
+    },
+    {
+      "action": "At originalSI8/SI9 shell pairing, list/approve actualdevice and set anti-phishing phrase locally.",
+      "source": {
+        "statement": "User pairing and phrase acts",
+        "path": ".cache/si-design/PLAN.md",
+        "lines": [
+          824,
+          836
+        ],
+        "kind": "SOURCE_CONTRACT"
+      },
+      "secret_input": "anti-phishing phrase local only, never ask in chat"
+    },
+    {
+      "action": "Any required RouterOS environment/mount/route/address acts stayuser-only, through originalSI9kit; Q25 keeps IP default so no newDNS/clientcertificate act.",
+      "source": {
+        "statement": "OriginalSI9V0-V8",
+        "path": ".cache/si-design/PLAN.md",
+        "lines": [
+          2091,
+          2114
+        ],
+        "kind": "SOURCE_CONTRACT"
+      },
+      "secret_input": "no newTLSprivatekey/userclientprivatekey input"
+    }
+  ],
+  "policy_non_additions": [
+    "No browser mTLS/clientcert enrollment",
+    "No additional DNS name",
+    "No ApprovalKey reuse",
+    "No new trust policy or lifetime",
+    "No normal-start auto-create/rotate/overwrite",
+    "No claim runtime inputs exist",
+    "No source/MANIFEST edits; no productimports/tests/SSH/keys generated"
+  ],
+  "runtime": {
+    "product_imports": false,
+    "tests": false,
+    "SSH": false,
+    "key_generation": false,
+    "provider_calls": false,
+    "routerOS_actions": false,
+    "actual_TLS_files": "UNKNOWN",
+    "actual_device_trust": "UNKNOWN"
+  },
+  "next_action": "Parent consumes exact profile/custody and opaquevault ABI facts to prepare cache code/tests; P6/sourceowner adoption and officialLinux/nativequalification remain external."
+}

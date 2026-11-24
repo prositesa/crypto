@@ -1,0 +1,135 @@
+{
+  "format": "p7.approved-vendor-artifact-contract-audit.v1",
+  "scope": "Metadata, source/Git reads and filename inventory only. No large artifact content opened, hashed, copied, downloaded or executed. No product imports/tests/SSH/jobs.",
+  "source_base": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+  "provider": "claude_cli",
+  "version": "2.1.292",
+  "vendor": {
+    "canonical_raw_path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261108/artifact/claude-linux-arm64",
+    "raw_bytes": 250798072,
+    "raw_sha256": "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0",
+    "manifest_path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261108/artifact/manifest.json",
+    "manifest_bytes": 2093,
+    "manifest_sha256": "64f5abe05a43151810acf8c25169872e41293c96d3ae73d6508733a8b336e2b1",
+    "download_receipt": "continuation-20261108/artifact/download.json",
+    "url": "https://downloads.claude.ai/claude-code-releases/2.1.292/linux-arm64/claude"
+  },
+  "bundle": {
+    "fixed_leaf": "claude-cli-2.1.292-approved.tar.gz",
+    "fixed_canonical_path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/brain-approved-vendor-control/approved-payload/claude-cli-2.1.292-approved.tar.gz",
+    "compressed_bytes": 110318926,
+    "compressed_sha256": "aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568",
+    "uncompressed_tar_bytes": 250808320,
+    "uncompressed_tar_sha256": "ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576",
+    "artifact_member": "artifact/claude_linux_arm64",
+    "logical_tree_format": "trader.cli-tree.v1",
+    "logical_tree_sha256": "d7cf1ba0b64490b1e8a918db40eb8c17f701c858a4ec35fe0b53ba109e71c144",
+    "installed_tree_format": "brain.cli.tree.v1",
+    "expected_installed_tree_sha256": "4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238",
+    "installed_target": "/data/bin/claude_cli/2.1.292",
+    "installed_binary_relative": "bin/claude",
+    "installed_binary_mode": "0555",
+    "installed_bin_directory_mode": "0755",
+    "owner_uid": 0,
+    "owner_gid": 0
+  },
+  "green_reuse": {
+    "two_build_label": "P7-LINUX-TWO-BUILD-20261117",
+    "source": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "equal": true,
+    "physical_after_equal": true,
+    "raw_sha256": "4164631675d1b3bf68fac09dfa0126c066390d26b6a6261867afb9aa36bd996d",
+    "receipt_sha256": "a6329b4d6f379cfdc95556de4c443ddb83aadc10da80c88b6aac1cbd61eec190",
+    "helper_sha256": "6e3ba82e5e8499dccaec33b590499da993aac097e8a849efedc5a2c8d93f07c1",
+    "scope": "Two original Linux offline builds and verifications, no install/execution. Source builders unchanged at4177. Reuse this proof; do not rerun two-build for unchanged inputs.",
+    "qualifying_builder_verifier_A_B": "PRE-lane-p7-A/B source0eb40, retained-checks.json; router same-source1521 pass is DIAGNOSTIC only.",
+    "later_whole_verifier_A_B": "P7-R6-VERIFIER-A/B-20261117 source7a6b86a5e5f38698b76e0cad0933635ffd4ba321, A84/B84; verifier byte-identical to0eb40/4177.",
+    "flags": {
+      "installed": false,
+      "executed": false,
+      "signature_verified": false,
+      "installed_tree_measured": false
+    }
+  },
+  "source_pins": {
+    "scripts/deploy/build_claude_bundle.py": {
+      "source_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+      "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "git_blob": "933947b3a016d2bf76cdee81adfdcd4c85dca449",
+      "byte_identical_to_green_two_build_source": true
+    },
+    "scripts/deploy/verify_claude_bundle.py": {
+      "source_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+      "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "git_blob": "c9a6d4e26a3d8bf0518ca2186ecb7d26fa1eb541",
+      "byte_identical_to_green_two_build_source": true
+    },
+    "deploy/router/brain_cli_install.py": {
+      "source_head": "4177daafeb8bc5ec4c1b5c1b890641a857508b29",
+      "sha256": "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a",
+      "git_blob": "f2f6284f4e7f55e5564af5dce33ec9b2ae050eeb"
+    }
+  },
+  "existing_artifact_location_finding": {
+    "canonical_bundle": "NOT_IDENTIFIED_IN_SEARCH_SCOPE",
+    "scope": "Filename inventory of canonical .cache/p7-claude-provider plus canonical .cache filenames matching claude native archives/bundle1/2; metadata receipt/source reads. This is not universal filesystem absence.",
+    "original_linux_outputs": [
+      "/scratch/p7-two-build/bundle1.tar.gz",
+      "/scratch/p7-two-build/bundle2.tar.gz"
+    ],
+    "producer_source": "continuation-20261117/two_build.py",
+    "canonical_raw_vendor_and_manifest": "Observed names and sizes by directory metadata only; no fresh content validation.",
+    "withdrawn_host_temporaries": "continuation-20261108/host-pytest-temporary contains synthetic/withdrawn .tar.gz files; do not use as approved vendor carrier."
+  },
+  "identity_facts": {
+    "saved_artifact_inode_or_fd_id9": null,
+    "old_linux_builder_snapshot": "Actual builder_source _snapshot reads retained O_NOFOLLOW|O_NONBLOCK regular FD on Linux, checks lstat/opened identity and retained-FD ctime/path identity after read. Old two-build result records input sizes/hashes and unchanged source; does not persist per-artifact inode/FD census.",
+    "reuse_limit": "Saved content/producer proof does not attest current artifact inode/path/native ownership. Current host capture and native payload/intake must freshly validate their actual read, then protected RootPolicy must measure installed tree.",
+    "host_execution_reader": "Existing _role_host_artifact -> Windows frozen-context native handle reader, nlink1/no-reparse/held FD/path identity before and after; invoke only when case executes after canonical placement.",
+    "native_payload_reader": "Existing root-owned single-link0444 file _role_file_bytes with O_NOFOLLOW and held FD/path identity.",
+    "native_intake": "Root original _read_intake: all directory FDs no-follow; deploy1003:1004 directories0750/files0640/nlink1; record first then bounded bundle and exact size/SHA256; stamp includes dev/ino/mode/uid/gid/nlink/size/mtime_ns/ctime_ns."
+  },
+  "production_bounds": {
+    "trader_release_MAX_BUNDLE": 536870912,
+    "release_manifest_MAX_MEMBER": 134217728,
+    "installer_pinned_tar_bytes": 250808320,
+    "installer_compressed_bundle_bound": 252346756,
+    "offline_verifier_tar_bound": 250904568,
+    "offline_verifier_bundle_bound": 252443191,
+    "supervisor_root_child_seconds": 120,
+    "native_case_seconds": 180,
+    "reason_no_production_raise": "Compressed110318926 fits intake512MiB and original pinned installer252346756. CLI IMAGE branch returns directly to original approved installer before program-release MAX_MEMBER128MiB parser; approved250798072 ELF is valid under its own pinned row."
+  },
+  "real_fixture_transport_gaps": [
+    {
+      "source": "linux_gate._ROOT_ROLE_START.rows_ok",
+      "value": 33554432,
+      "gap": "Each payload row capped32MiB; exact new case+leaf+110318926+aa1c hash exception must only apply to payload after role-manifest case and payload agreement, never source rows."
+    },
+    {
+      "source": "linux_si9_root_control._release_payload",
+      "gap": "Closed artifacts set currently release-inputs.json only, each row<=ROLE_MANIFEST_LIMIT. New case must admit only exact approved bundle row alongside recipe."
+    },
+    {
+      "source": "linux_si9_root_control._role_source_data",
+      "value": 33554432,
+      "gap": "Generic source reader cannot read110MiB bundle; use governed payload artifact reader with its exact bound."
+    },
+    {
+      "source": "linux_si9_root_control._ReleasePrefix.file_limit/_walk/admit",
+      "value": 33554432,
+      "gap": "Default census rejects scratch compressedbundle110318926, cli-intake/.../bundle.tar.gz110318926 and /data/bin/.../bin/claude250798072. Existing admit vocabulary is program-release leaves only. New case needs exact per-leaf size+hash admissions, unchanged generic defaults."
+    }
+  ],
+  "unchanged_outer_pack_bound": 134217728,
+  "fixed_placement_plan": {
+    "host": "approved-payload/claude-cli-2.1.292-approved.tar.gz under this new packet, new-file publication only after governed Linux original builder/verifier produces or recovered actual original carrier is proven. This audit performs none of it.",
+    "native_leaf": "payload/claude-cli-2.1.292-approved.tar.gz mode0444 root:root singlelink, bound with exact row in existing payload/binding/role manifest. Public committed source stays in its source archive; vendor bytes never become Git source metadata.",
+    "if_missing": "Fail closed; no synthetic fallback, no caller path/command/env selector.",
+    "source_approval": "Original production _APPROVED row remains byte-identical, actual_approved_vendor=true, approval_data_overridden=false.",
+    "required_fresh_native_effect": "Actual deploy1003 Receiver intake -> original Root child install -> protected installed tree4e07572... -> real reaped child/EOF -> reconstructed Supervisor second install ALREADY. No vendor invocation/signin/canary."
+  },
+  "user_only": "No provider signin/account/LIVE/paid request or RouterOS change needed for this dedicated existing target component install. None authorized by this metadata receipt; complete provider acceptance remains separate."
+}

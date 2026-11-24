@@ -1,0 +1,12 @@
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base fd365212a78d8e6fde8f15c25b1e00330c01940a merge-base fd365212a, HEAD 6772b71ad, 4 changed files (2 .py)
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=6772b71adb
+PREGATE-AFFECTED ["tests/unit/scaffold/test_owned_subprocess.py", "tests/unit/scaffold/test_public_market_reconcile.py", "tests/unit/scaffold/test_public_market_reconcile_loop.py", "tests/unit/scaffold/test_public_market_startup.py"]
+PREGATE-LEG-A ["tests/unit/scaffold/test_owned_subprocess.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 4 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/unit/scaffold/test_owned_subprocess.py tests/unit/scaffold/test_public_market_reconcile.py tests/unit/scaffold/test_public_market_reconcile_loop.py tests/unit/scaffold/test_public_market_startup.py
+  leg A as well, on 1 paths, only because these changed files touch text/file I/O: tests/unit/scaffold/test_owned_subprocess.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/scaffold/test_owned_subprocess.py

@@ -1,0 +1,60 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index a9a01011ca..19d1a01773 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -304,6 +304,13 @@ REPORT_OPTION: Final = "--linux-gate-report"
+ # fingerprint of a whole-tree failure (the process boundaries) covers every finding, not a
+ # truncated "N more items" summary (review finding RV-L1-01).
+ ASSERTION_DETAIL: Final = ("-o", "verbosity_assertions=2")
++# A failed test prints a short traceback: pytest's default long style renders the repr of every
++# frame's call arguments (repr_args > saferepr), and over a native runtime's object graph that
++# rendering alone outlived the 2-minute pytest timeout and left trader-test unreachable until the
++# user restarted it (NATIVE-PATH-77cd0022-B and DIAG-NATIVE-COMMIT3-bdff535d-B, 2026-11-21). The
++# short style keeps the "E" lines the fingerprints are made of; a router caller cannot pass --tb
++# (validate_router_pytest_args), so every leg gets it here.
++SHORT_TRACEBACK: Final = "--tb=short"
+ PYTEST_OK: Final = frozenset({0, 1})  # pytest: all passed / some failed
+ MYPY_OK: Final = frozenset({0, 1})  # mypy: clean / type errors (2 is a crash or a usage error)
+ # Fewer passed tests in a full leg (leg B) than this means the suite did not run through (review
+@@ -828,12 +835,13 @@ def leg_command(
+     report: str, extra: Sequence[str], *, python: str = VENV_PYTHON, scratch: str = SCRATCH
+ ) -> list[str]:
+     """The pytest command of one leg: the recorder plugin, the basetemp on the ext4 volume, every
+-    test even when a module fails to import (collection errors are always RED), and the whole
+-    difference of a failed assertion (the fingerprints)."""
++    test even when a module fails to import (collection errors are always RED), the whole
++    difference of a failed assertion (the fingerprints) and a short traceback (no argument reprs,
++    ``SHORT_TRACEBACK``)."""
+     return [
+         python, "-m", "pytest", "-p", PLUGIN_MODULE, REPORT_OPTION, report,
+         f"--basetemp={scratch}/basetemp", "--continue-on-collection-errors", *ASSERTION_DETAIL,
+-        "-q", *extra,
++        SHORT_TRACEBACK, "-q", *extra,
+     ]  # fmt: skip
+ 
+ 
+@@ -8209,6 +8217,13 @@ def _root_role_module() -> _InstalledRoleControl:
+     return cast("_InstalledRoleControl", module)
+ 
+ 
++def _root_role_boot_id(raw: str) -> str:
++    """Parse native boot DATA with the original ASCII/strip grammar."""
++    if not raw.isascii():
++        raise InfraError("installed-role initial native owner binding refused")
++    return raw.strip()
++
++
+ def _root_role_initial_owner(directory: int, run: str) -> dict[str, Any]:
+     fd = os.open(
+         "bootstrap-owner.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+@@ -8244,7 +8259,9 @@ def _root_role_initial_owner(directory: int, run: str) -> dict[str, Any]:
+         "pgid": os.getpgrp(),
+         "session": os.getsid(0),
+         "start_ticks": process_start(os.getpid()),
+-        "boot_id": Path("/proc/sys/kernel/random/boot_id").read_bytes().decode("ascii").strip(),
++        "boot_id": _root_role_boot_id(
++            Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8")
++        ),
+         "namespaces": _root_role_native_namespaces(),
+     }
+     if (

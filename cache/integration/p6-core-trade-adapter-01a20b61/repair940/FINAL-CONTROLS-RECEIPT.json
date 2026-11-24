@@ -1,0 +1,62 @@
+{
+  "source_head": "f83503cbcf8c34c80fa33a22939d7710dacf1663",
+  "source_base": "9407363d28e64038458d272791fecbd93140ddac",
+  "three_test_paths": [
+    {
+      "path": "tests/unit/service/trade_core_native_controls.py",
+      "before_sha256": "366a6a4fede9f106eca45c9987640df1583134f945c1dcff91c7ce2dcdf26f05",
+      "after_sha256": "9bdd0135d628176c6373a390d9d37d8e90e2cafb59ca1acc9a6b9696fcdd1933"
+    },
+    {
+      "path": "tests/unit/service/test_server.py",
+      "before_sha256": "bdd170b277ef06fd1cda3758a9cc1487adf193510a28ff2d3437488f7181023f",
+      "after_sha256": "33c137f2cc6bc8006849b47a3b9fefcdf370854d6276395f5d42cdd786d59998"
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py",
+      "before_sha256": "777c9455dcc5bfbb91d65b8fa59e8ed97738c4a652887e460bd28f4cf5eba8e3",
+      "after_sha256": "8f6ea778ab3a5b678b8a8de1808f75344e7e185d33c26700386bfc9723488272"
+    }
+  ],
+  "src_tree_before": "b284fa469f0a982bb39427c624fb2e87837b18f6",
+  "src_tree_after": "b284fa469f0a982bb39427c624fb2e87837b18f6",
+  "delta_proof": "DELTA-34DD-F835.json",
+  "first_join_red_archive": "cde841d922c94b16c264f8a0354d7106feda61dde3adb4a05333d702a7ff6ad7",
+  "broad_34dd_red_archive": "cf3aebd1f871e77e1939028e6ec7e32b244b659fbf97b5ef38eca0e893408c22",
+  "broad_34dd_outcomes": {
+    "passed": 160,
+    "failed": 1
+  },
+  "broad_34dd_stays_red": true,
+  "unchanged160_reuse": "all production source and other test controls unchanged; no original RED relabel",
+  "final_diagnostic": {
+    "label": "DIAG-P6-CONTROLS-F835-B",
+    "head": "f83503cbcf8c34c80fa33a22939d7710dacf1663",
+    "outcomes": {
+      "passed": 4
+    },
+    "seconds": 3.9,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CONTROLS-F835-B.zip",
+    "sha256": "dd33fe5376b0845d960511c94266d0753e3ae66be6ca7286adfaf0e96ca2ed03",
+    "entries": 6,
+    "CRC_and_byte_readback": true,
+    "source_unchanged_and_frozen_removed": true
+  },
+  "static": "Ruff/format3 strictMypy4 GREEN at34DD; delta Ruff/format1 strictMypy1 GREEN atF835",
+  "native_adapter183d": "PRESERVED_UNREPinned_NOT_ADOPTABLE; needs exact joined source/test pins and refreshed closure",
+  "runtime_qualification": "DIAGNOSTIC_COMPONENT_ONLY; no full B/A/native/Hub-Portal-default/PAPER/phase/release/deploy acceptance",
+  "jobs_owned": {
+    "docker": 0,
+    "native": 0
+  },
+  "delivery_head": "71b9ded9b874ce3f08fec0e32662c752971e6e9b",
+  "branch": "codex/p6-core-portal-controls-01a20b61",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-core-portal-controls-01a20b61",
+  "docs_successor_tests_src_byteheld_to_tested_f835": true,
+  "delivery_tracked_status_clean_excluding_protected_bootstrap": true,
+  "source_custody": "RETURNED_TO_ROOT; no additional author writes",
+  "finish_normal_sync": {
+    "state": "RUNNING",
+    "exec_session": 78999
+  }
+}

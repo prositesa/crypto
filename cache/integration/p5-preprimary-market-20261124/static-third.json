@@ -1,0 +1,47 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--diff",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "bc5d9acbffee8f3e7e7b7836f4daa8e90155d208116913c8aba8ec8d1679155d",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "concise",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "-"
+    ],
+    "path": "tests/unit/service/test_native_paper_market_refresh.py",
+    "sha256": "bc5d9acbffee8f3e7e7b7836f4daa8e90155d208116913c8aba8ec8d1679155d",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\p5-preprimary-market-third",
+      "tests/unit/service/test_native_paper_market_refresh.py"
+    ],
+    "exit": 0
+  }
+]

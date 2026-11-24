@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence] tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[blocked_native_writer_stops_pulling_and_retires] tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[legacy_stream_is_unchanged] tests/unit/service/test_trade_core_dispatch.py::test_actual_uid1000_listener_refuses_before_any_public_read
+....                                                                     [100%]
+4 passed in 2.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T10:58:57.388401+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 148320, "steps": {"snapshot": {"exit": 0, "seconds": 77.5, "tail": "{\"files\": 2805, \"directories\": 212, \"skipped\": 0}", "files": 2805, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 3.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-CONTROLS-F835-B: pytest-B

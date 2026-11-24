@@ -707,40 +707,48 @@ def _listeners(  # noqa: PLR0913 - every part explicit
     listeners: list[Listener] = []
     root_handler = serve_root(_root_table(seams, consent, web), clock)
     if seams.bound_state is not None:
-        from trader_safebox.attestd.confirmed_slot import RootConfirmedSlotReader
-        from trader_safebox.attestd.export_owner import ExportOwner
-        from trader_safebox.attestd.start_health import LocalStartHealth
-        from trader_safebox.gate.rootsock import serve_root_owned
+        from trader_safebox.attestd.confirmed_slot import RootConfirmedSlotReader  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+        from trader_safebox.attestd.export_owner import ExportOwner  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+        from trader_safebox.attestd.start_health import LocalStartHealth  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+        from trader_safebox.gate.rootsock import serve_root_owned  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
 
         if startup_report is None:
             raise ValueError("actual start selftest result unavailable")
         local = LocalStartHealth(seams.bound_state, ledger, clock, startup_report, listeners)
-        export = ExportOwner.from_bound_state(seams.bound_state, ledger, clock,
-                                             confirmation=RootConfirmedSlotReader())
-        root_handler = serve_root_owned(_root_table(seams, consent, web), clock,
-            native_handlers={"release.health": local.health,
-                             "approval.initialize": local.initialize_approval},
-            descriptor_handlers={"release.export": export.handle})
-    listeners.extend([
-        Listener(
-            GATE_SOCKET,
-            layout.gate_address,
-            handler=sbox,
-            events=ledger,
-            clock=clock,
-            mode=GATE_MODE,
-            peer_auth=PEER_AUTH,
-            pins=pins,
-        ),
-        Listener(
-            ROOT_SOCKET,
-            layout.root_address,
-            handler=root_handler,
-            events=ledger,
-            clock=clock,
-            mode=ROOT_MODE,
-        ),
-    ])
+        export = ExportOwner.from_bound_state(
+            seams.bound_state, ledger, clock, confirmation=RootConfirmedSlotReader()
+        )
+        root_handler = serve_root_owned(
+            _root_table(seams, consent, web),
+            clock,
+            native_handlers={
+                "release.health": local.health,
+                "approval.initialize": local.initialize_approval,
+            },
+            descriptor_handlers={"release.export": export.handle},
+        )
+    listeners.extend(
+        [
+            Listener(
+                GATE_SOCKET,
+                layout.gate_address,
+                handler=sbox,
+                events=ledger,
+                clock=clock,
+                mode=GATE_MODE,
+                peer_auth=PEER_AUTH,
+                pins=pins,
+            ),
+            Listener(
+                ROOT_SOCKET,
+                layout.root_address,
+                handler=root_handler,
+                events=ledger,
+                clock=clock,
+                mode=ROOT_MODE,
+            ),
+        ]
+    )
     listeners.extend(_side_listeners(
         layout, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
         ledger=ledger, clock=clock, pins=pins, web=web,
@@ -748,7 +756,7 @@ def _listeners(  # noqa: PLR0913 - every part explicit
     return listeners
 
 
-def _run(
+def _run(  # noqa: PLR0913 -- Existing owners plus the same run actual start-selftest result.
     layout: Layout,
     *,
     clock: Clock,

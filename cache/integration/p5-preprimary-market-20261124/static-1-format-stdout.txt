@@ -1,0 +1,24 @@
+--- src/trader/sys/service/paper_financial_source.py
++++ src/trader/sys/service/paper_financial_source.py
+@@ -2242,8 +2242,7 @@
+             machine.orders
+             or not machine.dispatches
+             or any(
+-                key.purpose is not DispatchPurpose.SETTING_LEVERAGE
+-                or states.get(key) != "OUTCOME"
++                key.purpose is not DispatchPurpose.SETTING_LEVERAGE or states.get(key) != "OUTCOME"
+                 for key, _body in machine.dispatches
+             )
+         ):
+@@ -2267,9 +2266,7 @@
+         }
+         projection = native_paper_projection(source)
+         contexts = tuple(
+-            (state.scope, context)
+-            for state in projection.cut.states
+-            for context in state.contexts
++            (state.scope, context) for state in projection.cut.states for context in state.contexts
+         )
+         declared = {
+             engine.profile.key for state in projection.cut.states for engine in state.engines
+

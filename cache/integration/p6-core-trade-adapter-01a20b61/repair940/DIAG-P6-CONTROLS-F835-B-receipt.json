@@ -1,0 +1,73 @@
+{
+  "label": "DIAG-P6-CONTROLS-F835-B",
+  "head": "f83503cbcf8c34c80fa33a22939d7710dacf1663",
+  "mode": "DIAGNOSTIC_NOT_QUALIFYING",
+  "selectors": [
+    "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence]",
+    "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[blocked_native_writer_stops_pulling_and_retires]",
+    "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[legacy_stream_is_unchanged]",
+    "tests/unit/service/test_trade_core_dispatch.py::test_actual_uid1000_listener_refuses_before_any_public_read"
+  ],
+  "source_before": {
+    "utc": "2026-11-24T10:58:48Z",
+    "head": "f83503cbcf8c34c80fa33a22939d7710dacf1663",
+    "tree": "fd58057b5a179d477f23b17a0cbb499b337dcf0f",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2804,
+    "tracked_index_sha256": "11964dfb933ad9157f5f33f96d38f59e0459f93719272fa830d24d5659dee0a1"
+  },
+  "frozen_before": {
+    "utc": "2026-11-24T10:58:50Z",
+    "head": "f83503cbcf8c34c80fa33a22939d7710dacf1663",
+    "tree": "fd58057b5a179d477f23b17a0cbb499b337dcf0f",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2804,
+    "tracked_index_sha256": "11964dfb933ad9157f5f33f96d38f59e0459f93719272fa830d24d5659dee0a1"
+  },
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-controls-01a20b61",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CONTROLS-F835-B",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CONTROLS-F835-B",
+    "DIAG-P6-CONTROLS-F835-B",
+    "--leg",
+    "B",
+    "--target",
+    "x86",
+    "--diagnostic",
+    "--",
+    "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[two_feed_loss_counts_and_contiguous_sequence]",
+    "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[blocked_native_writer_stops_pulling_and_retires]",
+    "tests/unit/service/test_trade_core_dispatch.py::test_actual_public_dispatcher_trade_semantics[legacy_stream_is_unchanged]",
+    "tests/unit/service/test_trade_core_dispatch.py::test_actual_uid1000_listener_refuses_before_any_public_read"
+  ],
+  "state": "TERMINAL",
+  "docker_jobs_owned": 0,
+  "native_jobs_owned": 0,
+  "exit": 0,
+  "source_after": {
+    "utc": "2026-11-24T11:00:21Z",
+    "head": "f83503cbcf8c34c80fa33a22939d7710dacf1663",
+    "tree": "fd58057b5a179d477f23b17a0cbb499b337dcf0f",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2804,
+    "tracked_index_sha256": "11964dfb933ad9157f5f33f96d38f59e0459f93719272fa830d24d5659dee0a1"
+  },
+  "frozen_after": {
+    "utc": "2026-11-24T11:00:21Z",
+    "head": "f83503cbcf8c34c80fa33a22939d7710dacf1663",
+    "tree": "fd58057b5a179d477f23b17a0cbb499b337dcf0f",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2804,
+    "tracked_index_sha256": "11964dfb933ad9157f5f33f96d38f59e0459f93719272fa830d24d5659dee0a1"
+  },
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CONTROLS-F835-B.zip",
+  "archive_sha256": "dd33fe5376b0845d960511c94266d0753e3ae66be6ca7286adfaf0e96ca2ed03",
+  "frozen_removed": true
+}

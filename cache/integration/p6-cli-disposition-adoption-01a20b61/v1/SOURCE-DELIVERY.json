@@ -1,0 +1,47 @@
+{
+  "status": "EXACT_DISPOSITION4_SOURCE_ADOPTED_COMMITTED_PUSHED_CLEAN_REVIEW_PENDING",
+  "source_head": "bf5a53f5c4c49368203296eec7c5d4f1e86b4d9d",
+  "parent_claim": "744b1878f1c057a63af9f62985c6c19f9b7d89ef",
+  "base": "e0c10669109c7e1dc6a8dc187b2ff7910f46bac0",
+  "branch": "claude/p6-version",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61",
+  "source4": {
+    "scripts/linux_gate.py": "854626655ce5b20df837f6f60978be718eb6f5bace1d22dfb8b11cffb626844c",
+    "scripts/linux_cli_incident_retire.py": "eab404e238b4a3d0db66ac2b388b177f5f1eec970aff5095914bc76fff5d878e",
+    "tests/unit/scaffold/test_linux_gate_retire.py": "a3321264d98dc2d65a144b9074462942b683b4d09f4e1672d22c241650d3f75e",
+    "tests/unit/scaffold/test_linux_cli_incident_retire.py": "3931531c7e01903b5abcb74450c712243fd7073b0f60d9eab392cb59b0f86d20"
+  },
+  "input_manifest_sha256": "3adb3defef442c6abde2f42dde83833a7618fa8cf51e81865509c0851c091a94",
+  "input_patch_sha256": "d384bb98b549ff0dae6f0d14026c970373f488609539388ab1994a8009b5f265",
+  "actual_source_patch_sha256": "944d933e0745f900a7b90e97e302bdfaad76552058be03c96ed295eb5609f04b",
+  "adoption_proof_sha256": "e006ff7da8f52de76290e935b1bc5a7b52bd90a887f53abe6b63d4acc19c47b0",
+  "static": [
+    {
+      "name": "ruff-check-4",
+      "exit": 0
+    },
+    {
+      "name": "ruff-format-4",
+      "exit": 0
+    },
+    {
+      "name": "mypy-4",
+      "exit": 0
+    }
+  ],
+  "inverse_check": 0,
+  "review": "PENDING SAME integrated reviewer, actual new privileged purpose required",
+  "execution_owner": "P7 only after actual adopted review+official affected Linux; Root actual ACK later after fresh census",
+  "operations": {
+    "runtime_tests": 0,
+    "product_imports": 0,
+    "Docker": 0,
+    "SSH": 0,
+    "census": 0,
+    "Root_ACK_authored": 0,
+    "cleanup": 0,
+    "native": 0
+  },
+  "test2_reservation_released": false,
+  "phase_acceptance": false
+}

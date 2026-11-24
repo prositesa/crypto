@@ -31,6 +31,8 @@ _SV: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 _SHA: Final = re.compile(r"[0-9a-f]{64}")
 _HEAD: Final = re.compile(r"[0-9a-f]{40}")
 _SMALL: Final = 65536
+_MOUNT_PREFIX: Final = 6
+_HELD_FILES: Final = 3
 _STATE_FIELDS: Final = frozenset({"confirmed", "previous", "pending", "tries"})
 _SOURCE_FIELDS: Final = frozenset(
     {"format", "sv", "source_head", "source_sha256", "archive_sha256", "manifest_sha256"}
@@ -38,7 +40,9 @@ _SOURCE_FIELDS: Final = frozenset(
 
 
 def canonical(value: Mapping[str, object]) -> bytes:
-    return (json.dumps(dict(value), sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+    return (
+        json.dumps(dict(value), sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
+    ).encode("ascii")
 
 
 def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
@@ -58,7 +62,12 @@ def decode(raw: bytes) -> dict[str, object]:
     if not 0 < len(raw) <= _SMALL:
         raise ExportOwnerError("EXPORT_SLOT_JSON_REFUSED")
     try:
-        value = json.loads(raw.decode("ascii"), object_pairs_hook=_pairs, parse_float=_number, parse_constant=_number)
+        value = json.loads(
+            raw.decode("ascii"),
+            object_pairs_hook=_pairs,
+            parse_float=_number,
+            parse_constant=_number,
+        )
     except (ValueError, UnicodeError, RecursionError):
         raise ExportOwnerError("EXPORT_SLOT_JSON_REFUSED") from None
     if type(value) is not dict or canonical(value) != raw:
@@ -86,7 +95,10 @@ def source_record(raw: bytes) -> dict[str, object]:
         or _SV.fullmatch(value["sv"]) is None
         or type(value["source_head"]) is not str
         or _HEAD.fullmatch(value["source_head"]) is None
-        or any(type(value[name]) is not str or _SHA.fullmatch(cast("str", value[name])) is None for name in ("source_sha256", "archive_sha256", "manifest_sha256"))
+        or any(
+            type(value[name]) is not str or _SHA.fullmatch(cast("str", value[name])) is None
+            for name in ("source_sha256", "archive_sha256", "manifest_sha256")
+        )
     ):
         raise ExportOwnerError("EXPORT_SLOT_SOURCE_REFUSED")
     return value
@@ -94,12 +106,26 @@ def source_record(raw: bytes) -> dict[str, object]:
 
 def snapshot(info: os.stat_result) -> tuple[int, ...]:
     # Read access time is not a write/custody change.
-    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_uid,
+        info.st_gid,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
 
 
 def _directory(path: Path, modes: frozenset[int]) -> None:
     info = path.lstat()
-    if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or stat.S_IMODE(info.st_mode) not in modes:
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != 0
+        or stat.S_IMODE(info.st_mode) not in modes
+    ):
         raise ExportOwnerError("EXPORT_SLOT_DIRECTORY_REFUSED")
 
 
@@ -107,7 +133,11 @@ def _private_mount() -> None:
     raw = Path("/proc/self/mountinfo").read_bytes()
     if len(raw) > MAX_MANIFEST_BYTES:
         raise ExportOwnerError("EXPORT_SLOT_MOUNT_REFUSED")
-    rows = [fields for fields in (line.split() for line in raw.splitlines()) if len(fields) > 6 and fields[4] == b"/data/sb"]
+    rows = [
+        fields
+        for fields in (line.split() for line in raw.splitlines())
+        if len(fields) > _MOUNT_PREFIX and fields[4] == b"/data/sb"
+    ]
     if len(rows) != 1 or b"rw" not in rows[0][5].split(b","):
         raise ExportOwnerError("EXPORT_SLOT_MOUNT_REFUSED")
     _directory(Path("/data/sb"), frozenset({0o755}))
@@ -135,7 +165,11 @@ def _held(descriptor: int, path: Path, mode: int, maximum: int) -> tuple[bytes, 
             break
         data.extend(piece)
     identity = snapshot(before)
-    if len(data) != before.st_size or snapshot(os.fstat(descriptor)) != identity or snapshot(path.lstat()) != identity:
+    if (
+        len(data) != before.st_size
+        or snapshot(os.fstat(descriptor)) != identity
+        or snapshot(path.lstat()) != identity
+    ):
         raise ExportOwnerError("EXPORT_SLOT_FD_CHANGED")
     return bytes(data), identity
 
@@ -168,7 +202,7 @@ class RootConfirmedSlotReader:
     ) -> Iterator[ConfirmedSlot]:
         del payload  # Correlation is checked by ExportOwner; never source eligibility.
         lease.require_verb("release.export")
-        if lease.uid != 0 or lease.pid <= 0 or len(descriptors) != 3:
+        if lease.uid != 0 or lease.pid <= 0 or len(descriptors) != _HELD_FILES:
             raise ExportOwnerError("EXPORT_SLOT_ROOT_REFUSED")
         _private_mount()
         raw_state, state_identity = _held(descriptors[0], STATE, 0o400, _SMALL)
@@ -181,7 +215,9 @@ class RootConfirmedSlotReader:
         current = _current(sv)
         archive_path, manifest_path = slot / "release.tar", slot / "MANIFEST.toml"
         archive, archive_identity = _held(descriptors[1], archive_path, 0o444, MAX_ARCHIVE_BYTES)
-        manifest, manifest_identity = _held(descriptors[2], manifest_path, 0o444, MAX_MANIFEST_BYTES)
+        manifest, manifest_identity = _held(
+            descriptors[2], manifest_path, 0o444, MAX_MANIFEST_BYTES
+        )
         raw_source = _public(slot / "release.json")
         source = source_record(raw_source)
         if source["sv"] != sv or hashlib.sha256(manifest).hexdigest() != source["manifest_sha256"]:
@@ -189,7 +225,13 @@ class RootConfirmedSlotReader:
         # Inner archive validation and its physical digest are produced once by
         # the unchanged signer. It compares that signed digest to this distinct
         # Root-confirmed protected source record before returning public metadata.
-        yield ConfirmedSlot(sv, archive, manifest, cast("str", source["archive_sha256"]), hashlib.sha256(raw_state).hexdigest())
+        yield ConfirmedSlot(
+            sv,
+            archive,
+            manifest,
+            cast("str", source["archive_sha256"]),
+            hashlib.sha256(raw_state).hexdigest(),
+        )
         lease.require_verb("release.export")
         if (
             snapshot(os.fstat(descriptors[0])) != state_identity

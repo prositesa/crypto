@@ -1,0 +1,198 @@
+{
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "cba928ab7afb7670cee3156c678bd6e518c58b86",
+  "label": "DIAG-P5-UNPROFILED-cba928-B",
+  "target": "x86",
+  "verdict": "RED",
+  "pytest_seconds": 29.85,
+  "runner_pytest_seconds": 32.1,
+  "outcomes": {
+    "failed": 1
+  },
+  "exact_delta": "Only _current_collection_reads nonautouse fixture decorator and causal origin-report usefixtures decorator removed; no product/helper body/first-error forwarding/permanent assertion changes",
+  "measurement_report_count": 0,
+  "measurement_report_prefixes": [
+    "SYSTEM-COMPONENT-COST-DIAG ",
+    "SYSTEM-BOUNDARY-DIAG ",
+    "SETTING-ORIGIN-COST-DIAG ",
+    "NATIVE-RISK-FIRST-CAUSE-DIAG ",
+    "ORIGIN-CALL-DIAG "
+  ],
+  "genuine_observed_operations": [
+    "SYSTEM setting ACCEPTED and OBSERVED",
+    "PRIMARY initial noncross NEW ACCEPTED and OBSERVED",
+    "actual crossed MARKET refresh enters primary reception and protection"
+  ],
+  "first_captured_write_failure": {
+    "exception": "InvalidCommit",
+    "frames": [
+      "/work/tests/unit/service/test_native_paper_market_delivery.py:1339:observed_write",
+      "/work/src/trader/execution/dispatch.py:239:_write",
+      "/work/src/trader/adapters/paper/venue.py:1048:submit_order",
+      "/work/src/trader/sys/service/paper_financial_source.py:2482:submit_protection",
+      "/work/src/trader/sys/service/paper_protection_source.py:720:submit_protection"
+    ],
+    "message": "PAPER_PROTECTION_ORIGINAL_TX2_TASK_REQUIRED",
+    "stage": "write-exception"
+  },
+  "final_outer_failure": "trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED",
+  "handoff_reports": [
+    {
+      "cutoff": 848778410419,
+      "deadline": 854778410419,
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+      "latest_sign": 854778410419,
+      "now": 843320759987,
+      "stage": "dispatch-enter",
+      "state": "CREATED",
+      "uncertainty_limit": 1000000000
+    },
+    {
+      "outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)",
+      "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'> key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') leverage=1 margin_type=<MarginType.ISOLATED: 'ISOLATED'> dual_side_position=None multi_assets_margin=None trading_status=None brackets=None maker_commission=None taker_commission=None",
+      "stage": "write-result"
+    },
+    {
+      "dispatch_stage": "OBSERVED",
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)",
+      "now": 844381483858,
+      "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueConfig(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), leverage=1, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, dual_side_position=None, multi_assets_margin=None, trading_status=None, brackets=None, maker_commission=None, taker_commission=None), native_code=None)",
+      "stage": "dispatch-result",
+      "state": "SENT"
+    },
+    {
+      "cutoff": 870608908480,
+      "deadline": 876608908480,
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)",
+      "latest_sign": 876608908480,
+      "now": 847552606884,
+      "stage": "dispatch-enter",
+      "state": "CREATED",
+      "uncertainty_limit": 1000000000
+    },
+    {
+      "outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)",
+      "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'> order_id='SIM-USD_M:BTCUSDT-1' client_id='entP00WW4A1T5X0ECJJXQY75C88623ZY' side=<Side.BUY: 'BUY'> order_type=<OrderType.LIMIT: 'LIMIT'> status=<OrderStatus.NEW: 'NEW'> quantity=Decimal('0.001') executed_quantity=Decimal('0') price=Decimal('82760') average_price=None tif=<TimeInForce.GTD: 'GTD'> good_till_date_ms=1795518849000 reduce_only=False update_time_ms=1795517950006 ownership=<Ownership.OWN: 'OWN'>",
+      "stage": "write-result"
+    },
+    {
+      "dispatch_stage": "OBSERVED",
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)",
+      "now": 849086472405,
+      "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueOrder(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='SIM-USD_M:BTCUSDT-1', client_id='entP00WW4A1T5X0ECJJXQY75C88623ZY', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.NEW: 'NEW'>, quantity=Decimal('0.001'), executed_quantity=Decimal('0'), price=Decimal('82760'), average_price=None, tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1795518849000, reduce_only=False, update_time_ms=1795517950006, ownership=<Ownership.OWN: 'OWN'>), native_code=None)",
+      "stage": "dispatch-result",
+      "state": "SENT"
+    },
+    {
+      "cutoff": 858536727078,
+      "deadline": 864536727078,
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.EMERGENCY: 'EMERGENCY'>, attempt=0, slice=0)",
+      "latest_sign": 864536727078,
+      "now": 853495294937,
+      "stage": "dispatch-enter",
+      "state": "CREATED",
+      "uncertainty_limit": 1000000000
+    },
+    {
+      "exception": "InvalidCommit",
+      "frames": [
+        "/work/tests/unit/service/test_native_paper_market_delivery.py:1339:observed_write",
+        "/work/src/trader/execution/dispatch.py:239:_write",
+        "/work/src/trader/adapters/paper/venue.py:1048:submit_order",
+        "/work/src/trader/sys/service/paper_financial_source.py:2482:submit_protection",
+        "/work/src/trader/sys/service/paper_protection_source.py:720:submit_protection"
+      ],
+      "message": "PAPER_PROTECTION_ORIGINAL_TX2_TASK_REQUIRED",
+      "stage": "write-exception"
+    },
+    {
+      "dispatch_stage": "OBSERVED",
+      "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.EMERGENCY: 'EMERGENCY'>, attempt=0, slice=0)",
+      "now": 854510137457,
+      "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='dispatch:unclassified_write_failure', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None)",
+      "stage": "dispatch-result",
+      "state": "SENT"
+    }
+  ],
+  "meaning": [
+    "The captured TX2 Task-required refusal is from the EMERGENCY fallback write; earlier protection refusal internals are not instrumented, so this is not asserted to identify the initial protection root cause.",
+    "No TimeoutError was reported in this control; native57ms attribution remains unproven by x86 alone.",
+    "Native is on HOLD pending user-only test3 reset, Root actual-clean proof, then public_native_census focused hardware terminal/explicit release.",
+    "Full submit facade parity/prePRIMARY producer work is separate and is not in this source; no edits to those leased paths.",
+    "Seven unchanged REAL external/compiler/FULL controls and prior strict type results were reused without replay; this is not whole PAPER or qualifying evidence."
+  ],
+  "summary": {
+    "label": "DIAG-P5-UNPROFILED-cba928-B",
+    "head": "cba928ab7afb7670cee3156c678bd6e518c58b86",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack"
+    ],
+    "started_utc": "2026-11-24T10:58:11.421278+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 303544,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 33.2,
+        "tail": "{\"files\": 2662, \"directories\": 205, \"skipped\": 0}",
+        "files": 2662,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 32.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+              "kind": "failed",
+              "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+              "lines": [
+                "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "source_identity": {
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "label": "DIAG-P5-UNPROFILED-cba928-B",
+    "leg": "B",
+    "target": "x86",
+    "router_reason": "",
+    "head": "cba928ab7afb7670cee3156c678bd6e518c58b86",
+    "status_before": [],
+    "exit": 1,
+    "result_lines": [
+      "RED DIAG-P5-UNPROFILED-cba928-B: pytest-B: 3 finding(s)"
+    ],
+    "status_after": [],
+    "head_after": "cba928ab7afb7670cee3156c678bd6e518c58b86"
+  },
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\CORE-ECONCUT-20261124\\DIAG-P5-UNPROFILED-cba928-B.zip",
+    "sha256": "4d7409ac43745b479548dd23c92a4a46a12db9a4d0e3decad87fee60bb0e1e67",
+    "log_removed": true
+  },
+  "raw_stdout_sha256": "b2b2229ef76a4de61e1e0bbbffe30ad791b6867368f1fb36cd845cf5b86ac125"
+}

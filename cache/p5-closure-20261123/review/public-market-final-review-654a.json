@@ -1,0 +1,67 @@
+{
+  "head": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "open_findings": 0,
+  "reviewer": "/root/p5_integrated_review",
+  "delegated_by": "Root Codex 01a20925",
+  "review_kind": "one complete continued PR215 kernel child-discovery/drain delta review",
+  "review_base": "6d2cc2f86d69ca88bdee832cd83d2179f5131562",
+  "source_worktree": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/market-data-recorder-20261124",
+  "reviewed_hashes": {
+    "tests/support/owned_subprocess.py": "e9b48695cde702ad8e7371c6012ec9dd32d63d7f0dc1c7e1907c950f8b8c66c0",
+    "tests/unit/scaffold/test_owned_subprocess.py": "f45c86420fd61de2e22e04f59e7b9270462af7db185c3d279413211d348dee95",
+    "tests/unit/scaffold/test_public_market_startup.py": "de98aab0e4d00b87404bc1ee7ce56f71fb9be65e6b5957fbf7778214a04be999"
+  },
+  "scope": [
+    "Entire changed _direct_children and _drain_children implementations",
+    "All new missing-interface, fork/adoption-race, permission and partial-native-FD controls",
+    "All unchanged real owner dispatch/EOF/snapshot/spawn/wait/close callers relevant to the new census",
+    "Prior integrated business, initialization, close-order, early pre-SCM and payload transport closure reused"
+  ],
+  "source_conclusions": [
+    "The broker no longer depends on /proc/self/task/PID/children. /proc numeric entries are candidates only; os.waitid(P_PID,WEXITED|WNOHANG|WNOWAIT) must accept each actual child before pidfd_open.",
+    "ECHILD is only a candidate miss for nonchildren/vanished candidates. Permission/binding/other failures still propagate, and already acquired descriptors close in the context-manager finally path.",
+    "A successful live-child waitid returns without consuming state. The unchanged private broker is single-threaded, explicitly sets SIGCHLD to default before READY, and has no concurrent reaper; exited children stay waitable through WNOWAIT. This reserves the child identity until native binding. Signals remain authorized only by retained pidfds, never a proc name, PPID1 guess or raw candidate PID.",
+    "The new exited_roots set records the first observed exit of a retained root and forces a fresh census before declaring quiescence. Thus a child forked after the proc snapshot and adopted before root readiness cannot be missed merely because the root was already a zombie when live handles were computed.",
+    "Other reaped/adopted-child paths already force a new census. Retained zombies cannot fork and keep caller SID custody until explicit wait; abandonment/EOF paths reap actual roots and adopted children under the existing bounded TERM/KILL phases.",
+    "No new source finding was identified in the complete delta. The prior setup-resource cleanup, admitted-spawn-before-stop ordering and prelaunch private subreaper repairs remain unchanged."
+  ],
+  "control_review": [
+    "Close/EOF/KILL controls run with the optional task-children read deliberately unavailable, while retaining actual detached children and an unrelated foreign session.",
+    "The fork/adoption control freezes an actual proc candidate snapshot, lets a retained root fork and exit, proves its new child was not in that snapshot, then requires terminal child retirement and no foreign signal.",
+    "Permission refusal is propagated rather than accepted as empty ownership. The partial pidfd binding refusal control retains native child handles and verifies the first acquired descriptor closes when the next bind refuses.",
+    "These model actual OS-interface/resource behavior, not canceled program-origin/DATA counterfeit authentication. Reviewer read but did not execute the controls."
+  ],
+  "primary_linux_contracts": [
+    {
+      "url": "https://man7.org/linux/man-pages/man2/waitpid.2.html",
+      "support": "Child-only waitid selection, WNOHANG, WNOWAIT leaving status waitable, and ECHILD when the specified process is absent/not a child"
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/pidfd_open.2.html",
+      "support": "Unreaped zombie child identity guarantee when SIGCHLD is not ignored/no NOCLDWAIT/no concurrent reaper; pidfd signal/readiness semantics"
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/PR_SET_CHILD_SUBREAPER.2const.html",
+      "support": "Nearest living ancestor subreaper adopts orphaned descendants and can wait for their termination"
+    }
+  ],
+  "carried_reviews": [
+    "public-market-final-review-6d2c.json",
+    "public-market-final-review-e7b1.json",
+    "public-market-final-review-db4d-transport.json"
+  ],
+  "unchanged_inputs": "git diff6d2c..654a -- scripts deploy test_public_market_startup.py is empty. Product business/startup source and existing caller fixture bytes retain their prior reviewed scope. No full remapping or replay of unaffected positives was performed.",
+  "evidence_and_operational_limits": [
+    "Old native6d B remains RED1651PASS/11FAIL/17ERROR, archived784828a8; the actual first cause was ENOENT on the optional task children interface. This source review makes no further kernel configuration inference.",
+    "Root-reported focused x86 current repair11GREEN61.32s/archive99ca019a/static/shared pre-gate evidence is separate diagnostic evidence, not reviewer runtime or native acceptance.",
+    "NativeA was not launched on the old source. Actual native test3 stale workers/target cleanup remain Root/user operational work; this review authorizes no process-name/PID kills, restart or native run.",
+    "Changed-source exact qualification, tool-selected importer scopes and first required full nativeA remain Root-owned. Old RED and unaffected positives cannot be relabelled as new-version qualification."
+  ],
+  "limits": [
+    "SOURCE REVIEW ONLY. No product imports, tests, qualification replay, provider requests, Docker/router or deployment; no extra agent used. Only primary Linux documentation was browsed.",
+    "Exact source was clean654a at read. No source/docs/git mutation; only this delegated review JSON was written.",
+    "CLOSED0 means no actionable source finding in the reviewed integrated delta. It does not prove the changed native implementation on the actual router or close whole-phase/release/deployment acceptance."
+  ]
+}

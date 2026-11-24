@@ -252,3 +252,14 @@ read. P6 implements a separate single-Gate read-only existing-development-depend
 profile for C314/originalClock, retaining helper72f/native5053/tool43acd2. No .pth,
 bytecode write, installation, integrity/ACL or transport-identity change. Use only
 the actual reviewed/qualified new delivery; the native-clock wire stays unadopted.
+
+Replacementcc65 is now reviewed696970d8 and officially qualified: B2705PASS,
+one original native-only skip361.36s/archive443435d1, A=[] NOT_REQUIRED,
+clean unchanged/owned qualification freeze removed. Fresh official Census reached
+native5053 and refused LOCK at line467's /data/test-runs parent metadata predicate,
+before .runner.lock/flock. Actual parent UID/GID/mode remain unknown; original
+RouterLock/mkrun and adjacent /data1000:1000/0750 are not that missing measurement.
+Archive9a9acded/terminal childexit3/clean receipt retain the first failure. New
+metadata freeze plus old81dd remain held; no census record/ACK/retire/native55.
+Root source owner has the actual cause and preserved proof; investigate/repair the
+original contract without chmod/chown, manual unlock or a known-bad replay.

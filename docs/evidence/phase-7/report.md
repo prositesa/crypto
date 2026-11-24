@@ -165,6 +165,24 @@ interpreter changes. The original Clock, helper72f/native5053/tool43acd2 remain.
 Actual source review and new exact-source affected B/requiredA precede census;
 the new driver must consume this actual delivery, not the held native-clock wire.
 
+Actual replacementcc65b761f283a0f2f3a05a7db52199abe2ef1ab7 is adopted/reviewed
+ACTUAL_SOURCE_CLOSED0 (696970d8), original helper72f/native5053/tool43acd unchanged.
+Official affected B2705PASS/1original SI5 native-only skip361.36s is GREEN,
+archive443435d15c07750370e6b93c132a06dfb040636b0699603cf2dae91eedeb0a33,
+A=[] NOT_REQUIRED, clean unchanged and owned qualification freeze removed.
+The subsequent official META-P7-CLI-CENSUS-CC65-20261124 reached native transport
+but refused LOCK at native line467, before opening/acquiring .runner.lock: it
+requires /data/test-runs to be a directory owned0:0 with no0022 mode bits. This
+does not prove contention. Its actual UID/GID/mode were not recorded, and neither
+the original archive nor the adjacent /data metadata supplies those missing facts.
+Original RouterLock/mkrun contracts do not establish a Root-owned runs parent.
+Census archive9a9acded3eae8f05e6db2c576c74e769d1bb172a9df3c4b7f5a659cd5db7c869,
+terminal childexit3/clean unchanged, preserves the refusal; no census.json/ACK/retire
+exists. Both the new metadata freeze and original81dd namespace/freeze remain held.
+The original clock/transport repair is qualified, while P6 owns the measured LOCK
+cause/actual metadata and any reviewed source repair. No retry, chmod/chown,
+lock clearing or native55 dispatch follows from this partial progress.
+
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
 | Shared Root/release/native55/IMAGE producer and default composition | OPEN; courier/host reader qualified through6680 (B1465/A12, review0, causal mutant killed). The old default-only census guard is repaired/reviewed on81dd, affected x86B2658/A1205 GREEN with one existing native-only skip each. The native55 component is terminal unqualified at its error-with-notes assertion; notes3 repair is adopted/qualified x86B1598/A133 and the old namespace/freeze remain held for governed retirement; disposition A has a measured official-interpreter mismatch pending its one-line transport repair. Actual brain CLI-only binder4177 is now source-reviewed and officially qualified x86B3065, A not required. Physical brain-channel/approved-vendor controls remain prepared; mode2 is adopted/reviewed with official A2 GREEN and affected B6FAIL/2846PASS, its architecture causes still open. Original confirmed-slot/SF1/TLS source43 is delivered for contextual adoption and actual acceptance, which remains OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) records exact scope. |

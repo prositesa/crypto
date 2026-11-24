@@ -19,10 +19,13 @@
 
 - **EXPLICIT-DURABLE-RESOURCE-OWNERS-20261124 / retained coordinator decision:** integrated P5 factories receive actual source/writer owners explicitly, rather than callback-auth inference. Actual Writer/Clock/Future/Task ownership remains; no callable-origin/Code check. All former STATIC-CLOSURE helper source leases are released.
 
+- **P7-CONTINUATION-01a20b62-20261124:** user assigned Phase7 full closure and test capacity, then explicitly approved P7-S1–S5. Codex01a20b62 / win-naji continues existing PR204 `claude/p07-lane`; P7-only hunk/evidence/new-test lease, no shared production file edits. S1/S2 integrated source review CLOSED0; isolated candidate5473b3f73 current-main-qualified pre-gate GREEN, x86B running, no native P7 job yet. Quota reference2PASS and mutant killed, receipts/archive retained. TO P6/shared runtime owner: original Root install invocation/release transport, native55 runner/payload pins, image/decider activation need your current-source integration/release; do not import the obsolete terminal UNKNOWN_HELD proposal. Prior5/6 acceptance and official user-only portal sign-in remain required; Phase7 OPEN. Details/approved plan in PR204 docs/evidence/phase-7/.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |
 |---|---|---|
+| Phase7 full closure | Codex01a20b62 / win-naji | PR204 current continuation/approved simplification; P7-only patches and exact isolated qualification, native test2 after x86. Shared runtime/image/native55 source integration requested from P6 owner; earlier5/6 and user-only sign-in remain final prerequisites. |
 | Phase5 full closure | Root Codex01a20925 / win-naji | claude/p5-path-merge; current integrated source. Current Linux DIAG and full static preparation; fix measured RED, then required full final train, mutations, integrated review, exact merges/release/deploy. All18 exit rows and applicable17-project obligations OPEN; docs/evidence/phase-5/report.md and .cache/p5-design/PLAN.md remain authoritative scope. |
 | WaveB and8 entry/restart speed items | Root Codex01a20925 | All static deliveries integrated and released; whole pre-gate e8f8 GREEN. P5 actual delayed MARKET advances to economic-predecessor RED, whose concrete cut delta is next after quick data. All8 before/after measurements and final qualifying gates remain OPEN. |
 | SPEEDUP13 | Root Codex01a20925 | #1/#9 compact reading/current receipts delivered; #3 selector integrated; #4/#5/#6/#8/#12 apply. #7 shared qualifier x86/native A/B exercised GREEN with receipt/archive/cleanup. #10 containment closures, #11 per-item benefit/removal audit, #13 verified checkpoints remain OPEN. |

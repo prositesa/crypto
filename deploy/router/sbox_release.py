@@ -133,10 +133,10 @@ def _close_descriptors(descriptors: Sequence[int], note: str) -> None:
     for descriptor in descriptors:
         try:
             os.close(descriptor)
-        except BaseException as error:  # noqa: BLE001 -- Cancellation and independent native cleanup debt must not skip the other owned FDs.
+        except BaseException as error:
             if primary is not None:
-                primary.add_note(note)
-            elif failure is None:
+                raise
+            if failure is None:
                 failure = error
             else:
                 failure.add_note(note)

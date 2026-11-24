@@ -5,11 +5,13 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+import threading
 import traceback
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_delivery as delivery
 from trader.adapters.paper.venue import PaperVenue
 from trader.execution import protection as protection_module
@@ -17,6 +19,7 @@ from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
+from trader.sys.service.retained_job import RetainedJob
 from trader_domain import exec_plan as plan_module
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchPurpose
@@ -140,6 +143,136 @@ def _saved_engine_basis(
     }
 
 
+def _failure_budget_facts(error: BaseException, job: Any) -> dict[str, Any]:
+    """Retain only existing scalar wait locals and actual post-revocation flags."""
+    frames = []
+    work = None
+    trace = error.__traceback__
+    while trace is not None:
+        local = trace.tb_frame.f_locals
+        if "now" in local and "captured" in local and "system" in local:
+            frames.append(
+                {
+                    "kind": "system_commit",
+                    "now_ns": local["now"],
+                    "captured_deadline_ns": local["captured"].deadline_ns,
+                }
+            )
+        if "deadline" in local and "wait_ms" in local and "work" in local:
+            frames.append(
+                {
+                    "kind": "runtime_wait",
+                    "deadline_ns": local["deadline"],
+                    "wait_ms": local["wait_ms"],
+                }
+            )
+            work = local["work"]
+        trace = trace.tb_next
+    native = None if job is None else job._native
+    return {
+        "scalar_frames": frames,
+        "flags_observed_at": "place_exception_after_runtime_revocation",
+        "native_present": native is not None,
+        "native_running": None if native is None else native.running(),
+        "native_done": None if native is None else native.done(),
+        "pending": None if job is None else job.pending,
+        "uncollected": None if job is None else job.uncollected,
+        "physical_receipt_present": None if work is None else work._physical_commit is not None,
+    }
+
+
+def _uncapped_budget_interval(
+    calls: dict[str, dict[str, float | int]], first: str, second: str, wait_ms: int
+) -> float | None:
+    before, after = calls.get(first), calls.get(second)
+    if before is None or after is None or before["deadline_ns"] != after["deadline_ns"]:
+        return None
+    cap_s = wait_ms / 1000
+    initial, final = before["remaining_s"], after["remaining_s"]
+    if initial >= cap_s or final >= cap_s or final > initial:
+        return None
+    return (initial - final) * 1000
+
+
+def _retained_budget_report(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    report = []
+    for job in jobs:
+        row = {name: value for name, value in job.items() if not name.startswith("_")}
+        work = job.get("_work")
+        if work is not None:
+            row["work_kind"] = work._kind.value
+            captured = work._capture.system
+            if captured is not None:
+                row["system_phase"] = captured.phase.value
+                row["dispatch_key"] = repr(captured.record.key)
+                row["captured_deadline_ns"] = captured.deadline_ns
+                row["origin_json_characters"] = len(captured.origin_json)
+        row["retained_queue_ms"] = _uncapped_budget_interval(
+            row["calls"], "start", "worker", row["wait_ms"]
+        )
+        row["caller_start_to_collect_ms"] = _uncapped_budget_interval(
+            row["calls"], "start", "collect", row["wait_ms"]
+        )
+        row["pure_json_cpu_time"] = "UNMEASURED"
+        row["writer_queue_and_body_time"] = "UNMEASURED"
+        errors = job.get("_errors", {})
+        row["original_seconds_errors"] = {role: _error(error) for role, error in errors.items()}
+        report.append(row)
+    return report
+
+
+def _partial_budget_snapshot(
+    row: dict[str, Any], event_overflow: int, reason: str
+) -> dict[str, Any]:
+    """Copy bounded recorded scalars only; concurrent worker updates remain partial."""
+    jobs = []
+    for job in row["_budget_jobs"][:4]:
+        calls = job["calls"].copy()
+        jobs.append(
+            {
+                "wait_ms": job["wait_ms"],
+                "phase": job.get("last_phase", "UNKNOWN"),
+                "calls": {
+                    role: calls[role].copy()
+                    for role in ("start", "worker", "collect")
+                    if role in calls
+                },
+                "repeated_calls": job["repeated_calls"].copy(),
+                "original_seconds_error_roles": list(job.get("_errors", {}).copy()),
+            }
+        )
+    failure = row.get("budget_at_error")
+    return {
+        "reason": reason,
+        "completeness": "PARTIAL_NOT_ATOMIC",
+        "unobserved": "UNKNOWN",
+        "pre_place_hang": "UNKNOWN_NO_WATCHDOG_BEFORE_FIRST_PLACE",
+        "watchdog_delay_ms": FUNCTIONAL_JOURNAL_WAIT_MS,
+        "place_phase": row["observation_phase"],
+        "first_fill_ns": row["first_fill_ns"],
+        "deadline_ns": row["deadline_ns"],
+        "event_overflow": event_overflow,
+        "budget_job_overflow": row["budget_job_overflow"],
+        "jobs": jobs,
+        "original_exception_type": row.get("original_exception_type"),
+        "error_flags": None
+        if failure is None
+        else {
+            name: failure[name]
+            for name in (
+                "flags_observed_at",
+                "native_present",
+                "native_running",
+                "native_done",
+                "pending",
+                "uncollected",
+                "physical_receipt_present",
+            )
+        },
+        "scalar_wait_frames": [] if failure is None else failure["scalar_frames"][:4],
+    }
+
+
 @pytest.fixture
 def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/teardown; all original returns/exceptions forwarded unchanged.
     monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
@@ -153,7 +286,13 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     run_due = Guard.run_due
     submit = source_module.submit_protection
     now = protection_module.ProtectionDesk._now
+    seconds = RetainedJob._seconds
     active_place: dict[int, dict[str, Any]] = {}
+    budget_target: Any = None
+    budget_place: dict[str, Any] | None = None
+    budget_thread: int | None = None
+    watchdog: asyncio.TimerHandle | None = None
+    exception_snapshot_emitted = False
     overflow = 0
 
     def append(row: dict[str, Any]) -> None:
@@ -162,6 +301,14 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             rows.append(row)
         else:
             overflow += 1
+
+    def emit_budget_snapshot(row: dict[str, Any], reason: str) -> None:
+        snapshot = _partial_budget_snapshot(row, overflow, reason)
+        with capfd.disabled():
+            print(  # noqa: T201 -- One small partial snapshot must survive outer cleanup hangs.
+                "FILL-PROTECTION-BUDGET-PARTIAL " + json.dumps(snapshot, sort_keys=True),
+                flush=True,
+            )
 
     def observed_now(desk: Any) -> int:
         value = now(desk)
@@ -190,22 +337,99 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             append({"kind": "original_venue_refusal", "original_exception": sys.exception()})
         return answer(venue, cause, snapshot, code=code)
 
+    def observed_seconds(job: Any, deadline_ns: int) -> float:
+        place_row = budget_place
+        loop_thread = budget_thread
+        if job is not budget_target or place_row is None:
+            return seconds(job, deadline_ns)
+        role = (
+            "worker"
+            if threading.get_ident() != loop_thread
+            else "start"
+            if job._native is None
+            else "collect"
+        )
+        if role == "start":
+            jobs = place_row["_budget_jobs"]
+            if len(jobs) == 4:
+                place_row["budget_job_overflow"] += 1
+                place_row["_budget_current"] = None
+            else:
+                caller = sys._getframe(1)
+                observe = caller.f_back
+                current = {
+                    "wait_ms": job._wait_ms,
+                    "calls": {},
+                    "repeated_calls": {},
+                    "_work": None if observe is None else observe.f_locals.get("work"),
+                }
+                jobs.append(current)
+                place_row["_budget_current"] = current
+        current = place_row["_budget_current"]
+        if current is not None:
+            current["last_phase"] = role
+        try:
+            value = seconds(job, deadline_ns)
+        except BaseException as error:
+            if current is not None:
+                current.setdefault("_errors", {})[role] = error
+            raise
+        else:
+            if current is not None:
+                if role in current["calls"]:
+                    repeated = current["repeated_calls"]
+                    repeated[role] = repeated.get(role, 0) + 1
+                else:
+                    current["calls"][role] = {
+                        "deadline_ns": deadline_ns,
+                        "remaining_s": value,
+                    }
+            return value
+
     async def observed_place(desk: Any, cover: Any) -> None:
+        nonlocal budget_target, budget_place, budget_thread, watchdog, exception_snapshot_emitted
         row: dict[str, Any] = {
             "kind": "place",
+            "observation_phase": "entered",
             "deadline_ns": cover.deadline_mono_ns,
             "first_fill_ns": cover.trade.first_fill_mono_ns,
             "attempt": cover.attempt,
+            "_budget_jobs": [],
+            "_budget_current": None,
+            "budget_job_overflow": 0,
         }
         append(row)
+        if watchdog is None:
+            # The fixed 5s subject horizon precedes this existing 30s functional wait.
+            # Hold only this first row, even if another place later owns a new horizon.
+            watchdog = asyncio.get_running_loop().call_later(
+                FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+                emit_budget_snapshot,
+                row,
+                "first_place_functional_watchdog",
+            )
         previous = active_place.get(id(desk))
         active_place[id(desk)] = row
+        previous_budget = budget_target, budget_place, budget_thread
+        checkpoint = desk._checkpoint_owner
+        runtime = None if checkpoint is None else checkpoint._owner.runtime
+        budget_target = None if runtime is None else runtime._job
+        budget_place, budget_thread = row, threading.get_ident()
         try:
             await place(desk, cover)
         except BaseException as error:
+            row["observation_phase"] = "raised"
             row["original_exception"] = error
+            row["original_exception_type"] = type(error).__name__
+            row["budget_at_error"] = _failure_budget_facts(error, budget_target)
+            if not exception_snapshot_emitted:
+                exception_snapshot_emitted = True
+                emit_budget_snapshot(row, "original_place_exception")
             raise
+        else:
+            row["observation_phase"] = "returned"
         finally:
+            budget_target, budget_place, budget_thread = previous_budget
             row.update(
                 status=cover.status,
                 incidents=tuple(cover.incidents),
@@ -289,7 +513,13 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     monkeypatch.setattr(Guard, "_run", observed_job)
     monkeypatch.setattr(Guard, "run_due", observed_due)
     monkeypatch.setattr(source_module, "submit_protection", observed_submit)
-    yield rows
+    monkeypatch.setattr(RetainedJob, "_seconds", observed_seconds)
+    try:
+        yield rows
+    finally:
+        if watchdog is not None:
+            # A TimerHandle owns no Task/thread to join and never calls the product.
+            watchdog.cancel()
     report = []
     plan_context = next((row["context"] for row in rows if row["kind"] == "plan"), None)
     for captured in rows:
@@ -298,6 +528,8 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         if error is not None:
             row["exception"] = _error(error)
         if row["kind"] == "place":
+            row["retained_budget_jobs"] = _retained_budget_report(row.pop("_budget_jobs"))
+            row.pop("_budget_current")
             row["status"] = row["status"].value
             row["alarms"] = [code.value for code in row["alarms"]]
         elif row["kind"] == "plan":

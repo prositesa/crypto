@@ -11,11 +11,13 @@ import errno
 import hashlib
 import json
 import os
+import selectors
 import socket
 import struct
 import sys
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -29,7 +31,6 @@ from trader_safebox.vault.tls_ca import TlsCa
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="real Linux filesystem/socket DATA")
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
@@ -282,3 +283,74 @@ def test_public_generation_pointer_roundtrip() -> None:
     generation = hashlib.sha256(b"synthetic public generation DATA").hexdigest()[:32]
     assert tls.pointer(tls.pointer_bytes(generation)) == generation
     assert tls.pointer(None) is None
+
+
+def test_original_30day_renewal_boundary_does_not_supply_an_operation_budget() -> None:
+    info = tls.PairInfo("1" * 64, "2" * 64, NOW + tls.RENEW_BEFORE_NS)
+    assert not tls.renewal_due(info, NOW - 1)
+    assert tls.renewal_due(info, NOW)
+    assert tls.renewal_due(None, NOW)
+    assert tls.OPERATION_TIMEOUT_NS is None
+    assert tls.RETIREMENT_TIMEOUT_NS is None
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_original_native_job_group_reaps_actual_ordinary_child_with_no_root_claim(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancel: bool
+) -> None:
+    """Real own child/group/FDs; public worker/file graph is declared synthetic DATA."""
+    script = tmp_path / "portal_tls.py"
+    script.write_text(
+        "import json,time\n"
+        + (f"time.sleep({WAIT_S!r})\n" if cancel else "")
+        + 'print(json.dumps({"sha256":"0"*64,"not_after_ns":1},'
+        + 'sort_keys=True,separators=(",",":")))\n',
+        encoding="ascii",
+    )
+
+    class MetadataSupervisor:
+        clock = kernel.NativeClock()
+        stopping_at = None
+
+        def __init__(self) -> None:
+            self.services: dict[str, kernel.Runtime] = {}
+            self.selector = selectors.DefaultSelector()
+
+    view = MetadataSupervisor()
+    owner = tls.Owner(
+        cast("tls.NativeKernel", kernel),
+        cast("kernel.Supervisor", view),
+        operation_timeout_ns=WAIT_NS,
+        retirement_timeout_ns=WAIT_NS,
+    )
+    refreshes: list[int] = []
+    monkeypatch.setattr(owner, "_refresh", lambda: refreshes.append(view.clock.mono_ns()))
+    monkeypatch.setattr(tls, "PYTHON", Path(sys.executable))
+    monkeypatch.setattr(tls, "LIB", tmp_path)
+    original_fork = os.fork
+    registered: list[bool] = []
+
+    def fork() -> int:
+        registered.append(owner.job is not None)
+        return original_fork()
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "fork", fork)
+            owner.tick(view.clock.mono_ns(), view.clock.wall_ns(), stopping=False)
+        assert registered == [True]
+        assert owner.job is not None
+        assert owner.job.group.pid is not None
+        deadline = view.clock.mono_ns() + WAIT_NS
+        if cancel:
+            owner.tick(view.clock.mono_ns(), view.clock.wall_ns(), stopping=True)
+        while owner.owns_job() and view.clock.mono_ns() < deadline:
+            for key, _mask in view.selector.select(timeout=0.05):
+                key.data.drain()
+            owner.reap(view.clock.mono_ns())
+        assert not owner.owns_job()
+        assert owner.fd_debt == {}
+        assert len(refreshes) == (1 if cancel else 2)
+    finally:
+        owner.close()
+        view.selector.close()

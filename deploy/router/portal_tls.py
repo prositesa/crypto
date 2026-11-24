@@ -225,6 +225,11 @@ class PairInfo:
     not_after_ns: int
 
 
+def renewal_due(info: PairInfo | None, wall_ns: int) -> bool:
+    """Original30-day renewal threshold; this is not a duration borrowed as a job budget."""
+    return info is None or info.not_after_ns - wall_ns <= RENEW_BEFORE_NS
+
+
 def validate_reply(
     value: Mapping[str, object], csr_pem: str, *, ca_pem: str, now_ns: int
 ) -> PairInfo:
@@ -806,6 +811,9 @@ class Owner:
     def owns_job(self) -> bool:
         return self.job is not None or bool(self.births)
 
+    def can_close(self) -> bool:
+        return not self.owns_job() and not self.fd_debt
+
     def held_pids(self) -> set[int]:
         groups = [*self.births, *([] if self.job is None else [self.job.group])]
         return {pid for group in groups for pid in (group.pid, *group.members) if pid is not None}
@@ -856,7 +864,7 @@ class Owner:
             self._refresh()
         except (OSError, ValueError):
             self.held = "PORTAL_TLS_UNAVAILABLE"
-        due = self.info is None or self.info.not_after_ns - wall <= RENEW_BEFORE_NS
+        due = renewal_due(self.info, wall)
         self.next_attempt = now + RECHECK_NS
         if not due:
             return

@@ -157,7 +157,6 @@ class Workers:
         self.delegates: list[int] = []
         self.stopping = False
         self.closed = False
-        self.owner = DescendantOwner()  # Kernel descendant custody precedes every startup launch.
         self.processes: list[subprocess.Popen[str]] = []
         self.python = root / "python-peer"
         self.python.write_text(f"#!{sys.executable}\n" + INTERPRETER, encoding="utf-8")
@@ -174,7 +173,17 @@ class Workers:
             "FAKE_PUBLIC_COUNTERS": str(self.counters),
         }
         self.reading = Thread(target=self.read_events)
-        self.reading.start()
+        self.owner = DescendantOwner()  # Established after files, before every startup launch.
+        try:
+            self.reading.start()
+        except BaseException as original:
+            try:
+                self.close()
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve initialization and ownership cleanup failure.
+                raise BaseExceptionGroup(
+                    "fixture setup and cleanup failed", [original, cleanup]
+                ) from None
+            raise
 
     def descriptors(self) -> list[int]:
         with self.condition:
@@ -385,6 +394,37 @@ def workers(tmp_path: Path) -> Iterator[Workers]:
         yield rig
     finally:
         rig.close()
+
+
+def test_event_reader_start_failure_retires_the_prelaunch_private_owner(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    actual_owner = DescendantOwner
+    observed: list[DescendantOwner] = []
+    retained: list[int] = []
+
+    def factory() -> DescendantOwner:
+        owner = actual_owner()
+        observed.append(owner)
+        retained.append(os.dup(owner.descriptor))
+        return owner
+
+    def refuse(_thread: Thread) -> None:
+        raise RuntimeError("event reader resource refused")
+
+    monkeypatch.setattr(sys.modules[__name__], "DescendantOwner", factory)
+    monkeypatch.setattr(Thread, "start", refuse)
+    try:
+        with pytest.raises(RuntimeError, match="event reader resource refused"):
+            Workers(tmp_path)
+        assert len(observed) == 1
+        assert observed[0].closed
+        assert observed[0].process.returncode == 0
+        assert select.select(retained, [], [], 0)[0] == retained
+    finally:
+        for descriptor in retained:
+            os.close(descriptor)
 
 
 def assert_held(path: Path) -> None:

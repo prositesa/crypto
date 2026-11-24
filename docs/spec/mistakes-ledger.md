@@ -706,3 +706,5 @@ Result: exact290f1401e1 official frozen DIAG-PUBLIC-PROCESS-290f-A GREEN11/0skip
 The broker KILL phase is a new lifetime path, so a direct detached-child EOF control deliberately ignores TERM and requires actual native-fd exit/reap through the unchanged full FUNCTIONAL grace. This validates the private owner rather than borrowing the generic runner stubborn-session result. No new timeout parameter or shorter/longer production budget.
 
 The stubborn detached-child case closes the owner through the actual stop/close RPC, exercising its TERM/KILL progress and root-drain protocol; the separate EOF parameter continues to prove control-channel loss. Both use the same full FUNCTIONAL waits.
+
+Prelaunch-owner initialization ordering is also covered: establish the owner after fallible peer-file preparation, then if actual reader-thread start refuses/cancels, close/join the created owner and socket while preserving the initialization error. A causal reader-start resource refusal retains a duplicate native owner fd and requires it ready/reaped with the original exception. This prevents the new ownership process itself becoming an initialization leak.

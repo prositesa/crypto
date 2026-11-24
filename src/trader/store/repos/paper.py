@@ -1927,7 +1927,7 @@ class PaperRepository:
                 # post-FULL full replay took10.566s before protection. Reuse the
                 # SYSTEM known-append rule; unchanged sync verifies every new row.
                 after = self._fingerprint(writer)
-                if (
+                if own_full := (
                     still_trusted
                     and trusted is not None
                     and trusted.writer() is writer
@@ -1939,7 +1939,15 @@ class PaperRepository:
                 post_cut = self._financial_cut
                 if post_cut is None:
                     raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
-                post_source = _native_journal_source(self, journal, writer, post_cut)
+                post_source = _native_journal_source(
+                    self,
+                    journal,
+                    writer,
+                    post_cut,
+                    observed_source=(source, current, publication_id)
+                    if own_full and post_cut is cut and self._trusted(writer, after)
+                    else None,
+                )
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
                 # The FULL already committed: preserve accounting before the same error escapes.
                 post_error = error
@@ -1959,7 +1967,9 @@ class PaperRepository:
             work._publication, work._cut = self._risk_publication, self._financial_cut
             return calculated
 
-        result = owner.call(publish)
+        # Same synchronous Writer job as the existing native decision path.
+        # Pure immutable financial bytes/step preparation expire with this call.
+        result = owner.call(_in_job_scope(publish))
         self._native_returns[work] = result
         work._physical_result = result
         return result
@@ -4362,6 +4372,7 @@ def _native_journal_source(
     cut: PaperFinancialCut,
     *,
     system_source: tuple[NativePaperSourceV2, PaperRiskPublication, str] | None = None,
+    observed_source: tuple[NativePaperSourceV2, PaperRiskPublication, str] | None = None,
 ) -> NativePaperSourceV2:
     if (
         paper._risk is not journal
@@ -4373,6 +4384,9 @@ def _native_journal_source(
     if system_source is not None:
         source, previous, publication_id = system_source
         return journal.capture_source_after_system(writer, cut, source, previous, publication_id)
+    if observed_source is not None:
+        source, previous, publication_id = observed_source
+        return journal.capture_source_after_observed(writer, cut, source, previous, publication_id)
     return journal.capture_source(writer, cut)
 
 

@@ -1490,7 +1490,7 @@ def _fail_actual_post_full_source(
     tool = next(index for index, owner in enumerate(before) if owner is None)
     capture_operation = (
         defining_store._native_journal_source
-        if variant == "system"
+        if variant in {"system", "primary_observed"}
         else PaperRiskRepository.capture_source
     )
     originals = (
@@ -1530,7 +1530,7 @@ def _fail_actual_post_full_source(
         assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
         assert (
             defining_store._native_journal_source
-            if variant == "system"
+            if variant in {"system", "primary_observed"}
             else PaperRiskRepository.capture_source,
             NativePaperRiskRepository._account_journal_physical,
             PaperRepository._retire_native_commit,

@@ -1,19 +1,36 @@
 """Actual Hub display job ownership across awaits, failure, recovery and cancellation."""
 
 import asyncio
+import json
 from contextlib import suppress
+from dataclasses import asdict, replace
 from decimal import Decimal
+
+import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.domain.market_support import captured_record
-from tests.unit.marketdata.hubkit import VirtualWaiter
+from tests.unit.marketdata.hubkit import FSTREAM_MARKET, VirtualWaiter
+from tests.unit.marketdata.hubrig import HubRig, make_hub, run_hub
 from tests.unit.marketdata.test_trade_display import _apply, _store, _tick
+from trader.marketdata.events import MarketEventKind
+from trader.marketdata.feeds import FeedPolicy
+from trader.marketdata.session import MarketHub
+from trader.marketdata.subscriptions import ConnectionKey
 from trader.marketdata.trade_display import TradeDisplaySelections
 from trader.marketdata.trade_display_owner import TradeDisplayOwner, TradeDisplayParts
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.contract_family import ContractVenue
+from trader_domain.market_models import DataSource, StreamKind, stream_host_for
 from trader_domain.market_ports import MarketRestError, MarketRestFault
-from trader_domain.trade_display import OpenInterestRead, Ticker24hPageRead, TradeOpenInterest
+from trader_domain.trade_display import (
+    OpenInterestRead,
+    Ticker24hPageRead,
+    TradeDisplayKind,
+    TradeOpenInterest,
+    TradeTicker24h,
+    TradeVolumeUnit,
+)
 
 
 class _Waiter(VirtualWaiter):
@@ -238,3 +255,149 @@ def test_interest_failure_withdraws_old_value_then_recovers_only_at_actual_retry
         assert waiter.parked == 0
 
     asyncio.run(scenario())
+
+
+class _HubDisplayRest:
+    """Typed public DATA reads; the real Hub owns tasks, feeds and capture clocks."""
+
+    def __init__(self, rig: HubRig) -> None:
+        self.rig = rig
+        self.seed_venues: list[ContractVenue] = []
+
+    async def fetch_trade_tickers_24h(self, *, venue: ContractVenue) -> Ticker24hPageRead:
+        self.seed_venues.append(venue)
+        tag = 1 if venue is ContractVenue.USD_M else 2
+        unit = TradeVolumeUnit.BASE_QUOTE if tag == 1 else TradeVolumeUnit.CONTRACT_BASE
+        ticks = tuple(
+            TradeTicker24h(**asdict(_tick(row.symbol, tag)), venue=venue, volume_unit=unit)
+            for row in self.rig.rest.records(venue)
+            if row.is_trading
+        )
+        return Ticker24hPageRead(
+            venue=venue, ticks=ticks, body_available_mono_ns=self.rig.clock.monotonic_ns()
+        )
+
+    async def fetch_trade_open_interest(
+        self, *, venue: ContractVenue, symbol: str
+    ) -> OpenInterestRead:
+        return OpenInterestRead(
+            interest=TradeOpenInterest(
+                symbol=symbol, venue=venue, exchange_ms=self.rig.now_ms, quantity=Decimal(25)
+            ),
+            body_available_mono_ns=self.rig.clock.monotonic_ns(),
+        )
+
+
+def _hub_ticker_row(rig: HubRig, symbol: str, tag: int) -> dict[str, object]:
+    return {
+        "e": "24hrTicker",
+        "E": rig.now_ms,
+        "s": symbol,
+        "st": tag,
+        "p": "100.5",
+        "P": "0.5",
+        "w": "19950.25",
+        "c": "20101.5",
+        "Q": "2",
+        "o": "20000",
+        "h": "20200",
+        "l": "19800",
+        "v": "1000",
+        "q": "20000000",
+        "O": rig.now_ms - 86_400_000,
+        "C": rig.now_ms,
+        "F": 40,
+        "L": 80,
+        "n": 41,
+    }
+
+
+@pytest.mark.parametrize(("symbol", "tag"), [("BTCUSDT", 1), ("BTCUSD_PERP", 2)])
+def test_actual_hub_seeds_merged_tickers_borrows_prints_and_joins_owned_tasks(
+    symbol: str, tag: int
+) -> None:
+    rig = make_hub()
+    rest = _HubDisplayRest(rig)
+    rig.parts = replace(rig.parts, display_rest=rest)
+    rig.hub = MarketHub(rig.parts, rig.config)
+
+    async def scenario() -> None:
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            await rig.boot()
+            page = rig.hub.trade_universe()
+            assert set(rest.seed_venues) == {ContractVenue.USD_M, ContractVenue.COIN_M}
+            assert page.rows
+            assert all(row.ticker24h is not None for row in page.rows)
+            assert any("!ticker@arr" in peer.subscriptions for peer in rig.peers(FSTREAM_MARKET))
+            feed = rig.hub.subscribe_events(
+                (MarketEventKind.DISPLAY,), None, 64, FeedPolicy.DROP_OLDEST_COUNTED
+            )
+            rig.push(
+                FSTREAM_MARKET,
+                json.dumps(
+                    {
+                        "stream": "!ticker@arr",
+                        "data": [
+                            _hub_ticker_row(rig, "BTCUSDT", 1),
+                            _hub_ticker_row(rig, "BTCUSD_PERP", 2),
+                        ],
+                    }
+                ),
+            )
+            await rig.driver.advance(1_000_000)
+            observed = [feed.get_nowait() for _ in range(feed.pending)]
+            assert {
+                row.symbol
+                for row in observed
+                if row.display is not None and row.display.kind is TradeDisplayKind.TICKER24H
+            } == {"BTCUSDT", "BTCUSD_PERP"}
+            rows = {row.record.symbol: row for row in rig.hub.trade_universe().rows}
+            for name in ("BTCUSDT", "BTCUSD_PERP"):
+                ticker = rows[name].ticker24h
+                assert ticker is not None
+                assert ticker.source is DataSource.STREAM
+            watched = rig.hub.watched
+            borrow = rig.hub.borrow_trade_detail(symbol)
+            try:
+                await rig.hold(12)
+                host = stream_host_for(rig.record(symbol).venue, rig.settings.coinm_host)
+                key = ConnectionKey(
+                    host, rig.parts.catalog.route_for(host, StreamKind.AGGREGATE_TRADE)
+                )
+                stream = f"{symbol.lower()}@aggTrade"
+                assert any(stream in peer.subscriptions for peer in rig.peers(key))
+                rig.push(
+                    key,
+                    json.dumps(
+                        {
+                            "stream": stream,
+                            "data": {
+                                "e": "aggTrade",
+                                "E": rig.now_ms,
+                                "T": rig.now_ms,
+                                "s": symbol,
+                                "st": tag,
+                                "a": 50,
+                                "p": "20101.5",
+                                "q": "2",
+                                "f": 40,
+                                "l": 41,
+                                "m": True,
+                            },
+                        }
+                    ),
+                )
+                await rig.driver.advance(1_000_000)
+                detail = rig.hub.trade_detail(symbol)
+                assert detail is not None
+                assert detail.recent_trades[-1].trade.aggregate_id == 50
+                assert rig.hub.watched == watched
+            finally:
+                borrow.close()
+                feed.close()
+            detail = rig.hub.trade_detail(symbol)
+            assert detail is not None
+            assert detail.recent_trades == ()
+            assert rig.hub.watched == watched
+
+    run_hub(rig, scenario)

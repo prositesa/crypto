@@ -17,7 +17,8 @@ from collections.abc import Callable, Sequence
 from contextlib import AsyncExitStack, closing, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Literal, Protocol, TextIO
+from types import TracebackType
+from typing import TYPE_CHECKING, Final, Literal, Protocol, Self, TextIO
 
 from trader.adapters.base.transport import PatternScrubber
 from trader.admin.ctl.market_wiring import MarketWiring
@@ -78,7 +79,10 @@ class StorePort(Protocol):
     def open_market_schema(
         self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
     ) -> object: ...
+<<<<<<< HEAD
 
+=======
+>>>>>>> b7f996ed01e01db708905755690ba29aa445e77b
     def grade(self) -> SqliteGradeRecord: ...
     def close(self) -> None: ...
 
@@ -590,6 +594,7 @@ async def _start_execution(
             await ports.bootstrap.start_execution(execution)
 
 
+<<<<<<< HEAD
 async def _start_brain(
     settings: Settings,
     ports: ServicePorts,
@@ -633,6 +638,32 @@ def ai_health_producer(settings: Settings, brain: BrainService | None) -> AiHeal
 
 
 async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/IPC/heartbeat lifetime.
+=======
+class _ServicePrimary:
+    """Keep an actual service body failure primary through its original shutdown."""
+
+    def __init__(self, body: "_ServicePrimary | None" = None) -> None:
+        self.body = body
+        self.primary: BaseException | None = None
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        del kind, traceback
+        if self.body is None:
+            self.primary = error
+        elif error is not None and self.body.primary is not None and error is not self.body.primary:
+            raise self.body.primary from error
+
+
+async def run_service(  # noqa: PLR0915 -- One actual Brain and retained execution owner lifetime.
+>>>>>>> b7f996ed01e01db708905755690ba29aa445e77b
     settings: Settings,
     ports: ServicePorts,
     *,
@@ -650,12 +681,21 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
     resources = _ResourceClose(ports)
     owned.push_async_callback(resources.close)
     installed: tuple[signal.Signals, ...] = ()
+    primary = _ServicePrimary()
     try:
+<<<<<<< HEAD
         installed = _signals(halted, enabled=install_signals)
         path = settings.bootstrap.ipc_socket_path()
         if path is None:
             raise ValueError("Linux public service requires a Unix socket")
         if ports.bootstrap is None:
+=======
+        with primary:
+            installed = _signals(halted, enabled=install_signals)
+            path = settings.bootstrap.ipc_socket_path()
+            if path is None:
+                raise ValueError("Linux public service requires a Unix socket")
+>>>>>>> b7f996ed01e01db708905755690ba29aa445e77b
             schema = ports.store.open_writer(
                 core_database_settings(
                     settings.bootstrap.data_path(),
@@ -689,6 +729,7 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
             )
             if initial.store_state == "BLOCKER":
                 raise RuntimeError("SQLite grade refused")
+<<<<<<< HEAD
         if halted.is_set():
             return EXIT_OK
 
@@ -810,12 +851,51 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
         try:
             ports.log.emit("service", state="STOPPING")
         finally:
+=======
+            if halted.is_set():
+                return EXIT_OK
+            await _start_execution(settings, ports, resources)
+            runtime = await owned.enter_async_context(ports.wiring.runtime(ports.clock))
+            await runtime.hub.start()
+            ports.log.emit("clock", state=runtime.hub.diagnostics().clock_estimate.state.value)
+            server = ports.server_factory(
+                runtime.hub,
+                health.read,
+                path=path,
+                socket_gid=ports.socket_gid,
+                allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
+            )
+            if type(server) is CoreServer:
+                brain_owned = AsyncExitStack()
+                server.before_disposal(brain_owned.aclose)
+                server.after_quiescence(owned.aclose)
+                shutdown = AsyncExitStack()
+                shutdown.push_async_callback(server.close)
+            else:
+                owned.push_async_callback(server.close)
+            await server.start()
+            await _start_brain(
+                settings, ports, brain_owned, runtime.hub, runtime.exchange_time, server
+            )
+            heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
+            shutdown.callback(heartbeat.close)
+            health.service_state = "RUNNING"
+            ports.log.emit("service", state="RUNNING")
+            await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
+            return EXIT_OK
+    finally:
+        with _ServicePrimary(primary):
+            health.service_state = "STOPPING"
+>>>>>>> b7f996ed01e01db708905755690ba29aa445e77b
             try:
-                async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
-                    await shutdown.aclose()
+                ports.log.emit("service", state="STOPPING")
             finally:
-                for signum in installed:
-                    asyncio.get_running_loop().remove_signal_handler(signum)
+                try:
+                    async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
+                        await shutdown.aclose()
+                finally:
+                    for signum in installed:
+                        asyncio.get_running_loop().remove_signal_handler(signum)
 
 
 @dataclass(frozen=True, slots=True)

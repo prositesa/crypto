@@ -63,11 +63,6 @@ def _time(value: object) -> int:
     return value
 
 
-def _replay(journal: BrainJournal) -> tuple[JournalEntry, ...]:
-    # Native owner's replay, then fresh validators; instance callbacks cannot replace it.
-    return tuple(read_entry(entry.line()) for entry in BrainJournal.replay(journal))
-
-
 def _debits(
     entries: tuple[JournalEntry, ...],
 ) -> tuple[dict[str, AiDispatchRecord], dict[str, AiCallRecord]]:
@@ -256,7 +251,7 @@ class CallBudget:
     def _ledger(
         self, now: int
     ) -> tuple[tuple[JournalEntry, ...], dict[str, AiDispatchRecord], dict[str, AiCallRecord]]:
-        entries = _replay(self._journal)
+        entries = self._journal.replay()
         if any(entry.record.at_utc_ns > now for entry in entries):
             raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
         dispatches, completed = _debits(entries)
@@ -336,6 +331,37 @@ class CallBudget:
             pending,
             self._cadence(provider, limits, entries, now),
         )
+
+    def check_probe_availability(self, provider: ProviderId, account: str) -> None:
+        """Inspect original PROBE limits without admission or a durable effect.
+
+        This projection supplies only an expected refusal and its native retry
+        time. Original reserve remains authoritative after any intervening work.
+        """
+        if type(provider) is not ProviderId or type(account) is not str:
+            raise ValueError("BRAIN_PROBE_AVAILABILITY_REFUSED")
+        now = self._now()
+        limits = self._settings.budget(provider)
+        entries, dispatched, completed = self._ledger(now)
+        if provider not in self._settings.enabled:
+            raise BudgetRefusedError(BrainReason.DISABLED)
+        self._parked(entries, provider, account, now)
+        calls = self._calls(provider, dispatched, completed)
+        self._windows(limits, calls, now)
+        pending = [
+            row
+            for key, row in dispatched.items()
+            if key not in completed and row.deadline_utc_ns >= now
+        ]
+        if (
+            len(pending) >= self._settings.max_concurrent_calls
+            or sum(row.provider_id is provider for row in pending) >= limits.max_parallel
+        ):
+            raise BudgetRefusedError(
+                BrainReason.SLOT_BUSY, min(row.deadline_utc_ns for row in pending) + 1
+            )
+        if self._cadence(provider, limits, entries, now) is None:
+            raise BudgetRefusedError(BrainReason.DISABLED)
 
     def reserve(self, record: AiDispatchRecord) -> AiDispatchRecord:
         if type(record) is not AiDispatchRecord:

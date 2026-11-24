@@ -20,7 +20,10 @@ from trader.store.errors import StoreError, StoreRefusal
 from trader.store.journal_db import DbJournal
 from trader.store.market_schema import MarketSchemaOwner, validate_market_settings
 from trader.store.market_schema import _Failures as _MarketCloseFailures
+<<<<<<< HEAD
 from trader.store.migrate import SchemaFact, observe_schema
+=======
+>>>>>>> b7f996ed01e01db708905755690ba29aa445e77b
 from trader.store.repos.amendments import AmendmentRepository
 from trader.store.repos.events import Outbox
 from trader.store.repos.execution import IntentRepository
@@ -597,6 +600,7 @@ class ExecutionStoreRuntime:
                 self._generation = None
                 self._close_failure = failures.primary
             failures.finish()
+<<<<<<< HEAD
 
 
 # SHIM-UNTIL-S17: paper_configuration and paper_financial_source still import these operations.
@@ -604,3 +608,5 @@ _PAPER_PROFILE_STARTUP_CALL = ExecutionStoreRuntime.startup_call
 _PAPER_PROFILE_CONFIGURATION_GENERATION = ExecutionStoreRuntime.configuration_generation
 _PAPER_PROFILE_OBSERVE_CONFIGURATION = ExecutionStoreRuntime.observe_configuration
 _NATIVE_FLAT_GENERATION_CURRENT = ExecutionStoreRuntime._generation_current  # noqa: SLF001
+=======
+>>>>>>> b7f996ed01e01db708905755690ba29aa445e77b

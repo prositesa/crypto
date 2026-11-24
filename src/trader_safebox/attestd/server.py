@@ -87,9 +87,13 @@ from trader_safebox.attestd.spawn_profile import (
 )
 from trader_safebox.attestd.status_protocol import (
     AccountStatusRequestV1,
+    AccountStatusRequestV2,
     StatusOutput,
+    StatusOutputV2,
     StatusProtocolError,
+    StatusRefusedV2,
     encode_status_reply,
+    encode_status_reply_v2,
 )
 
 if TYPE_CHECKING:
@@ -653,7 +657,7 @@ class AttestServer:
                 if request.provider_id != profile.provider:
                     raise ServiceRefusedError("account operation native provider differs")
                 await self._account_operation_connection(reader, writer, profile, request)
-            elif isinstance(request, AccountStatusRequestV1):
+            elif isinstance(request, (AccountStatusRequestV1, AccountStatusRequestV2)):
                 await self._status_connection(reader, writer, profile, request)
             elif isinstance(request, CallRun):
                 if relay is not None and relay.active(profile.provider):
@@ -751,7 +755,7 @@ class AttestServer:
         reader: asyncio.StreamReader,
         writer: asyncio.StreamWriter,
         profile: LaunchProfile,
-        request: AccountStatusRequestV1,
+        request: AccountStatusRequestV1 | AccountStatusRequestV2,
     ) -> None:
         status = self._status
         if status is None:
@@ -768,13 +772,16 @@ class AttestServer:
             result = work.result()
             if (
                 cancel.is_set()
-                and isinstance(result.metadata, StatusOutput)
+                and isinstance(result.metadata, (StatusOutput, StatusOutputV2))
                 and result.metadata.output_stop is None
             ):
                 result.metadata = replace(result.metadata, output_stop="CANCELLED")
-            await self._send(
-                writer, (encode_status_reply(result.metadata), result.descriptor), self._ready()
+            encoded = (
+                encode_status_reply_v2(result.metadata)
+                if isinstance(result.metadata, (StatusOutputV2, StatusRefusedV2))
+                else encode_status_reply(result.metadata)
             )
+            await self._send(writer, (encoded, result.descriptor), self._ready())
         except (HelperError, OutputError):
             raise ServiceRefusedError("STATUS execution held") from None
         finally:

@@ -11,7 +11,7 @@ import asyncio
 import os
 import re
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader_safebox.attestd.drain import Drained, drain_owned_pipes, limits_for
 from trader_safebox.attestd.execution import _stop
@@ -28,15 +28,23 @@ from trader_safebox.attestd.reply import OutputStop
 from trader_safebox.attestd.signin import SignInRelay
 from trader_safebox.attestd.slots import Lease, SlotBusyError, SlotPool
 from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
+from trader_safebox.attestd.status_current_wire import CurrentStatusDeniedError
 from trader_safebox.attestd.status_protocol import (
     AccountStatusRequestV1,
+    AccountStatusRequestV2,
     StatusBinding,
     StatusBindingPort,
+    StatusBindingPortV2,
+    StatusBindingV2,
     StatusNotStartedError,
     StatusOutput,
+    StatusOutputV2,
     StatusRefused,
+    StatusRefusedV2,
     encode_status_request,
+    encode_status_request_v2,
     validate_status_binding,
+    validate_status_binding_v2,
 )
 
 if TYPE_CHECKING:
@@ -95,9 +103,42 @@ class _StatusInputs:
     cancel: asyncio.Event
 
 
+class StatusIdentityPortV2(Protocol):
+    """Same factory-owned native current proof for the exact no-SID family."""
+
+    async def current_v2(
+        self, profile: LaunchProfile, request: AccountStatusRequestV2
+    ) -> StatusCodeIdentity: ...
+    async def revalidate_v2(
+        self, identity: StatusCodeIdentity, profile: LaunchProfile, request: AccountStatusRequestV2
+    ) -> None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class _CurrentStatusInputs:
+    profile: LaunchProfile
+    request: AccountStatusRequestV2
+    binding: StatusBindingV2
+    code: StatusCodeIdentity
+    accounts: StatusBindingPortV2
+    identity: StatusIdentityPortV2
+    cancel: asyncio.Event
+
+
+@dataclass(frozen=True, slots=True)
+class _FamilyStatusInputs:
+    profile: LaunchProfile
+    request: AccountStatusRequestV1 | AccountStatusRequestV2
+    binding: StatusBinding | StatusBindingV2
+    code: StatusCodeIdentity
+    accounts: StatusBindingPort
+    identity: StatusIdentityPort
+    cancel: asyncio.Event
+
+
 @dataclass(slots=True)
 class OwnedStatusResult:
-    metadata: StatusOutput | StatusRefused
+    metadata: StatusOutput | StatusRefused | StatusOutputV2 | StatusRefusedV2
     descriptor: int | None = None
 
     def close(self) -> None:
@@ -138,7 +179,7 @@ class HelperStatusExecution:
     async def execute(
         self,
         profile: LaunchProfile,
-        request: AccountStatusRequestV1,
+        request: AccountStatusRequestV1 | AccountStatusRequestV2,
         cancel: asyncio.Event,
         *,
         signin: SignInRelay | None = None,
@@ -177,10 +218,10 @@ class HelperStatusExecution:
         else:
             self._abandoned.add(work)
 
-    async def _operate(  # noqa: PLR0912 -- Recheck late cancellation without changing existing cleanup/debt branches.
+    async def _operate(  # noqa: C901, PLR0911, PLR0912 -- Exact typed preflight denial preserves original native cleanup/debt branches.
         self,
         profile: LaunchProfile,
-        request: AccountStatusRequestV1,
+        request: AccountStatusRequestV1 | AccountStatusRequestV2,
         cancel: asyncio.Event,
         signin: SignInRelay | None,
     ) -> OwnedStatusResult:
@@ -198,15 +239,19 @@ class HelperStatusExecution:
         attempted = False
         confirmed = False
         try:
-            binding, code = await self._preflight(profile, request, accounts, identity)
+            try:
+                binding, code = await self._preflight_family(profile, request, accounts, identity)
+            except CurrentStatusDeniedError:
+                if type(request) is not AccountStatusRequestV2:
+                    raise
+                cancel.set()
+                return self._refused(profile, request, "CANCELLED")
             refusal = self._admission_code(profile, cancel, signin)
             if refusal is not None:
                 return self._refused(profile, request, refusal)
             attempted = True
             try:
-                session = await self.helper.start_status(
-                    profile, request, binding, accounts=accounts
-                )
+                session = await self._start_family(profile, request, binding, accounts=accounts)
             except StatusNotStartedError:
                 confirmed = True
                 return self._refused(profile, request, "ACCOUNT_METADATA_REFUSED")
@@ -224,8 +269,8 @@ class HelperStatusExecution:
             drained, receipt = await self._collect(session, profile, cancel)
             await session.close()
             confirmed = True
-            return await self._output(
-                _StatusInputs(profile, request, binding, code, accounts, identity, cancel),
+            return await self._output_family(
+                _FamilyStatusInputs(profile, request, binding, code, accounts, identity, cancel),
                 drained,
                 receipt,
             )
@@ -325,9 +370,161 @@ class HelperStatusExecution:
         return OwnedStatusResult(metadata, descriptor)
 
     def _refused(
-        self, profile: LaunchProfile, request: AccountStatusRequestV1, code: str
+        self,
+        profile: LaunchProfile,
+        request: AccountStatusRequestV1 | AccountStatusRequestV2,
+        code: str,
     ) -> OwnedStatusResult:
+        if type(request) is AccountStatusRequestV2:
+            return OwnedStatusResult(
+                StatusRefusedV2(profile.provider, profile.runner_uid, request, code)
+            )
+        if type(request) is not AccountStatusRequestV1:
+            raise HelperHeldError("STATUS refusal family differs")
         return OwnedStatusResult(StatusRefused(profile.provider, profile.runner_uid, request, code))
+
+    @staticmethod
+    def _current_ports(
+        accounts: StatusBindingPort, identity: StatusIdentityPort
+    ) -> tuple[StatusBindingPortV2, StatusIdentityPortV2]:
+        # These are the SAME trusted factory objects. Method presence grants no
+        # readiness; each operation performs the independent native checks.
+        if not all(
+            callable(getattr(owner, name, None))
+            for owner, name in (
+                (accounts, "for_current_status"),
+                (accounts, "revalidate_current_status"),
+                (identity, "current_v2"),
+                (identity, "revalidate_v2"),
+            )
+        ):
+            raise HelperHeldError("current STATUS trusted producer unavailable")
+        return cast("StatusBindingPortV2", accounts), cast("StatusIdentityPortV2", identity)
+
+    async def _preflight_family(
+        self,
+        profile: LaunchProfile,
+        request: AccountStatusRequestV1 | AccountStatusRequestV2,
+        accounts: StatusBindingPort,
+        identity: StatusIdentityPort,
+    ) -> tuple[StatusBinding | StatusBindingV2, StatusCodeIdentity]:
+        if type(request) is AccountStatusRequestV2:
+            current_accounts, current_identity = self._current_ports(accounts, identity)
+            return await self._preflight_current(
+                profile, request, current_accounts, current_identity
+            )
+        if type(request) is not AccountStatusRequestV1:
+            raise HelperHeldError("STATUS request family differs")
+        return await self._preflight(profile, request, accounts, identity)
+
+    async def _start_family(
+        self,
+        profile: LaunchProfile,
+        request: AccountStatusRequestV1 | AccountStatusRequestV2,
+        binding: StatusBinding | StatusBindingV2,
+        *,
+        accounts: StatusBindingPort,
+    ) -> HelperSession:
+        if type(request) is AccountStatusRequestV2:
+            if type(binding) is not StatusBindingV2:
+                raise HelperHeldError("current STATUS binding family differs")
+            return await self.helper.start_current_status(
+                profile, request, binding, accounts=cast("StatusBindingPortV2", accounts)
+            )
+        if type(request) is not AccountStatusRequestV1 or type(binding) is not StatusBinding:
+            raise HelperHeldError("STATUS binding family differs")
+        return await self.helper.start_status(profile, request, binding, accounts=accounts)
+
+    async def _preflight_current(
+        self,
+        profile: LaunchProfile,
+        request: AccountStatusRequestV2,
+        accounts: StatusBindingPortV2,
+        identity: StatusIdentityPortV2,
+    ) -> tuple[StatusBindingV2, StatusCodeIdentity]:
+        encode_status_request_v2(request)
+        if (
+            type(profile) is not LaunchProfile
+            or self.profiles.for_peer(profile.runner_uid) != profile
+        ):
+            raise HelperHeldError("current STATUS profile unavailable")
+        profile.frozen_command("STATUS")
+        async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+            binding = await accounts.for_current_status(profile, request)
+            validate_status_binding_v2(binding, profile, request)
+            code = await identity.current_v2(profile, request)
+            if type(code) is not StatusCodeIdentity:
+                raise HelperHeldError("current STATUS code measurement unavailable")
+            code.check(profile)
+            await identity.revalidate_v2(code, profile, request)
+        return binding, code
+
+    async def _output_family(
+        self,
+        run: _FamilyStatusInputs,
+        drained: Drained,
+        receipt: TerminalReceipt,
+    ) -> OwnedStatusResult:
+        profile, request, binding, code = run.profile, run.request, run.binding, run.code
+        accounts, identity, cancel = run.accounts, run.identity, run.cancel
+        if type(request) is AccountStatusRequestV2:
+            if type(binding) is not StatusBindingV2:
+                raise HelperHeldError("current STATUS output family differs")
+            current_accounts, current_identity = self._current_ports(accounts, identity)
+            return await self._output_current(
+                _CurrentStatusInputs(
+                    profile, request, binding, code, current_accounts, current_identity, cancel
+                ),
+                drained,
+                receipt,
+            )
+        if type(request) is not AccountStatusRequestV1 or type(binding) is not StatusBinding:
+            raise HelperHeldError("STATUS output family differs")
+        return await self._output(
+            _StatusInputs(profile, request, binding, code, accounts, identity, cancel),
+            drained,
+            receipt,
+        )
+
+    async def _output_current(
+        self, run: _CurrentStatusInputs, drained: Drained, receipt: TerminalReceipt
+    ) -> OwnedStatusResult:
+        profile, request, binding, code = run.profile, run.request, run.binding, run.code
+        accounts, identity, cancel = run.accounts, run.identity, run.cancel
+        code.check(profile)
+        stop = drained.stop or _stop(receipt, drained)
+        if drained.lockdown:
+            raise HelperHeldError("current STATUS output lockdown refused")
+        if cancel.is_set() and stop is None:
+            stop = OutputStop.CANCELLED
+        deny_cleanup = cancel.is_set() or (receipt.reason != "EXITED" and stop is not None)
+        if not deny_cleanup:
+            try:
+                async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+                    await accounts.revalidate_current_status(binding, profile)
+                    await identity.revalidate_v2(code, profile, request)
+            except CurrentStatusDeniedError:
+                # The original _operate already collected terminal+pipe EOF and
+                # closed this actual HelperSession. Denial supplies no cleanup
+                # fact: it only cancels this owned observation's eligibility.
+                cancel.set()
+                stop = OutputStop.CANCELLED
+        elif stop is None:
+            raise HelperHeldError("current STATUS cleanup needs a deny-only stop")
+        metadata = StatusOutputV2(
+            profile.provider,
+            profile.runner_uid,
+            request,
+            code.cli_version,
+            code.tree_sha256,
+            receipt,
+            None if stop is None else stop.value,
+            len(drained.stdout),
+            len(drained.stderr),
+            digest(drained.stdout),
+            digest(drained.stderr),
+        )
+        return OwnedStatusResult(metadata, seal_output(drained.stdout, drained.stderr))
 
     async def _collect(
         self,

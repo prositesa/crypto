@@ -26,6 +26,9 @@ from tests.unit.brain.test_admin_accounts import add, applied
 from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_runtime import Channel
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public pytest fixture re-export requested by ownership contract.
+from tests.unit.service.test_brain_account_status import (
+    status_files as status_files,  # noqa: PLC0414 -- Explicit opt-in pytest fixture re-export.
+)
 from tests.unit.service.test_brain_installation_factory import Log, _hello, _settings
 from trader.agent.brain import journal as journal_module
 from trader.agent.brain.accounts import AccountBook, signin_session_id_of
@@ -144,6 +147,7 @@ class PublishedBeforeChannel(Channel):
 
 
 @pytest.mark.usefixtures("files")
+@pytest.mark.usefixtures("status_files")
 def test_factory_owns_one_real_context_publisher_and_releases_all_locks(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -182,6 +186,7 @@ def test_factory_owns_one_real_context_publisher_and_releases_all_locks(
     "cut", ["reader", "publisher", "settings", "admin", "server", "bind-login", "bind-call"]
 )
 @pytest.mark.usefixtures("files")
+@pytest.mark.usefixtures("status_files")
 def test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -296,6 +301,7 @@ def _restored(settings: Settings, clock: Clock, entry: JournalEntry, account: st
 
 
 @pytest.mark.parametrize("rollover", [False, True])
+@pytest.mark.usefixtures("status_files")
 def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
     files: Path,
     tmp_path: Path,
@@ -345,6 +351,7 @@ def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
 
 
 @pytest.mark.parametrize("failure", ["native-identity", "context-write"])
+@pytest.mark.usefixtures("status_files")
 def test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage(
     files: Path,
     tmp_path: Path,
@@ -410,6 +417,7 @@ def test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_line
     asyncio.run(scenario())
 
 
+@pytest.mark.usefixtures("status_files")
 def test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners(
     files: Path,
     tmp_path: Path,

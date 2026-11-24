@@ -739,6 +739,21 @@ def run() -> dict[str, object]:  # noqa: C901, PLR0912, PLR0915 - one native lif
     }
 
 
+def _artifact_identity(info: os.stat_result) -> tuple[int, ...]:
+    """A read may move access time; every custody and write-change field stays fixed."""
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_nlink,
+        info.st_uid,
+        info.st_gid,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
 def fresh_artifacts(source: dict[str, bytes], cache: Path) -> dict[str, bytes]:
     validate_source(source)
     directory = cache / "p7-claude-provider/continuation-20261117/native-control/wheels"
@@ -749,7 +764,7 @@ def fresh_artifacts(source: dict[str, bytes], cache: Path) -> dict[str, bytes]:
         require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= MAX_WHEEL)
         data = path.read_bytes()
         validate_wheel(name, data)
-        require(path.lstat() == info)
+        require(_artifact_identity(path.lstat()) == _artifact_identity(info))
         artifacts[name] = data
     return artifacts
 

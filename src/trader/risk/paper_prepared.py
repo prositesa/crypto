@@ -14,13 +14,11 @@ import sys
 import weakref
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from functools import cache
 from threading import get_ident
 from typing import TYPE_CHECKING, Any, cast
 
 from pydantic import TypeAdapter
 
-from trader.config.keys import PHASE_5_JOURNAL_KEYS
 from trader.risk.commit_admission import commit_moment, current_restriction, same_financial_root
 from trader.risk.memory_store import (
     DecisionReceipt,
@@ -47,7 +45,6 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable
     from types import ModuleType
 
-    from trader.config.registry import Key
     from trader.risk.engine import RiskEngine
     from trader_domain.clock import Clock
     from trader_domain.exec_journal import DispatchRecord
@@ -61,21 +58,10 @@ def _module(name: str) -> ModuleType:
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class _RuntimeMetadata:
-    key: Key[Any]
+    key: object
 
     def check(self) -> None:
         """Compatibility shim; actual lifetime checks live on the runtime."""
-
-
-@cache
-def _runtime_metadata() -> _RuntimeMetadata:
-    key = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
-    return _RuntimeMetadata(key)
-
-
-def _declare_native_paper_preparation_runtime() -> _RuntimeMetadata:
-    """Plain compatibility getter for an older runtime EOF consumer."""
-    return _runtime_metadata()
 
 
 def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, Any]:
@@ -271,7 +257,7 @@ def _runtime_capture(
     if repository._closed or type(publisher) is not NativePaperPublisher:
         raise InvalidCommit("PAPER_PREPARATION_PUBLISHER_REQUIRED")
     runtime = cast("Any", publisher._source)
-    metadata = _runtime_metadata()
+    metadata: _RuntimeMetadata = runtime._preparation_metadata
     storage = _runtime_storage(metadata, runtime)
     if storage.get("_loop") is not asyncio.get_running_loop():
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_LOOP_REQUIRED")

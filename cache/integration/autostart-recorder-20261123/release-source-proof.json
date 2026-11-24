@@ -1,0 +1,99 @@
+{
+  "head": "fc96a2e25522ca596cc0870d88373d392bd4b4a8",
+  "baseline": "d5152cc8e253a1315009710d2ed313d1ffc1cb5a",
+  "runtime_and_existing_tests_delta": [],
+  "qualification": {
+    "X86-A": {
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-AUTOSTART-d515-X86-A\\result.json",
+      "archive_sha256": "83eb389d8f7cedcf07642a9ee8cd7af624a135092477981dea8ea19dc1dbcd75",
+      "required": [
+        "tests/unit/scaffold/test_router_autostart_image.py",
+        "tests/unit/scaffold/test_router_test_image.py"
+      ]
+    },
+    "X86-B": {
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-AUTOSTART-d515-X86-B\\result.json",
+      "archive_sha256": "2d95d6d514f1b9d105f2442131814bb047fa8e523d29c2296ed42b4c36e5aab8",
+      "required": [
+        "tests/architecture",
+        "tests/unit/scaffold/test_router_autostart_image.py",
+        "tests/unit/scaffold/test_router_test_image.py"
+      ]
+    },
+    "NATIVE-A": {
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-AUTOSTART-d515-NATIVE-A\\result.json",
+      "archive_sha256": "e038293b9cd9e25dbbe1b105c083a44061401f865b70ad94eb9bd71ac2bbf2cf",
+      "required": [
+        "tests/unit/scaffold/test_router_autostart_image.py",
+        "tests/unit/scaffold/test_router_test_image.py"
+      ]
+    },
+    "NATIVE-B": {
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-AUTOSTART-d515-NATIVE-B\\result.json",
+      "archive_sha256": "13b6f28ad6ab5b7c37e63d42f2de13071c515eb39fd9a44fb6a4beb0d4b1ebac",
+      "required": [
+        "tests/architecture",
+        "tests/unit/scaffold/test_router_autostart_image.py",
+        "tests/unit/scaffold/test_router_test_image.py"
+      ]
+    }
+  },
+  "independent_source_review": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "source_reviewed": "37decd4d8c20d3de8ff471cbf3b902ef4fd1ccd5",
+  "full_pregate_observed": {
+    "head": "5e156b5b21f6b98fc39950d4a942df180385386b",
+    "base": "d5152cc8e253a1315009710d2ed313d1ffc1cb5a",
+    "exit": 0,
+    "affected_B": [],
+    "required_A": [],
+    "marker": "PREGATE GREEN static; observed completed official call before this documentation-only commit",
+    "mypy_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-5e156b5b21-482s8sse"
+  },
+  "trial_outcome": {
+    "head": "5e156b5b21f6b98fc39950d4a942df180385386b",
+    "baseline_qualification": "d5152cc8e253a1315009710d2ed313d1ffc1cb5a",
+    "runtime_and_existing_tests_changed_since_qualification": [],
+    "all_changes": [
+      "AGENTS.md",
+      "deploy/router/AUTOSTART-TRIAL.md",
+      "docs/HANDOFF.md",
+      "docs/handoff-archive/HANDOFF-history-20261118.md",
+      "docs/spec/agent-working-rules.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/spec/readme-answers.md",
+      "docs/spec/simplification-baseline.md",
+      "tests/support/autostart_boot_trial.py"
+    ],
+    "new_support_test": {
+      "source": "5e5ba79902424b9885f4bdfae2571a20b89731ca",
+      "sha256": "2a73afda409d0f358779eb274e4436a23451cbf97fe360b27827e976dcf720aa",
+      "native_first_boot": 1,
+      "native_restart": 1
+    },
+    "production": "UNCHANGED; source release and user-only swap remain",
+    "user_test3_actions": {
+      "current_start_on_boot": "yes",
+      "old_definition": "REMOVED",
+      "shared_mounts": "PRESERVED"
+    }
+  },
+  "production": "UPLOADED_USER; PREPARE/SWAP/OBSERVATION_PENDING",
+  "production_configuration": {
+    "name": "trader-vps",
+    "envlists": "vps",
+    "mountlists": "vps",
+    "interface": "veth-vps",
+    "dns": "8.8.8.8",
+    "memory_high_GiB": 12,
+    "memory_max_GiB": 14,
+    "restart_policy": "always",
+    "restart_interval": "30s",
+    "start_on_boot": false,
+    "startup": "existing RouterOS startup script by retained trader-vps name",
+    "mount_sources": [
+      "/nvme1/vps/home",
+      "/nvme1/vps/data",
+      "/nvme1/vps/sshkeys"
+    ]
+  }
+}

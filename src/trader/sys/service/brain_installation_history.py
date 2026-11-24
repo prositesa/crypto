@@ -8,16 +8,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from hashlib import sha256
-from inspect import getattr_static
-from types import FunctionType, MethodType
 from typing import TYPE_CHECKING
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.runtime import BrainRuntime, CurrentStatusIntent, InstallationHeldError
 from trader_domain.brain_records import (
-    _INSTALLATION_MODEL_ORIGIN,
-    _INSTALLATION_SOURCE_ORIGIN,
     InstallationObservationRecordV1,
     InstallationSourceData,
     JournalEntry,
@@ -164,24 +160,6 @@ def _replay(entries: tuple[JournalEntry, ...]) -> _Prefix:
     return prefix
 
 
-def _check_global_sources(
-    native_sources: tuple[tuple[dict[str, object], str, object, object], ...],
-) -> None:
-    parser_namespace = installation_source_data.__globals__
-    for name, source, code in _INSTALLATION_SOURCE_ORIGIN:
-        if (
-            parser_namespace.get(name) is not source
-            or getattr(source, "__code__", None) is not code
-        ):
-            raise InstallationHistoryError
-    for owner, name, descriptor, source, code in _INSTALLATION_MODEL_ORIGIN:
-        if getattr_static(owner, name, None) is not descriptor or source.__code__ is not code:
-            raise InstallationHistoryError
-    for namespace, name, source, code in native_sources:
-        if namespace.get(name) is not source or getattr(source, "__code__", None) is not code:
-            raise InstallationHistoryError
-
-
 class NativeHistory:
     """Concrete original owner binding; replay never populates _active."""
 
@@ -219,41 +197,9 @@ class NativeHistory:
             raise
 
     def check_binding(self) -> None:
-        from trader.sys.service.brain import (  # noqa: PLC0415 -- Read original declaring capsules after the private service cycle initializes.
-            _INSTALLATION_CLOCK_ORIGIN,
-            _INSTALLATION_DEFINITIONS,
-            _INSTALLATION_FUNCTIONS,
-            _InstallationOwner,
-        )
-        from trader.sys.service.server import BrainServer  # noqa: PLC0415 -- Same original server, deferred only for the existing service cycle.
+        from trader.sys.service.brain import _InstallationOwner  # noqa: PLC0415 -- Actual same-lifetime installation resource owner; deferred for the service cycle.
+        from trader.sys.service.server import BrainServer  # noqa: PLC0415 -- Actual same-lifetime server; deferred for the service cycle.
 
-        for name, source, code in _FUNCTIONS:
-            if globals().get(name) is not source or getattr(source, "__code__", None) is not code:
-                raise InstallationHistoryError
-        _check_global_sources(_INSTALLATION_FUNCTIONS)
-        declaring, descriptor, getter, getter_code = _INSTALLATION_CLOCK_ORIGIN
-        if (
-            getattr_static(declaring, "clock", None) is not descriptor
-            or descriptor.fget is not getter
-            or getter.__code__ is not getter_code
-        ):
-            raise InstallationHistoryError
-        for defining, name, source, code in (*_DEFINITIONS, *_INSTALLATION_DEFINITIONS):
-            if getattr_static(defining, name, None) is not source or source.__code__ is not code:
-                raise InstallationHistoryError
-            actual = next(
-                (value for value in (self, *self._original) if type(value) is defining), None
-            )
-            if actual is not None:
-                if name in vars(actual):
-                    raise InstallationHistoryError
-                bound = getattr(actual, name, None)
-                if (
-                    type(bound) is not MethodType
-                    or bound.__self__ is not actual
-                    or bound.__func__ is not source
-                ):
-                    raise InstallationHistoryError
         runtime, server, owner, journal, clock = self._original
         if (
             type(self) is not NativeHistory
@@ -308,14 +254,14 @@ class NativeHistory:
         return _source(active) == source
 
     def _idle(self, provider: ProviderId) -> None:
-        from trader.sys.service.brain import _INSTALLATION_OPERATION_CLASS  # noqa: PLC0415 -- Original declaring class, deferred only for the existing operation/current/history cycle.
+        from trader.sys.service.brain_account_operation import AccountOperationOwner  # noqa: PLC0415 -- Actual account-operation resource owner; deferred for the service cycle.
 
         NativeHistory.check_binding(self)
         targets = frozenset({provider})
         operations = self.runtime._account_operation_retirement  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
-        if type(operations) is not _INSTALLATION_OPERATION_CLASS:
+        if type(operations) is not AccountOperationOwner:
             raise InstallationHeldError
-        _INSTALLATION_OPERATION_CLASS.check_provider_idle(operations, provider)
+        AccountOperationOwner.check_provider_idle(operations, provider)
         if (
             not BrainRuntime._installation_quiescent(self.runtime, self.owner, targets)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
             or BrainRuntime._installation_sessions(self.runtime, self.owner, targets)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
@@ -328,7 +274,7 @@ class NativeHistory:
         prefix = NativeHistory._current_prefix(self)
         if (
             self.owner._closed  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
-            or self.owner._candidate is not snapshot  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+            or self.owner._candidate != snapshot  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
             or provider not in snapshot.specs
             or self.runtime._specs[provider] != snapshot.specs[provider]  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
             or provider not in self.runtime._installation_holds  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
@@ -469,57 +415,3 @@ class NativeHistory:
         ):
             raise InstallationHistoryError
         return record
-
-
-_DEFINITIONS = tuple(
-    (owner, name, source, source.__code__)
-    for owner, names in (
-        (_Prefix, ("__init__",)),
-        (
-            NativeHistory,
-            (
-                "__init__",
-                "check_binding",
-                "_current_prefix",
-                "active_providers",
-                "active_matches",
-                "_idle",
-                "accept",
-                "retire",
-                "source_transition",
-                "transition",
-                "consume",
-                "check_consumption",
-                "check_operation",
-            ),
-        ),
-        (BrainJournal, ("append", "replay")),
-        (AccountBook, ("__init__", "account", "current", "_at")),
-    )
-    for name in names
-    if isinstance(source := getattr_static(owner, name), FunctionType)
-)
-
-
-_FUNCTIONS = tuple(
-    (name, source, getattr(source, "__code__", None))
-    for name in (
-        "_Prefix",
-        "_check_global_sources",
-        "_observation",
-        "_source",
-        "_transition",
-        "_consume",
-        "_replay",
-        "installation_source_data",
-        "InstallationObservationRecordV1",
-        "VersionStatusConsumptionRecordV1",
-        "VersionTransitionData",
-        "NativeHistory",
-        "BrainJournal",
-        "BrainRuntime",
-        "AccountBook",
-        "sha256",
-    )
-    for source in (globals()[name],)
-)

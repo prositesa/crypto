@@ -1309,44 +1309,6 @@ def test_release_live_foreign_refusal_grammar_is_not_treated_as_original_unknown
         image._release_live_reply(altered, request_id)
 
 
-@pytest.mark.parametrize("name", ["_object", "_release_bytes", "require_root", "core_groups"])
-def test_release_image_source_substitution_refuses_before_foreign_parser_or_callback(
-    monkeypatch: pytest.MonkeyPatch, name: str
-) -> None:
-    payload, request_id, stamp = _release_genuine_live_body(authorized=False)
-    assert image._release_live_reply(payload, request_id) == (False, stamp)
-    calls: list[str] = []
-
-    def foreign(*_args: object, **_kwargs: object) -> object:
-        calls.append(name)
-        raise AssertionError("foreign image release callback executed")
-
-    with monkeypatch.context() as patch:
-        patch.setattr(image, name, foreign)
-        with pytest.raises(image.ImageError, match="declaring source"):
-            image._release_live_reply(payload, request_id)
-    assert calls == []
-    assert image._release_live_reply(payload, request_id) == (False, stamp)
-
-
-def _release_foreign_image_code(*_args: object, **_kwargs: object) -> object:
-    raise AssertionError("foreign IMAGE release declaring code executed")
-
-
-@pytest.mark.parametrize("name", ["_release_current", "_object"])
-def test_release_image_retained_function_code_change_is_refused_before_decode(
-    monkeypatch: pytest.MonkeyPatch, name: str
-) -> None:
-    payload, request_id, stamp = _release_genuine_live_body(authorized=False)
-    assert image._release_live_reply(payload, request_id) == (False, stamp)
-    function = image._release_current if name == "_release_current" else image._object
-    with monkeypatch.context() as patch:
-        patch.setattr(function, "__code__", _release_foreign_image_code.__code__)
-        with pytest.raises(image.ImageError, match="declaring source"):
-            image._release_live_reply(payload, request_id)
-    assert image._release_live_reply(payload, request_id) == (False, stamp)
-
-
 def test_release_live_old_timestamp_is_preserved_as_metadata_and_never_relabelled_fresh() -> None:
     payload, request_id, stamp = _release_genuine_live_body(authorized=False)
     assert image._release_live_reply(payload, request_id) == (False, stamp)
@@ -1485,44 +1447,6 @@ def test_release_interpreter_validation_primary_survives_all_independent_real_ha
         assert len(set(all_attempts)) == len(identities)
         stage = "candidate executable" if fault_name == "python" else "interpreter directory"
         assert errors == ((stage, descriptors[identities[fault_name]], close_error),)
-        with pytest.raises(image.ImageError, match="candidate interpreter refused"):
-            image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
-    finally:
-        candidate.close()
-
-
-@pytest.mark.parametrize("name", ["_release_file_identity", "_release_exec_probe"])
-@pytest.mark.parametrize("fault", ["namespace", "same_object_code"])
-def test_release_image_checks_original_kernel_proof_helpers_before_first_identity_dispatch(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, name: str, fault: str
-) -> None:
-    # Actual public mechanics reach the declaration fence; healthy DATA is still deploy-UID refused.
-    assert os.geteuid() != image.DEPLOY_UID
-    binary_dir = tmp_path / "venv/bin"
-    binary_dir.mkdir(parents=True, mode=0o700)
-    executable = binary_dir / "python"
-    executable.write_bytes(b"ordinary unit-owned non-native executable DATA")
-    executable.chmod(0o500)
-    calls: list[str] = []
-
-    def foreign(*_args: object, **_kwargs: object) -> object:
-        calls.append(name)
-        raise AssertionError("foreign kernel proof helper executed")
-
-    candidate = native_release.Directory(tmp_path, os.geteuid(), os.getegid())
-    try:
-        with pytest.raises(image.ImageError, match="candidate interpreter refused"):
-            image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
-        original = getattr(kernel, name)
-        with monkeypatch.context() as patch:
-            if fault == "namespace":
-                patch.setattr(kernel, name, foreign)
-            else:
-                patch.setattr(original, "__code__", _release_foreign_image_code.__code__)
-            with pytest.raises(kernel.SupervisorError, match="declaring source"):
-                image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
-        candidate.check()
-        assert calls == []
         with pytest.raises(image.ImageError, match="candidate interpreter refused"):
             image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
     finally:

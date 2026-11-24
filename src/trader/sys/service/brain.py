@@ -13,9 +13,7 @@ import os
 import stat
 from contextlib import suppress
 from dataclasses import replace
-from inspect import getattr_static
 from pathlib import Path
-from types import FunctionType
 from typing import TYPE_CHECKING, Protocol
 
 from trader.agent.brain.journal import BrainJournal
@@ -730,23 +728,6 @@ def _bind_installation_owner(
     server: BrainServer,
     log: BrainLog,
 ) -> _InstallationOwner:
-    # Reject a changed declaring constructor before any replacement body executes.
-    for defining, name, source, code in _INSTALLATION_DEFINITIONS:
-        if getattr_static(defining, name, None) is not source or source.__code__ is not code:
-            raise InstallationHeldError
-    for namespace, name, source, operation_code in _INSTALLATION_FUNCTIONS:
-        if (
-            namespace.get(name) is not source
-            or getattr(source, "__code__", None) is not operation_code
-        ):
-            raise InstallationHeldError
-    declaring, descriptor, getter, getter_code = _INSTALLATION_CLOCK_ORIGIN
-    if (
-        getattr_static(declaring, "clock", None) is not descriptor
-        or descriptor.fget is not getter
-        or getter.__code__ is not getter_code
-    ):
-        raise InstallationHeldError
     owner = _InstallationOwner(runtime, server, log)
     runtime._bind_installation(owner)  # noqa: SLF001 -- Original privileged composition before tasks or sessions.
     server.bind_installation(owner)
@@ -873,85 +854,3 @@ def bind_market(
         PackPolicy(tuple(_value(settings, key) for key in PACK_BAR_KEYS.values())),
         exchange_time,
     )
-
-
-# Declaring operations retained at module initialization, never bind-time code adoption.
-_INSTALLATION_DEFINITIONS = tuple(
-    (owner, name, source, source.__code__)
-    for owner, names in (
-        (
-            _InstallationOwner,
-            (
-                "__init__",
-                "_sample",
-                "check",
-                "before_attach",
-                "refresh",
-                "_refresh_owned",
-                "_provider_idle",
-                "_history_owner",
-                "_accept_targets",
-                "initialize",
-                "_retire_closed_active",
-                "_record_retired_targets",
-                "_join_owned_tasks",
-                "_close_owned",
-                "start",
-                "_run",
-                "begin_close",
-                "close",
-            ),
-        ),
-        (
-            BrainServer,
-            ("installation_retired", "installation_quiescent", "retire_installation_sessions"),
-        ),
-        (
-            BrainRuntime,
-            (
-                "_installation_owned",
-                "_installation_hold",
-                "_installation_stage",
-                "_installation_resume",
-                "_installation_quiescent",
-                "_installation_commit",
-                "_installation_sessions",
-                "check_context_retirement",
-            ),
-        ),
-        (AccountOperationOwner, ("check_provider_idle",)),
-        (NativeHistory, ("__init__", "check_binding")),
-    )
-    for name in names
-    if type(source := getattr_static(owner, name)) is FunctionType
-)
-
-
-# Retain the declaring property without evaluating a getter at bind time.
-_INSTALLATION_CLOCK_DESCRIPTOR = vars(_InstallationOwner)["clock"]
-_INSTALLATION_CLOCK_GETTER = _INSTALLATION_CLOCK_DESCRIPTOR.fget
-_INSTALLATION_CLOCK_ORIGIN = (
-    _InstallationOwner,
-    _INSTALLATION_CLOCK_DESCRIPTOR,
-    _INSTALLATION_CLOCK_GETTER,
-    _INSTALLATION_CLOCK_GETTER.__code__,
-)
-
-_INSTALLATION_OPERATION_CLASS = AccountOperationOwner
-
-_INSTALLATION_FUNCTIONS = tuple(
-    (globals(), name, source, getattr(source, "__code__", None))
-    for name in (
-        "installed_snapshot",
-        "_InstallationOwner",
-        "NativeHistory",
-        "BrainRuntime",
-        "BrainServer",
-        "AccountOperationOwner",
-        "_INSTALLATION_OPERATION_CLASS",
-        "_INSTALLATION_CLOCK_ORIGIN",
-        "SPECS",
-        "_bind_installation_owner",
-    )
-    for source in (globals()[name],)
-)

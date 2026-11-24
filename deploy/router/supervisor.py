@@ -2792,9 +2792,6 @@ class Supervisor:
 
     def bind_release_channel(self) -> None:
         """IMAGE binds one closed L10 purpose before this original listener starts."""
-        if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
-            raise SupervisorError("release declaring source refused")
-        _RELEASE_GUARD[0]()
         if (
             os.getresuid() != (0, 0, 0)
             or self.control is not None
@@ -2807,9 +2804,6 @@ class Supervisor:
         self._release_enabled = True
 
     def _release_request(self, fields: dict[str, object], now: int) -> dict[str, object]:
-        if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
-            raise SupervisorError("release declaring source refused")
-        _RELEASE_GUARD[0]()
         key = _release_key(fields)
         if (
             not self._release_enabled
@@ -2862,21 +2856,13 @@ class Supervisor:
             if run.group.pid is None:
                 self._release_run = None
             raise
-        if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
-            raise SupervisorError("release declaring source refused")
-        _RELEASE_GUARD[0]()
         return _release_answer(key, "PENDING", "OWNED_CHILD_PENDING", None)
 
     def _release_tick(self, now: int) -> None:  # noqa: C901, PLR0912, PLR0915 -- One native child/group/pipe/reap lifecycle.
         run = self._release_run
         if run is not None and run.reaped:
-            if _RELEASE_RETIRE[0].__code__ is not _RELEASE_RETIRE[1]:
-                raise SupervisorError("release retirement source refused")
-            _RELEASE_RETIRE[0](self, run)
+            self._release_retire(run)
             return
-        if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
-            raise SupervisorError("release declaring source refused")
-        _RELEASE_GUARD[0]()
         if run is None:
             return
         if now < run.previous:
@@ -2964,9 +2950,7 @@ class Supervisor:
             run.retirement_errors.append(("leader consumed", failure))
         finally:
             group.pid, group.bound = None, False
-        if _RELEASE_RETIRE[0].__code__ is not _RELEASE_RETIRE[1]:
-            raise SupervisorError("release retirement source refused")
-        _RELEASE_RETIRE[0](self, run)
+        self._release_retire(run)
 
     def _release_retire(self, run: _ReleaseRun) -> None:  # noqa: C901, PLR0912, PLR0915 -- Finite original source and owned resource lifecycle.
         if not run.reaped or self._release_run is not run:
@@ -2994,12 +2978,6 @@ class Supervisor:
                 vars(primary)["release_cleanup_errors"] = (*previous, (phase, failure))
             run.retirement_primary = primary
 
-        try:
-            if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
-                raise SupervisorError("release declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
-            _RELEASE_GUARD[0]()
-        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
-            failed("retirement source", failure)
         descriptor = run.group.pidfd
         run.retirement_unknown["group pidfd"] = -1 if descriptor is None else descriptor
         try:
@@ -3048,9 +3026,6 @@ class Supervisor:
         descriptor, run.executable_fd = run.executable_fd, -1
         if descriptor >= 0:
             try:
-                if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
-                    raise SupervisorError("release declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
-                _RELEASE_GUARD[0]()
                 if _release_file_identity(os.fstat(descriptor)) != run.executable_identity:
                     run.failed = True
             except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
@@ -3062,12 +3037,6 @@ class Supervisor:
                 failed("executable fd", failure)
             else:
                 del run.retirement_unknown["executable fd"]
-        try:
-            if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
-                raise SupervisorError("release declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
-            _RELEASE_GUARD[0]()
-        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
-            failed("final source", failure)
         if primary is not None:
             raise primary
         if run.uids is None or run.wait_status is None:
@@ -4091,9 +4060,6 @@ class Supervisor:
                 ):
                     response = self._source_request(connection, fields["verb"], now)
                 elif type(fields.get("verb")) is str and fields["verb"] in _RELEASE_VERBS:
-                    if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
-                        raise SupervisorError("release declaring source refused")  # noqa: TRY301 -- Authenticate original dispatch before a foreign body; retain first cause.
-                    _RELEASE_GUARD[0]()
                     response = self._release_request(fields, now)
                 elif fields == {"verb": "status"}:
                     response = self.status(now)
@@ -4927,9 +4893,6 @@ def _release_answer(
 
 
 def _release_finish(run: _ReleaseRun, uids: tuple[int, ...], exit_code: int) -> dict[str, object]:  # noqa: PLR0911 -- Closed mutually exclusive native result variants.
-    if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
-        raise SupervisorError("release declaring source refused")
-    _RELEASE_GUARD[0]()
     refused = _release_answer(run.key, "REFUSED", "NATIVE_OBSERVATION_UNCONFIRMED", None)
     if os.getresuid() != (0, 0, 0) or run.failed or not run.eof or exit_code < 0:
         return refused
@@ -5032,9 +4995,6 @@ def _release_file_identity(info: os.stat_result) -> tuple[int, ...]:
 
 def _release_exec_probe(run: _ReleaseRun) -> None:  # noqa: PLR0911, PLR0912, C901, PLR0915 -- Closed native transition/unknown/refusal paths never invent a witness.
     """Known owned PID only: bind the physically executed file before the native waiter reaps."""
-    if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
-        raise SupervisorError("release declaring source refused")
-    _RELEASE_GUARD[0]()
     if os.getresuid() != (0, 0, 0) or run.group.pid is None or b"\n" not in run.pending:
         return
     try:
@@ -5125,63 +5085,6 @@ def _release_exec_probe(run: _ReleaseRun) -> None:  # noqa: PLR0911, PLR0912, C9
             run.retirement_primary = primary
             raise primary
 
-
-def _release_source_check() -> None:
-    if globals().get("_release_source_check") is not _RELEASE_GUARD[0]:
-        raise SupervisorError("release declaring source refused")
-    for name, function, code in _RELEASE_FUNCTION_ORIGINALS:
-        if (
-            name not in globals()
-            or globals()[name] is not function
-            or function.__code__ is not code
-        ):
-            raise SupervisorError("release declaring source refused")
-    for owner, name, function, code in _RELEASE_ORIGINALS:
-        if (
-            name not in vars(owner)
-            or vars(owner)[name] is not function
-            or function.__code__ is not code
-        ):
-            raise SupervisorError("release declaring source refused")
-
-
-_RELEASE_ORIGINALS = tuple(
-    (owner, name, vars(owner)[name], vars(owner)[name].__code__)
-    for owner, names in (
-        (
-            Supervisor,
-            (
-                "bind_release_channel",
-                "_release_request",
-                "_release_tick",
-                "_release_retire",
-                "_abort_release",
-                "_release_owned",
-            ),
-        ),
-    )
-    for name in names
-)
-
-
-_RELEASE_FUNCTION_ORIGINALS = tuple(
-    (name, globals()[name], globals()[name].__code__)
-    for name in (
-        "_release_key",
-        "_release_answer",
-        "_release_finish",
-        "_release_selfcheck_argv",
-        "_release_argv_hash",
-        "_release_file_identity",
-        "_release_exec_probe",
-        "_object",
-        "_fork_exec",
-        "_source_process",
-    )
-)
-
-_RELEASE_RETIRE = (Supervisor._release_retire, Supervisor._release_retire.__code__)  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
-_RELEASE_GUARD = (_release_source_check, _release_source_check.__code__)
 
 if __name__ == "__main__":
     raise SystemExit("L9 IMAGE/release integration is required; no services were launched")

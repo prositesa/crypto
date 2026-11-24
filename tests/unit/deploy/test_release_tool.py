@@ -692,96 +692,12 @@ def test_native_release_reply_rejects_ambiguous_json_before_decoding_observation
     assert release._native_reply(healthy, key)["observation"] is None
 
 
-@pytest.mark.parametrize(
-    "name", ["__init__", "_candidate", "_frame", "_exchange", "observe", "selfcheck"]
-)
-def test_native_release_declaring_method_substitution_never_calls_a_foreign_donor(
-    monkeypatch: pytest.MonkeyPatch, name: str
-) -> None:
-    calls: list[str] = []
-
-    def foreign(*_args: object, **_kwargs: object) -> object:
-        calls.append(name)
-        raise AssertionError("foreign native release method executed")
-
-    release._native_source_check()
-    with monkeypatch.context() as patch:
-        patch.setattr(release.NativeReleasePorts, name, foreign)
-        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
-            release._native_source_check()
-    assert calls == []
-    release._native_source_check()
-
-
-@pytest.mark.parametrize("name", ["_native_object", "_native_reply", "_native_endpoint"])
-def test_native_release_declaring_function_substitution_is_zero_foreign_call(
-    monkeypatch: pytest.MonkeyPatch, name: str
-) -> None:
-    calls: list[str] = []
-
-    def foreign(*_args: object, **_kwargs: object) -> object:
-        calls.append(name)
-        raise AssertionError("foreign native release function executed")
-
-    release._native_source_check()
-    with monkeypatch.context() as patch:
-        patch.setattr(release, name, foreign)
-        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
-            release._native_source_check()
-    assert calls == []
-    release._native_source_check()
-
-
-def test_native_observe_cannot_adopt_canned_schema_or_uid_through_an_exchange_donor(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # No fake native constructor, Root UID or endpoint: only the guard-before-port refusal.
-    ports = object.__new__(release.NativeReleasePorts)
-    original_observe = release.NativeReleasePorts.observe
-    calls: list[str] = []
-
-    def foreign(_self: object, _operation: str, _digest: str) -> dict[str, object]:
-        calls.append("exchange")
-        raise AssertionError("canned schema/native donor executed")
-
-    release._native_source_check()
-    with monkeypatch.context() as patch:
-        patch.setattr(release.NativeReleasePorts, "_exchange", foreign)
-        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
-            original_observe(ports, "c" * 64)
-    assert calls == []
-    release._native_source_check()
-
-
 def test_native_ports_refuse_actual_unit_artifact_directory_as_a_native_release_root(
     root: release.Directory,
 ) -> None:
     assert root.path != release.RELEASES
     with pytest.raises(release.ReleaseError, match="NATIVE_ROOT_BINDING_REFUSED"):
         release.NativeReleasePorts(root)
-
-
-def _native_foreign_declaring_code(*_args: object, **_kwargs: object) -> object:
-    raise AssertionError("foreign native release declaring code executed")
-
-
-@pytest.mark.parametrize("name", ["_native_source_check", "_exchange"])
-def test_native_observe_checks_retained_guard_and_exchange_code_before_any_port_call(
-    monkeypatch: pytest.MonkeyPatch, name: str
-) -> None:
-    ports = object.__new__(release.NativeReleasePorts)
-    observe = release.NativeReleasePorts.observe
-    release._native_source_check()
-    function = (
-        release._native_source_check
-        if name == "_native_source_check"
-        else release.NativeReleasePorts._exchange
-    )
-    with monkeypatch.context() as patch:
-        patch.setattr(function, "__code__", _native_foreign_declaring_code.__code__)
-        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
-            observe(ports, "c" * 64)
-    release._native_source_check()
 
 
 class _NonNativeUnavailableFacts(UnitFacts):
@@ -808,7 +724,6 @@ def test_generic_fact_port_keeps_original_none_and_foreign_native_token_refusal(
         receiver._facts("c" * 64)
     assert commands.calls == []
     assert root.names() == before
-    release._native_source_check()
 
 
 @pytest.mark.parametrize("reason", ["SCHEMA_EXPORTS_UNAVAILABLE", "ROOT_OBSERVATION_UNAVAILABLE"])
@@ -848,109 +763,6 @@ def test_native_unavailable_token_refuses_hash_coercion_or_foreign_reason(
         replace(healthy, **{field: cast("str", value)})
     assert healthy.bundle_sha256 == "c" * 64
     assert healthy.reason == "SCHEMA_EXPORTS_UNAVAILABLE"
-
-
-def test_native_unavailable_declaring_alias_substitution_is_zero_foreign_constructor_call(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    token_type = release.NativeFactsUnavailable
-    healthy = token_type("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE")
-    release._native_source_check()
-    calls: list[str] = []
-
-    def foreign(*_args: object, **_kwargs: object) -> object:
-        calls.append("constructor")
-        raise AssertionError("foreign unavailability constructor executed")
-
-    with monkeypatch.context() as patch:
-        patch.setattr(release, "NativeFactsUnavailable", foreign)
-        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
-            release._native_source_check()
-    assert calls == []
-    release._native_source_check()
-    assert token_type("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE") == healthy
-
-
-@pytest.mark.parametrize("method", ["__init__", "__post_init__"])
-def test_native_unavailable_constructor_source_refuses_before_foreign_callback(
-    monkeypatch: pytest.MonkeyPatch, method: str
-) -> None:
-    healthy = release.NativeFactsUnavailable("c" * 64, "ROOT_OBSERVATION_UNAVAILABLE")
-    release._native_source_check()
-    calls: list[str] = []
-
-    def foreign(*_args: object, **_kwargs: object) -> object:
-        calls.append(method)
-        raise AssertionError("foreign unavailability source executed")
-
-    with monkeypatch.context() as patch:
-        patch.setattr(release.NativeFactsUnavailable, method, foreign)
-        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
-            release._native_source_check()
-    assert calls == []
-    release._native_source_check()
-    assert release.NativeFactsUnavailable("c" * 64, "ROOT_OBSERVATION_UNAVAILABLE") == healthy
-
-
-def test_native_unavailable_same_post_init_function_rejects_changed_declaring_code(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    healthy = release.NativeFactsUnavailable("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE")
-    function = release.NativeFactsUnavailable.__post_init__
-    release._native_source_check()
-    with monkeypatch.context() as patch:
-        patch.setattr(function, "__code__", _native_foreign_declaring_code.__code__)
-        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
-            release._native_source_check()
-    release._native_source_check()
-    assert release.NativeFactsUnavailable("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE") == healthy
-
-
-def test_native_port_slots_refuse_ordinary_instance_delegate_shadowing_without_dispatch() -> None:
-    # Structural DATA only: this uninitialized value is never passed as a healthy native producer.
-    ports = object.__new__(release.NativeReleasePorts)
-    assert not hasattr(ports, "__dict__")
-    calls: list[str] = []
-
-    def foreign(*_args: object, **_kwargs: object) -> object:
-        calls.append("delegate")
-        raise AssertionError("foreign native instance delegate executed")
-
-    for name in ("observe", "selfcheck", "_exchange", "_candidate", "_frame", "root"):
-        with pytest.raises(AttributeError):
-            setattr(ports, name, foreign)
-    assert calls == []
-    release._native_source_check()
-
-
-@pytest.mark.parametrize("fault", ["namespace", "same_object_code"])
-def test_receiver_checks_retained_native_instance_fence_before_any_fact_port_dispatch(
-    monkeypatch: pytest.MonkeyPatch, root: release.Directory, fault: str
-) -> None:
-    # Source-only negative on an uninitialized exact type; genuine Root partial-HOLD remains UNRUN.
-    ports = object.__new__(release.NativeReleasePorts)
-    commands = UnitCommands()
-    receiver = release.Receiver(root, commands, ports, UnitBroker())
-    original = release._native_instance_check
-    calls: list[str] = []
-
-    def foreign(*_args: object, **_kwargs: object) -> object:
-        calls.append("instance fence")
-        raise AssertionError("foreign native instance fence executed")
-
-    release._native_source_check()
-    before = root.names()
-    with monkeypatch.context() as patch:
-        if fault == "namespace":
-            patch.setattr(release, "_native_instance_check", foreign)
-        else:
-            patch.setattr(original, "__code__", _native_foreign_declaring_code.__code__)
-        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
-            receiver._facts("c" * 64)
-    assert calls == []
-    assert commands.calls == []
-    assert root.names() == before
-    release._native_source_check()
 
 
 def test_release_tool_pins_its_subject_constants() -> None:

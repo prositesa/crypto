@@ -47,6 +47,7 @@ from deploy.router import brain_root_policy as image_policy
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.cli_fixtures import load
 from tests.unit.brain.fakecli import fixture_path, read_observation, write_fake
+from tests.unit.brain.test_wire import call_request
 
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_specs import CLAUDE_SPEC, render_argv, render_env
@@ -59,6 +60,7 @@ from trader_harness.supervisor.attest_client import (
 from trader_harness.supervisor.attest_output import RunKind
 from trader_harness.supervisor.invocation import _WorkPort
 from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
+from trader_harness.supervisor.startup import guard_process
 from trader_safebox.attestd.execution import AccountBinding, HelperExecution
 from trader_safebox.attestd.helper_client import HELPER_SOCKET, HelperClient, _request
 from trader_safebox.attestd.protocol import BoundCall, bind_call, decode_call, encode_call
@@ -66,6 +68,7 @@ from trader_safebox.attestd.render import RenderedPrompt, render_prompt
 from trader_safebox.attestd.runtime import LISTEN_PATH, relisten
 from trader_safebox.attestd.server import AttestServer
 from trader_safebox.attestd.slots import SlotPool
+from trader_safebox.attestd.spawn_profile import load_profiles
 from trader_safebox.vault.clock import SystemClock as SafeBoxClock
 
 if TYPE_CHECKING:
@@ -347,7 +350,7 @@ def _load_protected_fixture_kernel(root: Path) -> None:
     helper._root_file(Path(helper.__file__).absolute())
 
 
-def _root_fixture() -> _Fixture:
+def _root_fixture(*, composed: bool = False) -> _Fixture:
     if sys.platform != "linux" or os.geteuid() != _ROOT_UID:
         raise RuntimeError("ROOT_NATIVE_INFRA: actual Linux root required")
     helper._root_main()
@@ -376,7 +379,11 @@ def _root_fixture() -> _Fixture:
         text = help_result.stdout.decode("utf-8")
         if help_result.returncode != 0 or not all(option in text for option in required):
             raise RuntimeError("ROOT_NATIVE_INFRA: required native wrapper feature missing")
-    root = Path(tempfile.mkdtemp(prefix="brain-image-fixture-", dir="/run"))
+    if composed:
+        root = Path("/run/brain/fixture/kernel")
+        root.mkdir(mode=0o755)
+    else:
+        root = Path(tempfile.mkdtemp(prefix="brain-image-fixture-", dir="/run"))
     root.chmod(0o755)
     for name in ("image", "bin", "home"):
         (root / name).mkdir(mode=0o755)
@@ -2611,12 +2618,11 @@ def prepare_case(
     tree = Path("/data/bin/claude_cli") / base.version
     binary_dir = tree / "bin"
     assert binary_dir.is_dir()
-    assert not any(binary_dir.iterdir())
     launcher = write_fake(binary_dir, ProviderId.CLAUDE_CLI, scenario, observe=observation)
     # The genuine immutable-tree algorithm measures the fixture's actual bytes;
     # this pin is local test DATA and never enters the vendor approval table.
-    for path in binary_dir.iterdir():
-        path.chmod(0o555 if path == launcher else 0o444)
+    launcher.chmod(0o555)
+    launcher.with_name(launcher.name + ".json").chmod(0o444)
     pin = image_policy.tree_sha256(tree)
     profile = replace(base, binary=str(launcher), tree_sha256=pin)
     table = replace(
@@ -2730,6 +2736,7 @@ async def attestd_worker(
         frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
     )
     endpoint = await server.start(listener)
+    listener.listen(16)
     try:
         ready.set()
         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
@@ -2879,6 +2886,217 @@ def helper_connection(
         )
     )
     return result
+
+
+async def _b6_read_one(descriptor: int) -> bytes:
+    loop = asyncio.get_running_loop()
+    future: asyncio.Future[bytes] = loop.create_future()
+
+    def available() -> None:
+        if not future.done():
+            future.set_result(os.read(descriptor, 1))
+
+    loop.add_reader(descriptor, available)
+    try:
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            return await future
+    finally:
+        loop.remove_reader(descriptor)
+
+
+def _b6_worker(
+    role: str,
+    case: CorpusCase,
+    listener: socket.socket,
+    report: int,
+    proceed: int,
+    finish: int,
+    parent: int,
+) -> None:
+    """A fork owned by the existing Root courier; never a Root command entry."""
+    assert role in {"attestd", "runner"}
+    custody = sys.modules["_governed_installed_role_control"]
+    retained = {0, 1, 2, report, proceed}
+    if role == "attestd":
+        retained.update((listener.fileno(), finish))
+    helper._close_except(retained)
+    custody._b6_worker_drop(role, parent)
+    guard_process()
+    assert _fd_set() == retained
+    assert os.write(report, b"R") == 1
+    assert os.read(proceed, 1) == b"G"
+    os.close(proceed)
+
+    async def serve() -> None:
+        ready, finished = asyncio.Event(), asyncio.Event()
+        task = asyncio.create_task(attestd_worker(case, listener, ready=ready, finished=finished))
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await ready.wait()
+            assert os.write(report, b"L") == 1
+            assert await _b6_read_one(finish) == b"F"
+            finished.set()
+            await task
+        finally:
+            if not task.done():
+                task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            os.close(finish)
+
+    try:
+        if role == "attestd":
+            asyncio.run(serve())
+            result: dict[str, object] = {"retired": True}
+        else:
+            value = asyncio.run(runner_worker(case))
+            assert isinstance(value, BrainCallResult)
+            result = {
+                "outcome": value.outcome.value,
+                "reason": None if value.reason is None else value.reason.value,
+                "detail_code": value.detail_code,
+            }
+        encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
+        assert os.write(report, encoded) == len(encoded)
+    finally:
+        os.close(report)
+
+
+def _b6_start_worker(
+    role: str, case: CorpusCase, listener: socket.socket, finish: int
+) -> tuple[int, int, int, int, dict[str, object]]:
+    custody = sys.modules["_governed_installed_role_control"]
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    go_read, go_write = os.pipe2(os.O_CLOEXEC)
+    pidfd = -1
+    parent = os.getpid()
+    try:
+        pid = os.fork()
+        if pid == 0:
+            status = 1
+            try:
+                _b6_worker(role, case, listener, writer, go_read, finish, parent)
+                status = 0
+            finally:
+                os._exit(status)
+        os.close(writer)
+        writer = -1
+        os.close(go_read)
+        go_read = -1
+        pidfd = os.pidfd_open(pid, 0)
+        ready = select.select([reader, pidfd, 3], [], [], None)[0]
+        custody._role_active(3)
+        assert reader in ready
+        assert os.read(reader, 1) == b"R"
+        witness = custody._release_native_child(pid, pidfd, "brain-" + role)
+        witness["role"] = role
+        assert os.write(go_write, b"G") == 1
+        result = pid, pidfd, reader, go_write, witness
+        reader = pidfd = go_write = -1
+        return result
+    finally:
+        custody._role_close((reader, writer, go_read, go_write, pidfd))
+
+
+def native_composed_case(fixture: _Fixture, scenario: str) -> dict[str, object]:  # noqa: PLR0915 -- One original Root-owned pipe/worker/receipt lifetime.
+    """Two actual workers inside the ORIGINAL courier's already owned fixed prefixes."""
+    custody = sys.modules["_governed_installed_role_control"]
+    assert scenario in {"S01", "S09"}
+    request = call_request(
+        deadline_utc_ns=fixture.clock.now_utc_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    )
+    home = Path("/home/ai/claude/accounts") / request.account_id / "home"
+    observe = home / (scenario + ".json")
+    tree = Path("/data/bin/claude_cli/2.1.292")
+    (tree / "bin").mkdir(parents=True, exist_ok=True)
+    for directory in (tree.parent, tree, tree / "bin"):
+        directory.chmod(0o755)
+    home.mkdir(parents=True, mode=0o700, exist_ok=True)
+    for directory in (home.parents[2], home.parents[1], home.parent):
+        directory.chmod(0o711)
+    home.chmod(0o700)
+    os.chown(home, 1101, 1101)
+    table = load_profiles(
+        (Path(__file__).parents[3] / "src/trader_safebox/attestd/data/deciders.toml").read_bytes()
+    )
+    case = prepare_case(
+        scenario,
+        request,
+        table,
+        home,
+        observe,
+        charter=b"Synthetic B6 non-attested fixture charter",
+    )
+    finish_read, finish_write = os.pipe2(os.O_CLOEXEC)
+    children: list[tuple[int, int, int, int, dict[str, object]]] = []
+    helper_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    attest_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        helper_listener.bind(str(HELPER_SOCKET))
+        os.chown(HELPER_SOCKET, 0, 1120)
+        HELPER_SOCKET.chmod(0o660)
+        helper_listener.listen(1)
+        helper_identity = HELPER_SOCKET.lstat()
+        attest_listener.bind(str(LISTEN_PATH))
+        os.chown(LISTEN_PATH, 0, 1110)
+        LISTEN_PATH.chmod(0o660)
+        attest_listener.listen(16)
+        attest_identity = LISTEN_PATH.lstat()
+        attester = _b6_start_worker("attestd", case, attest_listener, finish_read)
+        children.append(attester)
+        os.close(finish_read)
+        finish_read = -1
+        ready = select.select([attester[2], attester[1], 3], [], [], None)[0]
+        custody._role_active(3)
+        assert attester[2] in ready
+        assert os.read(attester[2], 1) == b"L"
+        runner = _b6_start_worker("runner", case, attest_listener, -1)
+        children.append(runner)
+        ready = select.select([helper_listener.fileno(), runner[1], attester[1], 3], [], [], None)[
+            0
+        ]
+        custody._role_active(3)
+        assert helper_listener.fileno() in ready
+        connection, _ = helper_listener.accept()
+        helper_connection(case, connection, fixture=fixture)
+        assert custody._wait(runner[0], 3) == 0
+        runner[4]["wait_status"] = 0
+        assert os.write(finish_write, b"F") == 1
+        assert custody._wait(attester[0], 3) == 0
+        attester[4]["wait_status"] = 0
+        for path, identity in ((HELPER_SOCKET, helper_identity), (LISTEN_PATH, attest_identity)):
+            current = path.lstat()
+            assert (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino)
+            path.unlink()
+        runner_data = json.loads(os.read(runner[2], 4096))
+        assert json.loads(os.read(attester[2], 4096)) == {"retired": True}
+        seen = read_observation(observe)
+        observation = {
+            key: seen[key]
+            for key in (
+                "pid",
+                "pgid",
+                "sid",
+                "fds",
+                "cwd_empty",
+                "argv",
+                "env_names",
+                "stdin_sha256",
+            )
+        }
+        return {
+            "scenario": scenario,
+            "runner": runner_data,
+            "observation": observation,
+            "workers": [attester[4], runner[4]],
+        }
+    finally:
+        # The ORIGINAL Root owner retires every descendant before any prefix is removed.
+        # Per-case cleanup only closes owned descriptors; uncertain children retain its fence.
+        helper_listener.close()
+        attest_listener.close()
+        custody._role_close(
+            (finish_read, finish_write, *(fd for child in children for fd in child[1:4]))
+        )
 
 
 if __name__ == "__main__":

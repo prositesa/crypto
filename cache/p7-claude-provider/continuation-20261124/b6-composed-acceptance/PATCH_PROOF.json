@@ -1,0 +1,82 @@
+{
+  "format": "p7.b6.cache-patch-proof.v1",
+  "temporary_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\apply-proof",
+  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "source": "B6_COMPOSED_SOURCE.full-index.patch",
+  "results": [
+    {
+      "command": [
+        "git",
+        "init",
+        "--quiet"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\B6_COMPOSED_SOURCE.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\B6_COMPOSED_SOURCE.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "rows": [
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "3babb6ae87524f04c72e4d17ef4ec577aa3022c3e79cc2e30983dbf4c4433d6f",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "sha256": "f10ce059c0fac2a538f7188eca37c3f7e68f028e1d7da3488cf390bbe3e02c9f",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "sha256": "0a9f88d7abf5c756b220e0da378c651b7e8d3e797133f397aa358841ed3bc795",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "sha256": "a717536eb8110b25093508dbcb301d1f4ee2041e6ac12d5a6c20473b9a8aad1c",
+      "byte_match": true
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "sha256": "8001d7d6c2d2e715c75e7a624d25dd324b51ffc75a26e136ffa04c41ee6686ce",
+      "byte_match": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "sha256": "9d347199f2c73080559f42e5867311491ff41214a27aa95e9ca64f2f61a31aa6",
+      "byte_match": true
+    }
+  ],
+  "only_cache_mutated": true,
+  "not_a_qualifying_worktree": true
+}

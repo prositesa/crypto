@@ -1,0 +1,294 @@
+"""Genuine economic owner/worker custody; actual SUBMIT FULL awaits SYSTEM settings.
+
+These initial controls construct original GR1/S9/ACTIVE owners and a real native
+market graph. Unknown operating DATA never grants P4, no approval is fabricated,
+and constructor/metadata success is not an economic FULL or venue ACK result.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import threading
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.marketdata.support import run_async
+from tests.unit.service import test_native_paper_order_records as actor_cases
+from tests.unit.service import test_native_paper_read_data as read_cases
+from tests.unit.service.test_native_paper_initial_state import physical_census
+from trader.adapters.binance.trade_endpoints import WRITE_TABLE
+from trader.adapters.paper.venue import PaperVenue
+from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
+from trader.execution.engine import ExecEngine
+from trader.execution.intake import IntentIntake
+from trader.risk.engine import RiskEngine
+from trader.risk.inputs import (
+    OwnedInstruments,
+    RepositoryClock,
+    RiskCollector,
+    SyntheticBrackets,
+    VenueSources,
+)
+from trader.risk.memory_store import InvalidCommit
+from trader.sys.power.boot import read_boot_id
+from trader.sys.service import paper_entry as entry_module
+from trader.sys.service.paper_contract_prices import NativePaperContractPrices
+from trader.sys.service.paper_entry import NativePaperEntryAdmission
+from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
+from trader.sys.service.paper_order_records import NativePaperOrderRecords
+from trader.sys.service.paper_plans import NativePaperPlans
+from trader_domain.contract_family import ContractVenue
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_limits import LimitSetStatus, RiskLimitSet
+from trader_domain.venue_models import VenueScope
+from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
+    from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+    from trader.store.connection import WriterConnection
+    from trader_domain.candles import Candle, Timeframe
+    from trader_domain.contract_family import SessionGroup
+    from trader_domain.venues import InstrumentKey
+
+initial_inputs = read_cases.initial_inputs
+__all__ = ["initial_inputs"]
+FUNCTIONAL_SECONDS = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+
+
+class _UnknownOperating:
+    """Explicit unavailable test DATA; this constructor harness cannot approve ENTRY."""
+
+    def operating(self) -> None:
+        return None
+
+    def global_quality(self) -> None:
+        return None
+
+
+class _UnknownVenueReads:
+    """Explicit unknown BINANCE market/status DATA for the configured venue read ports.
+
+    The native PAPER collector refuses a Source2 account of a venue without configured read
+    ports (risk/inputs.py _capture_native_paper), so the venue is configured as production
+    composition does (runtime_inputs/paper_inputs pass VenueSources for BINANCE). Every
+    market and status answer here is unknown (None, no bars): it can never approve ENTRY.
+    """
+
+    def closed_bars(
+        self, _key: InstrumentKey, _timeframe: Timeframe, _limit: int
+    ) -> tuple[Candle, ...]:
+        return ()
+
+    def completeness(self, _key: InstrumentKey, _timeframe: Timeframe) -> None:
+        return None
+
+    async def depth(self, _key: InstrumentKey) -> None:
+        return None
+
+    def segments(self, _group: SessionGroup) -> None:
+        return None
+
+    def as_of_utc_ns(self) -> None:
+        return None
+
+    def quote(self, _key: InstrumentKey) -> None:
+        return None
+
+    def funding(self, _key: InstrumentKey) -> None:
+        return None
+
+    def operating(self, _venue: VenueId) -> None:
+        return None
+
+    def activation(self, _venue: VenueId) -> None:
+        return None
+
+
+@dataclass
+class _Composition:
+    case: InitialCase
+    plans: NativePaperPlans
+    admission: NativePaperEntryAdmission
+    records: NativePaperOrderRecords
+    engine: ExecEngine
+    prices: NativePaperContractPrices
+
+
+@asynccontextmanager
+async def _actual_owners(
+    initial: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[_Composition]:
+    async with read_cases._active_case(initial, monkeypatch) as active:
+        case = active.case
+        async with case.wiring.paper_runtime(case.clock) as market:
+            source = market.hub._store._source_operations._sink
+            assert type(source) is BinanceMarketSource
+            settings = case.runtime._settings
+            instruments = OwnedInstruments(case.owner.market_source())
+            unknown = _UnknownVenueReads()
+            collector = RiskCollector(
+                case.owner,
+                venues={
+                    VenueId.BINANCE: VenueSources(
+                        account=actor_cases._NoLegacyAccount(),
+                        instruments=instruments,
+                        brackets=SyntheticBrackets(instruments),
+                        fees=active.configured,
+                        candles=unknown,
+                        depth=unknown,
+                        sessions=unknown,
+                        quotes=unknown,
+                        funding=unknown,
+                        status=unknown,
+                    )
+                },
+                operating=_UnknownOperating(),
+                clock=RepositoryClock(case.owner),
+                terms=policy_terms_from_settings(settings),
+                offline_limits=RiskLimitSet.from_values(
+                    settings.values, status=LimitSetStatus.REGISTRY_DEFAULT
+                ),
+                stage_a=source.collect_stage_a,
+            )
+            risk = RiskEngine(case.owner, collector, release_sha256=risk_release_sha256())
+            intake = IntentIntake(risk)
+            plans = NativePaperPlans(
+                runtime=case.runtime,
+                financial=case.financial,
+                clock_bundle=case.clock,
+                market=source,
+                intake=intake,
+                scope=VenueScope(
+                    book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+                ),
+            )
+            publication = NativePaperEntryPublication(runtime=case.runtime, risk=risk, plans=plans)
+            admission = NativePaperEntryAdmission(
+                runtime=case.runtime, risk=risk, publication=publication
+            )
+            records = NativePaperOrderRecords(case.runtime, admission)
+            unavailable = actor_cases._NoVenueAcknowledgement()
+            venue = plans._owned().venue
+            engine = ExecEngine(
+                clock=case.paper.owner.clock,
+                journal=records,
+                writes=venue,
+                rows=WRITE_TABLE,
+                admission=admission,
+                plans=plans,
+                uncertainty=actor_cases._ActualUncertainty(case.clock),
+                orders=records,
+                oms=unavailable,
+                outcomes=unavailable,
+                occupancy=actor_cases._ActualPaperOccupancy(records),
+                intake=intake,
+                timing=actor_cases._registered_timing(active),
+                boot_id=read_boot_id(),
+                settlement=records,
+            )
+            engine.bind_order_machine(records)
+            records.bind_engine(engine)
+            prices = NativePaperContractPrices(source, clock_bundle=case.clock)
+            try:
+                case.financial.bind_entry(records, plans, prices)
+                yield _Composition(case, plans, admission, records, engine, prices)
+            finally:
+                await case.financial.quiesce_economic()
+                prices.close()
+                if not admission._closed:
+                    admission.close()
+
+
+def test_actual_native_entry_owners_bind_without_issuing_an_operation(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _actual_owners(initial_inputs, monkeypatch) as actual:
+            owner = actual.plans._owned()
+            assert type(owner.venue) is PaperVenue
+            assert owner.venue.store is actual.case.paper
+            assert owner.venue.financial_store is actual.case.paper
+            assert owner.market._bundle is owner.clock_bundle
+            assert owner.market._hub_required() is owner.hub
+            economic = owner.binding.economic
+            assert economic is not None
+            assert economic.records is actual.records
+            assert economic.plans is actual.plans
+            assert economic.prices is actual.prices
+            assert not economic.operations
+            assert not economic.issued
+            assert not economic.failures
+            assert not actual.case.owner._capture_root().receipts
+            assert actual.case.owner.machine_snapshot().dispatches == ()
+
+    run_async(scenario())
+
+
+def test_actual_admission_owner_check_runs_on_original_writer_without_loop(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _actual_owners(initial_inputs, monkeypatch) as actual:
+            expected = entry_module._owner(actual.admission)
+            original = entry_module._venue_handoff_owner
+
+            def observe(writer: WriterConnection) -> object:
+                assert not writer.transaction_active
+                assert actual.case.paper.owner.audit_connection_is_owned(writer)
+                with pytest.raises(RuntimeError, match="no running event loop"):
+                    asyncio.get_running_loop()
+                return original(actual.admission)
+
+            observed = await actual.case.paper.owner.run(observe)
+            assert observed is expected
+            assert entry_module._owner(actual.admission) is expected
+
+    run_async(scenario())
+
+
+def test_actual_queued_writer_observes_admission_close_before_owner_return(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _actual_owners(initial_inputs, monkeypatch) as actual:
+            entered, release = asyncio.Event(), threading.Event()
+            loop = asyncio.get_running_loop()
+            original = entry_module._venue_handoff_owner
+            before = await physical_census(actual.case)
+
+            def hold(writer: WriterConnection) -> None:
+                assert actual.case.paper.owner.audit_connection_is_owned(writer)
+                loop.call_soon_threadsafe(entered.set)
+                assert release.wait(FUNCTIONAL_SECONDS)
+
+            blocker = asyncio.create_task(actual.case.paper.owner.run(hold))
+            queued: asyncio.Task[object] | None = None
+            try:
+                async with asyncio.timeout(FUNCTIONAL_SECONDS):
+                    await entered.wait()
+                queued = asyncio.create_task(
+                    actual.case.paper.owner.run(lambda _writer: original(actual.admission))
+                )
+                await asyncio.sleep(0)
+                assert not queued.done()
+                with actual.case.paper.owner._audit_metadata_lock:
+                    assert actual.case.paper.owner._write_jobs >= 2
+                actual.admission.close()
+            finally:
+                release.set()
+                await blocker
+            assert queued is not None
+            with pytest.raises(
+                InvalidCommit, match=r"^PAPER_ADMISSION_UNISSUED_OR_CLOSED_HANDOFF_OWNER$"
+            ):
+                await queued
+            assert await physical_census(actual.case) == before
+
+    run_async(scenario())

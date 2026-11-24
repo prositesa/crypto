@@ -501,7 +501,11 @@ RELEASE_NATIVE_CASE: Final = "release-native-observe-hold"
 BRAIN_CLI_NATIVE_CASE: Final = "brain-cli-installed"
 BRAIN_CLI_APPROVED_NATIVE_CASE: Final = "brain-cli-approved-installed"
 _BRAIN_CLI_NATIVE_CASES: Final = frozenset({BRAIN_CLI_NATIVE_CASE, BRAIN_CLI_APPROVED_NATIVE_CASE})
-_PUBLIC_NATIVE_CASES: Final = _BRAIN_CLI_NATIVE_CASES | {RELEASE_NATIVE_CASE}
+BRAIN_COMPOSED_NATIVE_CASE: Final = "brain-b6-composed"
+_PUBLIC_NATIVE_CASES: Final = _BRAIN_CLI_NATIVE_CASES | {
+    RELEASE_NATIVE_CASE,
+    BRAIN_COMPOSED_NATIVE_CASE,
+}
 _BRAIN_APPROVED_LEAF: Final = "claude-cli-2.1.292-approved.tar.gz"
 _BRAIN_APPROVED_BYTES: Final = 110_318_926
 _BRAIN_APPROVED_SHA256: Final = "aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568"
@@ -537,6 +541,104 @@ _BRAIN_CLI_REQUIRED_SOURCE: Final = frozenset(
         ),
     }
 )
+
+_BRAIN_COMPOSED_REQUIRED_SOURCE: Final = frozenset(
+    {
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "scripts/linux_trade_portal_control.py",
+        "scripts/linux_trade_portal_data.py",
+        "deploy/router/brain_spawn_helper.py",
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/brain/fakecli/__init__.py",
+        "tests/unit/brain/fakecli/fake_cli.py",
+        "tests/unit/brain/fakecli/behaviours.json",
+        "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "tests/unit/brain/test_wire.py",
+        "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+        "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+        "tests/support/journal_wait.py",
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader_harness/supervisor/attest_client.py",
+        "src/trader_harness/supervisor/startup.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/execution.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/spawn_profile.py",
+        "src/trader_safebox/attestd/data/deciders.toml",
+        "src/trader_domain/brain_specs.py",
+        "requirements.lock",
+        "deps/locks/safebox.lock",
+        "requirements-dev.lock",
+    }
+)
+# Existing locally pinned ARM wheels; no resolver, download, vendor payload or bootstrap.
+_BRAIN_COMPOSED_WHEELS: Final = {
+    "annotated_types-0.8.0-py3-none-any.whl": (
+        "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+    ),
+    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": (
+        "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1"
+    ),
+    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": (
+        "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04"
+    ),
+    "iniconfig-2.3.0-py3-none-any.whl": (
+        "f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12"
+    ),
+    "packaging-26.3-py3-none-any.whl": (
+        "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+    ),
+    "pluggy-1.6.0-py3-none-any.whl": (
+        "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746"
+    ),
+    "pycparser-3.0-py3-none-any.whl": (
+        "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
+    ),
+    "pydantic-2.13.5-py3-none-any.whl": (
+        "346a034f080da3755d8e9cb5e00e8b07de1d39e4f6e2c87d8ab7cafa0b269a73"
+    ),
+    "pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": (
+        "5086029a57366b8cf81b130a43908738095c270c21a8d7f0e8bdfdb89718e2f3"
+    ),
+    "pygments-2.21.0-py3-none-any.whl": (
+        "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+    ),
+    "pytest-9.1.1-py3-none-any.whl": (
+        "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c"
+    ),
+    "typing_extensions-4.16.0-py3-none-any.whl": (
+        "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    ),
+    "typing_inspection-0.4.4-py3-none-any.whl": (
+        "65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147"
+    ),
+}
+_BRAIN_COMPOSED_ENV_NAMES: Final = sorted(
+    (
+        "PATH",
+        "HOME",
+        "LANG",
+        "LC_ALL",
+        "TZ",
+        "TERM",
+        "NO_COLOR",
+        "TMPDIR",
+        "CLAUDE_CONFIG_DIR",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+        "DISABLE_AUTOUPDATER",
+        "ENABLE_CLAUDEAI_MCP_SERVERS",
+        "CLAUDE_CODE_MAX_RETRIES",
+        "API_TIMEOUT_MS",
+    )
+)
+_BRAIN_COMPOSED_CASE_COUNT: Final = 2
+_BRAIN_COMPOSED_WORKER_COUNT: Final = 2
+_BRAIN_COMPOSED_ARG_COUNT_CAP: Final = 64
+
 RELEASE_MIN_EPOCH: Final = 315532800
 RELEASE_MAX_EPOCH: Final = 4102444800
 SPOT_PART: Final = "spot"
@@ -2308,6 +2410,10 @@ class RouterJob:
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
         if self.root_control in {"cli-installed", *_BRAIN_CLI_NATIVE_CASES} and self.leg != "B":
             raise UsageError("native installer accepts exactly one closed B-labelled job")
+        if self.root_control == BRAIN_COMPOSED_NATIVE_CASE and (
+            self.leg != "B" or self.target != "test2"
+        ):
+            raise UsageError("brain B6 accepts only one closed B job on Phase7 target test2")
         if self.root_control in {"core-trade", "core-trade-portal"} and (
             self.leg != "B" or self.target != "test"
         ):
@@ -2332,6 +2438,7 @@ class RouterJob:
                 RELEASE_NATIVE_CASE,
                 BRAIN_CLI_NATIVE_CASE,
                 BRAIN_CLI_APPROVED_NATIVE_CASE,
+                BRAIN_COMPOSED_NATIVE_CASE,
             }
             or self.mode != "pytest"
             or self.args
@@ -2351,6 +2458,7 @@ class RouterJob:
             RELEASE_NATIVE_CASE,
             BRAIN_CLI_NATIVE_CASE,
             BRAIN_CLI_APPROVED_NATIVE_CASE,
+            BRAIN_COMPOSED_NATIVE_CASE,
         }:
             return "root-control-" + self.root_control
         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
@@ -2843,6 +2951,7 @@ class _RootRoleFence:
         core_trade: bool = False,
         trade_portal: bool = False,
         brain_cli_approved: bool = False,
+        brain_composed: bool = False,
     ) -> None:
         self.verify(scope)
         try:
@@ -2889,6 +2998,11 @@ class _RootRoleFence:
                 raise InfraError("installed metadata prefix is not proven retired")
         if release or brain_cli:
             _release_prefix_absence(self.run, brain_cli=brain_cli, approved=brain_cli_approved)
+        if brain_composed:
+            if scope.directory is None:
+                raise InfraError("brain B6 scope retired")
+            _trade_portal_control_module()._data_module().prove_restored(scope.directory)  # noqa: SLF001 -- Original retained /data restoration witness.
+            _brain_composed_prefix_absence()
         self.verify(scope)
         if scope.directory is None:
             raise InfraError("installed-role namespace is retired")
@@ -2925,6 +3039,16 @@ def _release_prefix_absence(run: str, *, brain_cli: bool = False, approved: bool
         except FileNotFoundError:
             continue
         raise InfraError("native release prefix is not proven retired")
+
+
+def _brain_composed_prefix_absence() -> None:
+    """Fixed B6 fixture destinations only; refusal never retires its uncertainty marker."""
+    for raw in ("/run/brain", "/data/bin", "/home/ai"):
+        try:
+            Path(raw).lstat()
+        except FileNotFoundError:
+            continue
+        raise InfraError("brain B6 fixture prefix is not proven retired")
 
 
 def _root_role_uncertain(record: Mapping[str, Any]) -> bool:
@@ -3871,6 +3995,8 @@ def _release_public_pack(
         row[0] for row in sealed.public
     ):
         raise InfraError("brain CLI required public source closure unavailable")
+    if job.root_control == BRAIN_COMPOSED_NATIVE_CASE:
+        _brain_composed_source_closure({row[0] for row in sealed.public})
     source = _public_source_bytes(sealed)
     with tempfile.TemporaryDirectory(prefix="release-public-", dir=staging) as temporary:
         public = Path(temporary)
@@ -4574,6 +4700,8 @@ def _release_prepare_courier(
         raise InfraError("native public courier case refused")
     if case in _BRAIN_CLI_NATIVE_CASES and not _BRAIN_CLI_REQUIRED_SOURCE.issubset(source):
         raise InfraError("brain CLI required public source closure unavailable")
+    if case == BRAIN_COMPOSED_NATIVE_CASE:
+        _brain_composed_source_closure(set(source))
     captured, rows = _role_pack_inputs(pack)
     if (
         captured != source
@@ -4594,6 +4722,8 @@ def _release_prepare_courier(
         }
     )
     artifacts = {"release-inputs.json": recipe}
+    if case == BRAIN_COMPOSED_NATIVE_CASE:
+        artifacts.update(_brain_composed_artifacts(source, _root_role_cache()))
     if case == BRAIN_CLI_APPROVED_NATIVE_CASE:
         fixed = _brain_cli_approved_path()
         approved_bundle = _role_host_artifact(fixed, _BRAIN_APPROVED_BYTES)
@@ -4678,6 +4808,48 @@ def _release_prepare_courier(
             "tree": sealed.tree,
         },
     }
+
+
+def _brain_composed_source_closure(names: set[str]) -> None:
+    """Finite original-path inputs; all public immutable source still travels in the pack."""
+    if not _BRAIN_COMPOSED_REQUIRED_SOURCE.issubset(names):
+        raise InfraError("brain B6 required public source closure unavailable")
+
+
+def _brain_composed_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str, bytes]:
+    """Reuse the original wheel validator over thirteen local locked dependencies only."""
+    _brain_composed_source_closure(set(source))
+    validator = _trade_portal_control_module()
+    if any(validator.WHEELS.get(name) != pin for name, pin in _BRAIN_COMPOSED_WHEELS.items()):
+        raise InfraError("brain B6 dependency differs from the original pinned wheel table")
+    directories = (
+        cache / "integration/p6-core-trade-native-01a20b61/wheels",
+        cache
+        / (
+            "continuation-20261024/p6-supervisor-runtime/image-integration-v1/"
+            "l10-bundle-v1/locked-arm64-wheelhouse/wheels"
+        ),
+    )
+    locks = b"\n".join(
+        source[name]
+        for name in ("requirements.lock", "deps/locks/safebox.lock", "requirements-dev.lock")
+    )
+    artifacts: dict[str, bytes] = {}
+    for name, digest in _BRAIN_COMPOSED_WHEELS.items():
+        if digest.encode("ascii") not in locks:
+            raise InfraError("brain B6 dependency is absent from the original source locks")
+        candidates = [directory / name for directory in directories if (directory / name).is_file()]
+        if not candidates:
+            raise InfraError("brain B6 local pinned dependency unavailable")
+        try:
+            data = _role_host_artifact(candidates[0], 32 * 1024 * 1024)
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise InfraError("brain B6 local dependency bytes changed")
+            validator.wheel_files(name, data)
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
+            raise InfraError("brain B6 closed dependency payload refused") from error
+        artifacts[name] = data
+    return artifacts
 
 
 def _release_source_epoch(head: str) -> int:
@@ -5891,6 +6063,8 @@ class _InstalledRoleControl(Protocol):
     def run_brain_cli_install(self) -> dict[str, Any]: ...
 
     def run_brain_cli_approved_install(self) -> dict[str, Any]: ...
+
+    def run_brain_composed_fixture(self) -> dict[str, Any]: ...
 
 
 def _root_role_cache() -> Path:
@@ -7224,6 +7398,7 @@ _ROOT_ROLE_CASES: Final = frozenset(
         "core-trade-portal",
         BRAIN_CLI_NATIVE_CASE,
         BRAIN_CLI_APPROVED_NATIVE_CASE,
+        BRAIN_COMPOSED_NATIVE_CASE,
     }
 )
 _PRECONDITION_ROLE_FIELDS: Final = frozenset(
@@ -8664,7 +8839,10 @@ def _root_role_case(
         report = module.run_cli_install()
         fence.retire(scope, cli=True)
         return report
-    if case == BRAIN_CLI_APPROVED_NATIVE_CASE:
+    if case == BRAIN_COMPOSED_NATIVE_CASE:
+        report = module.run_brain_composed_fixture()
+        fence.retire(scope, brain_composed=True)
+    elif case == BRAIN_CLI_APPROVED_NATIVE_CASE:
         report = module.run_brain_cli_approved_install()
         fence.retire(scope, brain_cli=True, brain_cli_approved=True)
     elif case == BRAIN_CLI_NATIVE_CASE:
@@ -8706,6 +8884,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             RELEASE_NATIVE_CASE,
             BRAIN_CLI_NATIVE_CASE,
             BRAIN_CLI_APPROVED_NATIVE_CASE,
+            BRAIN_COMPOSED_NATIVE_CASE,
         }
         or job.mode != "pytest"
         or job.args
@@ -9720,6 +9899,155 @@ def _brain_cli_native_findings(  # noqa: PLR0911 -- Each closed native relation 
     return []
 
 
+def _brain_composed_worker_refused(child: object, role: str, uid: int) -> bool:
+    if type(child) is not dict or any(
+        type(child.get(key)) is not int or child[key] <= 0 for key in ("pid", "start_ticks")
+    ):
+        return True
+    return _role_canonical(child) != _role_canonical(
+        {
+            "role": role,
+            "pid": child["pid"],
+            "start_ticks": child["start_ticks"],
+            "uid": [uid] * 4,
+            "gid": [uid] * 4,
+            "groups": [1110],
+            "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
+            "no_new_privs": True,
+            "wait_status": 0,
+        }
+    )
+
+
+def _brain_composed_observation_refused(value: object) -> bool:
+    if type(value) is not dict or set(value) != {
+        "pid",
+        "pgid",
+        "sid",
+        "fds",
+        "cwd_empty",
+        "argv",
+        "env_names",
+        "stdin_sha256",
+    }:
+        return True
+    pid = value["pid"]
+    argv = value["argv"]
+    if (
+        type(pid) is not int
+        or pid <= 0
+        or any(type(value[name]) is not int or value[name] != pid for name in ("pgid", "sid"))
+        or value["fds"] != [0, 1, 2]
+        or any(type(fd) is not int for fd in value["fds"])
+        or value["cwd_empty"] is not True
+        or value["env_names"] != _BRAIN_COMPOSED_ENV_NAMES
+        or type(value["stdin_sha256"]) is not str
+        or re.fullmatch(r"[0-9a-f]{64}", value["stdin_sha256"]) is None
+        or type(argv) is not list
+        or not argv
+        or len(argv) > _BRAIN_COMPOSED_ARG_COUNT_CAP
+        or any(type(item) is not str or len(item) > 512 * 1024 for item in argv)
+    ):
+        return True
+    forbidden = {"--bare", "--yolo", "--dangerously-skip-permissions", "setup-token"}
+    if forbidden.intersection(argv):
+        return True
+    for option, expected in (("--tools", ""), ("--disallowedTools", "mcp__*")):
+        if argv.count(option) != 1 or argv[-1] == option:
+            return True
+        if argv[argv.index(option) + 1] != expected:
+            return True
+    return False
+
+
+def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912 -- Fail closed on each finite external receipt relation.
+    result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
+) -> list[str]:
+    """Two original fake-corpus cases only; never whole B6 or phase acceptance."""
+    failure = ["the closed brain B6 fixture did not provide exact composed native evidence"]
+    report = result.get("root_control")
+    if (
+        type(report) is not dict
+        or result.get("complete") is not True
+        or _release_inputs_refused(inputs)
+        or result.get("machine") != ROUTER_MACHINE
+        or result.get("root_control_source") != inputs.get("root_control_source")
+        or type(report.get("root_pid")) is not int
+        or report["root_pid"] <= 0
+    ):
+        return failure
+    cases = report.get("cases")
+    if type(cases) is not list or len(cases) != _BRAIN_COMPOSED_CASE_COUNT:
+        return failure
+    workers: set[tuple[int, int]] = set()
+    cli_pids: set[int] = set()
+    for case, scenario in zip(cases, ("S01", "S09"), strict=True):
+        if type(case) is not dict or set(case) != {"scenario", "runner", "observation", "workers"}:
+            return failure
+        expected_result = (
+            {"outcome": "OK", "reason": None, "detail_code": None}
+            if scenario == "S01"
+            else {
+                "outcome": "ABSTAIN",
+                "reason": "PROV.LOCKDOWN_VIOLATION",
+                "detail_code": "init_tool:Bash",
+            }
+        )
+        if case["scenario"] != scenario or case["runner"] != expected_result:
+            return failure
+        if _brain_composed_observation_refused(case["observation"]):
+            return failure
+        cli_pids.add(case["observation"]["pid"])
+        children = case["workers"]
+        if type(children) is not list or len(children) != _BRAIN_COMPOSED_WORKER_COUNT:
+            return failure
+        for child, role, uid in zip(children, ("attestd", "runner"), (1120, 1131), strict=True):
+            if _brain_composed_worker_refused(child, role, uid):
+                return failure
+            workers.add((child["pid"], child["start_ticks"]))
+    if (
+        len(workers) != _BRAIN_COMPOSED_CASE_COUNT * _BRAIN_COMPOSED_WORKER_COUNT
+        or len(cli_pids) != _BRAIN_COMPOSED_CASE_COUNT
+        or cli_pids & {row[0] for row in workers}
+    ):
+        return failure
+    window = report.get("data_window")
+    if not _trade_portal_control_module().valid_data_window(window):
+        return failure
+    expected = {
+        "format": "linux-gate.root-control.brain-b6-composed.v1",
+        "case": BRAIN_COMPOSED_NATIVE_CASE,
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "root_pid": report["root_pid"],
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "source_head": inputs["head"],
+        "source_sha256": inputs["source_sha256"],
+        "source_files": inputs["source_files"],
+        "source_before_after_held": True,
+        "scenarios": ["S01", "S09"],
+        "cases": cases,
+        "data_window": window,
+        "fake_cli_only": True,
+        "vendor_executed": False,
+        "attestation_submissions": 0,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": ["/home/ai", "/data/bin", "/run/brain"],
+        "phase_accepted": False,
+    }
+    if "resource_observations" in report:
+        expected["resource_observations"] = report["resource_observations"]
+    steps = {
+        name: {"exit": 0, **({"files": inputs["source_files"]} if name != "root-control" else {})}
+        for name in ("snapshot", "root-control", "snapshot-after")
+    }
+    validate_root_role_run(run)
+    if _role_canonical(report) != _role_canonical(expected) or result.get("steps") != steps:
+        return failure
+    return []
+
+
 def brain_cli_native_findings(
     result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
 ) -> list[str]:
@@ -9905,6 +10233,8 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             },
         )
         if job.root_control == "cli-installed"
+        else brain_composed_native_findings(result or {}, counts["role_inputs"], run)
+        if job.root_control == BRAIN_COMPOSED_NATIVE_CASE
         else brain_cli_approved_native_findings(result or {}, counts["role_inputs"], run)
         if job.root_control == BRAIN_CLI_APPROVED_NATIVE_CASE
         else brain_cli_native_findings(result or {}, counts["role_inputs"], run)
@@ -9935,6 +10265,8 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                 if job.root_control == "core-trade"
                 else "NATIVE_INSTALLER_COMPONENT_ONLY"
                 if job.root_control == "cli-installed"
+                else "NATIVE_BRAIN_B6_COMPOSED_TWO_CASES_ONLY"
+                if job.root_control == BRAIN_COMPOSED_NATIVE_CASE
                 else "NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY"
                 if job.root_control == BRAIN_CLI_APPROVED_NATIVE_CASE
                 else "NATIVE_BRAIN_CLI_COMPONENT_ONLY"
@@ -9980,6 +10312,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         RELEASE_NATIVE_CASE,
         BRAIN_CLI_NATIVE_CASE,
         BRAIN_CLI_APPROVED_NATIVE_CASE,
+        BRAIN_COMPOSED_NATIVE_CASE,
     }:
         return router_role_main(label, job, link)
     link = link or RouterLink.default(job.target)
@@ -10084,6 +10417,7 @@ def _parser() -> argparse.ArgumentParser:
             RELEASE_NATIVE_CASE,
             BRAIN_CLI_NATIVE_CASE,
             BRAIN_CLI_APPROVED_NATIVE_CASE,
+            BRAIN_COMPOSED_NATIVE_CASE,
         ),
         default="",
     )

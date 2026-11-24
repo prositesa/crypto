@@ -1,0 +1,71 @@
+{
+  "format": "p7.b6.gate-cache.manifest.v1",
+  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "case": "brain-b6-composed",
+  "status": "CACHE_PROPOSAL_STATIC_ONLY",
+  "patch": {
+    "file": "B6_COMPOSED_GATE.full-index.patch",
+    "sha256": "d3c4437997dce0d3f73b67a056c6cab7697189b99395db650dee5b5d03a014d4",
+    "bytes": 32202
+  },
+  "files": [
+    {
+      "path": "scripts/linux_gate.py",
+      "before_sha256": "56083f3f1a41b3f40922ef6034984ab0e27e974cc28c747f67b3c3e89e73bec3",
+      "after_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "before_blob": "844676133c2b429998c763355a41009122bedb7e",
+      "after_blob": "db8bfc2d2a833f3f73e46bb3f2358bf273e4eca6"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "before_sha256": "87ab5c279fd81350c196830363354272be1f37ec4e614309f7e36897cc81022f",
+      "after_sha256": "9d347199f2c73080559f42e5867311491ff41214a27aa95e9ca64f2f61a31aa6",
+      "before_blob": "2b1fdd0de353fdb5f5c2b0a46c8f00bb073c2e75",
+      "after_blob": "0e15f3aa66ef9919ae75cd34d8d283ef117ca760"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "before_sha256": null,
+      "after_sha256": "8001d7d6c2d2e715c75e7a624d25dd324b51ffc75a26e136ffa04c41ee6686ce",
+      "before_blob": null,
+      "after_blob": "12d0017d2af825162c37301cec011a836b38b3e2"
+    }
+  ],
+  "patch_check": "PASS_ON_ORIGINAL_CACHE_BYTES",
+  "patch_apply": "CACHE_BYTES_MATCH_SOURCE",
+  "source_owner": "P6 actual shared Gate/scaffold owner; contextual release/adoption required",
+  "root_counterpart": "Parent-owned linux_si9_root_control.py run_brain_composed_fixture",
+  "qualification": null,
+  "runtime_executed": false,
+  "tracked_source_edited": false,
+  "preserved": [
+    "all original Gate top-level AST after mechanical removal of B6-only additions",
+    "same protected bootstrap/RootRoleScope/RootRoleFence/RouterLock/namespace/180s timers",
+    "same public-only immutable source capture and owned archive/cleanup lifecycle",
+    "original approved installer case and vendor approval table",
+    "same actual /data restoration verifier; uncertain state keeps marker"
+  ],
+  "static_proof": {
+    "file": "STATIC_PROOF.json",
+    "sha256": "90fa652cd362e3061e51e221a005bdb2c4f3caed3c9b5e0843602e4746f021c7"
+  },
+  "mypy": {
+    "mode": "original-config shadow-file",
+    "source_files": 3,
+    "exit": 0
+  },
+  "linux_controls_prepared_not_run": [
+    "closed Phase7 B test2 selector, args/mode/foreign target refusals",
+    "same packed/loaded whole closed-table declaration",
+    "missing original helper-client source refuses before artifacts",
+    "synthetic receipt grammar positive and 14 one-fact hostile controls",
+    "actual S01 OK and S09 lockdown through original runner/attestd/root helper/fake"
+  ],
+  "semantic_mutant_plan_unexecuted": [
+    "remove --tools empty value: existing receipt enabled-tool control must bite",
+    "bypass live lockdown watch: actual S09 must cease returning init_tool:Bash",
+    "skip owned /data restoration: native fence must keep uncertainty marker",
+    "skip original child retirement: ECHILD fence must refuse and preserve owned resources"
+  ],
+  "known_integration_obligation": "exact4c test_linux_gate_retire retains obsolete whole-function UNCHANGED hashes for _RootRoleFence/router_role_inner_main; P6 already owns their bounded retirement in the scaffold4 candidate. Do not update hashes or weaken their real historical cleanup assertions; contextual union with that owner is required before qualification."
+}

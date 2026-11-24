@@ -1,0 +1,300 @@
+{
+  "format": "p7.b6.cache-integrated-seven-static.v1",
+  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "static_only": true,
+  "product_imports_or_tests_executed": false,
+  "tracked_writes": false,
+  "cache_peer_source_before_after_held": true,
+  "source": {
+    "scripts/linux_gate.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\gate-hook\\source\\scripts\\linux_gate.py",
+      "sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "bytes": 460713,
+      "ast": "PARSED"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\gate-hook\\source\\tests\\unit\\scaffold\\test_linux_gate_precondition.py",
+      "sha256": "9d347199f2c73080559f42e5867311491ff41214a27aa95e9ca64f2f61a31aa6",
+      "bytes": 110393,
+      "ast": "PARSED"
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\gate-hook\\source\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py",
+      "sha256": "8001d7d6c2d2e715c75e7a624d25dd324b51ffc75a26e136ffa04c41ee6686ce",
+      "bytes": 7513,
+      "ast": "PARSED"
+    },
+    "scripts/linux_si9_root_control.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\shadow\\scripts\\linux_si9_root_control.py",
+      "sha256": "3babb6ae87524f04c72e4d17ef4ec577aa3022c3e79cc2e30983dbf4c4433d6f",
+      "bytes": 223095,
+      "ast": "PARSED"
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\shadow\\tests\\unit\\deploy\\test_brain_spawn_helper.py",
+      "sha256": "f10ce059c0fac2a538f7188eca37c3f7e68f028e1d7da3488cf390bbe3e02c9f",
+      "bytes": 124694,
+      "ast": "PARSED"
+    },
+    "tests/unit/brain/cli_fixtures.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\shadow\\tests\\unit\\brain\\cli_fixtures.py",
+      "sha256": "0a9f88d7abf5c756b220e0da378c651b7e8d3e797133f397aa358841ed3bc795",
+      "bytes": 13951,
+      "ast": "PARSED"
+    },
+    "tests/unit/brain/owned_fault_fixture.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\shadow\\tests\\unit\\brain\\owned_fault_fixture.py",
+      "sha256": "a717536eb8110b25093508dbcb301d1f4ee2041e6ac12d5a6c20473b9a8aad1c",
+      "bytes": 5514,
+      "ast": "PARSED"
+    }
+  },
+  "checks": [
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_gate.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_gate.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_si9_root_control.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "scripts/linux_si9_root_control.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_si9_root_control.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "scripts/linux_si9_root_control.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/brain/cli_fixtures.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/brain/cli_fixtures.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--stdin-filename",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--stdin-filename",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "mypy-strict",
+      "source_files": 7,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\gate-hook\\union-mypy-cache",
+        "--shadow-file",
+        "scripts/linux_gate.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\gate-hook\\source\\scripts\\linux_gate.py",
+        "--shadow-file",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\gate-hook\\source\\tests\\unit\\scaffold\\test_linux_gate_precondition.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-composed-acceptance\\gate-hook\\source\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 7 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "verdict": "GREEN",
+  "qualification": null
+}

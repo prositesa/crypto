@@ -1,0 +1,20 @@
+{
+  "windows_development_only": true,
+  "product_processes_containers_SSH_native_started": false,
+  "qualifying_worktrees_created": false,
+  "apply_proof_owned_cache_removed": false,
+  "apply_proof_preserved": "apply-proof",
+  "automatic_approval_review_rejected_action": "Remove-Item -LiteralPath assigned-cache/apply-proof -Recurse -Force after resolved workspace and OWNER checks",
+  "automatic_review_reason": "blocked by policy",
+  "no_retry_or_bypass": true,
+  "retained_artifacts": [
+    "source",
+    "before",
+    "shadow (static development snapshot)",
+    "mypy-cache",
+    "preliminary",
+    "gate-hook",
+    "apply-proof (owned application evidence)"
+  ],
+  "scope": "only assigned CACHE directory"
+}

@@ -1,0 +1,123 @@
+{
+  "format": "p7.b6.gate-cache.static-proof.v1",
+  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "status": "DEVELOPMENT_STATIC_ONLY",
+  "runtime_executed": false,
+  "tracked_source_edited": false,
+  "changed_existing_top_level_ast": [
+    "_PUBLIC_NATIVE_CASES",
+    "RouterJob",
+    "_RootRoleFence",
+    "_release_public_pack",
+    "_release_prepare_courier",
+    "_InstalledRoleControl",
+    "_ROOT_ROLE_CASES",
+    "_root_role_case",
+    "router_role_inner_main",
+    "router_role_main",
+    "router_main",
+    "_parser"
+  ],
+  "new_top_level_ast": [
+    "BRAIN_COMPOSED_NATIVE_CASE",
+    "_BRAIN_COMPOSED_ARG_COUNT_CAP",
+    "_BRAIN_COMPOSED_CASE_COUNT",
+    "_BRAIN_COMPOSED_ENV_NAMES",
+    "_BRAIN_COMPOSED_REQUIRED_SOURCE",
+    "_BRAIN_COMPOSED_WHEELS",
+    "_BRAIN_COMPOSED_WORKER_COUNT",
+    "_brain_composed_artifacts",
+    "_brain_composed_observation_refused",
+    "_brain_composed_prefix_absence",
+    "_brain_composed_source_closure",
+    "_brain_composed_worker_refused",
+    "brain_composed_native_findings"
+  ],
+  "inverse_original_ast": "ALL_ORIGINAL_TOP_LEVEL_AST_HELD",
+  "source_closure_required": [
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deps/locks/safebox.lock",
+    "requirements-dev.lock",
+    "requirements.lock",
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "scripts/linux_trade_portal_control.py",
+    "scripts/linux_trade_portal_data.py",
+    "src/trader_domain/brain_specs.py",
+    "src/trader_harness/supervisor/attest_client.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_harness/supervisor/startup.py",
+    "src/trader_safebox/attestd/data/deciders.toml",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/server.py",
+    "src/trader_safebox/attestd/spawn_profile.py",
+    "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+    "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+    "tests/support/journal_wait.py",
+    "tests/unit/brain/cli_fixtures.py",
+    "tests/unit/brain/fakecli/__init__.py",
+    "tests/unit/brain/fakecli/behaviours.json",
+    "tests/unit/brain/fakecli/fake_cli.py",
+    "tests/unit/brain/owned_fault_fixture.py",
+    "tests/unit/brain/test_wire.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py"
+  ],
+  "source_closure_all_present_at_base": true,
+  "wheel_count": 13,
+  "all_wheel_pins_present_in_original_locks": true,
+  "static": {
+    "scripts/linux_gate.py": {
+      "sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "ast": "PARSED",
+      "ruff": {
+        "check": {
+          "exit": 0,
+          "stdout": "[]"
+        },
+        "format": {
+          "exit": 0,
+          "stdout": ""
+        }
+      }
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "sha256": "9d347199f2c73080559f42e5867311491ff41214a27aa95e9ca64f2f61a31aa6",
+      "ast": "PARSED",
+      "ruff": {
+        "check": {
+          "exit": 0,
+          "stdout": "[]"
+        },
+        "format": {
+          "exit": 0,
+          "stdout": ""
+        }
+      }
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "sha256": "8001d7d6c2d2e715c75e7a624d25dd324b51ffc75a26e136ffa04c41ee6686ce",
+      "ast": "PARSED",
+      "ruff": {
+        "check": {
+          "exit": 0,
+          "stdout": "[]"
+        },
+        "format": {
+          "exit": 0,
+          "stdout": ""
+        }
+      }
+    }
+  },
+  "pending": [
+    "actual owner contextual adoption with P6 scaffold candidate",
+    "same integrated source/tool review",
+    "official qualifying pre-gate/tool-selected B and required A",
+    "original Linux causal controls and biting semantic mutants",
+    "native two-case component on Phase7 target test2 only",
+    "remaining B6 S01-S26/TS1-TS7 and phase closure"
+  ]
+}

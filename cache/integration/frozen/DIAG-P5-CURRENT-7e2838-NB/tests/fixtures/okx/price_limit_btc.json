@@ -1,0 +1,32 @@
+{
+ "header": {
+  "source_url": "https://openapi.okx.com/api/v5/public/price-limit?instId=BTC-USDT-SWAP",
+  "params": {
+   "instId": "BTC-USDT-SWAP"
+  },
+  "captured_utc": "2026-10-15T23:08:34.169Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:33 GMT",
+   "Content-Type": "application/json;charset=UTF-8",
+   "Content-Length": "148",
+   "Connection": "close",
+   "CF-Ray": "a4b27c8298bb3f39-JED",
+   "CF-Cache-Status": "DYNAMIC",
+   "Server": "cloudflare",
+   "b-locale": "en_US",
+   "x-brokerid": "0",
+   "x-routed-to": "TKY"
+  },
+  "trimmed": false,
+  "note": "GET price-limit instId=BTC-USDT-SWAP: buyLmt, sellLmt, enabled (a JSON boolean), ts.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105714169,
+  "local_recv_ms": 1792105714481,
+  "rtt_ms": 312.4,
+  "original_body_bytes": 148,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"code":"0","data":[{"buyLmt":"82640","enabled":true,"instId":"BTC-USDT-SWAP","instType":"SWAP","sellLmt":"81817.1","ts":"1792105713166"}],"msg":""}
+}

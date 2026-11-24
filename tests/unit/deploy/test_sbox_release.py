@@ -6,21 +6,30 @@ No control here substitutes DATA for actual Root/1010/1012 health or confirms a 
 from __future__ import annotations
 
 # ruff: noqa: INP001 -- Existing standalone deployment test namespace.
+import errno
 import fcntl
+import hashlib
+import json
 import os
 import signal
 import socket
+import ssl
+import struct
+import threading
+from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 import pytest
+from deploy.router import safebox_web as web_owner
 from deploy.router import sbox_release as owner
 from deploy.router import supervisor as native_supervisor
+from deploy.router import supervisor_image as image_owner
 from deploy.router.supervisor import NativeClock
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
-    from pathlib import Path
+    from collections.abc import Callable
 
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 
@@ -92,6 +101,346 @@ def test_data_activation_primary_survives_each_cleanup_failure_and_all_handlers_
 
 def kernel() -> SimpleNamespace:
     return SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=NativeClock.mono_ns))
+
+
+def prior_proc_data(census: str, process: int) -> bytes:
+    if census == "unreadable":
+        raise OSError(errno.EIO, "public proc-view IO refusal")
+    if census == "malformed":
+        return b"malformed external proc DATA\n"
+    group = process if census == "group" else 22222
+    session = process if census == "session" else 33333
+    fields = ["S", "1", str(group), str(session), *(["0"] * 16)]
+    fields[19] = "7"
+    return ("12345 (public DATA) " + " ".join(fields) + "\n").encode("ascii")
+
+
+def prior_leader_data(pid: int, process: int, observation: str) -> tuple[int, int, int, int]:
+    assert pid == process
+    if observation == "io":
+        raise OSError(errno.EIO, "public prior-owner IO refusal")
+    if observation == "denied":
+        raise PermissionError(errno.EACCES, "public prior-owner access refusal")
+    if observation == "malformed":
+        return native_supervisor._proc_decode_record(pid, b"malformed external proc DATA\n")
+    if observation == "reused":
+        return 1, 22222, 33333, 4
+    if observation == "live":
+        return 1, process, process, 3
+    raise ProcessLookupError(errno.ESRCH, "public absent prior leader DATA")
+
+
+def prior_owner_data(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    observation: str = "absent",
+    census: str = "empty",
+    owner_name: str = "JOB_OWNER",
+) -> tuple[owner.Activation, dict[str, object], list[str]]:
+    """Explicit persisted-record/proc-view DATA; it never admits a native Root role."""
+    seen: list[str] = []
+    process = 11111
+    proc = tmp_path / "proc"
+    proc.mkdir()
+    if census != "empty":
+        (proc / "12345").mkdir()
+
+    class View:
+        def __init__(self) -> None:
+            self.fd = os.open(proc, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+            seen.append("census-open")
+
+        def _read(self, path: str, limit: int) -> tuple[bytes, tuple[int, ...]]:
+            assert path == "12345/stat"
+            assert limit == native_supervisor.CONTROL_LIMIT
+            return prior_proc_data(census, process), ()
+
+        def check(self) -> None:
+            seen.append("census-check")
+
+        def close(self) -> None:
+            os.close(self.fd)
+            seen.append("census-close")
+
+    def observe(pid: int) -> tuple[int, int, int, int]:
+        seen.append("leader")
+        return prior_leader_data(pid, process, observation)
+
+    observed_kernel = SimpleNamespace(
+        NativeClock=SimpleNamespace(mono_ns=NativeClock.mono_ns),
+        SupervisorError=native_supervisor.SupervisorError,
+        _proc_group_record=observe,
+        _ProcCensus=View,
+        _proc_decode_record=native_supervisor._proc_decode_record,
+        CONTROL_LIMIT=native_supervisor.CONTROL_LIMIT,
+    )
+    transaction = owner.Activation(
+        observed_kernel,
+        owner.Timing(*([FUNCTIONAL_JOURNAL_WAIT_MS] * 4)),
+    )
+    prior: dict[str, object] = {
+        "format": "trader.sbox.job-owner.v1"
+        if owner_name == "JOB_OWNER"
+        else "trader.sbox.start-owner.v1",
+        "root_pid": os.getpid(),
+        "child_pid": process,
+        "child_start_ticks": 3,
+        "boot_id": transaction.boot,
+    }
+    if owner_name == "STARTUP_OWNER":
+        prior["sv"] = "b" * 40
+
+    def read(path: Path, maximum: int, mode: int = 0o444) -> bytes:
+        assert maximum == owner.MAX_META
+        assert mode == 0o400
+        if path.name == owner_name:
+            return owner._canonical(prior)
+        raise FileNotFoundError(errno.ENOENT, "public absent owner record DATA")
+
+    monkeypatch.setattr(owner, "_read", read)
+    return transaction, prior, seen
+
+
+@pytest.mark.parametrize("observation", ["io", "denied", "malformed", "live"])
+def test_data_unknown_or_live_prior_owner_never_becomes_proven_retirement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, observation: str
+) -> None:
+    transaction, _, _ = prior_owner_data(tmp_path, monkeypatch, observation=observation)
+    with pytest.raises(
+        owner.SboxReleaseError, match="SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED"
+    ):
+        transaction._check_prior_owners()
+    assert transaction.lock == -1
+    assert transaction.state == {}
+    assert transaction.jobs == []
+
+
+@pytest.mark.parametrize("observation", ["absent", "reused"])
+def test_data_prior_leader_absence_needs_an_empty_complete_group_and_session_view(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, observation: str
+) -> None:
+    transaction, _, seen = prior_owner_data(tmp_path, monkeypatch, observation=observation)
+    transaction._check_prior_owners()
+    assert seen[0] == "leader"
+    assert seen.count("census-open") == seen.count("census-close")
+
+
+@pytest.mark.parametrize("census", ["group", "session", "unreadable", "malformed"])
+def test_data_remaining_group_session_or_unknown_proc_view_cannot_be_ignored(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, census: str
+) -> None:
+    transaction, _, _ = prior_owner_data(tmp_path, monkeypatch, census=census)
+    with pytest.raises(
+        owner.SboxReleaseError, match="SBOX_ACTIVATION_PRIOR_CHILD_RETIREMENT_UNCONFIRMED"
+    ):
+        transaction._check_prior_owners()
+
+
+@pytest.mark.parametrize(
+    ("owner_name", "fault"),
+    [
+        ("JOB_OWNER", "missing-boot"),
+        ("JOB_OWNER", "malformed-boot"),
+        ("JOB_OWNER", "wrong-boot-type"),
+        ("JOB_OWNER", "wrong-format"),
+        ("JOB_OWNER", "missing-root"),
+        ("JOB_OWNER", "extra"),
+        ("JOB_OWNER", "boolean-pid"),
+        ("JOB_OWNER", "negative-birth"),
+        ("STARTUP_OWNER", "wrong-sv"),
+    ],
+)
+def test_data_prior_owner_grammar_is_checked_before_any_obsolescence_or_proc_lookup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner_name: str, fault: str
+) -> None:
+    transaction, prior, seen = prior_owner_data(tmp_path, monkeypatch, owner_name=owner_name)
+    if fault == "missing-boot":
+        prior.pop("boot_id")
+    elif fault == "malformed-boot":
+        prior["boot_id"] = "not-a-native-boot-id"
+    elif fault == "wrong-boot-type":
+        prior["boot_id"] = 7
+    elif fault == "wrong-format":
+        prior["format"] = "unknown-format"
+    elif fault == "missing-root":
+        prior.pop("root_pid")
+    elif fault == "extra":
+        prior["extra"] = "unrecognized"
+    elif fault == "boolean-pid":
+        prior["child_pid"] = True
+    elif fault == "negative-birth":
+        prior["child_start_ticks"] = -1
+    else:
+        prior["sv"] = "not-an-installed-slot"
+    with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_OWNER_RECORD_REFUSED"):
+        transaction._check_prior_owners()
+    assert seen == []
+
+
+def test_data_valid_different_boot_owner_is_obsolete_without_adopting_its_pid(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    transaction, prior, seen = prior_owner_data(tmp_path, monkeypatch)
+    prior["boot_id"] = "00000000-0000-0000-0000-000000000001"
+    assert prior["boot_id"] != transaction.boot
+    transaction._check_prior_owners()
+    assert seen == []
+
+
+@pytest.mark.parametrize("retired", [False, True])
+def test_data_partial_fork_group_stays_owned_until_its_retirement_is_proven(
+    retired: bool,
+) -> None:
+    """An actual helper-group object with declared fork/reap IO DATA, not a live child."""
+    group = native_supervisor._HelperGroup()
+    primary = ValueError("public partial-fork failure")
+    reaps: list[object] = []
+
+    def failed_fork(*_args: object, **kwargs: object) -> None:
+        assert kwargs["helper_group"] is group
+        group.pid, group.start = 12345, 7
+        raise primary
+
+    def reap(*_args: object) -> None:
+        reaps.append(group)
+        if not retired:
+            raise OSError(errno.EIO, "public uncertain native retirement DATA")
+        group.pid = None
+
+    observed_kernel = SimpleNamespace(
+        NativeClock=SimpleNamespace(mono_ns=NativeClock.mono_ns),
+        _HelperGroup=lambda: group,
+        _fork_exec=failed_fork,
+        _sbox_group_reap=reap,
+    )
+    transaction = owner.Activation(
+        observed_kernel, owner.Timing(*([FUNCTIONAL_JOURNAL_WAIT_MS] * 4))
+    )
+    with pytest.raises(ValueError, match="public partial-fork failure") as caught:
+        owner._owned_job(
+            observed_kernel,
+            ("/public-unused-DATA",),
+            NativeClock.mono_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * owner.NS,
+            FUNCTIONAL_JOURNAL_WAIT_MS,
+            owner=transaction,
+        )
+    assert caught.value is primary
+    assert reaps == [group]
+    assert bool(transaction.jobs) is not retired
+    if not retired:
+        with pytest.raises(
+            owner.SboxReleaseError, match="SBOX_ACTIVATION_JOB_RETIREMENT_UNCONFIRMED"
+        ):
+            transaction.close(NativeClock.mono_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * owner.NS)
+
+
+def test_data_partial_web_fork_remains_reachable_from_activation_after_uncertain_cleanup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Real owned loopback descriptors; explicit UID/child/TLS metadata DATA only."""
+    group = native_supervisor._HelperGroup()
+    primary = ValueError("public partial-web-fork failure")
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    public = os.memfd_create("public-TLS-metadata-DATA", os.MFD_CLOEXEC)
+
+    def failed_fork(*_args: object, **kwargs: object) -> None:
+        assert kwargs["helper_group"] is group
+        group.pid, group.start = 12345, 7
+        raise primary
+
+    def uncertain_reap(*_args: object) -> None:
+        raise OSError(errno.EIO, "public uncertain web retirement DATA")
+
+    observed_kernel = SimpleNamespace(
+        NativeClock=SimpleNamespace(mono_ns=NativeClock.mono_ns),
+        _HelperGroup=lambda: group,
+        _fork_exec=failed_fork,
+        _sbox_group_reap=uncertain_reap,
+        _proc_group_record=lambda _pid: (1, 23456, 23456, 8),
+    )
+    transaction = owner.Activation(
+        observed_kernel, owner.Timing(*([FUNCTIONAL_JOURNAL_WAIT_MS] * 4))
+    )
+    transaction.sv = "b" * 40
+    transaction.owner_written = transaction.web_prepared = True
+    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
+    monkeypatch.setattr(web_owner, "ADDRESS", ("127.0.0.1", 0))
+    monkeypatch.setattr(web_owner, "_interpreter", lambda _path: None)
+    monkeypatch.setattr(web_owner, "_client", lambda _tls: (ssl.create_default_context(), "1" * 64))
+
+    def held_key(_path: Path, *, private: bool) -> int:
+        assert private
+        return os.dup(public)
+
+    monkeypatch.setattr(web_owner, "_held", held_key)
+    monkeypatch.setattr(owner, "_module", lambda _name: web_owner)
+    try:
+        with pytest.raises(ValueError, match="public partial-web-fork failure") as caught:
+            transaction.tick(NativeClock.mono_ns(), 23456, 8, reader)
+        assert caught.value is primary
+        assert transaction.web is not None
+        assert group.pid == 12345
+        with pytest.raises(BaseExceptionGroup, match="SBOX_WEB_RETIREMENT_UNCONFIRMED"):
+            transaction.close(NativeClock.mono_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * owner.NS)
+        assert transaction.web is not None
+    finally:
+        for descriptor in (reader, writer, public):
+            os.close(descriptor)
+
+
+def test_actual_same_uid_socket_path_replacement_cannot_report_local_listener_health(
+    tmp_path: Path,
+) -> None:
+    from tests.safebox.gate.fakes import BOOT_A, Events, FakeClock  # noqa: PLC0415 -- Reuse the existing ordinary-UID listener component rig.
+
+    from trader_safebox.gate.journal import Journal  # noqa: PLC0415 -- The real journal, no Root role or financial admission.
+    from trader_safebox.gate.server import (  # noqa: PLC0415 -- Actual AF_UNIX owner, not mocked listener metadata.
+        Listener,
+        ServerError,
+        UnreachableVenues,
+        protect,
+    )
+
+    where = tmp_path / "web.sock"
+    renamed = tmp_path / "original.sock"
+    clock = FakeClock()
+    listener = Listener(
+        "web.sock",
+        str(where),
+        handler=lambda _lease: pytest.fail("this path-identity control sends no request"),
+        events=Events(),
+        clock=clock,
+    )
+    journal = Journal(tmp_path / "journal", boot_id=BOOT_A, clock=clock)
+    listener.start(protect(journal, UnreachableVenues()))
+    replacement = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        first = listener.local_health()
+        assert first["path_inode"] == where.lstat().st_ino
+        where.rename(renamed)
+        replacement.bind(str(where))
+        replacement.listen(1)
+        assert where.lstat().st_uid == renamed.lstat().st_uid == os.geteuid()
+        assert where.lstat().st_ino != first["path_inode"]
+        with pytest.raises(ServerError, match="local listener identity differs"):
+            listener.local_health()
+    finally:
+        replacement.close()
+        if where.is_socket():
+            where.unlink()  # This test owns the replacement socket; the production owner does not.
+        listener.stop()
+        if renamed.is_socket():
+            renamed.unlink()
+
+
+def test_image_pin_matches_the_actual_current_shipped_kernel_bytes() -> None:
+    """Real IMAGE artifact integrity; no native Root or in-process code authenticity claim."""
+    root = Path(__file__).resolve().parents[3]
+    assert (
+        hashlib.sha256((root / "deploy/router/supervisor.py").read_bytes()).hexdigest()
+        == image_owner.KERNEL_SHA
+    )
 
 
 def test_unqualified_production_timing_cannot_start_or_modify_state(tmp_path: Path) -> None:
@@ -210,3 +559,189 @@ def test_persisted_state_does_not_accept_boolean_float_duplicate_or_negative_tri
 ) -> None:
     with pytest.raises(owner.SboxReleaseError):
         owner._state(raw)
+
+
+class DeadlinePeerData:
+    """A real local socket with explicitly declared peer DATA, never UID1010 proof."""
+
+    def __init__(
+        self,
+        original_socket: type[socket.socket],
+        window: str,
+        trigger: Callable[[], None],
+        timeouts: list[float],
+    ) -> None:
+        self.raw = original_socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.window, self.trigger, self.timeouts = window, trigger, timeouts
+
+    def settimeout(self, value: float) -> None:
+        self.timeouts.append(value)
+        self.raw.settimeout(value)
+
+    def connect(self, path: str) -> None:
+        self.raw.connect(path)
+
+    def getsockopt(self, level: int, option: int, size: int) -> bytes:
+        assert (level, option, size) == (
+            socket.SOL_SOCKET,
+            socket.SO_PEERCRED,
+            struct.calcsize("3i"),
+        )
+        if self.window.startswith("connect-"):
+            self.trigger()
+        return struct.pack("3i", os.getpid(), owner.SBOX_UID, owner.SBOX_UID)
+
+    def sendmsg(self, buffers: list[bytes], ancillary: list[tuple[int, int, bytes]]) -> int:
+        count = self.raw.sendmsg(buffers, ancillary)
+        if self.window == "first-rights":
+            self.trigger()
+        return count
+
+    def sendall(self, value: bytes) -> None:
+        self.raw.sendall(value)
+
+    def recv(self, maximum: int) -> bytes:
+        return self.raw.recv(maximum)
+
+    def close(self) -> None:
+        self.raw.close()
+
+
+def receive_request_data(
+    listener: socket.socket,
+    received: bytearray,
+    rights: list[int],
+    errors: list[BaseException],
+) -> None:
+    try:
+        connection, _ = listener.accept()
+        with connection:
+            connection.settimeout(WAIT)
+            while len(received) <= 1024:
+                chunk, ancillary, _, _ = connection.recvmsg(
+                    256, socket.CMSG_SPACE(12), socket.MSG_CMSG_CLOEXEC
+                )
+                for level, kind, payload in ancillary:
+                    assert (level, kind) == (socket.SOL_SOCKET, socket.SCM_RIGHTS)
+                    for (held,) in struct.iter_unpack("i", payload):
+                        rights.append(held)
+                        os.close(held)
+                if not chunk:
+                    break
+                received.extend(chunk)
+                if len(received) >= 4 and len(received) == 4 + int.from_bytes(received[:4], "big"):
+                    body = json.dumps(
+                        {"v": 1, "verb": "release.health", "payload": {"seen": 1}},
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ).encode("ascii")
+                    connection.sendall(len(body).to_bytes(4, "big") + body)
+                    break
+    except BaseException as error:  # noqa: BLE001 -- Join and expose every test-thread failure.
+        errors.append(error)
+
+
+def assert_wire_data(window: str, fault: str, received: bytearray, rights: list[int]) -> None:
+    if fault == "normal":
+        assert len(received) > 4
+        assert len(rights) == (0 if window == "connect-plain" else 1)
+    elif window == "first-rights":
+        assert len(received) == 1
+        assert len(rights) == 1
+    else:
+        assert not received
+        assert not rights
+
+
+@pytest.mark.parametrize(
+    ("window", "fault"),
+    [
+        ("connect-plain", "expired"),
+        ("connect-rights", "expired"),
+        ("first-rights", "expired"),
+        ("connect-plain", "cancelled"),
+        ("connect-rights", "cancelled"),
+        ("first-rights", "cancelled"),
+        ("connect-plain", "normal"),
+        ("connect-rights", "normal"),
+    ],
+)
+def test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, window: str, fault: str
+) -> None:
+    """Real AF_UNIX bytes/rights; declared peer/clock DATA admits no native authority."""
+    current = [NativeClock.mono_ns()]
+    deadline = current[0] + FUNCTIONAL_JOURNAL_WAIT_MS * owner.NS
+    cancelled = [False]
+    received = bytearray()
+    rights: list[int] = []
+    errors: list[BaseException] = []
+    timeouts: list[float] = []
+    address = tmp_path / "deadline.sock"
+    raw_socket = socket.socket
+    descriptor = os.memfd_create("public-request-descriptor-DATA", os.MFD_CLOEXEC)
+    os.write(descriptor, b"public request DATA")
+
+    def fault_now() -> None:
+        if fault == "expired":
+            current[0] = deadline
+        elif fault == "cancelled":
+            cancelled[0] = True
+
+    def factory(family: int, kind: int) -> DeadlinePeerData:
+        assert (family, kind) == (socket.AF_UNIX, socket.SOCK_STREAM)
+        return DeadlinePeerData(raw_socket, window, fault_now, timeouts)
+
+    socket_data = SimpleNamespace(
+        socket=factory,
+        AF_UNIX=socket.AF_UNIX,
+        SOCK_STREAM=socket.SOCK_STREAM,
+        SOL_SOCKET=socket.SOL_SOCKET,
+        SO_PEERCRED=socket.SO_PEERCRED,
+        SCM_RIGHTS=socket.SCM_RIGHTS,
+    )
+    observed_kernel = SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=lambda: current[0]))
+    monkeypatch.setattr(owner, "socket", socket_data)
+    monkeypatch.setattr(owner, "CONTROL", address)
+    worker: threading.Thread | None = None
+    try:
+        with raw_socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            listener.bind(str(address))
+            listener.listen(1)
+            listener.settimeout(WAIT)
+            worker = threading.Thread(
+                target=receive_request_data, args=(listener, received, rights, errors), daemon=True
+            )
+            worker.start()
+            passed = () if window == "connect-plain" else (descriptor,)
+            if fault == "normal":
+                assert owner._request(
+                    "release.health", {}, os.getpid(), deadline, observed_kernel, passed
+                ) == {"seen": 1}
+            else:
+                code = (
+                    "SBOX_ACTIVATION_EXCHANGE_DEADLINE"
+                    if fault == "expired"
+                    else "SBOX_ACTIVATION_CANCELLED"
+                )
+                with pytest.raises(owner.SboxReleaseError, match=code):
+                    owner._request(
+                        "release.health",
+                        {},
+                        os.getpid(),
+                        deadline,
+                        observed_kernel,
+                        passed,
+                        cancelled=lambda: cancelled[0],
+                    )
+            worker.join(WAIT)
+            assert not worker.is_alive()
+            assert not errors
+            assert timeouts
+            assert all(0 < value <= WAIT for value in timeouts)
+            assert_wire_data(window, fault, received, rights)
+            assert os.pread(descriptor, 64, 0) == b"public request DATA"
+    finally:
+        os.close(descriptor)
+        if worker is not None:
+            worker.join(WAIT)

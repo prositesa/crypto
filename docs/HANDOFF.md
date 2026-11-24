@@ -1,5 +1,9 @@
 # HANDOFF: current work
 
+## P6 bounded schema join — Codex01a20b61 / win-naji (2026-11-24)
+
+- **P6-CORE-SCHEMA-JOIN-CLAIM-20261124:** owner Codex01a20b61 / machine win-naji / session01a20b61-2815-7c51-a5d5-1665b95fbec3. Isolated codex/p6-core-schema-join-01a20b61 starts at the explicitly released P5 carrier6b09955d0b. ACK ROOT TO P6 CORE-SCHEMA-ADOPTION-BOUNDED recorded on main2a61986270 releases only metadata blocks in domain/admin_wire.py, service/admin_reads.py/admin_composition.py/app.py/execution_bootstrap.py and store/runtime.py, plus direct tests. Adopt immutable reviewed r3 packet by fresh exact hunks; keep actual existing worker/_AdminLifetime/financial/Source3/health bytes. Original P6-owned new store/market_schema.py and market migration/test dependencies will be reused from qualified canary98632; store/migrate.py's two MARKET registrations await bounded P5 ACK because its active branch owns that file. No runtime/native/default/phase acceptance from static/cache review. Claim committed/synced before source writes; canonical cache .cache/integration/p6-schema-export-01a20b61 records original proofs and causal controls.
+
 ## Now — Root Codex01a20925 / win-naji (2026-11-23)
 
 - **P5-FULL-CLOSURE-SOLE-CODEX-20261123:** all FOUR workstreams owned: full Phase5, WaveB, SPEEDUP13, AUTOSTART. No Claude dependency. P5 carrier claude/p5-path-merge, exact source recorded per run; actual Linux path still RED, full acceptance/all18 exits OPEN. Furthest native proof remains8-pass start/order TX1/TX2/restart/recovery on6c383c937c; no phase closure inferred.

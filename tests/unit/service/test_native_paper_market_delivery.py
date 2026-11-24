@@ -6,14 +6,18 @@ import asyncio
 import json
 import sys
 import traceback
+from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_refresh as market_cases
+from tests.unit.service import test_native_paper_order_records as actor_cases
+from tests.unit.service import test_native_paper_system_journal as system_cases
 from trader.risk import engine as risk_engine
 from trader.risk import native_paper as native_risk
+from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import (
     CashBudgetRejected,
     EvaluationRequest,
@@ -28,19 +32,67 @@ from trader_domain.exec_machine import EffectKind, OrderState
 from trader_domain.risk_ceilings import PaperNativeGuardFacts
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import NativePaperSourceV2
+from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationPhase
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from tests.unit.service.test_native_paper_read_data import _Active
     from tests.unit.service.test_native_paper_system_journal import _ActualSettingChain
+    from trader.risk.inputs import _Read
     from trader.risk.memory_store import ContextBinding
     from trader.store.connection import Row
     from trader_domain.paper_financial import PaperFinancialCut
-    from trader_domain.risk_inputs import NativePaperSource
+    from trader_domain.risk_inputs import AccountState, NativePaperSource, PaperAccountState
     from trader_domain.risk_reservations import ReservationLedger
+    from trader_domain.venues import InstrumentKey
 
 initial_inputs = market_cases.initial_inputs
 __all__ = ["initial_inputs"]
+
+
+@pytest.fixture(autouse=True)
+def _current_collection_reads(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use the production per-read refresh with this fixture's actual public clients."""
+    create = system_cases._actual_setting_chain
+
+    @asynccontextmanager
+    async def refreshed_chain(
+        active: _Active,
+        initial: InitialInputs,
+        *,
+        observe_cost: bool = True,
+        observe_pages: bool = False,
+    ) -> AsyncIterator[_ActualSettingChain]:
+        async with create(
+            active, initial, observe_cost=observe_cost, observe_pages=observe_pages
+        ) as actual:
+            collector = actual.original.risk._source
+            assert isinstance(collector, RiskCollector)
+            read = collector._read
+            clock = actual.original.active.case.paper.owner.clock
+            deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+
+            async def current_read(
+                book: RiskBook,
+                keys: tuple[InstrumentKey, ...],
+                accounts: tuple[AccountState | PaperAccountState, ...],
+            ) -> _Read:
+                assert book is RiskBook.PAPER
+                assert keys == (actual.original.intent.instrument_key,)
+                # NativePaperInputs._read awaits ports.refresh before these same reads.
+                # This helper obtains real funding, quote statistics and depth, retaining
+                # each response's actual timestamps; it never restamps cached observations.
+                await actor_cases._refresh_reads_as_production(actual.original, deadline)
+                return await read(book, keys, accounts)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(collector, "_read", current_read)
+                yield actual
+
+    monkeypatch.setattr(system_cases, "_actual_setting_chain", refreshed_chain)
 
 
 def _mount(actual: _ActualSettingChain) -> None:

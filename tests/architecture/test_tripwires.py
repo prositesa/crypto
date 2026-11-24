@@ -5358,7 +5358,7 @@ def test_portal_disable_same_raw_method_rows_refuse_changed_consumption(fault: s
         changed = source.replace(before, after, 1)
     assert changed != source
     findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
-    assert len(findings) == 6
+    assert len(findings) == 7
     assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
     with pytest.raises(AssertionError):
         _assert_portal_core_network_context(changed)
@@ -5885,7 +5885,7 @@ def _assert_portal_market_context(tree: ast.Module) -> None:
         subscribe.body,
         (
             "_require(condition=not self._closed and self._market_channel is None)",
-            "channel = _MarketChannel(self, symbols)",
+            "channel = _MarketChannel(self, symbols, details=details)",
             "self._market_channel = channel",
             "return channel",
         ),
@@ -5899,10 +5899,15 @@ def _assert_portal_market_context(tree: ast.Module) -> None:
             "self._parent = parent",
             "self._path = parent._path",
             "self._request_id = os.urandom(16).hex()",
-            "self._frame = hw.market_channel_request(symbols, self._request_id)",
+            "self._frame = hw.market_channel_request(symbols, self._request_id, details=details)",
             "self._endpoint = _Endpoint(self._path)",
         ),
     )
+    for selected in (subscribe, constructor):
+        assert [arg.arg for arg in selected.args.kwonlyargs] == ["details"]
+        assert [ast.dump(value) for value in selected.args.kw_defaults if value is not None] == [
+            ast.dump(ast.Constant(value=False))
+        ]
     current = _portal_core_function(channel, "_current")
     _portal_core_statements(
         current.body,
@@ -6116,6 +6121,8 @@ def test_portal_market_annotation_bindings_cannot_move_into_runtime() -> None:
     ("owner", "method", "before", "after"),
     [
         ("PortalCoreClient", "subscribe", "self._market_channel is None", "True"),
+        ("PortalCoreClient", "subscribe", "details=details", "details=False"),
+        ("_MarketChannel", "__init__", "details=details", "details=False"),
         ("_MarketChannel", "__init__", "symbols, self._request_id", 'symbols, "foreign"'),
         ("_MarketChannel", "_current", "os.geteuid() == _PORTAL_UID", "os.geteuid() == _CORE_UID"),
         ("_MarketChannel", "_open", "self._endpoint.open()", "pass"),
@@ -6492,7 +6499,25 @@ def _assert_portal_http_market_stream(source: str) -> None:
     watch = _portal_core_function(relay, "_watch")
     _portal_core_calls(watch, "self._check()")
     _portal_core_calls(watch, "asyncio.sleep(_RECHECK_S)")
-    wait = _portal_core_function(relay, "_wait")
+    waits = [
+        node
+        for node in relay.body
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == "_wait"
+    ]
+    assert len(waits) == 1
+    wait = waits[0]
+    assert not wait.decorator_list
+    expected_wait = ast.parse(
+        "async def _wait[T](self, operation: asyncio.Task[T]) -> T:\n    pass"
+    ).body[0]
+    assert isinstance(expected_wait, ast.AsyncFunctionDef)
+    assert [ast.dump(row) for row in wait.type_params] == [
+        ast.dump(row) for row in expected_wait.type_params
+    ]
+    assert ast.dump(wait.args) == ast.dump(expected_wait.args)
+    assert wait.returns is not None
+    assert expected_wait.returns is not None
+    assert ast.dump(wait.returns) == ast.dump(expected_wait.returns)
     _portal_core_calls(
         wait, "asyncio.wait((operation, disconnect, watcher), return_when=asyncio.FIRST_COMPLETED)"
     )
@@ -6566,7 +6591,7 @@ def test_listener_grant_refuses_same_raw_boundary_corruptions(fault: str) -> Non
         _assert_portal_listener_context(changed)
 
 
-@pytest.mark.parametrize("fault", ["post-send", "idle", "query-cap", "join"])
+@pytest.mark.parametrize("fault", ["post-send", "idle", "query-cap", "join", "wait-type"])
 def test_market_relay_grant_refuses_same_raw_lifetime_corruptions(fault: str) -> None:
     source = (SRC_ROOT / "trader_dash/http_market_stream.py").read_text(encoding="utf-8")
     _assert_portal_http_market_stream(source)
@@ -6581,6 +6606,14 @@ def test_market_relay_grant_refuses_same_raw_lifetime_corruptions(fault: str) ->
     elif fault == "query-cap":
         query = _portal_core_function(tree, "stream_query")
         query.body[-2] = ast.Pass()
+    elif fault == "wait-type":
+        wait = next(
+            node
+            for node in relay.body
+            if isinstance(node, ast.AsyncFunctionDef) and node.name == "_wait"
+        )
+        assert isinstance(wait.type_params[0], ast.TypeVar)
+        wait.type_params[0].name = "Foreign"
     else:
         finish = _portal_core_function(relay, "_finish")
         join = next(

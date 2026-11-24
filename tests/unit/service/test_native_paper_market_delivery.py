@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import traceback
 from contextlib import asynccontextmanager
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -12,6 +14,8 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_market_refresh as market_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from trader.execution import dispatch as dispatch_module
+from trader.execution import engine as execution_engine
 from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import (
     EvaluationRequest,
@@ -107,6 +111,78 @@ async def _received_rows(actual: _ActualSettingChain) -> list[Row]:
             (PROTECTION_CONSUMPTION_KIND,),
         )
     )
+
+
+def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Observe the actual post-recheck handoff without changing its operations."""
+    dispatch = dispatch_module.dispatch
+    write = dispatch_module._write
+    unknown = execution_engine.ExecEngine._unknown
+
+    def show(stage: str, **fields: object) -> None:
+        print(  # noqa: T201 -- Temporary measured Linux-only handoff observation.
+            "HANDOFF-DIAG " + json.dumps({"stage": stage, **fields}, default=str, sort_keys=True)
+        )
+
+    async def observed_write(*args: Any, **kwargs: Any) -> Any:
+        try:
+            result = await write(*args, **kwargs)
+        except BaseException as exc:
+            show(
+                "write-exception",
+                exception=type(exc).__name__,
+                message=str(exc)[:2400],
+                frames=[
+                    f"{row.filename}:{row.lineno}:{row.name}"
+                    for row in traceback.extract_tb(exc.__traceback__)[-12:]
+                ],
+            )
+            raise
+        show("write-result", outcome=result.outcome, snapshot=result.snapshot)
+        return result
+
+    async def observed_dispatch(*args: Any, **kwargs: Any) -> Any:
+        record, clock, bounds = args[5], args[6], kwargs["bounds"]
+        cutoff, latest_sign = dispatch_module.send_window(record, bounds)
+        show(
+            "dispatch-enter",
+            key=record.key,
+            state=args[0].dispatch_state(record.key),
+            now=clock.monotonic_ns(),
+            cutoff=cutoff,
+            latest_sign=latest_sign,
+            deadline=kwargs["deadline_ns"],
+            uncertainty_limit=bounds.clock_uncertainty_ns,
+        )
+        try:
+            result = await dispatch(*args, **kwargs)
+        except BaseException as exc:
+            show("dispatch-exception", exception=type(exc).__name__, message=str(exc)[:2400])
+            raise
+        show(
+            "dispatch-result",
+            key=record.key,
+            dispatch_stage=result.stage,
+            result=result.result,
+            state=args[0].dispatch_state(record.key),
+            now=clock.monotonic_ns(),
+        )
+        return result
+
+    def observed_unknown(self: Any, record: Any) -> Any:
+        show(
+            "unknown-report",
+            state=self._journal.dispatch_state(record.key),
+            frames=[
+                f"{row.filename}:{row.lineno}:{row.name}"
+                for row in traceback.extract_stack(limit=5)
+            ],
+        )
+        return unknown(self, record)
+
+    monkeypatch.setattr(dispatch_module, "_write", observed_write)
+    monkeypatch.setattr(execution_engine, "dispatch", observed_dispatch)
+    monkeypatch.setattr(execution_engine.ExecEngine, "_unknown", observed_unknown)
 
 
 def _assert_recheck_guard(
@@ -208,6 +284,8 @@ def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
 def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    _measure_economic_predecessor(monkeypatch)
+
     async def run() -> None:
         async with market_cases._actual_primary(
             initial_inputs, monkeypatch, observe_cost=False

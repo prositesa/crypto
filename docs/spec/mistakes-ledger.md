@@ -507,3 +507,8 @@ A broad RouterOS container detail request also emitted env-current; existing les
 ### P7 exception-code assertions accidentally matched cleanup notes (2026-11-24)
 
 Official Linux x86B DIAG-P7-BASE-10E4-B1-20261124 on exact10e4d2f89a measured215passed/4failed in5.45s. Three test functions used anchored pytest.raises(match=...) on INSTALL_IO/LIST_PARENT; pytest includes exception __notes__ in that regex input, so valid CLI_INSTALL_CLOSE_FAILED/residue notes made four cases fail. The repair checks the exact CliInstallError.code and args separately and retains all original notes/cleanup/descriptor assertions; product error reporting is unchanged. Rule: match a stable exception contract through its code/args when notes carry additional diagnostic or cleanup evidence; assert those notes separately. The original RED and byte-verified archive remain in .cache/p7-claude-provider/continuation-20261124/baseline.json. Repaired runtime qualification remains pending until its exact Linux receipt.
+
+
+### P7 test reached a non-exported stdlib import through its subject module (2026-11-24)
+
+The official assembled10-file pre-gate on ee23d99ca reported attr-defined at test_release_tool_cli.py:886 for release.secrets. The collision test imports secrets directly and patches the same token_hex function; product behavior and collision preservation assertions are unchanged. Rule: a test patches its explicit stdlib dependency instead of treating an unrelated import in the subject as a public export. The tool refused Linux dispatch; original pre-gate RED/archive retained.

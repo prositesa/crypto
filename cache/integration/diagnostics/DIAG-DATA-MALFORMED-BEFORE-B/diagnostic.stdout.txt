@@ -1,0 +1,172 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_recorder.py::test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_websocket_reconnects0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e4527a5f30>
+
+    def test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _room(monkeypatch)
+        old_stamp = 1_600_000_000_000
+        recorder.Journal(tmp_path).publish(
+            "trades/binance", [{"ts": old_stamp, "data": {"archived": True}}]
+        )
+        recorder.publish_bytes(
+            tmp_path / "progress/streams/binance.json", recorder.canonical({"latest_ms": old_stamp})
+        )
+    
+        async def run() -> None:
+            saved = asyncio.Event()
+            connections = 0
+            original_publish = recorder.Journal.publish
+    
+            def observed_publish(owner: recorder.Journal, area: str, rows: list[dict[str, Any]]) -> int:
+                count = original_publish(owner, area, rows)
+                if area == "trades/binance":
+                    saved.set()
+                return count
+    
+            monkeypatch.setattr(recorder.Journal, "publish", observed_publish)
+    
+            async def peer(ws: ServerConnection) -> None:
+                nonlocal connections
+                connections += 1
+                if connections == 1:
+                    await ws.send("[]")
+                else:
+                    for aggregate_id in range(500):
+                        await ws.send(
+                            json.dumps(
+                                {
+                                    "stream": "btcusdt@aggTrade",
+                                    "data": {
+                                        "e": "aggTrade",
+                                        "s": "BTCUSDT",
+                                        "a": aggregate_id,
+                                        "p": "100.01",
+                                        "q": "0.001",
+                                        "f": aggregate_id,
+                                        "l": aggregate_id,
+                                        "T": 1_700_000_000_000,
+                                        "m": False,
+                                    },
+                                }
+                            )
+                        )
+                await ws.wait_closed()
+    
+            real_connect = websockets.connect
+            async with websockets.serve(peer, "127.0.0.1", 0) as server:
+                address = server.sockets[0].getsockname()
+                local_url = f"ws://127.0.0.1:{address[1]}"
+    
+                def connect(url: str, **kwargs: Any) -> Any:
+                    assert url == "wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade"
+                    return real_connect(local_url, **kwargs)
+    
+                monkeypatch.setattr(websockets, "connect", connect)
+                stream = asyncio.create_task(recorder.stream(tmp_path, ["BTCUSDT"], "binance"))
+                observer = asyncio.create_task(saved.wait())
+                try:
+                    done, _pending = await asyncio.wait(
+                        {stream, observer},
+                        timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+                        return_when=asyncio.FIRST_COMPLETED,
+                    )
+                    if stream in done:
+                        await stream
+                        pytest.fail("stream ended before a durable aggregate batch")
+                    assert observer in done
+                finally:
+                    stream.cancel()
+                    observer.cancel()
+                    await asyncio.gather(stream, observer, return_exceptions=True)
+            assert connections == 2
+    
+>       asyncio.run(run())
+
+tests/unit/scaffold/test_public_market_recorder.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_public_market_recorder.py:343: in run
+    await stream
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/scratch/basetemp/test_real_websocket_reconnects0')
+symbols = ['BTCUSDT'], venue = 'binance'
+
+    async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C901, PLR0912, PLR0915 -- One connection and its actual flush/gap/reconnect lifetime.
+        journal = Journal(root)
+        batch = StreamBatch(journal, f"trades/{venue}")
+        gaps = StreamBatch(journal, f"gaps/{venue}")
+        takers = TakerBuckets() if venue == "bybit" else None
+        progress = root / "progress" / "streams" / f"{venue}.json"
+        previous = mapping(json.loads(progress.read_bytes())) if progress.exists() else {}
+        down_since: int | None = previous.get("latest_ms", now_ms())
+    
+        def flush(*, final: bool = False) -> None:
+            latest = max((row["ts"] for row in batch.rows), default=0)
+            batch.flush()
+            if takers is not None:
+                latest = max(latest, takers.flush(journal, all_rows=final))
+            if latest:
+                publish_bytes(progress, canonical({"latest_ms": latest}), replace=True)
+    
+        if venue == "binance":
+            url = "wss://fstream.binance.com/market/stream?streams=" + "/".join(
+                f"{s.lower()}@aggTrade" for s in symbols
+            )
+        else:
+            url = "wss://stream.bybit.com/v5/public/linear"
+        backoff = 1
+        try:
+            while True:
+                try:
+                    async with websockets.connect(
+                        url, open_timeout=20, close_timeout=5, max_size=2**22
+                    ) as ws:
+                        if venue == "bybit":
+                            await ws.send(
+                                json.dumps(
+                                    {"op": "subscribe", "args": [f"publicTrade.{s}" for s in symbols]}
+                                )
+                            )
+                        opened, flushed, pinged = monotonic_s(), monotonic_s(), monotonic_s()
+                        while True:
+                            if venue == "bybit" and monotonic_s() - pinged >= HEARTBEAT_S:
+                                await ws.send('{"op":"ping"}')
+                                pinged = monotonic_s()
+                            try:
+                                message = await asyncio.wait_for(ws.recv(), timeout=1)
+                            except TimeoutError:
+                                flush()
+                                continue
+                            value = json.loads(message)
+                            if venue == "binance":
+>                               data = value.get("data", value)
+                                       ^^^^^^^^^
+E                               AttributeError: 'list' object has no attribute 'get'
+
+scripts/public_market_recorder.py:535: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_recorder.py::test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap
+1 failed in 0.18s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T00:39:45.340226+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 66852, "steps": {"snapshot": {"exit": 0, "seconds": 20.1, "tail": "{\"files\": 2498, \"directories\": 205, \"skipped\": 0}", "files": 2498, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_recorder.py::test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap", "kind": "failed", "fingerprint": "4cd033e972739595746e3fcc27c71c124097c862088b529a8585c595d1dfa068", "lines": ["E                               AttributeError: 'list' object has no attribute 'get'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_public_market_recorder.py::test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap
+RED DIAG-DATA-MALFORMED-BEFORE-B: pytest-B: 3 finding(s)

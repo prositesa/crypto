@@ -1,0 +1,58 @@
+{
+  "grade": "READ_ONLY_ENVIRONMENT_MEASUREMENT",
+  "targets": [
+    {
+      "host": "root@172.31.0.5",
+      "exit": 0,
+      "state": {
+        "hostname": "trader-test3",
+        "login_uid": 0,
+        "data_uid": 1000,
+        "data_gid": 1000,
+        "data_mode": "0o750",
+        "entrypoint_sha256": "c1815f73b675632776d717acc49def1beb8b5741077ed2ad005189a3d52d8df9",
+        "bootlog_exists": false,
+        "protected_paths_present": [],
+        "test_run_entries": [
+          ".runner.lock"
+        ],
+        "load": [
+          0.986328125,
+          1.0439453125,
+          1.0234375
+        ],
+        "free_bytes": 723743637504,
+        "filesystem_bytes": 983351140352
+      },
+      "stderr": ""
+    },
+    {
+      "host": "trader@172.31.0.2",
+      "exit": 0,
+      "state": {
+        "hostname": "trader-vps",
+        "login_uid": 1000,
+        "data_uid": 1000,
+        "data_gid": 1000,
+        "data_mode": "0o750",
+        "entrypoint_sha256": "c1815f73b675632776d717acc49def1beb8b5741077ed2ad005189a3d52d8df9",
+        "bootlog_exists": false,
+        "protected_paths_present": [
+          "/data/tape",
+          "/data/archive",
+          "/data/recorder",
+          "/data/ollama"
+        ],
+        "test_run_entries": [],
+        "load": [
+          0.986328125,
+          1.0439453125,
+          1.0234375
+        ],
+        "free_bytes": 723743678464,
+        "filesystem_bytes": 983351140352
+      },
+      "stderr": ""
+    }
+  ]
+}

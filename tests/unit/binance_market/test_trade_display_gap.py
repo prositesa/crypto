@@ -10,7 +10,7 @@ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader_domain.market_ports import MalformedFrame, UnknownEvent
 
 
-@pytest.mark.parametrize(("symbol", "venue_tag"), [("BTCUSDT", 1), ("BTCUSD_PERP", 2)])
+@pytest.mark.parametrize("symbol,venue_tag", [("BTCUSDT", 1), ("BTCUSD_PERP", 2)])
 def test_all_market_ticker_reaches_typed_ingress(symbol: str, venue_tag: int) -> None:
     payload = {
         "e": "24hrTicker",
@@ -42,7 +42,7 @@ def test_all_market_ticker_reaches_typed_ingress(symbol: str, venue_tag: int) ->
     assert parsed["ticks"][0]["venue_tag"] == venue_tag
 
 
-@pytest.mark.parametrize(("symbol", "venue_tag"), [("BTCUSDT", 1), ("BTCUSD_PERP", 2)])
+@pytest.mark.parametrize("symbol,venue_tag", [("BTCUSDT", 1), ("BTCUSD_PERP", 2)])
 def test_selected_aggregate_print_reaches_typed_ingress(symbol: str, venue_tag: int) -> None:
     payload = {
         "e": "aggTrade",

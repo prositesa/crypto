@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_portal_tls.py
+................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_renewed_pair_retries_original_portal_reload_after_native_signal_uncertainty", "kind": "failed", "fingerprint": "21ae6b8107343fee783b01749aa1e21d3858811da5141a9be478a16d3e8f751f", "lines": ["E   AssertionError: assert ('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', None) == ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', None)", "E", "E     At index 0 diff: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' != 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'", "E", "E     Full diff:", "E       (", "E     -     'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',", "E     +     'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',", "E           None,", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_portal_tls.py::test_temporary_observation_uncertainty_cannot_replace_original_write_failure", "kind": "failed", "fingerprint": "6d7c70f4cba1e5e467b05e421b7438fc26aada9008f3ce7e69de375968c9c0be", "lines": ["E   AssertionError: assert OSError(5, 'synthetic temporary observation uncertainty DATA') is OSError(5, 'synthetic primary write failure DATA')", "E    +  where OSError(5, 'synthetic temporary observation uncertainty DATA') = <ExceptionInfo OSError(5, 'synthetic temporary observation uncertainty DATA') tblen=3>.value"]}
+                                                       [100%]
+=================================== FAILURES ===================================
+_ test_renewed_pair_retries_original_portal_reload_after_native_signal_uncertainty _
+tests/unit/deploy/test_portal_tls.py:415: in test_renewed_pair_retries_original_portal_reload_after_native_signal_uncertainty
+    assert (owner.generation, runtime.kill_at) == ("a" * 32, None)
+E   AssertionError: assert ('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', None) == ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', None)
+E     
+E     At index 0 diff: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' != 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E     
+E     Full diff:
+E       (
+E     -     'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+E     +     'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+E           None,
+E       )
+_ test_temporary_observation_uncertainty_cannot_replace_original_write_failure _
+tests/unit/deploy/test_portal_tls.py:460: in test_temporary_observation_uncertainty_cannot_replace_original_write_failure
+    assert caught.value is primary
+E   AssertionError: assert OSError(5, 'synthetic temporary observation uncertainty DATA') is OSError(5, 'synthetic primary write failure DATA')
+E    +  where OSError(5, 'synthetic temporary observation uncertainty DATA') = <ExceptionInfo OSError(5, 'synthetic temporary observation uncertainty DATA') tblen=3>.value
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_portal_tls.py::test_renewed_pair_retries_original_portal_reload_after_native_signal_uncertainty
+FAILED tests/unit/deploy/test_portal_tls.py::test_temporary_observation_uncertainty_cannot_replace_original_write_failure
+2 failed, 16 passed in 0.80s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T15:27:06.919303+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86384, "steps": {"snapshot": {"exit": 0, "seconds": 85.3, "tail": "{\"files\": 2832, \"directories\": 213, \"skipped\": 0}", "files": 2832, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 16}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_portal_tls.py::test_renewed_pair_retries_original_portal_reload_after_native_signal_uncertainty", "kind": "failed", "fingerprint": "21ae6b8107343fee783b01749aa1e21d3858811da5141a9be478a16d3e8f751f", "lines": ["E   AssertionError: assert ('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', None) == ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', None)", "E", "E     At index 0 diff: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' != 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'", "E", "E     Full diff:", "E       (", "E     -     'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',", "E     +     'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',", "E           None,", "E       )"]}, {"id": "tests/unit/deploy/test_portal_tls.py::test_temporary_observation_uncertainty_cannot_replace_original_write_failure", "kind": "failed", "fingerprint": "6d7c70f4cba1e5e467b05e421b7438fc26aada9008f3ce7e69de375968c9c0be", "lines": ["E   AssertionError: assert OSError(5, 'synthetic temporary observation uncertainty DATA') is OSError(5, 'synthetic primary write failure DATA')", "E    +  where OSError(5, 'synthetic temporary observation uncertainty DATA') = <ExceptionInfo OSError(5, 'synthetic temporary observation uncertainty DATA') tblen=3>.value"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_portal_tls.py::test_renewed_pair_retries_original_portal_reload_after_native_signal_uncertainty
+  - failed: tests/unit/deploy/test_portal_tls.py::test_temporary_observation_uncertainty_cannot_replace_original_write_failure
+RED DIAG-P6-PORTAL-TAIL-978-B: pytest-B: 3 finding(s)

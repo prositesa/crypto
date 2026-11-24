@@ -1,0 +1,30 @@
+{
+  "format": "p7.measured-parent-retirement-operational-glue-audit.v1",
+  "reviewer": "/root/p7_retire_execution_prepare/retire_glue_static_audit",
+  "scope": "ONE_CACHE_OPERATIONAL_GLUE_AUDIT_WITH_SAME_FINDING_DELTA_CLOSURE_NOT_PRODUCT_SOURCE_REVIEW",
+  "retirement_driver_sha256": "34d1ff56b8b8010a1383868873142fcc94cdcaca819532df8a58f64182c83851",
+  "reused_census_validation_driver_sha256": "0f3beca0acf6876609e115e7984cd8389f89804ae318efef6ffac3b45817b5e9",
+  "status": "CLOSED_NO_OPEN_OPERATIONAL_FINDINGS",
+  "findings": [],
+  "closed_finding": {
+    "id": "ACTUAL_REVIEW_CLOSED_STATUS_REQUIRED",
+    "cause": "Matching arbitrary delivered status plus findings[] did not require CLOSED0.",
+    "intermediate_regex": "NOT_SUFFICIENT; Root correctly rejected NOT_CLOSED0/OPEN_CLOSED0_PENDING acceptance. Previous regex closure assessment corrected.",
+    "final_resolution": "Reusable Census validator lines100/106 require exact existing source/tool closed literals and matching actual delivery status. No regex/substring acceptance.",
+    "source_literal": "ACTUAL_SOURCE_CLOSED0",
+    "tool_literal": "TOOL_SOURCE_CLOSED_0_ACTUAL_5B_CONTROLS_11",
+    "future_actual_different_status": "Read that actual producer contract and change the specific literal before execution; never a permissive pattern."
+  },
+  "other_conclusions": [
+    "No additional API, uncertainty-retention, archive or cleanup defect found.",
+    "Actual required-A independent archived receipt proof is reused from common verify_delivery.",
+    "Canonical eight-field Root ACK raw bytes only; no generation or added provenance protocol.",
+    "Old311c/5053 and historical81dd sources/inputs are retained."
+  ],
+  "runtime": "UNRUN",
+  "SSH": "UNRUN",
+  "ACK": "UNAUTHORED",
+  "cleanup": "UNRUN",
+  "native_case_accepted": false,
+  "phase_accepted": false
+}

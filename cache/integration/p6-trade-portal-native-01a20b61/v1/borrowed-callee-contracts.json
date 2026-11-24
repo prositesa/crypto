@@ -1,0 +1,26 @@
+{
+  "base": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "callee_paths": {
+    "scripts/linux_si9_root_control.py": {
+      "_role_file_bytes": "e2988045c12933cb0a610e4f0946a1cc27db42d0143a8119b37add37891b2fb0",
+      "_OwnedPrefix": "7e70bcb98f3854fb13f692fcef7a3d0a2c6b7ff83e9442ef0570e4892c776e76",
+      "_role_parent": "f019969154db29fd125ed63b92fd280beb06d293598f9945f62241474106d862",
+      "_role_write": "2f4e20869573d276c6e10a6248ad350c1908267e0f6c61edbdf3e005839b85d0",
+      "_RoleChildren": "611f82658ccd92eb9d531b5f3f18fa7a2515df70adaaa70bfed0fe6f06d5044d",
+      "_role_active": "1aee17d02f4ad25a4f4ac2560652d626a3115a6c131a707ff1603ddf5d0bef54",
+      "_role_source_census": "04b3135422edba4c0d57f9339dfcf6c605065788e3b21a9fd51bec32ab948de6",
+      "_RoleSignals": "5e709d5d24bd86b03943f98ec6d211c9df9041842096a9aab30c2d7fac76fdc7",
+      "_role_uid_preabsence": "5dea24f6a2790a99203510f3a93f75283fc52bddf0c3966c51f8d685acf57404",
+      "_timer": "d76764f8ed73c0f55deaaaf19585fc0bb3aa1e88c4b74174a05b889fe0a2c984",
+      "_ready": "04a94375df3ee79421481888346235224ffa66110c6a68ca1323d70c69af46b4",
+      "_wait": "4d7a830650d81bc87d96b08eaf71311c4cd6854cb7403706690ec418c56bfa63"
+    }
+  },
+  "actual_closed_parent_paths": [
+    "/usr/local/lib",
+    "/opt",
+    "/run"
+  ],
+  "defect": "New caller had incorrectly assumed / and /data accepted; no native credit; existing API unchanged. New fixed readonly Root anchor and captured activated-data FD resolve only those callers.",
+  "other_actual_contracts": "OwnedPrefix accepts fresh basename+held parent; UID preabsence accepts explicit frozen UIDset; child owner/timer/signal/census primitives keep actual descendant/OS/session/deadline semantics."
+}

@@ -1,0 +1,53 @@
+{
+  "started_utc": "2026-11-24T15:31:53.524555+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 66292,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 79.7,
+      "tail": "{\"files\": 2833, \"directories\": 213, \"skipped\": 0}",
+      "files": 2833,
+      "directories": 213,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.1,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 1.8,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_close_helper_load_refusal_occurs_before_any_control_socket_effect",
+            "kind": "failed",
+            "fingerprint": "9dae249f1387cf3edbb240e3a72ffe131815494b0d7570524dbc4301c8d64d0f",
+            "lines": [
+              "E   assert [True] == []",
+              "E",
+              "E     Left contains one more item: True",
+              "E",
+              "E     Full diff:",
+              "E     - []",
+              "E     + [",
+              "E     +     True,",
+              "E     + ]"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

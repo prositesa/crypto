@@ -136,3 +136,48 @@ def test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child()
     assert process.stderr.closed
     assert not Path(f"/proc/{process.pid}").exists()
     assert _fds() == before
+
+
+def test_successful_leader_cannot_leave_closed_output_descendant_alive() -> None:
+    before = _fds()
+    ready_r, ready_w = os.pipe2(os.O_CLOEXEC)
+    release_r, release_w = os.pipe2(os.O_CLOEXEC)
+    code = (
+        "import json,os,select,sys\n"
+        "ready,release=int(sys.argv[1]),int(sys.argv[2])\n"
+        "started_r,started_w=os.pipe()\n"
+        "leader=os.getpid()\n"
+        "child=os.fork()\n"
+        "if child == 0:\n"
+        " os.close(1);os.close(2)\n"
+        " facts={'leader':leader,'child':os.getpid(),'sid':os.getsid(0)}\n"
+        " os.write(ready,(json.dumps(facts)+'\\n').encode())\n"
+        " os.close(ready)\n"
+        " os.close(started_r);os.write(started_w,b'1');os.close(started_w)\n"
+        f" select.select([release],[],[],{subject.WAIT_S!r})\n"
+        " os._exit(0)\n"
+        "os.close(started_w);assert os.read(started_r,1)==b'1';os.close(started_r)\n"
+        "os.write(1,b'normal-success')\n"
+        "os._exit(0)\n"
+    )
+    try:
+        result = subject._capture(
+            [sys.executable, "-I", "-B", "-c", code, str(ready_w), str(release_r)],
+            pass_fds=(ready_w, release_r),
+        )
+        assert result.returncode == 0
+        assert result.stdout == b"normal-success"
+        with selectors.DefaultSelector() as selection:
+            selection.register(ready_r, selectors.EVENT_READ)
+            assert selection.select(subject.WAIT_S)
+            facts = json.loads(os.read(ready_r, 4096))
+        assert facts["sid"] == facts["leader"]
+        assert not Path(f"/proc/{facts['leader']}").exists()
+        child = Path(f"/proc/{facts['child']}/stat")
+        if child.exists():
+            assert child.read_text(encoding="utf-8").rsplit(") ", 1)[1].split()[0] == "Z"
+    finally:
+        os.write(release_w, b"release")
+        for descriptor in (ready_r, ready_w, release_r, release_w):
+            os.close(descriptor)
+    assert _fds() == before

@@ -38,10 +38,12 @@ def test_spawn_transfers_after_cleanup_or_retires_its_actual_child(  # noqa: C90
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
 ) -> None:
     parent = os.getpid()
+    assert signal.getsignal(signal.SIGCHLD) == signal.SIG_DFL
     owned: list[int] = []
     pipes: list[tuple[int, int]] = []
     pidfds: list[int] = []
     births: list[int] = []
+    anchors: list[int] = []
     attempts: list[int] = []
     body = OSError(errno.EIO, "declared nonblocking I/O failure")
     cleanup = OSError(errno.EIO, "declared temporary close failure")
@@ -80,6 +82,16 @@ def test_spawn_transfers_after_cleanup_or_retires_its_actual_child(  # noqa: C90
         pid = real_fork()
         if pid > 0:
             births.append(pid)
+            try:
+                anchors.append(real_pidfd(pid, 0))
+            except OSError:
+                # This direct fork return is still our unreaped child; the
+                # production caller has not received its numeric PID yet.
+                with suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+                with suppress(ChildProcessError):
+                    os.waitpid(pid, 0)
+                raise
         return pid
 
     def blocking(fd: int, value: bool) -> None:
@@ -133,9 +145,9 @@ def test_spawn_transfers_after_cleanup_or_retires_its_actual_child(  # noqa: C90
             except OSError as error:
                 caught = error
             remaining = opened_fds(owned)
-            for pid in births:
+            for anchor in anchors:
                 try:
-                    os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                    os.waitid(os.P_PIDFD, anchor, os.WEXITED | os.WNOHANG | os.WNOWAIT)
                 except ChildProcessError:
                     pass
                 else:
@@ -148,11 +160,12 @@ def test_spawn_transfers_after_cleanup_or_retires_its_actual_child(  # noqa: C90
                     ready = os.read(pipes[0][0], 5)
     finally:
         # Only these recorded direct fork returns and real allocated FDs are ours.
-        for pid in births:
+        for anchor in anchors:
             with suppress(ProcessLookupError):
-                os.kill(pid, signal.SIGKILL)
+                signal.pidfd_send_signal(anchor, signal.SIGKILL)
             with suppress(ChildProcessError):
-                os.waitpid(pid, 0)
+                os.waitid(os.P_PIDFD, anchor, os.WEXITED)
+            real_close(anchor)
         for fd in owned:
             with suppress(OSError):
                 real_close(fd)

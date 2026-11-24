@@ -3017,7 +3017,7 @@ def test_expired_never_sent_reservation_resaves_the_economic_cut(
 async def _observe_market_as_production(
     chain: _ControlledManualChain, deadline: int, latest: dict[str, object] | None = None
 ) -> None:
-    """NativePaperExecution._observe_market: a flat book observes, a book with orders refreshes.
+    """NativePaperExecution's pristine, confirmed-setting and existing-primary routes.
 
     OBSERVE-RESERVED-NOT-SENT-20261121 control: the observation refreshes the market only; the
     book's reservations (a committed, not yet dispatched approval included) stay exactly as
@@ -3028,8 +3028,10 @@ async def _observe_market_as_production(
     before = case.owner.read(RiskBook.PAPER)
     if not machine.orders and not machine.dispatches and not machine.dispatch_states:
         saved = await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
-    else:
+    elif machine.orders:
         saved = await case.financial.refresh_market(case.runtime, deadline_ns=deadline)
+    else:
+        saved = await case.financial.observe_settings_market(case.runtime, deadline_ns=deadline)
     if latest is not None:
         latest["saved"] = saved
         latest["coordinate"] = case.owner._financial_coordinate()

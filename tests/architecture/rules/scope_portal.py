@@ -180,3 +180,45 @@ def pinned_portal_disable_stream_grants(
         and grant.rule == "SCOPE-STREAM"
         and (grant.path, grant.rule, grant.detail) in PINNED_PORTAL_DISABLE_STREAM
     )
+
+
+# L12 concrete HTTPS entry and paired public stream; only these exact import findings.
+# Listener/relay AST contexts and real disabling controls remain mandatory.
+PORTAL_LISTENER_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader_dash/server.py",
+        "SCOPE-NET",
+        "imports ssl",
+        EARLY_PORTAL_PLANS[0] + " L12 HTTPS; " + EARLY_PORTAL_PLANS[1] + " B11",
+        "Only native TLS server context with TLS1.2 minimum and the held no-follow portal "
+        "certificate/key FDs; no client TLS, credential library or plaintext listener.",
+    ),
+    Grant(
+        "src/trader_dash/server.py",
+        "SCOPE-NET",
+        "imports uvicorn",
+        EARLY_PORTAL_PLANS[0] + " L12 HTTPS; " + EARLY_PORTAL_PLANS[1] + " B11",
+        "Only the installed one-worker HTTPS ASGI listener at the declared dashboard endpoint; "
+        "actual portal UID, Host/client policy, proxy headers disabled, no access log, "
+        "no reload, subprocess, arbitrary application import or provider authority.",
+    ),
+    Grant(
+        "src/trader_dash/server.py",
+        "SCOPE-NET",
+        "imports starlette",
+        EARLY_PORTAL_PLANS[0] + " L12 HTTPS; " + EARLY_PORTAL_PLANS[1] + " B11",
+        "TYPE_CHECKING ASGIApp annotation for the explicit concrete application owner only.",
+    ),
+)
+
+PORTAL_MARKET_HTTP_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader_dash/http_market_stream.py",
+        "SCOPE-NET",
+        "imports starlette",
+        EARLY_PORTAL_PLANS[0] + " L12 paired SSE; " + EARLY_PORTAL_PLANS[1] + " B11",
+        "TYPE_CHECKING Message/Receive/Send only; actual market bytes use the existing owned "
+        "Core channel with current device metadata, idle revocation, disconnect, bounded pull "
+        "and awaited physical cleanup; no new socket/client/reconnect or write authority.",
+    ),
+)

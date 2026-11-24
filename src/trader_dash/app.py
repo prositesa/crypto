@@ -3,7 +3,7 @@
 create_app requires a selected protected Core path and opens existing native
 custody in its lifespan. compose_http_app is the concrete-owner ASGI component;
 ordinary-UID fixtures of it do not qualify production portal1002/deploy1003.
-TLS, the launcher, provision/default ownership and SSE remain external.
+The HTTPS launcher owns TLS; the paired market relay owns its native stream lifetime.
 The original six local assets use their own STATIC admission and lifetime.
 """
 
@@ -22,6 +22,8 @@ from fastapi import FastAPI
 from trader_dash.assets import PortalAsset, PortalAssets, PortalAssetsHeldError
 from trader_dash.core import PortalCoreClient, PortalCoreRefusedError
 from trader_dash.devices import CustodyHeldError, DeviceCustody, open_portal_devices
+from trader_dash.http_market_stream import PATH as STREAM_PATH
+from trader_dash.http_market_stream import HTTPMarketStream, StreamHeldError, stream_query
 from trader_dash.pairing import PortalPairingServer
 from trader_dash.security import (
     MAX_BODY_BYTES,
@@ -125,7 +127,11 @@ class _Input:
                     else (
                         policy.RequestKind.WRITE
                         if path == PAIR_PATH or _disable_route(path)
-                        else policy.RequestKind.READ
+                        else (
+                            policy.RequestKind.STREAM
+                            if path == STREAM_PATH
+                            else policy.RequestKind.READ
+                        )
                     )
                 )
             ),
@@ -202,6 +208,8 @@ class _HTTP:
         self._client = self._original_client = client
         self._assets = PortalAssets()
         self._closed = self._busy = False
+        self._stream_owner: HTTPMarketStream | None = None
+        self._stream_task: asyncio.Task[object] | None = None
         self._check()
 
     def _check(self) -> None:
@@ -461,6 +469,37 @@ class _HTTP:
                 self._pair_current(reply.pair)
             self._check()
 
+    async def _stream(self, value: _Input, receive: Receive, send: Send) -> None:
+        with self._security.paired_stream(value.facts, value.cookie):
+            if (
+                value.headers.get("content-length", "0") != "0"
+                or "transfer-encoding" in value.headers
+            ):
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            symbols = stream_query(value.query)
+            await _body(receive, 0)
+        self._check()
+        owner = self._stream_owner = HTTPMarketStream(
+            self._security,
+            self._client,
+            value.facts,
+            value.cookie,
+            self._check,
+        )
+        try:
+            await owner.run(symbols, receive, send)
+        finally:
+            if owner.retired():
+                self._stream_owner = None
+
+    async def close_stream(self) -> None:
+        owner = self._stream_owner
+        if owner is not None:
+            await owner.close()
+            if owner.retired():
+                self._stream_owner = None
+                self._stream_task = None
+
     def _admit(self, scope: Scope) -> _Input:
         value = _Input.of(scope)
         if value.path == "/healthz":
@@ -471,6 +510,9 @@ class _HTTP:
                     or "transfer-encoding" in value.headers
                 ):
                     self._refuse(policy.RequestRefusal.MALFORMED)
+        elif value.path == STREAM_PATH:
+            with self._security.paired_stream(value.facts, value.cookie):
+                pass
         elif value.path in _STATIC_ROUTES:
             with self._security.static(value.facts):
                 _HTTP._static_metadata(self, value)
@@ -482,12 +524,18 @@ class _HTTP:
         else:
             with self._security.paired_read(value.facts, value.cookie):
                 pass
-        if self._busy:
+        if (
+            (self._stream_task is not None or self._stream_owner is not None)
+            if value.path == STREAM_PATH
+            else self._busy
+        ):
             self._refuse(AdmissionReason.OWNER_HELD)
         return value
 
     async def _execute(self, value: _Input, receive: Receive, send: Send) -> None:
-        if value.facts.kind is policy.RequestKind.STATIC:
+        if value.facts.kind is policy.RequestKind.STREAM:
+            await self._stream(value, receive, send)
+        elif value.facts.kind is policy.RequestKind.STATIC:
             reply = await cast("Awaitable[_Reply]", _HTTP._static(self, value, receive))
             await cast("Awaitable[None]", _HTTP._static_send(self, value, reply, send))
         else:
@@ -510,6 +558,20 @@ class _HTTP:
                 raise primary from secondary
             raise
 
+    def _acquire(self, value: _Input) -> bool:
+        if value.path == STREAM_PATH:
+            self._stream_task = asyncio.current_task()
+            _held(condition=self._stream_task is not None)
+            return False
+        self._busy = True
+        return True
+
+    def _release(self, *, scalar: bool) -> None:
+        if scalar:
+            self._busy = False
+        if self._stream_task is asyncio.current_task() and self._stream_owner is None:
+            self._stream_task = None
+
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             raise PortalHTTPHeldError
@@ -523,7 +585,7 @@ class _HTTP:
         try:
             self._check()
             value = self._admit(scope)
-            self._busy = acquired = True
+            acquired = self._acquire(value)
             await self._execute(value, receive, actual_send)
         except AdmissionRefusedError as error:
             if started:
@@ -537,6 +599,7 @@ class _HTTP:
             PortalAssetsHeldError,
             CustodyHeldError,
             PortalCoreRefusedError,
+            StreamHeldError,
         ):
             if started:
                 raise
@@ -556,8 +619,7 @@ class _HTTP:
             )
             raise
         finally:
-            if acquired:
-                self._busy = False
+            self._release(scalar=acquired)
 
 
 async def _error(send: Send, status: int) -> None:
@@ -661,8 +723,11 @@ class _Owned:
 
 
 class _Runtime:
-    def __init__(self, path: Path) -> None:
+    def __init__(
+        self, path: Path, request_policy: policy.PortalRequestPolicy = policy.DEFAULT_REQUEST_POLICY
+    ) -> None:
         self._path = path
+        self._request_policy = request_policy
         self._custody: DeviceCustody | None = None
         self._pair: PortalPairingServer | None = None
         self._client: PortalCoreClient | None = None
@@ -673,6 +738,7 @@ class _Runtime:
         self._original_http: _HTTP | None = None
         self._original_owned: _Owned | None = None
         self._operation: asyncio.Task[object] | None = None
+        self._stream_operation: asyncio.Task[object] | None = None
         self._observer: asyncio.Task[None] | None = None
         self._closing = False
         self._failure: BaseException | None = None
@@ -699,7 +765,8 @@ class _Runtime:
             raise PortalHTTPHeldError
         owned = self._binding()
         _HTTP._admit(owned.http, scope)  # noqa: SLF001 -- Concrete same-service resource and request owner.
-        if self._operation is not None:
+        operation = self._stream_operation if scope.get("path") == STREAM_PATH else self._operation
+        if operation is not None:
             owned.security._refuse(AdmissionReason.OWNER_HELD)  # noqa: SLF001 -- Concrete same-service resource and request owner.
             raise PortalHTTPHeldError
         return owned
@@ -721,6 +788,18 @@ class _Runtime:
                 self._failure = _retain(self._failure, event_error)
         await _safe_error(send, status, _SAFE_HEADERS, _SAFE_BODY)
 
+    def _publish(self, scope: Scope, task: asyncio.Task[object]) -> None:
+        if scope.get("path") == STREAM_PATH:
+            self._stream_operation = task
+        else:
+            self._operation = task
+
+    def _unpublish(self, task: asyncio.Task[object] | None) -> None:
+        if task is not None and self._operation is task:
+            self._operation = None
+        if task is not None and self._stream_operation is task:
+            self._stream_operation = None
+
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         started = False
         task: asyncio.Task[object] | None = None
@@ -734,7 +813,7 @@ class _Runtime:
             owned = self._prepare(scope)
             task = asyncio.current_task()
             _held(condition=task is not None)
-            self._operation = task
+            self._publish(scope, cast("asyncio.Task[object]", task))
             await owned.http(scope, receive, actual_send)
             self._binding()
         except (PortalHTTPHeldError, CustodyHeldError, AdmissionRefusedError) as error:
@@ -760,8 +839,7 @@ class _Runtime:
                     raise primary from secondary
             raise
         finally:
-            if task is not None and self._operation is task:
-                self._operation = None
+            self._unpublish(task)
 
     async def _observe(self) -> None:
         try:
@@ -784,15 +862,18 @@ class _Runtime:
         _HTTP.begin_close(owned.http)
 
     async def _retire_request(self) -> bool:
-        operation = self._operation
-        if operation is None:
-            return True
-        if operation is asyncio.current_task():
+        operations = tuple(
+            operation
+            for operation in (self._operation, self._stream_operation)
+            if operation is not None
+        )
+        if asyncio.current_task() in operations:
             self._failure = _retain(self._failure, PortalHTTPHeldError())
             return False
-        operation.cancel()
-        self._collect(await asyncio.gather(operation, return_exceptions=True), own_cancel=True)
-        return operation.done()
+        for operation in operations:
+            operation.cancel()
+        self._collect(await asyncio.gather(*operations, return_exceptions=True), own_cancel=True)
+        return all(operation.done() for operation in operations)
 
     async def _finish(self) -> None:
         owned = self._original_owned
@@ -805,6 +886,12 @@ class _Runtime:
         if http is not None:
             self._collect(await asyncio.gather(_stop_http(http), return_exceptions=True))
         consumers_retired = await self._retire_request()
+        if http is not None:
+            results = await asyncio.gather(http.close_stream(), return_exceptions=True)
+            consumers_retired = consumers_retired and not any(
+                isinstance(result, BaseException) for result in results
+            )
+            self._collect(results)
         for owner in (self._original_client, self._original_pair):
             if owner is not None:
                 results = await asyncio.gather(owner.close(), return_exceptions=True)
@@ -832,7 +919,7 @@ class _Runtime:
 
     async def close(self) -> None:
         self._closing = True
-        if self._operation is asyncio.current_task():
+        if asyncio.current_task() in (self._operation, self._stream_operation):
             raise PortalHTTPHeldError
         if self._cleanup is None:
             self._cleanup = asyncio.create_task(self._finish())
@@ -859,7 +946,7 @@ class _Runtime:
     async def lifespan(self, _app: FastAPI) -> AsyncIterator[None]:
         try:
             self._custody = self._original_custody = open_portal_devices(SystemClock())
-            security = PortalSecurity(self._custody)
+            security = PortalSecurity(self._custody, self._request_policy)
             self._pair = self._original_pair = PortalPairingServer(self._custody)
             self._client = self._original_client = PortalCoreClient(self._path)
             self._http = self._original_http = _HTTP(security, self._client)
@@ -894,18 +981,20 @@ def compose_http_app(security: PortalSecurity, client: PortalCoreClient) -> Fast
     return _framework(_HTTP(security, client))
 
 
-def create_app(core_path: Path) -> FastAPI:
+def create_app(
+    core_path: Path, request_policy: policy.PortalRequestPolicy = policy.DEFAULT_REQUEST_POLICY
+) -> FastAPI:
     """Native production composition; caller path DATA is not verified provision.
 
-    The future official launcher must supply the protected selected endpoint and
-    qualify TLS/peer/profile/defaults. This factory opens no listener itself.
+    The official HTTPS launcher supplies the protected selected endpoint and
+    validated Host/client policy. Native custody and peer checks remain here.
     """
     _held(
         condition=type(core_path) is type(Path("/"))
         and core_path.is_absolute()
         and core_path.name == "core.sock"
     )
-    return _framework(_Runtime(core_path))
+    return _framework(_Runtime(core_path, request_policy))
 
 
 async def _stop_http(http: _HTTP) -> None:

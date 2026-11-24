@@ -41,6 +41,8 @@
 
 - **P6-PORTAL DEFAULT LEASE EXTENDED01a20b61:** Root explicitly adds new http_market_stream.py, static/index.html/app.js/app.css plus exact provenance/pins and directtests, and tests/architecture/rules/scope_portal.py. test_tripwires.py stays HELD by active P5 owner; prepare narrow guard edits in canonical cache for Root transfer. Separate p6_canary_delivery owns CACHE-only genuine24h/chart/book/trades/universe producer contract, health_wire.py remains one-writer consumer lease here. VERSION owner confirms original launcher argv module/--bootstrap, fixed existing TLS pair, Core-only keyFD excluded; its supervisor/default provisioning files stay untouched. Source edits follow this committed/synced lease.
 
+- **P6-PORTAL HTTPS/SSE SOURCE PREPARED01a20b61:** actual module entry/server now composes installed ASGI from protected public bootstrap, portal1002 role, original TLS pair through held no-follow ancestry/file FDs, TLS1.2 minimum and no plaintext/proxy trust/access log. Saved paired13 real relay adapted without source-auth fences: exact bounded query, current stream cookie/Host/client/Origin before and after sends, idle1s durable revoke, disconnect/pull backpressure, actual native channel/Task cancellation and awaited cleanup; scalar health/private requests coexist through separate retained stream slot. Ruff/format+strictMypy8 GREEN; genuine Linux TLS/AF_UNIX/MarketHub controls authored, runtime UNRUN before this source commit. Root released one direct x86 DIAG slot (one job); shared tripwires still CACHE-only, whole graph/review/native/P6-04/05 OPEN. Producer/helper owns genuine Trade24h extension separately; static UI remains existing until ABI freeze.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

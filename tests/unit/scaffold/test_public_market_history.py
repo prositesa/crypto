@@ -808,6 +808,49 @@ def test_receipt_stat_change_or_provider_version_change_requires_full_verificati
     assert not peer.requests
 
 
+def test_native_archive_stat_measurement(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Diagnostic: record actual foreign-byte changes and kernel stat resolution."""
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    changed = body.replace(b"100.25", b"100.26", 1)
+    assert changed != body and len(changed) == len(body)
+    row = _row(body)
+    path = history.destination(tmp_path, row)
+    path.parent.mkdir(parents=True)
+    observations = []
+    for _ in range(32):
+        path.write_bytes(body)
+        history.Downloader(Peer(), tmp_path).verify(path, row, hashlib.sha256(body).hexdigest())
+        before = path.stat()
+        path.write_bytes(changed)
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        after = path.stat()
+        actual = path.read_bytes()
+        observations.append(
+            {
+                "before": [
+                    before.st_dev,
+                    before.st_ino,
+                    before.st_size,
+                    before.st_mtime_ns,
+                    before.st_ctime_ns,
+                ],
+                "after": [
+                    after.st_dev,
+                    after.st_ino,
+                    after.st_size,
+                    after.st_mtime_ns,
+                    after.st_ctime_ns,
+                ],
+                "bytes_changed": actual == changed and actual != body,
+                "original_sha256": hashlib.sha256(body).hexdigest(),
+                "current_sha256": hashlib.sha256(actual).hexdigest(),
+                "cache_accepted": history.unchanged(path, row),
+            }
+        )
+    assert not any(item["cache_accepted"] for item in observations), json.dumps(observations)
+
+
 def test_capacity_floor_accounts_for_same_filesystem_reserve_without_deleting(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

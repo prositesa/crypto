@@ -4999,7 +4999,7 @@ def _release_finish(run: _ReleaseRun, uids: tuple[int, ...], exit_code: int) -> 
     lines = bytes(run.pending).splitlines()
     try:
         if run.key[1] == "cli-install":
-            if uids != (0, 0, 0, 0) or len(lines) != 1:
+            if len(lines) != 1:
                 return refused
             return _release_cli_answer(run.key, _object(lines[0]), exit_code)
         if run.key[1] == "observe":

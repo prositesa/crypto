@@ -15,6 +15,7 @@ from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
+from trader_domain import exec_plan as plan_module
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_plan import plan_protection
@@ -26,6 +27,8 @@ if TYPE_CHECKING:
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.store.repos.paper_protection import PaperProtectionOrigin
+    from trader_domain.paper_ports import PaperEngineRecord
+    from trader_domain.venue_models import VenuePosition, VenueScope
 
 initial_inputs = delivery.initial_inputs
 crossing_peer = delivery.crossing_peer
@@ -43,12 +46,103 @@ def _error(error: BaseException) -> dict[str, object]:
     }
 
 
+def _scope_facts(scope: VenueScope) -> dict[str, str]:
+    return {
+        "book": scope.book.value,
+        "venue_id": scope.venue_id.value,
+        "segment": scope.segment.value,
+    }
+
+
+def _engine_facts(engine: PaperEngineRecord) -> dict[str, Any]:
+    frame = engine.frame
+    return {
+        "scope": _scope_facts(engine.profile.capabilities.scope),
+        "key": {"segment": engine.profile.key.segment.value, "symbol": engine.profile.key.symbol},
+        "profile": engine.profile.model_dump(mode="json"),
+        "wallet": str(engine.wallet),
+        "collateral": str(engine.collateral),
+        "leverage": engine.leverage,
+        "quantity": str(engine.quantity),
+        "entry_price": None if engine.entry_price is None else str(engine.entry_price),
+        "frame": None
+        if frame is None
+        else {
+            "sequence": frame.sequence,
+            "utc_ns": frame.utc_ns,
+            "mark_price": str(frame.mark_price),
+            "contract_price": str(frame.contract_price),
+            "bids": [[str(level.price), str(level.quantity)] for level in frame.bids],
+            "asks": [[str(level.price), str(level.quantity)] for level in frame.asks],
+        },
+        "captured_utc_ns": engine.captured_utc_ns,
+        "last_time_ns": engine.last_time_ns,
+        "book_update_id": engine.book_update_id,
+        "mark_event_ms": engine.mark_event_ms,
+        "contract_event_ms": engine.contract_event_ms,
+    }
+
+
+def _saved_engine_basis(
+    origin: PaperProtectionOrigin, position: VenuePosition | None
+) -> dict[str, Any]:
+    saved = origin.saved
+    engines = saved.transition.state.engines
+    matches = (
+        []
+        if position is None
+        else [
+            engine
+            for engine in engines
+            if engine.profile.key == position.key
+            and engine.profile.capabilities.scope == position.scope
+        ]
+    )
+    agreement: dict[str, bool] = {}
+    reason = "MISSING_PLAN_POSITION" if position is None else "MISSING_OR_AMBIGUOUS_SAVED_ENGINE"
+    if position is not None and len(matches) == 1:
+        engine = matches[0]
+        agreement = {
+            "quantity": engine.quantity == position.signed_quantity,
+            "entry_price": engine.entry_price == position.entry_price,
+            "family": engine.profile.family == position.family,
+            "leverage": engine.leverage == position.leverage,
+            "mark_price": engine.frame is not None
+            and engine.frame.mark_price == position.mark_price,
+        }
+        if engine.quantity == 0:
+            reason = "FLAT"
+        elif engine.entry_price is None or engine.frame is None:
+            reason = "MISSING_ENTRY_OR_FRAME"
+        elif not all(agreement.values()):
+            reason = "POSITION_MISMATCH"
+        else:
+            reason = "MATCHED_NONFLAT_SAVED_FACTS_PENDING_CLASSIFICATION"
+    return {
+        "saved_event_id": saved.event_id,
+        "saved_sequence": saved.sequence,
+        "saved_audit_sequence": saved.audit_sequence,
+        "operation": saved.transition.operation,
+        "operation_id": saved.transition.operation_id,
+        "transition_utc_ns": saved.transition.utc_ns,
+        "scope": _scope_facts(saved.transition.state.scope),
+        "calibration": saved.transition.state.calibration,
+        "position": None if position is None else position.model_dump(mode="json"),
+        "matching_engines": len(matches),
+        "agreement": agreement,
+        "basis": reason,
+        "liquidation_status": "UNKNOWN",
+        "engines": [_engine_facts(engine) for engine in engines],
+    }
+
+
 @pytest.fixture
 def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/teardown; all original returns/exceptions forwarded unchanged.
     monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> Iterator[list[dict[str, Any]]]:
     rows: list[dict[str, Any]] = []
     plan = plan_protection
+    build = plan_module._build_protection
     place = protection_module.ProtectionDesk._place_stop_once
     run_job = Guard._run
     run_due = Guard.run_due
@@ -76,6 +170,13 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
         # Hold the existing immutable planning DATA; decompose only after the horizon.
         append({"kind": "plan", "context": context, "result": result})
         return result
+
+    def observed_build(context: Any, fills: Any, capabilities: Any) -> Any:
+        try:
+            return build(context, fills, capabilities)
+        except (ValueError, TypeError, AttributeError, ArithmeticError) as error:
+            append({"kind": "original_build_exception", "original_exception": error})
+            raise
 
     async def observed_place(desk: Any, cover: Any) -> None:
         row: dict[str, Any] = {
@@ -169,6 +270,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             return result
 
     monkeypatch.setattr(protection_module, "plan_protection", observed_plan)
+    monkeypatch.setattr(plan_module, "_build_protection", observed_build)
     monkeypatch.setattr(protection_module.ProtectionDesk, "_place_stop_once", observed_place)
     monkeypatch.setattr(protection_module.ProtectionDesk, "_now", observed_now)
     monkeypatch.setattr(Guard, "_run", observed_job)
@@ -176,6 +278,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     monkeypatch.setattr(source_module, "submit_protection", observed_submit)
     yield rows
     report = []
+    plan_context = next((row["context"] for row in rows if row["kind"] == "plan"), None)
     for captured in rows:
         row = dict(captured)
         error = row.pop("original_exception", None)
@@ -213,7 +316,10 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
                 row["caller_matches"] = task is row.pop("_stage_caller")
                 row["request_matches"] = request is row.pop("_stage_request")
                 machine = row.pop("_machine")
-                row.pop("_origin")
+                origin = row.pop("_origin")
+                row["saved_engine_basis"] = _saved_engine_basis(
+                    origin, None if plan_context is None else plan_context.position
+                )
                 row["durable_row_state"] = (
                     None
                     if machine is None

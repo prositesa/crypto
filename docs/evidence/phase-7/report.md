@@ -16,8 +16,10 @@ in this lane. The editing candidate and
 completed owned frozen/mutant/native run trees are removed after byte-verified
 archives. The failed81dd native result remains immutable INFRA/UNQUALIFIED. Its
 namespace is now officially retired through qualified DCD source, fresh Census
-and exact-source Root ACK; the original E0C1 native component is RUNNING at the
-recorded16:34:13UTC dispatch snapshot, without a pytest/pass claim. Needed source,
+and exact-source Root ACK. The original E0C1 native component is now
+**COMPONENT_GREEN**: 55 actual Root controls passed on test2, with clean unchanged
+source and official namespace/frozen cleanup. This is native installer component
+evidence, not a full pytest leg, production release or Phase7 acceptance. Needed source,
 receipts, payloads and handoff are preserved; no retry or deletion bypass is made.
 
 | Qualified affected scope | Result | Exact-source qualification |
@@ -65,7 +67,7 @@ This does not upgrade the original failure. The two note-bearing fixture context
 and direct consumers are now adopted in exacte0c10669109c: official x86 B1598/A133
 PASS, archives1c0e04a8/b8634044, clean unchanged and owned freezes removed. The same
 integrated bounded fixture/pin review4ed8c122 is CLOSED0; after that governed
-retirement, the original E0C1 native replay is RUNNING as recorded below. The
+retirement, the original E0C1 native replay completed **COMPONENT_GREEN** as recorded below. The
 [shared-runtime record](shared-runtime-integration.md) binds original
 refusals and exact scope. All new P7 native jobs use explicit `--target test2`.
 Current measured capacity is3 concurrent jobs, one per dedicated target; phases
@@ -240,16 +242,40 @@ PARENT_RETIREMENT_INSPECTION}.json. Historical host freezes are not claimed remo
 After retirement, the original immutable
 `e0c10669109c7e1dc6a8dc187b2ff7910f46bac0` native55 component was dispatched as
 `DIAG-P7-NATIVE55-E0C1-TEST2-20261124`, session79941, explicit targettest2.
-The16:34:13UTC source snapshot records **NATIVE_COMPONENT_RUNNING**; no pytest
-result, terminal receipt, native pass or phase acceptance is claimed. Its existing
-x86B1598/A133/review4ed8 evidence is reused at exact scope. The running record is
-native55-execution/e0c1-prepared-20261124/DIAG-P7-NATIVE55-E0C1-TEST2-20261124/source.json.
+It completed **COMPONENT_GREEN**, exit0, with 55 actual controls, Root UID/GID
+`[0,0,0]`, aarch64/Python3.14.8 and `oracle_wait_status=0`. Both 2610-file source
+snapshots are held; the receipt is TERMINAL/PROVEN_CLEAN_AND_UNCHANGED at exact E0C1.
+The native result records cleanup COMPLETE, the canonical log contains
+`ROOT-ROLE-NAMESPACE-REMOVED`, summary `namespace_removed=true`, and the official
+workflow removed its owned frozen worktree after byte-verified archival.
+Archive `ffd1874660c6446d514a84ea4f41af3206996652ed30deb5b80a8d0f829bd9c8`
+and independent parent inspection
+`fa264dcca00d80d30aebb75e888ff77fbc315cad1c9d99e667fe679fb5c098f3`
+bind the actual result/receipt/cleanup/source proof. Existing x86B1598/A133 and
+review4ed8 are reused without another source review or GREEN replay.
+
+Public load/memory reads are captured at the read: before
+16:34:14.916566–16:34:15.296797 UTC, load 2.76/1.81/1.81 and
+MemAvailable 14162400 KiB; after 16:42:53.581516–16:42:53.726400 UTC,
+load 1.38/1.57/1.69 and MemAvailable 14196932 KiB, with MemTotal 16409944 KiB.
+The observed before-start/after-end orchestration window is 518.81 s, including
+host preparation, transport and native control; isolated native-oracle elapsed
+time is not separately reported. These are public snapshots, not peak/cgroup
+measurements or a causal speed comparison.
+
+Canonical detail is in native55-execution/e0c1-prepared-20261124/
+DIAG-P7-NATIVE55-E0C1-TEST2-20261124/{result,NATIVE55-COMPONENT-SUMMARY,
+PARENT_COMPONENT_INSPECTION}.json. The qualification is
+`NATIVE_INSTALLER_COMPONENT_ONLY`, with `pytest_leg_accepted=false` and
+`phase_accepted=false`. Vendor execution, activation, installed-tree publication
+and production release remain false; this control does not establish the actual
+approved installed product or its default runtime.
 Full Phase7, prior full5/6, actual Root/default/security/account/B12, formal exits,
 final train, release and deployment remain OPEN.
 
 | Remaining full-phase obligation | State and exact dependency |
 |---|---|
-| Shared Root/release/native55/IMAGE producer and default composition | OPEN; original81dd/e4bf native55 remains INFRA/UNQUALIFIED. Exact DCD source/review/tool controls and x86B1540/A40 are GREEN; fresh Census/Root ACK/official retirement prove the old namespace removed. Original immutable E0C1 component is RUNNING at the recorded16:34:13UTC snapshot, with no pytest/native pass claimed. Actual brain CLI-only binder4177 is source-reviewed and qualified x86B3065, A not required. Physical brain-channel/approved-vendor controls remain prepared; mode2 has official A2 GREEN and affected B6FAIL/2846PASS, with architecture causes still open. Original confirmed-slot/SF1/TLS source43 is delivered for contextual adoption and actual acceptance, which remains OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) retains detailed source scope. |
+| Shared Root/release/native55/IMAGE producer and default composition | OPEN; original81dd/e4bf native55 remains INFRA/UNQUALIFIED. Exact DCD source/review/tool controls and x86B1540/A40 are GREEN; fresh Census/Root ACK/official retirement prove the old namespace removed. Original immutable E0C1 native installer component is COMPONENT_GREEN with55 actual Root controls, clean source, namespace/frozen removal, archiveffd1874660 and parent inspectionfa264dcc; this closes that component only. Actual brain CLI-only binder4177 is source-reviewed and qualified x86B3065, A not required. Physical brain-channel/approved-vendor controls remain prepared; mode2 has official A2 GREEN and affected B6FAIL/2846PASS, with architecture causes still open. Original confirmed-slot/SF1/TLS source43 is delivered for contextual adoption and actual acceptance, which remains OPEN. Actual Root/default/native acceptance remains required. The [shared-runtime handoff](shared-runtime-integration.md) retains detailed source scope. |
 | Actual approved CLI installation, measured installed-tree pin and activation | OPEN; an offline candidate digest or DATA intake receipt cannot supply Root-installed truth. |
 | B6 actual runner/attestd/helper S01–S26, OS/no-tools/secret controls, full genuine mutations and restart/recovery/rollback | OPEN; bounded installer unit/property passes do not replace this path. |
 | Paired early portal, official account status/sign-in and first canary | OPEN; prepare the single user-only portal session at the previously approved P7/P8 acceptance point. |

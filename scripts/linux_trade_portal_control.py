@@ -836,58 +836,62 @@ def _launch(
     controls: tuple[int, ...],
 ) -> tuple[int, int, int, dict[str, object]]:
     require(role in ROLES and len(controls) == (2 if role == "deploy" else 1))
-    reader, writer = os.pipe2(os.O_CLOEXEC)
-    go_reader, go_writer = os.pipe2(os.O_CLOEXEC)
-    parent = os.getpid()
-    pid = os.fork()
-    if pid == 0:
-        try:
-            duplicates = [
-                fcntl.fcntl(fd, fcntl.F_DUPFD_CLOEXEC, 16) for fd in (writer, *controls, go_reader)
-            ]
-            targets = (4, 5, 6, GO_FD) if role == "deploy" else (4, 5, GO_FD)
-            for original, target in zip(duplicates, targets, strict=True):
-                os.dup2(original, target, inheritable=True)
-            for fd in _fds() - {0, 1, 2, *targets}:
-                os.close(fd)
-            _drop(role, parent)
-            os.chdir("/")
-            os.execve(  # noqa: S606 -- Fixed isolated system Python and three literal child modes.
-                sys.executable,
-                [
-                    sys.executable,
-                    "-I",
-                    "-S",
-                    "-B",
-                    str(PUBLIC_PREFIX / "source/scripts/linux_trade_portal_control.py"),
-                    "--" + role,
-                ],
-                {
-                    "PATH": "/usr/bin:/bin",
-                    "LANG": "C.UTF-8",
-                    "LC_ALL": "C.UTF-8",
-                    "HOME": "/",
-                    "PYTHONHASHSEED": "0",
-                },
-            )
-        finally:
-            os._exit(1)
-    os.close(writer)
-    os.close(go_reader)
-    pidfd = -1
+    data = _data_module()
+    reader = writer = go_reader = go_writer = pidfd = -1
     try:
+        reader, writer = os.pipe2(os.O_CLOEXEC)
+        go_reader, go_writer = os.pipe2(os.O_CLOEXEC)
+        parent = os.getpid()
+        pid = os.fork()
+        if pid == 0:
+            try:
+                duplicates = [
+                    fcntl.fcntl(fd, fcntl.F_DUPFD_CLOEXEC, 16) for fd in (writer, *controls, go_reader)
+                ]
+                targets = (4, 5, 6, GO_FD) if role == "deploy" else (4, 5, GO_FD)
+                for original, target in zip(duplicates, targets, strict=True):
+                    os.dup2(original, target, inheritable=True)
+                for fd in _fds() - {0, 1, 2, *targets}:
+                    os.close(fd)
+                _drop(role, parent)
+                os.chdir("/")
+                os.execve(  # noqa: S606 -- Fixed isolated system Python and three literal child modes.
+                    sys.executable,
+                    [
+                        sys.executable,
+                        "-I",
+                        "-S",
+                        "-B",
+                        str(PUBLIC_PREFIX / "source/scripts/linux_trade_portal_control.py"),
+                        "--" + role,
+                    ],
+                    {
+                        "PATH": "/usr/bin:/bin",
+                        "LANG": "C.UTF-8",
+                        "LC_ALL": "C.UTF-8",
+                        "HOME": "/",
+                        "PYTHONHASHSEED": "0",
+                    },
+                )
+            finally:
+                os._exit(1)
+        closing, writer = writer, -1
+        os.close(closing)
+        closing, go_reader = go_reader, -1
+        os.close(closing)
         pidfd = os.pidfd_open(pid, 0)
-        custody._ready(reader, 3)  # noqa: SLF001 -- Original protected native FD/child/prefix custody primitive.
+        custody._ready(reader, 3)  # noqa: SLF001 -- Original protected Root readiness boundary.
         require(os.read(reader, 1) == b"R")
         witness = _witness(custody, pid, role, pidfd)
-        return pid, reader, go_writer, witness  # noqa: TRY300 -- Return held witness while finally retires its pidfd.
-    except BaseException:
-        os.close(reader)
-        os.close(go_writer)
-        raise
+        closing, pidfd = pidfd, -1
+        os.close(closing)
+        result = pid, reader, go_writer, witness
+        reader = go_writer = -1  # Transfer only after witness and pidfd retirement both succeed.
+        return result
     finally:
-        if pidfd >= 0:
-            os.close(pidfd)
+        data.close_descriptors(
+            (reader, writer, go_reader, go_writer, pidfd), primary=sys.exception()
+        )
 
 
 def _export(custody: Any, source: dict[str, bytes], packages: dict[str, bytes]) -> None:  # noqa: ANN401 -- Fixed protected Gate module interface; no caller module API.
@@ -974,7 +978,7 @@ def _retire_graph(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One finite retire
     # Never seal/unlink fixed state while descendant retirement remains uncertain.
     if not errors:
         for prefix, (_raw, uid, _gid, _mode) in reversed(
-            list(zip(prefixes, PREFIXES, strict=True))
+            list(zip(prefixes, PREFIXES, strict=False))
         ):
             if prefix.created:
                 try:
@@ -1034,13 +1038,21 @@ def _retire_graph(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One finite retire
         primary.add_note("TRADE_PORTAL_RETIREMENT_UNCONFIRMED")
         for cleanup_error in errors:
             primary.add_note(type(cleanup_error).__name__)
+        raise primary from BaseExceptionGroup("retirement", errors)
     return cast("dict[str, object] | None", window_report)
 
 
 def _control_socketpairs() -> tuple[socket.socket, socket.socket, socket.socket, socket.socket]:
-    core, deploy_core = socket.socketpair()
-    portal, deploy_portal = socket.socketpair()
-    return core, deploy_core, portal, deploy_portal
+    peers: list[socket.socket] = []
+    try:
+        core, deploy_core = socket.socketpair()
+        peers.extend((core, deploy_core))
+        portal, deploy_portal = socket.socketpair()
+        peers.extend((portal, deploy_portal))
+        return core, deploy_core, portal, deploy_portal
+    except BaseException:
+        _data_module().close_descriptors((), peers=tuple(peers), primary=sys.exception())
+        raise
 
 
 def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected native ownership and retirement lifetime.

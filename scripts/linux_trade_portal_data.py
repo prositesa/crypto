@@ -205,19 +205,20 @@ def _reader_child(channel: int, anchor: int, parent: int) -> None:
 def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str, object]]:  # noqa: ANN401, C901, PLR0912, PLR0915 -- One bounded child/SCM-FD lifetime with a single cleanup path.
     """Existing Root child owner/timer governs an actual UID1000 FD handoff."""
     require(custody is not None)
-    left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
-    child = os.fork()
-    if child == 0:
-        try:
-            _reader_child(right.fileno(), anchor, os.getppid())
-        except BaseException:  # noqa: BLE001 -- Forked fixed child must never resume the Root broker.
-            os._exit(1)
-        os._exit(0)
-    right.close()
-    pidfd = proc = -1
-    outgoing = -1
+    left = right = None
+    pidfd = proc = outgoing = -1
     received: list[int] = []
     try:
+        left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        child = os.fork()
+        if child == 0:
+            try:
+                _reader_child(right.fileno(), anchor, os.getppid())
+            except BaseException:  # noqa: BLE001 -- A failed fixed child cannot resume the Root broker.
+                os._exit(1)
+            os._exit(0)
+        closing, right = right, None
+        closing.close()  # Ownership moves before close; never retry an ambiguous slot.
         pidfd = os.pidfd_open(child, 0)
         custody._ready(left.fileno(), TIMER)  # noqa: SLF001 -- Original protected Root resource owner.
         require(left.recv(1) == b"R")
@@ -293,10 +294,12 @@ def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str
                     os.close(descriptor)
                 except OSError as error:
                     errors.append(error)
-        try:
-            left.close()
-        except OSError as error:
-            errors.append(error)
+        for peer in (left, right):
+            if peer is not None:
+                try:
+                    peer.close()
+                except OSError as error:
+                    errors.append(error)
         if outgoing >= 0 and (primary is not None or errors):
             try:
                 os.close(outgoing)
@@ -306,14 +309,27 @@ def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str
             if primary is None:
                 raise BaseExceptionGroup("data reader cleanup", errors)
             primary.add_note("DATA_READER_FD_RETIREMENT_UNCONFIRMED")
+            raise primary from BaseExceptionGroup("data reader cleanup", errors)
 
 
 def _capture_parent(parent: int, capture: Callable[[], DataWindow]) -> DataWindow:
     """Mechanical extraction: acquisition stays under fixed()'s unchanged Root guard."""
+    value = None
     try:
-        return capture()
+        value = capture()
     finally:
-        os.close(parent)
+        try:
+            close_descriptors((parent,), primary=sys.exception())
+        except BaseException as primary:
+            # A successful capture is not published until its parent FD has retired.
+            if value is not None:
+                try:
+                    value.close()
+                except BaseException as cleanup:
+                    primary.add_note("DATA_CAPTURE_RETIREMENT_UNCONFIRMED")
+                    raise primary from BaseExceptionGroup("unpublished capture", [cleanup])
+            raise
+    return value
 
 
 class DataWindow:

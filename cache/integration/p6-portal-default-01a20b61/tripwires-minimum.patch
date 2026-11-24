@@ -1,0 +1,58 @@
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -75,6 +75,8 @@
+     PORTAL_CORE_GRANTS,
+     PORTAL_DISABLE_GRANTS,
+     PORTAL_HTTP_GRANTS,
++    PORTAL_LISTENER_GRANTS,
++    PORTAL_MARKET_HTTP_GRANTS,
+     pinned_portal_disable_stream_grants,
+     pinned_portal_http_stream_grants,
+ )
+@@ -165,6 +167,8 @@
+ ALL_GRANTS += PORTAL_CORE_GRANTS
+ ALL_GRANTS += PORTAL_DISABLE_GRANTS
+ ALL_GRANTS += PORTAL_APP_GRANTS
++ALL_GRANTS += PORTAL_LISTENER_GRANTS
++ALL_GRANTS += PORTAL_MARKET_HTTP_GRANTS
+ # L6: one separately pinned Linux file-vault credential import, no generic rule change.
+ ALL_GRANTS += LINUX_PORT_GRANTS
+ # L8: exact local Unix networking only; no signer, private stream or process grant.
+@@ -4716,12 +4720,12 @@
+ def compose_http_app(security: PortalSecurity, client: PortalCoreClient) -> FastAPI:
+     return _framework(_HTTP(security, client))
+ 
+-def create_app(core_path: Path) -> FastAPI:
++def create_app(core_path: Path, request_policy: policy.PortalRequestPolicy = policy.DEFAULT_REQUEST_POLICY) -> FastAPI:
+     _held(
+         condition=type(core_path) is type(Path("/"))
+         and core_path.is_absolute() and core_path.name == "core.sock"
+     )
+-    return _framework(_Runtime(core_path))
++    return _framework(_Runtime(core_path, request_policy))
+ """
+     )
+     for template in expected.body:
+@@ -4873,16 +4877,16 @@
+             '    application = object()\n    application.mount("/", owner)',
+         ),
+         "default_path": (
+-            "def create_app(core_path: Path)",
+-            'def create_app(core_path: Path = Path("/run/foreign/core.sock"))',
++            "def create_app(\n    core_path: Path,",
++            'def create_app(\n    core_path: Path = Path("/run/foreign/core.sock"),',
+         ),
+         "caller_auth_flag": (
+-            "def create_app(core_path: Path)",
+-            "def create_app(core_path: Path, *, authenticated: bool = False)",
++            "def create_app(\n    core_path: Path,",
++            "def create_app(\n    core_path: Path, authenticated: bool = False,",
+         ),
+         "caller_callback": (
+-            "def create_app(core_path: Path)",
+-            "def create_app(core_path: Path, callback: object)",
++            "def create_app(\n    core_path: Path,",
++            "def create_app(\n    core_path: Path, callback: object,",
+         ),
+         "framework_rebind": (
+             "def _framework(owner:",

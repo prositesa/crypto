@@ -1,0 +1,23 @@
+[
+  {
+    "path": "deploy/router/supervisor.py",
+    "mode": "check",
+    "exit": 1,
+    "stdout": "magic-value-comparison: Magic value used in comparison, consider replacing `78` with a constant variable\n    --> deploy\\router\\supervisor.py:4948:26\n     |\n4946 |         reason = observed.get(\"reason\")\n4947 |         if (\n4948 |             exit_code != 78\n     |                          ^^\n4949 |             or set(observed) != {\"provider\", \"version\", \"status\", \"reason\", \"cleanup_debt\"}\n4950 |             or type(reason) is not str\n     |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "path": "deploy/router/supervisor_image.py",
+    "mode": "check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "deploy/router/trader_release.py",
+    "mode": "check",
+    "exit": 1,
+    "stdout": "too-many-branches: Too many branches (13 > 12)\n    --> deploy\\router\\trader_release.py:1385:5\n     |\n1385 | def main() -> int:\n     |     ^^^^\n1386 |     root = None\n1387 |     words: tuple[str, ...] = ()\n     |\n\nFound 1 error.\n",
+    "stderr": ""
+  }
+]

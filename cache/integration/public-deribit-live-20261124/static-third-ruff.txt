@@ -1,0 +1,15 @@
+scripts/public_deribit_recorder.py
+All checks passed!
+tests/unit/scaffold/test_public_deribit_recorder.py
+async-busy-wait: Use `asyncio.Event` instead of awaiting `asyncio.sleep` in a `while` loop
+   --> tests\unit\scaffold\test_public_deribit_recorder.py:861:13
+    |
+860 |           async def durable() -> None:
+861 | /             while not list(root.rglob("*.jsonl.gz")):
+862 | |                 await asyncio.sleep(0.02)
+    | |_________________________________________^
+863 |
+864 |           with http_server(reply) as url:
+    |
+
+Found 4 errors (3 fixed, 1 remaining).

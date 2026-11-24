@@ -1,0 +1,70 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "--stdin-filename",
+      "scripts/public_deribit_recorder.py",
+      "-"
+    ],
+    "exit": 0,
+    "source": "scripts/public_deribit_recorder.py",
+    "sha256": "c4ccb3e6bbc964176a122e6d961d0169ee18617c5164ab89fc4763a0fe8b6de7"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "scripts/public_deribit_recorder.py",
+      "-"
+    ],
+    "exit": 0,
+    "source": "scripts/public_deribit_recorder.py",
+    "sha256": "c4ccb3e6bbc964176a122e6d961d0169ee18617c5164ab89fc4763a0fe8b6de7"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/scaffold/test_public_deribit_recorder.py",
+      "-"
+    ],
+    "exit": 0,
+    "source": "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "sha256": "91fbeb027e03591a13461ff5b3122ff15fe85415993b95130b93c40894114ac9"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/scaffold/test_public_deribit_recorder.py",
+      "-"
+    ],
+    "exit": 0,
+    "source": "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "sha256": "91fbeb027e03591a13461ff5b3122ff15fe85415993b95130b93c40894114ac9"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/integration/pregate-cache/deribit-live-final",
+      "scripts/public_deribit_recorder.py",
+      "tests/unit/scaffold/test_public_deribit_recorder.py"
+    ],
+    "exit": 0
+  }
+]

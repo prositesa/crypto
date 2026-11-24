@@ -7,12 +7,13 @@ no execution authority. Receipts are original ingress reads, never projection ti
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
+from typing import Protocol
 
 from trader_domain.candles import Candle
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import DataSource, SymbolSnapshot
 from trader_domain.market_quality import SymbolVerdict
-from trader_domain.order_book import BookView
+from trader_domain.order_book import BookState, Level
 
 
 class TradeVolumeUnit(StrEnum):
@@ -144,15 +145,38 @@ class TradeUniversePage:
     next_after: str | None
 
 
+class TradeSelectionState(StrEnum):
+    SELECTED = "SELECTED"
+    CAPACITY = "CAPACITY"
+    NOT_SELECTED = "NOT_SELECTED"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class TradeBookView:
+    """Actual bounded book levels and completeness, using exact JSON-safe price/quantity values."""
+
+    symbol: str
+    version: int
+    last_update_id: int
+    state: BookState
+    bids: tuple[Level, ...]
+    asks: tuple[Level, ...]
+    bid_frontier: Decimal | None
+    ask_frontier: Decimal | None
+    complete_bid: bool
+    complete_ask: bool
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TradeSymbolDetail:
     as_of_mono_ns: int
+    selection: TradeSelectionState
     record: ContractRecord
     snapshot: SymbolSnapshot
     verdict: SymbolVerdict
     ticker24h: ObservedTicker24h | None
     open_interest: ObservedOpenInterest | None
-    book: BookView | None
+    book: TradeBookView | None
     book_verified_mono_ns: int | None
     closed_candles: tuple[Candle, ...]
     forming_candle: Candle | None
@@ -167,6 +191,7 @@ class TradeDisplayKind(StrEnum):
     OPEN_INTEREST = "OPEN_INTEREST"
     BOOK = "BOOK"
     CANDLE = "CANDLE"
+    SNAPSHOT = "SNAPSHOT"
     UNAVAILABLE = "UNAVAILABLE"
 
 
@@ -174,6 +199,7 @@ class TradeDisplayKind(StrEnum):
 class TradeDisplayChange:
     symbol: str
     kind: TradeDisplayKind
+    ticker24h: ObservedTicker24h | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -187,3 +213,13 @@ class Ticker24hPageRead:
 class OpenInterestRead:
     interest: TradeOpenInterest
     body_available_mono_ns: int
+
+
+class TradeDisplayRest(Protocol):
+    """Two unsigned reads made by the Hub through its existing shared-budget client."""
+
+    async def fetch_trade_tickers_24h(self, *, venue: ContractVenue) -> Ticker24hPageRead: ...
+
+    async def fetch_trade_open_interest(
+        self, *, venue: ContractVenue, symbol: str
+    ) -> OpenInterestRead: ...

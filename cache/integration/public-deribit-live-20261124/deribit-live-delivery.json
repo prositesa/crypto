@@ -1,0 +1,163 @@
+{
+  "branch": "codex/public-deribit-live-20261124",
+  "base": "257cc9513e5637335d938a40409652c27df01e9d",
+  "source_commit": "2f72392db17df6376310c4247c3e3533409ef03f",
+  "delivery_commit": "eae32fb8fdd6a4aab9eda875f01c9e0429f2fe9a",
+  "delivery_delta": "HANDOFF/ledger only; source unchanged from qualified diagnostic input",
+  "source_files_sha256": {
+    "scripts/public_deribit_recorder.py": "e7527568ddcbeab7f196e2ceb01c5845e7b5b73b1b5f358652dd8d8009e69d86",
+    "tests/unit/scaffold/test_public_deribit_recorder.py": "d21f5ed1db364bd4ee857c38a0a81e15d148cb4072805d42dd29f3fd5bc4d3af"
+  },
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-deribit-live-20261124",
+  "lease": "RELEASED; clean source worktree handed to Root for source review/integration",
+  "runtime": {
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "label": "DIAG-PUBLIC-DERIBIT-2f72-B",
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_seconds": 11.03,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-DERIBIT-2f72-B.zip",
+    "archive_sha256": "de9a729655a876e1f404d3ca58247dd36e2d8d6fe89d85227721bb9b717744e8",
+    "owned_frozen_removed": true
+  },
+  "initial_red": {
+    "label": "DIAG-PUBLIC-DERIBIT-3b2f-B",
+    "passed": 35,
+    "failed": 1,
+    "cause": "Unclosed actual urllib HTTPError403/429/302 response sockets; later GC ResourceWarnings",
+    "archive_sha256": "af0a59abe0d5c3d78c19b474dba3224c1f91202555a675027ead8b70e65f9531",
+    "preserved": true
+  },
+  "probes": [
+    {
+      "label": "DIAG-PUBLIC-DERIBIT-PROBE-0596",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-DERIBIT-PROBE-0596.zip",
+      "archive_sha256": "de709eb631e34e56412543be881d72f1e1a77d6151f843cd57a496ec823b9bf0",
+      "owned_frozen_removed": true
+    },
+    {
+      "label": "DIAG-PUBLIC-DERIBIT-USDC-0596",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-DERIBIT-USDC-0596.zip",
+      "archive_sha256": "c443e997f1504367023b3131367d2d2c8d74d988162f9855d33f2eda01c24b20",
+      "owned_frozen_removed": true
+    }
+  ],
+  "static": {
+    "ruff_stdin_format_check": "GREEN static-http-close-ruff.txt",
+    "mypy_strict_fresh_cache": "GREEN static-http-close-mypy.txt",
+    "metadata": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-deribit-live-20261124\\static-http-close.json"
+  },
+  "api": {
+    "cli": "/data/recorder/venv/bin/python -I -X utf8 /data/recorder/public_deribit_recorder.py --root /data/tape/public-market",
+    "installed_sibling": "public_market_recorder.py adjacent; late-loaded in main for Journal/now_ms/monotonic_s only; no Core/Pydantic/new dependencies",
+    "injected": "Clock(now_ms,monotonic_s); Writer.publish(area,rows)->durable count; run(writer,clock,stop,http=None,connect=None)",
+    "scope": "BTC/ETH underlying options in observed BTC/ETH/USDC groups; USDC catalogue metadata selects BTC/ETH; unknown trades retained separately as unclassified with observed gap",
+    "channels": [
+      "trades.option.BTC.100ms",
+      "trades.option.ETH.100ms",
+      "trades.option.USDC.100ms"
+    ],
+    "http": [
+      "public/get_book_summary_by_currency every60s/group",
+      "public/get_instruments kind=option expired=false every900s/group"
+    ],
+    "lock": "root/.deribit-options.lock actualflock; does not share collector locks",
+    "journal": "root/options/deribit/YYYY-MM-DD/<sha256-plain>.jsonl.gz; immutable actual Journal durability and reserve10%filesystem+20GB; no data deletion",
+    "row_schema": "ts host_receive_ms,venue,settlement_currency,kind,data plus explicit catalogue/selection/input/excluded/gap facts; original selected exchange fields and envelope retained; source timestamps unchanged",
+    "OI_delay_ms": 28800000,
+    "coverage": "As-observed snapshots/trades; continuous_coverage=false; late blocks/sequence reordering retained, no completeness or paid options-history claim",
+    "shutdown": "One-second regular flushing, bounded32MiB backlog, failed frozen batch retained, backpressure, real I/O joined before lock release; final flush error is a failing stop",
+    "failures": "Independent currency WS/poll tasks; conservative shared HTTP budget/cooldown; real heartbeat/test_request/public-test; malformed raw frames contained; HTTP errors bounded-read/closed/detached with raw body/status/Retry-After/truncation"
+  },
+  "cadence_cost": {
+    "kind": "BOUNDED_PUBLIC_OBSERVATION_NOT_SOAK_OR_CAPACITY_ACCEPTANCE",
+    "http": [
+      {
+        "currency": "BTC",
+        "method": "get_book_summary_by_currency",
+        "http_body_bytes": 530386,
+        "input_rows": 972,
+        "selected_rows": 972,
+        "canonical_selected_payload_gzip1_bytes": 98593
+      },
+      {
+        "currency": "BTC",
+        "method": "get_instruments",
+        "http_body_bytes": 849036,
+        "input_rows": 972,
+        "selected_rows": 972,
+        "canonical_selected_payload_gzip1_bytes": 25549
+      },
+      {
+        "currency": "ETH",
+        "method": "get_book_summary_by_currency",
+        "http_body_bytes": 434386,
+        "input_rows": 804,
+        "selected_rows": 804,
+        "canonical_selected_payload_gzip1_bytes": 77371
+      },
+      {
+        "currency": "ETH",
+        "method": "get_instruments",
+        "http_body_bytes": 701368,
+        "input_rows": 804,
+        "selected_rows": 804,
+        "canonical_selected_payload_gzip1_bytes": 22125
+      },
+      {
+        "currency": "USDC",
+        "method": "get_book_summary_by_currency",
+        "http_body_bytes": 2015306,
+        "input_rows": 3202,
+        "selected_rows": 1094,
+        "canonical_selected_payload_gzip1_bytes": 112213
+      },
+      {
+        "currency": "USDC",
+        "method": "get_instruments",
+        "http_body_bytes": 2772689,
+        "input_rows": 3202,
+        "selected_rows": 1094,
+        "canonical_selected_payload_gzip1_bytes": 31098
+      }
+    ],
+    "cadence_seconds": {
+      "get_book_summary_by_currency": 60,
+      "get_instruments": 900
+    },
+    "steady_http_requests_per_day": 4608,
+    "observed_trade_frames": {
+      "BTC_ETH_35s": 8,
+      "USDC_20s": 0
+    },
+    "USDC_ack_only_not_trade_traffic": true,
+    "summary_http_body_bytes_per_60s": 2980078,
+    "catalogue_http_body_bytes_per_900s": 4323093,
+    "summary_selected_payload_gzip1_bytes_per_snapshot_sample": 288177,
+    "catalogue_selected_payload_gzip1_bytes_per_snapshot_sample": 78772,
+    "scope": "BTC/ETH underlyings in BTC/ETH/USDC observed settlement groups; USDC selected by actual metadata; raw unknown trades are unclassified pending metadata",
+    "OI_delay_ms": 28800000,
+    "sources": [
+      "https://docs.deribit.com/subscriptions/trades/tradeskindcurrencyinterval",
+      "https://docs.deribit.com/api-reference/market-data/public-get_book_summary_by_currency",
+      "https://docs.deribit.com/api-reference/market-data/public-get_instruments",
+      "https://docs.deribit.com/api-reference/session-management/public-set_heartbeat",
+      "https://docs.deribit.com/articles/currency-parameter"
+    ]
+  },
+  "unrun": [
+    "Whole required gates/importers",
+    "Independent integrated source review",
+    "Native acceptance",
+    "Actual installed continuous public recorder operation/soak",
+    "Parent startup hook and manifest integration",
+    "Production deployment"
+  ],
+  "next_step": "Root review exact source2f, integrate final branch eae with current DATA, required whole gates/native acceptance as selected, then own startup/manifest/deployment. Earlier startup11-pass and workflow CLOSED0 evidence unchanged.",
+  "sync_start": "LOCK_HELD refusal preserved; no bypass",
+  "sync_end": "REFUSED LOCK_HELD exit1; canonical .git/sync-state/lock preserved, no bypass"
+}

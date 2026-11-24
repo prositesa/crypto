@@ -1,0 +1,167 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+FPEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283198, "first_depth": {"E": 1795495430229, "T": 1795495430229, "U": 11781065283197, "pu": 11781065283196, "u": 11781065283198}, "limit": "82760", "previous_update_id": 11781065283196}
+E                                                                       [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_delayed_primary_fill_is_observed_and_protected_before_market_ack _
+/usr/local/lib/python3.14/threading.py:1082: in _bootstrap_inner
+    self._context.run(self.run)
+/usr/local/lib/python3.14/threading.py:1385: in run
+    self.function(*self.args, **self.kwargs)
+E   io.UnsupportedOperation: fileno
+
+The above exception was the direct cause of the following exception:
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: in from_call
+    result: TResult | None = func()
+                             ^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:873: in pytest_runtest_teardown
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:905: in pytest_runtest_teardown
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/threadexception.py:152: in pytest_runtest_teardown
+    collect_thread_exception(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/threadexception.py:70: in collect_thread_exception
+    raise errors[0]
+/opt/venv/lib/python3.14/site-packages/_pytest/threadexception.py:58: in collect_thread_exception
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+E   pytest.PytestUnhandledThreadExceptionWarning: Exception in thread Thread-29
+E   Enable tracemalloc to get traceback where the object was allocated.
+E   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+----------------------------- Captured stdout call -----------------------------
+HANDOFF-DIAG {"cutoff": 9386960944246, "deadline": 9392960944246, "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)", "latest_sign": 9392960944246, "now": 9381606448857, "stage": "dispatch-enter", "state": "CREATED", "uncertainty_limit": 1000000000}
+HANDOFF-DIAG {"outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)", "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'> key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') leverage=1 margin_type=<MarginType.ISOLATED: 'ISOLATED'> dual_side_position=None multi_assets_margin=None trading_status=None brackets=None maker_commission=None taker_commission=None", "stage": "write-result"}
+HANDOFF-DIAG {"dispatch_stage": "OBSERVED", "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)", "now": 9382808983530, "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueConfig(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), leverage=1, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, dual_side_position=None, multi_assets_margin=None, trading_status=None, brackets=None, maker_commission=None, taker_commission=None), native_code=None)", "stage": "dispatch-result", "state": "SENT"}
+HANDOFF-DIAG {"cutoff": 9409277739400, "deadline": 9415277739400, "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", "latest_sign": 9415277739400, "now": 9386334464561, "stage": "dispatch-enter", "state": "CREATED", "uncertainty_limit": 1000000000}
+HANDOFF-DIAG {"outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)", "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'> order_id='SIM-USD_M:BTCUSDT-1' client_id='entP00WW4A1T5X0ECJJXQY75C88623ZY' side=<Side.BUY: 'BUY'> order_type=<OrderType.LIMIT: 'LIMIT'> status=<OrderStatus.NEW: 'NEW'> quantity=Decimal('0.001') executed_quantity=Decimal('0') price=Decimal('82760') average_price=None tif=<TimeInForce.GTD: 'GTD'> good_till_date_ms=1795496317000 reduce_only=False update_time_ms=1795495418905 ownership=<Ownership.OWN: 'OWN'>", "stage": "write-result"}
+HANDOFF-DIAG {"dispatch_stage": "OBSERVED", "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", "now": 9397808227419, "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueOrder(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='SIM-USD_M:BTCUSDT-1', client_id='entP00WW4A1T5X0ECJJXQY75C88623ZY', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.NEW: 'NEW'>, quantity=Decimal('0.001'), executed_quantity=Decimal('0'), price=Decimal('82760'), average_price=None, tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1795496317000, reduce_only=False, update_time_ms=1795495418905, ownership=<Ownership.OWN: 'OWN'>), native_code=None)", "stage": "dispatch-result", "state": "SENT"}
+=================================== FAILURES ===================================
+____ test_delayed_primary_fill_is_observed_and_protected_before_market_ack _____
+tests/unit/service/test_native_paper_market_delivery.py:214: in refreshed_chain
+    async with create(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_system_journal.py:368: in _actual_setting_chain
+    async with actor_cases._controlled_manual_chain(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_order_records.py:2595: in _controlled_manual_chain
+    admission.close()
+src/trader/sys/service/paper_entry.py:148: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:155: in _owner
+    owner = _venue_handoff_owner(admission)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_entry.py:166: in _venue_handoff_owner
+    if owner.runtime.require_started_repository() is not owner.repository:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:215: in require_started_repository
+    self.require_current_metadata()
+src/trader/sys/service/paper_runtime.py:184: in require_current_metadata
+    raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_paper_market_delivery.py:506: in test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_delivery.py:472: in run
+    saved = await case.financial.refresh_market(
+src/trader/sys/service/paper_financial_source.py:2177: in refresh_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2410: in _run_market
+    await self._complete_primary_observed(operation, outcome.value)
+src/trader/sys/service/paper_financial_source.py:3626: in _complete_primary_observed
+    await self._observe_reception(completed, received)
+src/trader/sys/service/paper_financial_source.py:3555: in _observe_reception
+    applied = await repository.commit_primary_observed_async(received)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:3773: in commit_primary_observed_async
+    result = await publisher._publish(work)  # noqa: SLF001 -- Existing retained native publication job.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:562: in _publish
+    result = await self._observe(
+src/trader/sys/service/paper_runtime.py:474: in _observe
+    raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+    ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:547: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:563: in <lambda>
+    lambda: backend.publish(work),
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:2459: in publish
+    result = self._publish(work)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2147: in _publish_native_decision
+    journal_result = self._publish_native_journal(work)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:1526: in _publish_native_journal
+    return self._publish_native_primary_observed(work, captured)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:1948: in _publish_native_primary_observed
+    result = owner.call(publish)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:1905: in publish
+    publication_id = journal.publish_pending(
+src/trader/store/repos/paper_risk.py:2466: in publish_pending
+    self._check_primary_observed_economic(
+src/trader/store/repos/paper_risk.py:2668: in _check_primary_observed_economic
+    raise AuditIntegrityError("PAPER_PRIMARY_ORIGINAL_RECEIVED_EVENT_CHANGED")
+E   trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_ORIGINAL_RECEIVED_EVENT_CHANGED
+----------------------------- Captured stdout call -----------------------------
+HANDOFF-DIAG {"cutoff": 9386960944246, "deadline": 9392960944246, "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)", "latest_sign": 9392960944246, "now": 9381606448857, "stage": "dispatch-enter", "state": "CREATED", "uncertainty_limit": 1000000000}
+HANDOFF-DIAG {"outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)", "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'> key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') leverage=1 margin_type=<MarginType.ISOLATED: 'ISOLATED'> dual_side_position=None multi_assets_margin=None trading_status=None brackets=None maker_commission=None taker_commission=None", "stage": "write-result"}
+HANDOFF-DIAG {"dispatch_stage": "OBSERVED", "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.SETTING_LEVERAGE: 'SETTING_LEVERAGE'>, attempt=0, slice=0)", "now": 9382808983530, "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueConfig(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), kind=<ConfigKind.SYMBOL_CONFIG: 'SYMBOL_CONFIG'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), leverage=1, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, dual_side_position=None, multi_assets_margin=None, trading_status=None, brackets=None, maker_commission=None, taker_commission=None), native_code=None)", "stage": "dispatch-result", "state": "SENT"}
+HANDOFF-DIAG {"cutoff": 9409277739400, "deadline": 9415277739400, "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", "latest_sign": 9415277739400, "now": 9386334464561, "stage": "dispatch-enter", "state": "CREATED", "uncertainty_limit": 1000000000}
+HANDOFF-DIAG {"outcome": "ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None)", "snapshot": "scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>) key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'> order_id='SIM-USD_M:BTCUSDT-1' client_id='entP00WW4A1T5X0ECJJXQY75C88623ZY' side=<Side.BUY: 'BUY'> order_type=<OrderType.LIMIT: 'LIMIT'> status=<OrderStatus.NEW: 'NEW'> quantity=Decimal('0.001') executed_quantity=Decimal('0') price=Decimal('82760') average_price=None tif=<TimeInForce.GTD: 'GTD'> good_till_date_ms=1795496317000 reduce_only=False update_time_ms=1795495418905 ownership=<Ownership.OWN: 'OWN'>", "stage": "write-result"}
+HANDOFF-DIAG {"dispatch_stage": "OBSERVED", "key": "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", "now": 9397808227419, "result": "VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted:paper:durable_reply', http_status=200, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=VenueOrder(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='SIM-USD_M:BTCUSDT-1', client_id='entP00WW4A1T5X0ECJJXQY75C88623ZY', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.NEW: 'NEW'>, quantity=Decimal('0.001'), executed_quantity=Decimal('0'), price=Decimal('82760'), average_price=None, tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1795496317000, reduce_only=False, update_time_ms=1795495418905, ownership=<Ownership.OWN: 'OWN'>), native_code=None)", "stage": "dispatch-result", "state": "SENT"}
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+FAILED tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+1 failed, 1 error in 34.17s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-24T04:42:54.864011+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 341024, "steps": {"snapshot": {"exit": 0, "seconds": 20.5, "tail": "{\"files\": 2654, \"directories\": 205, \"skipped\": 0}", "files": 2654, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 36.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack", "kind": "failed", "fingerprint": "2747c53c81918abed64ece0d94d016193d0273f6843bea74e10944100760b9f7", "lines": ["E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED", "E   trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_ORIGINAL_RECEIVED_EVENT_CHANGED"]}, {"id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack", "kind": "error", "fingerprint": "37ed9b1da4d71f4e066e9896aab223f195867e249dba9839ec863d1d1ca8c837", "lines": ["E   io.UnsupportedOperation: fileno", "E   pytest.PytestUnhandledThreadExceptionWarning: Exception in thread Thread-29", "E   Enable tracemalloc to get traceback where the object was allocated.", "E   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info."]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+  - error: tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+RED DIAG-P5-PEERCROSS-6fc6d7-B: pytest-B: 4 finding(s)

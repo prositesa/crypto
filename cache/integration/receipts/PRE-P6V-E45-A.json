@@ -1,0 +1,68 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\PRE-P6V-E45-A",
+ "label": "PRE-P6V-E45-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6V-E45-A",
+  "--",
+  "tests/unit/deploy/test_image_release_coupling.py",
+  "tests/unit/deploy/test_release_schema_observation.py",
+  "tests/unit/service/test_brain_account_production.py",
+  "tests/unit/service/test_brain_context_startup_recovery.py",
+  "tests/unit/service/test_brain_current_status.py",
+  "tests/unit/service/test_brain_current_status_version.py",
+  "tests/unit/service/test_brain_installation_factory.py",
+  "tests/unit/service/test_brain_installation_history.py",
+  "tests/unit/service/test_brain_installation_refresh.py",
+  "tests/unit/service/test_brain_status_listener.py"
+ ],
+ "before": {
+  "utc": "2026-11-24T04:33:23Z",
+  "head": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+  "tree": "59b6a991e71979264823175e2a3142a0fa811aac",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2600,
+  "tracked_index_sha256": "5b3d2e8a3bbd87c9b34153373478c97d023dd5fd5c41b45065770195557a9287"
+ },
+ "after": {
+  "utc": "2026-11-24T04:35:25Z",
+  "head": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+  "tree": "59b6a991e71979264823175e2a3142a0fa811aac",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2600,
+  "tracked_index_sha256": "5b3d2e8a3bbd87c9b34153373478c97d023dd5fd5c41b45065770195557a9287"
+ },
+ "scope": {
+  "base": "66cef3d7895ae3a0d60f7d72852cf025e08e763e",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_image_release_coupling.py",
+   "tests/unit/deploy/test_release_schema_observation.py",
+   "tests/unit/service/test_brain_account_production.py",
+   "tests/unit/service/test_brain_context_startup_recovery.py",
+   "tests/unit/service/test_brain_current_status.py",
+   "tests/unit/service/test_brain_current_status_version.py",
+   "tests/unit/service/test_brain_installation_factory.py",
+   "tests/unit/service/test_brain_installation_history.py",
+   "tests/unit/service/test_brain_installation_refresh.py",
+   "tests/unit/service/test_brain_status_listener.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6V-E45-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 622224
+}

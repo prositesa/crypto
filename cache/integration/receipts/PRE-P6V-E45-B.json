@@ -54,7 +54,15 @@
   "tracked_files": 2600,
   "tracked_index_sha256": "5b3d2e8a3bbd87c9b34153373478c97d023dd5fd5c41b45065770195557a9287"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-24T04:29:58Z",
+  "head": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+  "tree": "59b6a991e71979264823175e2a3142a0fa811aac",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2600,
+  "tracked_index_sha256": "5b3d2e8a3bbd87c9b34153373478c97d023dd5fd5c41b45065770195557a9287"
+ },
  "scope": {
   "base": "66cef3d7895ae3a0d60f7d72852cf025e08e763e",
   "delta": true,
@@ -99,10 +107,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6V-E45-B: pytest-B"
+ ],
  "worktree_lock": "locked",
  "child_pid": 689868
 }

@@ -1,0 +1,48 @@
+{
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\public-deribit-live-20261124\\frozen\\DIAG-PUBLIC-DERIBIT-2f72-B",
+  "label": "DIAG-PUBLIC-DERIBIT-2f72-B",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-PUBLIC-DERIBIT-2f72-B",
+   "--",
+   "tests/unit/scaffold/test_public_deribit_recorder.py"
+  ],
+  "before": {
+   "utc": "2026-11-24T04:36:41Z",
+   "head": "2f72392db17df6376310c4247c3e3533409ef03f",
+   "tree": "a715bb74ecd0665b5e586f8e883a350777a72f18",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2510,
+   "tracked_index_sha256": "6d2aa6f57196cd8b5d045265422a47a3f543a51168ea618f21f34009e79ac638"
+  },
+  "after": {
+   "utc": "2026-11-24T04:38:19Z",
+   "head": "2f72392db17df6376310c4247c3e3533409ef03f",
+   "tree": "a715bb74ecd0665b5e586f8e883a350777a72f18",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2510,
+   "tracked_index_sha256": "6d2aa6f57196cd8b5d045265422a47a3f543a51168ea618f21f34009e79ac638"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-PUBLIC-DERIBIT-2f72-B: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 696256
+ },
+ "terminal_proven": true,
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-PUBLIC-DERIBIT-2f72-B.zip",
+ "archive_sha256": "de9a729655a876e1f404d3ca58247dd36e2d8d6fe89d85227721bb9b717744e8",
+ "frozen_removed": true
+}

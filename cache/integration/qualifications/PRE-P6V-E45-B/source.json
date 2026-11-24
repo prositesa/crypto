@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6V-FACTE45-B",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\PRE-P6V-E45-B",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "GREEN",
+ "leg_launched": true,
  "owner_pid": 364628,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\PRE-P6V-E45-B\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-P6V-E45-B.json",
  "before": {
   "utc": "2026-11-24T04:06:58Z",
   "head": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
@@ -58,5 +58,16 @@
   "tests/unit/service"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-24T04:29:59Z",
+  "head": "e45dc55ee42bbe0cc7f895c64247dcbb7f705ce3",
+  "tree": "59b6a991e71979264823175e2a3142a0fa811aac",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2600,
+  "tracked_index_sha256": "5b3d2e8a3bbd87c9b34153373478c97d023dd5fd5c41b45065770195557a9287"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

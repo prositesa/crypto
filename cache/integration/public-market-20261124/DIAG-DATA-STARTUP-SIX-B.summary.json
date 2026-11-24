@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-DATA-STARTUP-SIX-B",
+ "head": "0f4ea93974951b18d396393151c81559ea8f27e3",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-24T04:36:49.243330+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 63076,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.6,
+   "tail": "{\"files\": 2515, \"directories\": 205, \"skipped\": 0}",
+   "files": 2515,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 13
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

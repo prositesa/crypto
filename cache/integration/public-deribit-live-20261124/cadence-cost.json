@@ -1,0 +1,76 @@
+{
+  "kind": "BOUNDED_PUBLIC_OBSERVATION_NOT_SOAK_OR_CAPACITY_ACCEPTANCE",
+  "http": [
+    {
+      "currency": "BTC",
+      "method": "get_book_summary_by_currency",
+      "http_body_bytes": 530386,
+      "input_rows": 972,
+      "selected_rows": 972,
+      "canonical_selected_payload_gzip1_bytes": 98593
+    },
+    {
+      "currency": "BTC",
+      "method": "get_instruments",
+      "http_body_bytes": 849036,
+      "input_rows": 972,
+      "selected_rows": 972,
+      "canonical_selected_payload_gzip1_bytes": 25549
+    },
+    {
+      "currency": "ETH",
+      "method": "get_book_summary_by_currency",
+      "http_body_bytes": 434386,
+      "input_rows": 804,
+      "selected_rows": 804,
+      "canonical_selected_payload_gzip1_bytes": 77371
+    },
+    {
+      "currency": "ETH",
+      "method": "get_instruments",
+      "http_body_bytes": 701368,
+      "input_rows": 804,
+      "selected_rows": 804,
+      "canonical_selected_payload_gzip1_bytes": 22125
+    },
+    {
+      "currency": "USDC",
+      "method": "get_book_summary_by_currency",
+      "http_body_bytes": 2015306,
+      "input_rows": 3202,
+      "selected_rows": 1094,
+      "canonical_selected_payload_gzip1_bytes": 112213
+    },
+    {
+      "currency": "USDC",
+      "method": "get_instruments",
+      "http_body_bytes": 2772689,
+      "input_rows": 3202,
+      "selected_rows": 1094,
+      "canonical_selected_payload_gzip1_bytes": 31098
+    }
+  ],
+  "cadence_seconds": {
+    "get_book_summary_by_currency": 60,
+    "get_instruments": 900
+  },
+  "steady_http_requests_per_day": 4608,
+  "observed_trade_frames": {
+    "BTC_ETH_35s": 8,
+    "USDC_20s": 0
+  },
+  "USDC_ack_only_not_trade_traffic": true,
+  "summary_http_body_bytes_per_60s": 2980078,
+  "catalogue_http_body_bytes_per_900s": 4323093,
+  "summary_selected_payload_gzip1_bytes_per_snapshot_sample": 288177,
+  "catalogue_selected_payload_gzip1_bytes_per_snapshot_sample": 78772,
+  "scope": "BTC/ETH underlyings in BTC/ETH/USDC observed settlement groups; USDC selected by actual metadata; raw unknown trades are unclassified pending metadata",
+  "OI_delay_ms": 28800000,
+  "sources": [
+    "https://docs.deribit.com/subscriptions/trades/tradeskindcurrencyinterval",
+    "https://docs.deribit.com/api-reference/market-data/public-get_book_summary_by_currency",
+    "https://docs.deribit.com/api-reference/market-data/public-get_instruments",
+    "https://docs.deribit.com/api-reference/session-management/public-set_heartbeat",
+    "https://docs.deribit.com/articles/currency-parameter"
+  ]
+}

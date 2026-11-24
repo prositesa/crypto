@@ -1,0 +1,31 @@
+{
+ "header": {
+  "source_url": "https://api.bytick.com/v5/market/time",
+  "params": {},
+  "captured_utc": "2026-10-15T23:07:19.747Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Content-Length": "134",
+   "Connection": "close",
+   "Date": "Thu, 15 Oct 2026 23:07:19 GMT",
+   "x-cld-src": "Loc-A",
+   "Traceid": "2bf5aaf1a7694345149df7f9515be1ed",
+   "Timenow": "1792105639730",
+   "Server": "Openresty",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P6"
+  },
+  "trimmed": false,
+  "note": "The alternative origin api.bytick.com answers the same /v5/market/time shape (MV7 settings.py alternative).",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105639747,
+  "local_recv_ms": 1792105641007,
+  "rtt_ms": 1260.1,
+  "original_body_bytes": 134,
+  "body_vs_wire": "byte-identical",
+  "server_minus_local_mid_ms": -647.0
+ },
+ "body": {"retCode":0,"retMsg":"OK","result":{"timeSecond":"1792105639","timeNano":"1792105639730629243"},"retExtInfo":{},"time":1792105639730}
+}

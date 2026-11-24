@@ -1073,6 +1073,8 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
         ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
         ("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader_safebox/attestd/root_publish.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/tls_ca.py", "SCOPE-CRED", "imports cryptography"),
     )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
@@ -6509,9 +6511,45 @@ def _assert_portal_trade_exchange(tree: ast.Module, client: ast.ClassDef) -> Non
     )
 
 
+def _assert_inherited_portal_tls(
+    tree: ast.Module, inherited: ast.FunctionDef | ast.AsyncFunctionDef
+) -> None:
+    _portal_core_statements(tree.body, "_TLS_INPUT_MODE: Final = 0o400")
+    _portal_core_statements(
+        tree.body,
+        "_TLS_SEALS: Final = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | "
+        "fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK",
+    )
+    inherited_statements = [node for node in ast.walk(inherited) if isinstance(node, ast.stmt)]
+    _portal_core_statements(
+        inherited_statements,
+        "_require(condition=(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and info.st_gid == 0 "
+        "and stat.S_IMODE(info.st_mode) == _TLS_INPUT_MODE and info.st_nlink == 0 "
+        "and 0 < info.st_size <= _MAX_FILE_BYTES and flags & os.O_ACCMODE == os.O_RDONLY "
+        "and not flags & os.O_PATH "
+        "and fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GET_SEALS) == _TLS_SEALS))",
+    )
+    _portal_core_statements(
+        inherited_statements, "_require(condition=_identity(os.fstat(_TLS_INPUT_FD)) == identity)"
+    )
+    _portal_core_calls(inherited, "os.fchmod(staging, 0o400)")
+    _portal_core_calls(inherited, "fcntl.fcntl(staging, fcntl.F_ADD_SEALS, _TLS_SEALS)")
+    _portal_core_statements(inherited_statements, "material[:] = bytes(len(material))")
+    _portal_core_calls(inherited, "reversed(owned)")
+    _portal_core_calls(inherited, "os.fstat(_TLS_INPUT_FD)", 2)
+    _portal_core_calls(inherited, "fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GETFL)")
+    _portal_core_calls(inherited, "fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GET_SEALS)")
+    _portal_core_calls(
+        inherited, "os.memfd_create('portal-leaf-tls', os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)"
+    )
+    _portal_core_calls(inherited, "context.load_cert_chain(f'/proc/self/fd/{staging}')")
+    _portal_core_calls(inherited, "os.close(descriptor)")
+
+
 def _assert_portal_listener_context(source: str) -> None:
     tree = ast.parse(source)
     _portal_core_statements(tree.body, "_PORTAL_UID: Final = 1002")
+    _portal_core_statements(tree.body, "_TLS_INPUT_FD: Final = 7")
     context_calls = [
         node
         for node in ast.walk(tree)
@@ -6519,7 +6557,10 @@ def _assert_portal_listener_context(source: str) -> None:
         and isinstance(node.func, ast.Attribute)
         and ast.unparse(node.func) == "ssl.SSLContext"
     ]
-    assert len(context_calls) == 1
+    assert len(context_calls) == 2
+    assert all(
+        ast.unparse(node) == "ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)" for node in context_calls
+    )
     listener_calls = [
         node
         for node in ast.walk(tree)
@@ -6530,17 +6571,29 @@ def _assert_portal_listener_context(source: str) -> None:
     ]
     assert len(listener_calls) == 2
     tls = _portal_core_function(tree, "_tls_context")
-    _portal_core_calls(tls, "ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)")
-    _portal_core_statements(tls.body, "context.minimum_version = ssl.TLSVersion.TLSv1_2")
-    _portal_core_statements(tls.body, "context.options |= ssl.OP_NO_COMPRESSION")
+    inherited = _portal_core_function(tree, "_inherited_tls_context")
+    for factory in (tls, inherited):
+        _portal_core_calls(factory, "ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)")
+        _portal_core_statements(
+            [node for node in ast.walk(factory) if isinstance(node, ast.stmt)],
+            "context.minimum_version = ssl.TLSVersion.TLSv1_2",
+        )
+        _portal_core_statements(
+            [node for node in ast.walk(factory) if isinstance(node, ast.stmt)],
+            "context.options |= ssl.OP_NO_COMPRESSION",
+        )
     _portal_core_calls(tls, "_protected_file(directory / 'cert.pem', private=True)")
     _portal_core_calls(tls, "_protected_file(directory / 'key.pem', private=True)")
     scope = next(node for node in tls.body if isinstance(node, ast.With))
     _portal_core_calls(
         scope, "context.load_cert_chain(f'/proc/self/fd/{certificate}', f'/proc/self/fd/{key}')"
     )
+    _assert_inherited_portal_tls(tree, inherited)
     build = _portal_core_function(tree, "build_server")
-    _portal_core_statements(build.body, "context = _tls_context(settings.tls_directory)")
+    _portal_core_statements(
+        build.body,
+        "context = _tls_context(settings.tls_directory) if tls_context is None else tls_context",
+    )
     configs = _portal_core_calls(
         build,
         "uvicorn.Config(application, host=settings.host, port=settings.port, loop='asyncio', "
@@ -6562,13 +6615,16 @@ def _assert_portal_listener_context(source: str) -> None:
     main = _portal_core_function(tree, "main")
     role = _portal_core_calls(
         main,
-        "_require(condition=sys.platform == 'linux' and "
-        "os.getresuid() == (_PORTAL_UID,) * 3 and os.getresgid() == (_PORTAL_UID,) * 3)",
+        "_require(condition=sys.platform == 'linux' "
+        "and os.getresuid() == (_PORTAL_UID,) * 3 and os.getresgid() == (_PORTAL_UID,) * 3)",
     )[0]
     settings = _portal_core_calls(main, "read_settings(options.bootstrap)")[0]
+    context = _portal_core_calls(main, "_inherited_tls_context()")[0]
     app = _portal_core_calls(main, "create_app(settings.core_path, settings.request_policy())")[0]
-    run = _portal_core_calls(main, "build_server(settings, application).run()")[0]
-    assert role.lineno < settings.lineno < app.lineno < run.lineno
+    run = _portal_core_calls(
+        main, "build_server(settings, application, tls_context=context).run()"
+    )[0]
+    assert role.lineno < settings.lineno < context.lineno < app.lineno < run.lineno
     imports = [
         node
         for node in ast.walk(tree)
@@ -6680,6 +6736,47 @@ def test_listener_grant_refuses_same_raw_boundary_corruptions(fault: str) -> Non
     }
     before, after = replacements[fault]
     changed = source.replace(before, after, 1)
+    assert changed != source
+    assert [
+        (row.rule, row.detail)
+        for row in scan_scope_law(ast.parse(changed), "src/trader_dash/server.py")
+    ] == [
+        (row.rule, row.detail)
+        for row in scan_scope_law(ast.parse(source), "src/trader_dash/server.py")
+    ]
+    with pytest.raises((AssertionError, StopIteration)):
+        _assert_portal_listener_context(changed)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["input-owner", "input-seals", "input-recheck", "staging-seals", "staging-path", "cleanup"],
+)
+def test_listener_grant_refuses_inherited_tls_boundary_corruptions(fault: str) -> None:
+    source = (SRC_ROOT / "trader_dash/server.py").read_text(encoding="utf-8")
+    _assert_portal_listener_context(source)
+    replacements = {
+        "input-owner": ("and info.st_uid == 0", "and info.st_uid == 1002"),
+        "input-seals": ("fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GET_SEALS) == _TLS_SEALS", "True"),
+        "input-recheck": (
+            "_require(condition=_identity(os.fstat(_TLS_INPUT_FD)) == identity)",
+            "pass",
+        ),
+        "staging-seals": ("fcntl.fcntl(staging, fcntl.F_ADD_SEALS, _TLS_SEALS)", "pass"),
+        "staging-path": ('f"/proc/self/fd/{staging}"', '"/data/portal/tls/key.pem"'),
+        "cleanup": ("os.close(descriptor)", "pass"),
+    }
+    before, after = replacements[fault]
+    if fault == "cleanup":
+        inherited = _portal_core_function(ast.parse(source), "_inherited_tls_context")
+        assert inherited.end_lineno is not None
+        lines = source.splitlines(keepends=True)
+        original = "".join(lines[inherited.lineno - 1 : inherited.end_lineno])
+        assert original.count(before) == 1
+        lines[inherited.lineno - 1 : inherited.end_lineno] = [original.replace(before, after, 1)]
+        changed = "".join(lines)
+    else:
+        changed = source.replace(before, after, 1)
     assert changed != source
     assert [
         (row.rule, row.detail)

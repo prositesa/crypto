@@ -832,6 +832,21 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " 4.8 every state-changing request is a POST; SI8 sbweb (inbound only)",
         "The one inbound method sbweb accepts for his acts; sbweb sends nothing to any venue.",
     ),
+    Grant(
+        "src/trader_safebox/attestd/root_publish.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " 4.4 PA-1; Source17 original1010 default Portal CA",
+        "Publish the original vault-owned public CA; no private key export or new sender.",
+    ),
+    Grant(
+        "src/trader_safebox/vault/tls_ca.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " 4.4 tls.portal_leaf; Source17 original1010 default Portal CA",
+        "Vault-only CA/key/certificate operations with Bound/FileVault/PA1; "
+        "no Core credential or network permission.",
+    ),
 )
 """Exact owned rows: SI6A local transport and SI3 isolated vault."""
 
@@ -909,6 +924,8 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
     ("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST"),
+    ("src/trader_safebox/attestd/root_publish.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/vault/tls_ca.py", "SCOPE-CRED", "imports cryptography"),
 )
 """Restricted rows (path, rule, detail); SI3 adds four vault rows after SI0."""
 

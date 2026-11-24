@@ -8,7 +8,7 @@ text-opening APIs that take the locale encoding by default, and a ``# noqa`` can
 Rules:
     ENC-1  a text-mode open without ``encoding``, or with ``encoding=None``
     ENC-2  a text-mode open whose mode is not a literal and that names no ``encoding``
-    ENC-3  ``encoding`` is a literal other than UTF-8
+    ENC-3  ``encoding`` is a literal other than UTF-8 or explicit strict ASCII
     ENC-4  a subprocess in text mode without ``encoding`` (the child's output would be decoded
            with cp1256)
 """
@@ -26,6 +26,7 @@ from tests.architecture.rules.sources import (
 )
 
 ALLOWED_ENCODINGS = frozenset({"utf-8", "utf8", "utf-8-sig"})
+STRICT_ASCII_ENCODINGS = frozenset({"ascii", "us-ascii"})
 _TEXT_FLAG_KEYWORDS = ("text", "universal_newlines")
 SUBPROCESS_FUNCTIONS = frozenset(
     {
@@ -54,20 +55,23 @@ class OpenApi:
     encoding_position: int | None
     binary_default: bool = False
     text_needs_t: bool = False
+    errors_position: int | None = None
 
 
-_OPEN = OpenApi(mode_position=1, encoding_position=3)
-_COMPRESSED = OpenApi(mode_position=1, encoding_position=3, binary_default=True, text_needs_t=True)
+_OPEN = OpenApi(mode_position=1, encoding_position=3, errors_position=4)
+_COMPRESSED = OpenApi(
+    mode_position=1, encoding_position=3, binary_default=True, text_needs_t=True, errors_position=4
+)
 _TEMPORARY = OpenApi(mode_position=0, encoding_position=2, binary_default=True)
-_FILE_HANDLER = OpenApi(mode_position=None, encoding_position=2)
-_ROTATING_HANDLER = OpenApi(mode_position=None, encoding_position=4)
+_FILE_HANDLER = OpenApi(mode_position=None, encoding_position=2, errors_position=4)
+_ROTATING_HANDLER = OpenApi(mode_position=None, encoding_position=4, errors_position=6)
 
 OPEN_APIS: dict[str, OpenApi] = {
     "open": _OPEN,
     "io.open": _OPEN,
     "builtins.open": _OPEN,
     "os.fdopen": _OPEN,
-    "codecs.open": OpenApi(mode_position=1, encoding_position=2),
+    "codecs.open": OpenApi(mode_position=1, encoding_position=2, errors_position=3),
     "gzip.open": _COMPRESSED,
     "bz2.open": _COMPRESSED,
     "lzma.open": OpenApi(
@@ -78,7 +82,7 @@ OPEN_APIS: dict[str, OpenApi] = {
     "tempfile.SpooledTemporaryFile": OpenApi(
         mode_position=1, encoding_position=3, binary_default=True
     ),
-    "io.TextIOWrapper": OpenApi(mode_position=None, encoding_position=1),
+    "io.TextIOWrapper": OpenApi(mode_position=None, encoding_position=1, errors_position=2),
     "logging.FileHandler": _FILE_HANDLER,
     "logging.handlers.WatchedFileHandler": _FILE_HANDLER,
     "logging.handlers.RotatingFileHandler": _ROTATING_HANDLER,
@@ -89,9 +93,9 @@ OPEN_APIS: dict[str, OpenApi] = {
 # constructors (`Connection.open(settings)`), so it counts as a file open only if the receiver is
 # visibly a path (`Path(...)`, `base / "x"`) or the first argument is a literal file mode.
 METHOD_APIS: dict[str, OpenApi] = {
-    "open": OpenApi(mode_position=0, encoding_position=2),
-    "read_text": OpenApi(mode_position=None, encoding_position=0),
-    "write_text": OpenApi(mode_position=None, encoding_position=1),
+    "open": OpenApi(mode_position=0, encoding_position=2, errors_position=3),
+    "read_text": OpenApi(mode_position=None, encoding_position=0, errors_position=1),
+    "write_text": OpenApi(mode_position=None, encoding_position=1, errors_position=2),
 }
 # `.open` on these modules is not a file open with a text mode (descriptors, browsers, archives).
 NOT_FILE_OPEN_PREFIXES = ("os.", "webbrowser.", "tarfile.", "shelve.", "dbm.", "zipfile.")
@@ -138,6 +142,13 @@ def _check_open(call: ast.Call, api: OpenApi, name: str, label: str) -> list[Vio
             rule, why = "ENC-1", "text mode without an explicit encoding"
         return [Violation(label, call.lineno, rule, f"{name}(): {why}")]
     literal = _literal_string(encoding)
+    if literal is not None and literal.lower() in STRICT_ASCII_ENCODINGS:
+        errors = argument(call, api.errors_position, "errors")
+        if not has_star_expansion(call) and (
+            errors is None or _is_none(errors) or _literal_string(errors) == "strict"
+        ):
+            return []
+        return [Violation(label, call.lineno, "ENC-3", f"{name}(): ASCII requires strict errors")]
     if literal is not None and literal.lower() not in ALLOWED_ENCODINGS:
         return [Violation(label, call.lineno, "ENC-3", f"{name}(): encoding {literal!r}")]
     return []
@@ -208,7 +219,7 @@ def open_call_count(tree: ast.Module) -> int:
 
 
 def scan_encodings(tree: ast.Module, label: str) -> list[Violation]:
-    """Flag every text open or subprocess decode in ``tree`` that does not name UTF-8."""
+    """Flag text opens and subprocess decodes without UTF-8 or strict ASCII."""
     resolver = Resolver(tree)
     findings: list[Violation] = []
     for node in ast.walk(tree):

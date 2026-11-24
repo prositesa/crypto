@@ -18,6 +18,7 @@ import ast
 import importlib.metadata
 import re
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -144,6 +145,101 @@ def is_stdlib(module: str) -> bool:
     return top_level(module) in sys.stdlib_module_names
 
 
+def _module_typing_guard_names(tree: ast.Module) -> frozenset[str]:
+    """Resolve only a single module-level typing binding, not another scope's alias."""
+    bindings: list[tuple[str, ast.stmt, bool]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            bindings.extend(
+                (alias.asname or alias.name.split(".", 1)[0], node, alias.name == "typing")
+                for alias in node.names
+            )
+        elif isinstance(node, ast.ImportFrom):
+            if any(alias.name == "*" for alias in node.names):
+                return frozenset()
+            bindings.extend(
+                (
+                    alias.asname or alias.name,
+                    node,
+                    node.level == 0 and node.module == "typing" and alias.name == "TYPE_CHECKING",
+                )
+                for alias in node.names
+            )
+    counts = Counter(name for name, _node, _canonical in bindings)
+    return frozenset(
+        name
+        for name, node, canonical in bindings
+        if canonical and node in tree.body and counts[name] == 1
+    )
+
+
+def _type_checking_stub_lines(tree: ast.Module) -> set[int]:
+    """Only _typeshed imports under an unrebound typing.TYPE_CHECKING guard are static."""
+    if any(
+        isinstance(node, ast.Attribute)
+        and node.attr == "TYPE_CHECKING"
+        and isinstance(node.ctx, ast.Store | ast.Del)
+        for node in ast.walk(tree)
+    ):
+        return set()
+    resolver = Resolver(tree)
+    module_typing = _module_typing_guard_names(tree)
+    rebound = {
+        node.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)
+    }
+    rebound.update(node.arg for node in ast.walk(tree) if isinstance(node, ast.arg))
+    rebound.update(
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+    )
+    rebound.update(
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(
+            node,
+            ast.ExceptHandler
+            | ast.MatchAs
+            | ast.MatchStar
+            | ast.TypeVar
+            | ast.ParamSpec
+            | ast.TypeVarTuple,
+        )
+        and node.name is not None
+    )
+    rebound.update(
+        node.rest
+        for node in ast.walk(tree)
+        if isinstance(node, ast.MatchMapping) and node.rest is not None
+    )
+    result: set[int] = set()
+    for guard in ast.walk(tree):
+        if (
+            not isinstance(guard, ast.If)
+            or resolver.qualified(guard.test) != "typing.TYPE_CHECKING"
+        ):
+            continue
+        root = guard.test
+        while isinstance(root, ast.Attribute):
+            root = root.value
+        if not isinstance(root, ast.Name) or root.id in rebound or root.id not in module_typing:
+            continue
+        for statement in guard.body:
+            for node in ast.walk(statement):
+                if (
+                    isinstance(node, ast.ImportFrom)
+                    and node.level == 0
+                    and node.module == "_typeshed"
+                ) or (
+                    isinstance(node, ast.Import)
+                    and all(alias.name == "_typeshed" for alias in node.names)
+                ):
+                    result.add(node.lineno)
+    return result
+
+
 def scan_process_boundary(
     tree: ast.Module,
     label: str,
@@ -153,6 +249,7 @@ def scan_process_boundary(
 ) -> list[Violation]:
     """Check one module of ``package`` against its process boundary and dependency closure."""
     imports, unanalysable = collect_imports(tree)
+    static_stubs = _type_checking_stub_lines(tree)
     findings = [
         Violation(label, line, "IMP-4", "import name is not a literal") for line in unanalysable
     ]
@@ -162,6 +259,8 @@ def scan_process_boundary(
             continue
         if top in PROJECT_PACKAGES:
             findings.extend(_project_edge(package, top, ref, label))
+            continue
+        if top == "_typeshed" and ref.line in static_stubs:
             continue
         providers = distributions.get(top)
         if not providers:

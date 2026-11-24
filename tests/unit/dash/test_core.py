@@ -415,3 +415,20 @@ def test_client_original_primary_survives_actual_cleanup_secondary_and_latches_h
 def test_core_pins_its_subject_constants() -> None:
     assert ProviderId.CODEX_CLI.value == "codex_cli"
     assert frozenset({0, 1002, 1003}) == server.CORE_PEER_UIDS
+
+
+def _native_observation(
+    runtime: BrainRuntime, journal: BrainJournal, files: SettingsFile
+) -> tuple[object, ...]:
+    return (
+        id(runtime),
+        id(runtime.journal),
+        id(runtime.clock),
+        id(files),
+        journal.tip,
+        files.generation,
+        files.current_digest,
+        files.record_hash,
+        tuple(runtime._outbox),
+        runtime.budget.view(P),
+    )

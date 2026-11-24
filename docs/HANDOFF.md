@@ -29,6 +29,8 @@
 
 - **P6-PORTAL-SIMPLIFY source preparation20261124:** integrated assets/wire and app/core/security actual direct consumers, no callable/Code/capsule compatibility checker; actual native resource, CSRF/current-account, frame/correlation/deadline/cleanup guards retained. Ruff/format16+strictMypy5 GREEN; exact retired/mixed original-node inventories and source hashes .cache/integration/p6-portal-simplify-20261124/consumer-source-preparation.json. Prior005c baseline473PASS is bounded DIAG only. NEXT frozen changed-source whole portal+architecture x86 DIAG, measured fixes/mutant, integrated review then tool-selected qualification; no native/phase/deploy credit. Source helpers now RELEASED after delivery, Root01a20b61/p6_status_simplify owns integrated carrier. All11 P6 exits OPEN.
 
+- **P6-PORTAL DIAG5932 TERMINAL:**61failed/653passed,356.6s;22 missing genuine shared observation helper+38 exit-signature AST helper+1 obsolete lookup mutation. All three test-only causes repaired; actual source remains5932002731. Original RED byte archiveb495191b and owned frozen cleanup verified, terminal audit canonical p6-portal-simplify-20261124/DIAG-P6-PORTAL-SIMPL5932-B-terminal.json. NEXT changed-input tests/unit/dash/test_core_market.py+tripwires x86 DIAG;653 unchanged passes reused, no phase/gate credit. Repeated missing-export class sent Root for shared static guard, active shared tools untouched.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

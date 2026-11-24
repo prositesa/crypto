@@ -4283,8 +4283,7 @@ def _assert_portal_core_peer(tree: ast.Module) -> None:
 def _portal_core_single_local_binding(
     tree: ast.Module, owner: ast.AsyncFunctionDef, name: str, source: str
 ) -> None:
-    "Seal the actual consumed local, including al"
-    "l Store/Del binding shapes."
+    "Seal the actual consumed local, including all Store/Del binding shapes."
     assignment = _portal_core_statements(
         [node for node in ast.walk(owner) if isinstance(node, ast.stmt)], source
     )[0]
@@ -4492,8 +4491,7 @@ def _assert_portal_core_cleanup(
 
 
 def _assert_portal_core_network_context(source: str) -> None:
-    "A finite native read boundary, independent o"
-    "f whole-file bytes or formatting."
+    "A finite native read boundary, independent of whole-file bytes or formatting."
     tree = ast.parse(source)
     _assert_portal_core_bindings(tree)
     _assert_portal_core_roles(tree)
@@ -5103,8 +5101,7 @@ def _assert_portal_disable_exchange(tree: ast.Module, client: ast.ClassDef) -> N
 
 
 def _assert_portal_disable_channel_uses(disable: ast.AsyncFunctionDef) -> None:
-    "Only the owned channel may consume the close"
-    "d frame; no foreign handoff."
+    "Only the owned channel may consume the closed frame; no foreign handoff."
     parents = {
         child: parent for parent in ast.walk(disable) for child in ast.iter_child_nodes(parent)
     }
@@ -5286,8 +5283,7 @@ def test_portal_disable_method_grants_require_owned_identity(fault: str) -> None
 
 
 def test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows() -> None:
-    "The raw SCOPE-STREAM tripwires admit only th"
-    "e two original disable row objects."
+    "The raw SCOPE-STREAM tripwires admit only the two original disable row objects."
     assert PINNED_PORTAL_DISABLE_STREAM == (
         ("src/trader_dash/app.py", "SCOPE-STREAM", "identifier POST"),
         ("src/trader_dash/core.py", "SCOPE-STREAM", "identifier POST"),
@@ -5316,7 +5312,7 @@ def test_portal_disable_same_raw_method_rows_refuse_changed_consumption(fault: s
         "device": ("device_id=device.token_digest", 'device_id="caller"'),
         "verb": ("verb=AdminVerb.PROVIDER_DISABLE", "verb=AdminVerb.PROVIDER_ENABLE"),
         "changes": ("changes=(),", "changes=(foreign_change,),"),
-        "lookup": ('security._call("lookup", token)', 'security._call("records", token)'),
+        "lookup": ("security._custody.lookup(token)", "security._custody.records()"),
         "scope": (
             "security.paired_write(facts, cookie, WriteMethod.POST)",
             "security.paired_read(facts, cookie, WriteMethod.POST)",
@@ -5544,8 +5540,7 @@ def test_portal_health_third_owned_channel_refuses_same_raw_mutants(fault: str) 
 
 
 def _portal_static_decorated_function(owner: ast.ClassDef, name: str) -> ast.FunctionDef:
-    "Only the two original decorated static-porta"
-    "l contexts; plain selectors stay strict."
+    "Only the two original decorated static-portal contexts; plain selectors stay strict."
     decorators = {("_Input", "of"): "classmethod", ("PortalSecurity", "static"): "contextmanager"}
     context = owner.name, name
     assert context in decorators
@@ -5565,8 +5560,7 @@ def _portal_static_decorated_function(owner: ast.ClassDef, name: str) -> ast.Fun
 
 
 def _portal_static_source_grants(relative: str) -> tuple[Grant, ...]:
-    "Select existing identity-owned subject rows;"
-    " this defines no new permission."
+    "Select existing identity-owned subject rows; this defines no new permission."
     assert relative in {"src/trader_dash/app.py", "src/trader_dash/security.py"}
     original = (
         PORTAL_APP_GRANTS + PORTAL_DISABLE_GRANTS
@@ -5848,8 +5842,7 @@ def _portal_market_method(tree: ast.Module, name: str) -> ast.AsyncFunctionDef:
 
 
 def _portal_market_sequence(body: list[ast.stmt], sources: tuple[str, ...]) -> None:
-    "The selected security steps stay adjacent in"
-    " their actual owner block."
+    "The selected security steps stay adjacent in their actual owner block."
     expected = [ast.dump(ast.parse(source).body[0]) for source in sources]
     actual = [ast.dump(node) for node in body]
     positions = [
@@ -6060,7 +6053,7 @@ def _assert_portal_market_stream(tree: ast.Module) -> None:
             "\n        self._parent._market_channel = None"
         ),
     )
-    exit_method = _portal_market_method(tree, "__aexit__")
+    exit_method = _portal_core_function(_portal_core_class(tree, "_MarketChannel"), "__aexit__")
     _portal_core_calls(exit_method, "self.close()")
     exchange = _portal_core_function(tree, "_close_exchange")
     _portal_core_calls(exchange, "writer.close()")

@@ -12,15 +12,12 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
 from tests.support import owned_subprocess as owned
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 TIMEOUT_SUBJECT_S = 1.0
@@ -58,7 +55,7 @@ def test_ordinary_exit_captures_utf8_cwd_environment_private_regular_files_and_o
     tmp_path: Path,
 ) -> None:
     program = """import json,os,stat,sys
-row={'pid':os.getpid(),'sid':os.getsid(0),'pgid':os.getpgid(0),'cwd':os.getcwd(),
+row={'pid':os.getpid(),'sid':os.getsid(0),'pgid':os.getpgid(0),'cwd':os.getcwd(),'arg':sys.argv[1],
 'env':os.environ['OWNED_SUBPROCESS_VALUE'],
 'modes':[stat.S_IMODE(os.fstat(fd).st_mode) for fd in (1,2)],
 'regular':[stat.S_ISREG(os.fstat(fd).st_mode) for fd in (1,2)]}
@@ -66,16 +63,19 @@ print(json.dumps(row,ensure_ascii=False),flush=True)
 print('خطأ محفوظ',file=sys.stderr,flush=True)
 raise SystemExit(7)
 """
-    command = [sys.executable, "-I", "-X", "utf8", "-c", program]
+    command = [sys.executable, "-I", "-X", "utf8", "-c", program, "وسيط"]
+    directory = tmp_path / "مسار"
+    Path(os.fsdecode(str(directory).encode("utf-8"))).mkdir()
     result = owned.run_owned(
-        command, cwd=tmp_path, env={**os.environ, "OWNED_SUBPROCESS_VALUE": "قيمة"}
+        command, cwd=directory, env={**os.environ, "OWNED_SUBPROCESS_VALUE": "قيمة"}
     )
     assert result.args == command
     assert result.returncode == 7
     assert result.stderr == "خطأ محفوظ\n"
     row = json.loads(result.stdout)
     assert row["pid"] == row["sid"] == row["pgid"]
-    assert row["cwd"] == str(tmp_path)
+    assert row["cwd"] == str(directory)
+    assert row["arg"] == "وسيط"
     assert row["env"] == "قيمة"
     assert row["modes"] == [0o600, 0o600]
     assert row["regular"] == [True, True]

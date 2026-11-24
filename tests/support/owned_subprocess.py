@@ -177,14 +177,23 @@ def run_owned(
         raise ValueError("a nonempty command and finite positive test timeout are required")
     original = list(command)
     argv = original if as_session_leader else [sys.executable, "-I", "-c", NONLEADER, *original]
+    # POSIX exec accepts bytes. Encode explicitly rather than using the parent's
+    # ASCII fsencode under leg A; this preserves its locale/flags and originalargv.
+    encoded_argv = [argument.encode("utf-8") for argument in argv]
+    encoded_env = (
+        None
+        if env is None
+        else {key.encode("utf-8"): value.encode("utf-8") for key, value in env.items()}
+    )
+    encoded_cwd = None if cwd is None else str(cwd).encode("utf-8")
     with tempfile.TemporaryFile(mode="w+b") as output, tempfile.TemporaryFile(mode="w+b") as errors:
         process = subprocess.Popen(
-            argv,
+            encoded_argv,
             stdin=subprocess.DEVNULL,
             stdout=output,
             stderr=errors,
-            cwd=cwd,
-            env=env,
+            cwd=encoded_cwd,
+            env=encoded_env,
             start_new_session=True,
         )
         try:

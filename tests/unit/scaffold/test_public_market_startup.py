@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import array
 import contextlib
+import errno
 import fcntl
 import json
 import os
@@ -12,8 +14,9 @@ import socket
 import stat
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from threading import Condition, Thread
+from threading import Condition, Event, Thread
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -29,6 +32,27 @@ WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 MODES = frozenset({"live", "ratios", "history", "archive", "reconcile", "deribit"})
 PRIVATE_FILE = 0o600
 PRIVATE_DIR = 0o700
+FD_COUNT = 2
+LOG_TAIL = 6000
+
+INTERPRETER = """import array,json,os,select,socket,sys
+sid=os.getsid(0);group=os.getpgid(0)
+if sid==group and sid>1 and os.getpid()!=sid and os.getppid()==sid:
+    fds=array.array('i',[os.pidfd_open(sid),os.pidfd_open(os.getpid())])
+    with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as channel:
+        channel.settimeout(float(os.environ['FAKE_PUBLIC_WAIT_S']))
+        channel.bind('\\0fixture-python-'+str(os.getpid()))
+        channel.connect(os.environ['FAKE_PUBLIC_ENDPOINT'])
+        channel.sendmsg([json.dumps({'control':'own','supervisor':sid}).encode('utf-8')],
+            [(socket.SOL_SOCKET,socket.SCM_RIGHTS,fds)])
+        admitted=channel.recv(16)==b'owned'
+    for fd in fds:os.close(fd)
+    if not admitted:raise SystemExit('fixture ownership refused')
+elif '-c' not in sys.argv:
+    raise SystemExit('fixture worker has no live supervisor')
+argv=[os.environ['FAKE_REAL_PYTHON'],*sys.argv[1:]]
+os.execv(argv[0].encode('utf-8'),[arg.encode('utf-8') for arg in argv])
+"""
 
 PEER = """from __future__ import annotations
 import argparse, fcntl, json, os, signal, socket, sys, threading
@@ -111,19 +135,55 @@ class Workers:
         self.condition = Condition()
         self.events: list[dict[str, Any]] = []
         self.error: BaseException | None = None
-        self.reading = Thread(target=self.read_events)
-        self.reading.start()
         self.handles: dict[int, int] = {}
+        self.delegates: list[int] = []
+        self.stopping = False
         self.processes: list[subprocess.Popen[str]] = []
+        self.python = root / "python-peer"
+        self.python.write_text(f"#!{sys.executable}\n" + INTERPRETER, encoding="utf-8")
+        self.python.chmod(0o700)
         self.env = {
             **os.environ,
             "PUBLIC_MARKET_RECORDER_DIR": str(self.recorder),
             "PUBLIC_MARKET_DATA_DIR": str(self.data),
             "PUBLIC_MARKET_RUN_DIR": str(self.run),
-            "PUBLIC_MARKET_PYTHON": sys.executable,
+            "PUBLIC_MARKET_PYTHON": str(self.python),
+            "FAKE_REAL_PYTHON": sys.executable,
+            "FAKE_PUBLIC_WAIT_S": str(WAIT_S),
             "FAKE_PUBLIC_ENDPOINT": str(self.endpoint),
             "FAKE_PUBLIC_COUNTERS": str(self.counters),
         }
+        self.reading = Thread(target=self.read_events)
+        self.reading.start()
+
+    def descriptors(self) -> list[int]:
+        with self.condition:
+            return [*self.handles.values(), *self.delegates]
+
+    def retain(self, row: dict[str, Any], received: list[int], address: str | bytes) -> None:
+        if len(received) != FD_COUNT:
+            raise ValueError("two native ownership descriptors required")
+        parent, worker = received
+        with self.condition:
+            pid = row["supervisor"]
+            if pid in self.handles:
+                os.close(parent)
+            else:
+                self.handles[pid] = parent
+            retained_parent = self.handles[pid]
+            self.delegates.append(worker)
+            received.clear()  # Actual ownership moved to the fixture before ACK.
+            stopping = self.stopping or bool(select.select([retained_parent], [], [], 0)[0])
+            self.condition.notify_all()
+        try:
+            self.socket.sendto(b"stop" if stopping else b"owned", address)
+        except OSError as error:
+            if error.errno != errno.ECONNREFUSED or not select.select([worker], [], [], 0)[0]:
+                raise
+        if stopping:
+            for descriptor in (retained_parent, worker):
+                with contextlib.suppress(ProcessLookupError):
+                    signal.pidfd_send_signal(descriptor, signal.SIGTERM)
 
     def install(self, *, collector: bool = True) -> None:
         if collector:
@@ -135,12 +195,32 @@ class Workers:
     def read_events(self) -> None:
         try:
             while True:
-                raw = self.socket.recv(65536)
-                if raw == b"stop-test-reader":
-                    return
-                with self.condition:
-                    self.events.append(json.loads(raw))
-                    self.condition.notify_all()
+                received: list[int] = []
+                try:
+                    raw, ancillary, flags, address = self.socket.recvmsg(
+                        65536,
+                        socket.CMSG_SPACE(FD_COUNT * array.array("i").itemsize),
+                        socket.MSG_CMSG_CLOEXEC,
+                    )
+                    for level, kind, data in ancillary:
+                        if (level, kind) == (socket.SOL_SOCKET, socket.SCM_RIGHTS):
+                            descriptors = array.array("i")
+                            descriptors.frombytes(data)
+                            received.extend(descriptors)
+                    if flags & socket.MSG_CTRUNC:
+                        raise ValueError("ownership descriptor message truncated")
+                    if raw == b"stop-test-reader":
+                        return
+                    row = json.loads(raw)
+                    if row.get("control") == "own":
+                        self.retain(row, received, address)
+                    else:
+                        with self.condition:
+                            self.events.append(row)
+                            self.condition.notify_all()
+                finally:
+                    for descriptor in received:
+                        os.close(descriptor)
         except BaseException as exc:  # noqa: BLE001 -- Propagate reader failures to the functional wait.
             with self.condition:
                 self.error = exc
@@ -154,7 +234,7 @@ class Workers:
             diagnostics: dict[str, Any] = {"events": list(self.events)}
             if not observed:
                 diagnostics["logs"] = {
-                    str(path): path.read_text(encoding="utf-8", errors="replace")[-6000:]
+                    str(path): path.read_text(encoding="utf-8", errors="replace")[-LOG_TAIL:]
                     for path in self.run.glob("*.log")
                     if not path.is_symlink()
                 }
@@ -169,24 +249,31 @@ class Workers:
         return [row for row in rows if row["event"] == "ready"]
 
     def own(self, pid: int) -> None:
-        if pid in self.handles:
-            return
-        try:
-            descriptor = os.pidfd_open(pid)
-        except ProcessLookupError:
-            return  # A duplicate candidate may already have observed the held flock and exited.
-        self.handles[pid] = descriptor
+        with self.condition:
+            if pid in self.handles:
+                return
+            try:
+                descriptor = os.pidfd_open(pid)
+            except ProcessLookupError:
+                return
+            self.handles[pid] = descriptor
 
     def start(self) -> subprocess.CompletedProcess[str]:
-        result = run_owned(
-            ["/bin/sh", str(SCRIPT), "start"],
-            env=self.env,
-            timeout_s=WAIT_S,
-            wait_for_handoff=True,
-        )
-        for line in result.stdout.splitlines():
-            if " pid=" in line:
-                self.own(int(line.rsplit(" pid=", 1)[1]))
+        try:
+            result = run_owned(
+                ["/bin/sh", str(SCRIPT), "start"],
+                env=self.env,
+                timeout_s=WAIT_S,
+                wait_for_handoff=True,
+            )
+        except BaseException as original:
+            try:
+                self.stop()
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve both cancellation/request and actual cleanup failure.
+                raise BaseExceptionGroup(
+                    "request and delegated cleanup failed", [original, cleanup]
+                ) from None
+            raise
         assert result.returncode == 0, result.stderr
         return result
 
@@ -198,6 +285,7 @@ class Workers:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            encoding="utf-8",
             start_new_session=True,
         )
         self.processes.append(process)
@@ -207,16 +295,19 @@ class Workers:
     def stop(self) -> None:
         # PID descriptors bind actual processes, including detached launcher candidates.
         # Never infer ownership from pgrep or signal a PID record after it is reused.
-        for descriptor in self.handles.values():
+        with self.condition:
+            self.stopping = True
+        for descriptor in self.descriptors():
             with contextlib.suppress(ProcessLookupError):
                 signal.pidfd_send_signal(descriptor, signal.SIGTERM)
         overdue = []
-        for pid, descriptor in self.handles.items():
+        for descriptor in self.descriptors():
             readable, _, _ = select.select([descriptor], [], [], WAIT_S)
             if not readable:
                 with contextlib.suppress(ProcessLookupError):
-                    os.killpg(pid, signal.SIGKILL)
-                overdue.append(pid)
+                    signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+                assert select.select([descriptor], [], [], WAIT_S)[0]
+                overdue.append(descriptor)
         for process in self.processes:
             process.communicate(timeout=WAIT_S)
         assert not overdue, f"owned startup supervisors exceeded functional stop wait: {overdue}"
@@ -225,13 +316,20 @@ class Workers:
         try:
             self.stop()
         finally:
-            for descriptor in self.handles.values():
-                os.close(descriptor)
-            with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sender:
-                sender.sendto(b"stop-test-reader", str(self.endpoint))
-            self.reading.join(WAIT_S)
-            assert not self.reading.is_alive()
-            self.socket.close()
+            try:
+                if self.reading.is_alive():
+                    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sender:
+                        sender.settimeout(WAIT_S)
+                        sender.sendto(b"stop-test-reader", str(self.endpoint))
+                    self.reading.join(WAIT_S)
+                    assert not self.reading.is_alive()
+            finally:
+                self.socket.close()
+                try:
+                    self.stop()  # Include late enrollment accepted before reader exit.
+                finally:
+                    for descriptor in self.descriptors():
+                        os.close(descriptor)
 
 
 @pytest.fixture
@@ -298,11 +396,11 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
     # The duplicate candidates' own process descriptors become readable only after
     # the real flock refusal/exit; no timer is used as a proxy for idempotence.
     active = {row["parent"] for row in ready}
-    for pid, descriptor in workers.handles.items():
+    for pid, descriptor in list(workers.handles.items()):
         if pid not in active:
             assert select.select([descriptor], [], [], WAIT_S)[0]
     assert not any(row["event"] == "duplicate" for row in workers.events)
-    assert all((workers.counters / mode).read_text(encoding="ascii") == "1" for mode in MODES)
+    assert all((workers.counters / mode).read_text(encoding="utf-8") == "1" for mode in MODES)
     assert workers.inventory.read_bytes() == original
     assert stat.S_IMODE(workers.run.stat().st_mode) == PRIVATE_DIR
     assert stat.S_IMODE((workers.run / "startup.log").stat().st_mode) == PRIVATE_FILE
@@ -405,6 +503,91 @@ def test_linux_shell_syntax_is_valid() -> None:
         timeout_s=WAIT_S,
     )
     assert checked.returncode == 0, checked.stderr
+
+
+@pytest.mark.parametrize("interruption", ["refusal", "cancel"])
+def test_partial_handoff_exception_retires_delegated_services_and_preserves_foreign_session(
+    workers: Workers,
+    monkeypatch: pytest.MonkeyPatch,
+    interruption: str,
+) -> None:
+    workers.install()
+    marker = workers.root / "partial-request.json"
+    code = """import json,os,signal,sys
+from pathlib import Path
+held=os.fork()
+if held==0:
+    signal.pause();os._exit(0)
+Path(sys.argv[2]).write_text(json.dumps({'held':held,'owner':os.getpid()}),encoding='utf-8')
+delegated=os.fork()
+if delegated==0:
+    os.setsid()
+    os.execv(b'/bin/sh',[b'/bin/sh',sys.argv[1].encode('utf-8'),b'run',b'live'])
+print('public-market startup requested: live pid='+str(delegated),flush=True)
+"""
+    actual_run = run_owned
+    actual_getsid = os.getsid
+    interrupt = Event()
+    state: dict[str, int] = {}
+
+    def request(
+        _command: object, *, env: dict[str, str], timeout_s: float, wait_for_handoff: bool
+    ) -> subprocess.CompletedProcess[str]:
+        return actual_run(
+            [sys.executable, "-I", "-X", "utf8", "-c", code, str(SCRIPT), str(marker)],
+            env=env,
+            timeout_s=timeout_s,
+            wait_for_handoff=wait_for_handoff,
+        )
+
+    def getsid(pid: int) -> int:
+        if interrupt.is_set() and pid == state["held"]:
+            if interruption == "cancel":
+                raise KeyboardInterrupt("partial handoff canceled")
+            raise PermissionError("partial handoff inspection refused")
+        return actual_getsid(pid)
+
+    monkeypatch.setattr(sys.modules[__name__], "run_owned", request)
+    monkeypatch.setattr(os, "getsid", getsid)
+    foreign = subprocess.Popen(
+        [sys.executable, "-I", "-c", "import signal;signal.pause()"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    foreign_fd = os.pidfd_open(foreign.pid)
+    try:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(workers.start)
+            ready = workers.ready(frozenset({"live"}))
+            state.update(json.loads(marker.read_text(encoding="utf-8")))
+            assert actual_getsid(state["held"]) == state["owner"]
+            supervisor = ready[0]["parent"]
+            assert supervisor in workers.handles  # Native FD arrived before real worker exec.
+            delegated = workers.descriptors()
+            assert not select.select([workers.handles[supervisor]], [], [], 0)[0]
+            interrupt.set()
+            expected = KeyboardInterrupt if interruption == "cancel" else PermissionError
+            with pytest.raises(expected, match="partial handoff"):
+                future.result(timeout=WAIT_S)
+            assert all(select.select([descriptor], [], [], 0)[0] for descriptor in delegated)
+            try:
+                held_fd = os.pidfd_open(state["held"])
+            except ProcessLookupError:
+                pass
+            else:
+                try:
+                    assert select.select([held_fd], [], [], 0)[0]
+                finally:
+                    os.close(held_fd)
+            assert foreign.poll() is None
+            assert not select.select([foreign_fd], [], [], 0)[0]
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            signal.pidfd_send_signal(foreign_fd, signal.SIGKILL)
+        foreign.wait(timeout=WAIT_S)
+        os.close(foreign_fd)
 
 
 def test_foreign_log_symlink_is_refused_without_modifying_its_target(workers: Workers) -> None:

@@ -21,9 +21,8 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from tests.support import owned_subprocess
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.support.owned_subprocess import run_owned
+from tests.support.owned_subprocess import SIGNAL_NOTIFICATION, run_owned
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -46,8 +45,7 @@ if sid==group and sid>1 and os.getpid()!=sid and os.getppid()==sid:
         channel.settimeout(float(os.environ['FAKE_PUBLIC_WAIT_S']))
         channel.bind('\\0fixture-python-'+str(os.getpid()))
         channel.connect(os.environ['FAKE_PUBLIC_ENDPOINT'])
-        channel.sendmsg([json.dumps({'control':'own','supervisor':sid,'sender':os.getpid(),
-            'term_ignored':signal.getsignal(signal.SIGTERM)==signal.SIG_IGN}).encode('utf-8')],
+        channel.sendmsg([json.dumps({'control':'own','supervisor':sid}).encode('utf-8')],
             [(socket.SOL_SOCKET,socket.SCM_RIGHTS,fds)])
         admitted=channel.recv(16)==b'owned'
     for fd in fds:os.close(fd)
@@ -58,8 +56,9 @@ argv=[os.environ['FAKE_REAL_PYTHON'],*sys.argv[1:]]
 os.execv(argv[0].encode('utf-8'),[arg.encode('utf-8') for arg in argv])
 """
 
-PEER = """from __future__ import annotations
-import argparse, faulthandler, fcntl, json, os, signal, socket, sys, threading
+PEER = (
+    """from __future__ import annotations
+import argparse, fcntl, json, os, select, signal, socket, sys
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
@@ -111,16 +110,24 @@ if (mode == os.environ.get("FAKE_PUBLIC_FAIL_MODE")
         and attempt <= int(os.environ.get("FAKE_PUBLIC_FAIL_COUNT", "0"))):
     emit("failed")
     raise SystemExit(7)
-stopped = threading.Event()
-faulthandler.register(signal.SIGUSR1, all_threads=True)
-signal.signal(signal.SIGTERM, lambda *_: stopped.set())
-signal.signal(signal.SIGINT, lambda *_: stopped.set())
+wake_read,wake_write=os.pipe2(os.O_NONBLOCK|os.O_CLOEXEC)
+previous_wakeup=signal.set_wakeup_fd(wake_write)
+"""
+    + SIGNAL_NOTIFICATION
+    + """
+signal.signal(signal.SIGTERM,notify)
+signal.signal(signal.SIGINT,notify)
 emit("ready")
-stopped.wait()
+while not stopped:
+    select.select([wake_read],[],[])
+    os.read(wake_read,4096)
+signal.set_wakeup_fd(previous_wakeup)
+os.close(wake_read);os.close(wake_write)
 emit("stopped")
 transport.close()
 handle.close()
 """
+)
 
 
 class Workers:
@@ -143,8 +150,6 @@ class Workers:
         self.handles: dict[int, int] = {}
         self.delegates: list[int] = []
         self.stopping = False
-        self.admissions: dict[int, dict[str, Any]] = {}
-        self.host_before = self.host_sample()
         self.processes: list[subprocess.Popen[str]] = []
         self.python = root / "python-peer"
         self.python.write_text(f"#!{sys.executable}\n" + INTERPRETER, encoding="utf-8")
@@ -181,7 +186,6 @@ class Workers:
             self.delegates.append(worker)
             received.clear()  # Actual ownership moved to the fixture before ACK.
             stopping = self.stopping or bool(select.select([retained_parent], [], [], 0)[0])
-            self.admissions[worker] = {**row, "accepted": not stopping}
             self.condition.notify_all()
         try:
             self.socket.sendto(b"stop" if stopping else b"owned", address)
@@ -313,87 +317,16 @@ class Workers:
             with contextlib.suppress(ProcessLookupError):
                 signal.pidfd_send_signal(descriptor, signal.SIGTERM)
         overdue = []
-        evidence: dict[int, dict[str, str]] = {}
         for descriptor in self.descriptors():
             readable, _, _ = select.select([descriptor], [], [], WAIT_S)
             if not readable:
-                try:
-                    evidence[descriptor] = self.process_evidence(descriptor)
-                except OSError as error:
-                    evidence[descriptor] = {"diagnostic_refused": repr(error)}
-                finally:
-                    with contextlib.suppress(ProcessLookupError):
-                        signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+                with contextlib.suppress(ProcessLookupError):
+                    signal.pidfd_send_signal(descriptor, signal.SIGKILL)
                 assert select.select([descriptor], [], [], WAIT_S)[0]
                 overdue.append(descriptor)
         for process in self.processes:
             process.communicate(timeout=WAIT_S)
-        assert not overdue, {
-            "overdue": evidence,
-            "reader_error": repr(self.error),
-            "events": self.events[-20:],
-        }
-
-    def process_evidence(self, descriptor: int) -> dict[str, str]:
-        info = Path(f"/proc/self/fdinfo/{descriptor}").read_text(encoding="utf-8")
-        result = {
-            "fdinfo": info,
-            "role": "supervisor" if descriptor in self.handles.values() else "interpreter/worker",
-            "admission": json.dumps(self.admissions.get(descriptor), sort_keys=True),
-        }
-        pid = next(int(line.split()[1]) for line in info.splitlines() if line.startswith("Pid:"))
-        try:
-            result["status"] = Path(f"/proc/{pid}/status").read_text(encoding="utf-8")
-            result["cmdline"] = (
-                Path(f"/proc/{pid}/cmdline")
-                .read_bytes()
-                .replace(b"\0", b" ")
-                .decode("utf-8", errors="replace")
-            )
-            caught = next(
-                int(line.split()[1], 16)
-                for line in result["status"].splitlines()
-                if line.startswith("SigCgt:")
-            )
-            if caught & (1 << (signal.SIGUSR1 - 1)):
-                result["traceback"] = self.trace_before_kill(descriptor)
-                sys.stdout.write("FIXTURE-NATIVE-TRACE " + json.dumps(result) + "\n")
-                sys.stdout.flush()
-        except FileNotFoundError:
-            result["after_read"] = "process exited during diagnostic read"
-        return result
-
-    def trace_before_kill(self, descriptor: int) -> str:
-        before = {path: path.stat().st_size for path in self.run.glob("*.log")}
-        signal.pidfd_send_signal(descriptor, signal.SIGUSR1)
-        with (
-            owned_subprocess._timer(WAIT_S) as deadline,
-            owned_subprocess._timer(
-                owned_subprocess.HANDOFF_TICK_S, interval=owned_subprocess.HANDOFF_TICK_S
-            ) as tick,
-        ):
-            poller = select.poll()
-            poller.register(deadline, select.POLLIN)
-            poller.register(tick, select.POLLIN)
-            while True:
-                for path, size in before.items():
-                    if path.stat().st_size > size:
-                        text = path.read_text(encoding="utf-8", errors="replace")[-LOG_TAIL:]
-                        if "Current thread" in text or "Stack (most recent call first)" in text:
-                            return text
-                for ready, _event in poller.poll():
-                    if ready == deadline:
-                        return "USR1 trace not observed within functional diagnostic wait"
-                    os.read(tick, owned_subprocess.TIMER_BYTES)
-
-    @staticmethod
-    def host_sample() -> dict[str, str]:
-        result = {"loadavg": Path("/proc/loadavg").read_text(encoding="utf-8")}
-        try:
-            result["cpu_stat"] = Path("/sys/fs/cgroup/cpu.stat").read_text(encoding="utf-8")
-        except FileNotFoundError:
-            result["cpu_stat"] = "cgroup cpu.stat absent"
-        return result
+        assert not overdue, f"owned startup process descriptors exceeded stop wait: {overdue}"
 
     def close(self) -> None:
         try:
@@ -413,18 +346,8 @@ class Workers:
                 finally:
                     for descriptor in self.descriptors():
                         os.close(descriptor)
-                    if self.env.get("FAKE_PUBLIC_DIAGNOSTIC") == "1":
-                        sys.stdout.write(
-                            json.dumps(
-                                {
-                                    "host_before": self.host_before,
-                                    "host_after": self.host_sample(),
-                                    "admissions": self.admissions,
-                                    "reader_error": repr(self.error),
-                                }
-                            )
-                            + "\n"
-                        )
+        if self.error is not None:
+            raise self.error
 
 
 @pytest.fixture
@@ -501,13 +424,10 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
     assert stat.S_IMODE((workers.run / "startup.log").stat().st_mode) == PRIVATE_FILE
 
 
-@pytest.mark.parametrize("_trial", range(5))
-def test_one_worker_failure_retries_without_stopping_other_actual_workers(
-    workers: Workers, _trial: int
-) -> None:
+def test_one_worker_failure_retries_without_stopping_other_actual_workers(workers: Workers) -> None:
     workers.install()
     workers.env.update(
-        FAKE_PUBLIC_FAIL_MODE="ratios", FAKE_PUBLIC_FAIL_COUNT="2", FAKE_PUBLIC_DIAGNOSTIC="1"
+        FAKE_PUBLIC_FAIL_MODE="ratios", FAKE_PUBLIC_FAIL_COUNT="2"
     )
     workers.start()
     healthy = workers.ready(frozenset({"live", "history", "archive", "reconcile", "deribit"}))

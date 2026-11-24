@@ -38,21 +38,27 @@ signal.pause()
 """
 
 
-def test_real_two_term_reentrancy_inside_event_condition_captures_native_stack() -> None:
-    code = """import faulthandler,os,signal,sys,threading
-critical=threading.Event();notify=critical.set;count=0
-def controlled(_signum,_frame):
-    global count
-    count+=1
+def test_two_real_terms_during_notification_critical_section_exit_cleanly() -> None:
+    code = (
+        """import json,os,signal,sys,threading
+critical=threading.Event();count=0;depth=0;maximum=0
+"""
+        + owned.SIGNAL_NOTIFICATION
+        + """
+def controlled(signum,frame):
+    global count,depth,maximum
+    count+=1;depth+=1;maximum=max(maximum,depth)
     os.write(int(sys.argv[1]),b't')
     if count==1:os.read(int(sys.argv[2]),1)
-    notify()
+    notify(signum,frame)
+    depth-=1
 signal.signal(signal.SIGTERM,controlled)
-faulthandler.register(signal.SIGUSR1,all_threads=True)
 with critical._cond:
     os.write(int(sys.argv[1]),b'r')
     while count<2:signal.pause()
+print(json.dumps({'count':count,'depth':maximum,'stopped':stopped}),flush=True)
 """
+    )
     ready_read, ready_write = os.pipe()
     release_read, release_write = os.pipe()
     with tempfile.TemporaryFile(mode="w+b") as output, tempfile.TemporaryFile(mode="w+b") as errors:
@@ -72,38 +78,12 @@ with critical._cond:
                 assert select.select([ready_read], [], [], WAIT_S)[0]
                 assert os.read(ready_read, 1) == expected
                 if index < 2:
-                    # Deliver TERM1 after ready and TERM2 after its handler's ACK.
                     signal.pidfd_send_signal(descriptor, signal.SIGTERM)
             os.write(release_write, b"x")
-            assert not select.select([descriptor], [], [], 0)[0]
-            signal.pidfd_send_signal(descriptor, signal.SIGUSR1)
-            trace = ""
-            with (
-                owned._timer(WAIT_S) as deadline,
-                owned._timer(owned.HANDOFF_TICK_S, interval=owned.HANDOFF_TICK_S) as tick,
-            ):
-                poller = select.poll()
-                poller.register(deadline, select.POLLIN)
-                poller.register(tick, select.POLLIN)
-                while True:
-                    errors.seek(0)
-                    trace = errors.read().decode("utf-8", errors="replace")
-                    if (
-                        "in set" in trace
-                        and "in __enter__" in trace
-                        and trace.count("in controlled") >= 2
-                    ):
-                        break
-                    events = poller.poll()
-                    if any(fd == deadline for fd, _event in events):
-                        break
-                    os.read(tick, owned.TIMER_BYTES)
-            # Raw evidence precedes assertions and cleanup; pytest cannot prune it.
-            sys.stdout.write("REENTRANT-STACK " + json.dumps({"trace": trace}) + "\n")
-            sys.stdout.flush()
-            assert "in set" in trace
-            assert "in __enter__" in trace
-            assert trace.count("in controlled") >= 2
+            assert select.select([descriptor], [], [], WAIT_S)[0]
+            assert process.wait(timeout=WAIT_S) == 0
+            output.seek(0)
+            assert json.loads(output.read()) == {"count": 2, "depth": 2, "stopped": True}
         finally:
             with contextlib.suppress(ProcessLookupError):
                 signal.pidfd_send_signal(descriptor, signal.SIGKILL)

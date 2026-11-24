@@ -28,6 +28,13 @@ if TYPE_CHECKING:
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 HANDOFF_TICK_S = 0.001
 TIMER_BYTES = 8
+# Shared by executable fixture peers and the real critical-signal control. The
+# notification callback takes no mutex; a separate wakeup fd prevents lost wakeups.
+SIGNAL_NOTIFICATION = """stopped=False
+def notify(_number,_frame):
+    global stopped
+    stopped=True
+"""
 NONLEADER = """import os,sys
 pid=os.fork()
 if pid == 0:

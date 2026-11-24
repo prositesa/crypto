@@ -387,6 +387,52 @@ def _measure_economic_predecessor(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(execution_engine.ExecEngine, "_unknown", observed_unknown)
 
 
+def _decimal_form(value: Decimal | None) -> Decimal | None:
+    if value is None:
+        return None
+    text = format(value, "f")
+    return Decimal(text + ("0" if "." in text else ".0"))
+
+
+def _assert_event_money_content(event: OrderEvent) -> None:
+    """Decimal scale is equivalent; actual financial/content/native-time movement is not."""
+    original = journal_module._primary_event_data(event)
+    equivalent = event.model_copy(
+        update={
+            "last_price": _decimal_form(event.last_price),
+            "average_price": _decimal_form(event.average_price),
+            "commission": _decimal_form(event.commission),
+            "realized_pnl": _decimal_form(event.realized_pnl),
+        }
+    )
+    assert journal_module._primary_event_data(equivalent) == original
+    assert event.commission is not None
+    assert event.last_price is not None
+    assert event.client_id is not None
+    for update in (
+        {"commission": event.commission + Decimal("0.000000001")},
+        {"last_price": event.last_price + Decimal("0.1")},
+        {"client_id": event.client_id + "_changed"},
+    ):
+        assert journal_module._primary_event_data(event.model_copy(update=update)) != original
+    receipt = event.stamp.model_copy(
+        update={
+            "received_utc_ns": event.stamp.received_utc_ns + 1,
+            "received_mono_ns": event.stamp.received_mono_ns + 1,
+        }
+    )
+    assert (
+        journal_module._primary_event_data(event.model_copy(update={"stamp": receipt})) == original
+    )
+    native_time = event.stamp.model_copy(
+        update={"event_time_ms": (event.stamp.event_time_ms or 0) + 1}
+    )
+    assert (
+        journal_module._primary_event_data(event.model_copy(update={"stamp": native_time}))
+        != original
+    )
+
+
 def _assert_recheck_guard(
     context: ContextBinding, source: NativePaperSourceV2, cut: PaperFinancialCut
 ) -> None:
@@ -527,6 +573,13 @@ def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
             )
             assert saved.transition.operation == "MARKET"
             assert saved.transition.fills
+            filled_event = next(
+                delivery.event
+                for delivery in saved.transition.events
+                if isinstance(delivery.event, OrderEvent)
+                and delivery.event.execution_type == "TRADE"
+            )
+            _assert_event_money_content(filled_event)
             record = next(key for key, _body in case.owner.machine_snapshot().orders)
             order = actual.records.order(record)
             assert order is not None

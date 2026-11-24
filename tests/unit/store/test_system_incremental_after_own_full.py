@@ -25,11 +25,17 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.store.test_native_configuration import _seed_data
+from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS, EXEC_GATE_WRITE_TIMEOUT_MS
+from trader.config.rows import ConfigRow as OriginalConfigRow
+from trader.config.settings import build_settings
 from trader.execution.settings_writes import SettingsVerdict
 from trader.store.repos import paper
+from trader.store.repos.configuration import NativeConfigurationRepository
 from trader.store.repos.events import Outbox
 from trader.store.repos.paper_risk import PaperRiskRepository
 from trader_domain.canonical_json import canonical_bytes
@@ -42,6 +48,7 @@ if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskPublication
+    from trader.store.writer_thread import WriterThread
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.venue_models import VenueScope
@@ -95,6 +102,31 @@ def test_the_extension_follows_the_full_and_precedes_the_post_commit_sync() -> N
     post_sync = text.index("self._sync(writer, self._financial_scopes)", extension)
     assert captured < full < still < extension < post_sync
     assert text.count(EXTENSION) == 1
+
+
+@pytest.fixture
+def source_reuse_inputs(initial_inputs: InitialInputs) -> InitialInputs:
+    """Registered functional gate waits only for the new source/rollback controls."""
+    rig, streams, settings, store = initial_inputs
+    captured = NativeConfigurationRepository(store.core_writer).capture()
+    assert captured is not None
+    originals = tuple(
+        OriginalConfigRow.model_validate_json(raw, strict=True) for raw in captured.rows
+    )
+    keys = (EXEC_GATE_READ_TIMEOUT_MS, EXEC_GATE_WRITE_TIMEOUT_MS)
+    documents = tuple(
+        row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS), version=settings.version_of(key) + 1)
+        for key in keys
+    )
+    functional = build_settings(settings.bootstrap, (*originals, *documents))
+
+    def seed(_owner: WriterThread, writer: WriterConnection) -> None:
+        for document in documents:
+            _seed_data(writer, document, rig.clock)
+
+    store.startup_call(seed)
+    assert all(functional.get(key) == FUNCTIONAL_JOURNAL_WAIT_MS for key in keys)
+    return rig, streams, functional, store
 
 
 class _SourceReuseRollbackError(Exception):
@@ -244,17 +276,18 @@ def _observe_system_source_reuse(
 
 @pytest.mark.parametrize("intervention", ["none", "foreign_commit", "own_rollback"])
 def test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes(
-    initial_inputs: InitialInputs,
+    source_reuse_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
     intervention: str,
 ) -> None:
     async def scenario() -> None:
         async with (
-            read_cases._active_case(initial_inputs, monkeypatch) as active,
-            system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            read_cases._active_case(source_reuse_inputs, monkeypatch) as active,
+            system_cases._actual_setting_chain(active, source_reuse_inputs) as actual,
         ):
             case = active.case
             original = actual.original
+            assert actual.engine._timing.gate_write_timeout_ms == FUNCTIONAL_JOURNAL_WAIT_MS
             deadline = (
                 case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             )

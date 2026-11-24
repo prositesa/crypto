@@ -34,6 +34,8 @@ from scripts.linux_gate import (
     EXIT_RED,
     EXIT_USAGE,
     GATE_STEPS,
+    LEG_A_PASSED_FLOOR,
+    LEG_A_TESTS,
     LEG_ENVIRONMENTS,
     PASSED_FLOOR,
     PRUNED_DIRECTORIES,
@@ -535,17 +537,34 @@ def test_a_report_whose_exit_status_is_not_the_process_s_is_red() -> None:
 
 
 def test_a_leg_that_passed_fewer_tests_than_the_floor_is_red() -> None:
+    """Leg B runs the whole suite (``PASSED_FLOOR``); leg A only ``LEG_A_TESTS``, with its own
+    floor (LEGENDARY-HOME-ROUTER-20261120). A leg B narrowed to leg A's size is RED."""
+    assert dict(gate.LEG_FLOORS) == {"A": LEG_A_PASSED_FLOOR, "B": PASSED_FLOOR}
+    assert 0 < LEG_A_PASSED_FLOOR < PASSED_FLOOR
     observed = _green_observed()
-    observed.reports["A"] = {**PASSING_REPORT, "outcomes": {"passed": PASSED_FLOOR - 1}}
+    for passed in (PASSED_FLOOR - 1, LEG_A_PASSED_FLOOR):
+        observed.reports["B"] = {**PASSING_REPORT, "outcomes": {"passed": passed}}
+        assert compare(observed)[0] == [
+            (
+                f"step pytest-B passed {passed} tests, fewer than {PASSED_FLOOR}: the suite "
+                "did not run through"
+            )
+        ]
+    observed.reports["B"] = {"exit_status": 0}
     assert compare(observed)[0] == [
-        (
-            f"step pytest-A passed {PASSED_FLOOR - 1} tests, fewer than {PASSED_FLOOR}: the suite "
-            "did not run through"
-        )
+        f"step pytest-B passed 0 tests, fewer than {PASSED_FLOOR}: the suite did not run through"
+    ]
+    observed = _green_observed()
+    observed.reports["A"] = {**PASSING_REPORT, "outcomes": {"passed": LEG_A_PASSED_FLOOR}}
+    assert compare(observed) == ([], [])  # leg A's subset meets its own floor exactly
+    floor = LEG_A_PASSED_FLOOR
+    observed.reports["A"] = {**PASSING_REPORT, "outcomes": {"passed": floor - 1}}
+    assert compare(observed)[0] == [
+        f"step pytest-A passed {floor - 1} tests, fewer than {floor}: the suite did not run through"
     ]
     observed.reports["A"] = {"exit_status": 0}
     assert compare(observed)[0] == [
-        f"step pytest-A passed 0 tests, fewer than {PASSED_FLOOR}: the suite did not run through"
+        f"step pytest-A passed 0 tests, fewer than {floor}: the suite did not run through"
     ]
 
 
@@ -1066,6 +1085,61 @@ def test_the_gate_is_green_only_for_clean_complete_results(
     assert observed["skips"] == {"A": {}, "B": {}}
     evidence = json.loads((run_dir / "failures.json").read_text("utf-8"))
     assert evidence["failures"] == []
+
+
+def test_the_gate_runs_the_whole_suite_in_leg_b_and_exactly_leg_a_tests_in_leg_a(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """LEGENDARY-HOME-ROUTER-20261120: leg B, the router's environment, runs the FULL suite (no
+    selection at all); leg A, a strict ASCII locale production never uses, runs exactly
+    ``LEG_A_TESTS``. A narrowed leg B or a changed leg A selection is RED here."""
+    _fake_gate(monkeypatch, tmp_path, _strict_results())
+    faked = gate._run_parallel
+    seen: dict[str, tuple[ContainerSpec, int]] = {}
+
+    def record(
+        jobs: dict[str, Any], run_dir: Path
+    ) -> dict[str, gate.ContainerOutcome | gate.InfraError]:
+        seen.update(jobs)
+        return faked(jobs, run_dir)
+
+    monkeypatch.setattr(gate, "_run_parallel", record)
+    assert gate.main(["gate", "--label", "L7"]) == EXIT_GREEN
+    capsys.readouterr()
+    assert list(seen) == ["tools", "pytest-A", "pytest-B"]
+    selections: dict[str, list[str]] = {}
+    for leg in gate.LEGS:
+        spec, timeout = seen[f"pytest-{leg}"]
+        assert timeout == gate.PYTEST_TIMEOUT_S
+        assert spec.command[2] == "/src/scripts/linux_uid_peer_fixture.py"
+        parsed = gate._parser().parse_args(list(spec.command[8:]))
+        assert (parsed.command, parsed.mode, parsed.leg) == ("inner", "pytest", leg)
+        selections[leg] = gate._rest(parsed.rest)
+    assert selections == {"A": list(LEG_A_TESTS), "B": []}
+    run_dir = tmp_path / "logs" / "L7" / "run-0001"
+    summary = json.loads((run_dir / "summary.json").read_text("utf-8"))
+    assert summary["selections"] == {"A": list(LEG_A_TESTS), "B": []}
+    assert summary["floors"] == {"A": LEG_A_PASSED_FLOOR, "B": PASSED_FLOOR}
+
+
+def test_leg_a_tests_are_existing_router_accepted_nodes_and_keep_the_encoding_rules() -> None:
+    """The fixed list runs unchanged on the router (``validate_router_pytest_args``), names only
+    existing files and functions (a missing path ends pytest with exit 4: RED, never a silent
+    shrink), never the whole suite, and keeps tests/architecture, whose ENC rules force an
+    explicit UTF-8 on every text open, decode and text subprocess."""
+    assert gate.validate_router_pytest_args(LEG_A_TESTS) == LEG_A_TESTS
+    assert len(set(LEG_A_TESTS)) == len(LEG_A_TESTS)
+    assert "tests/architecture" in LEG_A_TESTS
+    assert dict(gate.LEG_SELECTIONS) == {"A": LEG_A_TESTS, "B": ()}
+    for node in LEG_A_TESTS:
+        path, _, function = node.partition("::")
+        assert path.rstrip("/") != "tests", node
+        target = PROJECT_ROOT / path
+        assert target.exists(), node
+        if function:
+            tree = ast.parse(target.read_bytes())
+            names = {item.name for item in tree.body if isinstance(item, ast.FunctionDef)}
+            assert function in names, node
 
 
 @pytest.mark.parametrize("fingerprint", [FP_A, FP_B])

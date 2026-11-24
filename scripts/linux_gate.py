@@ -13,10 +13,14 @@ Subcommands (host side):
   both hash-pinned locks (scripts/linux-runner.Dockerfile; pip check must be clean).
 * ``gate --label L``  the gate of a task. Three containers run in parallel (each takes one of the
   host's ``SLOT_COUNT`` slots): the tools (ruff check, ruff format --check, mypy --strict,
-  lint-imports, lock.py verify) and the FULL pytest suite in leg A (``PYTHONUTF8=0 LC_ALL=C``:
-  strict ASCII) and in leg B (``PYTHONUTF8=1 LANG=C.UTF-8 TZ=UTC``: the router's environment).
+  lint-imports, lock.py verify), the FULL pytest suite in leg B (``PYTHONUTF8=1 LANG=C.UTF-8
+  TZ=UTC``: the router's environment) and, in leg A (``PYTHONUTF8=0 LC_ALL=C``: strict ASCII, an
+  environment production never uses), only the fixed encoding/file-I/O subset ``LEG_A_TESTS``
+  (user decision LEGENDARY-HOME-ROUTER-20261120; the static ENC rules of tests/architecture
+  already force an explicit UTF-8 on every text open, decode and text subprocess). Each leg is
+  judged as strictly as before, with its own passed-test floor (``LEG_FLOORS``).
   Each container snapshots the read-only tree into /work and installs it offline first.
-  With ``--serial``, the SAME tools and full legs run one at a time, in tools/A/B order;
+  With ``--serial``, the SAME tools and legs run one at a time, in tools/A/B order;
   the jobs, timeouts and strict verdict are unchanged. Parallel remains the default.
 * ``pytest [--leg A|B] [-- args]``, ``tool NAME``  one leg or one tool, without a verdict.
 * ``run -- CMD``  one command in the runner image WITH network and without any secret (for the
@@ -44,7 +48,10 @@ before it takes the lock (``this_target_problems``).
   same environment, report plugin and strict judging as the Docker leg. Only node ids under tests/
   and ``-k``, ``-m``, ``-x``, ``-q``, ``-v`` are accepted (``validate_router_pytest_args``): an
   option such as ``--basetemp`` or ``-p`` could point pytest outside the run's directory.
-* ``router-gate --label L [--target T]``  both complete legs on the router, one after the other.
+* ``router-gate --label L [--target T]``  both legs of the gate on the router, one after the
+  other: leg A on ``LEG_A_TESTS``, then leg B on the FULL suite (``LEG_SELECTIONS``), each judged
+  with its floor of ``LEG_FLOORS``. ``router-pytest`` and ``pytest`` run exactly the selection
+  they are given (the full suite when none).
 * ``arm64 --label L [--target T]``  the arm64 spot check, now native on the router: pip check, the
   VP-08 import check (runtime and dev), ruff check src, ``ARM64_SPOT_TESTS``.
 * ``lock``  withdrawn: its aarch64 resolution ran in an emulated container.
@@ -114,8 +121,9 @@ diagnostics are also RED, while the containers still collect all diagnostics.
 
 A leg is judged only by the report it wrote (review finding RV-L1-03): a pytest step without a
 report, with a report whose exit status is not the process's, or with fewer passed tests than
-``PASSED_FLOOR`` is RED (a router leg with a narrowed selection needs one passed test); the arm64
-spot check also refuses any skip.
+its leg's floor of ``LEG_FLOORS`` (``PASSED_FLOOR`` for the full leg B, ``LEG_A_PASSED_FLOOR``
+for leg A's subset) is RED (a single leg with a narrowed selection needs one passed test); the
+arm64 spot check also refuses any skip.
 
 Every gate run writes ``observed-results.json`` (actual failure, mypy and skip observations),
 ``failures.json`` (the normalised lines behind each fingerprint) and
@@ -246,6 +254,31 @@ LEG_ENVIRONMENTS: Final[Mapping[str, Mapping[str, str]]] = {
     "A": {"PYTHONUTF8": "0", "LC_ALL": "C"},
     "B": {"PYTHONUTF8": "1", "LANG": "C.UTF-8", "TZ": "UTC"},
 }
+# What leg A runs in the gate and on the router (user decision LEGENDARY-HOME-ROUTER-20261120: the
+# FULL suite runs only in leg B, the router's real environment; leg A's strict ASCII locale is never
+# used in production, so it keeps only the tests whose subject depends on the process locale).
+# Chosen by these tests' own subject, not by size: tests/architecture (the ENC rules: every text
+# open, decode and text subprocess names UTF-8, statically, over the whole tree); the config
+# sources' own no-implicit-encoding rule; the bootstrap loader in and out of UTF-8 mode
+# (``-X utf8=0`` reads the locale's encoding: ASCII only here); the two CLI entries run with
+# PYTHONUTF8 removed (their stdout/stderr take the locale's encoding); a non-ASCII database name
+# under an ASCII file-system encoding (refused, never a crashing kernel call); non-ASCII file names
+# through git and the sync state (surrogates under an ASCII locale); the scanner goldens (law L7:
+# the same decision hashes in every leg). Pure codecs with an explicit encoding do not depend on
+# the locale and run in leg B only. Every entry is a node id ``validate_router_pytest_args``
+# accepts, so the router runs the same list.
+LEG_A_TESTS: Final = (
+    "tests/architecture",
+    "tests/unit/config/test_static_rules.py",
+    "tests/unit/config/test_bootstrap.py",
+    "tests/unit/ctl/test_entry.py",
+    "tests/unit/ctl/test_market_entry.py",
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/scaffold/test_sync_state.py::test_byte_exact_round_trip_through_the_state",
+    "tests/unit/scanner/test_scanner_goldens.py",
+)
+# The pytest selection of each leg of a gate (``gate``, ``router-gate``): () is the whole suite.
+LEG_SELECTIONS: Final[Mapping[str, tuple[str, ...]]] = MappingProxyType({"A": LEG_A_TESTS, "B": ()})
 TOOLS_ENVIRONMENT: Final = LEG_ENVIRONMENTS["B"]
 TOOL_COMMANDS: Final[Mapping[str, tuple[str, ...]]] = {
     "ruff-check": ("ruff", "check", "."),
@@ -273,13 +306,20 @@ REPORT_OPTION: Final = "--linux-gate-report"
 ASSERTION_DETAIL: Final = ("-o", "verbosity_assertions=2")
 PYTEST_OK: Final = frozenset({0, 1})  # pytest: all passed / some failed
 MYPY_OK: Final = frozenset({0, 1})  # mypy: clean / type errors (2 is a crash or a usage error)
-# Fewer passed tests in a gate leg than this means the suite did not run through (review finding
-# RV-L1-03: an interpreter that ends with status 0 during collection writes no report at all; a
-# conftest that drops a directory passes far fewer). Measured: 15822 passed per leg in the capture
-# run of the L5 fix round (.cache/linux-gate/L5-fix/run-0001, with the new baseline tests still
-# red there) and more in its final runs. L7 retires only Windows-specific cases and ports their
-# portable laws; the fixed floor is not lowered by that retirement.
+# Fewer passed tests in a full leg (leg B) than this means the suite did not run through (review
+# finding RV-L1-03: an interpreter that ends with status 0 during collection writes no report at
+# all; a conftest that drops a directory passes far fewer). Measured: 15822 passed per leg in the
+# capture run of the L5 fix round (.cache/linux-gate/L5-fix/run-0001, with the new baseline tests
+# still red there) and more in its final runs. L7 retires only Windows-specific cases and ports
+# their portable laws; the fixed floor is not lowered by that retirement.
 PASSED_FLOOR: Final = 15_800
+# The same proof for leg A's subset ``LEG_A_TESTS``. Measured: 1902 passed in 412 s (pytest) on
+# origin/main b39226ad9 (.cache/linux-gate/LEGA-SUBSET-b39226ad/run-0001, a diagnostic run of the
+# list, 2026-11-20); the floor leaves room for about 50 retired cases.
+LEG_A_PASSED_FLOOR: Final = 1_850
+LEG_FLOORS: Final[Mapping[str, int]] = MappingProxyType(
+    {"A": LEG_A_PASSED_FLOOR, "B": PASSED_FLOOR}
+)
 # The one pytest step of the arm64 spot check; every one of its tests must run (no skip).
 SPOT_STEP: Final = "pytest-spot"
 # The fixed arm64 spot list (plan L1; later tasks append store, vault, signing, websockets...).
@@ -964,7 +1004,8 @@ def _report_findings(observed: Observed) -> list[str]:
         step = f"pytest-{leg}"
         code = observed.step_exits.get(step)
         if code is not None:  # a step that did not run is a finding of its own
-            findings += report_problems(step, code, observed.reports.get(leg), floor=PASSED_FLOOR)
+            report = observed.reports.get(leg)
+            findings += report_problems(step, code, report, floor=LEG_FLOORS[leg])
     return findings
 
 
@@ -1076,19 +1117,20 @@ def router_expected_steps(legs: Sequence[str]) -> list[tuple[str, frozenset[int]
 
 
 def router_leg_findings(
-    steps: Mapping[str, Mapping[str, Any]], legs: Sequence[str], *, floor: int
+    steps: Mapping[str, Mapping[str, Any]], floors: Mapping[str, int]
 ) -> list[str]:
-    """The strict findings of a router run of ``legs``, by the gate's own rules: a missing or
-    failed step, a report that does not prove its tests ran (fewer than ``floor`` passed), every
-    failure, error and collection error, and every skip (``ROUTER_ALLOWED_SKIPS`` is empty: the
-    router-only tests must run here)."""
+    """The strict findings of a router run of the legs of ``floors`` (in its order), by the gate's
+    own rules: a missing or failed step, a report that does not prove its tests ran (fewer passed
+    than the leg's floor), every failure, error and collection error, and every skip
+    (``ROUTER_ALLOWED_SKIPS`` is empty: the router-only tests must run here)."""
+    legs = tuple(floors)
     observed = observe({"router": {"steps": steps}})
     findings = _step_findings(observed, router_expected_steps(legs))
     for leg in legs:
         code = observed.step_exits.get(f"pytest-{leg}")
         if code is not None:
             findings += report_problems(
-                f"pytest-{leg}", code, observed.reports.get(leg), floor=floor
+                f"pytest-{leg}", code, observed.reports.get(leg), floor=floors[leg]
             )
     skips = _skip_findings(observed, ROUTER_ALLOWED_SKIPS)
     return [*findings, *_pytest_findings(observed), *skips]
@@ -1896,13 +1938,24 @@ def skip_policy(allowed: Mapping[str, frozenset[str]]) -> dict[str, Any]:
     return {"mode": "strict", "allowed_nonwindows_skips": approved}
 
 
+def gate_jobs(tag: str, label: str) -> dict[str, tuple[ContainerSpec, int]]:
+    """The containers of a gate run with their timeouts, in tools/A/B order: the tools, then each
+    leg on its selection of ``LEG_SELECTIONS`` (leg A: ``LEG_A_TESTS``; leg B: the full suite)."""
+    jobs = {"tools": (tools_spec(tag, label), TOOLS_TIMEOUT_S)}
+    jobs |= {
+        f"pytest-{leg}": (leg_spec(tag, label, leg, LEG_SELECTIONS[leg]), PYTEST_TIMEOUT_S)
+        for leg in LEGS
+    }
+    return jobs
+
+
 def gate_main(label: str, *, serial: bool = False) -> int:
-    """GATE(label): strict tools and both complete pytest legs, with no known-failure exceptions."""
+    """GATE(label): strict tools, the full suite in leg B and ``LEG_A_TESTS`` in leg A, with no
+    known-failure exceptions."""
     tag = ensure_image("amd64")
     run_dir = new_run_directory(label)
     print(f"gate {label}: image {tag}, logs {shown(run_dir)}", flush=True)
-    jobs = {"tools": (tools_spec(tag, label), TOOLS_TIMEOUT_S)}
-    jobs |= {f"pytest-{leg}": (leg_spec(tag, label, leg), PYTEST_TIMEOUT_S) for leg in LEGS}
+    jobs = gate_jobs(tag, label)
     outcomes = (_run_serial if serial else _run_parallel)(jobs, run_dir)
     summary: dict[str, Any] = {
         "label": label,
@@ -1913,6 +1966,8 @@ def gate_main(label: str, *, serial: bool = False) -> int:
         "policy": skip_policy(ALLOWED_NONWINDOWS_SKIPS),
         "schedule": "serial" if serial else "parallel",
         "job_order": list(jobs),
+        "selections": {leg: list(LEG_SELECTIONS[leg]) for leg in LEGS},  # []: the whole suite
+        "floors": dict(LEG_FLOORS),
     }
     infra = _infra_problems(outcomes)
     results = {
@@ -2151,9 +2206,9 @@ def _read_si9b_derivative_inputs(path: Path | None, case: str) -> str:
 @dataclass(frozen=True, slots=True)
 class RouterJob:
     """What one router run does: ``pytest`` (one leg with ``args``), ``arm64`` (the spot check)
-    or ``legs`` (both complete legs, one after the other), and on which test container
-    (``target``, one value of ``ROUTER_TEST_TARGETS``; the router side checks its own host name
-    against it)."""
+    or ``legs`` (both legs of the gate, one after the other: ``parts``), and on which test
+    container (``target``, one value of ``ROUTER_TEST_TARGETS``; the router side checks its own
+    host name against it)."""
 
     mode: str
     leg: str = ""
@@ -2213,16 +2268,24 @@ class RouterJob:
         return (self.leg,) if self.mode == "pytest" else ()
 
     @property
-    def floor(self) -> int:
-        """The passed-test floor: ``PASSED_FLOOR`` for the full selection, one for a narrowed one
-        (as the Docker leg's ``pytest`` subcommand) and for the spot check."""
-        return 1 if self.args or self.mode == "arm64" else PASSED_FLOOR
+    def floors(self) -> Mapping[str, int]:
+        """The passed-test floor of each leg the job runs, in leg order: ``LEG_FLOORS`` for
+        ``legs`` (the gate's selections), ``PASSED_FLOOR`` for one leg with the full selection and
+        one for a narrowed one (as the Docker leg's ``pytest`` subcommand); none for the spot
+        check (``single_findings`` asks one passed test of it)."""
+        if self.mode == "legs":
+            return LEG_FLOORS
+        return dict.fromkeys(self.legs, 1 if self.args else PASSED_FLOOR)
 
     def parts(self) -> list[tuple[str, Self]]:
         """The parts of the job, each with the job its inner run does: one per leg (``legs`` runs
-        A and then B, each in its own fresh tree) or the spot check."""
+        A on ``LEG_A_TESTS`` and then B on the full suite, ``LEG_SELECTIONS``, each in its own
+        fresh tree) or the spot check."""
         if self.mode == "legs":
-            return [(leg, replace(self, mode="pytest", leg=leg)) for leg in LEGS]
+            return [
+                (leg, replace(self, mode="pytest", leg=leg, args=LEG_SELECTIONS[leg]))
+                for leg in LEGS
+            ]
         return [(self.leg if self.mode == "pytest" else SPOT_PART, self)]
 
 
@@ -9134,7 +9197,7 @@ def release_native_findings(
 
 def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
     """The strict findings of a complete router run: it must have run on aarch64; the spot check
-    is judged as before (any skip is RED), the legs by the gate's rules with ``job.floor``."""
+    is judged as before (any skip is RED), the legs by the gate's rules with ``job.floors``."""
     steps = result.get("steps", {})
     findings: list[str] = []
     if result.get("machine") != ROUTER_MACHINE:
@@ -9146,7 +9209,7 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
         expected = (*ROUTER_SETUP, *(f"{s}-{SPOT_PART}" for s in PART_SETUP), *SPOT_STEPS)
         findings += [f"step {name} did not run" for name in expected if name not in steps]
         return findings + single_findings(steps)
-    return findings + router_leg_findings(steps, job.legs, floor=job.floor)
+    return findings + router_leg_findings(steps, job.floors)
 
 
 def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
@@ -9242,7 +9305,8 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
             "mode": job.mode,
             "leg": job.leg,
             "args": list(job.args),
-            "floor": job.floor,
+            "selections": {leg: list(part.args) for leg, part in job.parts() if part.legs},
+            "floors": dict(job.floors),
             **({"root_control": job.root_control} if job.root_control else {}),
         },
         "router": {
@@ -9296,11 +9360,11 @@ def _parser() -> argparse.ArgumentParser:
     image.add_argument("--rebuild", action="store_true")
     image.add_argument("--arch", choices=sorted(IMAGE_REPOSITORIES), default="amd64")
     gate = commands.add_parser(
-        "gate", help="GATE(label): strict tools and both complete pytest legs"
+        "gate", help="GATE(label): strict tools, the full suite in leg B and LEG_A_TESTS in leg A"
     )
     gate.add_argument("--label", required=True)
     gate.add_argument(
-        "--serial", action="store_true", help="run tools and both FULL pytest legs sequentially"
+        "--serial", action="store_true", help="run the tools and both pytest legs sequentially"
     )
     pytest_parser = commands.add_parser("pytest", help="one pytest leg, no verdict")
     pytest_parser.add_argument("--leg", choices=LEGS, default="B")
@@ -9336,7 +9400,9 @@ def _parser() -> argparse.ArgumentParser:
         "--si9b-derivative-inputs", type=Path, help="Root-authored native image input identities"
     )
     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
-    router_gate = commands.add_parser("router-gate", help="both complete legs on the router")
+    router_gate = commands.add_parser(
+        "router-gate", help="the gate's two legs on the router (leg B: the full suite)"
+    )
     router_gate.add_argument("--label", required=True)
     for router_parser in (arm64, router_pytest, router_gate):
         router_parser.add_argument(

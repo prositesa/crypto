@@ -42,6 +42,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
     from types import FrameType
 
+    from deploy.router.portal_tls import Owner as PortalTlsOwner
+
 NS: Final = 1_000_000_000
 MINUTE: Final = 60
 HOUR: Final = 60 * MINUTE
@@ -1780,7 +1782,39 @@ def _private_read(
         raise SupervisorError("private read descriptor refused")
 
 
-def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox metadata slots and the private read slot are its only additions.
+_SPAWN_CLEANUP_DEBT: list[tuple[str, int]] = []
+
+
+def _spawn_secondary(primary: BaseException, failure: BaseException) -> None:
+    primary.add_note("native spawn secondary cleanup failure")
+    previous = vars(primary).get("spawn_cleanup_errors", ())
+    vars(primary)["spawn_cleanup_errors"] = (*previous, failure)
+
+
+def _close_spawn_owned(descriptors: list[int], primary: BaseException | None = None) -> None:
+    """Attempt every owned FD once; an uncertain handle is never retried by number."""
+    raise_cleanup = primary is None
+    for descriptor in descriptors:
+        try:
+            os.close(descriptor)
+        except BaseException as failure:  # noqa: BLE001 -- Independent owned FDs still retire during cancellation or I/O failure.
+            if primary is None:
+                primary = failure
+            else:
+                _spawn_secondary(primary, failure)
+            try:
+                os.fstat(descriptor)
+            except BaseException as observed:  # noqa: BLE001 -- Only an actual EBADF proves the failed close left no handle.
+                if isinstance(observed, OSError) and observed.errno == errno.EBADF:
+                    continue
+                _spawn_secondary(primary, observed)
+            _SPAWN_CLEANUP_DEBT.append(("fd", descriptor))
+            vars(primary)["spawn_cleanup_unconfirmed"] = tuple(_SPAWN_CLEANUP_DEBT)
+    if raise_cleanup and primary is not None:
+        raise primary
+
+
+def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD owner; handoff follows complete temporary cleanup.
     argv: tuple[str, ...],
     cwd: Path,
     env: Mapping[str, str],
@@ -1801,6 +1835,8 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox meta
         or len(metadata) != len(SBOX_METADATA_FDS)
     ):
         raise SupervisorError("sbox metadata descriptors refused")
+    if _SPAWN_CLEANUP_DEBT:
+        raise SupervisorError("native spawn cleanup unconfirmed")
     _private_read(private_read, incoming, ready_fd, metadata)
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
@@ -1843,18 +1879,25 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- One fork owner; the sbox meta
         pid_fd = None if ready_reader is None and not track_pidfd else _owned_pidfd(pid)
         if pid_fd is not None:
             opened.append(pid_fd)
-        opened.remove(reader)
-        if ready_reader is not None:
-            opened.remove(ready_reader)
-        if pid_fd is not None:
-            opened.remove(pid_fd)
-        return Child(pid, reader, ready_reader, pid_fd)
-    except BaseException:
-        _rollback_spawn(pid, helper_group)
+        child = Child(pid, reader, ready_reader, pid_fd)
+        transferred = {reader, ready_reader, pid_fd}
+        temporary = [descriptor for descriptor in opened if descriptor not in transferred]
+        for descriptor in temporary:
+            opened.remove(descriptor)
+        _close_spawn_owned(temporary)
+        opened.clear()  # No remaining fallible operation precedes caller custody.
+        return child  # noqa: TRY300 -- Keep ownership transfer inside the rollback lifetime.
+    except BaseException as primary:
+        try:
+            _rollback_spawn(pid, helper_group)
+        except BaseException as failure:  # noqa: BLE001 -- Preserve the initiator and actual unresolved child ownership.
+            if pid is not None and pid > 0:
+                _SPAWN_CLEANUP_DEBT.append(("child", pid))
+            _spawn_secondary(primary, failure)
+        _close_spawn_owned(opened, primary)
+        if _SPAWN_CLEANUP_DEBT:
+            vars(primary)["spawn_cleanup_unconfirmed"] = tuple(_SPAWN_CLEANUP_DEBT)
         raise
-    finally:
-        for descriptor in opened:
-            os.close(descriptor)
 
 
 def _signal_group(pid: int, number: int) -> None:
@@ -2747,6 +2790,7 @@ class Supervisor:
             raise SupervisorError("ordinary supervisor requires persistent logs")
         self._maintenance = _maintenance
         self._pid_receipt_confirmed = True
+        self._portal_tls: PortalTlsOwner | None = None
         self.services = {spec.name: Runtime(spec) for spec in services}
         self.clock, self.keys, self.run_dir = clock, keys, run
         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
@@ -3144,6 +3188,47 @@ class Supervisor:
             _maintenance=True,
         )
 
+    def bind_portal_tls(self, owner: PortalTlsOwner) -> None:
+        """Internal IMAGE composition, no socket/CLI/UID permission change."""
+        if self._portal_tls is not None or self._maintenance or "portal" not in self.services:
+            raise SupervisorError("Portal TLS owner composition refused")
+        self._portal_tls = owner
+
+    def _start_portal(self, runtime: Runtime, now: int) -> None:
+        owner = self._portal_tls
+        if owner is None or not owner.ready(self.clock.wall_ns()):
+            raise SupervisorError("Portal TLS native owner unavailable")
+        descriptor = owner.lease()
+        primary: BaseException | None = None
+        try:
+            group = owner.before_portal_birth(descriptor)
+            child = _fork_exec(
+                runtime.spec.command(),
+                runtime.spec.cwd,
+                runtime.spec.environment(),
+                None,
+                helper_group=group,
+                track_pidfd=True,
+                private_read=descriptor,
+            )
+            # Actual Runtime ownership precedes every independent cleanup/selector effect.
+            runtime.child, runtime.started, runtime.state = child, now, State.RUNNING
+            runtime.kill_at = None
+            owner.transfer_portal_birth(group)
+            self.selector.register(child.log_fd, selectors.EVENT_READ, runtime)
+            self.logs.emit("portal", "state RUNNING", now, transition=True)
+        except BaseException as failure:
+            owner.spawn_failed(failure)
+            primary = failure
+            raise
+        finally:
+            try:
+                owner.release(descriptor)
+            except BaseException as cleanup:
+                if primary is not None:
+                    raise primary from cleanup
+                raise
+
     def refuse_pid_receipt(self) -> None:
         """A denial only: a failed IMAGE write cannot become a successful liveness receipt."""
         self._pid_receipt_confirmed = False
@@ -3173,7 +3258,7 @@ class Supervisor:
         ):
             raise SupervisorError("source migration holds product start")
 
-    def start(self, runtime: Runtime, now: int) -> None:
+    def start(self, runtime: Runtime, now: int) -> None:  # noqa: PLR0912 -- Original service branches plus one closed Portal FD7 branch.
         if os.geteuid() != 0:
             raise SupervisorError("service launch root required")
         if not hasattr(self, "services") or not hasattr(self, "helper_timeout_ns"):
@@ -3192,6 +3277,9 @@ class Supervisor:
         barrier_enabled = self.helper_timeout_ns is not None
         self._require_helper_generation(runtime.spec.name, now)
         self._require_installation(runtime.spec.name, now)
+        if runtime.spec.name == "portal":
+            self._start_portal(runtime, now)
+            return
         incoming = self.keys.pipe(uid=CORE_UID) if runtime.spec.name == "core" else None
         if runtime.spec.name == "attestd":
             incoming = runtime.spec.listener_fd
@@ -3606,6 +3694,16 @@ class Supervisor:
             raise SupervisorError("helper generation not ready")
 
     def _start_tick(self, row: Runtime, now: int) -> None:
+        if row.spec.name == "portal":
+            try:
+                self.start(row, now)
+            except (OSError, ValueError):
+                if row.child is None:
+                    row.state, row.retry_at = State.WAITING, now + CONFIG_RETRY * NS
+                else:
+                    self._terminate(row, now)
+                self.logs.emit("portal", "native TLS setup HELD", now, transition=True)
+            return
         try:
             self.start(row, now)
         except (OSError, SupervisorError) as error:
@@ -3787,7 +3885,8 @@ class Supervisor:
             known.update(self._installation_run.descendants)
         release = self._release_run
         release_pids = set() if release is None else {release.group.pid, *release.group.members}
-        for pid in sorted(known - {excluded} - migration_leaders - release_pids):
+        portal_pids = set() if self._portal_tls is None else self._portal_tls.held_pids()
+        for pid in sorted(known - {excluded} - migration_leaders - release_pids - portal_pids):
             try:
                 observed = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
                 if observed is not None:
@@ -3834,6 +3933,11 @@ class Supervisor:
         self._helper_group = None
 
     def _reap(self, now: int) -> None:
+        if self._portal_tls is not None:
+            try:
+                self._portal_tls.reap(now)
+            except (OSError, ValueError):
+                self._portal_tls.unknown()
         release = self._release_run
         if release is not None and not release.reaped:
             self._release_tick(now)
@@ -3857,7 +3961,7 @@ class Supervisor:
                 return  # Held native zombie anchors cannot enter the old P_ALL loop.
         self._reap_remaining_children(now)
 
-    def _reap_remaining_children(self, now: int) -> None:
+    def _reap_remaining_children(self, now: int) -> None:  # noqa: PLR0911 -- Keep each real native zombie anchor out of the generic waiter.
         group = self._helper_group
         if group is not None:
             if group.pid is None and group.terminal:
@@ -3872,6 +3976,14 @@ class Supervisor:
                 self._invalidate_helper(now)
                 self._reap_known_children(now, set())
                 return
+        if self._portal_tls is not None and self._portal_tls.owns_job():
+            try:
+                children = set(_native_children())
+            except (OSError, SupervisorError):
+                self._portal_tls.unknown()
+                children = set()
+            self._reap_known_children(now, children)
+            return
         while True:
             try:
                 observed = os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
@@ -4107,6 +4219,16 @@ class Supervisor:
         self._reap(now)
         self._helper_tick(now)
         self._installation_tick(now)
+        if self._portal_tls is not None:
+            if self.stopping_at is not None:
+                # A bounded refusal enters the existing independent abort path;
+                # FD-only uncertainty must not leave serve polling forever.
+                self._portal_tls.close()
+            else:
+                try:
+                    self._portal_tls.tick(now, wall, stopping=False)
+                except (OSError, ValueError):
+                    self._portal_tls.unknown()
         if self._source_migration is not None:
             self._source_migration.tick()
         if self.stopping_at is None:
@@ -4125,7 +4247,12 @@ class Supervisor:
                     )
                     and self._helper_allows(row.spec.name, now)
                 ):
-                    self._start_tick(row, now)
+                    if row.spec.name == "portal" and (
+                        self._portal_tls is None or not self._portal_tls.ready(wall)
+                    ):
+                        row.state = State.WAITING
+                    else:
+                        self._start_tick(row, now)
                 if row.child is not None and row.kill_at is not None and now >= row.kill_at:
                     _signal_group(row.child.pid, signal.SIGKILL)
             self._watchdog(now)
@@ -4249,6 +4376,11 @@ class Supervisor:
                     previous = ()
                 vars(primary)["release_cleanup_errors"] = (*previous, (phase, failure))
 
+        if self._portal_tls is not None:
+            try:
+                self._portal_tls.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve first failure and independently retire other original owners.
+                failed("Portal TLS", failure)
         try:
             self._abort_release()
         except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
@@ -4277,6 +4409,7 @@ class Supervisor:
             (release is not None and not release.reaped)
             or self._helper_group is not None
             or (self._source_migration is not None and not self._source_migration.can_close())
+            or (self._portal_tls is not None and self._portal_tls.owns_job())
         )
         reaped = False
         try:
@@ -4351,6 +4484,11 @@ class Supervisor:
     def _dispatch_event(self, data: object) -> None:
         if data is None:
             self._control_request(self.clock.mono_ns())
+        elif self._portal_tls is not None and data is self._portal_tls:
+            try:
+                self._portal_tls.drain()
+            except (OSError, ValueError):
+                self._portal_tls.unknown()
         elif isinstance(data, Runtime):
             self._drain(data, self.clock.mono_ns())
         elif isinstance(data, _SourceRun) and self._source_migration is not None:
@@ -4399,6 +4537,7 @@ class Supervisor:
                         self._installation_run is None
                         and not self._owns_helper_group()
                         and not self._release_owned()
+                        and (self._portal_tls is None or self._portal_tls.can_close())
                     ):
                         return
                 for key, _ in self.selector.select(timeout=1):
@@ -4412,6 +4551,7 @@ class Supervisor:
                     or self._installation_run is not None
                     or self._helper_group is not None
                     or self._release_run is not None
+                    or (self._portal_tls is not None and not self._portal_tls.can_close())
                 ):
                     self._abort()
             except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
@@ -4430,7 +4570,11 @@ class Supervisor:
 
     def _close_finished_resources(self) -> None:
         release = self._release_run
-        if self._helper_group is None and (release is None or release.reaped):
+        if (
+            self._helper_group is None
+            and (release is None or release.reaped)
+            and (self._portal_tls is None or self._portal_tls.can_close())
+        ):
             primary: BaseException | None = None
             try:
                 self.logs.close()
@@ -4459,6 +4603,10 @@ class Supervisor:
 
     def close(self) -> None:
         """Close descriptors only after orderly stop or abort has reaped children."""
+        if self._portal_tls is not None:
+            self._portal_tls.close()
+            if not self._portal_tls.can_close():
+                raise SupervisorError("Portal TLS cleanup unconfirmed")
         if self._release_run is not None:
             raise SupervisorError("release cleanup unconfirmed")
         if (

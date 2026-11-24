@@ -8,6 +8,7 @@ opens no provider/credential store, trusts no proxy headers and exposes no plain
 from __future__ import annotations
 
 import argparse
+import fcntl
 import os
 import ssl
 import stat
@@ -223,9 +224,92 @@ def _tls_context(directory: Path) -> ssl.SSLContext:
     return context
 
 
-def build_server(settings: ServerSettings, application: ASGIApp) -> uvicorn.Server:
+_TLS_INPUT_FD: Final = 7
+_TLS_INPUT_MODE: Final = 0o400
+_TLS_SEALS: Final = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
+_TLS_CHUNK: Final = 8192
+
+
+def _inherited_tls_context() -> ssl.SSLContext:
+    """Consume Root's actual inherited leaf-only FD7 at native1002.
+
+    Root's persistent0600 key and CA-private material are never opened here.
+    Inherited read capability does not imply permission to reopen its Root inode
+    through /proc. Only an anonymous private1002 staging FD bridges stdlibSSL's
+    pathname ABI; it and7 retire before the server can listen.
+    """
+    owned: list[int] = [_TLS_INPUT_FD]
+    material = bytearray()
+    primary: BaseException | None = None
+    try:
+        _require(
+            condition=os.getresuid() == (_PORTAL_UID,) * 3 and os.getresgid() == (_PORTAL_UID,) * 3
+        )
+        info = os.fstat(_TLS_INPUT_FD)
+        flags = fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GETFL)
+        _require(
+            condition=(
+                stat.S_ISREG(info.st_mode)
+                and info.st_uid == 0
+                and info.st_gid == 0
+                and stat.S_IMODE(info.st_mode) == _TLS_INPUT_MODE
+                and info.st_nlink == 0
+                and 0 < info.st_size <= _MAX_FILE_BYTES
+                and flags & os.O_ACCMODE == os.O_RDONLY
+                and not flags & os.O_PATH
+                and fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GET_SEALS) == _TLS_SEALS
+            )
+        )
+        identity = _identity(info)
+        while len(material) < info.st_size:
+            part = os.pread(
+                _TLS_INPUT_FD, min(_TLS_CHUNK, info.st_size - len(material)), len(material)
+            )
+            _require(condition=bool(part))
+            material.extend(part)
+            part = b""
+        _require(condition=_identity(os.fstat(_TLS_INPUT_FD)) == identity)
+        staging = os.memfd_create("portal-leaf-tls", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+        owned.append(staging)
+        view = memoryview(material)
+        try:
+            while view:
+                written = os.write(staging, view)
+                _require(condition=written > 0)
+                view = view[written:]
+        finally:
+            view.release()
+        os.fchmod(staging, 0o400)
+        fcntl.fcntl(staging, fcntl.F_ADD_SEALS, _TLS_SEALS)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        context.options |= ssl.OP_NO_COMPRESSION
+        context.load_cert_chain(f"/proc/self/fd/{staging}")
+    except BaseException as error:
+        primary = error
+        raise
+    else:
+        return context
+    finally:
+        material[:] = bytes(len(material))
+        cleanup: BaseException | None = None
+        for descriptor in reversed(owned):
+            try:
+                os.close(descriptor)
+            except BaseException as error:  # noqa: BLE001 -- Attempt every actual owned FD, retaining primary.
+                if cleanup is None:
+                    cleanup = error
+        if cleanup is not None:
+            if primary is not None:
+                raise primary from cleanup
+            raise cleanup
+
+
+def build_server(
+    settings: ServerSettings, application: ASGIApp, *, tls_context: ssl.SSLContext | None = None
+) -> uvicorn.Server:
     """Compose the real listener around the explicit concrete ASGI resource owner."""
-    context = _tls_context(settings.tls_directory)
+    context = _tls_context(settings.tls_directory) if tls_context is None else tls_context
 
     def selected_context(
         _config: uvicorn.Config, _default: Callable[[], ssl.SSLContext]
@@ -271,8 +355,9 @@ def main(arguments: Sequence[str]) -> int:
             and os.getresgid() == (_PORTAL_UID,) * 3
         )
         settings = read_settings(options.bootstrap)
+        context = _inherited_tls_context()
         application = create_app(settings.core_path, settings.request_policy())
-        build_server(settings, application).run()
+        build_server(settings, application, tls_context=context).run()
     except (OSError, ValueError):
         return 78
     return 0

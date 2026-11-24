@@ -1,0 +1,454 @@
+"""Real ZIP/gzip/SQLite/filesystem causal reconciliation controls (Linux only)."""
+
+from __future__ import annotations
+
+import dataclasses
+import fcntl
+import gzip
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+from typing import Any
+
+import pytest
+from scripts import public_market_reconcile as reconcile
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+
+DAY = "2024-01-01"
+STAMP = 1_704_067_200_000
+SYMBOL = "BTCUSDT"
+
+
+def _csv(aggregate: int = 1, stamp: int = STAMP, price: str = "100.2500") -> str:
+    return f"{aggregate},{price},0.0100,{aggregate},{aggregate},{stamp},true\n"
+
+
+def _live(aggregate: int = 1, stamp: int = STAMP, **fields: object) -> dict[str, Any]:
+    payload = {
+        "e": "aggTrade",
+        "E": stamp + 1,
+        "s": SYMBOL,
+        "a": aggregate,
+        "p": "100.25",
+        "q": "0.01",
+        "f": aggregate,
+        "l": aggregate,
+        "T": stamp,
+        "m": True,
+        **fields,
+    }
+    return {"ts": stamp + 2, "data": {"stream": "btcusdt@aggTrade", "data": payload}}
+
+
+def _journal(path: Path, rows: list[dict[str, Any]], *, members: bool = False) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if members:
+        path.write_bytes(
+            b"".join(gzip.compress(reconcile.canonical(row) + b"\n", mtime=0) for row in rows)
+        )
+    else:
+        path.write_bytes(
+            gzip.compress(b"".join(reconcile.canonical(row) + b"\n" for row in rows), mtime=0)
+        )
+    return path
+
+
+def _request(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    csv: str | None = None,
+    rows: list[dict[str, Any]] | None = None,
+    monthly: bool = False,
+) -> reconcile.Request:
+    period = "monthly" if monthly else "daily"
+    date = DAY[:7] if monthly else DAY
+    name = f"{SYMBOL}-aggTrades-{date}.zip"
+    source = tmp_path / "history" / name
+    source.parent.mkdir()
+    with zipfile.ZipFile(source, "w", compression=zipfile.ZIP_STORED) as packed:
+        packed.writestr(name.removesuffix(".zip") + ".csv", _csv() if csv is None else csv)
+    row = reconcile.Archive(
+        f"data/futures/um/{period}/aggTrades/{SYMBOL}/{name}",
+        source.stat().st_size,
+        "2024-02-01T00:00:00Z",
+        '"version"',
+    )
+    monkeypatch.setattr(reconcile, "capacity", lambda *_args: None)
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    monkeypatch.setattr(reconcile, "official_checksum", lambda _row: digest)
+    live = _journal(
+        tmp_path / "live" / DAY / "sealed.jsonl.gz", [_live()] if rows is None else rows
+    )
+    return reconcile.Request(
+        source, row, (live,), SYMBOL, DAY, tmp_path / "out", STAMP + reconcile.DAY_MS
+    )
+
+
+def _artifact(result: dict[str, Any], kind: str) -> list[dict[str, Any]]:
+    path = Path(result["receipt"]).parent / result["artifacts"][kind]["path"]
+    body = gzip.decompress(path.read_bytes())
+    assert hashlib.sha256(body).hexdigest() == result["artifacts"][kind]["plain_sha256"]
+    return [json.loads(line) for line in body.splitlines()]
+
+
+def test_actual_fields_match_without_decimal_rounding_and_preserve_originals(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch)
+    originals = {path: path.read_bytes() for path in (r.archive_path, *r.live_paths)}
+    result = reconcile.reconcile_day(r)
+    assert result["status"] == "MATCHED"
+    assert result["scope"] == "explicit_input_snapshot"
+    assert result["official_day_rows"] == result["matched_day_rows"] == 1
+    assert result["counts"]["matched"] == 1
+    for kind in ("missing", "issues"):
+        artifact = Path(result["receipt"]).parent / result["artifacts"][kind]["path"]
+        assert artifact.read_bytes()[3] & 0x08 == 0  # No random temporary filename in gzip FNAME.
+    assert _artifact(result, "missing") == _artifact(result, "issues") == []
+    assert {path: path.read_bytes() for path in originals} == originals
+    assert reconcile.same_business(
+        [1, "1.0000000000000000000000000000000001", "1", 1, 1, STAMP, True],
+        [1, "1.0000000000000000000000000000000001", "1.0", 1, 1, STAMP, True],
+    )
+    assert not reconcile.same_business(
+        [1, "1.0000000000000000000000000000000001", "1", 1, 1, STAMP, True],
+        [1, "1.0000000000000000000000000000000002", "1", 1, 1, STAMP, True],
+    )
+
+
+def test_missing_rows_have_exact_archive_fields_and_no_invented_live_metadata(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch, csv=_csv() + _csv(3), rows=[])
+    result = reconcile.reconcile_day(r)
+    assert result["status"] == "FILLED"
+    assert result["matched_day_rows"] == 0
+    additions = _artifact(result, "missing")
+    assert [row["csv_fields"][0] for row in additions] == ["1", "3"]
+    assert additions[0]["csv_fields"][1:3] == ["100.2500", "0.0100"]
+    assert all("ts" not in row and "E" not in row and "received_ms" not in row for row in additions)
+    assert all(row["archive_sha256"] == result["archive_sha256"] for row in additions)
+
+
+@pytest.mark.parametrize(
+    "fields", [{"p": "100.26"}, {"q": "0.02"}, {"f": 0}, {"l": 2}, {"m": False}, {"T": STAMP - 1}]
+)
+def test_same_id_different_business_field_is_visible_mismatch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fields: dict[str, Any],
+) -> None:
+    r = _request(tmp_path, monkeypatch, rows=[_live(**fields)])
+    result = reconcile.reconcile_day(r)
+    assert result["status"] == "MISMATCH"
+    assert result["counts"]["conflicting"] == 1
+    assert result["matched_day_rows"] == 0
+    issue = _artifact(result, "issues")[0]
+    assert issue["kind"] == "conflicting"
+    assert issue["recorded"] == _live(**fields)
+    assert _artifact(result, "missing")[0]["csv_fields"][0] == "1"
+
+
+def test_extra_and_outside_day_are_never_silently_discarded(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch, rows=[_live(), _live(2), _live(3, STAMP - 1)])
+    result = reconcile.reconcile_day(r)
+    assert result["status"] == "MISMATCH"
+    assert result["counts"]["extra"] == result["counts"]["outside_day"] == 1
+    assert [row["kind"] for row in _artifact(result, "issues")] == ["extra", "outside_day"]
+    _journal(r.live_paths[0], [_live(), _live(3, STAMP - 1)])
+    outside = reconcile.reconcile_day(r)
+    assert outside["status"] == "REVIEW_REQUIRED"
+    assert len(_artifact(outside, "issues")) == 1
+
+
+def test_unbounded_receive_day_crossover_and_multiple_gzip_members(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch, csv=_csv() + _csv(2))
+    late = _live(2)
+    late["ts"] = STAMP + 90 * reconcile.DAY_MS
+    path = _journal(
+        tmp_path / "live" / "2024-03-31" / "sealed.jsonl.gz", [_live(), late, _live()], members=True
+    )
+    result = reconcile.reconcile_day(dataclasses.replace(r, live_paths=(path,)))
+    assert result["status"] == "MATCHED"
+    assert result["counts"]["receive_day_crossover"] == 1
+    assert result["counts"]["duplicates"] == 1
+    assert result["matched_day_rows"] == 2
+
+
+def test_monthly_archive_counts_other_days_and_matches_their_fields(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    other = STAMP + reconcile.DAY_MS
+    r = _request(
+        tmp_path,
+        monkeypatch,
+        monthly=True,
+        csv=_csv() + _csv(2, other),
+        rows=[_live(), _live(2, other)],
+    )
+    result = reconcile.reconcile_day(r)
+    assert result["archive_other_day_rows"] == 1
+    assert result["official_day_rows"] == 1
+    assert result["counts"]["matched"] == 2
+    assert result["status"] == "MATCHED"
+
+
+def test_verified_unchanged_history_receipt_avoids_large_archive_rehash(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch)
+    mark = r.archive_path.with_name(r.archive_path.name + ".public-history.ok.json")
+    mark.write_bytes(
+        reconcile.canonical(
+            {
+                "owner": reconcile.HISTORY_OWNER,
+                "archive": r.archive.identity(),
+                "stat": reconcile.fingerprint(r.archive_path),
+                "sha256": hashlib.sha256(r.archive_path.read_bytes()).hexdigest(),
+            }
+        )
+    )
+
+    def no_network(_row: reconcile.Archive) -> str:
+        raise AssertionError("unchanged verified archive must reuse receipt")
+
+    original_sha = reconcile.file_sha
+
+    def observed_sha(path: Path, check: Any = None) -> str:
+        assert path != r.archive_path
+        return original_sha(path) if check is None else original_sha(path, check)
+
+    monkeypatch.setattr(reconcile, "official_checksum", no_network)
+    monkeypatch.setattr(reconcile, "file_sha", observed_sha)
+    result = reconcile.reconcile_day(r)
+    assert result["status"] == "MATCHED"
+    mark.unlink()
+    assert reconcile.reconcile_day(r)["receipt"] == result["receipt"]
+
+
+def test_changed_archive_stat_forces_official_sha_and_preserves_bytes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch)
+    reconcile.reconcile_day(r)
+    old = r.archive_path.read_bytes()
+    changed = old.replace(b"100.2500", b"100.2600")
+    r.archive_path.write_bytes(changed)
+    checked: list[str] = []
+    expected = hashlib.sha256(old).hexdigest()
+
+    def official(row: reconcile.Archive) -> str:
+        checked.append(row.key)
+        return expected
+
+    monkeypatch.setattr(reconcile, "official_checksum", official)
+    with pytest.raises(reconcile.RefusedError, match="official archive SHA"):
+        reconcile.reconcile_day(r)
+    assert checked == [r.archive.key]
+    assert r.archive_path.read_bytes() == changed
+
+
+@pytest.mark.parametrize("subject", ["zip", "gzip"])
+def test_crc_failure_never_publishes_a_receipt_or_fills(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    subject: str,
+) -> None:
+    r = _request(tmp_path, monkeypatch)
+    path = r.archive_path if subject == "zip" else r.live_paths[0]
+    body = bytearray(path.read_bytes())
+    body[body.index(b"100.2500") if subject == "zip" else -8] ^= 1
+    path.write_bytes(body)
+    if subject == "zip":
+        monkeypatch.setattr(
+            reconcile, "official_checksum", lambda _row: hashlib.sha256(body).hexdigest()
+        )
+    with pytest.raises((reconcile.RefusedError, gzip.BadGzipFile), match=r"CRC|CRC/CSV"):
+        reconcile.reconcile_day(r)
+    assert not list(r.output_root.rglob("receipt-*.json"))
+    assert not list(r.output_root.rglob("missing-*.jsonl.gz"))
+    assert path.read_bytes() == body
+
+
+@pytest.mark.parametrize("csv", [_csv(stamp=STAMP - 1), _csv() + _csv(price="100.26"), ""])
+def test_out_of_period_conflicting_or_empty_official_source_refuses_coverage(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    csv: str,
+) -> None:
+    r = _request(tmp_path, monkeypatch, csv=csv)
+    with pytest.raises(reconcile.RefusedError):
+        reconcile.reconcile_day(r)
+    assert not list(r.output_root.rglob("receipt-*.json"))
+
+
+def test_restart_after_artifact_publication_before_receipt_is_idempotent(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch, rows=[])
+    original = reconcile.publish
+
+    def power_cut(path: Path, body: bytes) -> None:
+        if path.name.startswith("receipt-"):
+            raise OSError("power loss before receipt")
+        original(path, body)
+
+    monkeypatch.setattr(reconcile, "publish", power_cut)
+    with pytest.raises(OSError, match="power loss"):
+        reconcile.reconcile_day(r)
+    additions = list(r.output_root.rglob("missing-*.jsonl.gz"))
+    assert len(additions) == 1
+    before = additions[0].read_bytes()
+    assert not list(r.output_root.rglob("receipt-*.json"))
+    monkeypatch.setattr(reconcile, "publish", original)
+    result = reconcile.reconcile_day(r)
+    assert result["status"] == "FILLED"
+    assert reconcile.reconcile_day(r)["receipt"] == result["receipt"]
+    assert additions[0].read_bytes() == before
+    assert not list(r.output_root.rglob(".rows-*"))
+    assert not list(r.output_root.rglob(".join-*"))
+
+
+def test_changed_live_snapshot_is_rechecked_before_receipt(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch)
+    load_live = reconcile.load_live
+
+    def changing(*args: Any) -> Any:
+        result = load_live(*args)
+        _journal(r.live_paths[0], [_live(), _live(2)])
+        return result
+
+    monkeypatch.setattr(reconcile, "load_live", changing)
+    with pytest.raises(reconcile.RefusedError, match="snapshot changed"):
+        reconcile.reconcile_day(r)
+    assert not list(r.output_root.rglob("receipt-*.json"))
+
+
+def test_actual_day_ownership_lock_refuses_concurrent_publication(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch)
+    folder = r.output_root / "reconciliation" / "binance" / SYMBOL / DAY
+    folder.mkdir(parents=True)
+    with (folder / ".lock").open("a+b") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with pytest.raises(reconcile.RefusedError, match="already owned"):
+            reconcile.reconcile_day(r)
+
+
+def test_standalone_installed_file_runs_with_python_isolated_help(
+    tmp_path: Path,
+) -> None:
+    installed = tmp_path / "public_market_reconcile.py"
+    shutil.copyfile(Path(reconcile.__file__), installed)
+    result = subprocess.run(
+        [sys.executable, "-I", str(installed), "--help"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        start_new_session=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "--observed-ms" in result.stdout
+    assert "--live" in result.stdout
+
+
+def test_chunk_content_digest_and_input_symlink_are_real_source_checks(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch)
+    false_name = r.live_paths[0].with_name("0" * 64 + ".jsonl.gz")
+    r.live_paths[0].rename(false_name)
+    with pytest.raises(reconcile.RefusedError, match="chunk digest differs"):
+        reconcile.reconcile_day(dataclasses.replace(r, live_paths=(false_name,)))
+    symlink = false_name.with_name("linked.jsonl.gz")
+    symlink.symlink_to(false_name)
+    with pytest.raises(reconcile.RefusedError, match="regular source"):
+        reconcile.reconcile_day(dataclasses.replace(r, live_paths=(symlink,)))
+
+
+def test_directory_fsync_failure_after_link_restarts_without_losing_the_artifact(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch, rows=[])
+    original = reconcile.fsync_dir
+    failed = False
+
+    def failing(folder: Path) -> None:
+        nonlocal failed
+        if not failed and folder.name == DAY and list(folder.glob("missing-*.jsonl.gz")):
+            failed = True
+            raise OSError("directory sync interrupted")
+        original(folder)
+
+    monkeypatch.setattr(reconcile, "fsync_dir", failing)
+    with pytest.raises(OSError, match="directory sync interrupted"):
+        reconcile.reconcile_day(r)
+    assert len(list(r.output_root.rglob("missing-*.jsonl.gz"))) == 1
+    assert not list(r.output_root.rglob("receipt-*.json"))
+    result = reconcile.reconcile_day(r)
+    assert result["status"] == "FILLED"
+    assert len(_artifact(result, "missing")) == 1
+
+
+def test_resource_checkpoint_cancels_the_join_and_cleans_only_owned_temporary_files(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch)
+    calls = 0
+
+    def checkpoint() -> None:
+        nonlocal calls
+        calls += 1
+        if calls == 4:
+            raise InterruptedError("worker stopped")
+
+    with pytest.raises(InterruptedError, match="worker stopped"):
+        reconcile.reconcile_day(dataclasses.replace(r, check=checkpoint))
+    assert not list(r.output_root.rglob("receipt-*.json"))
+    assert not list(r.output_root.rglob(".join-*"))
+    assert not list(r.output_root.rglob(".rows-*"))
+    assert r.archive_path.exists()
+    assert r.live_paths[0].exists()
+
+
+def test_changed_published_artifact_is_preserved_and_refused_on_restart(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch, rows=[])
+    first = reconcile.reconcile_day(r)
+    path = Path(first["receipt"]).parent / first["artifacts"]["missing"]["path"]
+    foreign = b"foreign change"
+    path.write_bytes(foreign)
+    with pytest.raises(reconcile.RefusedError, match="immutable reconciliation differs"):
+        reconcile.reconcile_day(dataclasses.replace(r, observed_ms=r.observed_ms + 1))
+    assert path.read_bytes() == foreign
+    assert len(list(r.output_root.rglob("receipt-*.json"))) == 1

@@ -8,6 +8,7 @@
 - Mandate: measure actual FULL healthy64-row UM/CM TradeUniversePage frame against unchanged256KiB cap before proposing any bounded fitting-prefix adapter. Preserve same captured revision/as-of/rows and all old codec negatives. Root owns future Core server adapter, STATUS owns active health_wire.
 - Runtime: Root reserved one shared x86 Docker DIAG slot; no launch before clean frozen test source and dispatcher notice. No Windows product tests, native/provider/prod calls, phase/default acceptance or cap increase.
 - Coordination: initial normal sync returned `LOCK_HELD`; refusal preserved, no lock override. Existing Phase6 mandate/ownership/history remain in force below.
+- Fixture preparation: exactc46+DTOv2 verified; NEW test builds64 unique known/TRADING captured-classification UM/CM rows, full top/mark/real TradFi session/SYNCED book and six FRESH required inputs plus complete healthy global aggregate, actual ticker receipts. Realistic and maximum-bounded evidence profiles print native canonical body bytes before encode. Static Ruff/Mypy GREEN; runtime UNRUN. Postclaim normal sync also returned LOCK_HELD, preserved.
 
 
 ## Now — Root Codex01a20925 / win-naji (2026-11-24)

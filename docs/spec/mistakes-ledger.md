@@ -2219,6 +2219,40 @@ Current consumer audit additionally found test_native_history_architecture._orig
 
 Actual terminal full official static pre-gate on clean detached97a7f7cd96 vs66c is GREEN0 with current shared tool15fdb433/strict88a439; selected B44 and required A1 actual historical-reader. Source unchanged, owned freeze removed, byte-readback archive d217068a0f81fafcbf6f2c4351f5efcda6508eec7cf474dc37fa1fa1f57da44f. This closes static preparation only; SAME integrated review, selected Linux/native and phase acceptance remain Root-owned OPEN.
 
+### Clock repair changes the reviewed archived-input consumer bytes (Codex01a20b61, 2026-11-24)
+
+Actualb9 Clock2 source72f/Gate782 corrects the third oldR1failure through the centralSystemClock before/finallyafter actualremote, preservingnative5053/all47cases/old80573+8bcc/realdeadlines. Source07f076f4 CLOSED0 and actualstatic2 GREEN precede finitepolicy43acd only9d→72f digest change. Actualcomplete5b11controls6f43676a andsame toolreview0bc5a2bf retain bothobsoleteconsumers as originalRED, current/generalguards/immutable81dd objects unchanged; preimages/source/tool artifacts immutable, sourceZIP3f871f3c andtoolZIP8019a265 CRC/byteverified. Rule: a failed wholetools clock boundary is not repaired by a transport-onlypass; qualify the actualchangedtool/source inputs viaoriginalworkflow, neverreattributeoldRED orsource-review0 to runtime/native. P7owns exactb9B/requiredA andfreshcensus; RootACK requiresactualnewfacts. NoWindowsproducttests/SSH/retire/phaseacceptance.
+
+
+## 2026-11-24: development Clock dependency route refused
+
+P7 measured the same Windows SSH client/key/SID working under system C314 Medium integrity while workspace venv Low integrity could not open the agent pipe (error5). Root prepared exact existing5 package versions and primary-wheel hashes to retain the qualified b9 source, but pip was refused at the first C314 global directory (WinError5); package metadata remains absent. This is a failed development route, not an auth/source repair. Preserve all shared paths and uncertainty, no permission/integrity change or alternate install. The owned installer refuses replay once BEFORE/result artifacts exist. Exact refusal terminal52619e4f and CRC8 archive6fda8560 are retained; P7 native fact-time source proposal remains subject to review/tool controls/official Linux gates, original b9 GREEN remains bounded.
+
+
+### 2026-11-24 Parse observer preparation before any remote read
+
+Root's first local public-production observer had one missing closing brace in its final nested summary mapping. Python refused with SyntaxError before any SSH or remote operation; original bytes SHA3247a7ff27a34d1ac03fe0725f4026c273e91927557f053bb02928427a9b1a0f and parser failure are retained under .cache/integration/public-market-20261124/observer-local-syntax-*. Fixed by constructing a named summary mapping; the existing parser barrier then accepted the script and actual read-only observations proved exact payloads, real OS worker ownership and new stored progress. Cost: one failed local preparation, zero product tests/remote effects. Lesson: parse the exact workflow script before dispatch and build the output summary as ordinary named data; keep preparation refusal separate from runtime evidence. No product guard, deadline or acceptance gate changed.
+
+
+### Do not infer a future cohort review codec from an older component review (P7, 2026-11-24)
+
+CACHE native-driver R1 reused the real DCD review format before the current2861 cohort review artifact existed. Parent contract inspection caught that unsupported cross-cohort assumption before any driver, freeze, SSH or native execution; native55 result/summary/archive contracts were actually present and were not the failure. Preserve R1 package6d838/driverccf41 unchanged. R2 packagea5ed099a removes the inferred review codec and makes the unbound adapter fail before any execution; AST proves the refusal, static Ruff/format/strictMypy1 are GREEN. Official qualifier selected_scope/archive ABI was independently read from the current tool source and actual DCD B/A archives (proof6f405164). Rule: inspect the actual producer artifact for the target cohort before implementing its consumer; a historical schema or CLOSED0-like string cannot manufacture current review authority. Bind the actual supplied review and current qualifying B/requiredA in a new immutable packet before dispatch. No tracked runtime/shared tool source or acceptance changed.
+
+
+### A final identity exception must invalidate a cached orchestration GREEN (P7, 2026-11-24)
+
+Static reading of the new native courier CACHE template found that a failed final ident could retain COMPONENT_GREEN/exit0 even though the freeze was preserved. This did not occur in E0: its actual terminal ident, archive and owned cleanup are independently proven clean, and its GREEN is not rerun or relabeled. R3 drivercbe0df89 makes a failed or changed final identity set PRESERVED_UNCERTAINTY/IDENTITY_UNPROVEN, terminal=False and exit3, preventing cleanup eligibility; the original exception remains visible. Its parser consumes the actual current owner review contract5cc7 rather than the earlier DCD codec, and rejects current verification debts plus missing B/A before freeze/SSH. AST/Ruff/format/strictMypy1 and parent delta reading passed; no driver/PLAN/native/product tests ran. Rule: never let an after-boundary identity exception leave success or cleanup eligibility behind. Evidence: current-cohort-execution-preparation-20261124/r3-actual-review-source-reader/PACKAGE.json6a3b1f7f and PARENT_GLUE_INSPECTIONd6a0445f.
+
+
+### 2026-11-24: release the public dependency closure without private server imports
+
+The bounded19 metadata/public delivery was insufficient in actual P5 context: full pre-gate30b refused95 type errors across9 files because HubParts/MarketHub and Trade DTO/wire/test adapters were missing, while whole current server carried an unreleased private STATUS import. Root preserved30b/rawcb854 and reused existing Source15/R3/fixture maps to deliver exact17 public producer/wire paths,24 fixture inputs and only the three FakePublicHub methods. The server release is the original public-only9033 patch; original P5 private suffix/imports stay held. All41 Git inputs and archive members were byte/CRC checked. Rule: carry every public API dependency and its actual fixture adapter in one bounded release, and release a mixed public/private file by the exact authorized hunk rather than its whole later bytes. Contextual review and actual full selector remain required; the packet is source input, not a GREEN result. Evidence: p5-public-closure-v3/MANIFEST.json b137f697 and PUBLIC-CLOSURE.zip7e7f8b23.
+
+
+### 2026-11-24: distinguish real Git diff headers from added source content
+
+The first installed projection-hook candidate ec2 passed27 integration and13 unchanged policy controls, but SAME final source review found that added Python docstring text could look exactly like a +++ file header. A real two-commit Git -U0 causal control on actual installed AST produced RED269: the later real hunk moved to an invented decoy path, so the actual strict-projection hook missed a valid hazardous reconstruction. Root preservedec2/RED and changed only changed_python_lines to accept file headers between a real bare diff --git and the first hunk. Actual same control turnsGREENe225, with correct realfile additions and a real finding;27 integration and13 policy controls pass on exact15fdb/88. SAME installed tool review0ab4 is CLOSED0, original5b/consumer/history/scopes held. Rule: a reused global diff parser must retain metadata/hunk state; content added by the source may resemble metadata. Exercise this through actual Git output and the actual consumer, rather than only checking a synthetic map. No product test or phase acceptance was inferred. Canonical evidence: p6-pregate-hook-installation-01a20b61/v2-header-fix/TOOL-DELIVERY.json f298104b; byte-verified workflow archive27fe8339.
+
 
 ### P5-DIAGNOSTIC-REPORT-PYTEST-PROGRESS-20261124
 

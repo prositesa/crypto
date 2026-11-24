@@ -2116,7 +2116,7 @@ class _ActualPaperOccupancy:
     def occupied(self, _intent: TradeIntent) -> OccupiedInstruments:
         owners = {}
         for key in self.records.load_keys():
-            if key.purpose in (DispatchPurpose.SETTING_MARGIN, DispatchPurpose.SETTING_LEVERAGE):
+            if key.purpose.value in ("SETTING_MARGIN", "SETTING_LEVERAGE"):
                 continue
             row = self.records.record(key)
             assert row is not None

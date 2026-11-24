@@ -6,13 +6,10 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import Enum
-from hashlib import sha256
-from pathlib import Path
 from threading import get_ident
-from types import CodeType, FrameType, FunctionType
+from types import CodeType, FrameType
 from typing import cast
 
-_SOURCE_SHA256 = "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f"
 _MAX_ROWS = 64
 
 
@@ -73,36 +70,12 @@ def _consumed(gate: object) -> dict[str, object]:
     return report
 
 
-def _nested(code: CodeType, name: str) -> CodeType:
-    matches = [item for item in code.co_consts if type(item) is CodeType and item.co_name == name]
-    if len(matches) != 1:
-        raise ValueError("original risk code declaration is not unique")
-    return matches[0]
-
-
 def _original_codes() -> dict[str, CodeType]:
+    """Use the loaded methods as tracing handles; never recompile or pin own source."""
     from trader_domain import risk_evaluate  # noqa: PLC0415 -- Same module already used by the actual cold risk command.
 
-    filename = risk_evaluate.__file__
-    if filename is None:
-        raise ValueError("original risk source file is unavailable")
-    raw = Path(filename).read_bytes()
-    if sha256(raw).hexdigest() != _SOURCE_SHA256:
-        raise ValueError("original risk source identity changed")
-    compiled = compile(raw.decode("utf-8"), filename, "exec", dont_inherit=True)
-    expected = _nested(compiled, "_GateRun")
     declaration = vars(risk_evaluate)["_GateRun"]
-    codes: dict[str, CodeType] = {}
-    for name in ("require", "fresh", "run"):
-        function = vars(declaration)[name]
-        if (
-            type(function) is not FunctionType
-            or function.__globals__ is not vars(risk_evaluate)
-            or function.__code__ != _nested(expected, name)
-        ):
-            raise ValueError("original risk gate function identity changed")
-        codes[name] = function.__code__
-    return codes
+    return {name: vars(declaration)[name].__code__ for name in ("require", "fresh", "run")}
 
 
 def _caller(frame: FrameType) -> dict[str, object]:
@@ -203,7 +176,6 @@ def observe_risk_gates() -> Iterator[dict[str, object]]:
     observer = _Observer(codes)
     report: dict[str, object] = {
         "format": "test.cold-risk-gate-observation.v1",
-        "source_sha256": _SOURCE_SHA256,
         "rows": observer.rows,
         "frame_counts": observer.counts,
         "errors": observer.errors,

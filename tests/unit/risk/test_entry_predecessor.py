@@ -273,7 +273,14 @@ def assert_committed_recheck_predecessor(
     assert isinstance(engines, list)
     engine = engines[0]
     assert isinstance(engine, dict)
-    changed_engine = engine | {"leverage": now.states[0].engines[0].leverage + 1}
+    allocation = engine["native_allocation"]
+    assert isinstance(allocation, dict)
+    leverage = now.states[0].engines[0].leverage + 1
+    assert leverage <= now.states[0].engines[0].profile.brackets.tiers[0].max_leverage
+    changed_engine = engine | {
+        "leverage": leverage,
+        "native_allocation": allocation | {"selected_leverage": leverage},
+    }
     changed_state = state | {"engines": [changed_engine, *engines[1:]]}
     assert not _entry_economic_predecessor_holds(
         decided, changed_source({"states": [changed_state, *states[1:]]}), known, ledger, receipts

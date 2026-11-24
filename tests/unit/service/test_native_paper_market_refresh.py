@@ -7,6 +7,7 @@ import faulthandler
 import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager, suppress
+from functools import partial
 from typing import TYPE_CHECKING
 
 import pytest
@@ -25,6 +26,7 @@ from tests.unit.service.test_paper_runtime import _started
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
+from trader.risk.engine import retry_observation
 from trader.store.repos.paper import PaperRepository
 from trader.sys.service import paper_financial_source as defining_source
 from trader.sys.service.paper_clock import NativePaperClockBundle
@@ -86,7 +88,27 @@ async def _actual_primary(
         intake.answer.approval.verify()
         setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
         assert setting.verdict is SettingsVerdict.READY
-        report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+        # The separate submit action uses NativePaperExecution._submit's original
+        # observation/retry boundary. evaluate replays this intent's prior answer;
+        # the engine's real recheck owns any reservation replacement.
+        latest: dict[str, object] = {}
+        await actor_cases._observe_market_as_production(original, deadline, latest)
+        with retry_observation(
+            partial(actor_cases._observe_market_as_production, original, deadline, latest),
+            before_tx1=partial(
+                actor_cases._observe_market_unless_current_as_production,
+                original,
+                deadline,
+                latest,
+            ),
+        ):
+            replayed = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            assert replayed.replayed
+            await actor_cases._observe_market_as_production(original, deadline, latest)
+            report = await actual.engine.submit(original.intent, deadline_ns=deadline)
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         saved = actual.original.plans._owned().venue._saved

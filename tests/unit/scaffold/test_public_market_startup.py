@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 
 SCRIPT = Path(__file__).resolve().parents[3] / "deploy/router/start-public-market.sh"
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
-MODES = frozenset({"live", "ratios", "history", "archive", "reconcile", "deribit"})
+MODES = frozenset({"live", "ratios", "history", "archive", "reconcile", "deribit", "liquidations"})
 PRIVATE_FILE = 0o600
 PRIVATE_DIR = 0o700
 FD_COUNT = 2
@@ -91,6 +91,8 @@ if Path(__file__).name == "public_market_reconcile.py":
     args.root = args.output_root
 elif Path(__file__).name == "public_deribit_recorder.py":
     mode = "deribit"
+elif Path(__file__).name == "public_liquidation_recorder.py":
+    mode = "liquidations"
 else:
     mode = "archive" if args.mode == "loop" else args.mode
 endpoint = os.environ["FAKE_PUBLIC_ENDPOINT"]
@@ -236,6 +238,7 @@ class Workers:
         (self.recorder / "public_market_history.py").write_text(PEER, encoding="utf-8")
         (self.recorder / "public_market_reconcile.py").write_text(PEER, encoding="utf-8")
         (self.recorder / "public_deribit_recorder.py").write_text(PEER, encoding="utf-8")
+        (self.recorder / "public_liquidation_recorder.py").write_text(PEER, encoding="utf-8")
 
     def read_events(self) -> None:
         try:
@@ -526,7 +529,7 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
         else:
             assert args[0] == (
                 "--root"
-                if row["mode"] == "deribit"
+                if row["mode"] in {"deribit", "liquidations"}
                 else "loop"
                 if row["mode"] == "archive"
                 else row["mode"]
@@ -536,7 +539,7 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
         )
         if row["mode"] != "reconcile":
             assert args[args.index("--root") + 1] == str(expected_root)
-        if row["mode"] != "deribit":
+        if row["mode"] not in {"deribit", "liquidations"}:
             assert args[args.index("--inventory") + 1] == str(workers.inventory)
         if row["mode"] == "archive":
             assert args[args.index("--initial-plan") + 1] == str(
@@ -545,7 +548,7 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
         assert_held(workers.run / f"{row['mode']}.launcher.lock")
         assert stat.S_IMODE((workers.run / f"{row['mode']}.log").stat().st_mode) == PRIVATE_FILE
     second = workers.start()
-    assert second.stdout.count("startup requested") == 6
+    assert second.stdout.count("startup requested") == 7
     # The duplicate candidates' own process descriptors become readable only after
     # the real flock refusal/exit; no timer is used as a proxy for idempotence.
     active = {row["parent"] for row in ready}
@@ -563,7 +566,7 @@ def test_one_worker_failure_retries_without_stopping_other_actual_workers(worker
     workers.install()
     workers.env.update(FAKE_PUBLIC_FAIL_MODE="ratios", FAKE_PUBLIC_FAIL_COUNT="2")
     workers.start()
-    healthy = workers.ready(frozenset({"live", "history", "archive", "reconcile", "deribit"}))
+    healthy = workers.ready(MODES - {"ratios"})
     first_pids = {row["mode"]: row["pid"] for row in healthy}
     ready = workers.ready()
     assert next(row for row in ready if row["mode"] == "ratios")["attempt"] == 3

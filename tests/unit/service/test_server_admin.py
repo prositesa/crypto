@@ -7,10 +7,17 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.test_admin import owners, request, rows
 from tests.unit.brain.test_admin import receive as brain_receive
+from tests.unit.service.test_execution_store import configured
 from tests.unit.service.test_server import FakePublicHub, health, receive
+from trader.store import DatabaseSettings, SynchronousMode, core_database_settings
+from trader.store.audit_db import AuditLog
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import server
+from trader.sys.service.admin_composition import compose_admin
+from trader.sys.service.admin_reads import SchemaReads
 from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain.admin_wire import (
@@ -19,9 +26,12 @@ from trader_domain.admin_wire import (
     AdminVerb,
     DoneReply,
     LiveStopRequest,
+    ReadReply,
     RefusalCode,
     RefusedReply,
+    ReleaseSchemasRequest,
 )
+from trader_domain.clock import ManualClock
 from trader_domain.health_wire import (
     FRAME_HEADER_BYTES,
     ErrorReply,
@@ -217,3 +227,91 @@ def test_admin_owners_do_not_replace_each_other(
             assert not service.path.exists()
 
     asyncio.run(run())
+
+
+async def _release_schema_exchange(
+    service: server.CoreServer, command: ReleaseSchemasRequest
+) -> AdminReply:
+    reader, writer = await asyncio.open_unix_connection(service.path)
+    try:
+        writer.write(admin_wire.encode_request(command))
+        await writer.drain()
+        reply = await admin_reply(reader)
+        assert await reader.read() == b""
+        return reply
+    finally:
+        writer.close()
+        await writer.wait_closed()
+
+
+@pytest.mark.parametrize("uid", [0, 1002, 1003])
+def test_release_schema_socket_routes_original_codec_to_root_only_real_store_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, uid: int
+) -> None:
+    """Actual Store/socket exchange; injected peer IDs are DATA, not native UID proof."""
+    settings = configured(tmp_path)
+    home = settings.bootstrap.data_path()
+    runtime = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
+    try:
+        runtime.open_writer(core_database_settings(home), wait_for_dead_holder=True)
+        runtime.open_market_schema(
+            DatabaseSettings(
+                path=home / "market.db",
+                synchronous=SynchronousMode.NORMAL,
+                busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            ),
+            wait_for_dead_holder=True,
+        )
+        owner = runtime.core_writer
+        before = owner.call(lambda writer: AuditLog(writer, runtime.clock).head().sequence)
+
+        async def scenario() -> None:
+            source = SchemaReads(runtime)
+            api = await asyncio.to_thread(compose_admin, runtime, schemas=source)
+            service = server.CoreServer(
+                FakePublicHub(),
+                health,
+                path=tmp_path / "release-schema.sock",
+                socket_gid=os.getgid(),
+                allowed_uids=frozenset({0, 1002, 1003}),
+                admin=api,
+            )
+            command = ReleaseSchemasRequest(
+                v=1, request_id="socket-schemas", verb="release.schemas"
+            )
+            try:
+                await service.start()
+                as_peer(monkeypatch, 0)
+                first = await _release_schema_exchange(service, command)
+                assert type(first) is ReadReply
+                assert tuple(dict(row)["database_name"] for row in first.rows) == (
+                    "core.db",
+                    "market.db",
+                )
+                with monkeypatch.context() as changed:
+                    as_peer(changed, uid)
+                    answer = await _release_schema_exchange(service, command)
+                    if uid == 0:
+                        assert type(answer) is ReadReply
+                        assert answer.rows == first.rows
+                    else:
+                        assert answer == RefusedReply(
+                            v=1,
+                            request_id="socket-schemas",
+                            verb="refused",
+                            code=RefusalCode.PEER_REFUSED,
+                        )
+                restored = await _release_schema_exchange(service, command)
+                assert type(restored) is ReadReply
+                assert restored.rows == first.rows
+            finally:
+                await service.close()
+                await source.reap()
+            assert not service.path.exists()
+
+        asyncio.run(scenario())
+        assert owner.call(lambda writer: AuditLog(writer, runtime.clock).head().sequence) == before
+    finally:
+        runtime.close()

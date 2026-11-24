@@ -18,11 +18,13 @@ from typing import TYPE_CHECKING, Protocol
 from trader.admin.api.api import ReadResult
 from trader.store.audit_db import AuditIntegrityError, now
 from trader.store.errors import StoreError
-from trader.store.migrate import MigrationError
+from trader.store.migrate import MigrationError, SchemaFact
 from trader.store.repos.admin import AdminReadError, AdminReadRepository
 from trader.store.repos.base import RepositoryError
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterClosedError
 from trader.sys.control.authority import AuthorityState
+from trader.sys.service.retained_job import RetainedJob
 from trader_domain.admin_wire import (
     MAX_ROWS,
     MAX_TEXT,
@@ -32,6 +34,7 @@ from trader_domain.admin_wire import (
     LiveStatusRequest,
     OrdersListRequest,
     ReadReply,
+    ReleaseSchemasRequest,
     RiskStatusRequest,
     Row,
     Scalar,
@@ -39,6 +42,7 @@ from trader_domain.admin_wire import (
     encode_reply,
     encode_request,
 )
+from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import OrderKind, Side
 from trader_domain.exec_ids import Ownership
@@ -220,6 +224,160 @@ def _authority(authority: AuthorityState) -> Row | None:
     )
 
 
+_SCHEMA_STAGE_COUNT = 3
+
+
+class SchemaReads:
+    """Same-runtime schema observations and their retained native retirement."""
+
+    def __init__(self, runtime: ExecutionStoreRuntime) -> None:
+        if type(runtime) is not ExecutionStoreRuntime:
+            raise AdminReadError("SCHEMA_RUNTIME_REQUIRED")
+        context = runtime.schema_read_context()
+        if context is None:
+            raise AdminReadError("SCHEMA_CORE_OWNER_REQUIRED")
+        self.runtime, self.core_owner = runtime, context[1]
+        self._context = context
+        self._admission = asyncio.Lock()
+        self._closed = self._failed = False
+        self._job: RetainedJob[SchemaFact | None] | None = None
+        self._cleanup: asyncio.Task[None] | None = None
+        self._core_task: asyncio.Task[SchemaFact | None] | None = None
+
+    def _previous_retired(self) -> bool:
+        if self._core_task is not None:
+            if not self._core_task.done():
+                return False
+            self._failed |= self._core_task.cancelled()
+            error = None if self._core_task.cancelled() else self._core_task.exception()
+            self._core_task = None
+            if isinstance(error, AuditIntegrityError):
+                self._failed = True
+                raise error
+        if self._cleanup is not None:
+            if not self._cleanup.done():
+                return False
+            self._failed |= self._cleanup.cancelled()
+            if not self._cleanup.cancelled():
+                self._cleanup.exception()
+            self._failed |= self._job is None or not self._job.physical_reaped
+            if not self._failed:
+                self._job = self._cleanup = None
+        return not self._failed
+
+    def _check_context(self, last: int, deadline: int) -> int:
+        clock, owner, market, generation, budget = self._context
+        current = self.runtime.schema_read_context()
+        now = clock.monotonic_ns()
+        if (
+            current is None
+            or current[0] is not clock
+            or current[1] is not owner
+            or current[2] is not market
+            or current[3] is not generation
+            or current[4] != budget
+            or market is None
+            or self._closed
+            or type(now) is not int
+            or not last <= now < deadline
+        ):
+            raise AdminReadError("SCHEMA_READ_CONTEXT_REVOKED")
+        return now
+
+    async def _market(self, deadline: int) -> SchemaFact | None:
+        clock, _owner, _market, _generation, budget = self._context
+        job = RetainedJob[SchemaFact | None](clock, wait_ms=budget)
+        self._job = job
+        try:
+            job.start(self.runtime.market_schema_fact, deadline_ns=deadline)
+            result = await job.collect(deadline_ns=deadline)
+            if self._cleanup is None:
+                self._cleanup = asyncio.create_task(job.reap())
+            try:
+                await asyncio.shield(self._cleanup)
+            except (StoreError, MigrationError, WriterClosedError, TimeoutError, ValueError):
+                if not job.physical_reaped:
+                    raise
+            self._job = self._cleanup = None
+            return result
+        finally:
+            if self._job is job and self._cleanup is None:
+                # Result timeout/cancellation leaves one actual native cleanup
+                # retained. No late result is recycled into another request.
+                self._cleanup = asyncio.create_task(self._job.reap())
+
+    async def _pair(self, started: int, deadline: int) -> tuple[SchemaFact, SchemaFact] | None:
+        core_fact: SchemaFact | None = None
+        market_fact: SchemaFact | None = None
+        last = started
+        for stage in range(_SCHEMA_STAGE_COUNT):
+            last = self._check_context(last, deadline)
+            if stage == 0:
+                self._core_task = asyncio.create_task(
+                    self.runtime.read_core_schema(deadline_ns=deadline)
+                )
+                core_fact = await asyncio.shield(self._core_task)
+                self._core_task = None
+                if core_fact is None:
+                    return None
+            elif stage == 1:
+                market_fact = await self._market(deadline)
+        if (
+            type(core_fact) is not SchemaFact
+            or core_fact.database_name != "core.db"
+            or type(market_fact) is not SchemaFact
+            or market_fact.database_name != "market.db"
+        ):
+            return None
+        return core_fact, market_fact
+
+    async def read(self) -> tuple[SchemaFact, SchemaFact] | None:
+        if self._admission.locked():
+            return None
+        async with self._admission:
+            if not self._previous_retired():
+                return None
+            if self._closed or self._failed:
+                return None
+            clock, _owner, _market, _generation, budget = self._context
+            started = clock.monotonic_ns()
+            if type(started) is not int or started < 0:
+                return None
+            try:
+                return await self._pair(started, started + budget * NS_PER_MS)
+            except AuditIntegrityError:
+                self._failed = True
+                core = self._core_task
+                if core is not None and core.done():
+                    self._core_task = None
+                raise
+            except (StoreError, MigrationError, WriterClosedError, TimeoutError, ValueError):
+                return None
+
+    async def reap(self) -> None:
+        self._closed = True
+        if self._core_task is not None:
+            try:
+                await asyncio.shield(self._core_task)
+            except (StoreError, MigrationError, WriterClosedError, TimeoutError, ValueError):
+                # An actual read refusal is not physical retirement failure:
+                # the exact reader await has now finished, without data reuse.
+                self._failed = True
+            self._core_task = None
+        job = self._job
+        if job is not None:
+            if self._cleanup is None:
+                self._cleanup = asyncio.create_task(job.reap())
+            try:
+                await asyncio.shield(self._cleanup)
+            except (StoreError, MigrationError, WriterClosedError, TimeoutError, ValueError):
+                if not job.physical_reaped:
+                    raise
+            if not job.physical_reaped:
+                raise AdminReadError("SCHEMA_RETIREMENT_UNCONFIRMED")
+            self._job = self._cleanup = None
+
+
 class StoreAdminReads:
     def __init__(
         self,
@@ -229,6 +387,7 @@ class StoreAdminReads:
         authority: AuthorityState | None = None,
         risk: RiskReadPort | None = None,
         integrity: IntegrityObserver | None = None,
+        schemas: SchemaReads | None = None,
     ) -> None:
         if type(timeout_ms) is not int or timeout_ms <= 0:
             raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
@@ -239,6 +398,9 @@ class StoreAdminReads:
             raise AdminReadError("ADMIN_RISK_OWNER_REQUIRED")
         if integrity is not None and not callable(integrity):
             raise AdminReadError("ADMIN_INTEGRITY_OBSERVER_REQUIRED")
+        if schemas is not None and schemas.core_owner is not owner:
+            raise AdminReadError("ADMIN_SCHEMA_OWNER_REQUIRED")
+        self._schemas = schemas
         self._repository = AdminReadRepository(owner, timeout_ms=timeout_ms)
         self._timeout_ms = timeout_ms
         self._clock = owner.clock
@@ -253,7 +415,29 @@ class StoreAdminReads:
             with contextlib.suppress(Exception):
                 observer(verb)
 
+    async def _schemas_status(self) -> ReadResult | None:
+        source = self._schemas
+        if source is None:
+            return None
+        facts = await source.read()
+        if facts is None:
+            return None
+        rows = tuple(
+            _row(
+                database_name=fact.database_name,
+                version=fact.version,
+                migration_name=fact.migration_name,
+                checksum=fact.checksum,
+                schema_sha256=fact.schema_sha256,
+                observed_utc_ns=fact.observed_utc_ns,
+            )
+            for fact in facts
+        )
+        return ReadResult(now(self._clock), rows)
+
     async def _status(self, checked: AdminRequest) -> ReadResult | None:
+        if isinstance(checked, ReleaseSchemasRequest):
+            return await self._schemas_status()
         if isinstance(checked, LiveStatusRequest) and self._authority is not None:
             row = _authority(self._authority)
             return None if row is None else ReadResult(now(self._clock), (row,))
@@ -286,6 +470,7 @@ class StoreAdminReads:
                     JournalTailRequest,
                     LiveStatusRequest,
                     RiskStatusRequest,
+                    ReleaseSchemasRequest,
                 ),
             ):
                 return None

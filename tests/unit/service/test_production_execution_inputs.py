@@ -184,6 +184,14 @@ def test_actual_preflight_cancellation_reuses_same_completed_store_open(
         assert result.vault_state == "KEY_MISSING"
         assert vault.calls == 1
         assert store.core_writer.clock is clock
+        market = await asyncio.to_thread(store.market_schema_fact)
+        assert market is not None
+        assert market.database_name == "market.db"
+        assert market.version > 0
+        market_owner = store._market
+        assert market_owner is not None
+        assert await owner.prepare(vault) is result
+        assert store._market is market_owner
         await owner.reap()
         assert owner.workers_retired
 

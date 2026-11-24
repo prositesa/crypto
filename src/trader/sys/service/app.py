@@ -32,7 +32,12 @@ from trader.config.keys import (
     RUNTIME_HEARTBEAT_INTERVAL_S,
 )
 from trader.config.settings import Settings, load_settings
-from trader.store import DatabaseSettings, SqliteGradeRecord, core_database_settings
+from trader.store import (
+    DatabaseSettings,
+    SqliteGradeRecord,
+    core_database_settings,
+    market_database_settings,
+)
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError, SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
@@ -70,6 +75,10 @@ class StorePort(Protocol):
     """The real Store lifetime; tests may supply an explicit isolated port."""
 
     def open_writer(self, settings: DatabaseSettings, *, wait_for_dead_holder: bool) -> object: ...
+    def open_market_schema(
+        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
+    ) -> object: ...
+
     def grade(self) -> SqliteGradeRecord: ...
     def close(self) -> None: ...
 
@@ -649,6 +658,14 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
         if ports.bootstrap is None:
             schema = ports.store.open_writer(
                 core_database_settings(
+                    settings.bootstrap.data_path(),
+                    busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
+                    wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
+                ),
+                wait_for_dead_holder=True,
+            )
+            ports.store.open_market_schema(
+                market_database_settings(
                     settings.bootstrap.data_path(),
                     busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
                     wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),

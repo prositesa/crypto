@@ -56,7 +56,7 @@ from trader.marketdata.session import (
     _require_native_paper_hub_reads,
 )
 from trader.risk.durable_state import decode_state
-from trader.store import SqliteGradeRecord, core_database_settings
+from trader.store import SqliteGradeRecord, core_database_settings, market_database_settings
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_service
@@ -523,6 +523,19 @@ class ProductionExecutionBootstrap:
                     wait_for_dead_holder=True,
                 )
                 grade = self._store.grade()
+                # Metadata shares this same retained S1 worker and actual Store.
+                # A later release read never provisions a missing owner.
+                if grade.grade.value != "BLOCKER" and not self.closed_now():
+                    self._store.open_market_schema(
+                        market_database_settings(
+                            self._settings.bootstrap.data_path(),
+                            busy_timeout_ms=self._settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
+                            wal_autocheckpoint_pages=self._settings.get(
+                                RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES
+                            ),
+                        ),
+                        wait_for_dead_holder=True,
+                    )
                 # Revocation cannot consume a fresh key descriptor after the
                 # original Store open has physically completed.
                 state = "UNKNOWN" if self.closed_now() else vault.state()

@@ -122,6 +122,14 @@ class FakeStore:
         self.events.append("store.open")
         return object()
 
+    def open_market_schema(
+        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
+    ) -> object:
+        # Existing isolated service DATA port, never a native SchemaFact healthy witness.
+        if settings.path.name != "market.db" or wait_for_dead_holder is not True:
+            raise ValueError("isolated market startup contract refused")
+        return None
+
     def grade(self) -> SqliteGradeRecord:
         return SqliteGradeRecord(
             version="3.50.4",

@@ -1,6 +1,7 @@
 """P5 E17 core.sock admin schemas: the pinned verbs, the peer matrix and strict round trips."""
 
 import json
+from typing import cast
 
 import pytest
 from pydantic import ValidationError
@@ -30,6 +31,7 @@ from trader_domain.admin_wire import (
     ReconResolveRequest,
     RefusalCode,
     RefusedReply,
+    ReleaseSchemasRequest,
     RiskResumeRequest,
     RiskStatusRequest,
     SafeboxStatusRequest,
@@ -75,6 +77,7 @@ def test_the_verb_list_is_pinned_to_4_3_as_amended() -> None:
         "risk.resume",
         "limits.set",
         "recon.resolve",
+        "release.schemas",
     ]
     assert set(admin_wire.VERB_RULES) == set(AdminVerb)
     assert not {v.value for v in AdminVerb} & set(READ_ONLY_VERBS)
@@ -105,8 +108,9 @@ def test_no_verb_exists_for_the_forbidden_paths(verb: str) -> None:
 
 def test_the_peer_matrix_is_exact() -> None:
     reads = {v for v, r in admin_wire.VERB_RULES.items() if r.kind is VerbKind.READ}
-    assert len(reads) == 10
+    assert len(reads) == 11
     expected = {verb: {0, 1002} for verb in AdminVerb}
+    expected[AdminVerb.RELEASE_SCHEMAS] = {0}
     expected[AdminVerb.LIVE_STOP] = {0, 1002, 1003}
     expected[AdminVerb.EMERGENCY_STOP] = {0, 1002, 1003}
     assert {verb: set(rule.peers) for verb, rule in admin_wire.VERB_RULES.items()} == expected
@@ -143,6 +147,7 @@ def test_the_confirmations_follow_4_3() -> None:
 
 
 REQUESTS: list[AdminRequest] = [
+    ReleaseSchemasRequest(v=1, request_id="r18", verb="release.schemas"),
     AccountSnapshotRequest(v=1, request_id="r1", verb="account.snapshot"),
     AccountSubscribeRequest(v=1, request_id="r2", verb="account.subscribe"),
     OrdersListRequest(v=1, request_id="r3", verb="orders.list", book=RiskBook.LIVE, limit=50),
@@ -283,3 +288,164 @@ def test_a_row_cannot_repeat_a_field_or_carry_a_float() -> None:
             as_of_utc_ns=1,
             rows=((("a", 1.5),),),  # type: ignore[arg-type]
         )
+
+
+def _release_rows() -> tuple[admin_wire.Row, ...]:
+    """Closed codec DATA only; these literals do not claim installed/native schema facts."""
+    return (
+        (
+            ("database_name", "core.db"),
+            ("version", 5),
+            ("migration_name", "0005_order_machine.sql"),
+            ("checksum", "a" * 64),
+            ("schema_sha256", "b" * 64),
+            ("observed_utc_ns", 11),
+        ),
+        (
+            ("database_name", "market.db"),
+            ("version", 5),
+            ("migration_name", "0005_market.sql"),
+            ("checksum", "c" * 64),
+            ("schema_sha256", "d" * 64),
+            ("observed_utc_ns", 12),
+        ),
+    )
+
+
+def _release_payload() -> dict[str, object]:
+    return {
+        "v": 1,
+        "request_id": "schema-pair",
+        "verb": "release.schemas",
+        "as_of_utc_ns": 13,
+        "rows": _release_rows(),
+    }
+
+
+def test_release_schemas_original_codec_round_trip_keeps_exact_pair_and_fields() -> None:
+    packet = frame(_release_payload())
+    reply = decode_reply(packet)
+    assert isinstance(reply, ReadReply)
+    assert reply.rows == _release_rows()
+    assert encode_reply(reply) == packet
+    command = ReleaseSchemasRequest(v=1, request_id="schema-pair", verb="release.schemas")
+    assert decode_request(encode_request(command)) == command
+    rule = rule_of("release.schemas")
+    assert rule is not None
+    assert rule.kind is VerbKind.READ
+    assert rule.peers == frozenset({0})
+    assert rule.confirmation is Confirmation.NONE
+
+
+@pytest.mark.parametrize("uid_value", [1000, 1001, 1002, 1003, -1, False, True, 0.0, "0", None])
+def test_release_schemas_refuses_nonroot_and_nonnative_uid_data(uid_value: object) -> None:
+    assert peer_may(AdminVerb.RELEASE_SCHEMAS, 0)
+    assert not peer_may(AdminVerb.RELEASE_SCHEMAS, cast("int", uid_value))
+    assert peer_may(AdminVerb.RELEASE_SCHEMAS, 0)
+
+
+@pytest.mark.parametrize(
+    ("field_index", "bad_value"),
+    [
+        (0, "paper.db"),
+        (0, "market.db"),
+        (0, None),
+        (1, True),
+        (1, False),
+        (1, 0),
+        (1, -1),
+        (1, 2**63),
+        (1, "5"),
+        (1, None),
+        (2, "../0005_order_machine.sql"),
+        (2, "0006_order_machine.sql"),
+        (2, "5_order_machine.sql"),
+        (2, "0005_Order.sql"),
+        (2, None),
+        (3, "A" * 64),
+        (3, "a" * 63),
+        (3, "g" * 64),
+        (3, None),
+        (4, "b" * 65),
+        (4, 5),
+        (5, -1),
+        (5, True),
+        (5, "12"),
+        (5, 2**63),
+        (5, None),
+    ],
+)
+def test_release_schemas_original_codec_refuses_bad_fact_field(
+    field_index: int, bad_value: object
+) -> None:
+    assert isinstance(decode_reply(frame(_release_payload())), ReadReply)
+    rows: list[list[tuple[str, object]]] = [list(row) for row in _release_rows()]
+    field, _ = rows[0][field_index]
+    rows[0][field_index] = field, bad_value
+    with pytest.raises(WireError):
+        decode_reply(frame({**_release_payload(), "rows": rows}))
+    assert isinstance(decode_reply(frame(_release_payload())), ReadReply)
+
+
+@pytest.mark.parametrize(
+    "mutant",
+    [
+        "empty",
+        "one",
+        "three",
+        "swapped",
+        "duplicate-database",
+        "reversed-fields",
+        "duplicate-field",
+        "missing-field",
+        "extra-field",
+    ],
+)
+def test_release_schemas_original_codec_refuses_nonexact_pair_structure(mutant: str) -> None:
+    assert isinstance(decode_reply(frame(_release_payload())), ReadReply)
+    original = _release_rows()
+    rows: tuple[admin_wire.Row, ...]
+    if mutant == "empty":
+        rows = ()
+    elif mutant == "one":
+        rows = original[:1]
+    elif mutant == "three":
+        rows = (*original, original[0])
+    elif mutant == "swapped":
+        rows = (original[1], original[0])
+    elif mutant == "duplicate-database":
+        rows = (original[0], original[0])
+    elif mutant == "reversed-fields":
+        rows = (tuple(reversed(original[0])), original[1])
+    elif mutant == "duplicate-field":
+        rows = ((*original[0][:-1], original[0][0]), original[1])
+    elif mutant == "missing-field":
+        rows = (original[0][:-1], original[1])
+    else:
+        assert mutant == "extra-field"
+        rows = ((*original[0], ("authority", False)), original[1])
+    with pytest.raises(WireError):
+        decode_reply(frame({**_release_payload(), "rows": rows}))
+    assert isinstance(decode_reply(frame(_release_payload())), ReadReply)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("database_name", "core.db"),
+        ("path", "/data/core.db"),
+        ("version", 5),
+        ("uid", 0),
+        ("clock", 1),
+        ("timeout_ms", 500),
+        ("authority", False),
+        ("rows", ()),
+    ],
+)
+def test_release_schemas_request_refuses_caller_selected_facts(field: str, value: object) -> None:
+    command = ReleaseSchemasRequest(v=1, request_id="schema-only", verb="release.schemas")
+    payload = command.model_dump(mode="python")
+    assert decode_request(frame(payload)) == command
+    with pytest.raises(WireError):
+        decode_request(frame({**payload, field: value}))
+    assert decode_request(frame(payload)) == command

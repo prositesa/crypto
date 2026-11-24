@@ -1,5 +1,7 @@
 # Lessons (moved verbatim from AGENTS.md on 2026-11-20)
 
+- Read actual namespaces before expressing a dependency boundary (2026-11-24): helper b32 incorrectly named nonexistent trader_brain/trader.sys.brain while replacing an obsolete import snapshot. The repository implements Brain in trader.agent.brain and trader.sys.service.brain/brain_*. Correct the existing test predicate against those real implementations, actual vault and socket; keep L0 trader_domain.brain_* DATA permitted and all behavior tests. Detecting this before runtime is not a GREEN claim for the incomplete predicate; preserve b32 and record the exact test-only successor.
+
 - Keep metadata selfcheck focused on external facts (2026-11-24): actual4c selfcheck positives failed because an own-code runtime tuple census still required three public verbs after the reviewed public producer added two. Remove both cancelled verb and CoreHealth-field census checks and unused imports, rather than repinning counts or creating replacement authority. Keep bootstrap validation and every original vault path/UID/mode/nlink/no-content/processguard/no-keyFD/no-leak check. Existing real positive and unsafe-vault cases remain the behavioral proof boundary.
 
 - Preserve dependency boundaries without whole-import snapshots (2026-11-24): actual4c operating-reader failure was only the harmless removal of unused types, while its behavior was unchanged. Test the real forbidden brain/vault/socket dependency prefixes and retain every behavior test; do not authenticate a complete own-code import inventory.

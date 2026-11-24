@@ -121,9 +121,10 @@ def test_operating_reader_reaches_no_brain_vault_or_socket() -> None:
     }
     # The operating read composition may use Store ports. Keep the real forbidden
     # dependencies explicit rather than authenticating the complete own-code inventory.
-    forbidden = ("socket", "trader_brain", "trader.admin.vault", "trader.sys.brain")
+    forbidden = ("socket", "trader.admin.vault", "trader.agent.brain", "trader.sys.service.brain")
     assert not {
         module
         for module in imported
-        if any(module == prefix or module.startswith(prefix + ".") for prefix in forbidden)
+        if module.startswith("trader.sys.service.brain_")
+        or any(module == prefix or module.startswith(prefix + ".") for prefix in forbidden)
     }

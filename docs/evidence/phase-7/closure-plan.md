@@ -105,8 +105,11 @@ tool-selected delta; an unchanged input does not receive another historical proo
    account property file4 is actual6996b77 with original x86 diagnostic2PASS;
    dev100 took54.10s, so its existing approximately3s target remains unmet and
    cost isolation continues through a bounded never-merge observer. Real900s
-   TTL has frozen source proposalb5f10085/parent4775133f; its specific closed-
-   case budget/source extension remains ungranted and unadopted.
+   TTL source proposalb5f10085/parent4775133f was explicitly released and
+   contextually adopted at actual24aff872 from5f after claim/sync. Actual
+   static30/TOML is GREEN, delta8/other23 held, deliveryac06/ZIP8b9e/parentae4c
+   verify source31. All custody RETURNED to P6 for SAME actual integrated
+   review and official Linux; the real900s/native subject remains UNRUN.
    None is full26/native/B6 or phase acceptance.
 6. DONE: P7 OpenMausBot scoped reference disposition is reconciled against exact6680;
    current source/control/license anchors, useful quota proof and killed mutant

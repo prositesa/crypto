@@ -52,8 +52,17 @@ The real900s sign-in TTL cannot fit the existing180s case. Its frozen separate
 closed-case source proposal, manifest `b5f10085`, has8 contextual paths and
 parent `4775133f`/ZIP `642dce3d`/22 verified members. It proposes fixed1200s
 for only `brain-b6-signin-ttl` and1500s host watchdog while preserving default180,
-real TTL900/idle600, frame/cancel30 and TERM5. The source/budget extension is
-not yet granted or adopted; no product deadline or clock was changed.
+real TTL900/idle600, frame/cancel30 and TERM5. The explicit source extension
+was granted in main `d90ff877`, with Root input proof `7804b6aa` and the same
+CACHE tool review. After claim `402444eb` and normal terminal sync, it was
+adopted in clean pushed actual `24aff872867c54de2dac716a019acb1b28ce0272`,
+tree `689a6386`. Actual real-path AST30/TOML/Ruff/format/strict Mypy30 are GREEN;
+only8 source paths and docs3 change from5f, and the other23 source pins stay held.
+SOURCE_DELIVERY `ac06fed3`, ZIP `8b9eabef`/53 members and parent `ae4c805b`
+verify the actual committed union31. The eight-path lease and delivered31 are
+explicitly RETURNED to P6 for the same actual integrated review and official
+Linux sequence. The real900s/native case has not run; no product deadline,
+clock or phase acceptance was changed by source adoption.
 
 The independently claimed NEW account property file4 is actual clean pushed
 source `6996b77cc8d85431f54ba188ca2b14fc4f027d2c`, branch
@@ -66,6 +75,16 @@ all receipts. The executed contract implies dev100, not a profile override;
 the existing approximately3s dev target is NOT MET and its cost is not yet
 isolated. No extra test or mutant is run merely to repeat the functional pass.
 This remains diagnostic evidence, not a qualifying leg or recorded phase exit.
+
+The separately authorized NEVER-MERGE cost observation on exact `c4da3ccd`
+passed the same2 properties and produced a valid bounded3-window/72-row report,
+archive `d6018199`, delivery `8fe0bf41`/ZIP `922301c6`, parent `f0a1e024`.
+The profiled account window used104.52s while the runner window used0.406s;
+fsync1874 calls/14.73s self and about2.09M getattr_static calls are observed.
+These are profiled elapsed costs, including blocking; overhead is unisolated
+and cumulative times are not additive. The record does not identify the product
+caller of those standard-library functions. A bounded CACHE-only caller-edge
+proposal is being prepared before any speed repair or another measured run.
 
 Current independent runtime evidence on exact
 `4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the three bounded

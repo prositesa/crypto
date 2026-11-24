@@ -183,6 +183,8 @@ Phases6–20 and their saved PRs/obligations remain OPEN and preserved. CODEX-OR
 
 ## Where the detail remains
 
+PROTECTION-FIRST-RESULT-20261124 preparation: claim986dd7b93 normal sync terminalLOCK_HELD; new test reuses exact genuine delayed-fill consumer/peer, forwards original plan/Guard result/exception and submit owner/pending DATA, bounded16events. Captures the Desk's already-read first Clock value, no extra Clock/SQL/replay/predicate validation or renewed deadline; decomposes/serializes after teardown. Ruff-stdin/format/AST/fresh strictMypy1 GREEN testSHA9108b7808ef687772cc7fc72c1f8e13b3cc2d5e2596fac6bb3bdec266ff7c592; initial lint/export/nullable-Task failures preserved and corrected. Product bytes unchanged; actual shared selector/one clean frozen x86 first-cause DIAG next after Docker bounds, no native/design guess/phase claim.
+
 - Detailed former HANDOFF, including all open inherited rows, named coordinator decisions and exact next steps: [existing history archive](handoff-archive/HANDOFF-history-20261118.md), section Before READING-CORE-12-20261123. Older archive pointers remain inside it.
 - Every user decision: [readme-answers](spec/readme-answers.md); precedence: [RULES-PRECEDENCE](spec/RULES-PRECEDENCE.md); complete operational rules: [agent-working-rules](spec/agent-working-rules.md); area lessons and mistakes remain in their existing files, read on demand.
 - Canonical original project C:/Users/NSDAA/CRYPTO owns .cache, _wf and shared memory. Task worktrees are temporary; do not create another project memory. All receipts under .cache/integration/receipts, archives under .cache/integration/run-logs.

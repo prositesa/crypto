@@ -23,6 +23,8 @@
 
 - **P6-CANARY-STATUS-SLICE-20261124:** initial integrated review found cancelled function/Code fences and a legacy-only scheduler receipt gate. Linux DIAG-P6-BASE16-B on16d7decb0a GREEN89; causal DIAG-P6-TIMER16-B on test-only9ef468ccf2 RED3 exactly at due sends (backoff/quota/idle). Root/CANARY/STATUS source now removes cancelled fences/DATA issuance caches and delegates timer receipt validation to actual runtime; real resource/permit/context/debt/budget/deadline controls retained. Changed-input Linux, mutation, full pre-gate/affected legs and exact integrated review pending. Portalview/devices helpers still own their disjoint edits. All11 P6 exits remain OPEN; no phase acceptance or deployment.
 
+- **P6-STATUSFIX-RESULT/PORTALVIEW-20261124:** exact b5f7f9c1de Linux DIAG-P6-STATUSFIX-B GREEN139 including all3 prior timer failures; integrated source review0. Portal private projection code/descriptor/DATA fences removed with real coherent-read/private/resource controls retained (static GREEN; runtime pending). Existing OMB-P6-01 successful-answer precedence regression added to original parser control; no new vendor capture. Phase6 report now preserves all11 effective exits, allocated external-component evidence and remaining native/default/whole-gate/release duties. TO P5 Root01a20925: canary verdict health fold and final actual P5 dependency remain for the shared final train; this task does not edit your health/Source3 paths.
+
 ## Open work board
 
 | Task | Owner | Current status and next step |

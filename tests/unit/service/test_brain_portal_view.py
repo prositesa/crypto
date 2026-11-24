@@ -19,8 +19,7 @@ from tests.unit.brain import test_admin_accounts as accounts
 from tests.unit.brain.record_builders import MODEL
 from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_runtime import Channel, hello
-from trader.agent.brain.accounts import AccountBook, signin_session_id_of
-from trader.agent.brain.providers_state import ProviderBook
+from trader.agent.brain.accounts import signin_session_id_of
 from trader.agent.brain.runtime import BrainRuntime
 from trader.sys.service.brain_portal_view import BrainPortalProjection
 from trader_domain import brain_adminwire as aw
@@ -319,23 +318,12 @@ def test_real_journal_change_during_original_signin_read_refuses_mixed_snapshot(
         assert healthy.signin is not None
 
 
-@pytest.mark.parametrize("change", ["clock_owner", "signin_operation"])
-def test_current_original_owner_and_defining_operation_are_rechecked_on_reads(
-    tmp_path: Path, change: str, monkeypatch: pytest.MonkeyPatch
+def test_current_clock_owner_is_rechecked_on_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     with _signin(tmp_path) as data:
-        calls: list[str] = []
-        original = BrainRuntime.signin_view
-
-        def substituted(owner: BrainRuntime, sid: str) -> object:
-            calls.append("SUBSTITUTED_DATA")
-            return original(owner, sid)
-
         with monkeypatch.context() as changed:
-            if change == "clock_owner":
-                changed.setattr(data.runtime, "clock", ManualClock(data.clock.now_utc_ns()))
-            else:
-                changed.setattr(BrainRuntime, "signin_view", substituted)
+            changed.setattr(data.runtime, "clock", ManualClock(data.clock.now_utc_ns()))
             before = _disk(tmp_path)
             with pytest.raises(PrivateProjectionRefusedError):
                 data.projection.read(data.query())
@@ -343,9 +331,7 @@ def test_current_original_owner_and_defining_operation_are_rechecked_on_reads(
         healthy = data.projection.read(data.query())
         assert healthy.signin is not None
         assert data.runtime.clock is data.clock
-        assert BrainRuntime.signin_view is original
         assert before == after
-        assert calls == []
 
 
 def test_closed_actual_settings_owner_refuses_instead_of_empty_success(tmp_path: Path) -> None:
@@ -379,70 +365,6 @@ def test_constructed_selector_is_validated_before_serialization_without_private_
         assert str(refused.value) == "PRIVATE_BRAIN_PROJECTION_REFUSED"
 
 
-def test_replaced_available_property_is_refused_before_substituted_getter_runs(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    with _signin(tmp_path) as data:
-        definition = BrainRuntime.__dict__["available"]
-        assert isinstance(definition, property)
-        assert isinstance(definition.fget, FunctionType)
-        calls: list[str] = []
-
-        def substituted(_owner: BrainRuntime) -> bool:
-            calls.append("SUBSTITUTED_AVAILABLE_DATA")
-            return True
-
-        before = _disk(tmp_path)
-        with monkeypatch.context() as changed:
-            changed.setattr(BrainRuntime, "available", property(substituted))
-            try:
-                data.projection.read(data.query())
-            except PrivateProjectionRefusedError as caught:
-                refusal: PrivateProjectionRefusedError | None = caught
-            else:
-                refusal = None
-        healthy = data.projection.read(data.query())
-        assert healthy.signin is not None
-        assert BrainRuntime.__dict__["available"] is definition
-        assert _disk(tmp_path) == before
-        assert (type(refusal), calls) == (PrivateProjectionRefusedError, [])
-
-
-@pytest.mark.parametrize("delegate", ["account_at", "provider_rebuild", "provider_healthy"])
-def test_original_field_producing_delegates_are_current_before_consumption(
-    tmp_path: Path, delegate: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    with _signin(tmp_path) as data:
-        if delegate == "account_at":
-            kind: type[object] = AccountBook
-            name = "_at"
-        else:
-            kind = ProviderBook
-            name = "rebuild" if delegate == "provider_rebuild" else "_healthy"
-        definition = kind.__dict__[name]
-        assert isinstance(definition, FunctionType)
-        calls: list[str] = []
-
-        def substituted(*arguments: object) -> object:
-            calls.append("SUBSTITUTED_DELEGATE_DATA")
-            return definition(*arguments)
-
-        before = _disk(tmp_path)
-        with monkeypatch.context() as changed:
-            changed.setattr(kind, name, substituted)
-            try:
-                data.projection.read(data.query())
-            except PrivateProjectionRefusedError as caught:
-                refusal: PrivateProjectionRefusedError | None = caught
-            else:
-                refusal = None
-        healthy = data.projection.read(data.query())
-        assert healthy.signin is not None
-        assert kind.__dict__[name] is definition
-        assert _disk(tmp_path) == before
-        assert (type(refusal), calls) == (PrivateProjectionRefusedError, [])
-
-
 @pytest.mark.parametrize("operation", ["read", "constructor"])
 def test_missing_actual_settings_directory_is_data_free_refusal_after_real_rename(
     tmp_path: Path, operation: str
@@ -473,66 +395,6 @@ def test_missing_actual_settings_directory_is_data_free_refusal_after_real_renam
         assert type(refusal) is PrivateProjectionRefusedError
         assert str(refusal) == "PRIVATE_BRAIN_PROJECTION_REFUSED"
         assert str(tmp_path) not in str(refusal)
-
-
-@pytest.mark.parametrize("delegate", ["signin_view", "check"])
-def test_constructor_refuses_returned_boundmethod_properties_before_getter_call(
-    tmp_path: Path, delegate: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    with _signin(tmp_path) as data:
-        owner = data.runtime if delegate == "signin_view" else data.files
-        kind = type(owner)
-        definition = kind.__dict__[delegate]
-        assert isinstance(definition, FunctionType)
-        calls: list[str] = []
-
-        def substituted(received: object) -> MethodType:
-            assert received is owner
-            calls.append("SUBSTITUTED_CONSTRUCTOR_GETTER_DATA")
-            return MethodType(definition, received)
-
-        before = (_disk(tmp_path), data.journal.tip)
-        with monkeypatch.context() as changed:
-            changed.setattr(kind, delegate, property(substituted))
-            try:
-                BrainPortalProjection(data.runtime, data.files)
-            except PrivateProjectionRefusedError as caught:
-                refusal: PrivateProjectionRefusedError | None = caught
-            else:
-                refusal = None
-        healthy = BrainPortalProjection(data.runtime, data.files).read(data.query())
-        assert healthy.signin is not None
-        assert kind.__dict__[delegate] is definition
-        assert before == (_disk(tmp_path), data.journal.tip)
-        assert (type(refusal), calls) == (PrivateProjectionRefusedError, [])
-
-
-def test_original_account_book_constructor_is_checked_before_actual_read(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    with _signin(tmp_path) as data:
-        definition = AccountBook.__dict__["__init__"]
-        assert isinstance(definition, FunctionType)
-        calls: list[str] = []
-
-        def substituted(*arguments: object) -> object:
-            calls.append("SUBSTITUTED_ACCOUNT_CONSTRUCTOR_DATA")
-            return definition(*arguments)
-
-        before = (_disk(tmp_path), data.journal.tip)
-        with monkeypatch.context() as changed:
-            changed.setattr(AccountBook, "__init__", substituted)
-            try:
-                data.projection.read(data.query())
-            except PrivateProjectionRefusedError as caught:
-                refusal: PrivateProjectionRefusedError | None = caught
-            else:
-                refusal = None
-        healthy = data.projection.read(data.query())
-        assert healthy.signin is not None
-        assert AccountBook.__dict__["__init__"] is definition
-        assert before == (_disk(tmp_path), data.journal.tip)
-        assert (type(refusal), calls) == (PrivateProjectionRefusedError, [])
 
 
 @pytest.mark.parametrize("rename_settings", [False, True])

@@ -1946,14 +1946,17 @@ def _native_io_cleanup(bin_root: Path, verified: install.VerifiedBundle) -> list
 
     with pytest.MonkeyPatch.context() as inner:
         inner.setattr(install, "_write_all", replace_then_fail)
-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
+        with pytest.raises(install.CliInstallError) as caught:
             install.install_tree(verified)
+    assert caught.value.code == "INSTALL_IO"
+    assert caught.value.args == ("INSTALL_IO",)
     residue = caught.value.residue
     assert residue[:2] == ("claude", "bin")
     assert len(residue) == 3
     assert residue[2].startswith(".staging-" + VERSION + "-")
     stage = provider / residue[2]
     assert (stage / "bin/claude").read_bytes() == b"foreign"
+    assert _cleanup_debt(caught.value) == list(residue)
     shutil.rmtree(stage)
     assert list(provider.iterdir()) == []
     return [
@@ -2033,8 +2036,10 @@ def _native_creation_metadata_debt(bin_root: Path, verified: install.VerifiedBun
             patch.setattr(os, "stat", stat_name)
             patch.setattr(os, "fstat", stat_fd)
             patch.setattr(os, "open", opening)
-            with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
+            with pytest.raises(install.CliInstallError) as caught:
                 install.install_tree(verified)
+        assert caught.value.code == "INSTALL_IO"
+        assert caught.value.args == ("INSTALL_IO",)
         debt = caught.value.residue
         assert debt
         assert debt[-1].startswith(".staging-" + VERSION + "-")
@@ -2050,6 +2055,66 @@ def _native_creation_metadata_debt(bin_root: Path, verified: install.VerifiedBun
         shutil.rmtree(stage)
         assert list(provider.iterdir()) == []
     return ["actual_post_mkdir_unknown_identity_debt", "actual_post_create_unknown_identity_debt"]
+
+
+@pytest.mark.parametrize(
+    ("native_control", "expected"),
+    [
+        (
+            _native_io_cleanup,
+            [
+                "actual_io_failure_removes_every_recorded_name_including_created_provider",
+                "actual_replaced_name_never_removed_and_reported_as_residue",
+            ],
+        ),
+        (
+            _native_creation_metadata_debt,
+            ["actual_post_mkdir_unknown_identity_debt", "actual_post_create_unknown_identity_debt"],
+        ),
+    ],
+)
+def test_native_cleanup_helpers_keep_code_and_notes_on_actual_private_files(
+    built: Built,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    native_control: Callable[[Path, install.VerifiedBundle], list[str]],
+    expected: list[str],
+) -> None:
+    """Real cleanup-helper IO under declared ordinary-UID directory inputs, not Root proof."""
+    assert os.geteuid() == 1000
+    bin_root = tmp_path / "native-helper-bin"
+    bin_root.mkdir(mode=0o755)
+    bin_root.chmod(0o755)
+    provider = bin_root / PROVIDER
+    provider.mkdir(mode=0o755)
+    provider.chmod(0o755)
+    verified = install.verify_bundle(built.bundle, PROVIDER, VERSION)
+
+    def walk(path: Path, *, code: str) -> int:
+        assert path == bin_root
+        assert code == "INSTALL_PARENT"
+        return os.open(path, install._DIRECTORY_FLAGS)
+
+    def directory(descriptor: int, modes: frozenset[int], *, code: str) -> None:
+        details = os.fstat(descriptor)
+        assert code == "INSTALL_PARENT"
+        assert stat.S_ISDIR(details.st_mode)
+        assert details.st_uid == os.geteuid()
+        assert stat.S_IMODE(details.st_mode) in modes
+
+    def inode(held: os.stat_result, recorded: install._Created) -> None:
+        assert held.st_uid == os.geteuid()
+        assert (held.st_dev, held.st_ino) == (recorded.device, recorded.inode)
+
+    # Only Root/ancestry/owner input leaves are declared ordinary test DATA. Actual
+    # dev/ino, file writes, inode cleanup, notes and first-error handling all run.
+    monkeypatch.setattr(install, "_BIN_ROOT", bin_root)
+    monkeypatch.setattr(install, "_root", lambda: None)
+    monkeypatch.setattr(install, "_walk", walk)
+    monkeypatch.setattr(install, "_check_directory", directory)
+    monkeypatch.setattr(install, "_same_inode", inode)
+    assert native_control(bin_root, verified) == expected
+    assert list(provider.iterdir()) == []
 
 
 def _native_postrename_cancellation(

@@ -1,0 +1,105 @@
+{
+  "format": "p7.r5.actual-consumer-pins.v1",
+  "base_product": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "effective_context": "pinned R234 plus R5 delta",
+  "contracts": [
+    {
+      "path": "src/trader_harness/supervisor/control_worker.py",
+      "sha256": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+      "bytes": 57727
+    },
+    {
+      "path": "src/trader_safebox/attestd/signin.py",
+      "sha256": "5ff733f3c451fc1b1f8744fd654f114dca2200b3f78ff249c079ed2f3004388a",
+      "bytes": 31990
+    },
+    {
+      "path": "src/trader_safebox/attestd/protocol.py",
+      "sha256": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+      "bytes": 23774
+    },
+    {
+      "path": "src/trader_safebox/attestd/server.py",
+      "sha256": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+      "bytes": 37879
+    },
+    {
+      "path": "src/trader_safebox/attestd/execution.py",
+      "sha256": "2827a08195f2feb86a7d1aca91f1e71c486fd6182a7e193eab755d0e0d05ebee",
+      "bytes": 13583
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "sha256": "783f4452420926bfbc0c0e4aa8db5b34ba2991fe9b1521e46994e00ab5595fa1",
+      "bytes": 75714
+    },
+    {
+      "path": "src/trader_safebox/attestd/spawn_profile.py",
+      "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+      "bytes": 36929
+    },
+    {
+      "path": "src/trader_safebox/attestd/slots.py",
+      "sha256": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252",
+      "bytes": 3515
+    },
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "bytes": 7470
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+      "bytes": 120055
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "bytes": 78305
+    },
+    {
+      "path": "scripts/linux_trade_portal_data.py",
+      "sha256": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+      "bytes": 28358
+    },
+    {
+      "path": "tests/safebox/attestd/test_signin.py",
+      "sha256": "857a58098cebb8ff6fc82b50f75ed29dd9696041dca4a5ff13203424365e4359",
+      "bytes": 30130
+    },
+    {
+      "path": "tests/safebox/attestd/test_signin_protocol.py",
+      "sha256": "d38d725b0380b7d9a6a50501c3ca47a88b82f23822d51436ee1de1ad5aa5d738",
+      "bytes": 4687
+    },
+    {
+      "path": "tests/safebox/attestd/test_signin_server.py",
+      "sha256": "31109ad2a5d4e1ac0e2c111d04a739adbe310937695618bc3004a7b6d1337d7e",
+      "bytes": 8256
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/login/l01-paste-code-screen.json",
+      "sha256": "ac77ac5bf41b4f916dca26efe70165a4924a1275e918c9f4d91f801e3c7d5860",
+      "bytes": 945
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/login/l02-look-alike-host.json",
+      "sha256": "6c8c432de96491834d428ce90aeda4b3a8fc6e1dca8148758e609aa97c750b9b",
+      "bytes": 858
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/login/l11-english-pw-prompt.json",
+      "sha256": "ce4c112cf1c332eca3a47c05b701316f2be0ad4439f1c12f4139e9799791f327",
+      "bytes": 686
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/login/l20-success-line.json",
+      "sha256": "8db7f2b4416297e0d4bb2f216f425fdae6e6276c985a088813ca1c5b398c881a",
+      "bytes": 736
+    }
+  ],
+  "fixture_sha256": "1aa4f35fe7f11d75eef174aadf98909667f4988dd1a6f3d177a4a6d88ba91cbb",
+  "export_and_gate_required_inputs": true,
+  "default_root_seconds": 180
+}

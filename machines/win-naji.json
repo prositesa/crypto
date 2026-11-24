@@ -135,7 +135,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "3a372a11c23e0b8834ee6692b7173e11ff8aea21",
+ "commit": "8c5e84cec8cbba281db99a498bf255db2e2bb4c6",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -60334,6 +60334,181 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 65,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14821,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65055,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/integration/frozen/P5-CURRENT-ca81e1-A/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 59,
    "path": "cache/integration/frozen/PRE-P6V-4C2-B/.git",
    "reason": "unsafe name"
@@ -60564,7 +60739,7 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 9788,
+   "bytes": 11505,
    "path": "cache/integration/p5-continuity-20261124/current-v7.json",
    "reason": "ChangedWhileReadingError"
   },
@@ -63771,6 +63946,91 @@
   {
    "bytes": 226676,
    "path": "cache/integration/p6-core-trade-native-01a20b61/wheels/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 378472,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/COMBINED11.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2625536,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2658304,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2785280,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2236416,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2269184,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2326528,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1982464,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2363392,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2576384,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3948544,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3821568,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2637824,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2768896,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2433024,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2871296,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2408448,
+   "path": "cache/integration/p6-current-eleven-assembly-01a20b61/combined-v1/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
   },
   {
@@ -81249,6 +81509,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 0,
+   "path": "cache/integration/receipts/P5-CURRENT-ca81e1-A.stdout.txt",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 2710,
    "path": "cache/integration/receipts/P7-SIMPLIFIED-NATIVE-A-20261124.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -82491,6 +82756,11 @@
   {
    "bytes": 2754,
    "path": "cache/integration/run-logs/DIAG-P6-TRADE-WIREC46A-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 8687,
+   "path": "cache/integration/run-logs/DIAG-P7-ACCOUNT4-6996B77-B-20261125.zip",
    "reason": "excluded suffix"
   },
   {
@@ -106699,7 +106969,7 @@
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 5012,
+   "bytes": 4080,
    "path": "cache/p5-closure-20261123/publish_current_p5_state_20261125.py",
    "reason": "ChangedWhileReadingError"
   },
@@ -234679,6 +234949,86 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 2691072,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2555904,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2777088,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2187264,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2355200,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2232320,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2002944,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2424832,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2777088,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3903488,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3784704,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2400256,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2744320,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2301952,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2863104,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2387968,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-adoption-01a20b62/mypy-current/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 0,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-account-properties-r6/apply-proof/.git/",
    "reason": "excluded directory"
@@ -235734,14 +236084,19 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 2707,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/CONTRACT_PROOF.json",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 849665,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/B6_COMPOSED_FINAL_UNION_R234_PACKET.zip",
+   "reason": "excluded suffix"
   },
   {
-   "bytes": 10639,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/STATIC.json",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 0,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/apply-proof-final/.git/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/apply-proof/.git/",
+   "reason": "excluded directory"
   },
   {
    "bytes": 305912,
@@ -235909,11 +236264,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 612,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/shadow/.cache/ruff/0.16.10/16205385156995682760",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 7258,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/shadow/tests/contract/transport/test_secret_hygiene.py",
    "reason": "possible secret (secret assignment)"
@@ -235972,11 +236322,6 @@
    "bytes": 26925,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/shadow/tests/unit/binance_market/data/mark_arrays.json.gz",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 10923,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-composed-final-union-r234/shadow/tests/unit/brain/fakecli/__init__.py",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 13384,
@@ -236879,22 +237224,32 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 4804,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/STATIC.json",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 284573,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/R5-packet.zip",
+   "reason": "excluded suffix"
   },
   {
-   "bytes": 1560576,
+   "bytes": 0,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/apply-proof-r1/.git/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/apply-proof-r2/.git/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 1568768,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1896448,
+   "bytes": 1949696,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.1.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1896448,
+   "bytes": 1937408,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.10.db",
    "reason": "excluded suffix"
   },
@@ -236904,42 +237259,42 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 966656,
+   "bytes": 978944,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.12.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1208320,
+   "bytes": 1409024,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.13.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1138688,
+   "bytes": 1204224,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.14.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 851968,
+   "bytes": 925696,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.15.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1675264,
+   "bytes": 1716224,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.2.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2621440,
+   "bytes": 2625536,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.3.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 3137536,
+   "bytes": 3317760,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.4.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1187840,
+   "bytes": 1241088,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.5.db",
    "reason": "excluded suffix"
   },
@@ -236949,12 +237304,12 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 847872,
+   "bytes": 880640,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.7.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1085440,
+   "bytes": 1179648,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.8.db",
    "reason": "excluded suffix"
   },
@@ -236962,16 +237317,6 @@
    "bytes": 1110016,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 505877,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/shadow/scripts/linux_gate.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 226724,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/shadow/scripts/linux_si9_root_control.py",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7258,
@@ -237034,11 +237379,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 5248,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/shadow/tests/unit/brain/fakecli/fake_signin.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 13384,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/shadow/tests/unit/brain/test_runner.py",
    "reason": "possible secret (private key)"
@@ -237074,21 +237414,6 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 11996,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/shadow/tests/unit/deploy/brain_credential_audit.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 17816,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/shadow/tests/unit/deploy/brain_signin_controls.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 159033,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/shadow/tests/unit/deploy/test_brain_spawn_helper.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 28545,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/shadow/tests/unit/deploy/test_entrypoint_static.py",
    "reason": "possible secret (secret assignment)"
@@ -237102,11 +237427,6 @@
    "bytes": 48992,
    "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/shadow/tests/unit/risk/data/klines_1h.json.gz",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 56379,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/shadow/tests/unit/scaffold/test_linux_gate_brain_composed.py",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 135976,
@@ -237169,38 +237489,318 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 505877,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/source/scripts/linux_gate.py",
+   "bytes": 5312,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/STATIC.json",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 226724,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/source/scripts/linux_si9_root_control.py",
+   "bytes": 1572864,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1949696,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1941504,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 856064,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 983040,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1404928,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1191936,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 929792,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1724416,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2625536,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3317760,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1241088,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1515520,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 880640,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1175552,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1101824,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 516082,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/scripts/linux_gate.py",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 5248,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/source/tests/unit/brain/fakecli/fake_signin.py",
+   "bytes": 227982,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/scripts/linux_si9_root_control.py",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 11996,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/source/tests/unit/deploy/brain_credential_audit.py",
+   "bytes": 7258,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5775,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/brain/fakecli/fake_signin.py",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 17816,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/source/tests/unit/deploy/brain_signin_controls.py",
+   "bytes": 13384,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 20128,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/deploy/brain_signin_controls.py",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 159033,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/source/tests/unit/deploy/test_brain_spawn_helper.py",
+   "bytes": 160357,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/deploy/test_brain_spawn_helper.py",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 56379,
-   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/source/tests/unit/scaffold/test_linux_gate_brain_composed.py",
+   "bytes": 28545,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 60621,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/scaffold/test_linux_gate_brain_composed.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65195,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/shadow/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 516082,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/source/scripts/linux_gate.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 227982,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/source/scripts/linux_si9_root_control.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 5775,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/source/tests/unit/brain/fakecli/fake_signin.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 20128,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/source/tests/unit/deploy/brain_signin_controls.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 160357,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/source/tests/unit/deploy/test_brain_spawn_helper.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 60621,
+   "path": "cache/p7-claude-provider/continuation-20261124/b6-signin-credential-audit-r5/ttl-proposal/source/tests/unit/scaffold/test_linux_gate_brain_composed.py",
    "reason": "ChangedWhileReadingError"
   },
   {
@@ -255247,13 +255847,13 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "3a372a11c23e0b8834ee6692b7173e11ff8aea21",
+   "commit": "8c5e84cec8cbba281db99a498bf255db2e2bb4c6",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
+   "commit": "d2ce50a1c88ba8e606ec8488ac9a44c3916f99d7",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
@@ -255265,7 +255865,7 @@
   },
   {
    "branch": "codex/p5-coordination-20261124",
-   "commit": "3a372a11c23e0b8834ee6692b7173e11ff8aea21",
+   "commit": "7dafdfff7d57440d0239d655299a48945a7e6f0f",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\market-data-recorder-20261124"
   },
@@ -255400,18 +256000,6 @@
    "commit": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p07r6a-src"
-  },
-  {
-   "branch": "",
-   "commit": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-CURRENT-ca81e1-B"
-  },
-  {
-   "branch": "",
-   "commit": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-CURRENT-ca81e1-NB"
   },
   {
    "branch": "",
@@ -255559,7 +256147,7 @@
   },
   {
    "branch": "codex/p6-coordination-01a20b61",
-   "commit": "5c80b9acb91472a7a33c56f11387b0f9dcaad969",
+   "commit": "7dafdfff7d57440d0239d655299a48945a7e6f0f",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-coordination-01a20b61"
   },
@@ -255625,7 +256213,7 @@
   },
   {
    "branch": "codex/p6-phase-join-01a20b61",
-   "commit": "7391ad9a64004bd9ccd32001914b911dc517417b",
+   "commit": "10c663588a10c8424535e22e306e227dd985e49e",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61"
   },
@@ -255682,6 +256270,12 @@
    "commit": "ffd67ba45a23eba3c9455d8479ed95b80596f2bb",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-01a20b61"
+  },
+  {
+   "branch": "codex/p7-account-properties-01a20b62",
+   "commit": "007fb896fb4f73aa6ab70ded1f4bf238a2a1e826",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account-properties-01a20b62"
   },
   {
    "branch": "codex/p7-b6-composed-01a20b62",

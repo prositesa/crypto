@@ -1,0 +1,167 @@
+{
+  "format": "p7.r5.signin-audit.static.v1",
+  "base": "e191dd12a31089c465ce56c54016e378a58c9b56",
+  "source": {
+    "scripts/linux_gate.py": {
+      "sha256": "d754bf4b285c7ddb727073c00fafc9bea35287429fad93b6eb7ea3d42b5e1cc9",
+      "bytes": 516277,
+      "AST": "PARSED"
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "53851d71051cfeff63a5fad807f11bde300af29ce93c1f75de85a60910aae847",
+      "bytes": 227799,
+      "AST": "PARSED"
+    },
+    "tests/unit/brain/fakecli/fake_signin.py": {
+      "sha256": "2b0680b63a9f5bf165f0ac71b4024b7faaefd49755465ce00079965fb5e50d5e",
+      "bytes": 5746,
+      "AST": "PARSED"
+    },
+    "tests/unit/deploy/brain_signin_controls.py": {
+      "sha256": "794fbf6841ec887dc2a882a4d979cb6851b4b8183b5748b73b5e3876df80acee",
+      "bytes": 20128,
+      "AST": "PARSED"
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "sha256": "8e3a89baf21d80d6a8fc02f5fcbbfafea0214efe8fd15eb6153e7b3a06a91984",
+      "bytes": 160357,
+      "AST": "PARSED"
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "sha256": "5a7bf48ac787af74c993b95ac405c564e66bed67118fbf7bfa85522b6002c179",
+      "bytes": 56379,
+      "AST": "PARSED"
+    }
+  },
+  "checks": [
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_gate.py",
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 108,\n      \"row\": 5537\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\scripts\\\\linux_gate.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 5537\n    },\n    \"message\": \"Line too long (107 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 5574,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"RUF100\",\n    \"end_location\": {\n      \"column\": 94,\n      \"row\": 11149\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\scripts\\\\linux_gate.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"# noqa: PLR0911\",\n          \"end_location\": {\n            \"column\": 94,\n            \"row\": 11149\n          },\n          \"location\": {\n            \"column\": 64,\n            \"row\": 11149\n          }\n        }\n      ],\n      \"message\": \"Remove unused `noqa` directive\"\n    },\n    \"location\": {\n      \"column\": 64,\n      \"row\": 11149\n    },\n    \"message\": \"Unused `noqa` directive (unused: `C901`, `PLR0912`)\",\n    \"name\": \"unused-noqa\",\n    \"noqa_row\": 11149,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unused-noqa\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"RUF100\",\n    \"end_location\": {\n      \"column\": 33,\n      \"row\": 11249\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\scripts\\\\linux_gate.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"\",\n          \"end_location\": {\n            \"column\": 99,\n            \"row\": 11249\n          },\n          \"location\": {\n            \"column\": 16,\n            \"row\": 11249\n          }\n        }\n      ],\n      \"message\": \"Remove unused `noqa` directive\"\n    },\n    \"location\": {\n      \"column\": 18,\n      \"row\": 11249\n    },\n    \"message\": \"Unused `noqa` directive (unused: `PLR0911`)\",\n    \"name\": \"unused-noqa\",\n    \"noqa_row\": 11249,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unused-noqa\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_gate.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "scripts/linux_si9_root_control.py",
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"F821\",\n    \"end_location\": {\n      \"column\": 34,\n      \"row\": 5379\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\scripts\\\\linux_si9_root_control.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 25,\n      \"row\": 5379\n    },\n    \"message\": \"Undefined name `scenarios`\",\n    \"name\": \"undefined-name\",\n    \"noqa_row\": 5379,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/undefined-name\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"F821\",\n    \"end_location\": {\n      \"column\": 41,\n      \"row\": 5383\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\scripts\\\\linux_si9_root_control.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 25,\n      \"row\": 5383\n    },\n    \"message\": \"Undefined name `signin_scenarios`\",\n    \"name\": \"undefined-name\",\n    \"noqa_row\": 5383,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/undefined-name\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"F821\",\n    \"end_location\": {\n      \"column\": 36,\n      \"row\": 5464\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\scripts\\\\linux_si9_root_control.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 27,\n      \"row\": 5464\n    },\n    \"message\": \"Undefined name `scenarios`\",\n    \"name\": \"undefined-name\",\n    \"noqa_row\": 5464,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/undefined-name\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"F821\",\n    \"end_location\": {\n      \"column\": 50,\n      \"row\": 5466\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\scripts\\\\linux_si9_root_control.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 34,\n      \"row\": 5466\n    },\n    \"message\": \"Undefined name `signin_scenarios`\",\n    \"name\": \"undefined-name\",\n    \"noqa_row\": 5466,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/undefined-name\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "scripts/linux_si9_root_control.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/brain/fakecli/fake_signin.py",
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 9,\n      \"row\": 53\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\brain\\\\fakecli\\\\fake_signin.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 53\n    },\n    \"message\": \"Too many statements (56 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 53,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/brain/fakecli/fake_signin.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/brain_signin_controls.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/brain_signin_controls.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-check",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "tool": "ruff-format",
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "normal-project-strict-mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-signin-credential-audit-r5\\ttl-proposal\\mypy-cache",
+        "deploy/router/brain_spawn_helper.py",
+        "scripts/linux_cli_install_control.py",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "src/trader_harness/supervisor/account_control.py",
+        "src/trader_harness/supervisor/attest_output.py",
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader_safebox/attestd/execution.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/reply.py",
+        "tests/unit/brain/fakecli/__init__.py",
+        "tests/unit/brain/fakecli/fake_cli.py",
+        "tests/unit/brain/fakecli/fake_signin.py",
+        "tests/unit/brain/test_account_status_nonzero.py",
+        "tests/unit/brain/test_fakecli.py",
+        "tests/unit/deploy/brain_call_scenarios.py",
+        "tests/unit/deploy/brain_credential_audit.py",
+        "tests/unit/deploy/brain_security_controls.py",
+        "tests/unit/deploy/brain_signin_controls.py",
+        "tests/unit/deploy/brain_special_process.py",
+        "tests/unit/deploy/brain_special_status.py",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "tests/unit/deploy/test_brain_exec_failure_marker.py",
+        "tests/unit/deploy/test_brain_security_controls.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "tests/unit/scaffold/test_linux_cli_install_control.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-signin-credential-audit-r5\\ttl-proposal\\shadow",
+      "exit": 1,
+      "stdout": "scripts\\linux_si9_root_control.py:5379: error: Name \"scenarios\" is not defined; did you mean \"scenario\"?  [name-defined]\r\nscripts\\linux_si9_root_control.py:5383: error: Name \"signin_scenarios\" is not defined  [name-defined]\r\nscripts\\linux_si9_root_control.py:5464: error: Name \"scenarios\" is not defined; did you mean \"scenario\"?  [name-defined]\r\nscripts\\linux_si9_root_control.py:5466: error: Name \"signin_scenarios\" is not defined  [name-defined]\r\nFound 4 errors in 1 file (checked 28 source files)\r\n",
+      "stderr": ""
+    }
+  ],
+  "static_only": true,
+  "product_imports_or_tests_executed": false,
+  "verdict": "RED"
+}

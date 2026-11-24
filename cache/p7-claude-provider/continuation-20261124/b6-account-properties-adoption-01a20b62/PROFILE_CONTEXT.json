@@ -1,0 +1,67 @@
+{
+  "format": "p7.account4.actual-profile-context.v1",
+  "exact_run_head": "6996b77cc8d85431f54ba188ca2b14fc4f027d2c",
+  "actual_job_command": [
+    "scripts/linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "DIAG-P7-ACCOUNT4-6996B77-B-20261125",
+    "--",
+    "tests/unit/brain/test_account_properties.py"
+  ],
+  "profile_recorded_directly_in_runtime_report": false,
+  "profile_inference_from_original_executed_Gate_contract": "dev",
+  "configured_max_examples": 100,
+  "evidence": [
+    "InnerRun pytest child receives complete child_environment(LEG_ENVIRONMENTS[B]); only PATH/HOME/TMPDIR/target plus PYTHONUTF8/LANG/TZ, no inherited host environment or HYPOTHESIS_PROFILE",
+    "tests/conftest.py DEFAULT_PROFILE=dev and EXAMPLES_BY_PROFILE[dev]=100; load_profile reads only HYPOTHESIS_PROFILE or dev",
+    "actual command contains only narrow test selector and official reporter/basetemp/assertion options, no profile option; new test has no settings/health overrides"
+  ],
+  "anchors": [
+    {
+      "path": "scripts/linux_gate.py",
+      "name": "child_environment",
+      "line": 996,
+      "end_line": 1003,
+      "file_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "AST_sha256": "c67dfb3cc497c2e4d9dfce0e633ec49a3079b3ef1e038d178b8757d303cbc43b"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "name": "leg_command",
+      "line": 982,
+      "end_line": 993,
+      "file_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "AST_sha256": "1e76843a8629421ba74d4856da70bba542d18aaf77e726fd41b37953f8f99678"
+    },
+    {
+      "path": "tests/conftest.py",
+      "file_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "line": 40,
+      "end_line": 65
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "name": "_InnerRun.environment",
+      "line": 1654,
+      "end_line": 1656,
+      "file_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "AST_sha256": "3846ee06ddd5c93cce81e551afdf74928d2a8eddfac304f477d50ad8a892b0b0"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "name": "_InnerRun.pytest",
+      "line": 1696,
+      "end_line": 1711,
+      "file_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "AST_sha256": "0ccb5a9e2c4cae0d038c656bc27662f50691eb6922e349627119b12fe430c083"
+    }
+  ],
+  "pytest_reported_total_seconds": 54.1,
+  "per_property_or_collection_durations_present": false,
+  "cost_partition": "UNMEASURED; total combines both properties and collection, no attribution or extrapolation",
+  "about3s_dev_target": "NOT_MET by observed whole-file total under declared dev100 contract; no per-property comparison claimed",
+  "rerun": false
+}

@@ -1,0 +1,61 @@
+{
+  "HYG_or_supplement_applied_here": false,
+  "P5_original_review": {
+    "head": "1b6f8efa639002eb262e15287c3481e97032db7b",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-8314.closed-1b6f8e-a7137068.json",
+    "sha256": "a713706858114c9ae444e98877faee38e11c74f155e100d3364644de90936af6",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+  },
+  "after": {
+    "bytes": 68355,
+    "git_blob": "0a3ef941fb540bcd4e1c4f30f1e2dd7598237cbf",
+    "sha256": "dacd80968686aff0abcb7c581497d5b854eb21af77f7cb6ef157dab062793b2c"
+  },
+  "all_other_functions_Task_loan_envelope_reduce_only_JSON_deadline_ASTs_held": true,
+  "before": {
+    "bytes": 68395,
+    "git_blob": "3b8036479adcf3b9ec6c23de185ab35a026034f8",
+    "sha256": "2dbe182847af1ab5b6b31261a94b0a07bf1ea85daad244224cfec3688ecfe334"
+  },
+  "changes": [
+    {
+      "after_assignment_AST": "Assign(targets=[Name(id='expected', ctx=Store())], value=Call(func=Name(id='dict', ctx=Load()), args=[Name(id='request', ctx=Load())]))",
+      "before_assignment_AST": "Assign(targets=[Name(id='expected', ctx=Store())], value=Call(func=Attribute(value=Name(id='request', ctx=Load()), attr='model_dump', ctx=Load()), keywords=[keyword(arg='mode', value=Constant(value='python'))]))",
+      "function": "protection_algo_data",
+      "line": 485,
+      "original_line": "    expected = request.model_dump(mode=\"python\")\n"
+    },
+    {
+      "after_assignment_AST": "Assign(targets=[Name(id='expected', ctx=Store())], value=Call(func=Name(id='dict', ctx=Load()), args=[Name(id='request', ctx=Load())]))",
+      "before_assignment_AST": "Assign(targets=[Name(id='expected', ctx=Store())], value=Call(func=Attribute(value=Name(id='request', ctx=Load()), attr='model_dump', ctx=Load()), keywords=[keyword(arg='mode', value=Constant(value='python'))]))",
+      "function": "protection_order_data",
+      "line": 510,
+      "original_line": "    expected = request.model_dump(mode=\"python\")\n"
+    }
+  ],
+  "combined_packet_touched": false,
+  "exact_existing_P5_assignment_ASTs": true,
+  "original_packet_references": {
+    "key2-patch": {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-protection-projection-dependency-01a20b61\\v1\\NATIVE_KEY_SHALLOW_PROJECTION.patch",
+      "sha256": "b08bca43441562cc446220e84b34e1be293e9c315cc06506e699933199e24291"
+    },
+    "key2-proof": {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-protection-projection-dependency-01a20b61\\v1\\PROOF.json",
+      "sha256": "09d85f60263be32e03ac904427c53eccd028b087d2fabfde0358ddbe93b22b8c"
+    }
+  },
+  "patch": "NATIVE_KEY2.context.patch",
+  "patch_sha256": "b08bca43441562cc446220e84b34e1be293e9c315cc06506e699933199e24291",
+  "path": "src/trader/sys/service/paper_protection_source.py",
+  "readonly_apply": {
+    "exact_input_head": "10c663588a10c8424535e22e306e227dd985e49e",
+    "exit": 0,
+    "isolated_index_only_no_source_writes": true,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "root_code_context": "7391ad9a64004bd9ccd32001914b911dc517417b",
+  "root_head": "10c663588a10c8424535e22e306e227dd985e49e",
+  "whole_AST_equals_only_two_expected_assignment_changes": true,
+  "whole_current_source_inverse_bytes_exact": true
+}

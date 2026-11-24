@@ -1,0 +1,5 @@
+Measured integration lessons: retain actual e191 FD repairs and real identity oracle instead of stale whole-file fixture copies. Preserve generic fake behaviour; global S20 RSS/ignore-TERM would affect original replay tests without the native capacity guard. Pass S20/S21 controls explicitly only in the finite native stage.
+
+A real validator wiring defect was found after static GREEN: BEHAVIOUR_KEYS had been copied without the two exact R4 type-key sets, so bool hold_on_stdout_close would reach the int branch and refuse S21 before CLI. Restore the exact _BOOLEAN_KEYS/_COUNT_KEYS literals. VALIDATOR_FIX and old STATIC preserve the finding; final normal strict static and byte proof bind the repaired file. No Windows product test was executed to make that deduction.
+
+Physical hash consumers and package metadata are coupled inputs, not optional paperwork. Four real IMAGE hash consumers need the final producer digest; the actual safe-box MANIFEST covers three changed FILE rows. Update those rows only, hold all342 kinds/locks/order/other bytes, and do not treat a pin delta or static proof as C0 or deployed approval.

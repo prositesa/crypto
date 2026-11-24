@@ -1,0 +1,68 @@
+_B6_TTL_MS: Final = 900_000
+_B6_IDLE_MS: Final = 600_000
+_B6_FUNCTIONAL_WAIT_MS: Final = 30_000
+_B6_NS_PER_MS: Final = 1_000_000
+_B6_MAX_READ_WINDOWS: Final = 64
+_B6_HEARTBEATS: Final = 16
+_B6_SIGNALED_MASK: Final = 127
+_B6_TTL_DISTINCT_PIDS: Final = 6
+
+
+def _b6_ttl_subject_refused(case: Mapping[str, Any]) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Actual TTL/read/cleanup brackets on original native clocks.
+    subject = case["signin_pty"].get("ttl_subject")
+    required = {"port_started_mono_ns", "port_returned_mono_ns", "read_windows", "close_started_mono_ns", "closed_mono_ns", "ttl_ms", "idle_ms", "clock"}
+    if type(subject) is not dict or set(subject) != required or subject["ttl_ms"] != _B6_TTL_MS or subject["idle_ms"] != _B6_IDLE_MS or subject["clock"] != "REAL_MONOTONIC" or case["uid_group_absent_after"] is not True:
+        return True
+    clocks = ("port_started_mono_ns", "port_returned_mono_ns", "close_started_mono_ns", "closed_mono_ns")
+    if any(type(subject[key]) is not int or subject[key] <= 0 for key in clocks) or [subject[key] for key in clocks] != sorted(subject[key] for key in clocks):
+        return True
+    runner = case["runner"]["clock"]
+    ttl_ns = _B6_TTL_MS * _B6_NS_PER_MS
+    idle_ns = _B6_IDLE_MS * _B6_NS_PER_MS
+    functional_ns = _B6_FUNCTIONAL_WAIT_MS * _B6_NS_PER_MS
+    if not runner["started_mono_ns"] <= runner["subject_wait_started_mono_ns"] <= runner["subject_wait_finished_mono_ns"] <= runner["finished_mono_ns"] or runner["subject_wait_finished_mono_ns"] < runner["started_mono_ns"] + ttl_ns:
+        return True
+    if not runner["started_mono_ns"] + ttl_ns <= subject["close_started_mono_ns"] <= subject["port_started_mono_ns"] + ttl_ns + functional_ns or subject["closed_mono_ns"] - subject["close_started_mono_ns"] > functional_ns:
+        return True
+    image = case["ttl_image_clock"]
+    if type(image) is not dict or set(image) != {"started_mono_ns", "finished_mono_ns"} or any(type(value) is not int or value <= 0 for value in image.values()) or not image["started_mono_ns"] <= subject["port_returned_mono_ns"] <= subject["close_started_mono_ns"] <= image["finished_mono_ns"] or image["finished_mono_ns"] - subject["close_started_mono_ns"] > functional_ns:
+        return True
+    reads = subject["read_windows"]
+    if type(reads) is not list or not 1 < len(reads) <= _B6_MAX_READ_WINDOWS:
+        return True
+    previous = subject["port_returned_mono_ns"]
+    for read in reads:
+        if type(read) is not dict or set(read) != {"started_mono_ns", "finished_mono_ns", "bytes"} or any(type(value) is not int or value <= 0 for value in read.values()) or not previous <= read["started_mono_ns"] <= read["finished_mono_ns"] <= subject["close_started_mono_ns"] or read["finished_mono_ns"] - previous >= idle_ns:
+            return True
+        previous = read["finished_mono_ns"]
+    if subject["close_started_mono_ns"] - previous >= idle_ns:
+        return True
+    seen = case["observation"]
+    if type(seen["ttl_child_pid"]) is not int or seen["ttl_child_pid"] <= 0 or seen["ttl_child_pid"] == seen["pid"] or seen["ttl_child_pgid"] != seen["pgid"] or seen["ttl_child_sid"] != seen["sid"] or type(seen["heartbeat_writes"]) is not int or not 1 <= seen["heartbeat_writes"] < _B6_HEARTBEATS:
+        return True
+    status = case["image_exit"]["wait_status"]
+    return (status & _B6_SIGNALED_MASK) not in {9, 15} or case["signin_pty"]["wait_exit"] is not None
+
+
+def brain_signin_ttl_native_findings(result: Mapping[str, Any], inputs: Mapping[str, Any], run: str) -> list[str]:  # noqa: PLR0911 -- Same closed Root evidence and one explicit actual TTL subject.
+    failure = ["the separate closed brain sign-in TTL subject lacks exact native evidence"]
+    report = result.get("root_control")
+    if type(report) is not dict or result.get("complete") is not True or _release_inputs_refused(inputs) or result.get("machine") != ROUTER_MACHINE or result.get("root_control_source") != inputs.get("root_control_source") or type(report.get("root_pid")) is not int or report["root_pid"] <= 0:
+        return failure
+    cases = report.get("signin_cases")
+    if type(cases) is not list or len(cases) != 1 or _b6_signin_case_refused(cases[0], "SIGNIN_TTL", report["root_pid"]):
+        return failure
+    window = report.get("data_window")
+    if not _trade_portal_control_module().valid_data_window(window):
+        return failure
+    expected = {"format": "linux-gate.root-control.brain-b6-signin-ttl.v1", "case": BRAIN_SIGNIN_TTL_NATIVE_CASE, "root_uid": [0, 0, 0], "root_gid": [0, 0, 0], "root_pid": report["root_pid"], "machine": "aarch64", "python_version": "3.14.8", "source_head": inputs["head"], "source_sha256": inputs["source_sha256"], "source_files": inputs["source_files"], "source_before_after_held": True, "scenarios": [], "cases": [], "signin_scenarios": ["SIGNIN_TTL"], "signin_cases": cases, "data_window": window, "fake_cli_only": True, "vendor_executed": False, "attestation_submissions": 0, "cleanup": "COMPLETE", "removed_prefixes": ["/home/ai", "/data/bin", "/run/brain"], "phase_accepted": False, "ttl_contract": {"ttl_ms": _B6_TTL_MS, "idle_ms": _B6_IDLE_MS, "root_seconds": _B6_SIGNIN_TTL_ROOT_SECONDS, "default_root_seconds": 180, "functional_wait_ms": _B6_FUNCTIONAL_WAIT_MS, "clock": "REAL_MONOTONIC", "separate_closed_subject": True}}
+    if "resource_observations" in report:
+        expected["resource_observations"] = report["resource_observations"]
+    steps = {name: {"exit": 0, **({"files": inputs["source_files"]} if name != "root-control" else {})} for name in ("snapshot", "root-control", "snapshot-after")}
+    validate_root_role_run(run)
+    if _role_canonical(report) != _role_canonical(expected) or result.get("steps") != steps:
+        return failure
+    identities = {child["pid"] for child in cases[0]["workers"]} | {cases[0]["security"]["proc_probe"]["attacker"]["pid"], cases[0]["observation"]["pid"], cases[0]["observation"]["ttl_child_pid"], report["root_pid"]}
+    return failure if len(identities) != _B6_TTL_DISTINCT_PIDS else []
+
+

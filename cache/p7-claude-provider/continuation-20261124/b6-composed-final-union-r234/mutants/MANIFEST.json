@@ -1,0 +1,30 @@
+{
+  "prepared_only": true,
+  "mutants": [
+    {
+      "name": "T7_REAL_DUMPABLE_ONE",
+      "patch": "mutants/T7_REAL_DUMPABLE_ONE.full-index.patch",
+      "sha256": "6a7d820e4b89f33fb506d4ce15920480a3d8265c138976069b28fb46af632f3b",
+      "mutated_fixture_pin": "0a1347bd4508ebd0d5c946f79d61690569a4a5d00efb76787ccaa388f01f46ff",
+      "Root_pin_real_bytes_updated": true,
+      "patch_check_exit": 0,
+      "causal_target": "real OS dumpable1 after original guard; genuine distinct sameUID open must expose any granted FD, close without contents, and fail EACCES predicate",
+      "runtime_executed": false,
+      "mutation_credit_claimed": false
+    },
+    {
+      "name": "T1_REAL_LOG_CANARY",
+      "patch": "mutants/T1_REAL_LOG_CANARY.full-index.patch",
+      "sha256": "02627b89c79091f9cdb3b9b8890d9a96ab62556ad3acc48d7737caed6ba804ef",
+      "mutated_fixture_pin": "0e8328dc346ef709e9876784d84aa4f0c7e231a8309f9722824d2f194a5e040d",
+      "Root_pin_real_bytes_updated": true,
+      "patch_check_exit": 0,
+      "causal_target": "actual guarded worker writes declared public token to real log FD2; actual Root read must detect positive hit, no fake row/count",
+      "runtime_executed": false,
+      "mutation_credit_claimed": false
+    }
+  ],
+  "no_donor_function_replacement_or_fake_native_DATA": true,
+  "real_historical_FD_evidence": "HISTORICAL_FD_EVIDENCE.json",
+  "all_owned_proof_retained": true
+}

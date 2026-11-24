@@ -57,7 +57,8 @@ for name in names:
     ):
         result = run([ruff, *arguments], ROOT, data)
         checks.append({"tool": label, "path": name, "exit": result.returncode, "stdout": result.stdout.decode("utf-8"), "stderr": result.stderr.decode("utf-8")})
-mypy_args = [str(ROOT / ".venv/Scripts/mypy.exe"), "--config-file", "pyproject.toml", "--cache-dir", str(HERE / "mypy-cache"), *names]
+strict_names = sorted(set(names) | {name for name in json.loads((HERE / "BASE-PINS.json").read_text())["source"] if name.endswith(".py")})
+mypy_args = [str(ROOT / ".venv/Scripts/mypy.exe"), "--config-file", "pyproject.toml", "--cache-dir", str(HERE / "mypy-cache"), *strict_names]
 result = run(mypy_args, shadow)
 checks.append({"tool": "normal-project-strict-mypy", "command": mypy_args, "cwd": str(shadow), "exit": result.returncode, "stdout": result.stdout.decode("utf-8"), "stderr": result.stderr.decode("utf-8")})
 report = {"format": "p7.r5.signin-audit.static.v1", "base": BASE, "source": sources, "checks": checks, "static_only": True, "product_imports_or_tests_executed": False, "verdict": "GREEN" if all(check["exit"] == 0 for check in checks) else "RED"}

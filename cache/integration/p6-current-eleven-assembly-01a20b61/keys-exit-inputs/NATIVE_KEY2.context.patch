@@ -1,0 +1,20 @@
+--- a/src/trader/sys/service/paper_protection_source.py
++++ b/src/trader/sys/service/paper_protection_source.py
+@@ -482,7 +482,7 @@
+ ) -> AlgoRequest:
+     require_protection_envelope(source, venue, token, request, deadline_ns)
+     original = canonical_bytes(request.model_dump(mode="json"))
+-    expected = request.model_dump(mode="python")
++    expected = dict(request)
+     expected["envelope"] = None
+     projected = AlgoRequest.model_validate(expected, strict=True)
+     encoded = loads_strict(original)
+@@ -507,7 +507,7 @@
+ ) -> OrderRequest:
+     require_protection_envelope(source, venue, token, request, deadline_ns)
+     original = canonical_bytes(request.model_dump(mode="json"))
+-    expected = request.model_dump(mode="python")
++    expected = dict(request)
+     expected["envelope"] = None
+     projected = OrderRequest.model_validate(expected, strict=True)
+     encoded = loads_strict(original)

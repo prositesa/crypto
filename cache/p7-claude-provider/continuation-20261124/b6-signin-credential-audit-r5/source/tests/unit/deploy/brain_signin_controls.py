@@ -90,7 +90,11 @@ def prepare_signin_case(
     assert base.login is not None
     assert base.login.argv == ("auth", "login")
     assert (base.login.ttl_ms, base.login.idle_ms) == (900_000, 600_000)
+    if scenario == "SIGNIN_SUCCESS":
+        # Original public menu capability, exercised with only its frozen safe keys.
+        base = replace(base, login=replace(base.login, menu_keys=("1", "\r")))
     if scenario == "SIGNIN_DEVICE":
+        assert base.login is not None
         # Original public test-profile capability; no production row changes.
         base = replace(
             base,

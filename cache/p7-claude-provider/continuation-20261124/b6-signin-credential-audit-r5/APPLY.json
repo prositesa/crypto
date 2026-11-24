@@ -1,0 +1,66 @@
+{
+  "format": "p7.r5.apply-byte.v1",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "init",
+        "--quiet"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-signin-credential-audit-r5\\R5.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-signin-credential-audit-r5\\R5.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--reverse",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-signin-credential-audit-r5\\R5.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "applied_paths": 7,
+  "byte_exact": true,
+  "inverse_check": true,
+  "inverse_mutation": "NOT_EXECUTED: inverse application would delete new files; deletion prohibition preserved",
+  "first_attempt": {
+    "directory": "apply-proof-r1",
+    "cause": "inherited core.autocrlf=true converted all outputs to CRLF",
+    "source_bytes_held": true,
+    "retained_without_deletion": true
+  }
+}

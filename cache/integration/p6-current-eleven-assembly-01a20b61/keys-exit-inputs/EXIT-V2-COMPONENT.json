@@ -1,0 +1,119 @@
+{
+  "actual_joined_source_review_still_required": true,
+  "all_current_old_phase_common3_LIVE19_financial_keys_and_defaults_held": true,
+  "canonical_unicode_requirement_cells_current_report_equal": {
+    "P6-01": "\u0627\u0644\u0627\u0639\u062a\u0645\u0627\u062f \u0639\u0644\u0649 \u0645\u0633\u0627\u0631 Phase5 \u0627\u0644\u0643\u0627\u0645\u0644 \u0648\u0627\u0644\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a",
+    "P6-02": "\u0627\u0644\u0645\u062a\u0637\u0644\u0628 \u0627\u0644\u0639\u0627\u0645203 \u0648\u062a\u0645\u0643\u064a\u0646 \u062d\u0627\u0648\u064a\u0627\u062a \u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631206",
+    "P6-03": "Core/Market SchemaFact \u0627\u0644\u0623\u0635\u0644\u064a \u0648\u0631\u0628\u0637 retained startup",
+    "P6-04": "\u0628\u0648\u0627\u0628\u0629 \u0645\u0628\u0643\u0631\u0629 \u062d\u0642\u064a\u0642\u064a\u0629: HTTP/HTTPS\u060c pairing\u060c CSRF/revoke\u060c health/private reads",
+    "P6-05": "market SSE +\u0648\u0627\u062c\u0647\u0629 Trade READ-ONLY \u0648\u0628\u064a\u0627\u0646\u0627\u062a24h",
+    "P6-06": "\u0622\u0644\u064a\u0627\u062a \u0627\u0644\u0645\u0632\u0648\u0651\u062f: HUMAN TEST\u060c automatic canary/debt\u060c current STATUS/private projection",
+    "P6-07": "VERSION/cohort/schema compatibility +native release observation",
+    "P6-08": "Root/Core/SafeBox native roles\u060c \u0627\u0644\u0635\u0648\u0631\u0629 \u0648\u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0648\u0627\u0644\u0625\u0635\u062f\u0627\u0631",
+    "P6-09": "\u0625\u0636\u0627\u0641\u0627\u062a GitHub \u0627\u0644\u0645\u062e\u062a\u0627\u0631\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u0641\u0627\u062f\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0646\u0647\u0627",
+    "P6-10": "\u0627\u0644\u0646\u0627\u0642\u0644 \u0627\u0644\u0646\u0647\u0627\u0626\u064a \u0648\u0627\u0644\u0642\u0628\u0648\u0644 \u0627\u0644\u0645\u0633\u062a\u0642\u0644 \u0627\u0644\u0645\u062a\u0643\u0627\u0645\u0644",
+    "P6-11": "\u0646\u0634\u0631/\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0645\u0639\u062a\u0645\u062f\u0629 \u0648\u062a\u0648\u062b\u064a\u0642\u0647\u0627 \u0648\u0645\u0632\u0627\u0645\u0646\u062a\u0647\u0627"
+  },
+  "evaluator_and_Store_current_before_pins_held": {
+    "src/trader/config/phase_gate.py": {
+      "bytes": 3548,
+      "git_blob": "89a99b3a1bfc988fb5d9346818b14316d3ae3315",
+      "sha256": "4f8de2841b728cf77d2e35e0cbe48ba933d883d7c901d19deb1bfcb931d38b04"
+    },
+    "src/trader/store/migrations/0001_core.sql": {
+      "bytes": 67056,
+      "git_blob": "57ef06f839f60ec393e3587d066ee721643aca9b",
+      "sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d"
+    },
+    "src/trader/store/repos/models.py": {
+      "bytes": 25732,
+      "git_blob": "8f18b5a0e6a50501ff47572b96ddbb99d146e1a6",
+      "sha256": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3"
+    }
+  },
+  "exact_scope": "3 paths = 2 Python + 1 Markdown; no evaluator or Store writes",
+  "keys_only_two_insertions_lines": [
+    18,
+    1
+  ],
+  "new_declared_cases_from_original_packet": 41,
+  "new_functions": [
+    "test_phase_6_registration_requires_every_effective_exit_and_records_no_acceptance",
+    "test_no_phase_6_evidence_or_existing_common_approval_can_be_omitted",
+    "test_a_false_phase_6_result_fails_the_gate",
+    "test_phase_6_raw_zero_and_project_counts_are_evidence_not_passed_results",
+    "test_phase_6_lockdown_requires_a_boolean_result_not_a_metric_or_truthy_value",
+    "test_void_soak_or_deferred_account_results_are_not_phase_6_exit_names",
+    "test_passing_phase_6_still_requires_every_phase_through_19_for_live"
+  ],
+  "original_literal_assertion_AST_count_measured": 74,
+  "original_literal_assertion_ASTs_exact": true,
+  "original_review_references": {
+    "exit-P3-closure": {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-exit-registration-01a20b61\\v2-unicode-labels\\P3-CLOSURE-RECORD.json",
+      "sha256": "1fa66d30b5db302ce7990e575b954d6d3381bd1b77d5d6e87ae946285364404d"
+    },
+    "exit-original-review": {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-exit-registration-01a20b61\\v1\\CACHE-PROPOSAL-REVIEW.json",
+      "sha256": "d978dc66766927d2f449af2ff34212403ea4ba38aeb579ec02da97d6c9bb0c15"
+    },
+    "exit-v2-delivery": {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-exit-registration-01a20b61\\v2-unicode-labels\\DELIVERY.json",
+      "sha256": "af4fc8119e3cb15bfb15e35e99e066af17ff14064f87c83fd9fa26ef4fb9e0d2"
+    },
+    "exit-v2-patch": {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-exit-registration-01a20b61\\v2-unicode-labels\\phase6-registration.full-index.patch",
+      "sha256": "7cb1cbbc506266575464fda6c576a9c3d7e93dadc4bca9a846b6917d8d746aa0"
+    }
+  },
+  "original_test_entire_prefix_bytes_and_AST_exact": true,
+  "original_test_helper_class_nodes_measured": 37,
+  "original_v2_patch_sha256": "7cb1cbbc506266575464fda6c576a9c3d7e93dadc4bca9a846b6917d8d746aa0",
+  "patch": "EXIT_REGISTRATION_V2.context.patch",
+  "patch_sha256": "69357ef97ebbda031f7ee71dc89e65200d6a3d2f8c16a71a1a14471a86dd83b6",
+  "paths": {
+    "docs/evidence/phase-6/exit-checks-proposed.md": {
+      "after": {
+        "bytes": 7983,
+        "git_blob": "5db26be3951e5e81a25b19b11e47cd0c7498e7fe",
+        "sha256": "0a64285fe25bfb6d44455ccf912b84f48ae2a2716d28f85c0aeb523c2b3e92c8"
+      },
+      "before": null
+    },
+    "src/trader/config/keys.py": {
+      "after": {
+        "bytes": 118146,
+        "git_blob": "c214404d5104758682c23ca17259cb663002c85e",
+        "sha256": "8677f2065e8fc52cba3b73cfc8a5f31d78f7e4e435c5fc0d54fc715d861b2595"
+      },
+      "before": {
+        "bytes": 117091,
+        "git_blob": "43f41a02ed5f7778a1e68052c027b9ec1bbd07d7",
+        "sha256": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c"
+      }
+    },
+    "tests/unit/config/test_posture_and_phase_gate.py": {
+      "after": {
+        "bytes": 18250,
+        "git_blob": "92c789c3023fa31ea29bf1c5014b3e85cf8bd676",
+        "sha256": "bcb2f4fdc0d807bdade6da7fdc95e74bf7c707ad3502c9895c96ca9f293c95a6"
+      },
+      "before": {
+        "bytes": 14704,
+        "git_blob": "82452324e990201593878ec5b8270e617c4024dd",
+        "sha256": "ad9e735063894e62fa7a2967b2b26457991538003bafc266193ad964c28ab5c1"
+      }
+    }
+  },
+  "phase_result_or_approval_rows_written": false,
+  "readonly_apply": {
+    "exact_input_head": "10c663588a10c8424535e22e306e227dd985e49e",
+    "exit": 0,
+    "isolated_index_only_no_source_writes": true,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "remove_constant_and_map6_full_keys_AST_inverse_exact": true,
+  "remove_two_insertions_full_keys_inverse_bytes_exact": true,
+  "root_code_context": "7391ad9a64004bd9ccd32001914b911dc517417b",
+  "root_head": "10c663588a10c8424535e22e306e227dd985e49e"
+}

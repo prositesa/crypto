@@ -60,8 +60,10 @@ CONFIG_SUFFIX: Final = ".json"
 LAUNCHER_MODE: Final = 0o755
 SHEBANG_MAX_BYTES: Final = 256
 """Linux 5.1 and later read at most 256 bytes of a ``#!`` line (BINPRM_BUF_SIZE)."""
-_BOOLEAN_KEYS: Final = frozenset({"ignore_sigterm", "grandchild_setsid", "read_stdin"})
-_COUNT_KEYS: Final = frozenset({"stderr_flood_bytes", "stdout_flood_bytes"})
+_BOOLEAN_KEYS: Final = frozenset(
+    {"ignore_sigterm", "grandchild_setsid", "read_stdin", "hold_on_stdout_close"}
+)
+_COUNT_KEYS: Final = frozenset({"stderr_flood_bytes", "stdout_flood_bytes", "rss_allocate_bytes"})
 
 type Behaviour = dict[str, object]
 

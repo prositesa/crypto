@@ -1,0 +1,323 @@
+{
+  "Markdown_paths": 1,
+  "Python_paths": 10,
+  "assembly_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-eleven-assembly-01a20b61\\combined-v1\\ASSEMBLY-PROOF.json",
+    "sha256": "5e00de1d311929fcec5966510f248f7d6cfa17be92e68b852985c04402c1c623"
+  },
+  "assertions_measured": {
+    "before": 200,
+    "combined": 317,
+    "config74_to101_all_held": true,
+    "market38_to39_all_held": true,
+    "receiver88_to177_only3_old_module_census_replaced_or_retired": true,
+    "receiver_original85noncensus_and_v1_all98_held": true
+  },
+  "base_code": "7391ad9a64004bd9ccd32001914b911dc517417b",
+  "base_head": "10c663588a10c8424535e22e306e227dd985e49e",
+  "exact11_paths": [
+    "docs/evidence/phase-6/exit-checks-proposed.md",
+    "src/trader/admin/ctl/paper_clock_binding.py",
+    "src/trader/config/keys.py",
+    "src/trader/risk/native_paper.py",
+    "src/trader/risk/paper_protection.py",
+    "src/trader/sys/service/paper_clock.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_protection_source.py",
+    "tests/unit/config/test_posture_and_phase_gate.py",
+    "tests/unit/service/test_native_paper_market_clock.py",
+    "tests/unit/service/test_native_paper_receiver_reads.py"
+  ],
+  "files": {
+    "docs/evidence/phase-6/exit-checks-proposed.md": {
+      "UTF8_and_exact_frozen_unicode_document": "GREEN",
+      "after_sha256": "0a64285fe25bfb6d44455ccf912b84f48ae2a2716d28f85c0aeb523c2b3e92c8",
+      "before_blob": null,
+      "before_sha256": null,
+      "new_file": true
+    },
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "AST": "GREEN",
+      "after_sha256": "6bcf4be4005a7a676e5f044c9c4cb13b9f61a98c53618918cd4c0ebc5638a606",
+      "before_blob": "3eed717037ab7e79f769b32b957be14221b993f2",
+      "before_sha256": "03e5339bb3a0eb7a2719cbb89557d6163a34499e79e6c2e203695a0d5f1d723d",
+      "combined_assertions": 0,
+      "new_file": false,
+      "original_assertion_ASTs_not_present": 0,
+      "original_assertions": 0,
+      "planned_definition_delta": [
+        "NativePaperMarketBundle#1",
+        "NativePaperMarketBundle#1/native_paper_market_bundle_values#1",
+        "NativePaperMarketBundle#1/native_paper_market_owned_reader#1",
+        "is_native_paper_market_bundle#1",
+        "native_paper_market_bundle_values#1",
+        "native_paper_market_owned_reader#1",
+        "register_native_paper_clock#1"
+      ],
+      "unrelated_function_class_ASTs_held": 7
+    },
+    "src/trader/config/keys.py": {
+      "AST": "GREEN",
+      "after_sha256": "8677f2065e8fc52cba3b73cfc8a5f31d78f7e4e435c5fc0d54fc715d861b2595",
+      "before_blob": "43f41a02ed5f7778a1e68052c027b9ec1bbd07d7",
+      "before_sha256": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c",
+      "combined_assertions": 0,
+      "new_file": false,
+      "original_assertion_ASTs_not_present": 0,
+      "original_assertions": 0,
+      "planned_definition_delta": [],
+      "unrelated_function_class_ASTs_held": 33
+    },
+    "src/trader/risk/native_paper.py": {
+      "AST": "GREEN",
+      "after_sha256": "94ec89aabff5e44ced98741d7d958cdd64b72a851f309c859ded75647f2ace0a",
+      "before_blob": "c73030610d060f879aee0433a8b82d63f6f8730e",
+      "before_sha256": "aa7e176dbeaacfb456cc5391b93c71c86e5bd55e967bad43e2487e3fa791ee6c",
+      "combined_assertions": 0,
+      "new_file": false,
+      "original_assertion_ASTs_not_present": 0,
+      "original_assertions": 0,
+      "planned_definition_delta": [
+        "_NativePaperJournalIssuer#1",
+        "_check_native_paper_journal#1",
+        "_complete_native_paper_journal_issuer#1",
+        "_issue_native_paper_journal#1",
+        "_journal_actor_operations#1",
+        "_system_actor_operation#1"
+      ],
+      "unrelated_function_class_ASTs_held": 227
+    },
+    "src/trader/risk/paper_protection.py": {
+      "AST": "GREEN",
+      "after_sha256": "d926525745bdf963a8cda38d27f86fbf84595b1dd8aadd8161320376382a4101",
+      "before_blob": "9d0c69f01d513c4ffb2ccad68e18376014879df2",
+      "before_sha256": "3f044720b18c6f207eda684e45f42d47e291d912ea1da5ed4c9dbe2d621a2774",
+      "combined_assertions": 0,
+      "new_file": false,
+      "original_assertion_ASTs_not_present": 0,
+      "original_assertions": 0,
+      "planned_definition_delta": [
+        "_ProtectionIssuer#1",
+        "_protection_actor_issuer#1",
+        "complete_protection_actor#1",
+        "protection_actor_operation#1",
+        "protection_data_operation#1"
+      ],
+      "unrelated_function_class_ASTs_held": 2
+    },
+    "src/trader/sys/service/paper_clock.py": {
+      "AST": "GREEN",
+      "after_sha256": "fc49dd5f81164000c2ea3cdf83f1c265a3d1d5ea34c8cbd6572e9af87ea3ac57",
+      "before_blob": "c1b6be40281b4a9463027f113d602ff38e4a98e5",
+      "before_sha256": "4ee2d60f995573e3fdb550b5e49af2fdd068f88cc87c1e9d46eb6c8d90a2cec5",
+      "combined_assertions": 0,
+      "new_file": false,
+      "original_assertion_ASTs_not_present": 0,
+      "original_assertions": 0,
+      "planned_definition_delta": [
+        "NativePaperClockBundle#1",
+        "NativePaperClockBundle#1/native_paper_market_bundle_values#1",
+        "NativePaperClockBundle#1/native_paper_market_owned_reader#1",
+        "native_paper_market_bundle_values#1",
+        "native_paper_market_owned_reader#1"
+      ],
+      "unrelated_function_class_ASTs_held": 44
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "AST": "GREEN",
+      "after_sha256": "9fd54bf96dcf07230a0743a84ee24e267538212b544bc54a53d4e416ba9d83f9",
+      "before_blob": "be1fc853e3e3e2c9b93e5bbde9dc21ed8b2ec851",
+      "before_sha256": "d0d3d18bbe3e77e0eabb5414dc02618cef7a43be831d070eec503183398c4ae3",
+      "combined_assertions": 0,
+      "new_file": false,
+      "original_assertion_ASTs_not_present": 0,
+      "original_assertions": 0,
+      "planned_definition_delta": [
+        "NativePaperFinancialSource#1",
+        "NativePaperFinancialSource#1/_primary_admit_s9#1",
+        "NativePaperFinancialSource#1/_quiesce_primary_stage#1",
+        "NativePaperFinancialSource#1/close#1",
+        "NativePaperFinancialSource#1/finish_primary_stage#1",
+        "NativePaperFinancialSource#1/open_primary_stage#1",
+        "NativePaperFinancialSource#1/primary_stage_active#1",
+        "NativePaperFinancialSource#1/primary_stage_protection_only#1",
+        "NativePaperFinancialSource#1/verify_primary_stage_key#1",
+        "_PrimaryLifecycle#1",
+        "_economic_actor#1"
+      ],
+      "unrelated_function_class_ASTs_held": 257
+    },
+    "src/trader/sys/service/paper_protection_source.py": {
+      "AST": "GREEN",
+      "after_sha256": "02acd18937c6b23005bb0cf97eb9a56b574f2068b7491f2fa5b097e2768b58fe",
+      "before_blob": "3b8036479adcf3b9ec6c23de185ab35a026034f8",
+      "before_sha256": "2dbe182847af1ab5b6b31261a94b0a07bf1ea85daad244224cfec3688ecfe334",
+      "combined_assertions": 0,
+      "new_file": false,
+      "original_assertion_ASTs_not_present": 0,
+      "original_assertions": 0,
+      "planned_definition_delta": [
+        "_ReceiverQuery#1",
+        "_query_enter#1",
+        "_query_scope_retire#1",
+        "actor_operations#1",
+        "protection_algo_data#1",
+        "protection_order_data#1",
+        "query_current#1"
+      ],
+      "unrelated_function_class_ASTs_held": 81
+    },
+    "tests/unit/config/test_posture_and_phase_gate.py": {
+      "AST": "GREEN",
+      "after_sha256": "bcb2f4fdc0d807bdade6da7fdc95e74bf7c707ad3502c9895c96ca9f293c95a6",
+      "before_blob": "82452324e990201593878ec5b8270e617c4024dd",
+      "before_sha256": "ad9e735063894e62fa7a2967b2b26457991538003bafc266193ad964c28ab5c1",
+      "combined_assertions": 101,
+      "new_file": false,
+      "original_assertion_ASTs_not_present": 0,
+      "original_assertions": 74,
+      "planned_definition_delta": [
+        "test_a_false_phase_6_result_fails_the_gate#1",
+        "test_no_phase_6_evidence_or_existing_common_approval_can_be_omitted#1",
+        "test_passing_phase_6_still_requires_every_phase_through_19_for_live#1",
+        "test_phase_6_lockdown_requires_a_boolean_result_not_a_metric_or_truthy_value#1",
+        "test_phase_6_raw_zero_and_project_counts_are_evidence_not_passed_results#1",
+        "test_phase_6_registration_requires_every_effective_exit_and_records_no_acceptance#1",
+        "test_void_soak_or_deferred_account_results_are_not_phase_6_exit_names#1"
+      ],
+      "unrelated_function_class_ASTs_held": 37
+    },
+    "tests/unit/service/test_native_paper_market_clock.py": {
+      "AST": "GREEN",
+      "after_sha256": "d6cf5e09bc0b60fcab88a44c8070f0d2bce1c958da32546ca8ba80be64e754f1",
+      "before_blob": "96ab3406b6483ac027a010e1c82188824c119aa4",
+      "before_sha256": "89a8bcbaca1ee99101fe2e15dbf59312e8f72eb0c26f3d6e3787c14fcd45c634",
+      "combined_assertions": 39,
+      "new_file": false,
+      "original_assertion_ASTs_not_present": 0,
+      "original_assertions": 38,
+      "planned_definition_delta": [
+        "test_closed_original_clock_cannot_reinitialize_its_market_lifetime#1",
+        "test_original_paper_market_borrows_same_clock_root_and_http_lifetime#1"
+      ],
+      "unrelated_function_class_ASTs_held": 4
+    },
+    "tests/unit/service/test_native_paper_receiver_reads.py": {
+      "AST": "GREEN",
+      "after_sha256": "5cf8861e44a603447955f1c927e385e29e12a702777ba21da2d1fce6ba2becad",
+      "before_blob": "6df338aeb2036d8c4538cfbd333447013f7b5d66",
+      "before_sha256": "70bed626d336aeeb1c8e8a39b37ded2c32f94c36363122c010192594943c4ab4",
+      "combined_assertions": 177,
+      "new_file": false,
+      "original_assertion_ASTs_not_present": 3,
+      "original_assertions": 88,
+      "planned_definition_delta": [
+        "_OwnedReceiverRead#1",
+        "_OwnedReceiverRead#1/assert_retired#1",
+        "_OwnedReceiverRead#1/capture#1",
+        "_OwnedReceiverRead#1/hold_writer#1",
+        "_OwnedReceiverRead#1/retiring#1",
+        "_ReceiverObservation#1",
+        "_ReceiverObservation#1/latest#1",
+        "_ReceiverObservation#1/start#1",
+        "_hold_owned_receiver_read#1",
+        "_hold_owned_receiver_read#1/started#1",
+        "test_genuine_receiver_owned_read_lifetime#1",
+        "test_genuine_receiver_owned_read_lifetime#1/scenario#1",
+        "test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget#1",
+        "test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget#1/scenario#1",
+        "test_receiver_reads_refuses_a_foreign_source#1"
+      ],
+      "unrelated_function_class_ASTs_held": 7
+    }
+  },
+  "frozen_component_inputs_unchanged": true,
+  "limits": [
+    "Development static only; no official full preGate, runtime, Docker, native or SSH run",
+    "No actual source review/whole phase/native/merge/release/deploy acceptance",
+    "Receiver controls do not claim healthy READY/S9/reopen or isolation of map causality from other genuine debt"
+  ],
+  "new_gates_or_test_design": false,
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-eleven-assembly-01a20b61\\combined-v1\\CURRENT_ELEVEN_CONTEXTUAL.patch",
+  "patch_sha256": "b59f7e15417a47588698432920b3b09700a8a706a14cb1ecbbf26003c9c7bb63",
+  "pending": [
+    "P5 exact bounded owner release/adoption",
+    "Root contextual tracked adoption and exact-source SAME review",
+    "Official affected/full Linux and native acceptance as required"
+  ],
+  "review_references": {
+    "HYG8_CACHE_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\assembly-v1\\CACHE-PROPOSAL-REVIEW.json",
+      "sha256": "eef89b682d6838ee4f88faebb0080cad60e8a674ee1521152f0871b2ac5551c8"
+    },
+    "HYG8_original_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\assembly-v1\\MANIFEST.json",
+      "sha256": "cb6c95aae99abfcba0e9d964627b41dbdd7f50fe0dea03377adaaeb783a39e11"
+    },
+    "HYG8_original_source_guard": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\assembly-v1\\SOURCE-GUARD.json",
+      "sha256": "4bf5aa8aee12fc0c5155d6b678aa635dbe4a70a239601d1cb512b2d430ba70f4"
+    },
+    "contextual_exit_component": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-eleven-assembly-01a20b61\\keys-exit-inputs\\EXIT-V2-COMPONENT.json",
+      "sha256": "c95a99cd4434a63abf99adfe56723c522d2248fe0143859ffe30c4df076d754d"
+    },
+    "contextual_key2_component": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-eleven-assembly-01a20b61\\keys-exit-inputs\\KEY2-COMPONENT.json",
+      "sha256": "3b6f03df9a341329690afc9e629407603e02d709426a8e0fbad78e8ba00b2492"
+    },
+    "contextual_key_exit_helper": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-eleven-assembly-01a20b61\\keys-exit-inputs\\MANIFEST.json",
+      "sha256": "d8bb5d6d50739487b642b1bc221cf0cff9d89f8d27827e68b31b784d4ad04b20"
+    },
+    "current_7391_context_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-main-01a20b61\\v1\\actual-main-context-review-7391.json",
+      "sha256": "5e21f998366624ace165403db0b8b8b4f741a29e4e89ed10bf1d7bd9278db652"
+    },
+    "exit_original_CACHE_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-exit-registration-01a20b61\\v1\\CACHE-PROPOSAL-REVIEW.json",
+      "sha256": "d978dc66766927d2f449af2ff34212403ea4ba38aeb579ec02da97d6c9bb0c15"
+    },
+    "exit_unicode_P3_closure": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-exit-registration-01a20b61\\v2-unicode-labels\\P3-CLOSURE-RECORD.json",
+      "sha256": "1fa66d30b5db302ce7990e575b954d6d3381bd1b77d5d6e87ae946285364404d"
+    },
+    "exit_unicode_delivery": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-exit-registration-01a20b61\\v2-unicode-labels\\DELIVERY.json",
+      "sha256": "af4fc8119e3cb15bfb15e35e99e066af17ff14064f87c83fd9fa26ef4fb9e0d2"
+    },
+    "projection_original_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-protection-projection-dependency-01a20b61\\v1\\PROOF.json",
+      "sha256": "09d85f60263be32e03ac904427c53eccd028b087d2fabfde0358ddbe93b22b8c"
+    },
+    "receiver_lifetime_original_guard": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\receiver-lifetime-supplement-v1\\SOURCE-GUARD.json",
+      "sha256": "23de57db32c1afe6209f2679107eb3fe64e205fa2f03882dcc700657f8230c63"
+    },
+    "receiver_lifetime_original_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\receiver-lifetime-supplement-v1\\MANIFEST.json",
+      "sha256": "8c3e035ef7fbff75cf702698750b205e87b51e87fb8ef6fddb13783b8a5c16ec"
+    }
+  },
+  "runtime": "UNRUN",
+  "scope": "Existing frozen native-key2 + HYG8 + receiver-lifetime3 + Phase6 exit-v2 only; overlaps contextually combined without new semantics",
+  "source_guard": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-eleven-assembly-01a20b61\\combined-v1\\SOURCE-GUARD.json",
+    "sha256": "2d1cde22507426bd55ce43ccc4405bac18d1221aed3ddd031b9883a46aac617b"
+  },
+  "source_lease": "NONE; protected P5 source/regions require owner action",
+  "static": {
+    "AST": 10,
+    "Markdown": "strictUTF8 and byte-exact reviewed canonical11labels",
+    "Ruff": 10,
+    "format": 10,
+    "normal_strict_Mypy": 10,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-eleven-assembly-01a20b61\\combined-v1\\STATIC.json",
+    "sha256": "ad4617f912a3908a350fe29d658565885dfe515bbeb18a970184fdaa0d42d890"
+  },
+  "status": "IMMUTABLE_CACHE_COMBINED11_STATIC_GREEN_NOT_ADOPTED_RUNTIME_UNRUN",
+  "sync_status_sha256": "91017be73a8ed0b6d1c0cc2d5d5d4ffa05d2e5804adda1ece066ccade04f8770",
+  "tracked_source_branch_write": false,
+  "unrelated_ASTs": "HELD",
+  "whole_per_component_inverses": "GREEN"
+}

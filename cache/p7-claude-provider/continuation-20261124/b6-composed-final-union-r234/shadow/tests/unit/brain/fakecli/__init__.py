@@ -49,6 +49,8 @@ BEHAVIOUR_KEYS: Final = frozenset(
         "stdout_flood_bytes",
         "read_stdin",
         "raise_signal",
+        "rss_allocate_bytes",
+        "hold_on_stdout_close",
     }
 )
 PROCESS_KINDS: Final = frozenset({"call", "watch", "status", "version"})
@@ -58,10 +60,15 @@ CONFIG_SUFFIX: Final = ".json"
 LAUNCHER_MODE: Final = 0o755
 SHEBANG_MAX_BYTES: Final = 256
 """Linux 5.1 and later read at most 256 bytes of a ``#!`` line (BINPRM_BUF_SIZE)."""
-_BOOLEAN_KEYS: Final = frozenset({"ignore_sigterm", "grandchild_setsid", "read_stdin"})
-_COUNT_KEYS: Final = frozenset({"stderr_flood_bytes", "stdout_flood_bytes"})
+_BOOLEAN_KEYS: Final = frozenset(
+    {"ignore_sigterm", "grandchild_setsid", "read_stdin", "hold_on_stdout_close"}
+)
+_COUNT_KEYS: Final = frozenset({"stderr_flood_bytes", "stdout_flood_bytes", "rss_allocate_bytes"})
 
 type Behaviour = dict[str, object]
+
+
+RSS_ALLOCATION_MAX_BYTES: Final = 1537 * 1024 * 1024
 
 
 def _checked_behaviour(row: object, where: str) -> Behaviour:
@@ -79,6 +86,8 @@ def _checked_behaviour(row: object, where: str) -> Behaviour:
             valid = isinstance(value, int | float) and type(value) is not bool and value >= 0
         else:
             valid = type(value) is int and value > 0
+        if key == "rss_allocate_bytes" and type(value) is int:
+            valid = valid and value <= RSS_ALLOCATION_MAX_BYTES
         if not valid:
             raise ValueError(f"{where}: {key} has the wrong type or range")
     return dict(row)
@@ -131,7 +140,7 @@ def env_allow(provider: ProviderId) -> tuple[str, ...]:
     return tuple(name for name, _ in (*BASE_ENV, *SPECS[provider].env_required))
 
 
-def write_fake(
+def write_fake(  # noqa: PLR0913 -- Explicit optional fixture observers keep legacy call arguments unchanged.
     tmp_path: Path,
     provider: ProviderId,
     scenario: str,
@@ -139,6 +148,7 @@ def write_fake(
     observe: Path | None = None,
     *,
     ready_fd: int | None = None,
+    ready_path: Path | None = None,
     public_canaries: Mapping[str, str] | None = None,
 ) -> Path:
     """Write the config and the launcher of one fake into ``tmp_path``; return the launcher.
@@ -178,6 +188,10 @@ def write_fake(
         "env_allow": list(env_allow(provider)),
         "ready_fd": ready_fd,
     }
+    if ready_path is not None:
+        if not ready_path.is_absolute():
+            raise ValueError("ready_path must be an absolute public test notice")
+        document["ready_path"] = str(ready_path)
     if public_canaries is not None:
         if provider is not ProviderId.CLAUDE_CLI or not chosen.get("read_stdin"):
             raise ValueError("the bounded public-canary observer requires Claude stdin")

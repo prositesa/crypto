@@ -1,0 +1,2135 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 6530c4ae8c71faacadd863c87d267927de71d9a1..39113391a9d1bee521cddb23923bb8b80c310115 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -608,6 +608,13 @@
+         "tests/unit/deploy/brain_security_controls.py",
+         "tests/unit/deploy/brain_special_process.py",
+         "tests/unit/deploy/brain_special_status.py",
++        "tests/unit/deploy/brain_credential_audit.py",
++        "tests/unit/deploy/brain_signin_controls.py",
++        "tests/unit/brain/fakecli/fake_signin.py",
++        "tests/fixtures/brain/claude_cli/login/l01-paste-code-screen.json",
++        "tests/fixtures/brain/claude_cli/login/l02-look-alike-host.json",
++        "tests/fixtures/brain/claude_cli/login/l11-english-pw-prompt.json",
++        "tests/fixtures/brain/claude_cli/login/l20-success-line.json",
+         "tests/unit/deploy/test_brain_spawn_helper.py",
+     }
+ )
+@@ -10547,7 +10554,11 @@
+         "unobserved_surfaces",
+     }:
+         return True
+-    unobserved = ["argv", "env", "stdin", "cwd"] if case["scenario"] in {"S16", "S22"} else []
++    unobserved = (
++        ["argv", "env", "stdin", "cwd"]
++        if case["scenario"] in {"S16", "S22", *_B6_SIGNIN_SCENARIOS}
++        else []
++    )
+     if value["unobserved_surfaces"] != unobserved:
+         return True
+     surfaces = tuple(name for name in _BRAIN_COMPOSED_LEAK_SURFACES if name not in unobserved)
+@@ -10735,6 +10746,342 @@
+     )
+ 
+ 
++_B6_NEGATIVE_FORMS: Final = ("absolute", "relative", "dir_fd")
++_B6_AUDIT_READ_FLAGS: Final = 655360  # Linux O_RDONLY|O_NOFOLLOW|O_CLOEXEC.
++_B6_SIGNIN_WORKERS: Final = 2
++_B6_SIGNIN_MAX_EVENTS: Final = 8
++_B6_CLI_UID: Final = 1101
++_B6_SIGNIN_SCENARIOS: Final = ("SIGNIN_SUCCESS", "SIGNIN_DEVICE", "SIGNIN_PHISH", "SIGNIN_PASSWORD")
++
++
++def _b6_credential_audit_refused(case: Mapping[str, Any], root_pid: int) -> bool:  # noqa: C901, PLR0911, PLR0912 -- External actual open/actor/clock relations.
++    rows = case.get("credential_audit")
++    actors = {
++        child["role"]: (child["pid"], child["uid"][0])
++        for child in case["workers"]
++        if child["role"] in {"attestd", "runner"}
++    }
++    if case["scenario"] != "S16":
++        actors["root"] = (root_pid, 0)
++    operation = (
++        "SIGN_IN"
++        if case["scenario"] in _B6_SIGNIN_SCENARIOS
++        else ("STATUS" if case["scenario"] in {"S11", "S25"} else "CALL")
++    )
++    if type(rows) is not list or len(rows) != len(actors):
++        return True
++    observed: set[str] = set()
++    for row in rows:
++        if type(row) is not dict or set(row) != {
++            "format",
++            "actor",
++            "pid",
++            "uid",
++            "operation",
++            "negative_attempts",
++            "product_open_attempts",
++            "started_mono_ns",
++            "finished_mono_ns",
++            "credential_names",
++            "relative_resolution",
++            "provider_CLI_excluded_by_PID_and_exec",
++        }:
++            return True
++        actor = row["actor"]
++        if type(actor) is not str or actor not in actors or actor in observed:
++            return True
++        observed.add(actor)
++        if (
++            (row["pid"], row["uid"]) != actors[actor]
++            or row["format"] != "B6.credential-audit.v1"
++            or row["operation"] != operation
++            or row["product_open_attempts"] != []
++            or row["provider_CLI_excluded_by_PID_and_exec"] is not True
++        ):
++            return True
++        if (
++            row["relative_resolution"] != "DIR_FD_NOT_IN_AUDIT_ABI; credential-component matching"
++            or type(row["credential_names"]) is not list
++            or ".credentials.json" not in row["credential_names"]
++        ):
++            return True
++        if (
++            any(
++                type(row[key]) is not int or row[key] <= 0
++                for key in ("started_mono_ns", "finished_mono_ns")
++            )
++            or row["finished_mono_ns"] < row["started_mono_ns"]
++        ):
++            return True
++        proofs = row["negative_attempts"]
++        if type(proofs) is not list or len(proofs) != len(_B6_NEGATIVE_FORMS):
++            return True
++        last = 0
++        for proof, form in zip(proofs, _B6_NEGATIVE_FORMS, strict=True):
++            if (
++                type(proof) is not dict
++                or set(proof) != {"form", "event", "returned_fd", "bytes_read"}
++                or proof["form"] != form
++                or proof["returned_fd"] is not False
++                or type(proof["bytes_read"]) is not int
++                or proof["bytes_read"] != 0
++            ):
++                return True
++            event = proof["event"]
++            if type(event) is not dict or set(event) != {
++                "phase",
++                "actor",
++                "pid",
++                "uid",
++                "thread_id",
++                "read_mono_ns",
++                "read_utc_ns",
++                "credential_name",
++                "path_form",
++                "resolution",
++                "path_sha256",
++                "mode",
++                "flags",
++            }:
++                return True
++            if (
++                any(event[key] != row[key] for key in ("actor", "pid", "uid"))
++                or event["phase"] != "NEGATIVE_" + form.upper()
++                or event["credential_name"] != ".credentials.json"
++                or event["mode"] is not None
++            ):
++                return True
++            if event["path_form"] != ("absolute" if form == "absolute" else "relative") or event[
++                "resolution"
++            ] != ("ABSOLUTE_LEXICAL" if form == "absolute" else "DIR_FD_NOT_IN_AUDIT_ABI"):
++                return True
++            if (
++                type(event["flags"]) is not int
++                or event["flags"] != _B6_AUDIT_READ_FLAGS
++                or type(event["path_sha256"]) is not str
++                or re.fullmatch(r"[0-9a-f]{64}", event["path_sha256"]) is None
++            ):
++                return True
++            if (
++                any(
++                    type(event[key]) is not int or event[key] <= 0
++                    for key in ("thread_id", "read_mono_ns", "read_utc_ns")
++                )
++                or not last < event["read_mono_ns"] <= row["started_mono_ns"]
++            ):
++                return True
++            last = event["read_mono_ns"]
++    return observed != set(actors)
++
++
++def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Fixed actual sign-in receipt, no account-readiness claim.
++    if (
++        type(case) is not dict
++        or set(case)
++        != {
++            "scenario",
++            "runner",
++            "workers",
++            "security",
++            "credential_audit",
++            "image_exit",
++            "observation",
++            "signin_pty",
++            "public_code_logs",
++        }
++        or case["scenario"] != scenario
++    ):
++        return True
++    children = case["workers"]
++    if (
++        type(children) is not list
++        or len(children) != _B6_SIGNIN_WORKERS
++        or any(
++            _brain_composed_worker_refused(child, role, uid)
++            for child, (role, uid) in zip(
++                children, (("attestd", 1120), ("runner", 1131)), strict=True
++            )
++        )
++    ):
++        return True
++    runner = case["runner"]
++    terminal, reason = {
++        "SIGNIN_SUCCESS": ("VERIFYING", None),
++        "SIGNIN_DEVICE": ("VERIFYING", None),
++        "SIGNIN_PHISH": ("FAILED", "URL_HOST_REFUSED"),
++        "SIGNIN_PASSWORD": ("FAILED", "PASSWORD_PROMPT_REFUSED"),
++    }[scenario]
++    if (
++        type(runner) is not dict
++        or set(runner)
++        != {
++            "result_type",
++            "states",
++            "terminal_state",
++            "reason",
++            "clock",
++            "second_signin_refused",
++            "canary_or_account_ready",
++            "public_code_result",
++        }
++        or runner["result_type"] != "OriginalSignInRelay"
++        or runner["terminal_state"] != terminal
++        or runner["reason"] != reason
++        or runner["canary_or_account_ready"] is not False
++        or runner["second_signin_refused"] is not (terminal == "VERIFYING")
++    ):
++        return True
++    if (
++        type(runner["states"]) is not list
++        or not _B6_SIGNIN_WORKERS <= len(runner["states"]) <= _B6_SIGNIN_MAX_EVENTS
++        or runner["states"][0] != "STARTING"
++        or runner["states"][-1] != terminal
++        or any(
++            state not in {"STARTING", "RUNNING", "WAITING_USER", terminal}
++            for state in runner["states"]
++        )
++    ):
++        return True
++    clock = runner["clock"]
++    if (
++        type(clock) is not dict
++        or set(clock)
++        != {"started_mono_ns", "finished_mono_ns", "before_run_utc_ns", "after_run_utc_ns"}
++        or any(type(value) is not int or value <= 0 for value in clock.values())
++        or clock["finished_mono_ns"] < clock["started_mono_ns"]
++        or clock["after_run_utc_ns"] < clock["before_run_utc_ns"]
++    ):
++        return True
++    image = case["image_exit"]
++    if (
++        type(image) is not dict
++        or set(image) != {"reason", "wait_status", "peak_rss_bytes", "cleanup", "protocol_version"}
++        or image["cleanup"] != "COMPLETE"
++        or image["protocol_version"] != 1
++        or image["reason"] not in {"EXITED", "CANCELLED"}
++        or type(image["wait_status"]) is not int
++        or image["wait_status"] < 0
++        or type(image["peak_rss_bytes"]) is not int
++        or image["peak_rss_bytes"] < 0
++    ):
++        return True
++    if terminal == "VERIFYING" and (image["reason"] != "EXITED" or image["wait_status"] != 0):
++        return True
++    seen = case["observation"]
++    keys = {
++        "scenario",
++        "pid",
++        "uid",
++        "pgid",
++        "sid",
++        "tty",
++        "size",
++        "fds",
++        "argv",
++        "env_names",
++        "cwd_empty",
++        "echo_before",
++        "echo_after",
++        "input_bytes",
++        "input_sha256",
++    }
++    if scenario == "SIGNIN_DEVICE":
++        keys |= {"device_notice_bytes", "device_notice_sha256"}
++    if (
++        type(seen) is not dict
++        or set(seen) != keys
++        or seen["scenario"] != scenario
++        or type(seen["pid"]) is not int
++        or seen["pid"] <= 0
++        or seen["pid"] != seen["pgid"]
++        or seen["pid"] != seen["sid"]
++        or seen["uid"] != _B6_CLI_UID
++        or seen["tty"] != [True] * 3
++        or seen["size"] != [50, 500]
++        or seen["fds"] != [0, 1, 2]
++        or seen["argv"] != ["auth", "login"]
++        or seen["cwd_empty"] is not True
++        or seen["echo_after"] is not False
++    ):
++        return True
++    sent = b"1\rB6-public-code\r" if scenario == "SIGNIN_SUCCESS" else b""
++    if seen["input_bytes"] != len(sent) or seen["input_sha256"] != hashlib.sha256(sent).hexdigest():
++        return True
++    if type(seen["echo_before"]) is not bool or seen["env_names"] != list(
++        _BRAIN_COMPOSED_ENV_NAMES
++    ):
++        return True
++    if scenario == "SIGNIN_DEVICE":
++        latch = b"B6 PUBLIC DEVICE COMPLETION; NO ACCOUNT AUTHORITY\n"
++        if (
++            seen["device_notice_bytes"] != len(latch)
++            or seen["device_notice_sha256"] != hashlib.sha256(latch).hexdigest()
++        ):
++            return True
++    pty = case["signin_pty"]
++    if type(pty) is not dict or set(pty) != {
++        "actual_pty_writes",
++        "raw_pty_bytes",
++        "public_code_raw_pty_hits",
++        "pty_closed",
++        "wait_exit",
++        "slot_at_start",
++        "slot_after",
++        "ring_zeroed",
++        "session_forgotten",
++        "actual_admission_codes",
++    }:
++        return True
++    expected_writes = (
++        [
++            {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
++            for data in (b"1", b"\r", b"B6-public-code\r")
++        ]
++        if sent
++        else []
++    )
++    if (
++        pty["actual_pty_writes"] != expected_writes
++        or type(pty["raw_pty_bytes"]) is not int
++        or pty["raw_pty_bytes"] <= 0
++        or pty["public_code_raw_pty_hits"] != 0
++        or pty["pty_closed"] is not True
++        or pty["slot_at_start"] != 1
++        or pty["slot_after"] != 0
++        or pty["ring_zeroed"] is not True
++        or pty["session_forgotten"] is not True
++        or pty["actual_admission_codes"] != (["SLOT_BUSY"] if terminal == "VERIFYING" else [])
++    ):
++        return True
++    if _b6_credential_audit_refused(case, root_pid) or _brain_composed_security_refused(
++        case, root_pid
++    ):
++        return True
++    logs = case["public_code_logs"]
++    sources = {
++        root_pid,
++        *(child["pid"] for child in children),
++        case["security"]["proc_probe"]["attacker"]["pid"],
++    }
++    if (
++        type(logs) is not list
++        or len(logs) != len(sources)
++        or {row.get("source_pid") for row in logs if type(row) is dict} != sources
++    ):
++        return True
++    if (
++        _brain_composed_surface_read_refused(
++            runner["public_code_result"], "results", case, root_pid
++        )
++        or runner["public_code_result"]["hits"] != 0
++    ):
++        return True
++    return any(
++        _brain_composed_surface_read_refused(row, "logs", case, root_pid) or row["hits"] != 0
++        for row in logs
++    )
++
++
+ def brain_composed_native_findings(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- Fail closed on each finite external receipt relation.
+     result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
+ ) -> list[str]:
+@@ -10762,7 +11109,7 @@
+         roles: tuple[tuple[str, int], ...]
+         if type(case) is not dict or case.get("scenario") != scenario:
+             return failure
+-        required = {"scenario", "runner", "workers", "security"}
++        required = {"scenario", "runner", "workers", "security", "credential_audit"}
+         if scenario == "S16":
+             required.add("execution_observation")
+         elif scenario == "S22":
+@@ -10832,6 +11179,8 @@
+             return failure
+         if scenario == "S20" and _brain_composed_memory_refused(case["resource_preflight"]):
+             return failure
++        if _b6_credential_audit_refused(case, report["root_pid"]):
++            return failure
+         if _brain_composed_security_refused(case, report["root_pid"]):
+             return failure
+         attacker = case["security"]["proc_probe"]["attacker"]
+@@ -10850,11 +11199,23 @@
+         or report["root_pid"] in cli_pids | worker_pids | failed_exec_pids
+     ):
+         return failure
++    signin_cases = report.get("signin_cases")
++    if (
++        type(signin_cases) is not list
++        or len(signin_cases) != len(_B6_SIGNIN_SCENARIOS)
++        or any(
++            _b6_signin_case_refused(case, scenario, report["root_pid"])
++            for case, scenario in zip(signin_cases, _B6_SIGNIN_SCENARIOS, strict=True)
++        )
++    ):
++        return failure
+     window = report.get("data_window")
+     if not _trade_portal_control_module().valid_data_window(window):
+         return failure
+     expected = {
+-        "format": "linux-gate.root-control.brain-b6-composed.v3",
++        "format": "linux-gate.root-control.brain-b6-composed.v4",
++        "signin_scenarios": list(_B6_SIGNIN_SCENARIOS),
++        "signin_cases": signin_cases,
+         "case": BRAIN_COMPOSED_NATIVE_CASE,
+         "root_uid": [0, 0, 0],
+         "root_gid": [0, 0, 0],
+diff --git a/scripts/linux_si9_root_control.py b/scripts/linux_si9_root_control.py
+index 71241f2f990f7392ad2054a259629b58b59a1994..7090d9d5952b23ca58b2636986072f8d206ebf94 100644
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -5085,8 +5085,9 @@
+ 
+ 
+ B6_CASE = "brain-b6-composed"
+-B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v3"
+-
++B6_FORMAT = "linux-gate.root-control.brain-b6-composed.v4"
++
++B6_SIGNIN_SCENARIOS = ("SIGNIN_SUCCESS", "SIGNIN_DEVICE", "SIGNIN_PHISH", "SIGNIN_PASSWORD")
+ B6_SCENARIOS = (
+     "S01",
+     "S02",
+@@ -5118,7 +5119,7 @@
+ B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
+ B6_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
+ B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
+-B6_FIXTURE_SHA256 = "df1d9fb56c81246ac318b98dddd387f3bc75c7d6929f429bcbcbbbe8c4a84908"
++B6_FIXTURE_SHA256 = "1aa4f35fe7f11d75eef174aadf98909667f4988dd1a6f3d177a4a6d88ba91cbb"
+ B6_WHEELS = {
+     "annotated_types-0.8.0-py3-none-any.whl": (
+         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+@@ -5178,6 +5179,13 @@
+     root.chmod(0o755)
+     tests = {
+         B6_FIXTURE,
++        "tests/unit/deploy/brain_credential_audit.py",
++        "tests/unit/deploy/brain_signin_controls.py",
++        "tests/unit/brain/fakecli/fake_signin.py",
++        "tests/fixtures/brain/claude_cli/login/l01-paste-code-screen.json",
++        "tests/fixtures/brain/claude_cli/login/l02-look-alike-host.json",
++        "tests/fixtures/brain/claude_cli/login/l11-english-pw-prompt.json",
++        "tests/fixtures/brain/claude_cli/login/l20-success-line.json",
+         "deploy/router/brain_account_homes.py",
+         "deploy/router/brain_root_policy.py",
+         "deploy/router/brain_spawn_helper.py",
+@@ -5271,6 +5279,8 @@
+     data = window = None
+     window_report = None
+     cases: list[dict[str, object]] = []
++    signin_cases: list[dict[str, object]] = []
++    module = None
+     source: dict[str, bytes] = {}
+     document: dict[str, Any] = {}
+     removed: list[str] = []
+@@ -5360,6 +5370,10 @@
+             _role_active(timer)
+             cases.append(module.native_composed_case(fixture, scenario))
+             _role_uid_preabsence(frozenset({1001, 1101, 1120, 1131}))
++        for scenario in B6_SIGNIN_SCENARIOS:
++            _role_active(timer)
++            signin_cases.append(module.native_composed_case(fixture, scenario))
++            _role_uid_preabsence(frozenset({1001, 1101, 1120, 1131}))
+         require(_role_source_census(work, document, timer) == source)
+     finally:
+         signals.retiring = True
+@@ -5376,6 +5390,8 @@
+                 and not owner.children()
+                 and data is not None
+             ):
++                if module is not None:
++                    module.retire_special_public()
+                 for prefix, raw_prefix in reversed(list(zip(prefixes, B6_PREFIXES, strict=False))):
+                     if prefix.created:
+                         data.retire_fresh_prefix(
+@@ -5435,6 +5451,8 @@
+         "source_before_after_held": True,
+         "scenarios": list(B6_SCENARIOS),
+         "cases": cases,
++        "signin_scenarios": list(B6_SIGNIN_SCENARIOS),
++        "signin_cases": signin_cases,
+         "cleanup": "COMPLETE",
+         "removed_prefixes": removed,
+         "data_window": window_report,
+diff --git a/tests/unit/brain/fakecli/fake_signin.py b/tests/unit/brain/fakecli/fake_signin.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc5d06389681c892cb76727bf313f695a3f238c2
+--- /dev/null
++++ b/tests/unit/brain/fakecli/fake_signin.py
+@@ -0,0 +1,144 @@
++"""Fixed public B6 sign-in fake; genuine PTY IO, no provider or credential access."""
++
++import hashlib
++import json
++import os
++import select
++import sys
++import termios
++import tty
++from pathlib import Path
++
++_SCENARIOS = {"SIGNIN_SUCCESS", "SIGNIN_DEVICE", "SIGNIN_PHISH", "SIGNIN_PASSWORD", "SIGNIN_TTL"}
++_PUBLIC_CODE = "B6-public-code"
++_DEVICE_DONE = b"B6 PUBLIC DEVICE COMPLETION; NO ACCOUNT AUTHORITY\n"
++_HEARTBEAT_SECONDS = 60
++_HEARTBEATS = 16
++
++
++def _screen(path: str) -> bytes:
++    value = json.loads(Path(path).read_text(encoding="utf-8"))
++    assert value["provider"] == "claude_cli"
++    assert value["input"]["slots"] == []
++    return "".join(line + "\r\n" for line in value["input"]["pty_lines"]).encode("utf-8")
++
++
++def _fds() -> list[int]:
++    found = []
++    for item in Path("/proc/self/fd").iterdir():
++        descriptor = int(item.name)
++        try:
++            os.fstat(descriptor)
++        except OSError:
++            continue
++        found.append(descriptor)
++    return sorted(found)
++
++
++def _record(path: str, value: dict[str, object]) -> None:
++    target = Path(path)
++    partial = target.with_name(target.name + ".partial")
++    partial.write_text(json.dumps(value, sort_keys=True), encoding="utf-8")
++    partial.replace(target)
++
++
++def _write(data: bytes) -> None:
++    view = memoryview(data)
++    while view:
++        written = os.write(1, view)
++        assert written > 0
++        view = view[written:]
++
++
++def main() -> int:
++    assert len(sys.argv) >= 3
++    assert sys.argv[1] == "--config"
++    value = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
++    assert set(value) == {
++        "scenario",
++        "screen",
++        "success_screen",
++        "observe",
++        "functional_wait_ms",
++        "menu_keys",
++        "device_notice",
++    }
++    scenario = value["scenario"]
++    assert scenario in _SCENARIOS
++    assert sys.argv[3:] == ["auth", "login"]
++    assert os.getresuid() == (1101, 1101, 1101)
++    assert all(os.isatty(fd) for fd in (0, 1, 2))
++    before = termios.tcgetattr(0)
++    # A real terminal setting prevents echo; no fake relay filtering hides input.
++    tty.setraw(0, when=termios.TCSANOW)
++    after = termios.tcgetattr(0)
++    assert not after[3] & termios.ECHO
++    observation: dict[str, object] = {
++        "scenario": scenario,
++        "pid": os.getpid(),
++        "uid": os.geteuid(),
++        "pgid": os.getpgrp(),
++        "sid": os.getsid(0),
++        "tty": [os.isatty(fd) for fd in (0, 1, 2)],
++        "size": list(termios.tcgetwinsize(0)),
++        "fds": _fds(),
++        "argv": sys.argv[3:],
++        "env_names": sorted(os.environ),
++        "cwd_empty": not any(Path.cwd().iterdir()),
++        "echo_before": bool(before[3] & termios.ECHO),
++        "echo_after": bool(after[3] & termios.ECHO),
++        "input_bytes": 0,
++        "input_sha256": hashlib.sha256(b"").hexdigest(),
++    }
++    _record(value["observe"], observation)
++    if scenario == "SIGNIN_DEVICE":
++        # This public FIFO represents only the fake device user's completion.
++        # It is never sent to Core, Root trust or an authenticated product API.
++        notice = os.open(
++            value["device_notice"], os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC
++        )
++        try:
++            _write(b"https://claude.ai/device\r\nCode: ABCD-1234\r\n")
++            assert select.select([notice], [], [], value["functional_wait_ms"] / 1000)[0]
++            received_notice = os.read(notice, len(_DEVICE_DONE) + 1)
++            assert received_notice == _DEVICE_DONE
++            observation["device_notice_bytes"] = len(received_notice)
++            observation["device_notice_sha256"] = hashlib.sha256(received_notice).hexdigest()
++            _record(value["observe"], observation)
++        finally:
++            os.close(notice)
++        _write(_screen(value["success_screen"]))
++        return 0
++    _write(_screen(value["screen"]))
++    if scenario == "SIGNIN_SUCCESS":
++        expected = (
++            "".join(value["menu_keys"]).encode("ascii") + _PUBLIC_CODE.encode("ascii") + b"\r"
++        )
++        received = bytearray()
++        while len(received) < len(expected):
++            assert select.select([0], [], [], value["functional_wait_ms"] / 1000)[0]
++            part = os.read(0, len(expected) - len(received))
++            assert part
++            received.extend(part)
++        observation["input_bytes"] = len(received)
++        observation["input_sha256"] = hashlib.sha256(received).hexdigest()
++        _record(value["observe"], observation)
++        assert received == expected
++        received[:] = b"\0" * len(received)
++        _write(_screen(value["success_screen"]))
++        return 0
++    if scenario == "SIGNIN_TTL":
++        # Each harmless PTY read renews idle only. The original relay's captured
++        # fixed TTL is never replaced, advanced or renewed by this public fake.
++        for _ in range(_HEARTBEATS):
++            select.select([], [], [], _HEARTBEAT_SECONDS)
++            _write(b".\r\n")
++        return 125
++    # The original relay must cancel and obtain the real helper cleanup before
++    # this finite fallback ends; the fake never labels a self-signal as refusal.
++    select.select([], [], [], value["functional_wait_ms"] / 1000)
++    return 125
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tests/unit/deploy/brain_credential_audit.py b/tests/unit/deploy/brain_credential_audit.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ece96fe0ccbbd2d43d575aa5dddf0b471323082
+--- /dev/null
++++ b/tests/unit/deploy/brain_credential_audit.py
+@@ -0,0 +1,312 @@
++# Existing deploy tests use namespace imports without a test package initializer.
++# ruff: noqa: INP001
++"""Bounded T-S6 observation in the actual composed owner processes.
++
++Only public credential *names* and owned synthetic negative markers are used.
++The hook blocks attempts before an open can return; it never reads file bytes.
++CPython's open audit ABI does not carry dir_fd. Relative paths are therefore
++matched conservatively by credential component, never falsely resolved via cwd.
++Provider CLI processes are excluded by actual PID ownership and fresh exec.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import os
++import sys
++import threading
++from pathlib import Path, PurePosixPath
++from typing import TYPE_CHECKING, Final, Literal, Self
++
++if TYPE_CHECKING:
++    from types import TracebackType
++
++    from trader_safebox.attestd.spawn_profile import ProfileTable
++    from trader_safebox.vault.clock import Clock
++
++type Actor = Literal["root", "attestd", "runner"]
++type Operation = Literal["CALL", "STATUS", "SIGN_IN"]
++_UIDS: Final = {"root": 0, "attestd": 1120, "runner": 1131}
++_PUBLIC: Final = Path("/run/brain/audit-public")
++_MARKER: Final = ".credentials.json"
++_PAYLOAD: Final = b"PUBLIC SYNTHETIC B6 AUDIT NEGATIVE; NOT AN ACCOUNT CREDENTIAL\n"
++_MAX_EVENTS: Final = 32
++_NEGATIVE_FORMS: Final = ("absolute", "relative", "dir_fd")
++_CASES: Final = frozenset(
++    (
++        *(f"S{number:02d}" for number in range(1, 27)),
++        "SIGNIN_SUCCESS",
++        "SIGNIN_DEVICE",
++        "SIGNIN_PHISH",
++        "SIGNIN_PASSWORD",
++        "SIGNIN_TTL",
++    )
++)
++_active: CredentialAudit | None = None
++_installed = False
++
++
++class CredentialOpenBlockedError(ValueError):
++    """Test-only fixed failure before any matching open returns an FD."""
++
++
++def _close(descriptors: tuple[int, ...]) -> None:
++    primary = sys.exception()
++    failures: list[OSError] = []
++    for descriptor in descriptors:
++        if descriptor >= 0:
++            try:
++                os.close(descriptor)
++            except OSError as failure:
++                failures.append(failure)
++    if failures:
++        cleanup = ExceptionGroup("B6 audit descriptor retirement", failures)
++        if primary is not None:
++            raise primary from cleanup
++        raise cleanup
++
++
++def prepare_public_marker(case: str, actor: Actor) -> Path:
++    """Root stages ONE owned public marker before any audited product operation."""
++    assert os.getresuid() == (0, 0, 0)
++    assert case in _CASES
++    assert actor in _UIDS
++    _PUBLIC.mkdir(mode=0o711, exist_ok=True)
++    _PUBLIC.chmod(0o711)
++    parent = _PUBLIC / case
++    parent.mkdir(mode=0o711, exist_ok=True)
++    parent.chmod(0o711)
++    directory = parent / actor
++    directory.mkdir(mode=0o700)
++    os.chown(directory, _UIDS[actor], _UIDS[actor])
++    marker = directory / _MARKER
++    descriptor = -1
++    try:
++        descriptor = os.open(
++            marker, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW | os.O_CLOEXEC, 0o400
++        )
++        remaining = memoryview(_PAYLOAD)
++        while remaining:
++            count = os.write(descriptor, remaining)
++            assert count > 0
++            remaining = remaining[count:]
++        os.fchown(descriptor, _UIDS[actor], _UIDS[actor])
++        os.fchmod(descriptor, 0o400)
++    finally:
++        closing, descriptor = descriptor, -1
++        _close((closing,))
++    return directory
++
++
++def _hook(event: str, arguments: tuple[object, ...]) -> None:
++    current = _active
++    if event == "open" and current is not None and os.getpid() == current.pid:
++        current.observe(arguments)
++
++
++def retire_audit_public() -> None:
++    """Only after the original Root owner has confirmed ALL descendants retired.
++
++    Remove only the fixed public marker names. Unknown extra entries keep their
++    directory and propagate failure; no recursive deletion or target following.
++    """
++    assert os.getresuid() == (0, 0, 0)
++    failures: list[OSError] = []
++    for case in sorted(_CASES):
++        parent = _PUBLIC / case
++        for actor in _UIDS:
++            directory = parent / actor
++            for path, directory_entry in ((directory / _MARKER, False), (directory, True)):
++                try:
++                    path.rmdir() if directory_entry else path.unlink()
++                except FileNotFoundError:
++                    pass  # A fixed path may not have been created before partial setup failed.
++                except OSError as failure:
++                    failures.append(failure)
++        try:
++            parent.rmdir()
++        except FileNotFoundError:
++            pass
++        except OSError as failure:
++            failures.append(failure)
++    if failures:
++        raise ExceptionGroup("B6 public audit marker retirement", failures)
++
++
++class CredentialAudit:
++    """One actual PID/UID operation, armed by three genuine public open attempts."""
++
++    def __init__(
++        self,
++        actor: Actor,
++        operation: Operation,
++        marker_directory: Path,
++        profiles: ProfileTable,
++        clock: Clock,
++    ) -> None:
++        assert actor in _UIDS
++        assert operation in {"CALL", "STATUS", "SIGN_IN"}
++        assert os.getresuid() == (_UIDS[actor],) * 3
++        assert marker_directory.parent.parent == _PUBLIC
++        assert marker_directory.parent.name in _CASES
++        assert marker_directory.name == actor
++        self.actor, self.operation, self.directory, self.clock = (
++            actor,
++            operation,
++            marker_directory,
++            clock,
++        )
++        self.pid = os.getpid()
++        self.names = frozenset(
++            PurePosixPath(entry.path).name
++            for profile in profiles.profiles
++            for entry in (profile.account or ())
++            if entry.kind.value == "file"
++        )
++        assert _MARKER in self.names
++        self.events: list[dict[str, object]] = []
++        self.proofs: list[dict[str, object]] = []
++        self.phase = "UNARMED"
++        self.started_ns = self.finished_ns = 0
++        self._previous: CredentialAudit | None = None
++
++    def observe(self, arguments: tuple[object, ...]) -> None:
++        assert len(arguments) == 3
++        raw_path, mode, flags = arguments
++        if type(raw_path) is int:
++            try:
++                text = str(Path(f"/proc/self/fd/{raw_path}").readlink()).removesuffix(" (deleted)")
++            except OSError:
++                return  # No returned descriptor/bytes; not a resolved credential path.
++            form, resolution = "descriptor", "PROC_FD_LINK"
++        elif isinstance(raw_path, str | bytes):
++            text = os.fsdecode(raw_path)
++            form = "absolute" if text.startswith("/") else "relative"
++            resolution = "ABSOLUTE_LEXICAL" if form == "absolute" else "DIR_FD_NOT_IN_AUDIT_ABI"
++        else:
++            return
++        matches = sorted(self.names.intersection(PurePosixPath(text).parts))
++        if not matches:
++            return
++        assert type(flags) is int
++        assert mode is None or type(mode) is str
++        assert len(self.events) < _MAX_EVENTS
++        self.events.append(
++            {
++                "phase": self.phase,
++                "actor": self.actor,
++                "pid": os.getpid(),
++                "uid": os.geteuid(),
++                "thread_id": threading.get_native_id(),
++                "read_mono_ns": self.clock.monotonic_ns(),
++                "read_utc_ns": self.clock.now_utc_ns(),
++                "credential_name": matches[0],
++                "path_form": form,
++                "resolution": resolution,
++                "path_sha256": hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest(),
++                "mode": mode,
++                "flags": flags,
++            }
++        )
++        raise CredentialOpenBlockedError("B6 credential open blocked before returned FD")
++
++    def _negative(self, form: str, directory: int) -> None:
++        before = len(self.events)
++        self.phase = "NEGATIVE_" + form.upper()
++        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
++        descriptor = -1
++        try:
++            if form == "absolute":
++                descriptor = os.open(self.directory / _MARKER, flags)
++            elif form == "relative":
++                descriptor = os.open("./" + _MARKER, flags)
++            else:
++                descriptor = os.open(_MARKER, flags, dir_fd=directory)
++        except CredentialOpenBlockedError:
++            assert len(self.events) == before + 1
++            seen = self.events[-1]
++            assert seen["flags"] == flags
++            assert seen["credential_name"] == _MARKER
++            self.proofs.append(
++                {"form": form, "event": dict(seen), "returned_fd": False, "bytes_read": 0}
++            )
++        else:
++            raise AssertionError("B6 audit did not block the owned public negative")
++        finally:
++            closing, descriptor = descriptor, -1
++            _close((closing,))
++
++    def __enter__(self) -> Self:
++        global _active, _installed  # noqa: PLW0603 -- One process-local observation scope, never authority.
++        if not _installed:
++            sys.addaudithook(_hook)
++            _installed = True
++        previous = _active
++        assert previous is None or previous.pid != os.getpid()
++        self._previous = previous if previous is not None and previous.pid == os.getpid() else None
++        _active = self
++        directory = cwd = -1
++        try:
++            marker = self.directory / _MARKER
++            info = marker.lstat()
++            assert info.st_uid == _UIDS[self.actor]
++            assert info.st_mode & 0o777 == 0o400
++            assert info.st_size == len(_PAYLOAD)
++            directory = os.open(
++                self.directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++            )
++            cwd = os.open(".", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++            self._negative("absolute", directory)
++            os.fchdir(directory)
++            try:
++                self._negative("relative", directory)
++            finally:
++                os.fchdir(cwd)
++            self._negative("dir_fd", directory)
++            assert tuple(proof["form"] for proof in self.proofs) == _NEGATIVE_FORMS
++            self.phase = "PRODUCT"
++            self.started_ns = self.clock.monotonic_ns()
++        except BaseException:
++            _active = self._previous
++            raise
++        finally:
++            closing, cwd, directory = (cwd, directory), -1, -1
++            _close(closing)
++        return self
++
++    def __exit__(
++        self,
++        _kind: type[BaseException] | None,
++        primary: BaseException | None,
++        _traceback: TracebackType | None,
++    ) -> None:
++        global _active  # noqa: PLW0603 -- Only the process-owned instrumentation scope closes here.
++        self.finished_ns = self.clock.monotonic_ns()
++        _active = self._previous
++        if any(event["phase"] == "PRODUCT" for event in self.events):
++            if primary is not None:
++                primary.add_note(
++                    "T-S6 observed a blocked credential open; bounded metadata retained"
++                )
++            else:
++                raise AssertionError("T-S6 product credential open attempt")
++
++    def summary(self) -> dict[str, object]:
++        assert self.finished_ns >= self.started_ns > 0
++        assert len(self.proofs) == len(_NEGATIVE_FORMS)
++        positives = [event for event in self.events if event["phase"] == "PRODUCT"]
++        assert not positives
++        return {
++            "format": "B6.credential-audit.v1",
++            "actor": self.actor,
++            "pid": self.pid,
++            "uid": _UIDS[self.actor],
++            "operation": self.operation,
++            "negative_attempts": self.proofs,
++            "product_open_attempts": positives,
++            "started_mono_ns": self.started_ns,
++            "finished_mono_ns": self.finished_ns,
++            "credential_names": sorted(self.names),
++            "relative_resolution": "DIR_FD_NOT_IN_AUDIT_ABI; credential-component matching",
++            "provider_CLI_excluded_by_PID_and_exec": True,
++        }
+diff --git a/tests/unit/deploy/brain_signin_controls.py b/tests/unit/deploy/brain_signin_controls.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e509e6a9578b5d1a19a5ac0e28ba585a4c4c32e8
+--- /dev/null
++++ b/tests/unit/deploy/brain_signin_controls.py
+@@ -0,0 +1,461 @@
++# Existing deploy tests use namespace imports without a test package initializer.
++# ruff: noqa: INP001
++"""Actual original sign-in owners with explicit public fake/corpus DATA only.
++
++VERIFYING is the final positive fixture state: no Core/SF1/account/canary or
++provider readiness is inferred. No PTY descriptor or raw bytes leave attestd.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++import json
++import os
++import sys
++from contextlib import suppress
++from dataclasses import asdict, dataclass, field, replace
++from pathlib import Path
++from typing import TYPE_CHECKING, Final
++
++from deploy.router import brain_root_policy as image_policy
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_wire import SignInState
++from trader_domain.clock import SystemClock
++from trader_harness.supervisor.control_worker import AttestSignInClient, ControlWorkerError
++from trader_safebox.attestd.execution import AccountBinding, HelperSignInPort
++from trader_safebox.attestd.helper_client import _encode, validate_account_binding
++from trader_safebox.attestd.signin import FINAL_RELAY_STATES, OwnedPty, SignInRelay
++from trader_safebox.attestd.spawn_profile import LoginKind
++
++if TYPE_CHECKING:
++    from trader_harness.supervisor.control_worker import RelayEvent as ClientRelayEvent
++    from trader_harness.supervisor.control_worker import SignInConnection
++    from trader_safebox.attestd.helper_client import HelperClient
++    from trader_safebox.attestd.protocol import BoundCall
++    from trader_safebox.attestd.signin import SignInProcess, _Session
++    from trader_safebox.attestd.slots import SlotPool
++    from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
++
++SIGNIN_SCENARIOS: Final = ("SIGNIN_SUCCESS", "SIGNIN_DEVICE", "SIGNIN_PHISH", "SIGNIN_PASSWORD")
++SIGNIN_TTL_SCENARIO: Final = "SIGNIN_TTL"
++PUBLIC_CODE: Final = "B6-public-code"
++PUBLIC_DEVICE_CODE: Final = "ABCD-1234"
++_DEVICE_DONE: Final = b"B6 PUBLIC DEVICE COMPLETION; NO ACCOUNT AUTHORITY\n"
++_ROOT: Final = Path(__file__).resolve().parents[3]
++_LOGIN: Final = _ROOT / "tests/fixtures/brain/claude_cli/login"
++_DRIVER: Final = _ROOT / "tests/unit/brain/fakecli/fake_signin.py"
++_SCREENS: Final = {
++    "SIGNIN_SUCCESS": "l01-paste-code-screen.json",
++    "SIGNIN_DEVICE": "l01-paste-code-screen.json",
++    "SIGNIN_PHISH": "l02-look-alike-host.json",
++    "SIGNIN_PASSWORD": "l11-english-pw-prompt.json",
++    "SIGNIN_TTL": "l01-paste-code-screen.json",
++}
++_SUCCESS: Final = "l20-success-line.json"
++_MAX_EVENTS: Final = 8
++_READ_OVERLAP: Final = len(PUBLIC_CODE) - 1
++
++
++@dataclass(frozen=True, slots=True)
++class SignInCase:
++    scenario: str
++    profiles: ProfileTable
++    binding: AccountBinding
++    observation: Path
++    tree: Path
++    public_canaries: dict[str, str] = field(default_factory=dict)
++    probe_target: tuple[int, int] | None = None
++    log_fd: int | None = None
++
++
++def prepare_signin_case(
++    scenario: str,
++    profiles: ProfileTable,
++    home: Path,
++    observation: Path,
++    *,
++    public_canaries: dict[str, str] | None = None,
++) -> SignInCase:
++    """Stage only the fixed public fake into the ORIGINAL already-owned namespace."""
++    assert os.getresuid() == (0, 0, 0)
++    assert scenario in _SCREENS
++    assert home == Path("/home/ai/claude/accounts") / home.parent.name / "home"
++    assert home.lstat().st_uid == 1101
++    assert home.lstat().st_mode & 0o777 == 0o700
++    assert not observation.exists()
++    base = profiles.listed_peer(1131)
++    assert base.login is not None
++    assert base.login.argv == ("auth", "login")
++    assert (base.login.ttl_ms, base.login.idle_ms) == (900_000, 600_000)
++    if scenario == "SIGNIN_SUCCESS":
++        # Original public menu capability, exercised with only its frozen safe keys.
++        base = replace(base, login=replace(base.login, menu_keys=("1", "\r")))
++    if scenario == "SIGNIN_DEVICE":
++        assert base.login is not None
++        # Original public test-profile capability; no production row changes.
++        base = replace(
++            base,
++            login=replace(
++                base.login,
++                kind=LoginKind.DEVICE_CODE,
++                code_regex=r"\b[A-Z]{4}-[0-9]{4}\b",
++                paste_prompts=(),
++            ),
++        )
++    assert base.login is not None
++    tree = Path("/data/bin/claude_cli") / base.version
++    binary = tree / "bin" / ("fake-" + scenario.lower())
++    config = binary.with_suffix(".json")
++    screen = _LOGIN / _SCREENS[scenario]
++    device_notice = Path("/run/brain/signin-public/SIGNIN_DEVICE.notice")
++    if scenario == "SIGNIN_DEVICE":
++        device_notice.parent.mkdir(mode=0o755, exist_ok=True)
++        os.mkfifo(device_notice, 0o644)
++        os.chown(device_notice, 1131, 1131)
++        device_notice.chmod(0o644)
++    data = json.loads(screen.read_text(encoding="utf-8"))
++    assert data["provider"] == "claude_cli"
++    assert data["input"]["slots"] == []
++    if scenario == "SIGNIN_PHISH":
++        assert data["expect"]["refusal"] == "HOST"
++    if scenario == "SIGNIN_PASSWORD":
++        assert data["expect"]["password_prompt"] is True
++    config.write_text(
++        json.dumps(
++            {
++                "scenario": scenario,
++                "screen": str(screen),
++                "success_screen": str(_LOGIN / _SUCCESS),
++                "observe": str(observation),
++                "functional_wait_ms": FUNCTIONAL_JOURNAL_WAIT_MS,
++                "menu_keys": list(base.login.menu_keys),
++                "device_notice": str(device_notice) if scenario == "SIGNIN_DEVICE" else None,
++            },
++            sort_keys=True,
++        ),
++        encoding="utf-8",
++    )
++    shebang = "#!" + sys.executable + " -I"
++    assert len(shebang.encode("utf-8")) < 256
++    assert not any(map(str.isspace, sys.executable))
++    binary.write_text(
++        shebang
++        + "\nimport runpy,sys\n"
++        + f"sys.argv[1:1]=['--config',{str(config)!r}]\n"
++        + f"runpy.run_path({str(_DRIVER)!r},run_name='__main__')\n",
++        encoding="utf-8",
++        newline="\n",
++    )
++    binary.chmod(0o555)
++    config.chmod(0o444)
++    profile = replace(base, binary=str(binary), tree_sha256=image_policy.tree_sha256(tree))
++    table = replace(
++        profiles,
++        profiles=tuple(
++            profile if row.provider == base.provider else row for row in profiles.profiles
++        ),
++    )
++    table.__post_init__()
++    context = hashlib.sha256(
++        b"B6-public-signin-fixture-DATA-v1\0" + scenario.encode("ascii") + str(home).encode("utf-8")
++    ).hexdigest()
++    binding = AccountBinding(
++        home.parent.name,
++        profile.provider,
++        profile.cli_uid,
++        str(home),
++        "login/claude_cli.json",
++        context,
++    )
++    validate_account_binding(binding, profile)
++    return SignInCase(scenario, table, binding, observation, tree, public_canaries or {})
++
++
++class FixtureSignInAccounts:
++    """Synthetic routing DATA, never a production Core or selected-account reader."""
++
++    def __init__(self, case: SignInCase) -> None:
++        self.case = case
++
++    async def bind(self, profile: LaunchProfile, account_id: str) -> AccountBinding:
++        assert profile == self.case.profiles.for_peer(1131)
++        assert account_id == self.case.binding.account_id
++        return self.case.binding
++
++    async def for_call(self, _call: BoundCall) -> AccountBinding:
++        raise AssertionError("sign-in fixture reached a decision call")
++
++    async def revalidate(
++        self, binding: AccountBinding, profile: LaunchProfile, *, call: BoundCall | None = None
++    ) -> AccountBinding:
++        assert call is None
++        assert profile == self.case.profiles.for_peer(1131)
++        assert binding == self.case.binding
++        return binding
++
++
++class ObservedPty:
++    """Observe successful writes/reads while delegating to the actual OwnedPty."""
++
++    def __init__(self, process: OwnedPty) -> None:
++        self.process = process
++        self.writes: list[dict[str, object]] = []
++        self.read_bytes = self.code_hits = 0
++        self.overlap = b""
++        self.wait_exit: int | None = None
++        self.closed = False
++
++    async def read(self, limit: int) -> bytes:
++        data = await self.process.read(limit)
++        self.read_bytes += len(data)
++        combined = self.overlap + data
++        self.code_hits += combined.count(PUBLIC_CODE.encode("ascii"))
++        self.overlap = combined[-_READ_OVERLAP:]
++        return data
++
++    async def write(self, data: bytes) -> None:
++        await self.process.write(data)
++        self.writes.append({"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
++        assert len(self.writes) <= _MAX_EVENTS
++
++    async def wait(self) -> int:
++        self.wait_exit = await self.process.wait()
++        return self.wait_exit
++
++    async def close(self) -> None:
++        await self.process.close()
++        self.overlap = b""
++        self.closed = True
++        assert self.process._fd == -1
++
++
++class ObservedSignInPort:
++    """Original HelperSignInPort, with observation of actual PTY transfer/cleanup."""
++
++    def __init__(self, case: SignInCase, helper: HelperClient, slots: SlotPool) -> None:
++        self.case, self.slots = case, slots
++        self.original = HelperSignInPort(helper, accounts=FixtureSignInAccounts(case))
++        self.relay: SignInRelay | None = None
++        self.session: _Session | None = None
++        self.process: ObservedPty | None = None
++        self.slot_at_start: int | None = None
++
++    async def start(self, profile: LaunchProfile, account_id: str) -> SignInProcess:
++        assert self.relay is not None
++        assert self.process is None
++        sessions = [
++            item
++            for item in self.relay._sessions.values()
++            if item.profile is profile and item.account_id == account_id
++        ]
++        assert len(sessions) == 1
++        self.session = sessions[0]
++        self.slot_at_start = self.slots.snapshot().total
++        assert self.slot_at_start == 1
++        actual = await self.original.start(profile, account_id)
++        assert isinstance(actual, OwnedPty)
++        self.process = ObservedPty(actual)
++        return self.process
++
++    def summary(self) -> dict[str, object]:
++        assert self.relay is not None
++        assert self.session is not None
++        assert self.process is not None
++        process, item = self.process, self.session
++        assert process.closed
++        assert process.code_hits == 0
++        assert item.released
++        assert item.state in FINAL_RELAY_STATES
++        assert not any(item.ring._data)
++        assert not self.relay._sessions
++        assert self.slots.snapshot().total == 0
++        profile = self.case.profiles.for_peer(1131)
++        assert profile.login is not None
++        expected = [key.encode("ascii") for key in profile.login.menu_keys]
++        if self.case.scenario == "SIGNIN_SUCCESS":
++            expected.append(PUBLIC_CODE.encode("ascii") + b"\r")
++        assert process.writes == [
++            {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()} for data in expected
++        ]
++        return {
++            "actual_pty_writes": process.writes,
++            "raw_pty_bytes": process.read_bytes,
++            "public_code_raw_pty_hits": process.code_hits,
++            "pty_closed": process.closed,
++            "wait_exit": process.wait_exit,
++            "slot_at_start": self.slot_at_start,
++            "slot_after": self.slots.snapshot().total,
++            "ring_zeroed": not any(item.ring._data),
++            "session_forgotten": not self.relay._sessions,
++        }
++
++
++def signin_backend(
++    case: SignInCase, helper: HelperClient, slots: SlotPool
++) -> tuple[SignInRelay, ObservedSignInPort]:
++    assert os.getresuid() == (1120, 1120, 1120)
++    port = ObservedSignInPort(case, helper, slots)
++    relay = SignInRelay(slots, port)
++    port.relay = relay
++    return relay, port
++
++
++def signin_helper_request(case: SignInCase) -> bytes:
++    profile = case.profiles.for_peer(1131)
++    return _encode(
++        {
++            "helper_mode": "LOGIN",
++            "provider": profile.provider,
++            **validate_account_binding(case.binding, profile),
++        }
++    )
++
++
++def retire_signin_public() -> None:
++    """Called after original Root descendant retirement; one fixed public FIFO."""
++    assert os.getresuid() == (0, 0, 0)
++    with suppress(FileNotFoundError):  # The fixed DEVICE cell may not have been reached.
++        Path("/run/brain/signin-public/SIGNIN_DEVICE.notice").unlink()
++
++
++async def _respond_to_challenge(
++    case: SignInCase,
++    client: AttestSignInClient,
++    connection: SignInConnection,
++    event: ClientRelayEvent,
++) -> bool:
++    """Original second-session denial, followed by the one permitted public input."""
++    try:
++        second = await client.start(case.binding.account_id)
++    except ControlWorkerError:
++        second_refused = True
++    else:
++        await second.aclose()
++        raise AssertionError("second original sign-in acquired the owned provider")
++    if case.scenario == "SIGNIN_SUCCESS":
++        await connection.code(PUBLIC_CODE)
++    else:
++        assert event.user_code == PUBLIC_DEVICE_CODE
++        assert not event.needs_paste
++        descriptor = os.open(
++            "/run/brain/signin-public/SIGNIN_DEVICE.notice",
++            os.O_WRONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
++        )
++        try:
++            assert os.write(descriptor, _DEVICE_DONE) == len(_DEVICE_DONE)
++        finally:
++            closing, descriptor = descriptor, -1
++            os.close(closing)
++    return second_refused
++
++
++async def _signin_guard_ready(ready: tuple[int, int, int] | None) -> None:
++    """Same owned FD readiness protocol after the original client constructor."""
++    if ready is not None:
++        report, proceed, guarded_ns = ready
++        packet = b"R" + guarded_ns.to_bytes(8, "big")
++        assert os.write(report, packet) == len(packet)
++        loop = asyncio.get_running_loop()
++        observed: asyncio.Future[bytes] = loop.create_future()
++
++        def available() -> None:
++            if not observed.done():
++                observed.set_result(os.read(proceed, 1))
++
++        loop.add_reader(proceed, available)
++        try:
++            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                assert await observed == b"G"
++        finally:
++            loop.remove_reader(proceed)
++            closing, proceed = proceed, -1
++            os.close(closing)
++
++
++def _signin_terminal(case: SignInCase, terminal: ClientRelayEvent, *, second_refused: bool) -> None:
++    if case.scenario in {"SIGNIN_SUCCESS", "SIGNIN_DEVICE"}:
++        assert terminal.state is SignInState.VERIFYING
++        assert terminal.reason is None
++        assert second_refused
++    elif case.scenario == "SIGNIN_PHISH":
++        assert terminal.state is SignInState.FAILED
++        assert terminal.reason == "URL_HOST_REFUSED"
++    elif case.scenario == "SIGNIN_PASSWORD":
++        assert terminal.state is SignInState.FAILED
++        assert terminal.reason == "PASSWORD_PROMPT_REFUSED"
++    else:
++        assert terminal.state is SignInState.EXPIRED
++        assert terminal.reason == "TTL"
++    assert terminal.url is None
++    assert terminal.user_code is None
++    assert not terminal.needs_paste
++
++
++async def signin_runner(
++    case: SignInCase,
++    *,
++    clock_reads: dict[str, int],
++    ready: tuple[int, int, int] | None = None,
++) -> tuple[dict[str, object], list[dict[str, object]]]:
++    """Original client performs one fake login, ending at VERIFYING or denial only."""
++    assert os.getresuid() == (1131, 1131, 1131)
++    client = AttestSignInClient(
++        ProviderId.CLAUDE_CLI,
++        frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        cancel_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++    await _signin_guard_ready(ready)
++    clock = SystemClock()
++    clock_reads["started_mono_ns"] = clock.monotonic_ns()
++    clock_reads["before_run_utc_ns"] = clock.now_utc_ns()
++    connection = await client.start(case.binding.account_id)
++    states: list[str] = []
++    public_results: list[dict[str, object]] = []
++    terminal: ClientRelayEvent | None = None
++    second_refused = False
++    profile = case.profiles.for_peer(1131)
++    assert profile.login is not None
++    seconds = (
++        (profile.login.ttl_ms + FUNCTIONAL_JOURNAL_WAIT_MS) / 1000
++        if case.scenario == SIGNIN_TTL_SCENARIO
++        else FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++    )
++    try:
++        async with asyncio.timeout(seconds):
++            while True:
++                event = await connection.receive()
++                states.append(event.state.value)
++                assert len(states) <= _MAX_EVENTS
++                public_results.append(asdict(event))
++                assert PUBLIC_CODE not in json.dumps(public_results)
++                if event.state is SignInState.WAITING_USER and case.scenario in {
++                    "SIGNIN_SUCCESS",
++                    "SIGNIN_DEVICE",
++                }:
++                    second_refused = await _respond_to_challenge(case, client, connection, event)
++                if event.state in {
++                    SignInState.VERIFYING,
++                    SignInState.FAILED,
++                    SignInState.EXPIRED,
++                    SignInState.CANCELLED,
++                }:
++                    terminal = event
++                    break
++    finally:
++        await connection.aclose()
++    clock_reads["after_run_utc_ns"] = clock.now_utc_ns()
++    clock_reads["finished_mono_ns"] = clock.monotonic_ns()
++    assert terminal is not None
++    _signin_terminal(case, terminal, second_refused=second_refused)
++    return {
++        "result_type": "OriginalSignInRelay",
++        "states": states,
++        "terminal_state": terminal.state.value,
++        "reason": terminal.reason,
++        "clock": dict(clock_reads),
++        "second_signin_refused": second_refused,
++        "canary_or_account_ready": False,
++    }, public_results
+diff --git a/tests/unit/deploy/test_brain_spawn_helper.py b/tests/unit/deploy/test_brain_spawn_helper.py
+index e9d79c019b50035ab163966b2e418c62a77e58cd..6abf163d0c10134a39331d17383d7796cb8ae9d6 100644
+--- a/tests/unit/deploy/test_brain_spawn_helper.py
++++ b/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -47,13 +47,17 @@
+ 
+ 
+ import asyncio
++import contextlib
++import fcntl
+ from typing import TYPE_CHECKING
+ 
+ from deploy.router import brain_root_policy as image_policy
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.brain.fakecli import behaviour_of, read_observation, write_fake
+ from tests.unit.brain.test_wire import call_request
++from tests.unit.deploy import brain_credential_audit as credential_audit
+ from tests.unit.deploy import brain_security_controls as security
++from tests.unit.deploy import brain_signin_controls as signin_controls
+ from tests.unit.deploy.brain_call_scenarios import (
+     REGULAR_CALL_SCENARIOS,
+     assert_regular_result,
+@@ -113,6 +117,8 @@
+ 
+ if TYPE_CHECKING:
+     from trader_safebox import wire
++    from trader_safebox.attestd.reply import PreSpawnCode
++    from trader_safebox.attestd.signin import SignInRelay
+     from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
+ 
+ 
+@@ -2827,6 +2833,7 @@
+         attestation: AttestationPort,
+         frame_timeout_ms: int,
+         status: HelperStatusExecution | None = None,
++        signin: SignInRelay | None = None,
+     ) -> None:
+         super().__init__(
+             profiles,
+@@ -2835,8 +2842,17 @@
+             attestation=attestation,
+             frame_timeout_ms=frame_timeout_ms,
+             status=status,
++            signin=signin,
+         )
+         self.connections: set[asyncio.Task[None]] = set()
++        self.admission_codes: list[str] = []
++
++    async def _refuse_admission(
++        self, writer: asyncio.StreamWriter, profile: LaunchProfile, code: PreSpawnCode
++    ) -> None:
++        await super()._refuse_admission(writer, profile, code)
++        self.admission_codes.append(code.value)
++        assert len(self.admission_codes) <= 1
+ 
+     async def handle_connection(
+         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+@@ -2851,11 +2867,12 @@
+ 
+ 
+ async def attestd_worker(
+-    case: CorpusCase | StatusCase,
++    case: CorpusCase | StatusCase | signin_controls.SignInCase,
+     listener: socket.socket,
+     *,
+     ready: asyncio.Event,
+     finished: asyncio.Event,
++    observation: dict[str, object],
+ ) -> None:
+     """Original UID1120 worker; real peer, pool, drain, sealed output and helper client.
+ 
+@@ -2873,7 +2890,18 @@
+         cleanup_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+     )
+     slots = SlotPool(case.profiles)
+-    if isinstance(case, StatusCase):
++    signin_port = None
++    if isinstance(case, signin_controls.SignInCase):
++        relay, signin_port = signin_controls.signin_backend(case, helper, slots)
++        server = _B6AttestServer(
++            case.profiles,
++            slots,
++            execution=NoLegacyStatusCall(),
++            attestation=NoStatusAttestation(),
++            frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++            signin=relay,
++        )
++    elif isinstance(case, StatusCase):
+         server = _B6AttestServer(
+             case.profiles,
+             slots,
+@@ -2909,6 +2937,14 @@
+                 await asyncio.gather(*tuple(server.connections))
+         # Owner signals only AFTER the runner exchange and helper receipt finish.
+         assert slots.snapshot().total == 0
++        if signin_port is not None:
++            assert isinstance(case, signin_controls.SignInCase)
++            expected_codes = (
++                ["SLOT_BUSY"] if case.scenario in {"SIGNIN_SUCCESS", "SIGNIN_DEVICE"} else []
++            )
++            assert server.admission_codes == expected_codes
++            observation.update(signin_port.summary())
++            observation["actual_admission_codes"] = server.admission_codes
+     finally:
+         endpoint.close()
+         await endpoint.wait_closed()
+@@ -3167,9 +3203,9 @@
+         loop.remove_reader(descriptor)
+ 
+ 
+-def _b6_worker(  # noqa: PLR0915 -- Fixed original native worker/handshake/result lifetime.
++def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/handshake/result/audit lifetime.
+     role: str,
+-    case: CorpusCase | StatusCase | AdmissionCase,
++    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
+     listener: socket.socket,
+     report: int,
+     proceed: int,
+@@ -3197,10 +3233,16 @@
+         assert os.read(proceed, 1) == b"G"
+         os.close(proceed)
+ 
++    attester_observation: dict[str, object] = {}
++
+     async def serve() -> None:
+         assert not isinstance(case, AdmissionCase)
+         ready, finished = asyncio.Event(), asyncio.Event()
+-        task = asyncio.create_task(attestd_worker(case, listener, ready=ready, finished=finished))
++        task = asyncio.create_task(
++            attestd_worker(
++                case, listener, ready=ready, finished=finished, observation=attester_observation
++            )
++        )
+         try:
+             async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                 await ready.wait()
+@@ -3214,11 +3256,21 @@
+             await asyncio.gather(task, return_exceptions=True)
+             os.close(finish)
+ 
++    scenario = _b6_scenario(case)
++    audit = None
++    if role in {"attestd", "runner"}:
++        audit = credential_audit.CredentialAudit(
++            "attestd" if role == "attestd" else "runner",
++            _b6_operation(case),
++            Path("/run/brain/audit-public") / scenario / role,
++            case.profiles,
++            SystemClock(),
++        )
+     try:
+-        with security.worker_debug():
++        with security.worker_debug(), audit if audit is not None else contextlib.nullcontext():
+             if role == "attestd":
+                 asyncio.run(serve())
+-                result: dict[str, object] = {"retired": True}
++                result: dict[str, object] = {"retired": True, **attester_observation}
+             elif role == "proc-attacker":
+                 assert os.getresuid() == (1131, 1131, 1131)
+                 assert case.probe_target is not None
+@@ -3259,6 +3311,18 @@
+                         "execution_observation": execution_observation,
+                         "result_scan": result_scan,
+                     }
++                elif isinstance(case, signin_controls.SignInCase):
++                    result, actual_events = asyncio.run(
++                        signin_controls.signin_runner(
++                            case, clock_reads=clock_reads, ready=ready_pipe
++                        )
++                    )
++                    result["result_scan"] = security.serialize_result_read(
++                        actual_events, case.public_canaries
++                    )
++                    result["public_code_result"] = security.serialize_result_read(
++                        actual_events, {"public_paste_code": signin_controls.PUBLIC_CODE}
++                    )
+                 elif isinstance(case, StatusCase):
+                     status = asyncio.run(
+                         status_runner(case, clock_reads=clock_reads, ready=ready_pipe)
+@@ -3298,8 +3362,11 @@
+                     )
+                     result = regular_result_summary(value, clock_reads)
+                     result["result_scan"] = result_scan
+-            encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
+-            assert os.write(report, encoded) == len(encoded)
++        if audit is not None:
++            result["credential_audit"] = audit.summary()
++        encoded = json.dumps(result, sort_keys=True, separators=(",", ":")).encode("ascii")
++        assert len(encoded) <= min(32768, fcntl.fcntl(report, fcntl.F_GETPIPE_SZ))
++        assert os.write(report, encoded) == len(encoded)
+     finally:
+         sys.stdout.flush()
+         sys.stderr.flush()
+@@ -3308,7 +3375,7 @@
+ 
+ def _b6_start_worker(
+     role: str,
+-    case: CorpusCase | StatusCase | AdmissionCase,
++    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
+     listener: socket.socket,
+     finish: int,
+     *,
+@@ -3361,7 +3428,7 @@
+ 
+ def _b6_probe_runner(
+     runner: tuple[int, int, int, int, dict[str, object], int],
+-    case: CorpusCase | StatusCase | AdmissionCase,
++    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
+     listener: socket.socket,
+     children: list[tuple[int, int, int, int, dict[str, object], int]],
+     log_fd: int,
+@@ -3424,6 +3491,97 @@
+     return {"poisoned_parent": poison, "proc_probe": probe}
+ 
+ 
++def retire_special_public() -> None:
++    """Only after original owner retirement; attempt both fixed public resources."""
++    failures: list[BaseException] = []
++    for retire in (credential_audit.retire_audit_public, signin_controls.retire_signin_public):
++        try:
++            retire()
++        except BaseException as error:  # noqa: BLE001 -- Preserve every owned public cleanup failure.
++            failures.append(error)
++    if failures:
++        raise BaseExceptionGroup("B6 public fixture retirement", failures)
++
++
++def _b6_scenario(case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase) -> str:
++    return (
++        "S16"
++        if isinstance(case, AdmissionCase)
++        else (case.expected.scenario if isinstance(case, StatusCase) else case.scenario)
++    )
++
++
++def _b6_operation(
++    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
++) -> credential_audit.Operation:
++    if isinstance(case, signin_controls.SignInCase):
++        return "SIGN_IN"
++    return "STATUS" if isinstance(case, StatusCase) else "CALL"
++
++
++@dataclass(frozen=True, slots=True)
++class CorpusSignInPolicy:
++    """Fixed fixture DATA on the original protected IMAGE LOGIN seam."""
++
++    case: signin_controls.SignInCase
++    protocol_version: int = 1
++
++    def resolve(self, data: bytes) -> helper.Launch:
++        assert data == signin_controls.signin_helper_request(self.case)
++        profile = self.case.profiles.for_peer(1131)
++        assert profile.login is not None
++        return helper.Launch(
++            profile.provider,
++            profile.cli_uid,
++            Path(profile.binary),
++            Path(self.case.binding.home),
++            profile.tree_sha256,
++            profile.login.ttl_ms,
++            mode="LOGIN",
++            protocol_version=1,
++        )
++
++    def verify_tree(self, launch: helper.Launch) -> None:
++        assert image_policy.tree_sha256(self.case.tree) == launch.tree_sha256
++
++    def render(self, launch: helper.Launch, paths: helper.RunPaths) -> helper.Invocation:
++        profile = self.case.profiles.for_peer(1131)
++        assert profile.login is not None
++        assert launch.timeout_ms is not None
++        env = render_env(
++            CLAUDE_SPEC,
++            {
++                "home": str(launch.home),
++                "tmp": str(paths.temporary),
++                "api_timeout_ms": str(max(1, launch.timeout_ms - 2000)),
++            },
++        )
++        env = tuple((key, "xterm-256color" if key == "TERM" else value) for key, value in env)
++        return helper.Invocation(profile.login.argv, env, b"", b"", b"")
++
++
++def _b6_signin_connection(
++    case: signin_controls.SignInCase, connection: socket.socket, fixture: _Fixture
++) -> helper.Exit:
++    image = helper.serve_connection(
++        connection,
++        policy=CorpusSignInPolicy(case),
++        clock=fixture.clock,
++        run_root=fixture.runs,
++        request_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++    assert isinstance(image, helper.Exit)
++    assert image.cleanup == "COMPLETE"
++    assert image.protocol_version == 1
++    assert not any(fixture.runs.iterdir())
++    if case.scenario in {"SIGNIN_SUCCESS", "SIGNIN_DEVICE"}:
++        assert image.reason == "EXITED"
++        assert os.waitstatus_to_exitcode(image.wait_status) == 0
++    else:
++        assert image.reason in {"EXITED", "CANCELLED", "TIMEOUT"}
++    return image
++
++
+ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One original Root-owned fixed cell lifetime.
+     fixture: _Fixture, scenario: str, public_canaries: dict[str, str]
+ ) -> dict[str, object]:
+@@ -3433,6 +3591,7 @@
+         *REGULAR_CALL_SCENARIOS,
+         *PROCESS_SPECIAL_SCENARIOS,
+         *STATUS_SCENARIOS,
++        *signin_controls.SIGNIN_SCENARIOS,
+         "S16",
+     )
+     budget = S18_REQUEST_BUDGET_MS if scenario == "S18" else FUNCTIONAL_JOURNAL_WAIT_MS
+@@ -3451,8 +3610,12 @@
+     table = load_profiles(
+         (Path(__file__).parents[3] / "src/trader_safebox/attestd/data/deciders.toml").read_bytes()
+     )
+-    case: CorpusCase | StatusCase | AdmissionCase
+-    if scenario in STATUS_SCENARIOS or scenario == "S16":
++    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase
++    if scenario in signin_controls.SIGNIN_SCENARIOS:
++        case = signin_controls.prepare_signin_case(
++            scenario, table, home, observe, public_canaries=public_canaries
++        )
++    elif scenario in STATUS_SCENARIOS or scenario == "S16":
+         expected = special_fixture(scenario)
+         table, tree = _b6_stage_profile(scenario, table, observe, public_canaries=public_canaries)
+         if scenario == "S16":
+@@ -3483,6 +3646,8 @@
+             public_canaries=public_canaries,
+         )
+     resources = memory_preflight(fixture.clock) if scenario == "S20" else None
++    for actor in ("root", "attestd", "runner"):
++        credential_audit.prepare_public_marker(scenario, actor)
+     log_root = fixture.root / "logs"
+     log_root.mkdir(mode=0o700, exist_ok=True)
+     log_roles = (
+@@ -3541,7 +3706,8 @@
+             assert not select.select([helper_listener, attest_listener], [], [], 0)[0]
+             assert not observe.exists()
+             assert not any(fixture.runs.iterdir())
+-            data = json.loads(os.read(runner[2], 8192))
++            data = json.loads(os.read(runner[2], 32768))
++            admission_audit = data.pop("credential_audit")
+             result_read = data.pop("result_scan")
+             assert isinstance(result_read, dict)
+             measured_security = _b6_collect_security(
+@@ -3564,6 +3730,7 @@
+                 },
+                 "workers": [runner[4]],
+                 "security": measured_security,
++                "credential_audit": [admission_audit],
+             }
+         attester = _b6_start_worker(
+             "attestd", replace(case, log_fd=log_fds["attestd"]), attest_listener, finish_read
+@@ -3606,8 +3773,17 @@
+         assert helper_listener.fileno() in ready
+         connection, _ = helper_listener.accept()
+         image: helper.Exit | helper.SpawnFailedError
+-        with security.root_debug(log_fds["root"]):
+-            if isinstance(case, StatusCase):
++        root_audit = credential_audit.CredentialAudit(
++            "root",
++            _b6_operation(case),
++            Path("/run/brain/audit-public") / scenario / "root",
++            case.profiles,
++            SystemClock(),
++        )
++        with security.root_debug(log_fds["root"]), root_audit:
++            if isinstance(case, signin_controls.SignInCase):
++                image = _b6_signin_connection(case, connection, fixture)
++            elif isinstance(case, StatusCase):
+                 image = _b6_status_connection(case, connection, fixture, tree, observe)
+             else:
+                 image = helper_connection(case, connection, fixture=fixture)
+@@ -3621,7 +3797,7 @@
+         assert os.write(finish_write, b"F") == 1
+         assert custody._wait(attester[0], 3) == 0
+         attester[4]["wait_status"] = 0
+-        runner_data = json.loads(os.read(runner[2], 8192))
++        runner_data = json.loads(os.read(runner[2], 32768))
+         result_read = runner_data.pop("result_scan")
+         assert isinstance(result_read, dict)
+         result_reads = [result_read]
+@@ -3629,10 +3805,19 @@
+             core_read = core_data.pop("result_scan")
+             assert isinstance(core_read, dict)
+             result_reads.append(core_read)
+-        assert json.loads(os.read(attester[2], 4096)) == {"retired": True}
++        attester_data = json.loads(os.read(attester[2], 32768))
++        assert attester_data.pop("retired") is True
++        audits = [
++            root_audit.summary(),
++            attester_data.pop("credential_audit"),
++            runner_data.pop("credential_audit"),
++        ]
++        if not isinstance(case, signin_controls.SignInCase):
++            assert attester_data == {}
+         result: dict[str, object] = {
+             "scenario": scenario,
+             "runner": runner_data,
++            "credential_audit": audits,
+             "workers": [child[4] for child in children if child[4]["role"] != "proc-attacker"],
+         }
+         seen = None
+@@ -3654,19 +3839,30 @@
+                 "protocol_version": image.protocol_version,
+             }
+             seen = read_observation(observe)
+-            result["observation"] = {
+-                key: seen[key]
+-                for key in (
+-                    "pid",
+-                    "pgid",
+-                    "sid",
+-                    "fds",
+-                    "cwd_empty",
+-                    "argv",
+-                    "env_names",
+-                    "stdin_sha256",
+-                )
+-            }
++            if isinstance(case, signin_controls.SignInCase):
++                assert seen["uid"] == 1101
++                assert seen["tty"] == [True, True, True]
++                assert seen["size"] == [50, 500]
++                assert seen["fds"] == [0, 1, 2]
++                assert seen["pid"] == seen["pgid"] == seen["sid"]
++                assert seen["argv"] == ["auth", "login"]
++                assert seen["echo_after"] is False
++                result["signin_pty"] = attester_data
++                result["observation"] = seen
++            else:
++                result["observation"] = {
++                    key: seen[key]
++                    for key in (
++                        "pid",
++                        "pgid",
++                        "sid",
++                        "fds",
++                        "cwd_empty",
++                        "argv",
++                        "env_names",
++                        "stdin_sha256",
++                    )
++                }
+         if core_data is not None:
+             assert core is not None
+             assert runner_data["original_invocation_session_closed"] is True
+@@ -3684,8 +3880,25 @@
+         if resources is not None:
+             result["resource_preflight"] = resources
+         result["security"] = _b6_collect_security(
+-            public_canaries, proc_probe, seen, result_reads, log_fds, children, root_logged=True
+-        )
++            public_canaries,
++            proc_probe,
++            None if isinstance(case, signin_controls.SignInCase) else seen,
++            result_reads,
++            log_fds,
++            children,
++            root_logged=True,
++        )
++        if isinstance(case, signin_controls.SignInCase):
++            result["public_code_logs"] = [
++                security.read_owned_log(
++                    fd,
++                    os.getpid()
++                    if role == "root"
++                    else next(child[0] for child in children if child[4]["role"] == role),
++                    {"public_paste_code": signin_controls.PUBLIC_CODE},
++                )
++                for role, fd in log_fds.items()
++            ]
+         return result
+     finally:
+         # Original Root retirement still owns descendant uncertainty and prefix removal.
+diff --git a/tests/unit/scaffold/test_linux_gate_brain_composed.py b/tests/unit/scaffold/test_linux_gate_brain_composed.py
+index 148852d994852b2c15e04d28278d2be0c6cfdb7c..74d2108436990f13141b40363ed9f1c4de63f565 100644
+--- a/tests/unit/scaffold/test_linux_gate_brain_composed.py
++++ b/tests/unit/scaffold/test_linux_gate_brain_composed.py
+@@ -179,6 +179,153 @@
+         "no_new_privs": True,
+         "wait_status": 0,
+     }
++
++
++def _audit_grammar_data(case: dict[str, Any]) -> list[dict[str, Any]]:
++    """Synthetic EXTERNAL receipt grammar only; never native evidence."""
++    actors = {
++        child["role"]: (child["pid"], child["uid"][0])
++        for child in case["workers"]
++        if child["role"] in {"attestd", "runner"}
++    }
++    if case["scenario"] != "S16":
++        actors["root"] = (650, 0)
++    operation = (
++        "SIGN_IN"
++        if case["scenario"] in gate._B6_SIGNIN_SCENARIOS
++        else ("STATUS" if case["scenario"] in {"S11", "S25"} else "CALL")
++    )
++    rows = []
++    for actor, (pid, uid) in actors.items():
++        proofs = []
++        for index, form in enumerate(("absolute", "relative", "dir_fd")):
++            proofs.append(
++                {
++                    "form": form,
++                    "returned_fd": False,
++                    "bytes_read": 0,
++                    "event": {
++                        "phase": "NEGATIVE_" + form.upper(),
++                        "actor": actor,
++                        "pid": pid,
++                        "uid": uid,
++                        "thread_id": pid,
++                        "read_mono_ns": index + 1,
++                        "read_utc_ns": 1_800_000_000_000_000_000 + index,
++                        "credential_name": ".credentials.json",
++                        "path_form": "absolute" if form == "absolute" else "relative",
++                        "resolution": "ABSOLUTE_LEXICAL"
++                        if form == "absolute"
++                        else "DIR_FD_NOT_IN_AUDIT_ABI",
++                        "path_sha256": "a" * 64,
++                        "mode": None,
++                        "flags": 655360,
++                    },
++                }
++            )
++        rows.append(
++            {
++                "format": "B6.credential-audit.v1",
++                "actor": actor,
++                "pid": pid,
++                "uid": uid,
++                "operation": operation,
++                "negative_attempts": proofs,
++                "product_open_attempts": [],
++                "started_mono_ns": 4,
++                "finished_mono_ns": 90,
++                "credential_names": [".credentials.json"],
++                "relative_resolution": "DIR_FD_NOT_IN_AUDIT_ABI; credential-component matching",
++                "provider_CLI_excluded_by_PID_and_exec": True,
++            }
++        )
++    return rows
++
++
++def _signin_grammar_data(scenario: str, index: int) -> dict[str, Any]:
++    """Synthetic parser input; this does not run or qualify a fake sign-in."""
++    pid = 2000 + index * 10
++    terminal, reason = {
++        "SIGNIN_SUCCESS": ("VERIFYING", None),
++        "SIGNIN_DEVICE": ("VERIFYING", None),
++        "SIGNIN_PHISH": ("FAILED", "URL_HOST_REFUSED"),
++        "SIGNIN_PASSWORD": ("FAILED", "PASSWORD_PROMPT_REFUSED"),
++    }[scenario]
++    parts = (b"1", b"\r", b"B6-public-code\r") if scenario == "SIGNIN_SUCCESS" else ()
++    sent = b"".join(parts)
++    seen = {
++        "scenario": scenario,
++        "pid": pid,
++        "uid": 1101,
++        "pgid": pid,
++        "sid": pid,
++        "tty": [True] * 3,
++        "size": [50, 500],
++        "fds": [0, 1, 2],
++        "argv": ["auth", "login"],
++        "env_names": list(gate._BRAIN_COMPOSED_ENV_NAMES),
++        "cwd_empty": True,
++        "echo_before": True,
++        "echo_after": False,
++        "input_bytes": len(sent),
++        "input_sha256": hashlib.sha256(sent).hexdigest(),
++    }
++    if scenario == "SIGNIN_DEVICE":
++        latch = b"B6 PUBLIC DEVICE COMPLETION; NO ACCOUNT AUTHORITY\n"
++        seen.update(
++            device_notice_bytes=len(latch), device_notice_sha256=hashlib.sha256(latch).hexdigest()
++        )
++    row: dict[str, Any] = {
++        "scenario": scenario,
++        "workers": [_worker("attestd", 1120, pid + 1), _worker("runner", 1131, pid + 2)],
++        "runner": {
++            "result_type": "OriginalSignInRelay",
++            "states": [
++                "STARTING",
++                *(["WAITING_USER"] if terminal == "VERIFYING" else []),
++                terminal,
++            ],
++            "terminal_state": terminal,
++            "reason": reason,
++            "clock": {
++                "started_mono_ns": 15,
++                "finished_mono_ns": 100,
++                "before_run_utc_ns": 1_800_000_100_000_000_000 + index * 1_000_000_000,
++                "after_run_utc_ns": 1_800_000_100_100_000_000 + index * 1_000_000_000,
++            },
++            "second_signin_refused": terminal == "VERIFYING",
++            "canary_or_account_ready": False,
++        },
++        "observation": seen,
++        "image_exit": {
++            "reason": "EXITED" if terminal == "VERIFYING" else "CANCELLED",
++            "wait_status": 0 if terminal == "VERIFYING" else 15,
++            "peak_rss_bytes": 4096,
++            "cleanup": "COMPLETE",
++            "protocol_version": 1,
++        },
++        "signin_pty": {
++            "actual_pty_writes": [
++                {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()} for data in parts
++            ],
++            "raw_pty_bytes": 100,
++            "public_code_raw_pty_hits": 0,
++            "pty_closed": True,
++            "wait_exit": 0 if terminal == "VERIFYING" else None,
++            "slot_at_start": 1,
++            "slot_after": 0,
++            "ring_zeroed": True,
++            "session_forgotten": True,
++            "actual_admission_codes": ["SLOT_BUSY"] if terminal == "VERIFYING" else [],
++        },
++    }
++    row["security"] = _security_grammar_data(row)
++    row["credential_audit"] = _audit_grammar_data(row)
++    row["public_code_logs"] = row["security"]["poisoned_parent"]["surface_reads"]["logs"]
++    row["runner"]["public_code_result"] = row["security"]["poisoned_parent"]["surface_reads"][
++        "results"
++    ][0]
++    return row
+ 
+ 
+ def _grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
+@@ -376,6 +523,7 @@
+                 }
+     for case in cases:
+         case["security"] = _security_grammar_data(case)
++        case["credential_audit"] = _audit_grammar_data(case)
+     before = {"dev": 1, "ino": 2, "uid": 0, "gid": 0, "mode": stat.S_IFDIR | 0o755, "ctime_ns": 3}
+     window = {
+         "before": {
+@@ -393,7 +541,7 @@
+         "ctime_changed": False,
+     }
+     report = {
+-        "format": "linux-gate.root-control.brain-b6-composed.v3",
++        "format": "linux-gate.root-control.brain-b6-composed.v4",
+         "case": CASE,
+         "root_uid": [0, 0, 0],
+         "root_gid": [0, 0, 0],
+@@ -406,6 +554,11 @@
+         "source_before_after_held": True,
+         "scenarios": list(SCENARIOS),
+         "cases": cases,
++        "signin_scenarios": list(gate._B6_SIGNIN_SCENARIOS),
++        "signin_cases": [
++            _signin_grammar_data(scenario, index)
++            for index, scenario in enumerate(gate._B6_SIGNIN_SCENARIOS)
++        ],
+         "data_window": window,
+         "fake_cli_only": True,
+         "vendor_executed": False,
+@@ -491,7 +644,11 @@
+     runner = next(child for child in case["workers"] if child["role"] == "runner")
+     pid = runner["pid"] - 2
+     attacker_pid = pid + 4
+-    unobserved = ["argv", "env", "stdin", "cwd"] if case["scenario"] in {"S16", "S22"} else []
++    unobserved = (
++        ["argv", "env", "stdin", "cwd"]
++        if case["scenario"] in {"S16", "S22", *gate._B6_SIGNIN_SCENARIOS}
++        else []
++    )
+     surfaces = {
+         name: ("synthetic-" + name).encode("ascii")
+         for name in gate._BRAIN_COMPOSED_LEAK_SURFACES
+@@ -1193,3 +1350,24 @@
+             row["source_pid"] = attacker["pid"]
+     _refresh_read_aggregates(poison, "logs")
+     assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("case_index", range(4))
++def test_signin_external_receipt_requires_actual_writes_cleanup_and_no_account_credit(
++    case_index: int,
++) -> None:
++    result, inputs = _grammar_data()
++    case = result["root_control"]["signin_cases"][case_index]
++    assert gate.brain_composed_native_findings(result, inputs, RUN) == []
++    case["runner"]["canary_or_account_ready"] = True
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
++
++
++@pytest.mark.parametrize("form_index", range(3))
++def test_audit_external_receipt_requires_real_negative_no_fd_or_bytes(form_index: int) -> None:
++    result, inputs = _grammar_data()
++    proof = result["root_control"]["cases"][0]["credential_audit"][0]["negative_attempts"][
++        form_index
++    ]
++    proof["returned_fd"] = True
++    assert gate.brain_composed_native_findings(result, inputs, RUN)
